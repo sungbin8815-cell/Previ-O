@@ -1890,6 +1890,12 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .drawer output{cursor:text} #fOut{cursor:text}
 .numedit{width:88px;height:32px;padding:0 8px;border:1px solid var(--accent);border-radius:6px;background:var(--raise);color:var(--ink);font:600 15px var(--f-num)}
 #fOut + .numedit{width:120px;height:40px;font-size:22px}
+.shotpickbox{padding:8px 12px 4px} .shotpick{display:flex;flex-direction:column;gap:6px}
+.sprow{display:flex;flex-wrap:wrap;gap:4px}
+.sprow button{min-height:36px;padding:0 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--raise);color:var(--ink);font:500 12px var(--f-body);display:inline-flex;align-items:center;gap:6px}
+.sprow button b{font:600 12px var(--f-num);color:var(--ink2)}
+.sprow button[aria-pressed="true"]{border-color:var(--accent);color:var(--ink)} .sprow button[aria-pressed="true"] b{color:var(--accent)}
+@media (pointer:coarse){ .sprow button{min-height:44px} }
 /* ---------- lens design system (first design meeting, rules 1 and 2): solid panels, three button kinds, one focus ring ---------- */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .glass,.toolbar.glass{background:var(--raise);border:1px solid var(--line-strong);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -2025,6 +2031,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="dh"><div class="ico" id="drawerIcon"></div><div class="tt"><h3 id="drawerTitle"></h3></div><nav class="dtabs" id="dTabs" aria-label="도구 전환"><button data-dpane="cam">카메라</button><button data-dpane="rig" data-pro>장비</button><button data-dpane="light">조명</button><button data-dpane="set">세트</button><button data-dpane="shot">샷</button></nav><button class="xbtn" id="drawerClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="insptarget" id="inspTarget"></div>
     <div class="db">
       <section class="pane" data-pane="cam" hidden>
+        <div class="shotpickbox" id="shotPickS" data-simple></div>
         <div class="ctools" role="group" aria-label="카메라 도구"><button type="button" data-proxy="#moveModeBtn"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>끌기 / 축</button><button type="button" data-proxy="#levelBtn"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 8.5L3 12l4 3.5M17 8.5l4 3.5-4 3.5"/></svg>수평</button><button type="button" data-proxy="#aimA"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/></svg>A 보기</button><button type="button" data-proxy="#aimB"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/></svg>B 보기</button><button type="button" data-proxy="#fitBtn"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>맞춤</button><button type="button" data-proxy="#tapeBtn"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v2"/></svg>줄자</button><button type="button" data-proxy="#buildBtn"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l7-5 7 5v10"/><path d="M10 20v-5h4v5"/></svg>짓기</button></div>
         <div class="ptabs seg kr" role="tablist"><button data-tab="lens">렌즈</button><button data-tab="focus" data-pro>초점</button><button data-tab="expo" data-pro>노출</button><button data-tab="dist" data-pro>거리</button><button data-tab="fmt"><span data-pro>센서</span><span data-simple>화면비</span></button></div>
         <div class="ptab" data-tab="lens">
@@ -2063,6 +2070,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
           <button class="btn sm ghost engopen" data-engtab="light" data-pro>조도 · 노출 스톱 계산기</button>
         </div>
         <div class="ptab" data-tab="dist">
+          <div class="shotpickbox" id="shotPickP" data-pro></div>
           <div class="lh"><span class="mini">같은 크기로 담으려면</span><output id="cmpOut"></output></div>
           <div class="cmp" id="cmpViz"></div>
         </div>
@@ -2895,21 +2903,50 @@ function bodyInFrame(s, k, o = optics(s)) {
     if (t0 === null) { t0 = t; y0 = ny; } t1 = t; y1 = ny; }
   return t0 === null ? null : { t0, t1, span: Math.abs(y1 - y0) / 2, feetY: y0, topY: y1 };
 }
-function autoSize(s, o) {
-  const k = afKey(s), v = bodyInFrame(s, k, o); if (!v) return null; const R = SIZE_RULES;
+function autoSize(s, o, k = afKey(s)) {
+  const v = bodyInFrame(s, k, o); if (!v) return null; const R = SIZE_RULES;
   if (v.t1 - v.t0 < R.ecuSpan) return 'ECU';
   if (v.t0 <= R.feet && v.t1 >= R.crown) { if (s.cam.tilt <= -60) return 2 * depthTo(s, s[k]) * o.tanH < R.birdWS ? 'WS' : 'EWS';
     return v.span < R.ews ? 'EWS' : v.span < R.ws ? 'WS' : 'FS'; }
   return (R.cut.find(([, c]) => v.t0 <= c) || ['ECU'])[0];
 }
 // high / low are judged against the eye height of the person in focus (a tall actor's eye level is higher)
-function autoAngle(s) {
-  const t = s.cam.tilt, h = s.cam.y - (headY(s, s[afKey(s)]) - 1.6);
+function autoAngle(s, k = afKey(s)) {
+  const t = s.cam.tilt, h = s.cam.y - (headY(s, s[k]) - 1.6);
   let a = t <= -60 ? { k: 'BIRD', ko: '버즈아이' } : (t >= 35 && h < 0.8) ? { k: 'WORM', ko: '웜즈아이' } :
     (h > 2.0 && t < -4) ? { k: 'HIGH', ko: '하이 (부감)' } : (h < 1.25 && t > 3) ? { k: 'LOW', ko: '로우 (앙각)' } : { k: 'EYE', ko: '아이 레벨' };
   return { ...a, dutch: Math.abs(s.cam.roll) >= 4 };
 }
 
+/* ---------- shot size / angle by a press: the camera is placed for the person in focus so that the automatic reading gives exactly the
+   size and angle pressed. The camera stays on its side of the person; the distance is found by scanning, and the middle of the range
+   that reads right is used (the most robust spot). The lens never changes. ---------- */
+const ANG_PHI = { EYE: [0], HIGH: [30, 42, 55], LOW: [-20, -12, -30], BIRD: [82, 75], WORM: [-58, -70, -45] }, SIZE_AIM = { EWS: .5, WS: .5, FS: .5, MLS: .62, MS: .74, MCU: .85, CU: .92, ECU: .97 };
+const SHOT_ANGLES = [['EYE', '아이 레벨'], ['HIGH', '하이'], ['LOW', '로우'], ['BIRD', '버즈아이'], ['WORM', '웜즈아이']];
+function shotPlace(want = {}) { const s = cur(), k = afKey(s), sb = s[k], o = optics(s), eye = headY(s, sb);
+  if (want.dutch !== undefined) { s.cam.roll = want.dutch ? 10 : 0; changed(true); return true; }
+  const size = want.size || autoSize(s, o, k) || 'MS', ang = want.angle || autoAngle(s, k).k, roll = s.cam.roll;
+  let dx = s.cam.x - sb.x, dz = s.cam.z - sb.z, L = Math.hypot(dx, dz); if (L < 0.05) { const f = sb.face * DEG; dx = Math.sin(f); dz = Math.cos(f); L = 1; } dx /= L; dz /= L;
+  const T = { x: sb.x, y: Math.max(0.1, eye * SIZE_AIM[size]), z: sb.z }, keep = { ...s.cam }, aim0 = SIZE_AIM[size];
+  const place = (d, a, phiDeg) => { const phi = phiDeg * DEG, y = a === 'EYE' ? Math.max(0.12, eye - 0.05) : Math.max(0.12, T.y + d * Math.sin(phi)), h = a === 'EYE' ? d : Math.max(0.05, d * Math.cos(phi));
+    s.cam.x = +(T.x + dx * h).toFixed(3); s.cam.z = +(T.z + dz * h).toFixed(3); s.cam.y = +y.toFixed(3); const la = lookAngles(s.cam, T); s.cam.pan = +la.pan.toFixed(2); s.cam.tilt = +la.tilt.toFixed(2); s.cam.roll = roll; };
+  const ds = []; for (let d = 0.25; d < 150; d *= 1.035) ds.push(d);
+  const pick = (a, phiDeg, test) => { let best = null, run = []; const flush = () => { if (run.length && (!best || run.length > best.length)) best = run.slice(); run = []; };
+    ds.forEach(d => { place(d, a, phiDeg); if (test()) run.push(d); else flush(); }); flush(); return best && best[Math.floor(best.length / 2)]; };
+  // the pressed angle at its usual steepness, then steeper / flatter; if no distance reads both, the size wins at eye level
+  // looking down shows more below the aim point (and up, more above): the aim height is tried a little higher and lower too
+  for (const ph of ANG_PHI[ang]) for (const da of [0, 0.08, -0.08, 0.16, -0.16]) { T.y = Math.max(0.1, eye * Math.min(1.02, aim0 + da)); const d = pick(ang, ph, () => autoSize(s, o, k) === size && autoAngle(s, k).k === ang); if (d != null) { place(d, ang, ph); changed(true); return true; } }
+  T.y = Math.max(0.1, eye * aim0); const d = pick('EYE', 0, () => autoSize(s, o, k) === size);
+  if (d == null) { Object.assign(s.cam, keep); toast('이 렌즈로는 그 크기를 만들 수 없어요'); return false; }
+  place(d, 'EYE', 0); toast(`${SIZES[size].ko}에서는 ${SHOT_ANGLES.find(x => x[0] === ang)[1]} 앵글을 만들 수 없어 크기만 맞췄어요`);
+  changed(true); return false; }
+function shotPickHtml(pro) { const sizes = (pro ? SIZE_ORDER : SIZE_ORDER.filter(k => k !== 'EWS'));
+  return `<div class="shotpick" role="group" aria-label="샷 크기와 앵글"><div class="sprow" role="group" aria-label="샷 크기">${sizes.map(k => `<button type="button" data-ssize="${k}" aria-pressed="false" title="${SIZES[k].ko}"><b>${k}</b>${SIZES[k].ko}</button>`).join('')}</div>
+    <div class="sprow" role="group" aria-label="앵글">${SHOT_ANGLES.map(([k, n]) => `<button type="button" data-sangle="${k}" aria-pressed="false">${n}</button>`).join('')}<button type="button" data-sdutch aria-pressed="false">더치</button></div></div>`; }
+function syncShotPick() { const s = cur(); if (!s) return; let sz = null, an = null; try { sz = autoSize(s, optics(s)); an = autoAngle(s); } catch (e) {}
+  document.querySelectorAll('[data-ssize]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ssize === sz));
+  document.querySelectorAll('[data-sangle]').forEach(b => b.setAttribute('aria-pressed', !!an && b.dataset.sangle === an.k));
+  document.querySelectorAll('[data-sdutch]').forEach(b => b.setAttribute('aria-pressed', !!an && an.dutch)); }
 
 /* ---------- colour names for prompts: an albedo (linear) shown as the UI swatch shows it (×1.25, sRGB), nearest named colour in Lab ---------- */
 const COLOR_NAMES = [['#1f2a44', 'navy', '네이비'], ['#2b4c7e', 'dark blue', '진청색'], ['#4f7cac', 'steel blue', '스틸 블루'], ['#8db4e2', 'light blue', '하늘색'],
@@ -7688,7 +7725,7 @@ let showFC = false;
 $('#gFC').onclick = () => { showFC = !showFC; $('#gFC').setAttribute('aria-pressed', showFC); $('#fcLegend').hidden = !showFC; vsz = null; drawMonitor(); };
 
 /* ---------- sync panels ---------- */
-function syncPanels() {
+function syncPanels() { try { syncShotPick(); } catch (e) {}
   const s = cur(), o = optics(s), S = SENSOR(), act = document.activeElement;
   $('#fOut').textContent = `${fmt(s.f, s.f < 10 ? 2 : s.f < 100 ? 1 : 0).replace(/\.0+$/, '')}mm`;
   $('#fRange').value = f2r(s.f);
@@ -9963,6 +10000,9 @@ function numEdit(out) { const r = numRange(out); if (!r || r.disabled || out.nex
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(false); } });
   inp.addEventListener('blur', () => end(true)); }
 $('#drawer').addEventListener('click', e => { const o = e.target.closest('output'); if (o && numRange(o)) numEdit(o); });
+$('#shotPickS').innerHTML = shotPickHtml(false); $('#shotPickP').innerHTML = shotPickHtml(true);
+$('#drawer').addEventListener('click', e => { const b = e.target.closest('[data-ssize],[data-sangle],[data-sdutch]'); if (!b) return;
+  if (b.dataset.ssize) shotPlace({ size: b.dataset.ssize }); else if (b.dataset.sangle) shotPlace({ angle: b.dataset.sangle }); else shotPlace({ dutch: b.getAttribute('aria-pressed') !== 'true' }); syncShotPick(); });
 // the camera sheet's tool row presses the camera tools themselves (phone)
 $('#drawer').addEventListener('click', e => { const b = e.target.closest('.ctools [data-proxy]'); if (!b) return; const t = $(b.dataset.proxy); if (t) t.click(); syncCtools(); });
 function syncCtools() { document.querySelectorAll('.ctools [data-proxy]').forEach(b => { const t = $(b.dataset.proxy); b.hidden = !t || t.hidden; b.disabled = !!(t && t.disabled); const pr = t && t.getAttribute('aria-pressed'); if (pr) b.setAttribute('aria-pressed', pr); else b.removeAttribute('aria-pressed'); }); }
