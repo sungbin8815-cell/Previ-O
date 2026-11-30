@@ -224,3 +224,30 @@ test('passive panes reframe on another shot', { timeout: 180_000 }, async () => 
   await p.evaluate(() => { VP.panes[1].v.top = { tx: 50, ty: 0, tz: 50, el: 89.9, az: 180, fov: 18, dist: 3 }; select(0); }); await p.waitForTimeout(600);
   assert.notEqual(await p.evaluate(() => VP.panes[1].v.top && VP.panes[1].v.top.tx), 50);
 });
+
+// ---- no drawing for what is not on screen ----
+test('turning the 3D pane does not redraw the other panes', { timeout: 180_000 }, async () => {
+  const { p } = await three();
+  const w = await rect(p, '#world'); await p.waitForTimeout(400); const d0 = await p.evaluate(() => window.__vpDraws || 0);
+  await p.mouse.move(w.l + 40, w.t + w.h - 40); await p.mouse.down(); await p.mouse.move(w.l + 200, w.t + w.h - 60, { steps: 10 }); await p.mouse.up(); await p.waitForTimeout(400);
+  await p.mouse.wheel(0, 200); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => window.__vpDraws || 0), d0);
+});
+
+test('a hidden 3D pane is not drawn and gets its framing at its real size', { timeout: 180_000 }, async () => {
+  const { p } = await three();
+  const w0 = await p.evaluate(() => $('#world').width);
+  await p.evaluate(() => vpMax(2)); await p.waitForTimeout(300);
+  await p.evaluate(() => { setMode('top'); renderAll(); }); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => $('#world').width), w0, 'the hidden canvas was not resized to draw it');
+  assert.equal(await p.evaluate(() => VP.panes[0].v.top || null), null, 'no framing worked out while hidden');
+  await p.evaluate(() => vpMax(2)); await p.waitForTimeout(600);
+  const r = await p.evaluate(() => { const want = vpDefaultView('top', sizeWorld()); return { got: viewer.dist, want: want.dist }; });
+  assert.ok(Math.abs(r.got - r.want) / r.want < 0.05, JSON.stringify(r));
+});
+
+test('the hidden PiP is not drawn while a camera pane is on screen', { timeout: 180_000 }, async () => {
+  const { p } = await three();
+  const n = await p.evaluate(async () => { const cv = $('#pip'); cv.width = 7; cv.height = 7; renderAll(); await new Promise(r => setTimeout(r, 400)); return cv.width; });
+  assert.equal(n, 7);
+});

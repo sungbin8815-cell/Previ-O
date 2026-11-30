@@ -6145,6 +6145,7 @@ function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document
   const a = ra || { l: 0, t: 0, w: st.clientWidth, h: st.clientHeight };
   st.style.setProperty('--aw-l', a.l + 'px'); st.style.setProperty('--aw-t', (a.t + VP_HEAD) + 'px'); st.style.setProperty('--aw-w', a.w + 'px'); st.style.setProperty('--aw-h', (a.h - VP_HEAD) + 'px');
   app.classList.toggle('vpcam', vpCamPane() >= 0 && !!R[vpCamPane()]);
+  if (vpPending && !ww.hidden) { vpPending = false; requestAnimationFrame(vpLoadActive); }
   $('#pip').hidden = mode === 'mon' || app.classList.contains('vpcam'); }
 function applyVp() { const app = $('#app'); if (!app) return; const m3 = vp3(), changed = app.classList.contains('vpm') !== m3 || app.classList.contains('vp3') !== m3 || app.classList.contains('vp2');
   if (changed) { app.classList.remove('vp2'); app.classList.toggle('vp3', m3); app.classList.toggle('vpm', m3); VP.max = null;
@@ -6157,10 +6158,13 @@ function applyVp() { const app = $('#app'); if (!app) return; const m3 = vp3(), 
 function vpModeBits(m) { mode = m; $('#stage').dataset.mode = m; document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
   $('#tapeBtn').hidden = m !== 'top'; if (m !== 'top' && tape.on) $('#tapeBtn').click(); $('#buildBtn').hidden = false; $('#moveModeBtn').hidden = false; $('#fitBtn').hidden = false; $('#worldwrap').hidden = false; }
 // keep the active pane's viewpoint before another pane takes the globals
-function vpStash() { const q = VP.panes[VP.act]; if (!q || q.view === 'cam' || (mode !== '3d' && mode !== 'top')) return; q.v[mode] = { ...viewer }; if (mode === '3d') view3d = { ...viewer }; }
+function vpStash() { const q = VP.panes[VP.act]; if (!q || vpPending || q.view === 'cam' || (mode !== '3d' && mode !== 'top')) return; q.v[mode] = { ...viewer }; if (mode === '3d') view3d = { ...viewer }; }
 // the active pane's viewpoint into the globals, drawn at once so hit-testing (worldV, handles) matches what is on screen
-function vpLoadActive() { const q = VP.panes[VP.act]; cancelAnimationFrame(tw); vpModeBits(q.view); vpLayout(); wsz = null; wsz = sizeWorld();
-  if (!q.v[q.view]) q.v[q.view] = vpDefaultView(q.view, wsz); Object.assign(viewer, q.v[q.view]); showGrid = q.grid; syncBars(); flushWorld(); drawPassive(); }
+let vpPending = false; // the active pane is hidden (another pane maximized): its viewpoint is worked out once it is on screen again
+function vpLoadActive() { const q = VP.panes[VP.act]; cancelAnimationFrame(tw); vpModeBits(q.view); vpLayout(); showGrid = q.grid;
+  if ($('#worldwrap').hidden) { vpPending = true; if (q.v[q.view]) Object.assign(viewer, q.v[q.view]); syncBars(); drawPassive(true); return; }
+  vpPending = false; wsz = null; wsz = sizeWorld();
+  if (!q.v[q.view]) q.v[q.view] = vpDefaultView(q.view, wsz); Object.assign(viewer, q.v[q.view]); syncBars(); flushWorld(); drawPassive(true); }
 // a press in a passive pane makes it the active one, then the same press goes on to the interactive canvas now under the pointer
 function vpActivate(i, ev) { if (!multi() || !VP.panes[i] || VP.panes[i].view === 'cam') return; VP.hot = i;
   if (i !== VP.act) { vpStash(); VP.act = i; vpLoadActive(); } else vpLayout();
@@ -6209,17 +6213,21 @@ function w2Soon() { if (!vp3() || w2T) return; w2T = setTimeout(() => { w2T = 0;
 function vpDefaultView(view, sz) { if (view === '3d') return { ...(view3d || { tx: 0, ty: 1, tz: -1.5, az: 235, el: 28, dist: 9, fov: 30 }) };
   const s = cur(), { c, r } = framePts(s, true), fov = 18, k = Math.min(sz.W, sz.H) / Math.max(sz.W, sz.H * 0.8) * Math.tan(fov * DEG); return { tx: c.x, ty: 0, tz: c.z, el: 89.9, az: 180, fov, dist: (r + 1.4) / k }; }
 // the panes that are not active, each from its own saved viewpoint, by borrowing the globals drawWorld uses for one draw
-function drawPassive() { if (!vp3()) return;
+function vpSceneKey() { try { return JSON.stringify([state.sel, cur(), state.set, kf, play || seq ? performance.now() : 0]); } catch (e) { return String(Math.random()); } }
+function drawPassive(force) { if (!vp3()) return; const sk = vpSceneKey();
   VP.panes.forEach((q, i) => { if (i === VP.act || q.view === 'cam' || !q.el || q.el.hidden) return; const cv = q.el.querySelector('canvas'); if (!cv || !cv.parentElement.clientWidth) return;
+    const pw = cv.parentElement.clientWidth, ph = cv.parentElement.clientHeight; if (!q.v[q.view]) q.v[q.view] = vpDefaultView(q.view, { W: pw, H: ph });
+    const key = [sk, q.view, JSON.stringify(q.v[q.view]), pw, ph, q.grid, devicePixelRatio].join('|'); if (!force && q.key === key) return; q.key = key;
     const save = { v: { ...viewer }, wsz, worldV, worldHandles, gizmoSpot, gridInfo, mode, camSel, selObj, grid: showGrid, hits: setupHits }; window.__vpDraws = (window.__vpDraws || 0) + 1;
-    try { worldCv = cv; w2sz = sizeWorld(); wsz = w2sz; if (!q.v[q.view]) q.v[q.view] = vpDefaultView(q.view, w2sz);
+    try { worldCv = cv; w2sz = sizeWorld(); wsz = w2sz;
       mode = q.view; camSel = false; selObj = null; showGrid = q.grid; Object.assign(viewer, q.v[q.view]); drawWorld(); }
     catch (e) { console.warn(e); }
     finally { worldCv = null; Object.assign(viewer, save.v); wsz = save.wsz; worldV = save.worldV; worldHandles = save.worldHandles; gizmoSpot = save.gizmoSpot; gridInfo = save.gridInfo; mode = save.mode; camSel = save.camSel; selObj = save.selObj; showGrid = save.grid; setupHits = save.hits; } }); }
-function drawWorld2() { drawPassive(); } // older name, still called by renderAll
+function drawWorld2() { drawPassive(true); } // older name, still called by renderAll
 function flushWorld() { if (worldRaf) { cancelAnimationFrame(worldRaf); worldRaf = 0; } drawWorld(); }
 function drawWorld() {
   if (mode === 'mon') return;
+  if (!worldCv && multi() && $('#worldwrap').hidden) return; // three views with another pane maximized: nothing on screen to draw
   if (!wsz) wsz = sizeWorld();
   const { W, H, dpr } = wsz, ctx = (worldCv || $('#world')).getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -7103,6 +7111,7 @@ function drawSurround(s, o) {
 // small live monitor in the corner of the 3D and top views
 function drawPip() {
   const cv = $('#pip'); if (mode === 'mon') { $('#camBar').style.maxWidth = ''; return; }
+  if (cv.hidden) return; // not on screen (a camera pane shows the picture)
   const st = multi() || !$('#vf').clientWidth ? $('#worldwrap') : $('#vf'), asp = aspectV(), dpr = devicePixelRatio || 1; // three views: sized on the pane it sits in
   let W = clamp(st.clientWidth * 0.3, 110, 300), H = W / asp; const mh = st.clientHeight * 0.34; if (H > mh) { H = mh; W = H * asp; }
   W = Math.round(W); H = Math.round(H);
