@@ -39,3 +39,89 @@ test('recent keeps the last five, newest first', { timeout: 180_000 }, async () 
   await p.reload(); await p.waitForTimeout(1500);
   assert.deepEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('previo.cmdrecent'))).then(a => a[0]), 'btn:keysBtn');
 });
+
+// ---- Task 2: the dialog ----
+const shown = p => p.evaluate(() => !document.getElementById('cmdk').hidden);
+const sel = p => p.evaluate(() => { const r = document.querySelector('#cmdList [role="option"][aria-selected="true"]'); return r ? r.textContent : null; });
+
+test('ctrl+K opens it, typing filters, enter runs the first match', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start();
+  await p.keyboard.press('Control+k'); await p.waitForTimeout(200);
+  assert.equal(await shown(p), true); assert.equal(await p.evaluate(() => document.activeElement.id), 'cmdInput');
+  await p.keyboard.type('초점'); await p.waitForTimeout(200);
+  assert.match(await sel(p), /초점/);
+  await p.screenshot({ path: path.join(OUT, 'cmdk-search.png') });
+  await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  assert.equal(await shown(p), false);
+  assert.equal(await p.evaluate(() => pane), 'cam');
+  assert.equal(await p.evaluate(() => document.querySelector('.pane[data-pane="cam"] .ptabs button[data-tab="focus"]').getAttribute('aria-pressed')), 'true');
+  assert.deepEqual(errs, []);
+});
+
+test('arrow keys move the choice; esc closes and focus returns', { timeout: 180_000 }, async () => {
+  const { p } = await start();
+  await p.evaluate(() => { const b = document.querySelector('.ax-host[data-for="addBtn"] button'); b.focus(); });
+  const before = await p.evaluate(() => document.activeElement.outerHTML.slice(0, 60));
+  await p.keyboard.press('Control+k'); await p.keyboard.type('샷'); await p.waitForTimeout(200);
+  const first = await sel(p); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(100);
+  assert.notEqual(await sel(p), first);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  assert.equal(await shown(p), false);
+  assert.equal(await p.evaluate(() => document.activeElement.outerHTML.slice(0, 60)), before);
+});
+
+test('empty input shows recent and favourites', { timeout: 180_000 }, async () => {
+  const { p } = await start();
+  await p.keyboard.press('Control+k'); await p.keyboard.type('csv'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  await p.evaluate(() => { localStorage.setItem('previo.favs', JSON.stringify(['lightAdd'])); buildPalette(); });
+  await p.keyboard.press('Control+k'); await p.waitForTimeout(200);
+  const g = await p.evaluate(() => [...document.querySelectorAll('#cmdList .cmdgroup')].map(x => x.textContent));
+  assert.deepEqual(g.slice(0, 2), ['최근', '즐겨찾기']);
+  const rows = await p.evaluate(() => [...document.querySelectorAll('#cmdList [role="option"]')].map(x => x.dataset.cmd));
+  assert.equal(rows[0], 'btn:csvBtn'); assert.ok(rows.includes('tool:lightAdd'));
+  await p.screenshot({ path: path.join(OUT, 'cmdk-empty.png') });
+});
+
+test('the toolbar search button opens it', { timeout: 180_000 }, async () => {
+  const { p } = await start();
+  await p.locator('.ax-host[data-for="cmdBtn"] button').click(); await p.waitForTimeout(200);
+  assert.equal(await shown(p), true);
+});
+
+test('no match shows a line and enter does nothing', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start();
+  await p.keyboard.press('Control+k'); await p.keyboard.type('zzzz'); await p.waitForTimeout(200);
+  assert.match(await p.evaluate(() => document.getElementById('cmdList').textContent), /찾는 도구가 없어요/);
+  await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+  assert.equal(await shown(p), true); assert.deepEqual(errs, []);
+});
+
+test('enter while composing Korean does not run', { timeout: 180_000 }, async () => {
+  const { p } = await start();
+  await p.keyboard.press('Control+k'); await p.keyboard.type('csv'); await p.waitForTimeout(200);
+  await p.evaluate(() => document.getElementById('cmdInput').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true })));
+  await p.waitForTimeout(200);
+  assert.equal(await shown(p), true);
+});
+
+test('app keys are typed, not run, while it is open', { timeout: 180_000 }, async () => {
+  const { p } = await start();
+  const m0 = await p.evaluate(() => mode);
+  await p.keyboard.press('Control+k'); await p.keyboard.type('w3b'); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => mode), m0); assert.equal(await p.evaluate(() => build.on), false);
+  assert.equal(await p.evaluate(() => document.getElementById('cmdInput').value), 'w3b');
+});
+
+test('opening closes the other menus', { timeout: 180_000 }, async () => {
+  const { p } = await start();
+  await p.evaluate(() => xMenu(true)); await p.waitForTimeout(200);
+  await p.keyboard.press('Control+k'); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => document.getElementById('xMenu').hidden), true); assert.equal(await shown(p), true);
+});
+
+test('phones have no commander', { timeout: 180_000 }, async () => {
+  const { p } = await start(true, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  assert.equal(await p.evaluate(() => { const b = document.querySelector('.ax-host[data-for="cmdBtn"]') || document.getElementById('cmdBtn'); return b.getBoundingClientRect().width; }), 0);
+  await p.keyboard.press('Control+k'); await p.waitForTimeout(200);
+  assert.equal(await shown(p), false);
+});
