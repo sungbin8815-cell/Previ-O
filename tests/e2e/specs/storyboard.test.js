@@ -56,7 +56,8 @@ test('prompt matches the AI prompt and copies', { timeout: 180_000 }, async () =
 
 test('thirty shots draw quickly', { timeout: 240_000 }, async () => {
   const { p } = await board(30);
-  const ms = await p.evaluate(() => { const t = performance.now(); buildBoard(); return performance.now() - t; });
+  // a cold board: build it and draw the first screenful of pictures
+  const ms = await p.evaluate(() => { boardPics.clear(); const t = performance.now(); buildBoard(); [...document.querySelectorAll('#board canvas')].slice(0, 4).forEach(boardDraw); return performance.now() - t; });
   assert.ok(ms < 1000, ms + 'ms');
 });
 
@@ -112,4 +113,56 @@ test('print keeps the two-column board', { timeout: 180_000 }, async () => {
   await p.emulateMedia({ media: 'print' }); await p.waitForTimeout(300);
   const r = await p.evaluate(() => ({ edit: getComputedStyle(document.querySelector('.bedit')).display, pr: getComputedStyle(document.querySelector('.bprompt')).display, pt: getComputedStyle(document.querySelector('.bprint')).display, cols: getComputedStyle($('#board')).gridTemplateColumns.split(' ').length, txt: document.querySelector('.bprint').textContent }));
   assert.equal(r.edit, 'none'); assert.equal(r.pr, 'none'); assert.equal(r.pt, 'block'); assert.equal(r.cols, 2); assert.ok(r.txt.includes('걷는다'));
+});
+
+// ---- review fixes ----
+test('a shorter window (phone keyboard) keeps the field being written', { timeout: 180_000 }, async () => {
+  const { p } = await board(2, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await p.click('#board .brow[data-i="0"] textarea[data-bf="action"]'); await p.keyboard.type('앉는다');
+  await p.setViewportSize({ width: 390, height: 500 }); await p.waitForTimeout(500);
+  assert.equal(await p.evaluate(() => document.activeElement.dataset && document.activeElement.dataset.bf), 'action');
+  await p.keyboard.type('!'); assert.equal(await p.evaluate(() => state.shots[0].action), '앉는다!');
+});
+
+test('a duplicated shot does not take the text of the row being written', { timeout: 180_000 }, async () => {
+  const { p } = await board(3);
+  await p.evaluate(() => select(0)); await p.click('#board .brow[data-i="1"] textarea[data-bf="action"]');
+  const id1 = await p.evaluate(() => state.shots[1].id);
+  await p.keyboard.press('Control+d'); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => document.querySelectorAll('#board .brow').length), 4);
+  await p.keyboard.type('뛴다');
+  assert.equal(await p.evaluate(id => state.shots.find(x => x.id === id).action, id1), '뛴다');
+});
+
+test('pictures redraw after a change made in the edit view', { timeout: 180_000 }, async () => {
+  const { p } = await board(1);
+  await p.waitForTimeout(400); const a = await p.evaluate(() => document.querySelector('#board canvas').toDataURL());
+  await p.evaluate(() => { setView('edit'); state.cast = state.cast || {}; state.cast.A = { ...castOf('A'), who: castOf('A').who === 'f' ? 'm' : 'f' }; renderAll(); setView('board'); }); await p.waitForTimeout(600);
+  assert.notEqual(await p.evaluate(() => document.querySelector('#board canvas').toDataURL()), a);
+});
+
+test('print has the text typed on the board, and the length', { timeout: 180_000 }, async () => {
+  const { p } = await board(1);
+  await p.click('#board .brow[data-i="0"] textarea[data-bf="action"]'); await p.keyboard.type('XYZ'); await p.keyboard.press('Tab');
+  const t = await p.evaluate(() => document.querySelector('#board .bprint').textContent);
+  assert.ok(t.includes('XYZ')); assert.ok(t.includes('초'));
+  await p.emulateMedia({ media: 'print' }); await p.waitForTimeout(200);
+  const r = await p.evaluate(() => { const c = document.querySelector('#board canvas').getBoundingClientRect(); return c.width / c.height; });
+  assert.ok(Math.abs(r - await p.evaluate(() => aspectV())) < 0.05, 'the printed picture keeps its shape');
+});
+
+test('the AI window\'s prompt kind shows on the board', { timeout: 180_000 }, async () => {
+  const { p } = await board(1);
+  await p.evaluate(() => { openAi(); aiKind = 'vid'; syncAi(); }); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => document.querySelector('#board .bptext').textContent), await p.evaluate(() => promptVideo(state.shots[0], 0)));
+  assert.equal(await p.evaluate(() => document.querySelector('#bKind [data-k="vid"]').getAttribute('aria-pressed')), 'true');
+});
+
+test('+ 샷 at the end of the list adds the last row', { timeout: 180_000 }, async () => {
+  const { p } = await board(3);
+  await p.evaluate(() => select(0)); const ids = await p.evaluate(() => state.shots.map(x => x.id));
+  await p.click('#bAdd'); await p.waitForTimeout(400);
+  const now = await p.evaluate(() => state.shots.map(x => x.id));
+  assert.deepEqual(now.slice(0, 3), ids); assert.equal(now.length, 4);
+  assert.equal(await p.evaluate(() => document.activeElement.closest('.brow') && document.activeElement.closest('.brow').dataset.i), '3');
 });

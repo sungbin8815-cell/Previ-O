@@ -7942,10 +7942,10 @@ function select(i) { if (play) stopPlay(); kfReset(); state.sel = clamp(i, 0, st
 const nextOrder = () => Math.max(0, ...state.shots.map(x => x.order || 0)) + 1;
 // the new shot picks up where this one is shown: its end, when the end is being edited (the next shot continues the move)
 function addShot() { const s = JSON.parse(JSON.stringify(cur())); Object.assign(s, { id: mkId(), action: '', dialogue: '', note: '', move: 'static', takes: 1, order: nextOrder(), end: null, cross: false });
-  state.shots.splice(state.sel + 1, 0, s); state.sel++; state.example = false; save(); buildStrip(); renderAll(); toast(`S${String(state.sel + 1).padStart(2, '0')} 추가됨 — 앞 샷의 카메라와 배치를 이어받았어요`); }
-$('#dupBtn').onclick = () => { kfReset(); const s = JSON.parse(JSON.stringify(cur())); s.id = mkId(); s.order = nextOrder(); state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); toast('복제됨'); };
+  state.shots.splice(state.sel + 1, 0, s); state.sel++; state.example = false; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast(`S${String(state.sel + 1).padStart(2, '0')} 추가됨 — 앞 샷의 카메라와 배치를 이어받았어요`); }
+$('#dupBtn').onclick = () => { kfReset(); const s = JSON.parse(JSON.stringify(cur())); s.id = mkId(); s.order = nextOrder(); state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('복제됨'); };
 $('#delBtn').onclick = () => { kfReset(); if (state.shots.length === 1) state.shots[0] = newShot({ f: cur().f }); else { state.shots.splice(state.sel, 1); state.sel = Math.min(state.sel, state.shots.length - 1); }
-  save(); histCommit(); buildStrip(); renderAll(); toast('샷 삭제됨', { label: '되돌리기', action: undo, ms: 5000 }); };
+  save(); histCommit(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('샷 삭제됨', { label: '되돌리기', action: undo, ms: 5000 }); };
 
 /* ---------- board ---------- */
 const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -7965,6 +7965,10 @@ function specList(s) { const o = optics(s), sz = autoSize(s, o), an = autoAngle(
 // automatic reading (size, angle, lens, move, length); action, dialogue and memo are the shot's own fields; the prompt is the
 // AI prompt (image or video) with a copy button. Print keeps the two-column board: the editing parts are hidden there.
 const boardPrompt = i => (aiKind === 'vid' ? promptVideo : promptImage)(state.shots[i], i);
+const boardIdx = row => row ? state.shots.findIndex(x => x.id === row.dataset.id) : -1; // rows find their shot by id, never by a position that may have moved
+let boardGen = 0, boardW = 0; // boardGen: bumped by every full redraw elsewhere, so cached pictures never outlive a change
+function boardPrintHtml(s, sp) { return `<div class="specs"><span class="mv">${esc(sp.cast)}</span>${sp.text.map(t => `<span>${esc(t)}</span>`).join('')}<span>${s.dur}초</span>${s.move !== 'static' ? `<span class="mv">${esc(sp.mv.ko)}</span>` : ''}${s.end ? `<span class="mv">${esc(kfSummary(s))}</span>` : ''}</div>
+        ${s.action ? `<p>${esc(s.action)}</p>` : ''}${s.dialogue ? `<p class="dl">${esc(s.dialogue)}</p>` : ''}${s.note ? `<p class="hint">${esc(s.note)}</p>` : ''}`; }
 function boardRow(s, i) { const sp = specList(s), n = `S${String(i + 1).padStart(2, '0')}`, last = i === state.shots.length - 1;
   const ta = (k, lab, ph) => `<label class="bfield"><span>${lab}</span><textarea data-bf="${k}" rows="1" placeholder="${ph}">${esc(s[k] || '')}</textarea></label>`;
   return `<article class="bcard brow" data-i="${i}" data-id="${esc(s.id)}">
@@ -7975,26 +7979,28 @@ function boardRow(s, i) { const sp = specList(s), n = `S${String(i + 1).padStart
     <div class="bmain">
       <div class="binfo"><b>${esc(sp.text[0])} · ${esc(sp.text[1])} · ${Math.round(s.f)}mm</b><span>${esc(sp.mv.ko)} · ${s.dur}초${sp.cast ? ' · ' + esc(sp.cast) : ''}</span></div>
       <div class="bedit">${ta('action', '액션', '인물이 하는 일')}${ta('dialogue', '대사', '대사')}${ta('note', '메모', '연출 메모')}</div>
-      <div class="bprompt"><div class="bph"><span>프롬프트 · ${aiKind === 'vid' ? '영상' : '이미지'}</span><button class="btn sm bcopy" type="button">복사</button></div><pre class="bptext">${esc(boardPrompt(i))}</pre></div>
-      <div class="bprint"><div class="specs"><span class="mv">${esc(sp.cast)}</span>${sp.text.map(t => `<span>${t}</span>`).join('')}${s.move !== 'static' ? `<span class="mv">${sp.mv.ko}</span>` : ''}${s.end ? `<span class="mv">${esc(kfSummary(s))}</span>` : ''}</div>
-        ${s.action ? `<p>${esc(s.action)}</p>` : ''}${s.dialogue ? `<p class="dl">${esc(s.dialogue)}</p>` : ''}${s.note ? `<p class="hint">${esc(s.note)}</p>` : ''}</div>
+      <div class="bprompt"><div class="bph"><span>프롬프트 · ${aiKind === 'vid' ? '영상' : '이미지'}</span><button class="btn sm bcopy" type="button" aria-label="${n} 프롬프트 복사">복사</button></div><pre class="bptext">${esc(boardPrompt(i))}</pre></div>
+      <div class="bprint">${boardPrintHtml(s, sp)}</div>
     </div></article>`; }
 const boardFit = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
 function buildBoard() {
-  const asp = aspectV(); $('#boardTitle').textContent = state.title || '제목 없는 씬'; $('#boardMeta').textContent = $('#sceneMeta').textContent;
+  const a = document.activeElement, keep = a && a.closest && a.closest('#board textarea[data-bf]') ? { id: a.closest('.brow').dataset.id, f: a.dataset.bf, s: a.selectionStart, e: a.selectionEnd } : null;
+  const ids = new Set(state.shots.map(x => x.id)); [...boardPics.keys()].forEach(k => { if (!ids.has(k)) boardPics.delete(k); });
+  const asp = aspectV(); boardW = $('#board').clientWidth; $('#boardTitle').textContent = state.title || '제목 없는 씬'; $('#boardMeta').textContent = $('#sceneMeta').textContent;
   document.querySelectorAll('#bKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (aiKind === 'vid' ? 'vid' : 'img')));
   $('#board').innerHTML = state.shots.map((s, i) => boardRow(s, i)).join('') + '<button class="btn bnew" id="bAdd" type="button">＋ 샷 추가</button>';
   $('#board').querySelectorAll('textarea[data-bf]').forEach(boardFit);
   // pictures are drawn as their rows come into view (a long board opens at once) and reused while the shot and set are unchanged
   if (boardIO) boardIO.disconnect();
-  const cvs = [...$('#board').querySelectorAll('canvas')]; cvs.forEach(cv => { const W = cv.clientWidth; cv.style.height = Math.round(W / asp) + 'px'; });
+  const cvs = [...$('#board').querySelectorAll('canvas')]; cvs.forEach(cv => { cv.style.aspectRatio = String(asp); cv.style.height = 'auto'; });
+  if (keep) { const t = $(`#board .brow[data-id="${CSS.escape(keep.id)}"] textarea[data-bf="${keep.f}"]`); if (t) { t.focus(); try { t.setSelectionRange(keep.s, keep.e); } catch (er) {} } }
   if (window.IntersectionObserver) { boardIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { boardIO.unobserve(e.target); boardDraw(e.target); } }), { root: $('#boardView'), rootMargin: '400px 0px' }); cvs.forEach(cv => boardIO.observe(cv)); }
   else cvs.forEach(boardDraw);
 }
 const boardPics = new Map(); let boardIO = null;
 function boardDraw(cv) { if (!cv.isConnected || cv.dataset.drawn) return; const s = state.shots[+cv.dataset.i]; if (!s) return;
   const asp = aspectV(), W = Math.max(1, cv.clientWidth), H = Math.round(W / asp), dpr = devicePixelRatio || 1;
-  const key = JSON.stringify([s, state.set, state.blur, state.lit, asp, W, dpr]); cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; cv.dataset.drawn = '1';
+  const key = JSON.stringify([s, state.set, state.cast, state.sensor, state.kit, state.squeeze, state.blur, state.lit, asp, W, dpr, !!gl, boardGen]); cv.width = W * dpr; cv.height = H * dpr; cv.dataset.drawn = '1';
   const ctx = cv.getContext('2d'), hit = boardPics.get(s.id);
   if (hit && hit.key === key) { ctx.drawImage(hit.cv, 0, 0); return; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); renderShot(ctx, W, H, s, { blur: state.blur, lit: state.lit !== false, slot: 'board' }); if (s.end) boardEndInset(ctx, W, H, s);
@@ -8016,17 +8022,17 @@ $('#boardBtn').onclick = () => setView('board'); $('#editBtn').onclick = () => s
 // open a shot from the storyboard in the 3D edit view (in three views the 3D pane becomes the active one)
 function boardOpen(i) { select(i); setView('edit'); setMode('3d'); }
 function boardMove(from, to) { if (to < 0 || to >= state.shots.length || from === to) return; const id = cur().id, [sh] = state.shots.splice(from, 1); state.shots.splice(to, 0, sh);
-  state.sel = state.shots.findIndex(x => x.id === id); save(); histCommit(); buildStrip(); buildBoard(); const r = $(`#board .brow[data-i="${to}"] .bmv[data-mv="${to > from ? 1 : -1}"]`); if (r && !r.disabled) r.focus(); }
-$('#board').addEventListener('click', e => { const row = e.target.closest('.brow'), i = row ? +row.dataset.i : -1;
-  if (e.target.closest('#bAdd')) { $('#addBtn').click(); if (view === 'board') buildBoard(); return; }
+  state.sel = state.shots.findIndex(x => x.id === id); save(); histCommit(); buildStrip(); buildBoard(); const r = $(`#board .brow[data-i="${to}"] .bmv[data-mv="${to > from ? 1 : -1}"]`), r2 = $(`#board .brow[data-i="${to}"] .bno`); (r && !r.disabled ? r : r2) && (r && !r.disabled ? r : r2).focus(); }
+$('#board').addEventListener('click', e => { const row = e.target.closest('.brow'), i = boardIdx(row);
+  if (e.target.closest('#bAdd')) { select(state.shots.length - 1); $('#addBtn').click(); if (view === 'board') { buildBoard(); const t = $(`#board .brow[data-i="${state.shots.length - 1}"] textarea[data-bf="action"]`); if (t) t.focus(); } return; } // the button sits under the last row: the new shot goes at the end
   if (i < 0) return;
   if (e.target.closest('.bpic, .bno')) return boardOpen(i);
   const mv = e.target.closest('.bmv'); if (mv) return boardMove(i, i + +mv.dataset.mv);
-  if (e.target.closest('.bcopy')) { const t = boardPrompt(i), n = `S${String(i + 1).padStart(2, '0')}`;
+  if (e.target.closest('.bcopy')) { const t = row.querySelector('.bptext').textContent, n = `S${String(i + 1).padStart(2, '0')}`;
     const fail = () => { const pre = row.querySelector('.bptext'), r = document.createRange(); r.selectNodeContents(pre); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); toast('복사가 막혔어요. 선택된 글을 복사해 주세요'); };
     try { navigator.clipboard.writeText(t).then(() => toast(`${n} 프롬프트를 복사했어요`), fail); } catch (er) { fail(); } } });
-$('#board').addEventListener('input', e => { const t = e.target.closest('textarea[data-bf]'); if (!t) return; const row = t.closest('.brow'), i = +row.dataset.i, s = state.shots[i]; if (!s) return;
-  s[t.dataset.bf] = t.value; state.example = false; save(); $('#exampleTag').hidden = true; boardFit(t); row.querySelector('.bptext').textContent = boardPrompt(i); });
+$('#board').addEventListener('input', e => { const t = e.target.closest('textarea[data-bf]'); if (!t) return; const row = t.closest('.brow'), i = boardIdx(row), s = state.shots[i]; if (!s) return;
+  s[t.dataset.bf] = t.value; state.example = false; save(); $('#exampleTag').hidden = true; boardFit(t); row.querySelector('.bptext').textContent = boardPrompt(i); row.querySelector('.bprint').innerHTML = boardPrintHtml(s, specList(s)); });
 $('#bKind').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; aiKind = b.dataset.k === 'vid' ? 'vid' : 'img'; buildBoard(); });
 if (window.Sortable) Sortable.create($('#board'), { animation: 150, handle: '.bgrip', draggable: '.brow', ghostClass: 'sortable-ghost',
   onEnd(ev) { if (ev.oldIndex === ev.newIndex) return; const order = [...$('#board').querySelectorAll('.brow')].map(el => el.dataset.id), id = cur().id;
@@ -8276,7 +8282,7 @@ function promptCheck(s, i, p, text) {
 let aiKind = 'img', aiSel = 0, aiLang = 'en';
 function openAi() { if (play) stopPlay(); kfReset(); syncKfBar(); aiSel = state.sel; $('#aiModal').hidden = false; syncAi(); }
 function syncAi() {
-  if ($('#aiModal').hidden) return; aiSel = Math.min(aiSel, state.shots.length - 1);
+  if ($('#aiModal').hidden) return; if (view === 'board') document.querySelectorAll('#board .brow').forEach(r => { const i = boardIdx(r); if (i >= 0) r.querySelector('.bptext').textContent = boardPrompt(i); r.querySelector('.bph span').textContent = '프롬프트 · ' + (aiKind === 'vid' ? '영상' : '이미지'); }), document.querySelectorAll('#bKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (aiKind === 'vid' ? 'vid' : 'img'))); aiSel = Math.min(aiSel, state.shots.length - 1);
   document.querySelectorAll('#aiKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === aiKind));
   document.querySelectorAll('#aiLang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === aiLang));
   $('#aiShots').innerHTML = state.shots.map((s, i) => `<button data-i="${i}" aria-pressed="${i === aiSel}">S${String(i + 1).padStart(2, '0')}</button>`).join('');
@@ -8482,7 +8488,7 @@ function toastClear() { const t = $('#toast'); clearTimeout(tt); t.classList.rem
 // the corner monitor is lit (slower), so while dragging it redraws at most every 120 ms
 let pipT = 0, pipTimer = 0;
 function pipSoon() { clearTimeout(pipTimer); const now = performance.now(); if (now - pipT > 120) { pipT = now; drawPip(); } else pipTimer = setTimeout(() => { pipT = performance.now(); drawPip(); }, 120); }
-function renderAll() { syncTlHead(); if (kf === 'end' && kfId !== cur().id) kfReset(); syncKfBar(); syncPanels(); syncHud(); syncBars(); if (view === 'edit') { flushWorld(); drawWorld2(); drawMonitor(); pipSoon(); } }
+function renderAll() { boardGen++; syncTlHead(); if (kf === 'end' && kfId !== cur().id) kfReset(); syncKfBar(); syncPanels(); syncHud(); syncBars(); if (view === 'edit') { flushWorld(); drawWorld2(); drawMonitor(); pipSoon(); } }
 
 /* ---------- tool drawer: beside the stage on wide screens, a bottom sheet over it on phones ---------- */
 const PANES = { cam: '카메라', rig: '카메라 장비', light: '조명', set: '세트 · 인물', shot: '샷' };
@@ -8743,7 +8749,7 @@ document.querySelectorAll('.vpsplit').forEach(sp => { const ax = sp.dataset.axis
 addEventListener('resize', applyVp); applyVp();
 // the stage also changes size without a window resize (timeline height, inspector, palette width): lay the panes out again
 if (window.ResizeObserver) { let vpRo = 0; new ResizeObserver(() => { if (!multi() || vpRo) return; vpRo = requestAnimationFrame(() => { vpRo = 0; vpLayout(); wsz = null; vsz = null; renderAll(); }); }).observe($('#stage')); }
-let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { vsz = null; wsz = null; renderAll(); if (view === 'board') buildBoard(); }, 60); }).observe($('#stage'));
+let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { vsz = null; wsz = null; renderAll(); if (view === 'board' && $('#board').clientWidth !== boardW) buildBoard(); }, 60); }).observe($('#stage'));
 
 /* ---------- tutorial: short lessons, each a coached walk through one part of the app; "직접 해 보세요" steps wait until you have done it ---------- */
 const T3D = () => { openPane(null); if (mode !== '3d') setMode('3d'); }, TMON = () => { openPane(null); if (mode !== 'mon') setMode('mon'); };
