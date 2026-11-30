@@ -1744,6 +1744,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .vpmax svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
 .app.vpm #worldwrap,.app.vpm #vf,.app.vpm #world2wrap:not([hidden]),.app.vpm #world3wrap:not([hidden]){display:block;z-index:1}
 .app.vpm .vpassive{cursor:crosshair}
+.app.vpm .vpassive,.app.vpm .vpassive canvas{touch-action:none}
 .app.vpm #vf{overflow:hidden}
 .app.vpm .ov-tl,.app.vpm #stageInfo{display:none}
 .vpsplit{display:none} .app.vpm .vpsplit:not([hidden]){display:block;position:absolute;z-index:4;touch-action:none} .vpsplit[data-axis="x"]{cursor:col-resize} .vpsplit[data-axis="y"]{cursor:row-resize}
@@ -6126,7 +6127,7 @@ function vpUnplace(el) { ['left', 'top', 'width', 'height', 'right', 'bottom'].f
 function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document.querySelectorAll('.vpframe')], ww = $('#worldwrap'), vf = $('#vf'), pw = [$('#world2wrap'), $('#world3wrap')];
   if (!st || !fr.length) return;
   const sp = [...document.querySelectorAll('.vpsplit')];
-  if (!multi()) { fr.forEach(f => f.hidden = true); sp.forEach(e => e.hidden = true); [ww, vf, ...pw].forEach(vpUnplace); pw.forEach(e => e.hidden = true); app.classList.remove('vpcam'); VP.panes.forEach(q => q.el = null); showGrid = true; return; }
+  if (!multi()) { fr.forEach(f => f.hidden = true); sp.forEach(e => e.hidden = true); [ww, vf, ...pw].forEach(vpUnplace); pw.forEach(e => e.hidden = true); app.classList.remove('vpcam'); VP.panes.forEach(q => q.el = null); showGrid = true; ww.hidden = mode === 'mon'; vf.hidden = mode !== 'mon'; return; }
   const R = vpRects(); let k = 0; pw.forEach(e => e.hidden = true);
   sp.forEach(e => e.hidden = VP.max !== null);
   if (VP.max === null) { const [a0, a1] = [R[0], R[1]]; vpPlace(sp[0], { l: a0.w - 2, t: 0, w: 8, h: a0.h }); vpPlace(sp[1], { l: a1.l, t: a1.h - 2, w: a1.w, h: 8 });
@@ -6145,7 +6146,7 @@ function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document
   st.style.setProperty('--aw-l', a.l + 'px'); st.style.setProperty('--aw-t', (a.t + VP_HEAD) + 'px'); st.style.setProperty('--aw-w', a.w + 'px'); st.style.setProperty('--aw-h', (a.h - VP_HEAD) + 'px');
   app.classList.toggle('vpcam', vpCamPane() >= 0 && !!R[vpCamPane()]);
   $('#pip').hidden = mode === 'mon' || app.classList.contains('vpcam'); }
-function applyVp() { const app = $('#app'); if (!app) return; const m3 = vp3(), changed = app.classList.contains('vp3') !== m3 || app.classList.contains('vp2');
+function applyVp() { const app = $('#app'); if (!app) return; const m3 = vp3(), changed = app.classList.contains('vpm') !== m3 || app.classList.contains('vp3') !== m3 || app.classList.contains('vp2');
   if (changed) { app.classList.remove('vp2'); app.classList.toggle('vp3', m3); app.classList.toggle('vpm', m3); VP.max = null;
     document.querySelectorAll('#vpLay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vp === vpLay));
     if (m3) { const want = VP.panes[VP.act].view; showGrid = VP.panes[VP.act].grid; if (mode !== want) { if (mode === '3d') view3d = { ...viewer }; vpModeBits(want); if (want === 'top') requestAnimationFrame(() => { wsz = null; topViewer(); }); } $('#worldwrap').hidden = false; }
@@ -6168,7 +6169,7 @@ function vpActivate(i, ev) { if (!multi() || !VP.panes[i] || VP.panes[i].view ==
     else wcv.dispatchEvent(new PointerEvent('pointerdown', { ...o, pointerId: ev.pointerId, pointerType: ev.pointerType, isPrimary: ev.isPrimary, width: ev.width, height: ev.height, pressure: ev.pressure })); } }
 // the view menu of a pane: picking 카메라 swaps with the pane that has it (picture and viewpoints move together); 3D / 탑 change that pane
 function vpSetView(i, view) { if (!multi()) return; const q = VP.panes[i]; if (!q || q.view === view) return; vpStash();
-  if (view === 'cam') { const c = vpCamPane(); if (c >= 0) { VP.panes[i] = VP.panes[c]; VP.panes[c] = q; if (VP.act === i) VP.act = c; if (VP.hot === i) VP.hot = c; } else { q.view = 'cam'; if (VP.act === i) VP.act = Math.max(0, VP.panes.findIndex(x => x.view !== 'cam')); } }
+  if (view === 'cam') { const c = vpCamPane(); if (c >= 0) { VP.panes[i] = VP.panes[c]; VP.panes[c] = q; if (VP.act === i) VP.act = c; else if (VP.act === c) VP.act = i; if (VP.hot === i) VP.hot = c; else if (VP.hot === c) VP.hot = i; } else { q.view = 'cam'; if (VP.act === i) VP.act = Math.max(0, VP.panes.findIndex(x => x.view !== 'cam')); } }
   else q.view = view;
   if (VP.panes[VP.act].view === 'cam') VP.act = Math.max(0, VP.panes.findIndex(x => x.view !== 'cam'));
   vpSave(); vpLoadActive(); vsz = null; renderAll(); }
@@ -6176,7 +6177,7 @@ function vpSetView(i, view) { if (!multi()) return; const q = VP.panes[i]; if (!
 function vpMax(i) { if (!multi() || !VP.panes[i]) return; const back = VP.max === i; VP.max = back ? null : i; VP.hot = i;
   if (!back && VP.panes[i].view !== 'cam' && i !== VP.act) { vpStash(); VP.act = i; vpLoadActive(); } else vpLayout();
   wsz = null; vsz = null; requestAnimationFrame(() => { wsz = null; vsz = null; renderAll(); }); }
-function setVp(l) { if (l === '2') l = '3'; if (l !== vpLay) VP.max = null; vpLay = l; try { localStorage.setItem('previo.vp', l); } catch (e) {} if (!vpRoom() && l !== '1') toast('화면 여러 개는 넓은 화면(컴퓨터)에서만 돼요'); VP.max = null; $('#app').classList.remove('vp3'); applyVp();
+function setVp(l) { if (l === '2') l = '3'; vpLay = l; try { localStorage.setItem('previo.vp', l); } catch (e) {} if (!vpRoom() && l !== '1') toast('화면 여러 개는 넓은 화면(컴퓨터)에서만 돼요'); VP.max = null; applyVp();
   document.querySelectorAll('#vpLay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vp === vpLay)); }
 const wide = matchMedia('(min-width: 1024px) and (min-height: 640px)'); // tablets and computers: docked inspector, timeline
 const small = () => phone.matches || shortH.matches;
@@ -6208,13 +6209,13 @@ function w2Soon() { if (!vp3() || w2T) return; w2T = setTimeout(() => { w2T = 0;
 function vpDefaultView(view, sz) { if (view === '3d') return { ...(view3d || { tx: 0, ty: 1, tz: -1.5, az: 235, el: 28, dist: 9, fov: 30 }) };
   const s = cur(), { c, r } = framePts(s, true), fov = 18, k = Math.min(sz.W, sz.H) / Math.max(sz.W, sz.H * 0.8) * Math.tan(fov * DEG); return { tx: c.x, ty: 0, tz: c.z, el: 89.9, az: 180, fov, dist: (r + 1.4) / k }; }
 // the panes that are not active, each from its own saved viewpoint, by borrowing the globals drawWorld uses for one draw
-function drawPassive() { if (!vp3()) return; window.__vpDraws = (window.__vpDraws || 0) + 1;
+function drawPassive() { if (!vp3()) return;
   VP.panes.forEach((q, i) => { if (i === VP.act || q.view === 'cam' || !q.el || q.el.hidden) return; const cv = q.el.querySelector('canvas'); if (!cv || !cv.parentElement.clientWidth) return;
-    const save = { v: { ...viewer }, wsz, worldV, worldHandles, gizmoSpot, gridInfo, mode, camSel, selObj, grid: showGrid };
+    const save = { v: { ...viewer }, wsz, worldV, worldHandles, gizmoSpot, gridInfo, mode, camSel, selObj, grid: showGrid, hits: setupHits }; window.__vpDraws = (window.__vpDraws || 0) + 1;
     try { worldCv = cv; w2sz = sizeWorld(); wsz = w2sz; if (!q.v[q.view]) q.v[q.view] = vpDefaultView(q.view, w2sz);
       mode = q.view; camSel = false; selObj = null; showGrid = q.grid; Object.assign(viewer, q.v[q.view]); drawWorld(); }
     catch (e) { console.warn(e); }
-    finally { worldCv = null; Object.assign(viewer, save.v); wsz = save.wsz; worldV = save.worldV; worldHandles = save.worldHandles; gizmoSpot = save.gizmoSpot; gridInfo = save.gridInfo; mode = save.mode; camSel = save.camSel; selObj = save.selObj; showGrid = save.grid; } }); }
+    finally { worldCv = null; Object.assign(viewer, save.v); wsz = save.wsz; worldV = save.worldV; worldHandles = save.worldHandles; gizmoSpot = save.gizmoSpot; gridInfo = save.gridInfo; mode = save.mode; camSel = save.camSel; selObj = save.selObj; showGrid = save.grid; setupHits = save.hits; } }); }
 function drawWorld2() { drawPassive(); } // older name, still called by renderAll
 function flushWorld() { if (worldRaf) { cancelAnimationFrame(worldRaf); worldRaf = 0; } drawWorld(); }
 function drawWorld() {
@@ -6885,7 +6886,9 @@ function topViewer() {
   const s = cur(), { c, r } = framePts(s, true), st = wsz || sizeWorld(), fov = 18, k = Math.min(st.W, st.H) / Math.max(st.W, st.H * 0.8) * Math.tan(fov * DEG);
   tweenViewer({ tx: c.x, ty: 0, tz: c.z, el: 89.9, az: 180, fov, dist: (r + 1.4) / k }, 560);
 }
-const frameViewer = () => mode === 'top' ? topViewer() : mode === '3d' ? fitViewer() : null;
+// a new shot or project: passive panes drop their saved viewpoints and frame it again on their next draw
+function vpForget() { VP.panes.forEach((q, i) => { if (i !== VP.act) q.v = {}; }); }
+const frameViewer = () => { vpForget(); return mode === 'top' ? topViewer() : mode === '3d' ? fitViewer() : null; };
 function setMode(m) {
   if (multi()) { if (m === 'mon') { if (vpCamPane() < 0) vpSetView(VP.act, 'cam'); return; } if (m !== VP.panes[VP.act].view) vpSetView(VP.act, m); return; }
   if (m === mode) return; if (mode === '3d') view3d = { ...viewer }; mode = m;
@@ -6899,7 +6902,9 @@ function setMode(m) {
 // picked a joystick walks that person across the floor relative to your view (speed by how far the thumb goes), turning them to face the way they go.
 // Held keys start slow and reach full speed in under a second; for the camera the speed also follows the distance to the subject.
 const mvKeys = new Set(), joy = { x: 0, y: 0, on: false }; let mvRaf = 0, mvT = 0, mvT0 = 0, mvWarned = false;
-function mvSubj() { return mode === '3d' && selObj && selObj.kind === 'subj' && !placing ? selObj.k : null; }
+// the monitor has the keys: the one-view monitor, or in three views the camera pane when it was pressed last
+function monFocus() { return mode === 'mon' || (multi() && vpCamPane() >= 0 && VP.hot === vpCamPane()); }
+function mvSubj() { return !monFocus() && mode === '3d' && selObj && selObj.kind === 'subj' && !placing ? selObj.k : null; }
 function mvStep(t) {
   if (![...mvKeys].some(k => k !== 'fast' && k !== 'slow') && !joy.on) { mvRaf = 0; changed(true, true); return; }
   const dt = mvT ? Math.min(0.05, (t - mvT) / 1000) : 0.016; mvT = t; const s = cur(), k = mvSubj();
@@ -6950,16 +6955,16 @@ document.addEventListener('keydown', e => {
   if (k === '?' || (k === '/' && e.shiftKey)) { keyHelp(true); e.preventDefault(); return; }
   if (placing || !$('#coach').hidden) return;
   if (view !== 'edit') { if (k === 'b') $('#editBtn').click(); return; }
-  const canMove = mode === 'mon' || !!mvSubj(), look = k.startsWith('Arrow');
-  if (MV_KEY[k] && (look ? !mvSubj() && mode !== 'top' : canMove)) { e.preventDefault(); if (!e.repeat) { moveKey(k, true); mvGo(); } return; }
+  const canMove = monFocus() || !!mvSubj(), look = k.startsWith('Arrow');
+  if (MV_KEY[k] && (look ? !mvSubj() && (mode !== 'top' || monFocus()) : canMove)) { e.preventDefault(); if (!e.repeat) { moveKey(k, true); mvGo(); } return; }
   if (e.repeat) return;
   if (k === '1' || k === '2' || k === '3') { setMode(['3d', 'mon', 'top'][+k - 1]); return; }
-  if (k === 'v') { setMode({ '3d': 'mon', mon: 'top', top: '3d' }[mode]); return; }
-  if (k === 'b' && mode !== 'mon') { buildToggle(); return; }
+  if (k === 'v') { setMode(multi() ? (mode === '3d' ? 'top' : '3d') : { '3d': 'mon', mon: 'top', top: '3d' }[mode]); return; }
+  if (k === 'b' && !monFocus()) { buildToggle(); return; }
   if (PANE_KEY[k] && (isPro() || k !== 'r')) { openPane(pane === PANE_KEY[k] ? null : PANE_KEY[k]); return; }
   if (k === 'z' || k === 'x') { lensStep(k === 'x' ? 1 : -1); return; }
-  if (k === 'g' && mode === 'mon') { guideMenu($('#guideMenu').hidden); return; }
-  if (k === 'f' && mode === 'mon' && isPro()) { $('#gFC').click(); return; }
+  if (k === 'g' && monFocus()) { guideMenu($('#guideMenu').hidden); return; }
+  if (k === 'f' && monFocus() && isPro()) { $('#gFC').click(); return; }
   if (k === 'j' && mode !== 'mon') { setCamMove(camMove === 'free' ? 'axis' : 'free'); return; }
   if (k === 'u') { $('#aimA').click(); return; } if (k === 'o') { $('#levelBtn').click(); return; } if (k === '0') { frameViewer(); return; }
   if (k === 'm' && cur().end) { setKf(kf === 'end' ? 'start' : 'end'); renderAll(); renderWorld(); return; }
@@ -8527,7 +8532,7 @@ document.addEventListener('keydown', e => { if (e.key !== 'F6') return; e.preven
   if (f) f.focus(); else { z.tabIndex = -1; z.focus(); } });
 // passive panes take input themselves (see vpActivate); the view menu and the camera pane's press mark the pane
 ['#world2wrap', '#world3wrap'].forEach(sel => { const w = $(sel);
-  w.addEventListener('pointerdown', e => { const i = VP.panes.findIndex(q => q.el === w); if (i < 0) return; e.preventDefault(); e.stopPropagation(); vpActivate(i, e); }, true);
+  w.addEventListener('pointerdown', e => { const i = VP.panes.findIndex(q => q.el === w); if (i < 0 || ptrs.size > 0) return; e.preventDefault(); e.stopPropagation(); vpActivate(i, e); }, true);
   w.addEventListener('wheel', e => { const i = VP.panes.findIndex(q => q.el === w); if (i < 0) return; e.preventDefault(); e.stopPropagation(); vpActivate(i, e); }, { capture: true, passive: false }); });
 $('#vf').addEventListener('pointerdown', () => { const c = vpCamPane(); if (multi() && c >= 0 && VP.hot !== c) { VP.hot = c; vpLayout(); } }, true);
 $('#worldwrap').addEventListener('pointerdown', () => { if (multi() && VP.hot !== VP.act) { VP.hot = VP.act; vpLayout(); } }, true);
@@ -8665,7 +8670,7 @@ let lessonDone = new Set(); try { lessonDone = new Set(JSON.parse(localStorage.g
 let lessonCur = null;
 // the tutorial can be switched off and on (Settings in its card, or the menu); switching it off remembers the step, on again carries on from there
 let tutOff = false, tutPause = null; try { tutOff = localStorage.getItem('previo.tutoff') === '1'; tutPause = JSON.parse(localStorage.getItem('previo.tutpause') || 'null'); } catch (e) {}
-function tutStop() { clearInterval(tourPoll); $('#coach').hidden = true; $('#tourRing').hidden = true; lessonCur = null; tourI = -1; if (vcam.on) vcamToggle(); }
+function tutStop() { clearInterval(tourPoll); $('#coach').hidden = true; $('#tourRing').hidden = true; lessonCur = null; tourI = -1; if (vcam.on) vcamToggle(); vpTourEnd(); }
 function setTut(on) { tutOff = !on; try { localStorage.setItem('previo.tutoff', on ? '0' : '1'); } catch (e) {} $('#tutSwitch').checked = on;
   if (!on) { if (lessonCur) tutPause = { id: lessonCur.id, i: Math.max(0, tourI) }; try { localStorage.setItem('previo.tutpause', JSON.stringify(tutPause)); } catch (e) {} tutStop(); toast('튜토리얼을 껐어요. 튜토리얼 버튼에서 다시 켤 수 있어요'); }
   else if (tutPause) { const p = tutPause; tutPause = null; try { localStorage.removeItem('previo.tutpause'); } catch (e) {} startLesson(p.id, p.i); } }
@@ -8690,7 +8695,9 @@ async function startCourse(restart) { try { localStorage.setItem('framecontis.to
   setTimeout(() => startLesson((L.find(l => !lessonDone.has(l.id)) || L[0]).id), 450); }
 function startLesson(id, at = 0) { const l = lessons().find(x => x.id === id); if (!l) return;
   if (tutOff) { tutOff = false; try { localStorage.setItem('previo.tutoff', '0'); } catch (e) {} } tutPause = null; try { localStorage.removeItem('previo.tutpause'); } catch (e) {}
+  if (multi()) { vpTour = true; vpLay = '1'; applyVp(); } // lessons point at the one-view stage; the saved layout comes back after
   lessonCur = l; TOUR = l.steps; tour(Math.min(at, l.steps.length - 1)); }
+let vpTour = false; function vpTourEnd() { if (!vpTour) return; vpTour = false; vpLay = '3'; applyVp(); }
 
 /* ---------- the coach: a small bubble with one mission, a glowing ring on what to use ---------- */
 let TOUR = [];
@@ -8713,7 +8720,7 @@ function tourPlace() {
 let tourPoll = 0, tourNext = 0;
 function tour(i) { tourI = i; clearInterval(tourPoll); clearTimeout(tourNext);
   if (i < 0 || i >= TOUR.length) { $('#coach').hidden = true; $('#tourRing').hidden = true; try { localStorage.setItem('framecontis.tour2', '1'); } catch (e) {}
-    if (vcam.on) vcamToggle();
+    if (vcam.on) vcamToggle(); vpTourEnd();
     const l = lessonCur; lessonCur = null;
     if (l && i >= TOUR.length) { lessonDone.add(l.id); try { localStorage.setItem('previo.lessons', JSON.stringify([...lessonDone])); } catch (e) {} syncQuests();
       const L = lessons(), next = L[L.findIndex(x => x.id === l.id) + 1];
@@ -8846,7 +8853,7 @@ function normalizeState() {
   kf = 'start'; kfId = null;
   state.sel = clamp(state.sel | 0, 0, state.shots.length - 1); state.schema = SCHEMA;
 }
-function afterLoad() {
+function afterLoad() { vpForget();
   selObj = null; placing = null; showHeat = false; if (gl) gl.keys = {}; cellCache = { key: '', cells: null };
   if (mode !== '3d') setMode('3d'); setView('edit'); openPane(vpRoom() ? 'cam' : null); // computers open the settings panel from the start (user decision); phones start closed
   buildTicks(); buildStrip(); wsz = sizeWorld(); vsz = null; fitViewer(true); renderAll(); histReset(); syncShared();

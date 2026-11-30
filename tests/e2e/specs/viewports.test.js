@@ -175,3 +175,52 @@ test('grid option is per pane', { timeout: 180_000 }, async () => {
   assert.deepEqual(await p.evaluate(() => VP.panes.map(q => q.grid)), [true, false, true]);
   assert.equal(await p.evaluate(() => document.querySelector('.vpframe[data-vpi="2"] .vpopt button[data-vgrid]')), null, 'the camera pane has no grid button');
 });
+
+// ---- review fixes ----
+const oneViewOk = p => p.evaluate(() => ({ vpm: $('#app').classList.contains('vpm'), seg: getComputedStyle(document.querySelector('.ov-tl')).display !== 'none', world: !$('#worldwrap').hidden && $('#worldwrap').getBoundingClientRect().width > 100, vf: $('#vf').hidden, pip: !$('#pip').hidden }));
+
+test('the 1 button goes back to a working one view', { timeout: 180_000 }, async () => {
+  const { p, errs } = await three();
+  await p.evaluate(() => $('#vpLay [data-vp="1"]').click()); await p.waitForTimeout(500);
+  assert.deepEqual(await oneViewOk(p), { vpm: false, seg: true, world: true, vf: true, pip: true }); assert.deepEqual(errs, []);
+});
+
+test('leaving three views with the camera pane maximized leaves a working one view', { timeout: 180_000 }, async () => {
+  const { p } = await three();
+  await p.evaluate(() => vpMax(2)); await p.waitForTimeout(300);
+  await p.setViewportSize({ width: 900, height: 700 }); await p.waitForTimeout(600);
+  const r = await oneViewOk(p); assert.equal(r.vpm, false); assert.equal(r.world, true); assert.equal(r.vf, true);
+});
+
+test('a passive redraw keeps the top pane\'s shot cameras tappable', { timeout: 180_000 }, async () => {
+  const { p } = await three();
+  await p.evaluate(() => { $('#addBtn').click(); $('#addBtn').click(); }); await p.waitForTimeout(500);
+  const f1 = await rect(p, '.vpframe[data-vpi="1"]'); await p.mouse.click(f1.l + 20, f1.t + f1.h - 20); await p.waitForTimeout(400);
+  const n = await p.evaluate(() => { renderAll(); return setupHits.length; });
+  assert.ok(n > 0, 'setupHits survive the passive 3D draw');
+});
+
+test('camera keys work after pressing the camera pane', { timeout: 180_000 }, async () => {
+  const { p } = await three();
+  const v = await rect(p, '#view'); await p.mouse.click(v.l + v.w / 2, v.t + v.h / 2); await p.waitForTimeout(300);
+  const c0 = await p.evaluate(() => JSON.stringify(cur().cam));
+  await p.keyboard.down('w'); await p.waitForTimeout(500); await p.keyboard.up('w'); await p.waitForTimeout(300);
+  assert.notEqual(await p.evaluate(() => JSON.stringify(cur().cam)), c0);
+});
+
+test('a lesson runs in one view and the three views come back after it', { timeout: 180_000 }, async () => {
+  const { p } = await three();
+  await p.evaluate(() => startLesson('c1')); // opens the tutorial scene first, the lesson starts a moment later
+  await p.waitForFunction(() => lessonCur && lessonCur.id === 'c1', null, { timeout: 8000 }); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => $('#app').classList.contains('vpm')), false);
+  await p.evaluate(() => tutStop()); await p.waitForTimeout(500);
+  assert.equal(await p.evaluate(() => $('#app').classList.contains('vp3')), true);
+  assert.equal(await p.evaluate(() => localStorage.getItem('previo.vp')), null, 'the lesson does not rewrite the saved layout');
+});
+
+test('passive panes reframe on another shot', { timeout: 180_000 }, async () => {
+  const { p } = await three();
+  await p.evaluate(() => $('#addBtn').click()); await p.waitForTimeout(400);
+  await p.evaluate(() => { VP.panes[1].v.top = { tx: 50, ty: 0, tz: 50, el: 89.9, az: 180, fov: 18, dist: 3 }; select(0); }); await p.waitForTimeout(600);
+  assert.notEqual(await p.evaluate(() => VP.panes[1].v.top && VP.panes[1].v.top.tx), 50);
+});
