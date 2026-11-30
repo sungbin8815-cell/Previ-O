@@ -121,3 +121,57 @@ test('large photos are scaled down first; overlay toggles', { timeout: 180_000 }
   assert.equal(await p.evaluate(() => !$('#refOverlay').hidden), true);
   await p.evaluate(() => document.querySelector('[data-sref]').click()); assert.equal(await p.evaluate(() => $('#refOverlay').hidden), true);
 });
+
+// ---- review fixes ----
+test('every size keeps the head whole in the picture, eyes in the upper half', { timeout: 180_000 }, async () => {
+  const { p } = await start(false); await camOpen(p);
+  for (const f of [35, 85]) { await p.evaluate(f => { cur().f = f; changed(true); }, f);
+    for (const k of ['WS', 'FS', 'MLS', 'MS', 'MCU', 'CU']) { await p.click(`#shotPickS [data-ssize="${k}"]`); await p.waitForTimeout(100);
+      const r = await p.evaluate(() => { const s = cur(), o = optics(s), k = afKey(s), v = bodyInFrame(s, k, o), sb = s[k], B = shotBasis(s), q = sub3({ x: sb.x, y: headY(s, sb), z: sb.z }, B.P), z = dot(q, B.f); return { size: autoSize(s, o), t1: v.t1, ey: 0.5 - dot(q, B.u) / z / o.tanV / 2 }; });
+      assert.equal(r.size, k); assert.ok(r.t1 >= 0.97, `${f}mm ${k}: head cut (t1 ${r.t1})`); assert.ok(r.ey < 0.52, `${f}mm ${k}: eyes low (${r.ey})`); } }
+});
+
+test('inside a room the camera stays inside', { timeout: 180_000 }, async () => {
+  const { p } = await start(false); await camOpen(p);
+  await p.evaluate(() => { state.set.room = { py: 12, h: 2.7, fin: 'white' }; changed(true, true); }); await p.waitForTimeout(300);
+  await p.click('#shotPickS [data-ssize="MS"]'); await p.waitForTimeout(200);
+  const r = await p.evaluate(() => { const s = cur(), R = roomInfo(); return { x: s.cam.x, z: s.cam.z, R }; });
+  assert.ok(r.x > r.R.x0 && r.x < r.R.x1 && r.z > r.R.z0 && r.z < r.R.z1, JSON.stringify(r));
+  // a 6 m room has no spot for a wide shot at 35 mm: the camera stays put and the toast says so
+  await p.click('#shotPickS [data-ssize="WS"]'); await p.waitForTimeout(200);
+  const r2 = await p.evaluate(() => ({ x: cur().cam.x, z: cur().cam.z, t: $('#toast').textContent }));
+  assert.deepEqual([r2.x, r2.z], [r.x, r.z]); assert.match(r2.t, /만들 수 없어요/);
+});
+
+test('a photo composes on A when focus is automatic', { timeout: 180_000 }, async () => {
+  const { p } = await start(false);
+  await p.evaluate(() => { const s = cur(); s.B = { ...s.A, on: true, x: s.A.x + 1.5 }; s.afT = 'auto'; changed(true); });
+  await p.evaluate(() => photoApply({ size: 'MS', angle: 'EYE', eye: { x: 0.3, y: 0.3 }, turn: 0 })); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => afKey(cur())), 'A');
+});
+
+test('a portrait photo maps into the frame the way the overlay shows it', { timeout: 180_000 }, async () => {
+  const { p } = await start(false);
+  const r = await p.evaluate(() => { const a = aspectV(); return { mid: photoToFrame({ x: 0.5, y: 0.5 }, 0.75), top: photoToFrame({ x: 0.5, y: 0.5 - 0.5 * 0.75 / a }, 0.75), a }; });
+  assert.ok(Math.abs(r.mid.y - 0.5) < 1e-6 && Math.abs(r.top.y) < 1e-6, JSON.stringify(r));
+});
+
+test('the marking dialog works from the keyboard and Esc closes only it', { timeout: 180_000 }, async () => {
+  const { p } = await start(false); await camOpen(p);
+  await p.evaluate(() => { window.poseLoad = () => Promise.reject(new Error('x')); const c = document.createElement('canvas'); c.width = 800; c.height = 450; return photoUse(c.toDataURL()); });
+  await p.waitForSelector('#photoMark:not([hidden])');
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'pmCanvas');
+  await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
+  assert.equal(await p.evaluate(() => $('#pmApply').disabled), false);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => $('#photoMark').hidden), true); assert.equal(await p.evaluate(() => pane), 'cam', 'the panel stayed open');
+});
+
+test('the overlay belongs to its shot', { timeout: 180_000 }, async () => {
+  const { p } = await start(false);
+  await p.evaluate(() => { window.poseLoad = () => Promise.reject(new Error('x')); const c = document.createElement('canvas'); c.width = 400; c.height = 225; return photoUse(c.toDataURL()); });
+  await p.waitForSelector('#photoMark:not([hidden])'); await p.evaluate(() => markApply({ top: { x: 0.5, y: 0.1 }, bottom: { x: 0.5, y: 0.9 }, part: 'feet' })); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => !$('#refOverlay').hidden), true);
+  await p.evaluate(() => $('#addBtn').click()); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => $('#refOverlay').hidden), true);
+});
