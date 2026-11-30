@@ -59,3 +59,119 @@ test('shrinking below the computer size falls back to one view and comes back', 
   assert.equal(await p.evaluate(() => $('#app').classList.contains('vp3')), true);
   assert.equal(await views(), v0); assert.deepEqual(errs, []);
 });
+
+// ---- Task 2: input in every pane, own viewpoints, view menu ----
+const three = async () => { const r = await open(BIG); after(() => r.b.close()); await blank(r.p, true); await hideCoach(r.p); await r.p.waitForTimeout(500); return r; };
+
+test('dragging a person in the top pane moves it everywhere', { timeout: 180_000 }, async () => {
+  const { p, errs } = await three();
+  const f1 = await rect(p, '.vpframe[data-vpi="1"]');
+  // a press on an empty corner of the top pane makes it the active one
+  await p.mouse.click(f1.l + 20, f1.t + f1.h - 20); await p.waitForTimeout(400);
+  const act = await p.evaluate(() => ({ act: VP.act, mode }));
+  assert.deepEqual(act, { act: 1, mode: 'top' });
+  assert.ok(inside(await rect(p, '#worldwrap'), f1), 'the interactive canvas now covers the top pane');
+  // drag person A in it, starting from where A is drawn
+  const at = await p.evaluate(() => { const s = cur(), q = projW(worldV, { x: s.A.x, y: 0.9, z: s.A.z }), r = $('#world').getBoundingClientRect(); return { x: r.left + q.x, y: r.top + q.y, x0: s.A.x, z0: s.A.z, d0: window.__vpDraws || 0 }; });
+  await p.mouse.move(at.x, at.y); await p.mouse.down(); await p.mouse.move(at.x + 60, at.y + 30, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(500);
+  const moved = await p.evaluate(() => ({ x: cur().A.x, z: cur().A.z, d: window.__vpDraws || 0 }));
+  assert.ok(Math.abs(moved.x - at.x0) + Math.abs(moved.z - at.z0) > 0.05, 'person A moved');
+  assert.ok(moved.d > at.d0, 'the other 3D pane was drawn again');
+  assert.deepEqual(errs, []);
+});
+
+test('each pane keeps its own viewpoint', { timeout: 180_000 }, async () => {
+  const { p } = await three();
+  const f0 = await rect(p, '.vpframe[data-vpi="0"]'), f1 = await rect(p, '.vpframe[data-vpi="1"]');
+  await p.mouse.move(f0.l + 40, f0.t + f0.h - 40); await p.mouse.down(); await p.mouse.move(f0.l + 160, f0.t + f0.h - 40, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(300);
+  const a0 = await p.evaluate(() => viewer.az);
+  await p.mouse.click(f1.l + 20, f1.t + f1.h - 20); await p.waitForTimeout(400);
+  assert.notEqual(await p.evaluate(() => viewer.az), a0);
+  await p.mouse.click(f0.l + 20, f0.t + f0.h - 20); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => VP.act), 0);
+  assert.equal(await p.evaluate(() => viewer.az), a0);
+});
+
+test('picking 카메라 in the top pane swaps with the camera pane', { timeout: 180_000 }, async () => {
+  const { p, errs } = await three();
+  await p.click('.vpframe[data-vpi="1"] button[data-vview="cam"]'); await p.waitForTimeout(500);
+  assert.equal(await p.evaluate(() => VP.panes.map(q => q.view).join()), '3d,cam,top');
+  assert.ok(inside(await rect(p, '#vf'), await rect(p, '.vpframe[data-vpi="1"]')));
+  assert.deepEqual(errs, []);
+});
+
+test('playback with no camera pane shows the camera', { timeout: 180_000 }, async () => {
+  const { p, errs } = await three();
+  await p.click('.vpframe[data-vpi="2"] button[data-vview="3d"]'); await p.waitForTimeout(500);
+  assert.equal(await p.evaluate(() => vpCamPane()), -1);
+  assert.equal(await p.evaluate(() => !$('#pip').hidden), true);
+  assert.ok(await rect(p, '#world3wrap'), 'a third world pane is drawn');
+  await p.evaluate(() => { $('#addBtn').click(); }); await p.waitForTimeout(300);
+  await p.keyboard.press('p'); await p.waitForTimeout(600);
+  const r = await p.evaluate(() => ({ cam: vpCamPane(), vp: vpLay, anim: $('#app').classList.contains('anim') }));
+  await p.keyboard.press('p');
+  assert.ok(r.cam >= 0); assert.equal(r.vp, '3'); assert.equal(r.anim, true); assert.deepEqual(errs, []);
+});
+
+test('monitor drag still pans and 3D drag still orbits', { timeout: 180_000 }, async () => {
+  const { p, errs } = await three();
+  const v = await p.locator('#view').boundingBox(); const pan0 = await p.evaluate(() => cur().cam.pan);
+  await p.mouse.move(v.x + v.width / 2, v.y + v.height / 2); await p.mouse.down(); await p.mouse.move(v.x + v.width / 2 + 80, v.y + v.height / 2, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(300);
+  assert.notEqual(await p.evaluate(() => cur().cam.pan), pan0);
+  const w = await p.locator('#world').boundingBox(); const az0 = await p.evaluate(() => viewer.az);
+  await p.mouse.move(w.x + 40, w.y + w.height - 40); await p.mouse.down(); await p.mouse.move(w.x + 120, w.y + w.height - 40, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(300);
+  assert.notEqual(await p.evaluate(() => viewer.az), az0); assert.deepEqual(errs, []);
+});
+
+// ---- Task 3: splitters, maximize, per-pane options ----
+test('splitters stop at their limits and are remembered', { timeout: 180_000 }, async () => {
+  const { p, errs } = await three();
+  const st = await rect(p, '#stage'), drag = async (sel, x, y) => { const h = await rect(p, sel); await p.mouse.move(h.l + h.w / 2, h.t + h.h / 2); await p.mouse.down(); await p.mouse.move(x, y, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(300); };
+  await drag('.vpsplit[data-axis="x"]', st.l + 5, st.t + 200); assert.equal(await p.evaluate(() => VP.split.x), 0.3);
+  await drag('.vpsplit[data-axis="x"]', st.l + st.w - 5, st.t + 200); assert.equal(await p.evaluate(() => VP.split.x), 0.8);
+  await drag('.vpsplit[data-axis="y"]', st.l + st.w - 60, st.t + 2); assert.equal(await p.evaluate(() => VP.split.y), 0.2);
+  const f0 = await rect(p, '.vpframe[data-vpi="0"]'); assert.ok(f0.w > st.w * 0.7);
+  await p.reload(); await p.waitForTimeout(800);
+  assert.deepEqual(await p.evaluate(() => VP.split), { x: 0.8, y: 0.2 }); assert.deepEqual(errs, []);
+});
+
+test('double-click maximizes a pane and restores it', { timeout: 180_000 }, async () => {
+  const { p, errs } = await three();
+  const st = await rect(p, '#stage'), h1 = await rect(p, '.vpframe[data-vpi="1"] .vphead');
+  await p.mouse.dblclick(h1.l + h1.w * 0.6, h1.t + h1.h / 2); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => VP.max), 1);
+  assert.deepEqual(await rect(p, '.vpframe[data-vpi="1"]'), st);
+  assert.equal(await rect(p, '.vpframe[data-vpi="0"]'), null);
+  const h1b = await rect(p, '.vpframe[data-vpi="1"] .vphead');
+  await p.mouse.dblclick(h1b.l + h1b.w * 0.6, h1b.t + h1b.h / 2); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => VP.max), null);
+  assert.ok(await rect(p, '.vpframe[data-vpi="0"]'));
+  // an empty spot of the active 3D canvas maximizes too
+  const w = await rect(p, '#world'); await p.mouse.dblclick(w.l + 30, w.t + w.h - 30); await p.waitForTimeout(400);
+  const act = await p.evaluate(() => VP.act); assert.equal(act, 1, 'the pane maximized last stays the active one');
+  assert.equal(await p.evaluate(() => VP.max), act);
+  await p.click(`.vpframe[data-vpi="${act}"] .vpmax`); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => VP.max), null);
+  // the camera keeps its own double-click (aim at the focus target)
+  const v = await rect(p, '#view'); await p.mouse.dblclick(v.l + v.w / 2, v.t + v.h / 2); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => VP.max), null); assert.deepEqual(errs, []);
+});
+
+test('layout change clears maximize', { timeout: 180_000 }, async () => {
+  const { p } = await three();
+  await p.click('.vpframe[data-vpi="2"] .vpmax'); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => VP.max), 2);
+  await p.evaluate(() => setVp('1')); await p.waitForTimeout(300); await p.evaluate(() => setVp('3')); await p.waitForTimeout(500);
+  assert.equal(await p.evaluate(() => VP.max), null);
+  assert.ok(await rect(p, '.vpframe[data-vpi="0"]') && await rect(p, '.vpframe[data-vpi="2"]'));
+});
+
+test('grid option is per pane', { timeout: 180_000 }, async () => {
+  const { p } = await three();
+  const b = '.vpframe[data-vpi="1"] .vpopt button[data-vgrid]';
+  assert.equal(await p.getAttribute(b, 'aria-pressed'), 'true');
+  await p.click(b); await p.waitForTimeout(300);
+  assert.equal(await p.getAttribute(b, 'aria-pressed'), 'false');
+  assert.deepEqual(await p.evaluate(() => VP.panes.map(q => q.grid)), [true, false, true]);
+  assert.equal(await p.evaluate(() => document.querySelector('.vpframe[data-vpi="2"] .vpopt button[data-vgrid]')), null, 'the camera pane has no grid button');
+});

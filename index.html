@@ -1745,6 +1745,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .app.vpm #worldwrap,.app.vpm #vf,.app.vpm #world2wrap:not([hidden]),.app.vpm #world3wrap:not([hidden]){display:block;z-index:1}
 .app.vpm .vpassive{cursor:crosshair}
 .app.vpm .ov-tl,.app.vpm #stageInfo{display:none}
+.vpsplit{display:none} .app.vpm .vpsplit:not([hidden]){display:block;position:absolute;z-index:4;touch-action:none} .vpsplit[data-axis="x"]{cursor:col-resize} .vpsplit[data-axis="y"]{cursor:row-resize}
+.vpsplit:hover,.vpsplit.on,.vpsplit:focus-visible{background:var(--line-strong);outline:0}
+.vphead [data-vgrid]{font-size:11px}
 .app.vpm .ov-fs{top:calc(var(--aw-t) + 8px);right:auto;left:calc(var(--aw-l) + var(--aw-w) - 52px)}
 .app.vpm .ov-bl{left:calc(var(--aw-l) + 12px);bottom:auto;top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translateY(-100%)}
 .app.vpm .ov-bc{left:calc(var(--aw-l) + var(--aw-w) / 2);bottom:auto;top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translate(-50%,-100%);max-width:calc(var(--aw-w) - 24px)}
@@ -1866,6 +1869,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="sharedbar glass" id="sharedBar" hidden><span><b>공유받은 프로젝트</b> · 아직 저장 전이에요</span><button class="btn sm primary" id="saveSharedBtn">내 프로젝트로 저장</button></div>
     <div class="vpane" id="wPane" aria-hidden="true"></div><div class="vpane" id="w2Pane" aria-hidden="true"></div>
     <div class="vpframe" data-vpi="0" hidden><div class="vphead"><span class="vpviews" role="group" aria-label="칸 1 시점"><button data-vview="3d" aria-pressed="false">3D</button><button data-vview="top" aria-pressed="false">탑</button><button data-vview="cam" aria-pressed="false">카메라</button></span><span class="vpopt"></span><button class="vpmax" aria-label="이 칸 크게" title="이 칸 크게 (더블클릭)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div><div class="vpframe" data-vpi="1" hidden><div class="vphead"><span class="vpviews" role="group" aria-label="칸 2 시점"><button data-vview="3d" aria-pressed="false">3D</button><button data-vview="top" aria-pressed="false">탑</button><button data-vview="cam" aria-pressed="false">카메라</button></span><span class="vpopt"></span><button class="vpmax" aria-label="이 칸 크게" title="이 칸 크게 (더블클릭)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div><div class="vpframe" data-vpi="2" hidden><div class="vphead"><span class="vpviews" role="group" aria-label="칸 3 시점"><button data-vview="3d" aria-pressed="false">3D</button><button data-vview="top" aria-pressed="false">탑</button><button data-vview="cam" aria-pressed="false">카메라</button></span><span class="vpopt"></span><button class="vpmax" aria-label="이 칸 크게" title="이 칸 크게 (더블클릭)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
+    <div class="vpsplit" data-axis="x" role="separator" aria-orientation="vertical" aria-label="칸 너비 (←→)" tabindex="0" hidden></div><div class="vpsplit" data-axis="y" role="separator" aria-orientation="horizontal" aria-label="오른쪽 칸 높이 (↑↓)" tabindex="0" hidden></div>
     <div class="layer vpassive" id="world3wrap" hidden><canvas id="world3" aria-hidden="true"></canvas></div>
     <div class="layer vpassive" id="world2wrap" aria-label="세트 화면. 누르면 이 칸에서 바로 조작해요."><canvas id="world2" aria-hidden="true"></canvas><span class="vplabel" id="w2Label">탑</span></div>
     <div class="layer" id="worldwrap"><canvas id="world" aria-label="3D 세트. 빈 곳을 드래그하면 시점이 돌아가고, 핀치나 휠로 확대, 두 손가락을 위아래로 밀면 카메라가 앞뒤로 달리합니다. 카메라의 화살표와 고리를 끌면 카메라가 움직입니다."></canvas></div>
@@ -6120,10 +6124,16 @@ function vpUnplace(el) { ['left', 'top', 'width', 'height', 'right', 'bottom'].f
 // which element shows each pane: the camera pane the monitor, the active world pane the interactive canvas, others the passive canvases
 function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document.querySelectorAll('.vpframe')], ww = $('#worldwrap'), vf = $('#vf'), pw = [$('#world2wrap'), $('#world3wrap')];
   if (!st || !fr.length) return;
-  if (!multi()) { fr.forEach(f => f.hidden = true); [ww, vf, ...pw].forEach(vpUnplace); pw.forEach(e => e.hidden = true); app.classList.remove('vpcam'); VP.panes.forEach(q => q.el = null); return; }
+  const sp = [...document.querySelectorAll('.vpsplit')];
+  if (!multi()) { fr.forEach(f => f.hidden = true); sp.forEach(e => e.hidden = true); [ww, vf, ...pw].forEach(vpUnplace); pw.forEach(e => e.hidden = true); app.classList.remove('vpcam'); VP.panes.forEach(q => q.el = null); showGrid = true; return; }
   const R = vpRects(); let k = 0; pw.forEach(e => e.hidden = true);
+  sp.forEach(e => e.hidden = VP.max !== null);
+  if (VP.max === null) { const [a0, a1] = [R[0], R[1]]; vpPlace(sp[0], { l: a0.w - 2, t: 0, w: 8, h: a0.h }); vpPlace(sp[1], { l: a1.l, t: a1.h - 2, w: a1.w, h: 8 });
+    sp[0].setAttribute('aria-valuenow', Math.round(VP.split.x * 100)); sp[1].setAttribute('aria-valuenow', Math.round(VP.split.y * 100)); }
   VP.panes.forEach((q, i) => { const f = fr[i], r = R[i]; f.hidden = !r; f.classList.toggle('act', i === VP.hot); f.dataset.view = q.view;
     f.querySelectorAll('[data-vview]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vview === q.view));
+    const o = f.querySelector('.vpopt'); if (o.dataset.view !== q.view) { o.dataset.view = q.view; o.innerHTML = q.view === 'cam' ? '' : '<button data-vgrid aria-pressed="true" title="바닥 그리드 보이기">그리드</button>'; }
+    const g = o.querySelector('[data-vgrid]'); if (g) g.setAttribute('aria-pressed', q.grid);
     const el = q.view === 'cam' ? vf : i === VP.act ? ww : pw[k++]; q.el = el;
     if (r) vpPlace(f, r);
     if (!r) { if (el === ww || el === vf) el.hidden = true; return; }
@@ -6137,7 +6147,7 @@ function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document
 function applyVp() { const app = $('#app'); if (!app) return; const m3 = vp3(), changed = app.classList.contains('vp3') !== m3 || app.classList.contains('vp2');
   if (changed) { app.classList.remove('vp2'); app.classList.toggle('vp3', m3); app.classList.toggle('vpm', m3); VP.max = null;
     document.querySelectorAll('#vpLay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vp === vpLay));
-    if (m3) { const want = VP.panes[VP.act].view; if (mode !== want) { if (mode === '3d') view3d = { ...viewer }; vpModeBits(want); if (want === 'top') requestAnimationFrame(() => { wsz = null; topViewer(); }); } $('#worldwrap').hidden = false; }
+    if (m3) { const want = VP.panes[VP.act].view; showGrid = VP.panes[VP.act].grid; if (mode !== want) { if (mode === '3d') view3d = { ...viewer }; vpModeBits(want); if (want === 'top') requestAnimationFrame(() => { wsz = null; topViewer(); }); } $('#worldwrap').hidden = false; }
     $('#vf').hidden = mode !== 'mon' && !m3; $('#pip').hidden = mode === 'mon' || m3; }
   vpLayout();
   if (changed || m3) { wsz = null; vsz = null; requestAnimationFrame(() => { wsz = null; vsz = null; renderAll(); }); } }
@@ -6148,7 +6158,7 @@ function vpModeBits(m) { mode = m; $('#stage').dataset.mode = m; document.queryS
 function vpStash() { const q = VP.panes[VP.act]; if (!q || q.view === 'cam' || (mode !== '3d' && mode !== 'top')) return; q.v[mode] = { ...viewer }; if (mode === '3d') view3d = { ...viewer }; }
 // the active pane's viewpoint into the globals, drawn at once so hit-testing (worldV, handles) matches what is on screen
 function vpLoadActive() { const q = VP.panes[VP.act]; cancelAnimationFrame(tw); vpModeBits(q.view); vpLayout(); wsz = null; wsz = sizeWorld();
-  if (!q.v[q.view]) q.v[q.view] = vpDefaultView(q.view, wsz); Object.assign(viewer, q.v[q.view]); syncBars(); flushWorld(); drawPassive(); }
+  if (!q.v[q.view]) q.v[q.view] = vpDefaultView(q.view, wsz); Object.assign(viewer, q.v[q.view]); showGrid = q.grid; syncBars(); flushWorld(); drawPassive(); }
 // a press in a passive pane makes it the active one, then the same press goes on to the interactive canvas now under the pointer
 function vpActivate(i, ev) { if (!multi() || !VP.panes[i] || VP.panes[i].view === 'cam') return; VP.hot = i;
   if (i !== VP.act) { vpStash(); VP.act = i; vpLoadActive(); } else vpLayout();
@@ -6161,7 +6171,11 @@ function vpSetView(i, view) { if (!multi()) return; const q = VP.panes[i]; if (!
   else q.view = view;
   if (VP.panes[VP.act].view === 'cam') VP.act = Math.max(0, VP.panes.findIndex(x => x.view !== 'cam'));
   vpSave(); vpLoadActive(); vsz = null; renderAll(); }
-function setVp(l) { if (l === '2') l = '3'; vpLay = l; try { localStorage.setItem('previo.vp', l); } catch (e) {} if (!vpRoom() && l !== '1') toast('화면 여러 개는 넓은 화면(컴퓨터)에서만 돼요'); VP.max = null; $('#app').classList.remove('vp3'); applyVp();
+// maximize a pane or put it back; a 3D/top pane becomes the active one so it can be worked in while it fills the stage
+function vpMax(i) { if (!multi() || !VP.panes[i]) return; const back = VP.max === i; VP.max = back ? null : i; VP.hot = i;
+  if (!back && VP.panes[i].view !== 'cam' && i !== VP.act) { vpStash(); VP.act = i; vpLoadActive(); } else vpLayout();
+  wsz = null; vsz = null; requestAnimationFrame(() => { wsz = null; vsz = null; renderAll(); }); }
+function setVp(l) { if (l === '2') l = '3'; if (l !== vpLay) VP.max = null; vpLay = l; try { localStorage.setItem('previo.vp', l); } catch (e) {} if (!vpRoom() && l !== '1') toast('화면 여러 개는 넓은 화면(컴퓨터)에서만 돼요'); VP.max = null; $('#app').classList.remove('vp3'); applyVp();
   document.querySelectorAll('#vpLay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vp === vpLay)); }
 const wide = matchMedia('(min-width: 1024px) and (min-height: 640px)'); // tablets and computers: docked inspector, timeline
 const small = () => phone.matches || shortH.matches;
@@ -8516,7 +8530,21 @@ document.addEventListener('keydown', e => { if (e.key !== 'F6') return; e.preven
   w.addEventListener('wheel', e => { const i = VP.panes.findIndex(q => q.el === w); if (i < 0) return; e.preventDefault(); e.stopPropagation(); vpActivate(i, e); }, { capture: true, passive: false }); });
 $('#vf').addEventListener('pointerdown', () => { const c = vpCamPane(); if (multi() && c >= 0 && VP.hot !== c) { VP.hot = c; vpLayout(); } }, true);
 $('#worldwrap').addEventListener('pointerdown', () => { if (multi() && VP.hot !== VP.act) { VP.hot = VP.act; vpLayout(); } }, true);
-document.querySelectorAll('.vpframe').forEach((f, i) => f.querySelector('.vphead').addEventListener('click', e => { const b = e.target.closest('[data-vview]'); if (b) vpSetView(i, b.dataset.vview); }));
+document.querySelectorAll('.vpframe').forEach((f, i) => { const h = f.querySelector('.vphead');
+  h.addEventListener('click', e => { const b = e.target.closest('[data-vview]'); if (b) return vpSetView(i, b.dataset.vview);
+    if (e.target.closest('.vpmax')) return vpMax(i);
+    if (e.target.closest('[data-vgrid]')) { const q = VP.panes[i]; q.grid = !q.grid; vpSave(); if (i === VP.act) showGrid = q.grid; vpLayout(); renderAll(); } });
+  h.addEventListener('dblclick', e => { if (!e.target.closest('button')) vpMax(i); }); });
+// a double-click on an empty spot of the interactive canvas (a press that only turned or slid the view) maximizes its pane
+let vpEmptyDown = false; wcv.addEventListener('pointerdown', () => { vpEmptyDown = !!wDrag && (wDrag.t === 'orbit' || wDrag.t === 'pan'); });
+wcv.addEventListener('dblclick', () => { if (multi() && vpEmptyDown) vpMax(VP.act); });
+// splitters between the panes: drag (or arrow keys) within 0.3–0.8 across and 0.2–0.8 down, kept on the device
+document.querySelectorAll('.vpsplit').forEach(sp => { const ax = sp.dataset.axis; let on = false, raf = 0;
+  const set = v => { VP.split[ax] = +(ax === 'x' ? vpClamp(v, 0.3, 0.8, 0.62) : vpClamp(v, 0.2, 0.8, 0.5)).toFixed(3); if (!raf) raf = requestAnimationFrame(() => { raf = 0; vpLayout(); wsz = null; vsz = null; renderAll(); }); };
+  sp.addEventListener('pointerdown', e => { on = true; sp.classList.add('on'); sp.setPointerCapture(e.pointerId); e.preventDefault(); });
+  sp.addEventListener('pointermove', e => { if (!on) return; const r = $('#stage').getBoundingClientRect(); set(ax === 'x' ? (e.clientX - r.left - VP_GAP / 2) / (r.width - VP_GAP) : (e.clientY - r.top - VP_GAP / 2) / (r.height - VP_GAP)); });
+  const end = () => { if (!on) return; on = false; sp.classList.remove('on'); vpSave(); }; sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end);
+  sp.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!d) return; e.preventDefault(); set(VP.split[ax] + d * 0.02); vpSave(); }); });
 addEventListener('resize', applyVp); applyVp();
 // the stage also changes size without a window resize (timeline height, inspector, palette width): lay the panes out again
 if (window.ResizeObserver) { let vpRo = 0; new ResizeObserver(() => { if (!multi() || vpRo) return; vpRo = requestAnimationFrame(() => { vpRo = 0; vpLayout(); wsz = null; vsz = null; renderAll(); }); }).observe($('#stage')); }
