@@ -92,25 +92,36 @@ test('each pane keeps its own viewpoint', { timeout: 180_000 }, async () => {
   assert.equal(await p.evaluate(() => viewer.az), a0);
 });
 
-test('picking 카메라 in the top pane swaps with the camera pane', { timeout: 180_000 }, async () => {
+test('the three panes are fixed: 3D, top, camera', { timeout: 180_000 }, async () => {
   const { p, errs } = await three();
-  await p.click('.vpframe[data-vpi="1"] button[data-vview="cam"]'); await p.waitForTimeout(500);
-  assert.equal(await p.evaluate(() => VP.panes.map(q => q.view).join()), '3d,cam,top');
-  assert.ok(inside(await rect(p, '#vf'), await rect(p, '.vpframe[data-vpi="1"]')));
+  // each header names its own view only; there is nothing to switch
+  const heads = await p.evaluate(() => [...document.querySelectorAll('.vpframe')].map(f => [...f.querySelectorAll('.vpviews button')].filter(b => b.getBoundingClientRect().width > 0).map(b => b.textContent).join()));
+  assert.deepEqual(heads, ['3D', '탑', '카메라']);
+  // a stored layout with other views still opens fixed
+  await p.evaluate(() => localStorage.setItem('previo.vpstate', JSON.stringify({ panes: [{ view: 'cam' }, { view: '3d' }, { view: 'top' }] }))); await p.reload(); await p.waitForTimeout(1500);
+  assert.equal(await p.evaluate(() => VP.panes.map(q => q.view).join()), '3d,top,cam');
   assert.deepEqual(errs, []);
 });
 
-test('playback with no camera pane shows the camera', { timeout: 180_000 }, async () => {
-  const { p, errs } = await three();
-  await p.click('.vpframe[data-vpi="2"] button[data-vview="3d"]'); await p.waitForTimeout(500);
-  assert.equal(await p.evaluate(() => vpCamPane()), -1);
-  assert.equal(await p.evaluate(() => !$('#pip').hidden), true);
-  assert.ok(await rect(p, '#world3wrap'), 'a third world pane is drawn');
-  await p.evaluate(() => { $('#addBtn').click(); }); await p.waitForTimeout(300);
-  await p.keyboard.press('p'); await p.waitForTimeout(600);
-  const r = await p.evaluate(() => ({ cam: vpCamPane(), vp: vpLay, anim: $('#app').classList.contains('anim') }));
-  await p.keyboard.press('p');
-  assert.ok(r.cam >= 0); assert.equal(r.vp, '3'); assert.equal(r.anim, true); assert.deepEqual(errs, []);
+test('view keys pick the pane instead of changing it', { timeout: 180_000 }, async () => {
+  const { p } = await three();
+  await p.evaluate(() => setMode('top')); await p.waitForTimeout(400);
+  assert.deepEqual(await p.evaluate(() => ({ act: VP.act, mode, views: VP.panes.map(q => q.view).join() })), { act: 1, mode: 'top', views: '3d,top,cam' });
+  await p.evaluate(() => setMode('mon')); await p.waitForTimeout(300);
+  assert.deepEqual(await p.evaluate(() => ({ hot: VP.hot, views: VP.panes.map(q => q.view).join() })), { hot: 2, views: '3d,top,cam' });
+  await p.evaluate(() => setMode('3d')); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => VP.act), 0);
+});
+
+test('the camera pane is worked in where it is', { timeout: 180_000 }, async () => {
+  const { p } = await three();
+  const f2 = await rect(p, '.vpframe[data-vpi="2"]'), v = await rect(p, '#view');
+  assert.ok(inside(v, f2));
+  const pan0 = await p.evaluate(() => cur().cam.pan);
+  await p.mouse.move(v.l + v.w / 2, v.t + v.h / 2); await p.mouse.down(); await p.mouse.move(v.l + v.w / 2 + 60, v.t + v.h / 2, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(300);
+  assert.notEqual(await p.evaluate(() => cur().cam.pan), pan0);
+  assert.ok(inside(await rect(p, '#view'), f2), 'the camera picture did not move to another pane');
+  assert.equal(await p.evaluate(() => VP.panes.map(q => q.view).join()), '3d,top,cam');
 });
 
 test('monitor drag still pans and 3D drag still orbits', { timeout: 180_000 }, async () => {
@@ -237,10 +248,10 @@ test('turning the 3D pane does not redraw the other panes', { timeout: 180_000 }
 test('a hidden 3D pane is not drawn and gets its framing at its real size', { timeout: 180_000 }, async () => {
   const { p } = await three();
   const w0 = await p.evaluate(() => $('#world').width);
-  await p.evaluate(() => vpMax(2)); await p.waitForTimeout(300);
+  await p.evaluate(() => { vpForget(); vpMax(2); }); await p.waitForTimeout(300);
   await p.evaluate(() => { setMode('top'); renderAll(); }); await p.waitForTimeout(400);
   assert.equal(await p.evaluate(() => $('#world').width), w0, 'the hidden canvas was not resized to draw it');
-  assert.equal(await p.evaluate(() => VP.panes[0].v.top || null), null, 'no framing worked out while hidden');
+  assert.equal(await p.evaluate(() => VP.panes[1].v.top || null), null, 'no framing worked out while hidden');
   await p.evaluate(() => vpMax(2)); await p.waitForTimeout(600);
   const r = await p.evaluate(() => { const want = vpDefaultView('top', sizeWorld()); return { got: viewer.dist, want: want.dist }; });
   assert.ok(Math.abs(r.got - r.want) / r.want < 0.05, JSON.stringify(r));
