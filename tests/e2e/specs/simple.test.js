@@ -23,7 +23,7 @@ const camOpen = async p => { await p.evaluate(() => openPane('cam')); await p.wa
 test('each size button gives that size', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(false); await camOpen(p);
   const f0 = (await reading(p)).f;
-  for (const k of ['WS', 'FS', 'MLS', 'MS', 'MCU', 'CU', 'ECU']) { await p.click(`#shotPickS [data-ssize="${k}"]`); await p.waitForTimeout(150); const r = await reading(p); assert.equal(r.size, k); assert.equal(r.f, f0, 'lens unchanged'); }
+  for (const k of ['EWS', 'WS', 'FS', 'MLS', 'MS', 'MCU', 'CU', 'ECU']) { await p.click(`#shotPickS [data-ssize="${k}"]`); await p.waitForTimeout(150); const r = await reading(p); assert.equal(r.size, k); assert.equal(r.f, f0, 'lens unchanged'); }
   await p.screenshot({ path: path.join(OUT, 'simple-shotpick.png') }); assert.deepEqual(errs, []);
 });
 
