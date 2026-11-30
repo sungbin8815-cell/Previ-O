@@ -1726,33 +1726,38 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 }
 .app.vpm #stageInfo{display:none}
 
-/* ---------- phone held sideways (monitor cart pass): one view at a time, held in two hands.
-   Left grip: the camera tools. Right grip: every panel, the storyboard and 더보기. The views (3D · 모니터 · 탑) stay top-left. ---------- */
+/* ---------- phone held sideways (step 7): top bar, one full-width view, and along the bottom the shot numbers (left) and the
+   tabs (right). A tab opens its sheet on the right (see sheetStage); the camera tools are the first row of the camera sheet. ---------- */
+.ctools{display:none}
 @media (orientation:landscape) and (max-height:520px){
-  .app{grid-template-columns:minmax(0,1fr) 64px;grid-template-areas:"bar rail" "stage rail" "shots rail"}
-  .app.docked{grid-template-columns:minmax(0,1fr) min(340px,44vw) 64px;grid-template-areas:"bar bar rail" "stage drawer rail" "shots drawer rail"}
-  .app.boarding .bar{grid-column:1/2} .app.boarding .boardov{grid-column:1/2;grid-row:2/-1}
-  .rail{border-right:0;border-left:1px solid var(--line);padding:4px 2px;gap:0;justify-content:space-between;background:var(--body,#D4D5D7)}
+  .app,.app.docked{grid-template-columns:auto minmax(0,1fr) var(--sheetw,0px);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"bar bar bar" "stage stage drawer" "shots rail rail"}
+  .app.docked{--sheetw:300px}
+  .app.boarding .bar{grid-column:1/-1} .app.boarding .boardov{grid-column:1/-1;grid-row:2/3}
+  .rail{grid-area:rail;flex-direction:row;align-items:stretch;justify-content:flex-end;gap:0;padding:0 4px;height:52px;border:0;border-top:1px solid var(--line);background:var(--sheet);overflow:hidden}
   .rail button[data-pane]:not([data-pane="cam"]){display:flex!important}
-  .rail button[data-pane="rig"]:not(.pro-on *){display:flex}
-  .rail .questb{display:none!important}
-  .rail button,.rail .navx{min-height:40px;padding:0!important;font-size:11px!important;gap:0}
-  .rail button svg,.rail .navx svg{width:18px!important;height:18px!important}
-  #rail .ax-rail button{min-height:40px;padding:0 2px;font-size:11px;gap:0}
-  .rail .navx[aria-pressed="true"] svg{stroke:var(--ink)}
-  /* left grip: the camera tools as a column at the stage's left edge; the pictures start right of it */
-  .stage{background:var(--body,#D4D5D7)}
-  #worldwrap,#vf{left:60px}
-  #camBar{left:0;top:0;bottom:0;width:60px;align-items:stretch;justify-content:center;background:var(--body,#D4D5D7)}
-  #camBar .toolbar{flex-direction:column;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none;gap:2px;padding:0;align-items:center}
-  #camBar .tsep{width:28px;height:1px;background:var(--line)}
-  #camBar .ax-host[data-astryx-theme] button{min-width:52px;min-height:40px;height:40px}
-  #camBar .tsep{margin:0}
-  .ov-tl{left:68px} .ov-rig{left:68px}
-  .stage[data-mode="mon"] #camBar{display:none} .stage[data-mode="mon"] #worldwrap,.stage[data-mode="mon"] #vf{left:0}
-  .ov-bc{left:calc(50% + 30px)}
+  .rail .questb,.rail .rg,.rail kbd{display:none!important}
+  .rail button,.rail .navx{flex:0 1 72px;min-width:48px;min-height:48px;padding:2px 0 0!important;font-size:11px!important;gap:2px;flex-direction:column;justify-content:center}
+  .rail button svg,.rail .navx svg{width:20px!important;height:20px!important}
+  #rail .ax-rail{flex-direction:row!important;height:100%;gap:0} #rail .ax-host{display:flex;flex:0 1 72px;min-width:48px}
+  #rail .ax-rail button{min-height:48px;min-width:48px;width:100%;padding:2px 0 0;font-size:11px;gap:2px}
+  .rail .navx[aria-pressed="true"] svg{stroke:var(--accent)}
+  /* the shot strip becomes a row of number chips beside the tabs */
+  .shots{grid-area:shots;height:52px!important;max-width:40vw;padding:0 4px 0 8px!important;display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)!important;background:var(--sheet)!important;overflow:hidden}
+  .shots .stog,.shots .sl,.shots .tlhead,.shots .tlresize,.shots .stools > :not(#addBtn):not(.ax-host[data-for="addBtn"]),.shots .card canvas,.shots .card .m,.shots .card .grip,.shots .card.add,.shots .tlview{display:none!important}
+  .shots .strip{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0;padding:0;height:44px;align-items:center}
+  .shots .card{min-width:44px!important;width:auto!important;height:40px;display:grid;place-items:center;padding:0 8px!important;border-radius:6px!important;background:var(--raise)!important}
+  .shots .card .no{position:static!important;font:600 13px var(--f-num)!important;text-shadow:none!important}
+  .shots .card[aria-current="true"]{background:color-mix(in srgb,var(--raise),var(--ink) 10%)!important} .shots .card[aria-current="true"]::after{top:auto;bottom:0;height:2px}
+  .shots .stools{margin-left:0}
+  /* one full-width view: no tool column at the left; the camera tools live in the camera sheet */
+  .stage{background:var(--vf)}
+  #camBar{display:none!important}
+  #worldwrap,#vf{left:0}
+  .ov-tl{left:8px} .ov-rig{left:8px}
   .pip{right:8px;bottom:8px}
-  .shots{padding:4px 8px}
+  .ctools{display:flex;gap:4px;flex-wrap:wrap;padding:8px 12px 4px}
+  .ctools button{min-width:44px;min-height:44px;padding:0 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--raise);color:var(--ink);font:500 12px var(--f-body);display:inline-flex;align-items:center;gap:6px}
+  .ctools button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 }
 /* ---------- viewport layouts (computer): wells on the grey body, like monitors on a cart ---------- */
 :root{--body:var(--paper)}
@@ -1990,6 +1995,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="dh"><div class="ico" id="drawerIcon"></div><div class="tt"><h3 id="drawerTitle"></h3></div><nav class="dtabs" id="dTabs" aria-label="도구 전환"><button data-dpane="cam">카메라</button><button data-dpane="rig" data-pro>장비</button><button data-dpane="light">조명</button><button data-dpane="set">세트</button><button data-dpane="shot">샷</button></nav><button class="xbtn" id="drawerClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="insptarget" id="inspTarget"></div>
     <div class="db">
       <section class="pane" data-pane="cam" hidden>
+        <div class="ctools" role="group" aria-label="카메라 도구"><button type="button" data-proxy="#moveModeBtn"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>끌기 / 축</button><button type="button" data-proxy="#levelBtn"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 8.5L3 12l4 3.5M17 8.5l4 3.5-4 3.5"/></svg>수평</button><button type="button" data-proxy="#aimA"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/></svg>A 보기</button><button type="button" data-proxy="#aimB"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/></svg>B 보기</button><button type="button" data-proxy="#fitBtn"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>맞춤</button><button type="button" data-proxy="#buildBtn"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l7-5 7 5v10"/><path d="M10 20v-5h4v5"/></svg>짓기</button></div>
         <div class="ptabs seg kr" role="tablist"><button data-tab="lens">렌즈</button><button data-tab="focus" data-pro>초점</button><button data-tab="expo" data-pro>노출</button><button data-tab="dist" data-pro>거리</button><button data-tab="fmt"><span data-pro>센서</span><span data-simple>화면비</span></button></div>
         <div class="ptab" data-tab="lens">
           <div class="kit" data-pro><select id="kitSel" aria-label="렌즈 키트"></select></div>
@@ -6731,7 +6737,7 @@ function syncRig(o) { const rb = $('#rigBar'), on = rigOpen && rigCan(o); rb.hid
   const r = o.rig || {}, arm = rigTab !== 'head', a = arm && (r['a' + rigTab] || rigArm0(o.pose || 'stand', rigTab));
   rb.innerHTML = `<div class="rt">${[['head', '고개·상체'], ['R', '왼팔'], ['L', '오른팔']].map(([t, n]) => `<button data-rt="${t}" aria-pressed="${rigTab === t}">${n}</button>`).join('')}<span class="sp"></span><button data-rreset ${rigOf(o) ? '' : 'disabled'}>초기화</button><button data-rclose aria-label="세부 조절 닫기">닫기</button></div>`
     + RIG_ROWS[arm ? 'arm' : 'head'].map(([k, lab, min, max]) => { const v = arm ? a[k] : r[k] || 0; return `<div class="xrow"><label>${lab}</label><input type="range" data-rk="${k}" min="${min}" max="${max}" step="5" value="${v}" aria-label="${arm ? (rigTab === 'R' ? '왼팔 ' : '오른팔 ') : ''}${lab}"><output>${Math.round(v)}°</output></div>`; }).join(''); }
-function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget();
+function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget(); try { syncCtools(); } catch (e) {}
   const pb = $('#placeBar'), ob = $('#objBar'), cb = $('#camBar'), mk = mvSubj(); pb.hidden = !placing; if (build.on) { selObj = null; } cb.hidden = !!placing || build.on || craneOn || mode === 'mon' || !!mk;
   $('#movePad').hidden = !(mode === 'mon' || mk) || view !== 'edit'; $('#movePad').classList.toggle('subj', !!mk);
   if (placing) { $('#placeName').textContent = PROPS[placing.o.type].name; const st = $('#placeStat'); st.textContent = placing.why || '놓을 수 있어요'; st.className = 'pstat ' + (placing.why ? 'bad' : 'ok');
@@ -9880,6 +9886,9 @@ $('#dTabs').addEventListener('click', e => { const b = e.target.closest('[data-d
 const moreOpen = open => { $('#moreSheet').hidden = !open; $('#navMore').setAttribute('aria-expanded', open); if (open) { $('#msQuest').textContent = $('#questN') ? $('#questN').textContent : ''; } };
 document.querySelectorAll('#moreSheet [data-icon]').forEach(s => { const svg = $(`#rail button[data-pane="${s.dataset.icon}"] svg`); if (svg) s.innerHTML = svg.outerHTML; });
 $('#navMore').onclick = () => moreOpen($('#moreSheet').hidden);
+// the camera sheet's tool row presses the camera tools themselves (phone)
+$('#drawer').addEventListener('click', e => { const b = e.target.closest('.ctools [data-proxy]'); if (!b) return; const t = $(b.dataset.proxy); if (t) t.click(); syncCtools(); });
+function syncCtools() { document.querySelectorAll('.ctools [data-proxy]').forEach(b => { const t = $(b.dataset.proxy); b.hidden = !t || t.hidden; b.disabled = !!(t && t.disabled); const pr = t && t.getAttribute('aria-pressed'); if (pr) b.setAttribute('aria-pressed', pr); else b.removeAttribute('aria-pressed'); }); }
 $('#moreSheet').addEventListener('click', e => { if (e.target.closest('[data-msclose]')) return moreOpen(false);
   const b = e.target.closest('[data-proxy]'); if (!b) return; const t = document.querySelector(b.dataset.proxy); moreOpen(false); if (t) setTimeout(() => t.click(), 0); }); // after this tap has finished, so menus that close on an outside tap stay open
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#moreSheet').hidden) { e.stopPropagation(); moreOpen(false); } }, true);
