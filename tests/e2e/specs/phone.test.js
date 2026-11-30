@@ -130,12 +130,52 @@ test('typing a number keeps the field visible', { timeout: 180_000 }, async () =
   assert.equal(r.type, 'number'); assert.ok(r.t >= 0 && r.b <= r.h, JSON.stringify(r));
 });
 
-test('slider numbers in the sheet take typed values too', { timeout: 180_000 }, async () => {
-  const { p } = await phoneStart();
-  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'focus'); }); await p.waitForTimeout(500);
-  const sel = await p.evaluate(() => { const o = [...document.querySelectorAll('#drawer output')].find(o => o.id !== 'fOut' && o.getBoundingClientRect().width > 0 && o.previousElementSibling && o.previousElementSibling.matches('input[type=range]')); if (!o) return null; o.dataset.t = '1'; const r = o.previousElementSibling; return { min: +r.min, max: +r.max }; });
-  assert.ok(sel, 'a slider number is on screen');
-  const want = Math.round(sel.min + (sel.max - sel.min) * 0.3);
+test('only numbers that are the slider\'s own value can be typed; looking changes nothing', { timeout: 180_000 }, async () => {
+  const { p, errs } = await phoneStart();
+  // the focus ring shows metres, not its slider position: tapping it opens nothing and changes nothing
+  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'focus'); }); await p.waitForTimeout(400);
+  const fd0 = await p.evaluate(() => cur().fd);
+  await p.click('#fdOut'); await p.waitForTimeout(200); await p.mouse.click(200, 150); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => !!document.querySelector('.numedit')), false); assert.equal(await p.evaluate(() => cur().fd), fd0);
+  // the lens: tapping and leaving without typing keeps the value
+  await p.evaluate(() => paneTab('cam', 'lens')); await p.waitForTimeout(300); const f0 = await p.evaluate(() => cur().f);
+  await p.click('#fOut'); await p.waitForTimeout(200); await p.mouse.click(200, 150); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => cur().f), f0);
+  // a plain number beside a slider takes a typed value
+  await p.evaluate(() => { openPane('light'); paneTab('light', 'add'); }); await p.waitForTimeout(400);
+  for (let i = 0; i < 3; i++) { const btn = await p.$('[data-pane="light"] button[data-fx]:not([data-fx="SUN"])'); if (!btn) { const up = await p.$('[data-pane="light"] [data-fam]'); if (up) await up.click(); await p.waitForTimeout(300); continue; } await btn.click(); break; }
+  await p.waitForTimeout(500); await p.evaluate(() => { selObj = { id: shotLights()[0].id, kind: 'light' }; syncBars(); openPane('light'); }); await p.waitForTimeout(500);
+  const found = await p.evaluate(async () => { for (const pn of ['light', 'set', 'shot', 'cam']) { openPane(pn); for (const b of document.querySelectorAll(`.pane[data-pane="${pn}"] .ptabs button[data-tab]`)) { paneTab(pn, b.dataset.tab); await new Promise(r => setTimeout(r, 120));
+      const o = [...document.querySelectorAll('#drawer output')].find(o => o.id !== 'fOut' && o.getBoundingClientRect().width > 0 && numRange(o)); if (o) { o.dataset.t = '1'; const r = numRange(o); return { min: +r.min, max: +r.max, step: +r.step || 1, q: r.dataset.k ? `#drawer input[type=range][data-k="${r.dataset.k}"]` : r.id ? '#' + r.id : `#drawer input[aria-label="${r.getAttribute('aria-label')}"]` }; } } } return null; });
+  assert.ok(found, 'a plain slider number exists somewhere in the sheets');
+  const want = Math.round((found.min + (found.max - found.min) * 0.3) / found.step) * found.step;
   await p.click('#drawer output[data-t="1"]'); await p.keyboard.press('Control+a'); await p.keyboard.type(String(want)); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
-  assert.equal(await p.evaluate(() => +document.querySelector('#drawer output[data-t="1"]').previousElementSibling.value), want);
+  assert.equal(await p.evaluate(q => +document.querySelector(q).value, found.q), want); assert.deepEqual(errs, []);
+});
+
+test('portrait full keeps the tabs their size; the grip works from the keyboard', { timeout: 180_000 }, async () => {
+  const { p } = await phoneStart(PORT);
+  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('cam'); sheetStage('full'); }); await p.waitForTimeout(500);
+  assert.ok((await rectOf(p, '#rail')).h >= 44);
+  await p.evaluate(() => sheetStage('peek')); await p.focus('#sheetGrip'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => $('#app').dataset.sheet), 'half');
+});
+
+test('the camera sheet has the tape measure in the top view', { timeout: 180_000 }, async () => {
+  const { p } = await phoneStart();
+  await p.evaluate(() => { setMode('top'); openPane('cam'); }); await p.waitForTimeout(500);
+  assert.ok((await rectOf(p, '.ctools [data-proxy="#tapeBtn"]')).w > 0);
+});
+
+test('lesson steps for camera tools point into the camera sheet', { timeout: 180_000 }, async () => {
+  const { p } = await phoneStart();
+  const r = await p.evaluate(() => { const e = stepEl({ el: '#aimA' }); return { pane, inCtools: !!(e && e.closest('.ctools')) }; });
+  assert.deepEqual(r, { pane: 'cam', inCtools: true });
+});
+
+test('the shot chips follow the current shot', { timeout: 180_000 }, async () => {
+  const { p } = await phoneStart();
+  await p.evaluate(() => { for (let i = 0; i < 8; i++) $('#addBtn').click(); }); await p.waitForTimeout(600);
+  const r = await p.evaluate(() => { const c = document.querySelector('#strip .card[aria-current="true"]').getBoundingClientRect(), s = $('#strip').getBoundingClientRect(); return c.left >= s.left - 1 && c.right <= s.right + 1; });
+  assert.equal(r, true);
 });

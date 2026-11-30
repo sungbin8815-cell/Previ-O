@@ -935,10 +935,10 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
 /* phones: an open panel gets its own space instead of covering the picture */
 @media (max-width:719px) and (orientation:portrait){
   .app.docked{grid-template-rows:auto minmax(0,1fr) var(--sheeth,34%) auto;grid-template-areas:"bar" "stage" "drawer" "rail"}
-  .app.docked[data-sheet="half"]{--sheeth:55%} .app.docked[data-sheet="full"]{--sheeth:92%} .app.docked[data-sheet="full"] .drawer{grid-row:2/4;z-index:20}
-  .sheetgrip{display:block;position:absolute;top:0;left:50%;transform:translateX(-50%);width:72px;height:20px;z-index:3;border:0;background:transparent;padding:0;cursor:ns-resize;touch-action:none} .sheetgrip span{display:block;width:40px;height:4px;margin:8px auto 0;border-radius:2px;background:var(--line-strong)} .app.docked .drawer .dh{padding-top:20px}
+  .app.docked[data-sheet="half"]{--sheeth:55%} .app.docked[data-sheet="full"]{--sheeth:55%} .app.docked[data-sheet="full"] .drawer{grid-row:2/4;z-index:20}
+  .sheetgrip{display:block;position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:88px;height:44px;z-index:3;border:0;background:transparent;padding:0;cursor:ns-resize;touch-action:none} .sheetgrip span{display:block;width:40px;height:4px;margin:28px auto 0;border-radius:2px;background:var(--line-strong)} .app.docked .drawer .dh{padding-top:12px}
   .app.docked .shots{display:none}
-  .app.docked .drawer{position:relative;inset:auto;max-height:none;min-height:0;border-radius:var(--r-3) var(--r-3) 0 0;box-shadow:none;animation:none} }
+  .app.docked .drawer{position:relative;inset:auto;max-height:none;min-height:0;border-radius:var(--r-3) var(--r-3) 0 0;box-shadow:none;animation:none;overflow:visible} }
 @media (orientation:landscape) and (max-height:520px){
   .app.docked{grid-template-columns:58px minmax(0,1fr) min(360px,46vw);grid-template-areas:"rail bar bar" "rail stage drawer" "rail shots drawer"}
   .app.docked .drawer{position:relative;inset:auto;width:auto;border-radius:0;box-shadow:none;border-left:1px solid var(--line);animation:none} }
@@ -1736,13 +1736,12 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .app,.app.docked{grid-template-columns:auto minmax(0,1fr) var(--sheetw,0px);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"bar bar bar" "stage stage drawer" "shots rail rail"}
   .app.docked{--sheetw:300px} .app.docked[data-sheet="half"]{--sheetw:50vw}
   .app.docked[data-sheet="full"] .drawer{grid-column:1/-1;z-index:20}
-  .app.docked .drawer{position:relative;inset:auto;width:auto;border-radius:0;box-shadow:none;border-left:1px solid var(--line);animation:none}
-  .sheetgrip{display:block;position:absolute;left:0;top:50%;transform:translateY(-50%);width:20px;height:72px;z-index:3;border:0;background:transparent;padding:0;cursor:ew-resize;touch-action:none}
+  .app.docked .drawer{position:relative;inset:auto;width:auto;border-radius:0;box-shadow:none;border-left:1px solid var(--line);animation:none;overflow:visible}
+  .sheetgrip{display:block;position:absolute;left:-22px;top:50%;transform:translateY(-50%);width:44px;height:72px;z-index:3;border:0;background:transparent;padding:0;cursor:ew-resize;touch-action:none}
   .sheetgrip span{display:block;width:4px;height:40px;margin:0 auto;border-radius:2px;background:var(--line-strong)}
-  .app.docked .drawer .dh{padding-left:20px}
   .app.boarding .bar{grid-column:1/-1} .app.boarding .boardov{grid-column:1/-1;grid-row:2/3}
   .rail{grid-area:rail;flex-direction:row;align-items:stretch;justify-content:flex-end;gap:0;padding:0 4px;height:52px;border:0;border-top:1px solid var(--line);background:var(--sheet);overflow:hidden}
-  .rail button[data-pane]:not([data-pane="cam"]){display:flex!important}
+  .rail button[data-pane]:not([data-pane="cam"]):not([data-pro]){display:flex!important} html:not(.simple) .rail button[data-pane][data-pro]{display:flex!important}
   .rail .questb,.rail .rg,.rail kbd{display:none!important}
   .rail button,.rail .navx{flex:0 1 72px;min-width:48px;min-height:48px;padding:2px 0 0!important;font-size:11px!important;gap:2px;flex-direction:column;justify-content:center}
   .rail button svg,.rail .navx svg{width:20px!important;height:20px!important}
@@ -1753,7 +1752,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .shots{grid-area:shots;height:52px!important;max-width:40vw;padding:0 4px 0 8px!important;display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)!important;background:var(--sheet)!important;overflow:hidden}
   .shots .stog,.shots .sl,.shots .tlhead,.shots .tlresize,.shots .stools > :not(#addBtn):not(.ax-host[data-for="addBtn"]),.shots .card canvas,.shots .card .m,.shots .card .grip,.shots .card.add,.shots .tlview{display:none!important}
   .shots .strip{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0;padding:0;height:44px;align-items:center}
-  .shots .card{min-width:44px!important;width:auto!important;height:40px;display:grid;place-items:center;padding:0 8px!important;border-radius:6px!important;background:var(--raise)!important}
+  .shots .card{min-width:44px!important;width:auto!important;height:44px;display:grid;place-items:center;padding:0 8px!important;border-radius:6px!important;background:var(--raise)!important}
   .shots .card .no{position:static!important;font:600 13px var(--f-num)!important;text-shadow:none!important}
   .shots .card[aria-current="true"]{background:color-mix(in srgb,var(--raise),var(--ink) 10%)!important} .shots .card[aria-current="true"]::after{top:auto;bottom:0;height:2px}
   .shots .stools{margin-left:0}
@@ -2007,7 +2006,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="dh"><div class="ico" id="drawerIcon"></div><div class="tt"><h3 id="drawerTitle"></h3></div><nav class="dtabs" id="dTabs" aria-label="도구 전환"><button data-dpane="cam">카메라</button><button data-dpane="rig" data-pro>장비</button><button data-dpane="light">조명</button><button data-dpane="set">세트</button><button data-dpane="shot">샷</button></nav><button class="xbtn" id="drawerClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="insptarget" id="inspTarget"></div>
     <div class="db">
       <section class="pane" data-pane="cam" hidden>
-        <div class="ctools" role="group" aria-label="카메라 도구"><button type="button" data-proxy="#moveModeBtn"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>끌기 / 축</button><button type="button" data-proxy="#levelBtn"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 8.5L3 12l4 3.5M17 8.5l4 3.5-4 3.5"/></svg>수평</button><button type="button" data-proxy="#aimA"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/></svg>A 보기</button><button type="button" data-proxy="#aimB"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/></svg>B 보기</button><button type="button" data-proxy="#fitBtn"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>맞춤</button><button type="button" data-proxy="#buildBtn"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l7-5 7 5v10"/><path d="M10 20v-5h4v5"/></svg>짓기</button></div>
+        <div class="ctools" role="group" aria-label="카메라 도구"><button type="button" data-proxy="#moveModeBtn"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>끌기 / 축</button><button type="button" data-proxy="#levelBtn"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 8.5L3 12l4 3.5M17 8.5l4 3.5-4 3.5"/></svg>수평</button><button type="button" data-proxy="#aimA"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/></svg>A 보기</button><button type="button" data-proxy="#aimB"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/></svg>B 보기</button><button type="button" data-proxy="#fitBtn"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>맞춤</button><button type="button" data-proxy="#tapeBtn"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v2"/></svg>줄자</button><button type="button" data-proxy="#buildBtn"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l7-5 7 5v10"/><path d="M10 20v-5h4v5"/></svg>짓기</button></div>
         <div class="ptabs seg kr" role="tablist"><button data-tab="lens">렌즈</button><button data-tab="focus" data-pro>초점</button><button data-tab="expo" data-pro>노출</button><button data-tab="dist" data-pro>거리</button><button data-tab="fmt"><span data-pro>센서</span><span data-simple>화면비</span></button></div>
         <div class="ptab" data-tab="lens">
           <div class="kit" data-pro><select id="kitSel" aria-label="렌즈 키트"></select></div>
@@ -6749,7 +6748,7 @@ function syncRig(o) { const rb = $('#rigBar'), on = rigOpen && rigCan(o); rb.hid
   const r = o.rig || {}, arm = rigTab !== 'head', a = arm && (r['a' + rigTab] || rigArm0(o.pose || 'stand', rigTab));
   rb.innerHTML = `<div class="rt">${[['head', '고개·상체'], ['R', '왼팔'], ['L', '오른팔']].map(([t, n]) => `<button data-rt="${t}" aria-pressed="${rigTab === t}">${n}</button>`).join('')}<span class="sp"></span><button data-rreset ${rigOf(o) ? '' : 'disabled'}>초기화</button><button data-rclose aria-label="세부 조절 닫기">닫기</button></div>`
     + RIG_ROWS[arm ? 'arm' : 'head'].map(([k, lab, min, max]) => { const v = arm ? a[k] : r[k] || 0; return `<div class="xrow"><label>${lab}</label><input type="range" data-rk="${k}" min="${min}" max="${max}" step="5" value="${v}" aria-label="${arm ? (rigTab === 'R' ? '왼팔 ' : '오른팔 ') : ''}${lab}"><output>${Math.round(v)}°</output></div>`; }).join(''); }
-function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget(); try { syncCtools(); } catch (e) {}
+function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget(); syncCtools();
   const pb = $('#placeBar'), ob = $('#objBar'), cb = $('#camBar'), mk = mvSubj(); pb.hidden = !placing; if (build.on) { selObj = null; } cb.hidden = !!placing || build.on || craneOn || mode === 'mon' || !!mk;
   $('#movePad').hidden = !(mode === 'mon' || mk) || view !== 'edit'; $('#movePad').classList.toggle('subj', !!mk);
   if (placing) { $('#placeName').textContent = PROPS[placing.o.type].name; const st = $('#placeStat'); st.textContent = placing.why || '놓을 수 있어요'; st.className = 'pstat ' + (placing.why ? 'bad' : 'ok');
@@ -8118,7 +8117,7 @@ function stripFold(fold) {
   try { localStorage.setItem('framecontis.strip', fold ? '0' : '1'); } catch (e) {}
   syncStripCur(); wsz = null; vsz = null; requestAnimationFrame(() => { fitApp(); renderAll(); });
 }
-function syncStripCur() { $('#stripCur').textContent = `S${String(state.sel + 1).padStart(2, '0')} / ${state.shots.length}컷`;
+function syncStripCur() { requestAnimationFrame(() => { const c = document.querySelector('#strip .card[aria-current="true"]'); if (c && shortH.matches) try { c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }); $('#stripCur').textContent = `S${String(state.sel + 1).padStart(2, '0')} / ${state.shots.length}컷`;
   document.querySelectorAll('#tl .tl-seg').forEach(b => b.setAttribute('aria-current', +b.dataset.i === state.sel)); } // the timeline marks the picked shot too
 $('#snav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(state.sel + +b.dataset.nav); });
 $('#stripToggle').onclick = () => stripFold(!$('.shots').classList.contains('folded'));
@@ -8538,9 +8537,10 @@ function sheetStage(st) { const app = $('#app'); if (!st) return app.dataset.she
     if (!moved) return sheetStage(SHEET_STEPS[(SHEET_STEPS.indexOf(sheetStage()) + 1) % 3]);
     const side = shortH.matches, a = $('#app').getBoundingClientRect(), size = side ? a.right - e.clientX : $('#rail').getBoundingClientRect().top - e.clientY, total = side ? a.width : a.height;
     const want = side ? [300, total / 2, total] : [total * 0.34, total * 0.55, total * 0.92]; let bi = 0; want.forEach((w, i) => { if (Math.abs(w - size) < Math.abs(want[bi] - size)) bi = i; }); sheetStage(SHEET_STEPS[bi]); });
-  g.addEventListener('pointercancel', () => { d = null; }); }
+  g.addEventListener('pointercancel', () => { d = null; });
+  g.addEventListener('click', e => { if (e.detail === 0) sheetStage(SHEET_STEPS[(SHEET_STEPS.indexOf(sheetStage()) + 1) % 3]); }); } // Enter / Space
 function placeDrawer() { $('#drawer').style.bottom = ''; $('#app').classList.toggle('docked', !!pane && (phone.matches || shortH.matches)); }
-function openPane(p) { if (p && !pane) { let st = 'peek'; try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } pane = p; $('#drawer').hidden = !p; $('#app').classList.toggle('docked', !!p && (phone.matches || shortH.matches)); $('#app').classList.toggle('paneon', !!p);
+function openPane(p) { if (p && !pane && small()) { let st = 'peek'; try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } pane = p; $('#drawer').hidden = !p; $('#app').classList.toggle('docked', !!p && (phone.matches || shortH.matches)); $('#app').classList.toggle('paneon', !!p);
   document.querySelectorAll('.pane').forEach(x => x.hidden = x.dataset.pane !== p);
   document.querySelectorAll('#rail button').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === p));
   if (p) { $('#drawerTitle').textContent = PANES[p]; $('#drawerIcon').innerHTML = $(`#rail button[data-pane="${p}"] svg`).outerHTML; placeDrawer(); }
@@ -8929,7 +8929,10 @@ let vpTour = false; function vpTourEnd() { if (!vpTour) return; vpTour = false; 
 /* ---------- the coach: a small bubble with one mission, a glowing ring on what to use ---------- */
 let TOUR = [];
 let tourI = -1, tourLoop = false;
-const stepEl = st => { const q = st.elFn ? st.elFn() : st.el, e = q && $(q); return e && !e.hidden && !e.closest('[hidden]') ? e : null; };
+const stepEl = st => { const q = st.elFn ? st.elFn() : st.el, e = q && $(q); if (!e || e.hidden || e.closest('[hidden]')) return null;
+  // on a phone held sideways the camera tools are in the camera sheet: point at the copy there (and open that sheet)
+  if (!e.getBoundingClientRect().width && typeof q === 'string') { const px = document.querySelector(`.ctools [data-proxy="${q}"]`); if (px) { if (pane !== 'cam') openPane('cam'); return px; } }
+  return e; };
 // the ring follows its target every frame; the bubble sits on the stage half away from it, so it never covers it
 function tourPlace() {
   const st = TOUR[tourI], ring = $('#tourRing'), co = $('#coach'); if (!st || co.hidden) { ring.hidden = true; tourLoop = false; return; }
@@ -9914,14 +9917,17 @@ document.querySelectorAll('#moreSheet [data-icon]').forEach(s => { const svg = $
 $('#navMore').onclick = () => moreOpen($('#moreSheet').hidden);
 // numbers in the panels can be typed: tapping a slider's value (or the big lens value) puts a number field in its place.
 // Enter or leaving the field applies it through the slider itself (clamped to its range), Esc cancels, an empty field changes nothing.
-function numRange(out) { if (out.id === 'fOut') return $('#fRange'); const r = out.previousElementSibling; return r && r.matches('input[type=range]') ? r : null; }
+function numRange(out) { if (out.id === 'fOut') return $('#fRange'); const r = out.previousElementSibling; if (!r || !r.matches('input[type=range]')) return null;
+  // only a number that IS the slider's value (maybe with a unit: 40%, 12°): focus rings, stops and clock times show something else
+  const t = (out.textContent || '').trim(); if (!/^-?\d+(\.\d+)?\s*[%°a-zA-Z]*$/.test(t)) return null; return Math.abs(parseFloat(t) - +r.value) <= Math.max(0.51, +r.step || 1) ? r : null; }
 function numEdit(out) { const r = numRange(out); if (!r || r.disabled || out.nextElementSibling && out.nextElementSibling.classList.contains('numedit')) return; const isF = out.id === 'fOut';
   const v0 = isF ? cur().f : parseFloat((out.textContent || '').replace(/[^\d.\-]/g, '')), inp = document.createElement('input');
-  inp.type = 'number'; inp.inputMode = 'decimal'; inp.className = 'numedit'; inp.step = 'any'; if (isFinite(v0)) inp.value = String(+v0.toFixed(2));
+  const neg = +r.min < 0 && !isF; // iPhone's decimal pad has no minus key
+  inp.type = neg ? 'text' : 'number'; inp.inputMode = neg ? 'text' : 'decimal'; if (neg) inp.pattern = '-?[0-9.]*'; inp.className = 'numedit'; inp.step = 'any'; if (isFinite(v0)) inp.value = String(+v0.toFixed(2)); const first = inp.value;
   inp.setAttribute('aria-label', (r.getAttribute('aria-label') || '값') + ' 직접 입력'); out.style.display = 'none'; out.after(inp); inp.focus(); inp.select();
-  const keep = () => { try { inp.scrollIntoView({ block: 'nearest' }); } catch (e) {} }; keep(); if (window.visualViewport) visualViewport.addEventListener('resize', keep);
+  const keep = () => { if (!inp.isConnected) { if (window.visualViewport) visualViewport.removeEventListener('resize', keep); return; } try { inp.scrollIntoView({ block: 'nearest' }); } catch (e) {} }; keep(); if (window.visualViewport) visualViewport.addEventListener('resize', keep);
   let done = false; const end = apply => { if (done) return; done = true; if (window.visualViewport) visualViewport.removeEventListener('resize', keep); const t = inp.value.trim(), v = parseFloat(t); inp.remove(); out.style.display = '';
-    if (!apply || t === '' || !isFinite(v)) return;
+    if (!apply || t === '' || t === first || !isFinite(v)) return;
     if (isF) lensView(); // the lens slider switches the view first, which re-syncs the slider: do that before the new value goes in
     r.value = isF ? f2r(clamp(v, r2f(+r.min), r2f(+r.max))) : clamp(v, +r.min, +r.max); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(false); } });
