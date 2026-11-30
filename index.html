@@ -934,7 +934,9 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
 
 /* phones: an open panel gets its own space instead of covering the picture */
 @media (max-width:719px) and (orientation:portrait){
-  .app.docked{grid-template-rows:auto minmax(150px,1fr) minmax(0,48%) auto;grid-template-areas:"bar" "stage" "drawer" "rail"}
+  .app.docked{grid-template-rows:auto minmax(0,1fr) var(--sheeth,34%) auto;grid-template-areas:"bar" "stage" "drawer" "rail"}
+  .app.docked[data-sheet="half"]{--sheeth:55%} .app.docked[data-sheet="full"]{--sheeth:92%} .app.docked[data-sheet="full"] .drawer{grid-row:2/4;z-index:20}
+  .sheetgrip{display:block;position:absolute;top:0;left:50%;transform:translateX(-50%);width:72px;height:20px;z-index:3;border:0;background:transparent;padding:0;cursor:ns-resize;touch-action:none} .sheetgrip span{display:block;width:40px;height:4px;margin:8px auto 0;border-radius:2px;background:var(--line-strong)} .app.docked .drawer .dh{padding-top:20px}
   .app.docked .shots{display:none}
   .app.docked .drawer{position:relative;inset:auto;max-height:none;min-height:0;border-radius:var(--r-3) var(--r-3) 0 0;box-shadow:none;animation:none} }
 @media (orientation:landscape) and (max-height:520px){
@@ -1728,10 +1730,16 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
 /* ---------- phone held sideways (step 7): top bar, one full-width view, and along the bottom the shot numbers (left) and the
    tabs (right). A tab opens its sheet on the right (see sheetStage); the camera tools are the first row of the camera sheet. ---------- */
-.ctools{display:none}
+.ctools{display:none} .sheetgrip{display:none}
+@media (max-width:719px) and (orientation:portrait){ .app.docked .sheetgrip{display:block} }
 @media (orientation:landscape) and (max-height:520px){
   .app,.app.docked{grid-template-columns:auto minmax(0,1fr) var(--sheetw,0px);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"bar bar bar" "stage stage drawer" "shots rail rail"}
-  .app.docked{--sheetw:300px}
+  .app.docked{--sheetw:300px} .app.docked[data-sheet="half"]{--sheetw:50vw}
+  .app.docked[data-sheet="full"] .drawer{grid-column:1/-1;z-index:20}
+  .app.docked .drawer{position:relative;inset:auto;width:auto;border-radius:0;box-shadow:none;border-left:1px solid var(--line);animation:none}
+  .sheetgrip{display:block;position:absolute;left:0;top:50%;transform:translateY(-50%);width:20px;height:72px;z-index:3;border:0;background:transparent;padding:0;cursor:ew-resize;touch-action:none}
+  .sheetgrip span{display:block;width:4px;height:40px;margin:0 auto;border-radius:2px;background:var(--line-strong)}
+  .app.docked .drawer .dh{padding-left:20px}
   .app.boarding .bar{grid-column:1/-1} .app.boarding .boardov{grid-column:1/-1;grid-row:2/3}
   .rail{grid-area:rail;flex-direction:row;align-items:stretch;justify-content:flex-end;gap:0;padding:0 4px;height:52px;border:0;border-top:1px solid var(--line);background:var(--sheet);overflow:hidden}
   .rail button[data-pane]:not([data-pane="cam"]){display:flex!important}
@@ -1992,6 +2000,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </div>
 
   <aside class="drawer" id="drawer" hidden aria-labelledby="drawerTitle">
+    <button class="sheetgrip" id="sheetGrip" type="button" aria-label="시트 크기: 살짝" title="눌러서 크기 바꾸기 · 끌어서 조절"><span></span></button>
     <div class="dh"><div class="ico" id="drawerIcon"></div><div class="tt"><h3 id="drawerTitle"></h3></div><nav class="dtabs" id="dTabs" aria-label="도구 전환"><button data-dpane="cam">카메라</button><button data-dpane="rig" data-pro>장비</button><button data-dpane="light">조명</button><button data-dpane="set">세트</button><button data-dpane="shot">샷</button></nav><button class="xbtn" id="drawerClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="insptarget" id="inspTarget"></div>
     <div class="db">
       <section class="pane" data-pane="cam" hidden>
@@ -8513,8 +8522,22 @@ document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane));
 let pane = null;
 // phones: an open panel takes its own part of the screen (beside the picture sideways, under it upright) instead of covering it,
 // so what a slider changes stays in view; computers keep the drawer docked on the right as before
+// the phone's settings sheet has three steps: 살짝 (a small part), 반 (half), 전체 (all); a tap on its grip goes to the next step and a
+// drag snaps to the nearest one. Sideways it comes from the right, upright from the bottom. The step is kept for this visit.
+const SHEET_STEPS = ['peek', 'half', 'full'], SHEET_KO = { peek: '살짝', half: '반', full: '전체' };
+function sheetStage(st) { const app = $('#app'); if (!st) return app.dataset.sheet || 'peek'; if (!SHEET_STEPS.includes(st)) st = 'peek';
+  app.dataset.sheet = st; try { sessionStorage.setItem('previo.sheet', st); } catch (e) {} $('#sheetGrip').setAttribute('aria-label', '시트 크기: ' + SHEET_KO[st]);
+  wsz = null; vsz = null; requestAnimationFrame(() => { wsz = null; vsz = null; renderAll(); }); return st; }
+{ const g = $('#sheetGrip'); let d = null;
+  g.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, moved: false }; g.setPointerCapture(e.pointerId); e.preventDefault(); });
+  g.addEventListener('pointermove', e => { if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) d.moved = true; });
+  g.addEventListener('pointerup', e => { if (!d) return; const moved = d.moved; d = null;
+    if (!moved) return sheetStage(SHEET_STEPS[(SHEET_STEPS.indexOf(sheetStage()) + 1) % 3]);
+    const side = shortH.matches, a = $('#app').getBoundingClientRect(), size = side ? a.right - e.clientX : $('#rail').getBoundingClientRect().top - e.clientY, total = side ? a.width : a.height;
+    const want = side ? [300, total / 2, total] : [total * 0.34, total * 0.55, total * 0.92]; let bi = 0; want.forEach((w, i) => { if (Math.abs(w - size) < Math.abs(want[bi] - size)) bi = i; }); sheetStage(SHEET_STEPS[bi]); });
+  g.addEventListener('pointercancel', () => { d = null; }); }
 function placeDrawer() { $('#drawer').style.bottom = ''; $('#app').classList.toggle('docked', !!pane && (phone.matches || shortH.matches)); }
-function openPane(p) { pane = p; $('#drawer').hidden = !p; $('#app').classList.toggle('docked', !!p && (phone.matches || shortH.matches)); $('#app').classList.toggle('paneon', !!p);
+function openPane(p) { if (p && !pane) { let st = 'peek'; try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } pane = p; $('#drawer').hidden = !p; $('#app').classList.toggle('docked', !!p && (phone.matches || shortH.matches)); $('#app').classList.toggle('paneon', !!p);
   document.querySelectorAll('.pane').forEach(x => x.hidden = x.dataset.pane !== p);
   document.querySelectorAll('#rail button').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === p));
   if (p) { $('#drawerTitle').textContent = PANES[p]; $('#drawerIcon').innerHTML = $(`#rail button[data-pane="${p}"] svg`).outerHTML; placeDrawer(); }

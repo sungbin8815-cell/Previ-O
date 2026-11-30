@@ -51,3 +51,52 @@ test('computer-only parts stay off phones', { timeout: 180_000 }, async () => {
   const { p } = await phoneStart();
   assert.deepEqual(await p.evaluate(() => ['.palette', '#cmdBtn', '#vpLay', '.vpframe'].filter(s => [...document.querySelectorAll(s)].some(e => e.getBoundingClientRect().width > 0))), []);
 });
+
+// ---- step 7 task 2: the three-step sheet ----
+const PORT = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+test('sheet opens small on the right and grows in three steps', { timeout: 180_000 }, async () => {
+  const { p, errs } = await phoneStart();
+  await p.evaluate(() => openPane('light')); await p.waitForTimeout(500);
+  const vw = await p.evaluate(() => innerWidth);
+  let d = await rectOf(p, '#drawer'); assert.equal(await p.evaluate(() => $('#app').dataset.sheet), 'peek');
+  assert.ok(Math.abs(d.w - 300) <= 2 && Math.abs(d.r - vw) <= 1, JSON.stringify(d));
+  await p.click('#sheetGrip'); await p.waitForTimeout(400); d = await rectOf(p, '#drawer');
+  assert.equal(await p.evaluate(() => $('#app').dataset.sheet), 'half'); assert.ok(Math.abs(d.w - vw / 2) <= 3, JSON.stringify(d));
+  await p.click('#sheetGrip'); await p.waitForTimeout(400); d = await rectOf(p, '#drawer'); const bar = await rectOf(p, '.bar');
+  assert.equal(await p.evaluate(() => $('#app').dataset.sheet), 'full'); assert.ok(d.l <= 1 && Math.abs(d.t - bar.b) <= 1, JSON.stringify(d));
+  await p.screenshot({ path: path.join(OUT, 'ph7-sheet-full.png') });
+  await p.click('#sheetGrip'); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => $('#app').dataset.sheet), 'peek'); assert.deepEqual(errs, []);
+});
+
+test('dragging the grip snaps to the nearest step', { timeout: 180_000 }, async () => {
+  const { p } = await phoneStart();
+  await p.evaluate(() => openPane('cam')); await p.waitForTimeout(500);
+  const g = await rectOf(p, '#sheetGrip'), vw = await p.evaluate(() => innerWidth);
+  await p.mouse.move(g.l + g.w / 2, g.t + g.h / 2); await p.mouse.down(); await p.mouse.move(vw / 2 - 20, g.t + g.h / 2, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => $('#app').dataset.sheet), 'half');
+});
+
+test('portrait sheet comes up from the bottom', { timeout: 180_000 }, async () => {
+  const { p } = await phoneStart(PORT);
+  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('cam'); }); await p.waitForTimeout(500);
+  const d = await rectOf(p, '#drawer'), rail = await rectOf(p, '#rail'), app = await rectOf(p, '#app');
+  assert.ok(Math.abs(d.b - rail.t) <= 2, JSON.stringify([d, rail])); assert.ok(Math.abs(d.h / app.h - 0.34) < 0.05, d.h / app.h);
+  await p.click('#sheetGrip'); await p.waitForTimeout(400);
+  const d2 = await rectOf(p, '#drawer'); assert.ok(Math.abs(d2.h / app.h - 0.55) < 0.05, d2.h / app.h);
+  await p.screenshot({ path: path.join(OUT, 'ph7-port-sheet.png') });
+});
+
+test('rotating keeps the sheet on screen', { timeout: 180_000 }, async () => {
+  const { p } = await phoneStart();
+  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('set'); sheetStage('full'); }); await p.waitForTimeout(400);
+  await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(700);
+  const d = await rectOf(p, '#drawer'); assert.ok(d.l >= -1 && d.r <= 391 && d.t >= 0 && d.b <= 845 && d.h > 100, JSON.stringify(d));
+});
+
+test('storyboard closes the sheet', { timeout: 180_000 }, async () => {
+  const { p } = await phoneStart();
+  await p.evaluate(() => openPane('set')); await p.waitForTimeout(300);
+  await p.evaluate(() => $('#navBoard').click()); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => $('#drawer').hidden), true);
+});
