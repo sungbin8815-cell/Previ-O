@@ -42,26 +42,43 @@ test('no projects shows templates right away', { timeout: 180_000 }, async () =>
 });
 
 test('long names are cut, not widened', { timeout: 180_000 }, async () => {
-  const { p } = await home(2);
-  await p.evaluate(() => { const l = projects(); l[0].title = '아주 아주 긴 이름의 프로젝트 제목이 여기까지 계속 이어집니다 정말로'; try { localStorage.setItem('frameconti.projects', JSON.stringify(l)); } catch (e) {} mcRecent(); document.querySelector('#mcRecent .hm-pt b').textContent = l[0].title; });
-  const r = await p.evaluate(() => { const a = document.querySelectorAll('#mcRecent .hm-prow'); return [a[0].getBoundingClientRect().width, a[1].getBoundingClientRect().width, getComputedStyle(a[0].querySelector('.hm-pt b')).textOverflow]; });
-  assert.ok(Math.abs(r[0] - r[1]) < 2); assert.equal(r[2], 'ellipsis');
+  for (const opts of [BIG, { device: 'iPhone 13 landscape' }]) {
+    const { p } = await home(1, opts);
+    await p.evaluate(async () => { newProject('아주 아주 긴 이름의 프로젝트 제목이 여기까지 계속 이어집니다 정말로 길어요', Object.keys(TEMPLATES)[0]); await new Promise(r => setTimeout(r, 500)); $('#homeBtn').click(); }); await p.waitForTimeout(800);
+    const r = await p.evaluate(() => { const a = document.querySelectorAll('#mcRecent .hm-prow'), b = a[0].querySelector('.hm-pt b'); return { cut: b.scrollWidth > b.clientWidth, w0: Math.round(a[0].getBoundingClientRect().width), w1: Math.round(a[1].getBoundingClientRect().width) }; });
+    assert.ok(r.cut, 'the long name is cut'); assert.ok(Math.abs(r.w0 - r.w1) <= 1, JSON.stringify(r));
+  }
 });
 
 test('delete asks twice', { timeout: 180_000 }, async () => {
   const { p } = await home(2);
+  const n0 = await p.evaluate(() => projects().length);
   await p.click('#mcRecent .hm-prow:first-child [data-pmenu]'); await p.click('#mcRecent [data-pdel]');
-  assert.equal(await p.evaluate(() => document.querySelectorAll('#mcRecent .hm-prow').length), 2);
+  assert.equal(await p.evaluate(() => projects().length), n0);
   await p.click('#mcRecent [data-pdel]'); await p.waitForTimeout(400);
-  assert.equal(await p.evaluate(() => document.querySelectorAll('#mcRecent .hm-prow').length), 1);
+  assert.equal(await p.evaluate(() => projects().length), n0 - 1);
+  assert.equal(await p.evaluate(() => document.querySelectorAll('#mcRecent .hm-prow').length), n0 - 1);
 });
 
-test('tutorial switch in the menu', { timeout: 180_000 }, async () => {
+test('tutorial switch in the menu follows changes made elsewhere and is kept', { timeout: 180_000 }, async () => {
   const { p } = await home(1);
-  await p.click('#mcMenuBtn'); const t0 = await p.textContent('#mcTutOff');
-  await p.click('#mcTutOff'); await p.waitForTimeout(200);
+  await p.click('#mcMenuBtn'); await p.click('#mcTutOff'); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => localStorage.getItem('previo.tutoff')), '1');
-  await p.click('#mcMenuBtn'); assert.notEqual(await p.textContent('#mcTutOff'), t0);
+  await p.click('#mcMenuBtn'); assert.equal(await p.textContent('#mcTutOff'), '튜토리얼 켜기');
+  await p.evaluate(() => { mcMenu(false); setTut(true); }); // turned back on from the tutorial card
+  await p.click('#mcMenuBtn'); assert.equal(await p.textContent('#mcTutOff'), '튜토리얼 끄기');
+  await p.evaluate(() => mcMenu(false)); await p.click('#mcMenuBtn'); await p.click('#mcTutOff');
+  await p.reload(); await p.waitForTimeout(1200); await p.evaluate(() => { if ($('#startScreen').hidden) $('#homeBtn').click(); }); await p.waitForTimeout(600);
+  await p.click('#mcMenuBtn'); assert.equal(await p.textContent('#mcTutOff'), '튜토리얼 켜기');
+});
+
+test('the tile menu stays inside the recent row on phones', { timeout: 180_000 }, async () => {
+  for (const opts of [{ device: 'iPhone 13 landscape' }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]) {
+    const { p } = await home(2, opts);
+    await p.click('#mcRecent .hm-prow:first-child [data-pmenu]'); await p.waitForTimeout(200);
+    const r = await p.evaluate(() => { const m = document.querySelector('#mcRecent .hm-rmenu').getBoundingClientRect(), row = $('#mcRecent').getBoundingClientRect(), d = document.querySelector('#mcRecent .hm-dots').getBoundingClientRect(); return { inside: m.left >= row.left - 1 && m.right <= row.right + 1 && m.top >= row.top - 1 && m.bottom <= row.bottom + 1, dots: Math.min(d.width, d.height), focus: document.activeElement.closest('.hm-rmenu') !== null }; });
+    assert.ok(r.inside, 'menu inside the row'); assert.ok(r.dots >= 44); assert.ok(r.focus, 'focus moved into the menu');
+  }
 });
 
 test('phone home has no sideways scroll', { timeout: 180_000 }, async () => {

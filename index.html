@@ -1342,13 +1342,15 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;background:#fff;borde
 #mcRecent .hm-popen{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0;width:100%}
 #mcRecent .hm-popen img,#mcRecent .hm-noth{width:100%;height:auto;aspect-ratio:16/9;border-radius:4px}
 #mcRecent .hm-pt b{font-size:13px} #mcRecent .hm-pt small{font-size:12px;color:var(--ink2)}
-#mcRecent .hm-dots{position:absolute;top:4px;right:4px;width:32px;height:32px;background:rgba(13,14,15,.7);color:var(--ink)}
-#mcRecent .hm-rmenu{top:40px}
+#mcRecent .hm-dots{position:absolute;top:0;right:0;width:44px;height:44px;background:color-mix(in srgb,var(--paper) 70%,transparent);color:var(--ink);border-radius:0 4px 0 6px}
+#mcRecent .hm-dots:hover,#mcRecent .hm-dots[aria-expanded="true"]{background:var(--raise)}
+#mcRecent .hm-rmenu{top:46px}
+@media (max-width:719px),(max-height:520px){ #mcRecent .hm-rmenu{top:4px;left:4px;right:48px;min-width:0;padding:4px} #mcRecent .hm-rmenu button{min-height:40px;padding:0 8px} }
 .hm-tline{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .hm-tchip{flex:none;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid var(--line-strong);border-radius:6px;background:var(--raise);color:var(--ink);font:500 13px var(--f-body);white-space:nowrap}
 .hm-tchip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .hm-tchip:hover{border-color:var(--silver)} .hm-tchip.more{background:transparent;border-color:transparent;color:var(--ink2)}
-.hm-list.hm-links{flex-direction:row;flex-wrap:wrap;gap:4px 16px;background:transparent;border-radius:0;overflow:visible}
+.hm-list.hm-links{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px 12px;background:transparent;border-radius:0;overflow:visible}
 .hm-links .hm-row{width:auto;min-height:44px;padding:0 4px!important;background:transparent!important;border:0!important;color:var(--ink2);font-size:13px;gap:8px}
 .hm-links .hm-row:hover{color:var(--ink)} .hm-links .hm-row i{display:none}
 .hm-id b{font-family:var(--f-logo);font-stretch:125%;font-weight:800;letter-spacing:.02em}
@@ -8919,7 +8921,7 @@ let lessonCur = null;
 // the tutorial can be switched off and on (Settings in its card, or the menu); switching it off remembers the step, on again carries on from there
 let tutOff = false, tutPause = null; try { tutOff = localStorage.getItem('previo.tutoff') === '1'; tutPause = JSON.parse(localStorage.getItem('previo.tutpause') || 'null'); } catch (e) {}
 function tutStop() { clearInterval(tourPoll); $('#coach').hidden = true; $('#tourRing').hidden = true; lessonCur = null; tourI = -1; if (vcam.on) vcamToggle(); vpTourEnd(); }
-function setTut(on) { tutOff = !on; try { localStorage.setItem('previo.tutoff', on ? '0' : '1'); } catch (e) {} $('#tutSwitch').checked = on;
+function setTut(on) { tutOff = !on; try { localStorage.setItem('previo.tutoff', on ? '0' : '1'); } catch (e) {} $('#tutSwitch').checked = on; mcTutSync();
   if (!on) { if (lessonCur) tutPause = { id: lessonCur.id, i: Math.max(0, tourI) }; try { localStorage.setItem('previo.tutpause', JSON.stringify(tutPause)); } catch (e) {} tutStop(); toast('튜토리얼을 껐어요. 튜토리얼 버튼에서 다시 켤 수 있어요'); }
   else if (tutPause) { const p = tutPause; tutPause = null; try { localStorage.removeItem('previo.tutpause'); } catch (e) {} startLesson(p.id, p.i); } }
 function syncQuests() { const L = lessons(), n = L.filter(l => lessonDone.has(l.id)).length, all = n >= L.length;
@@ -9320,10 +9322,10 @@ const TPL_ICON = { blank: '<path d="M12 5v14M5 12h14"/>', film: '<rect x="3" y="
 $('#mcTpls').innerHTML = Object.entries(TEMPLATES).map(([k, t]) => `<button class="hm-tpl" data-tpl="${k}"><i aria-hidden="true"><svg viewBox="0 0 24 24">${TPL_ICON[k]}</svg></i><b>${t.name}</b><small>${t.desc}</small></button>`).join('');
 $('#mcTpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (b) newProject(null, b.dataset.tpl); });
 // the home's template line: the same templates in one row, starting a project the same way; the last chip opens the full 새 프로젝트 panel
-$('#hmTpls').innerHTML = Object.entries(TEMPLATES).map(([k, t]) => `<button class="hm-tchip" data-tpl="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${TPL_ICON[k]}</svg>${t.name}</button>`).join('') + '<button class="hm-tchip more" data-tmore>세트 프리셋 · 더 보기</button>';
+$('#hmTpls').innerHTML = Object.entries(TEMPLATES).map(([k, t]) => `<button class="hm-tchip" data-tpl="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${TPL_ICON[k] || TPL_ICON.blank || ''}</svg>${t.name}</button>`).join('') + '<button class="hm-tchip more" data-tmore>세트 프리셋 · 더 보기</button>';
 $('#hmTpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (b) return newProject(null, b.dataset.tpl); if (e.target.closest('[data-tmore]')) $('#mcNew').click(); });
 // tutorial on / off from the home's settings menu (the same switch as the tutorial card's)
-const mcTutSync = () => { $('#mcTutOff').textContent = tutOff ? '튜토리얼 켜기' : '튜토리얼 끄기'; };
+function mcTutSync() { const b = $('#mcTutOff'); if (b) b.textContent = tutOff ? '튜토리얼 켜기' : '튜토리얼 끄기'; } // a function: setTut may run before this line
 $('#mcTutOff').addEventListener('click', () => { setTut(tutOff); mcTutSync(); mcMenu(false); }); mcTutSync();
 $('#mcSets').innerHTML = SET_PRESETS.map(pr => `<button class="hm-card" data-set="${pr.k}"><span class="hm-noimg" data-pthumb="${pr.k}" aria-hidden="true"></span><b>${pr.name}</b><small>${pr.desc}</small></button>`).join('');
 $('#mcSets').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (b) newProject(null, 'set:' + b.dataset.set); });
@@ -9341,18 +9343,19 @@ function mcRecent() { const list = projects().slice(0, 8);
     <span class="hm-pt"><b>${esc(p.title || '제목 없는 씬')}</b><small>${p.shots || 0}컷 · ${mcDate(p.updated)}</small></span></button>
     <button class="hm-dots" data-pmenu="${p.id}" aria-label="${esc(p.title || '프로젝트')} 메뉴" aria-expanded="${mcRowMenu === p.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
     ${mcRowMenu === p.id ? `<div class="hm-rmenu" role="menu"><button role="menuitem" data-open="${p.id}">열기</button><button role="menuitem" class="warn" data-pdel="${p.id}">${mcRowDel ? '정말 삭제할까요?' : '삭제'}</button></div>` : ''}</div>`).join(''); }
+$('#mcRecent').addEventListener('keydown', e => { if (e.key !== 'Escape' || !mcRowMenu) return; e.stopPropagation(); const id = mcRowMenu; mcRowMenu = null; mcRecent(); const b = $(`#mcRecent [data-pmenu="${id}"]`); if (b) b.focus(); });
 $('#mcRecent').addEventListener('click', e => { const o = e.target.closest('[data-open]'), m = e.target.closest('[data-pmenu]'), d = e.target.closest('[data-pdel]');
   if (o) return openProject(o.dataset.open);
-  if (m) { mcRowMenu = mcRowMenu === m.dataset.pmenu ? null : m.dataset.pmenu; clearTimeout(mcRowDel); mcRowDel = 0; return mcRecent(); }
+  if (m) { const id = m.dataset.pmenu; mcRowMenu = mcRowMenu === id ? null : id; clearTimeout(mcRowDel); mcRowDel = 0; mcRecent(); const f = mcRowMenu ? $('#mcRecent .hm-rmenu button') : $(`#mcRecent [data-pmenu="${id}"]`); if (f) f.focus(); return; }
   if (d) { if (!mcRowDel) { mcRowDel = setTimeout(() => { mcRowDel = 0; mcRecent(); }, 3000); return mcRecent(); }
     const gone = d.dataset.pdel; clearTimeout(mcRowDel); mcRowDel = 0; mcRowMenu = null; store.del(gone).catch(err => store.fail(err)).then(() => { if (projId === gone) projId = null; mcSync(); }); } });
 $('#mcAll').onclick = () => $('#mcLoad').click();
 // settings menu: mode and contact moved off the main screen
-const mcMenu = open => { $('#mcMenu').hidden = !open; $('#mcMenuBtn').setAttribute('aria-expanded', open); };
+const mcMenu = open => { if (open) mcTutSync(); $('#mcMenu').hidden = !open; $('#mcMenuBtn').setAttribute('aria-expanded', open); };
 $('#mcMenuBtn').onclick = e => { e.stopPropagation(); mcMenu($('#mcMenu').hidden); };
 document.addEventListener('click', e => { if (!$('#mcMenu').hidden && !e.target.closest('#mcMenu')) mcMenu(false); });
 $('#mcHelp').onclick = () => keyHelp(true);
-function mcSync() { const list = projects(), p = list[0]; mcMenu(false); mcRecent();
+function mcSync() { const list = projects(), p = list[0]; mcMenu(false); mcTutSync(); mcRecent();
   $('#mcResume').hidden = !p; if (p) { $('#mcResumeT').textContent = `${p.title || '제목 없는 씬'} (${mcDate(p.updated)})`; $('#mcResume').dataset.id = p.id; }
   $('#mcLoadT').textContent = list.length ? `저장한 프로젝트 ${list.length}개` : '파일에서 가져오기';
   $('#mcModeBtn').textContent = `${isPro() ? '프로' : '간편'} 모드 · 바꾸기`; $('#mcStat').textContent = list.length ? `이 기기에 프로젝트 ${list.length}개` : '';
