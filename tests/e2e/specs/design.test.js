@@ -33,10 +33,11 @@ test('simple mode uses the same tokens', { timeout: 180_000 }, async () => {
   assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.bar')).backgroundColor), 'rgb(21, 22, 24)');
 });
 
-test('phone grips are dark', { timeout: 180_000 }, async () => {
+test('phone bars are dark', { timeout: 180_000 }, async () => {
   const { b, p } = await open({ device: 'iPhone 13 landscape' }); after(() => b.close());
   await blank(p, true);
-  const bgs = await p.evaluate(() => ['#camBar', '#rail'].map(q => getComputedStyle(document.querySelector(q)).backgroundColor));
+  // step 7: the camera tools moved into the camera sheet; the bars a phone shows are the tab row and the shot chips
+  const bgs = await p.evaluate(() => ['#rail', '.shots'].map(q => getComputedStyle(document.querySelector(q)).backgroundColor));
   for (const c of bgs) assert.ok(['rgb(13, 14, 15)', 'rgb(21, 22, 24)'].includes(c), c);
 });
 
