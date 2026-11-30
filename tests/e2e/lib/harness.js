@@ -4,7 +4,7 @@ const { chromium, devices } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../../..'), NM = process.env.E2E_LIBS || path.resolve(__dirname, '../node_modules');
 const OUT = path.resolve(__dirname, '../out'); fs.mkdirSync(OUT, { recursive: true });
-const MIME = { '.html': 'text/html', '.css': 'text/css', '.js': 'application/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.vrm': 'model/gltf-binary',
+const MIME = { '.html': 'text/html', '.mjs': 'application/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.js': 'application/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.vrm': 'model/gltf-binary',
   '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.hdr': 'application/octet-stream', '.webmanifest': 'application/manifest+json' };
 
 function libPath(rel, root = NM) { const f = path.join(root, rel);

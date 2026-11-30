@@ -1896,6 +1896,14 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sprow button b{font:600 12px var(--f-num);color:var(--ink2)}
 .sprow button[aria-pressed="true"]{border-color:var(--accent);color:var(--ink)} .sprow button[aria-pressed="true"] b{color:var(--accent)}
 @media (pointer:coarse){ .sprow button{min-height:44px} }
+.vfbox{position:relative} .refov{position:absolute;pointer-events:none;opacity:.38;object-fit:cover;z-index:2}
+.photomark{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px} .photomark[hidden]{display:none}
+.pmbox{width:min(720px,100%);max-height:100%;overflow:auto;background:var(--raise);border:1px solid var(--line);border-radius:6px;box-shadow:var(--sh-float);padding:16px;display:flex;flex-direction:column;gap:10px}
+.pmbox h3{margin:0;font:600 15px var(--f-body)} .pmbox p{margin:0;color:var(--ink2);font:500 13px var(--f-body)}
+#pmCanvas{width:100%;border-radius:4px;cursor:crosshair;touch-action:none;background:var(--paper)}
+.pmparts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:500 12px var(--f-body);color:var(--ink2)}
+.pmparts button{min-height:36px;padding:0 12px;border:1px solid var(--line-strong);border-radius:6px;background:transparent;color:var(--ink)} .pmparts button[aria-pressed="true"]{border-color:var(--accent);background:var(--sheet)}
+.pmbtns{display:flex;justify-content:flex-end;gap:8px}
 /* ---------- lens design system (first design meeting, rules 1 and 2): solid panels, three button kinds, one focus ring ---------- */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .glass,.toolbar.glass{background:var(--raise);border:1px solid var(--line-strong);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -1965,7 +1973,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <div class="fclegend" id="fcLegend" hidden aria-label="폴스컬러 범례"><b>폴스컬러 · 스톱 (18% 기준)</b><span style="--c:#e53935"><i style="background:#e53935"></i><em>+5.3↑</em><small>클리핑</small></span><span style="--c:#f2d33a"><i style="background:#f2d33a"></i><em>+4.5</em><small>하이라이트 끝</small></span><span style="--c:#ec79b8"><i style="background:#ec79b8"></i><em>+1</em><small>밝은 피부</small></span><span style="--c:#3fae5a"><i style="background:#3fae5a"></i><em>0</em><small>18% 회색</small></span><span style="--c:#2f5fd0"><i style="background:#2f5fd0"></i><em>−4.5</em><small>어두운 끝</small></span><span style="--c:#6b2c91"><i style="background:#6b2c91"></i><em>−6↓</em><small>블랙</small></span></div>
       <div class="vfbox" id="vfbox">
         <div class="hud t" id="hudTop"></div>
-        <canvas id="view" aria-label="카메라에 찍히는 화면. 드래그하면 팬과 틸트, 두 손가락 위아래나 휠은 달리, 더블클릭은 초점 대상 조준."></canvas>
+        <img class="refov" id="refOverlay" alt="" aria-hidden="true" hidden><canvas id="view" aria-label="카메라에 찍히는 화면. 드래그하면 팬과 틸트, 두 손가락 위아래나 휠은 달리, 더블클릭은 초점 대상 조준."></canvas>
         <div class="hud b"><span class="rec" id="hudL"></span><span id="monInfo"></span><span id="hudB"></span></div>
         <div class="vf-tools"><button id="gThirds" aria-pressed="true" aria-haspopup="menu" aria-expanded="false" title="구도 가이드 (3분할 · 황금비 · 대각선 · 황금나선 …)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg><span class="gl">3분할</span></button><button id="gVcam" aria-pressed="false" title="가상 카메라: 폰을 돌리면 카메라가 따라 돌아요"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9a9 9 0 0 0 0 6M21 9a9 9 0 0 1 0 6"/></svg>가상캠</button><button id="gFC" data-pro aria-pressed="false" title="폴스컬러 노출 표시 켜기/끄기"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 8h16M4 12h16M4 16h16"/></svg>폴스</button></div>
       </div>
@@ -2323,6 +2331,13 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 </div></div>
 <div class="questcard glass" id="questCard" role="dialog" aria-labelledby="questT" hidden><div class="qc-head"><b id="questT">튜토리얼 · 씬 만들기</b><span id="questSum"></span><button class="btn sm ghost" id="questClose" aria-label="닫기">✕</button></div><label class="qc-sw"><input type="checkbox" id="tutSwitch" role="switch"><span>튜토리얼 안내</span><em aria-hidden="true"></em></label><p class="qc-note">빈 방에서 시작해 샷 5개짜리 씬을 미션으로 만들어요. 장마다 다시 할 수 있어요.</p><ol id="questList"></ol><button class="btn sm primary qc-go" id="tutRestart">튜토리얼 씬에서 처음부터</button></div>
 <div class="toast" id="toast" role="status"></div>
+<input type="file" id="photoIn" accept="image/*" hidden>
+<div class="modal photomark" id="photoMark" role="dialog" aria-modal="true" aria-labelledby="pmT" hidden><div class="pmbox">
+  <h3 id="pmT">사진에서 사람을 찾지 못했어요</h3><p id="pmStep">사진에서 머리 꼭대기를 눌러 주세요.</p>
+  <canvas id="pmCanvas" aria-label="사진. 머리 꼭대기와 가장 아래 보이는 곳을 차례로 누르세요."></canvas>
+  <div class="pmparts" role="group" aria-label="아래 점은 몸의 어디인가요"><span>아래 점:</span><button type="button" data-pmpart="feet" aria-pressed="true">발</button><button type="button" data-pmpart="knee" aria-pressed="false">무릎</button><button type="button" data-pmpart="waist" aria-pressed="false">허리</button><button type="button" data-pmpart="chest" aria-pressed="false">가슴</button><button type="button" data-pmpart="chin" aria-pressed="false">턱</button></div>
+  <div class="pmbtns"><button type="button" class="btn sm ghost" id="pmCancel">취소</button><button type="button" class="btn sm" id="pmReset">다시 찍기</button><button type="button" class="btn sm primary" id="pmApply" disabled>적용</button></div>
+</div></div>
 <div class="cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="도구 검색" data-ax-skip hidden><div class="cmdbox"><input id="cmdInput" type="text" role="combobox" aria-expanded="true" aria-controls="cmdList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="도구, 패널, 내보내기 찾기"><div id="cmdList" role="listbox" aria-label="찾은 것"></div></div></div>
 <input type="file" id="fileIn" accept=".previo,.frameconti,application/json" hidden>
 
@@ -2923,8 +2938,8 @@ function autoAngle(s, k = afKey(s)) {
    that reads right is used (the most robust spot). The lens never changes. ---------- */
 const ANG_PHI = { EYE: [0], HIGH: [30, 42, 55], LOW: [-20, -12, -30], BIRD: [82, 75], WORM: [-58, -70, -45] }, SIZE_AIM = { EWS: .5, WS: .5, FS: .5, MLS: .62, MS: .74, MCU: .85, CU: .92, ECU: .97 };
 const SHOT_ANGLES = [['EYE', '아이 레벨'], ['HIGH', '하이'], ['LOW', '로우'], ['BIRD', '버즈아이'], ['WORM', '웜즈아이']];
-function shotPlace(want = {}) { const s = cur(), k = afKey(s), sb = s[k], o = optics(s), eye = headY(s, sb);
-  if (want.dutch !== undefined) { s.cam.roll = want.dutch ? 10 : 0; changed(true); return true; }
+function shotPlace(want = {}) { const s = cur(), k = afKey(s), sb = s[k], o = optics(s), eye = headY(s, sb), commit = () => { if (want.commit !== false) changed(true); };
+  if (want.dutch !== undefined) { s.cam.roll = want.dutch ? 10 : 0; commit(); return true; }
   const size = want.size || autoSize(s, o, k) || 'MS', ang = want.angle || autoAngle(s, k).k, roll = s.cam.roll;
   let dx = s.cam.x - sb.x, dz = s.cam.z - sb.z, L = Math.hypot(dx, dz); if (L < 0.05) { const f = sb.face * DEG; dx = Math.sin(f); dz = Math.cos(f); L = 1; } dx /= L; dz /= L;
   const T = { x: sb.x, y: Math.max(0.1, eye * SIZE_AIM[size]), z: sb.z }, keep = { ...s.cam }, aim0 = SIZE_AIM[size];
@@ -2935,14 +2950,15 @@ function shotPlace(want = {}) { const s = cur(), k = afKey(s), sb = s[k], o = op
     ds.forEach(d => { place(d, a, phiDeg); if (test()) run.push(d); else flush(); }); flush(); return best && best[Math.floor(best.length / 2)]; };
   // the pressed angle at its usual steepness, then steeper / flatter; if no distance reads both, the size wins at eye level
   // looking down shows more below the aim point (and up, more above): the aim height is tried a little higher and lower too
-  for (const ph of ANG_PHI[ang]) for (const da of [0, 0.08, -0.08, 0.16, -0.16]) { T.y = Math.max(0.1, eye * Math.min(1.02, aim0 + da)); const d = pick(ang, ph, () => autoSize(s, o, k) === size && autoAngle(s, k).k === ang); if (d != null) { place(d, ang, ph); changed(true); return true; } }
+  for (const ph of ANG_PHI[ang]) for (const da of [0, 0.08, -0.08, 0.16, -0.16]) { T.y = Math.max(0.1, eye * Math.min(1.02, aim0 + da)); const d = pick(ang, ph, () => autoSize(s, o, k) === size && autoAngle(s, k).k === ang); if (d != null) { place(d, ang, ph); commit(); return true; } }
   T.y = Math.max(0.1, eye * aim0); const d = pick('EYE', 0, () => autoSize(s, o, k) === size);
   if (d == null) { Object.assign(s.cam, keep); toast('이 렌즈로는 그 크기를 만들 수 없어요'); return false; }
-  place(d, 'EYE', 0); toast(`${SIZES[size].ko}에서는 ${SHOT_ANGLES.find(x => x[0] === ang)[1]} 앵글을 만들 수 없어 크기만 맞췄어요`);
-  changed(true); return false; }
+  place(d, 'EYE', 0); if (want.angle) toast(`${SIZES[size].ko}에서는 ${SHOT_ANGLES.find(x => x[0] === ang)[1]} 앵글을 만들 수 없어 크기만 맞췄어요`);
+  commit(); return false; }
 function shotPickHtml(pro) { const sizes = (pro ? SIZE_ORDER : SIZE_ORDER.filter(k => k !== 'EWS'));
   return `<div class="shotpick" role="group" aria-label="샷 크기와 앵글"><div class="sprow" role="group" aria-label="샷 크기">${sizes.map(k => `<button type="button" data-ssize="${k}" aria-pressed="false" title="${SIZES[k].ko}"><b>${k}</b>${SIZES[k].ko}</button>`).join('')}</div>
-    <div class="sprow" role="group" aria-label="앵글">${SHOT_ANGLES.map(([k, n]) => `<button type="button" data-sangle="${k}" aria-pressed="false">${n}</button>`).join('')}<button type="button" data-sdutch aria-pressed="false">더치</button></div></div>`; }
+    <div class="sprow" role="group" aria-label="앵글">${SHOT_ANGLES.map(([k, n]) => `<button type="button" data-sangle="${k}" aria-pressed="false">${n}</button>`).join('')}<button type="button" data-sdutch aria-pressed="false">더치</button></div>
+    <div class="sprow"><button type="button" data-sphoto><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>사진으로 구도</button><button type="button" data-sref aria-pressed="false" hidden>사진 겹치기</button></div></div>`; }
 function syncShotPick() { const s = cur(); if (!s) return; let sz = null, an = null; try { sz = autoSize(s, optics(s)); an = autoAngle(s); } catch (e) {}
   document.querySelectorAll('[data-ssize]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ssize === sz));
   document.querySelectorAll('[data-sangle]').forEach(b => b.setAttribute('aria-pressed', !!an && b.dataset.sangle === an.k));
@@ -8565,7 +8581,7 @@ function toastClear() { const t = $('#toast'); clearTimeout(tt); t.classList.rem
 // the corner monitor is lit (slower), so while dragging it redraws at most every 120 ms
 let pipT = 0, pipTimer = 0;
 function pipSoon() { clearTimeout(pipTimer); const now = performance.now(); if (now - pipT > 120) { pipT = now; drawPip(); } else pipTimer = setTimeout(() => { pipT = performance.now(); drawPip(); }, 120); }
-function renderAll() { boardGen++; syncTlHead(); if (kf === 'end' && kfId !== cur().id) kfReset(); syncKfBar(); syncPanels(); syncHud(); syncBars(); if (view === 'edit') { flushWorld(); drawWorld2(); drawMonitor(); pipSoon(); } }
+function renderAll() { boardGen++; syncTlHead(); if (refURL) refPlace(); if (kf === 'end' && kfId !== cur().id) kfReset(); syncKfBar(); syncPanels(); syncHud(); syncBars(); if (view === 'edit') { flushWorld(); drawWorld2(); drawMonitor(); pipSoon(); } }
 
 /* ---------- tool drawer: beside the stage on wide screens, a bottom sheet over it on phones ---------- */
 const PANES = { cam: '카메라', rig: '카메라 장비', light: '조명', set: '세트 · 인물', shot: '샷' };
@@ -10001,8 +10017,72 @@ function numEdit(out) { const r = numRange(out); if (!r || r.disabled || out.nex
   inp.addEventListener('blur', () => end(true)); }
 $('#drawer').addEventListener('click', e => { const o = e.target.closest('output'); if (o && numRange(o)) numEdit(o); });
 $('#shotPickS').innerHTML = shotPickHtml(false); $('#shotPickP').innerHTML = shotPickHtml(true);
+/* ---------- composition from a photo: MediaPipe pose landmarks (on the device, loaded on first use from vendor/mediapipe) give the size,
+   where the head sits in the frame, which way the person turns and a high / low hint. Without a person (or without the model) two
+   marked points do the same. The photo is never sent anywhere or saved: it only lies faintly over the camera picture. ---------- */
+var poseLM = null, refURL = null; // var: renderAll can run before this line
+async function poseLoad() { if (poseLM) return poseLM; const vision = await import('./vendor/mediapipe/vision_bundle.mjs'), files = await vision.FilesetResolver.forVisionTasks('./vendor/mediapipe/wasm');
+  poseLM = await vision.PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: './vendor/mediapipe/pose_landmarker_lite.task', delegate: 'CPU' }, runningMode: 'IMAGE', numPoses: 3 }); return poseLM; }
+function photoPrep(img) { const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(1, 1280 / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c; }
+// landmarks (normalised, MediaPipe order) → { size, angle, eye: {x, y}, turn: degrees, + is the person's turn to the picture's right }
+function poseToShot(L) { const ok = i => L[i] && L[i].visibility > 0.5 && L[i].y >= 0 && L[i].y <= 1 && L[i].x >= 0 && L[i].x <= 1, mid = (a, b) => ({ x: (L[a].x + L[b].x) / 2, y: (L[a].y + L[b].y) / 2 });
+  const nose = L[0], sh = mid(11, 12), shW = Math.abs(L[11].x - L[12].x), eye = ok(2) && ok(5) ? mid(2, 5) : { x: nose.x, y: nose.y };
+  const crown = nose.y - Math.max(0.02, (sh.y - nose.y) * 0.9), ank = ok(27) || ok(28) ? Math.max(ok(27) ? L[27].y : 0, ok(28) ? L[28].y : 0) : null;
+  let size; if (ank !== null) { const span = ank - crown; size = span < SIZE_RULES.ews ? 'EWS' : span < SIZE_RULES.ws ? 'WS' : 'FS'; }
+  else if (ok(25) || ok(26)) size = 'MLS'; else if (ok(23) || ok(24)) size = 'MS'; else if (ok(11) || ok(12)) size = sh.y < 0.85 ? 'MCU' : 'CU'; else size = nose.y - crown > 0.3 ? 'ECU' : 'CU';
+  let angle = 'EYE'; if (ank !== null && (ok(23) || ok(24))) { const hip = mid(23, 24).y, r = (hip - crown) / Math.max(0.01, ank - hip); angle = r > 1.3 ? 'HIGH' : r < 0.75 ? 'LOW' : 'EYE'; }
+  const torso = ok(23) || ok(24) ? Math.abs(mid(23, 24).y - sh.y) : Math.max(0.05, (sh.y - nose.y) * 2.2), off = shW > 1e-3 ? (nose.x - sh.x) / shW : 0;
+  let turn = Math.max(-80, Math.min(80, off * 90)); if (shW / torso < 0.35) turn = off >= 0 ? 90 : -90;
+  return { size, angle, eye, turn: Math.round(turn) }; }
+// two marked points (head top, lowest visible point) and what that point is → the same shape
+const PART_FRAC = { feet: 1, knee: 0.72, waist: 0.48, chest: 0.28, chin: 0.13 }, PART_SIZE = { knee: 'MLS', waist: 'MS', chest: 'MCU', chin: 'CU' };
+function markToShot(top, bottom, part) { const span = Math.max(0.02, bottom.y - top.y), body = span / PART_FRAC[part];
+  const size = part === 'feet' ? (span < SIZE_RULES.ews ? 'EWS' : span < SIZE_RULES.ws ? 'WS' : 'FS') : PART_SIZE[part];
+  return { size, angle: 'EYE', eye: { x: top.x, y: top.y + body * 0.065 }, turn: null }; }
+// put the person's eyes at (x, y) of the frame by turning the camera (pan / tilt), a few Newton steps on the projected position
+function frameHeadAt(x, y, k) { const s = cur(), sb = s[k], E = { x: sb.x, y: headY(s, sb), z: sb.z }, o = optics(s);
+  const at = () => { const B = shotBasis(s), q = sub3(E, B.P), z = dot(q, B.f); return { x: 0.5 + dot(q, B.r) / z / o.tanH / 2, y: 0.5 - dot(q, B.u) / z / o.tanV / 2 }; };
+  for (let i = 0; i < 10; i++) { const a = at(), ex = a.x - x, ey = a.y - y; if (Math.hypot(ex, ey) < 0.004) break;
+    s.cam.pan += 0.5; const ap = at(); s.cam.pan -= 0.5; s.cam.tilt += 0.5; const at2 = at(); s.cam.tilt -= 0.5;
+    const jx = (ap.x - a.x) / 0.5, jy = (at2.y - a.y) / 0.5; if (Math.abs(jx) > 1e-6) s.cam.pan -= ex / jx; if (Math.abs(jy) > 1e-6) s.cam.tilt = Math.max(-89, Math.min(89, s.cam.tilt - ey / jy)); }
+  s.cam.pan = +wrap180(s.cam.pan).toFixed(2); s.cam.tilt = +s.cam.tilt.toFixed(2); }
+function photoApply(r) { const s = cur(), k = afKey(s), sb = s[k];
+  shotPlace({ size: r.size, angle: r.angle, commit: false }); const hx = Math.min(0.92, Math.max(0.08, r.eye.x)), hy = Math.min(0.92, Math.max(0.08, r.eye.y)); frameHeadAt(hx, hy, k);
+  // moving the head to its place in the frame changes how much body shows: step the camera in or out (on its line to the person) until the size reads right again
+  const order = SIZE_ORDER, want = order.indexOf(r.size);
+  for (let i = 0; i < 24; i++) { const now = order.indexOf(autoSize(s, optics(s), k)); if (now === want || now < 0) break; const f = now > want ? 1.07 : 0.94;
+    s.cam.x = +(sb.x + (s.cam.x - sb.x) * f).toFixed(3); s.cam.z = +(sb.z + (s.cam.z - sb.z) * f).toFixed(3); frameHeadAt(hx, hy, k); }
+  if (r.turn !== null && r.turn !== undefined) { const B = shotBasis(s), tc = { x: s.cam.x - sb.x, z: s.cam.z - sb.z }, L = Math.hypot(tc.x, tc.z) || 1, rh = Math.hypot(B.r.x, B.r.z) || 1, t = r.turn * DEG;
+    const fx = tc.x / L * Math.cos(t) + B.r.x / rh * Math.sin(t), fz = tc.z / L * Math.cos(t) + B.r.z / rh * Math.sin(t); sb.face = Math.round((Math.atan2(fx, fz) / DEG + 360) % 360); }
+  changed(true); refShow(true); toast(`사진 구도를 맞췄어요 · ${SIZES[autoSize(s, optics(s))] ? SIZES[autoSize(s, optics(s))].ko : ''}`); }
+function refShow(on) { const ov = $('#refOverlay'); if (on && refURL) { ov.src = refURL; } ov.hidden = !(on && refURL); document.querySelectorAll('[data-sref]').forEach(b => { b.hidden = !refURL; b.setAttribute('aria-pressed', !ov.hidden); }); refPlace(); }
+function refPlace() { const ov = $('#refOverlay'), v = $('#view'); if (ov.hidden || !v) return; Object.assign(ov.style, { left: v.offsetLeft + 'px', top: v.offsetTop + 'px', width: v.offsetWidth + 'px', height: v.offsetHeight + 'px' }); }
+addEventListener('resize', () => refPlace());
+async function photoUse(url) { refURL = url; const img = new Image(); img.src = url; await img.decode(); const cv = photoPrep(img); let L = null;
+  toast('사진에서 사람을 찾는 중…');
+  try { const lm = await poseLoad(), res = lm.detect(cv), all = res && res.landmarks || [];
+    const area = q => { const xs = q.map(p => p.x), ys = q.map(p => p.y); return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)); };
+    L = all.sort((a, b) => area(b) - area(a))[0] || null; } catch (e) { console.info('pose model unavailable, two-point marking', e && e.message); }
+  if (L) return photoApply(poseToShot(L));
+  markOpen(cv); }
+// the two-point dialog
+let pm = { pts: [], part: 'feet', cv: null };
+function markOpen(cv) { pm = { pts: [], part: 'feet', cv }; const c = $('#pmCanvas'); c.width = cv.width; c.height = cv.height; markDraw(); $('#photoMark').hidden = false; $('#pmApply').disabled = true;
+  document.querySelectorAll('[data-pmpart]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pmpart === 'feet')); }
+function markDraw() { const c = $('#pmCanvas'), x = c.getContext('2d'); x.drawImage(pm.cv, 0, 0); x.fillStyle = '#C9DD4F'; x.strokeStyle = '#0D0E0F'; x.lineWidth = 3;
+  pm.pts.forEach(p => { x.beginPath(); x.arc(p.x * c.width, p.y * c.height, Math.max(6, c.width / 90), 0, 7); x.fill(); x.stroke(); });
+  $('#pmStep').textContent = pm.pts.length === 0 ? '사진에서 머리 꼭대기를 눌러 주세요.' : pm.pts.length === 1 ? '이제 가장 아래 보이는 곳(발, 또는 잘린 곳)을 눌러 주세요.' : '아래 점이 몸의 어디인지 고르고 「적용」을 눌러요.'; $('#pmApply').disabled = pm.pts.length < 2; }
+function markApply(m) { $('#photoMark').hidden = true; const [a, b] = m.top.y <= m.bottom.y ? [m.top, m.bottom] : [m.bottom, m.top]; photoApply(markToShot(a, b, m.part)); }
+$('#pmCanvas').addEventListener('pointerdown', e => { const r = e.currentTarget.getBoundingClientRect(); if (pm.pts.length >= 2) pm.pts = []; pm.pts.push({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); markDraw(); });
+$('#photoMark').addEventListener('click', e => { const b = e.target.closest('[data-pmpart]'); if (b) { pm.part = b.dataset.pmpart; document.querySelectorAll('[data-pmpart]').forEach(x => x.setAttribute('aria-pressed', x === b)); } });
+$('#pmReset').onclick = () => { pm.pts = []; markDraw(); }; $('#pmCancel').onclick = () => { $('#photoMark').hidden = true; };
+$('#pmApply').onclick = () => { if (pm.pts.length >= 2) markApply({ top: pm.pts[0], bottom: pm.pts[1], part: pm.part }); };
+$('#photoMark').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); $('#photoMark').hidden = true; } });
+$('#photoIn').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; const rd = new FileReader(); rd.onload = () => photoUse(rd.result).catch(er => { console.warn(er); toast('사진을 읽지 못했어요'); }); rd.readAsDataURL(f); });
 $('#drawer').addEventListener('click', e => { const b = e.target.closest('[data-ssize],[data-sangle],[data-sdutch]'); if (!b) return;
   if (b.dataset.ssize) shotPlace({ size: b.dataset.ssize }); else if (b.dataset.sangle) shotPlace({ angle: b.dataset.sangle }); else shotPlace({ dutch: b.getAttribute('aria-pressed') !== 'true' }); syncShotPick(); });
+$('#drawer').addEventListener('click', e => { if (e.target.closest('[data-sphoto]')) $('#photoIn').click(); else if (e.target.closest('[data-sref]')) refShow($('#refOverlay').hidden); });
 // the camera sheet's tool row presses the camera tools themselves (phone)
 $('#drawer').addEventListener('click', e => { const b = e.target.closest('.ctools [data-proxy]'); if (!b) return; const t = $(b.dataset.proxy); if (t) t.click(); syncCtools(); });
 function syncCtools() { document.querySelectorAll('.ctools [data-proxy]').forEach(b => { const t = $(b.dataset.proxy); b.hidden = !t || t.hidden; b.disabled = !!(t && t.disabled); const pr = t && t.getAttribute('aria-pressed'); if (pr) b.setAttribute('aria-pressed', pr); else b.removeAttribute('aria-pressed'); }); }
