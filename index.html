@@ -1744,6 +1744,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .vpmax svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
 .app.vpm #worldwrap,.app.vpm #vf,.app.vpm #world2wrap:not([hidden]),.app.vpm #world3wrap:not([hidden]){display:block;z-index:1}
 .app.vpm .vpassive{cursor:crosshair}
+.app.vpm #vf{overflow:hidden}
 .app.vpm .ov-tl,.app.vpm #stageInfo{display:none}
 .vpsplit{display:none} .app.vpm .vpsplit:not([hidden]){display:block;position:absolute;z-index:4;touch-action:none} .vpsplit[data-axis="x"]{cursor:col-resize} .vpsplit[data-axis="y"]{cursor:row-resize}
 .vpsplit:hover,.vpsplit.on,.vpsplit:focus-visible{background:var(--line-strong);outline:0}
@@ -7097,7 +7098,7 @@ function drawSurround(s, o) {
 // small live monitor in the corner of the 3D and top views
 function drawPip() {
   const cv = $('#pip'); if (mode === 'mon') { $('#camBar').style.maxWidth = ''; return; }
-  const st = $('#vf'), asp = aspectV(), dpr = devicePixelRatio || 1;
+  const st = multi() || !$('#vf').clientWidth ? $('#worldwrap') : $('#vf'), asp = aspectV(), dpr = devicePixelRatio || 1; // three views: sized on the pane it sits in
   let W = clamp(st.clientWidth * 0.3, 110, 300), H = W / asp; const mh = st.clientHeight * 0.34; if (H > mh) { H = mh; W = H * asp; }
   W = Math.round(W); H = Math.round(H);
   if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
