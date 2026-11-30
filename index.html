@@ -1925,7 +1925,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <button id="uiModeBtn" role="menuitem"></button><button id="tourBtn" role="menuitem">튜토리얼</button><button id="fpMenuBtn" role="menuitem">포커스 연습 (팔로우 포커스)</button><button role="menuitem" data-engtab="cam">촬영 계산기 (센서 · 렌즈 · 심도 · 조명)</button><button id="keysBtn" role="menuitem">조작키 보기 (?)</button>
   </div>
   <div class="xmenu glass" id="xMenu" role="menu" hidden>
-    <button id="aiBtn" role="menuitem">AI 실사 프롬프트 (ChatGPT · Higgsfield)</button><hr>
+    <button id="aiBtn" role="menuitem">AI 프롬프트 (ChatGPT · Higgsfield)</button><hr>
     <button id="copyBtn" role="menuitem">샷 리스트 복사</button><button id="csvBtn" role="menuitem">CSV 저장</button><button id="printBtn" role="menuitem">콘티 인쇄 · PDF</button><button id="techMenuBtn" role="menuitem" data-pro>테크비즈 시트 (현장용) · PDF</button>
     <hr><button id="shareLinkBtn" role="menuitem">링크로 공유</button><button id="expFileBtn" role="menuitem">프로젝트 파일 저장</button><button id="shareFileBtn" role="menuitem">파일 공유</button><button id="impFileBtn" role="menuitem">파일 가져오기</button>
     <hr><button id="resetBtn" role="menuitem">처음부터 새로 시작</button>
@@ -2182,7 +2182,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 <div id="mapPrint" aria-hidden="true"></div>
 <div id="techPrint" aria-hidden="true"></div>
 <div class="modal" id="aiModal" hidden role="dialog" aria-labelledby="aiT"><div class="msheet aisheet">
-  <div class="aihead"><h2 id="aiT">AI 실사 프롬프트</h2><div class="seg kr" id="aiKind"><button data-k="img">이미지 · ChatGPT</button><button data-k="vid">영상 · Higgsfield</button></div><div class="seg" id="aiLang"><button data-l="en">EN</button><button data-l="ko">한국어</button></div><button class="xbtn" id="aiClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="aihead"><h2 id="aiT">AI 프롬프트</h2><div class="seg kr" id="aiKind"><button data-k="img">이미지 · ChatGPT</button><button data-k="vid">영상 · Higgsfield</button></div><div class="seg" id="aiLang"><button data-l="en">EN</button><button data-l="ko">한국어</button></div><button class="xbtn" id="aiClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="seg aishots" id="aiShots"></div>
   <textarea id="aiText" readonly spellcheck="false" aria-label="프롬프트"></textarea>
   <div class="airow"><p class="mini" id="aiTip"></p><button class="btn sm" id="aiImg">참고 프레임 저장</button><button class="btn sm" id="aiAll">전체 샷 복사</button><button class="btn sm primary" id="aiCopy">이 샷 복사</button></div>
@@ -8152,7 +8152,7 @@ $('#resetBtn').onclick = () => { const b = $('#resetBtn');
   state.shots = [newShot({ f: roundF(35 * imageArea().iw / 36) })]; state.sel = 0; state.title = '새 씬'; state.example = false;
   save(); buildStrip(); renderAll(); updateBoardIfOpen(); fitViewer('fit'); toast('빈 콘티로 시작합니다'); };
 
-/* ---------- AI prompts: each shot written out for a photoreal image (ChatGPT) or video (Higgsfield) generator ---------- */
+/* ---------- AI prompts: each shot written out for an image (ChatGPT) or video (Higgsfield) generator; the style is left to the user (no photoreal wording) ---------- */
 // Everything comes from the shot as planned: framing, lens, camera height, who stands where and faces which way, the set,
 // and every light by role, direction, quality and colour. Prompts are in English (what these models follow best); the
 // action and dialogue stay as written. The same character lines repeat in every shot, so people stay consistent.
@@ -8276,22 +8276,22 @@ const noteLines = (s, ko) => ko ? [s.action ? `액션: ${s.action}` : '', s.dial
   : [[s.action, s.dialogue && `"${s.dialogue}"`, s.note].filter(Boolean).length ? `Scene note (Korean): ${[s.action, s.dialogue && `대사 "${s.dialogue}"`, s.note].filter(Boolean).join(' / ')}` : ''];
 function promptImage(s, i, lang = aiLang) {
   const p = promptParts(s, lang), n = String(i + 1).padStart(2, '0'), inF = p.people.filter(x => !x.out), outF = p.people.filter(x => x.out);
-  const out = p.ko ? [`[S${n}] 실사 영화 스틸컷, 풀프레임 시네마 카메라로 촬영. 화면비 ${p.asp}.`,
-    `콘티 프레임을 첨부했다면: 구도, 카메라 앵글, 프레이밍, 인물 위치, 빛 방향을 그대로 따르고 단순한 3D 인형과 세트만 실제 사람과 장소로 바꿔 주세요.`,
+  const out = p.ko ? [`[S${n}] 시네마틱 스틸 컷, 풀프레임 시네마 카메라 기준. 화면비 ${p.asp}.`,
+    `콘티 프레임을 첨부했다면: 구도, 카메라 앵글, 프레이밍, 인물 위치, 빛 방향을 그대로 따르고, 단순한 3D 인형과 세트를 완성된 인물과 장소로 그려 주세요.`,
     `장소: ${p.place}. 시간대: ${p.time}.`,
     `카메라: ${SIZES[p.sz] ? SIZES[p.sz].ko : '샷'}, ${p.an.ko}${p.an.dutch ? ', 더치 앵글' : ''}, ${p.eq}mm 렌즈${p.ana ? ' (아나모픽, 타원 보케, 가로 플레어)' : ''} ${stopTxt(s.N)}, 카메라 높이 ${fmt(s.cam.y, 2)}m, ${p.tilt}, 초점 ${p.focusK}, ${p.dof}.`,
     `인물: ${inF.map(x => x.line).join('; ') || '화면에 사람 없음'}.${outF.length ? ` 화면 밖(안 보임): ${outF.map(x => x.k).join(', ')}.` : ''}`,
     p.props.length ? `화면 속 소품: ${p.props.join(', ')}.` : '',
     `조명: ${p.lights.join('; ') || '환경광만'}. 전체적으로 ${p.contrast}, 화이트밸런스 ${p.WB}K.`, ...noteLines(s, true),
-    `스타일: 실제 사진, 자연스러운 피부 질감, 사실적인 옷감과 재질, 은은한 필름 그레인. 글자·워터마크·콘티 표시 없음, 3D 렌더나 일러스트 느낌 금지.`]
-  : [`[S${n}] Photorealistic cinematic film still, shot on a full-frame cinema camera. Aspect ratio ${p.asp}.`,
-    `If a storyboard frame is attached: keep its exact composition, camera angle, framing, character positions and light directions, but replace the simple 3D figures and set with real people and real locations.`,
+    `글자·워터마크·콘티 표시 없음.`]
+  : [`[S${n}] Cinematic still frame, framed as on a full-frame cinema camera. Aspect ratio ${p.asp}.`,
+    `If a storyboard frame is attached: keep its exact composition, camera angle, framing, character positions and light directions, and draw the simple 3D figures and set as finished characters and a finished location.`,
     `Location: ${p.place}. Time: ${p.time}.`,
     `Camera: ${EN_SIZE[p.sz] || 'shot'}, ${EN_ANGLE[p.an.k]}${p.an.dutch ? ', dutch tilt' : ''}, ${p.eq}mm lens${p.ana ? ' (anamorphic, oval bokeh, horizontal flares)' : ''} at ${stopTxt(s.N)}, camera ${fmt(s.cam.y, 2)} m high, ${p.tilt}, focus on ${p.focusK}, ${p.dof}.`,
     `People: ${inF.map(x => x.line).join('; ') || 'nobody in frame'}.${outF.length ? ` Off-screen (not visible): ${outF.map(x => x.k).join(', ')}.` : ''}`,
     p.props.length ? `In frame: ${p.props.join(', ')}.` : '',
     `Lighting: ${p.lights.join('; ') || 'ambient only'}. Overall ${p.contrast}, white balance ${p.WB}K.`, ...noteLines(s, false),
-    `Style: real photograph, natural skin texture, realistic fabric and materials, subtle film grain. No text, no watermark, no storyboard marks, not a 3D render, not an illustration.`];
+    `No text, no watermark, no storyboard marks.`];
   const text = out.filter(Boolean).join('\n'); promptCheck(s, i, p, text); return text;
 }
 function promptVideo(s, i, lang = aiLang) {
@@ -8299,12 +8299,12 @@ function promptVideo(s, i, lang = aiLang) {
   const out = p.ko ? [`[S${n}] 카메라 무브 프리셋: ${p.move[1]} (${p.mv.ko}) · 길이 ${s.dur || 3}초 · ${p.asp}`,
     `${p.mv.ko}. ${SIZES[p.sz] ? SIZES[p.sz].ko : '샷'}, ${p.an.ko}, ${p.eq}mm 렌즈, ${p.dof}.`, `${who || '빈 장면'}.`,
     pathWords(s, true), `${p.place}, ${p.time}.${p.props.length ? ' 화면 속: ' + p.props.join(', ') + '.' : ''}`, `조명: ${p.lights.slice(0, 3).join('; ') || '환경광'}; ${p.contrast}.`, ...noteLines(s, true),
-    `실사 영상, 시네마틱, 자연스러운 움직임, 24fps 필름 룩, 얼굴과 옷이 샷마다 같게. 글자·3D 렌더 느낌 금지.`]
+    `시네마틱, 자연스러운 움직임, 24fps, 얼굴과 옷이 샷마다 같게. 글자 없음.`]
   : [`[S${n}] Camera motion preset: ${p.move[1]} · duration ${s.dur || 3}s · ${p.asp}`,
     `${p.move[0][0].toUpperCase() + p.move[0].slice(1)}. ${((EN_SIZE[p.sz] || 'shot').replace(/ \(.*\)/, '')).replace(/^./, c => c.toUpperCase())} at ${EN_ANGLE[p.an.k]}, ${p.eq}mm lens, ${p.dof}.`,
     `${who || 'The empty scene'}.`, pathWords(s, false), `${p.place}, ${p.time}.${p.props.length ? ' ' + p.props.join(', ') + ' in frame.' : ''}`,
     `Lighting: ${p.lights.slice(0, 3).join('; ') || 'ambient'}; ${p.contrast}.`, ...noteLines(s, false),
-    `Photorealistic live-action footage, cinematic, natural motion, 24fps film look, consistent faces and clothing. No text, no 3D render look.`];
+    `Cinematic, natural motion, 24fps, consistent faces and clothing. No text.`];
   const text = out.filter(Boolean).join('\n'); promptCheck(s, i, p, text); return text;
 }
 // self-check: what the prompt says must match the shot as the monitor shows it; a mismatch is logged, never silently shipped
@@ -8328,7 +8328,7 @@ function syncAi() {
   $('#aiShots').innerHTML = state.shots.map((s, i) => `<button data-i="${i}" aria-pressed="${i === aiSel}">S${String(i + 1).padStart(2, '0')}</button>`).join('');
   $('#aiText').value = (aiKind === 'img' ? promptImage : promptVideo)(state.shots[aiSel], aiSel);
   $('#aiTip').textContent = aiKind === 'img' ? 'ChatGPT에 "참고 프레임"을 같이 올리고 프롬프트를 붙여넣으면 구도가 그대로 나와요. 인물 설명은 모든 샷에 똑같이 들어가 있어요.'
-    : 'Higgsfield에서 프롬프트 첫 줄의 카메라 무브 프리셋을 고르고, 참고 프레임(또는 ChatGPT로 만든 실사 컷)을 시작 이미지로 넣으세요.';
+    : 'Higgsfield에서 프롬프트 첫 줄의 카메라 무브 프리셋을 고르고, 참고 프레임(또는 ChatGPT로 만든 이미지)을 시작 이미지로 넣으세요.';
 }
 const aiCopy = text => { try { navigator.clipboard.writeText(text).then(() => toast('프롬프트를 복사했어요'), () => { $('#aiText').select(); toast('자동 복사가 막혔어요 — 글을 길게 눌러 복사하세요'); }); } catch (e) { $('#aiText').select(); } };
 // the planned frame as a PNG: the composition reference to attach next to the prompt
