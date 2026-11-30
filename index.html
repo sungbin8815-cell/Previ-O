@@ -1869,6 +1869,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .cmdrow .cmdname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cmdrow kbd{font:500 12px var(--f-num);color:var(--ink2)}
 .cmdnone{margin:0;padding:16px;color:var(--ink2);font:500 14px var(--f-body)}
+.drawer output{cursor:text} #fOut{cursor:text}
+.numedit{width:88px;height:32px;padding:0 8px;border:1px solid var(--accent);border-radius:6px;background:var(--raise);color:var(--ink);font:600 15px var(--f-num)}
+#fOut + .numedit{width:120px;height:40px;font-size:22px}
 /* ---------- lens design system (first design meeting, rules 1 and 2): solid panels, three button kinds, one focus ring ---------- */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .glass,.toolbar.glass{background:var(--raise);border:1px solid var(--line-strong);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -9909,6 +9912,21 @@ $('#dTabs').addEventListener('click', e => { const b = e.target.closest('[data-d
 const moreOpen = open => { $('#moreSheet').hidden = !open; $('#navMore').setAttribute('aria-expanded', open); if (open) { $('#msQuest').textContent = $('#questN') ? $('#questN').textContent : ''; } };
 document.querySelectorAll('#moreSheet [data-icon]').forEach(s => { const svg = $(`#rail button[data-pane="${s.dataset.icon}"] svg`); if (svg) s.innerHTML = svg.outerHTML; });
 $('#navMore').onclick = () => moreOpen($('#moreSheet').hidden);
+// numbers in the panels can be typed: tapping a slider's value (or the big lens value) puts a number field in its place.
+// Enter or leaving the field applies it through the slider itself (clamped to its range), Esc cancels, an empty field changes nothing.
+function numRange(out) { if (out.id === 'fOut') return $('#fRange'); const r = out.previousElementSibling; return r && r.matches('input[type=range]') ? r : null; }
+function numEdit(out) { const r = numRange(out); if (!r || r.disabled || out.nextElementSibling && out.nextElementSibling.classList.contains('numedit')) return; const isF = out.id === 'fOut';
+  const v0 = isF ? cur().f : parseFloat((out.textContent || '').replace(/[^\d.\-]/g, '')), inp = document.createElement('input');
+  inp.type = 'number'; inp.inputMode = 'decimal'; inp.className = 'numedit'; inp.step = 'any'; if (isFinite(v0)) inp.value = String(+v0.toFixed(2));
+  inp.setAttribute('aria-label', (r.getAttribute('aria-label') || '값') + ' 직접 입력'); out.style.display = 'none'; out.after(inp); inp.focus(); inp.select();
+  const keep = () => { try { inp.scrollIntoView({ block: 'nearest' }); } catch (e) {} }; keep(); if (window.visualViewport) visualViewport.addEventListener('resize', keep);
+  let done = false; const end = apply => { if (done) return; done = true; if (window.visualViewport) visualViewport.removeEventListener('resize', keep); const t = inp.value.trim(), v = parseFloat(t); inp.remove(); out.style.display = '';
+    if (!apply || t === '' || !isFinite(v)) return;
+    if (isF) lensView(); // the lens slider switches the view first, which re-syncs the slider: do that before the new value goes in
+    r.value = isF ? f2r(clamp(v, r2f(+r.min), r2f(+r.max))) : clamp(v, +r.min, +r.max); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(false); } });
+  inp.addEventListener('blur', () => end(true)); }
+$('#drawer').addEventListener('click', e => { const o = e.target.closest('output'); if (o && numRange(o)) numEdit(o); });
 // the camera sheet's tool row presses the camera tools themselves (phone)
 $('#drawer').addEventListener('click', e => { const b = e.target.closest('.ctools [data-proxy]'); if (!b) return; const t = $(b.dataset.proxy); if (t) t.click(); syncCtools(); });
 function syncCtools() { document.querySelectorAll('.ctools [data-proxy]').forEach(b => { const t = $(b.dataset.proxy); b.hidden = !t || t.hidden; b.disabled = !!(t && t.disabled); const pr = t && t.getAttribute('aria-pressed'); if (pr) b.setAttribute('aria-pressed', pr); else b.removeAttribute('aria-pressed'); }); }

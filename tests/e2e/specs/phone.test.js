@@ -100,3 +100,42 @@ test('storyboard closes the sheet', { timeout: 180_000 }, async () => {
   await p.evaluate(() => $('#navBoard').click()); await p.waitForTimeout(400);
   assert.equal(await p.evaluate(() => $('#drawer').hidden), true);
 });
+
+// ---- step 7 task 3: numbers typed in ----
+const camSheet = async () => { const r = await phoneStart(); await r.p.evaluate(() => { openPane('cam'); paneTab('cam', 'lens'); }); await r.p.waitForTimeout(500); return r; };
+test('tapping a number types it', { timeout: 180_000 }, async () => {
+  const { p, errs } = await camSheet();
+  await p.click('#fOut'); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => document.activeElement.type), 'number');
+  await p.keyboard.press('Control+a'); await p.keyboard.type('50'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  assert.ok(Math.abs(await p.evaluate(() => cur().f) - 50) <= 1); assert.deepEqual(errs, []);
+});
+
+test('out-of-range and empty numbers', { timeout: 180_000 }, async () => {
+  const { p, errs } = await camSheet();
+  const fmax = await p.evaluate(() => roundF(kitF(r2f(1000))));
+  await p.click('#fOut'); await p.keyboard.press('Control+a'); await p.keyboard.type('9999'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  assert.ok(Math.abs(await p.evaluate(() => cur().f) - fmax) <= 1);
+  const f1 = await p.evaluate(() => cur().f);
+  await p.click('#fOut'); await p.keyboard.press('Control+a'); await p.keyboard.press('Backspace'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => cur().f), f1);
+  await p.click('#fOut'); await p.keyboard.press('Control+a'); await p.keyboard.type('20'); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => cur().f), f1); assert.equal(await p.evaluate(() => !!document.querySelector('.numedit')), false); assert.deepEqual(errs, []);
+});
+
+test('typing a number keeps the field visible', { timeout: 180_000 }, async () => {
+  const { p } = await camSheet();
+  await p.click('#fOut'); await p.setViewportSize({ width: 844, height: 250 }); await p.waitForTimeout(500);
+  const r = await p.evaluate(() => { const e = document.activeElement.getBoundingClientRect(); return { t: e.top, b: e.bottom, h: innerHeight, type: document.activeElement.type }; });
+  assert.equal(r.type, 'number'); assert.ok(r.t >= 0 && r.b <= r.h, JSON.stringify(r));
+});
+
+test('slider numbers in the sheet take typed values too', { timeout: 180_000 }, async () => {
+  const { p } = await phoneStart();
+  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'focus'); }); await p.waitForTimeout(500);
+  const sel = await p.evaluate(() => { const o = [...document.querySelectorAll('#drawer output')].find(o => o.id !== 'fOut' && o.getBoundingClientRect().width > 0 && o.previousElementSibling && o.previousElementSibling.matches('input[type=range]')); if (!o) return null; o.dataset.t = '1'; const r = o.previousElementSibling; return { min: +r.min, max: +r.max }; });
+  assert.ok(sel, 'a slider number is on screen');
+  const want = Math.round(sel.min + (sel.max - sel.min) * 0.3);
+  await p.click('#drawer output[data-t="1"]'); await p.keyboard.press('Control+a'); await p.keyboard.type(String(want)); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => +document.querySelector('#drawer output[data-t="1"]').previousElementSibling.value), want);
+});
