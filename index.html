@@ -4043,7 +4043,7 @@ function playShot() {
 // It reuses `play` one shot at a time (seq marks it), so anything that stops a play (an edit, a tap on the picture) stops the animatic.
 let seq = null;
 const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-function playSeq(from = 0) { if (seq) return stopSeq(); if (play) stopPlay(); kfReset(); openPane(null); if (mode !== 'mon' && !multi()) setMode('mon');
+function playSeq(from = 0) { if (seq) return stopSeq(); if (play) stopPlay(); kfReset(); openPane(null); if (mode !== 'mon' && !multi()) setMode('mon'); else if (multi() && vpCamPane() < 0) vpSetView(VP.act, 'cam');
   const len = s => Math.max(1, s.dur || 3); seq = { i: from, total: state.shots.reduce((a, s) => a + len(s), 0), done: state.shots.slice(0, from).reduce((a, s) => a + len(s), 0) };
   $('#app').classList.add('anim'); $('#animHud').hidden = false; $('#seqBtn').setAttribute('aria-pressed', 'true'); seqShot(from); }
 function seqShot(i) { if (!seq) return; if (i >= state.shots.length) return stopSeq(true);
@@ -6100,13 +6100,13 @@ const phone = matchMedia('(max-width: 719px) and (orientation: portrait)'), shor
 let vpLay = (() => { try { const v = localStorage.getItem('previo.vp'); if (v === '2' || v === '3') return '3'; if (v === '1') return '1'; } catch (e) {} return innerWidth >= 1280 ? '3' : '1'; })(), worldCv = null, w2sz = null, w2T = 0;
 const vpRoom = () => !phone.matches && !shortH.matches && innerWidth >= 1000 && innerHeight >= 560;
 const multi = () => vpLay === '3' && vpRoom(), vp3 = multi;
-const VP = { panes: [{ view: '3d', v: {}, grid: true }, { view: 'top', v: {}, grid: true }, { view: 'cam', v: {}, grid: true }], act: 0, split: { x: 0.62, y: 0.5 }, max: null };
+const VP = { panes: [{ view: '3d', v: {}, grid: true }, { view: 'top', v: {}, grid: true }, { view: 'cam', v: {}, grid: true }], act: 0, hot: 0, split: { x: 0.62, y: 0.5 }, max: null };
 const VP_HEAD = 28, VP_GAP = 4, vpClamp = (v, a, b, d) => Math.max(a, Math.min(b, isFinite(+v) && v !== null ? +v : d));
 function vpLoad() { try { const o = JSON.parse(localStorage.getItem('previo.vpstate') || 'null'); if (!o) return;
     if (Array.isArray(o.panes) && o.panes.length === 3) o.panes.forEach((q, i) => { if (['3d', 'top', 'cam'].includes(q.view)) VP.panes[i].view = q.view; VP.panes[i].grid = q.grid !== false; });
     if (o.split) { VP.split.x = vpClamp(o.split.x, 0.3, 0.8, 0.62); VP.split.y = vpClamp(o.split.y, 0.2, 0.8, 0.5); } } catch (e) {}
   let cams = 0; VP.panes.forEach(q => { if (q.view === 'cam' && cams++) q.view = '3d'; }); // one camera pane at most
-  VP.act = Math.max(0, VP.panes.findIndex(q => q.view !== 'cam')); }
+  VP.act = VP.hot = Math.max(0, VP.panes.findIndex(q => q.view !== 'cam')); }
 function vpSave() { try { localStorage.setItem('previo.vpstate', JSON.stringify({ panes: VP.panes.map(q => ({ view: q.view, grid: q.grid })), split: VP.split })); } catch (e) {} }
 vpLoad();
 const vpCamPane = () => VP.panes.findIndex(q => q.view === 'cam');
@@ -6122,7 +6122,7 @@ function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document
   if (!st || !fr.length) return;
   if (!multi()) { fr.forEach(f => f.hidden = true); [ww, vf, ...pw].forEach(vpUnplace); pw.forEach(e => e.hidden = true); app.classList.remove('vpcam'); VP.panes.forEach(q => q.el = null); return; }
   const R = vpRects(); let k = 0; pw.forEach(e => e.hidden = true);
-  VP.panes.forEach((q, i) => { const f = fr[i], r = R[i]; f.hidden = !r; f.classList.toggle('act', i === VP.act); f.dataset.view = q.view;
+  VP.panes.forEach((q, i) => { const f = fr[i], r = R[i]; f.hidden = !r; f.classList.toggle('act', i === VP.hot); f.dataset.view = q.view;
     f.querySelectorAll('[data-vview]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vview === q.view));
     const el = q.view === 'cam' ? vf : i === VP.act ? ww : pw[k++]; q.el = el;
     if (r) vpPlace(f, r);
@@ -6137,10 +6137,30 @@ function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document
 function applyVp() { const app = $('#app'); if (!app) return; const m3 = vp3(), changed = app.classList.contains('vp3') !== m3 || app.classList.contains('vp2');
   if (changed) { app.classList.remove('vp2'); app.classList.toggle('vp3', m3); app.classList.toggle('vpm', m3); VP.max = null;
     document.querySelectorAll('#vpLay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vp === vpLay));
-    if (m3) { const want = VP.panes[VP.act].view; if (mode !== want) { if (mode === '3d') view3d = { ...viewer }; mode = want; $('#stage').dataset.mode = want; document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === want)); $('#tapeBtn').hidden = want !== 'top'; $('#buildBtn').hidden = false; $('#moveModeBtn').hidden = false; $('#fitBtn').hidden = false; if (want === 'top') requestAnimationFrame(() => { wsz = null; topViewer(); }); } $('#worldwrap').hidden = false; }
+    if (m3) { const want = VP.panes[VP.act].view; if (mode !== want) { if (mode === '3d') view3d = { ...viewer }; vpModeBits(want); if (want === 'top') requestAnimationFrame(() => { wsz = null; topViewer(); }); } $('#worldwrap').hidden = false; }
     $('#vf').hidden = mode !== 'mon' && !m3; $('#pip').hidden = mode === 'mon' || m3; }
   vpLayout();
   if (changed || m3) { wsz = null; vsz = null; requestAnimationFrame(() => { wsz = null; vsz = null; renderAll(); }); } }
+// the global view mode of the interactive canvas, without the one-view switch's tweens (the pane brings its own viewpoint)
+function vpModeBits(m) { mode = m; $('#stage').dataset.mode = m; document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  $('#tapeBtn').hidden = m !== 'top'; if (m !== 'top' && tape.on) $('#tapeBtn').click(); $('#buildBtn').hidden = false; $('#moveModeBtn').hidden = false; $('#fitBtn').hidden = false; $('#worldwrap').hidden = false; }
+// keep the active pane's viewpoint before another pane takes the globals
+function vpStash() { const q = VP.panes[VP.act]; if (!q || q.view === 'cam' || (mode !== '3d' && mode !== 'top')) return; q.v[mode] = { ...viewer }; if (mode === '3d') view3d = { ...viewer }; }
+// the active pane's viewpoint into the globals, drawn at once so hit-testing (worldV, handles) matches what is on screen
+function vpLoadActive() { const q = VP.panes[VP.act]; cancelAnimationFrame(tw); vpModeBits(q.view); vpLayout(); wsz = null; wsz = sizeWorld();
+  if (!q.v[q.view]) q.v[q.view] = vpDefaultView(q.view, wsz); Object.assign(viewer, q.v[q.view]); syncBars(); flushWorld(); drawPassive(); }
+// a press in a passive pane makes it the active one, then the same press goes on to the interactive canvas now under the pointer
+function vpActivate(i, ev) { if (!multi() || !VP.panes[i] || VP.panes[i].view === 'cam') return; VP.hot = i;
+  if (i !== VP.act) { vpStash(); VP.act = i; vpLoadActive(); } else vpLayout();
+  if (ev) { const o = { bubbles: true, cancelable: true, clientX: ev.clientX, clientY: ev.clientY, screenX: ev.screenX, screenY: ev.screenY, button: ev.button, buttons: ev.buttons, shiftKey: ev.shiftKey, altKey: ev.altKey, ctrlKey: ev.ctrlKey, metaKey: ev.metaKey };
+    if (ev.type === 'wheel') wcv.dispatchEvent(new WheelEvent('wheel', { ...o, deltaX: ev.deltaX, deltaY: ev.deltaY, deltaMode: ev.deltaMode }));
+    else wcv.dispatchEvent(new PointerEvent('pointerdown', { ...o, pointerId: ev.pointerId, pointerType: ev.pointerType, isPrimary: ev.isPrimary, width: ev.width, height: ev.height, pressure: ev.pressure })); } }
+// the view menu of a pane: picking 카메라 swaps with the pane that has it (picture and viewpoints move together); 3D / 탑 change that pane
+function vpSetView(i, view) { if (!multi()) return; const q = VP.panes[i]; if (!q || q.view === view) return; vpStash();
+  if (view === 'cam') { const c = vpCamPane(); if (c >= 0) { VP.panes[i] = VP.panes[c]; VP.panes[c] = q; if (VP.act === i) VP.act = c; if (VP.hot === i) VP.hot = c; } else { q.view = 'cam'; if (VP.act === i) VP.act = Math.max(0, VP.panes.findIndex(x => x.view !== 'cam')); } }
+  else q.view = view;
+  if (VP.panes[VP.act].view === 'cam') VP.act = Math.max(0, VP.panes.findIndex(x => x.view !== 'cam'));
+  vpSave(); vpLoadActive(); vsz = null; renderAll(); }
 function setVp(l) { if (l === '2') l = '3'; vpLay = l; try { localStorage.setItem('previo.vp', l); } catch (e) {} if (!vpRoom() && l !== '1') toast('화면 여러 개는 넓은 화면(컴퓨터)에서만 돼요'); VP.max = null; $('#app').classList.remove('vp3'); applyVp();
   document.querySelectorAll('#vpLay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vp === vpLay)); }
 const wide = matchMedia('(min-width: 1024px) and (min-height: 640px)'); // tablets and computers: docked inspector, timeline
@@ -6852,7 +6872,7 @@ function topViewer() {
 }
 const frameViewer = () => mode === 'top' ? topViewer() : mode === '3d' ? fitViewer() : null;
 function setMode(m) {
-  if (m === 'mon' && multi()) { vpLay = '1'; try { localStorage.setItem('previo.vp', '1'); } catch (e) {} applyVp(); }
+  if (multi()) { if (m === 'mon') { if (vpCamPane() < 0) vpSetView(VP.act, 'cam'); return; } if (m !== VP.panes[VP.act].view) vpSetView(VP.act, m); return; }
   if (m === mode) return; if (mode === '3d') view3d = { ...viewer }; mode = m;
   document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
   $('#stage').dataset.mode = m; $('#tapeBtn').hidden = m !== 'top'; $('#buildBtn').hidden = m === 'mon'; if (m === 'mon' && build.on) buildToggle(false); $('#moveModeBtn').hidden = m === 'mon'; if (m !== 'top' && tape.on) $('#tapeBtn').click(); syncBars(); $('#worldwrap').hidden = m === 'mon'; $('#vf').hidden = m !== 'mon' && !multi(); $('#pip').hidden = m === 'mon' || multi(); $('#fitBtn').hidden = m === 'mon';
@@ -8490,7 +8510,13 @@ document.addEventListener('keydown', e => { if (e.key !== 'F6') return; e.preven
   const i = zones.findIndex(z => z.contains(document.activeElement)), z = zones[(i + (e.shiftKey ? -1 : 1) + zones.length) % zones.length]; if (!z) return;
   const f = [...z.querySelectorAll('button, [tabindex="0"], input, select, textarea')].find(x => !x.disabled && !x.classList.contains('ax-legacy') && x.offsetParent !== null);
   if (f) f.focus(); else { z.tabIndex = -1; z.focus(); } });
-// (the passive panes take input themselves: see vpActivate)
+// passive panes take input themselves (see vpActivate); the view menu and the camera pane's press mark the pane
+['#world2wrap', '#world3wrap'].forEach(sel => { const w = $(sel);
+  w.addEventListener('pointerdown', e => { const i = VP.panes.findIndex(q => q.el === w); if (i < 0) return; e.preventDefault(); e.stopPropagation(); vpActivate(i, e); }, true);
+  w.addEventListener('wheel', e => { const i = VP.panes.findIndex(q => q.el === w); if (i < 0) return; e.preventDefault(); e.stopPropagation(); vpActivate(i, e); }, { capture: true, passive: false }); });
+$('#vf').addEventListener('pointerdown', () => { const c = vpCamPane(); if (multi() && c >= 0 && VP.hot !== c) { VP.hot = c; vpLayout(); } }, true);
+$('#worldwrap').addEventListener('pointerdown', () => { if (multi() && VP.hot !== VP.act) { VP.hot = VP.act; vpLayout(); } }, true);
+document.querySelectorAll('.vpframe').forEach((f, i) => f.querySelector('.vphead').addEventListener('click', e => { const b = e.target.closest('[data-vview]'); if (b) vpSetView(i, b.dataset.vview); }));
 addEventListener('resize', applyVp); applyVp();
 // the stage also changes size without a window resize (timeline height, inspector, palette width): lay the panes out again
 if (window.ResizeObserver) { let vpRo = 0; new ResizeObserver(() => { if (!multi() || vpRo) return; vpRo = requestAnimationFrame(() => { vpRo = 0; vpLayout(); wsz = null; vsz = null; renderAll(); }); }).observe($('#stage')); }
