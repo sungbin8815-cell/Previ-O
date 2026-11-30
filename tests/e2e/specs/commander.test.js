@@ -125,3 +125,43 @@ test('phones have no commander', { timeout: 180_000 }, async () => {
   await p.keyboard.press('Control+k'); await p.waitForTimeout(200);
   assert.equal(await shown(p), false);
 });
+
+// ---- review fixes ----
+test('keys reach the app again after it closes', { timeout: 180_000 }, async () => {
+  const { p } = await start();
+  await p.keyboard.press('Control+k'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  await p.mouse.click(400, 400); const m0 = await p.evaluate(() => mode);
+  await p.keyboard.press('v'); await p.waitForTimeout(400);
+  assert.notEqual(await p.evaluate(() => mode), m0);
+});
+
+test('storyboard view offers no tools or panel sections', { timeout: 180_000 }, async () => {
+  const { p } = await start();
+  await p.evaluate(() => $('#boardBtn').click()); await p.waitForTimeout(400);
+  const all = await p.evaluate(() => cmdItems().map(x => x.id));
+  assert.ok(!all.some(id => id.startsWith('tool:') || id.startsWith('tab:')), all.filter(id => /^(tool|tab):/.test(id)).join());
+  assert.ok(all.includes('view:edit'));
+});
+
+test('it does not open over the key guide, focus practice or playback', { timeout: 180_000 }, async () => {
+  const { p } = await start();
+  await p.evaluate(() => keyHelp(true)); await p.keyboard.press('Control+k'); await p.waitForTimeout(200);
+  assert.equal(await shown(p), false); await p.evaluate(() => keyHelp(false));
+  await p.evaluate(() => { $('#addBtn').click(); playSeq(); }); await p.waitForTimeout(300);
+  await p.keyboard.press('Control+k'); await p.waitForTimeout(200);
+  assert.equal(await shown(p), false);
+});
+
+test('the reset item shows its confirm button', { timeout: 180_000 }, async () => {
+  const { p } = await start();
+  await p.keyboard.press('Control+k'); await p.keyboard.type('처음부터'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => !$('#xMenu').hidden && document.activeElement.id), 'resetBtn');
+  assert.equal(await p.evaluate(() => cmdItems().find(x => x.id === 'btn:resetBtn').name), '처음부터 새로 시작');
+});
+
+test('one entry per action, no doubled key hint', { timeout: 180_000 }, async () => {
+  const { p } = await start();
+  const names = await p.evaluate(() => cmdSearch('조명 추가').map(x => x.id));
+  assert.equal(names.filter(id => id === 'tool:lightAdd' || id === 'tab:light:add').length, 1);
+  assert.equal(await p.evaluate(() => cmdItems().find(x => x.id === 'btn:keysBtn').name.includes('(?)')), false);
+});
