@@ -1729,30 +1729,30 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 }
 /* ---------- viewport layouts (computer): wells on the grey body, like monitors on a cart ---------- */
 :root{--body:var(--paper)}
-.vpane,#world2wrap{display:none}
+.vpane,#world2wrap,#world3wrap,.vpframe,.vplabel{display:none}
 .app.vpm .stage{background:var(--body)}
-.app.vpm .vpane{display:block;position:absolute;background:var(--vf);z-index:0}
-.app.vpm #vf{right:calc(40% + 4px);z-index:1}
-.app.vpm #wPane{left:calc(60% + 4px);right:0;top:0;bottom:0}
-.app.vpm #worldwrap{left:calc(60% + 4px);right:0;top:48px;bottom:52px;z-index:1}
-.app.vp3 #wPane{bottom:calc(50% + 4px)} .app.vp3 #worldwrap{bottom:calc(50% + 56px)}
-.app.vp3 #w2Pane{left:calc(60% + 4px);right:0;top:calc(50% + 4px);bottom:0}
-.app.vp3 #world2wrap{display:block;left:calc(60% + 4px);right:0;top:calc(50% + 32px);bottom:0;z-index:1;cursor:pointer}
-.app.vp3 #world2wrap:focus-visible{outline:2px solid #F2F2F2;outline-offset:-4px}
-.vplabel{position:absolute;left:12px;top:-26px;font:600 13px/20px var(--f-body);color:#A6A6A6;pointer-events:none}
-.vplabel::after{content:" · 누르면 큰 칸으로";font-weight:500;color:#7C7C7C}
-.app.vpm .ov-tl{left:calc(60% + 16px);top:8px}
-.app.vpm .ov-tr{top:8px;right:56px;max-width:calc(40% - 200px)}
-.app.vpm .ov-fs{top:8px;right:12px}
-.app.vpm .ov-bl{left:calc(60% + 12px);bottom:8px}
-.app.vp3 .ov-bl{bottom:calc(50% + 12px)}
-.app.vpm .ov-bc{left:80%;bottom:64px;max-width:calc(40% - 24px)}
-.app.vp3 .ov-bc{bottom:calc(50% + 64px)}
-.app.vpm .ov-tc{left:80%;top:56px}
-.app.vpm .ov-rig{left:calc(60% + 12px);top:56px}
+/* three views: JS (vpLayout) puts each pane frame and its content at pixel positions; --aw-* is the active 3D/top pane, for the bars that work on it */
+.app.vpm .vpane{display:none}
+.app.vpm .vpframe:not([hidden]){display:block;position:absolute;background:var(--vf);border:1px solid var(--line);z-index:0}
+.app.vpm .vpframe.act{border-color:var(--accent)}
+.vphead{display:flex;align-items:center;gap:2px;height:27px;padding:0 4px 0 6px;background:var(--sheet);border-bottom:1px solid var(--line)}
+.vphead button{height:26px;padding:0 8px;border:0;background:transparent;color:var(--ink2);font:500 12px var(--f-body);border-bottom:2px solid transparent;cursor:pointer}
+.vphead button:hover{color:var(--ink)}
+.vphead button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.vpopt{display:flex;gap:2px;margin-left:auto}
+.vpmax{width:26px;padding:0!important;display:grid;place-items:center}
+.vpmax svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8}
+.app.vpm #worldwrap,.app.vpm #vf,.app.vpm #world2wrap:not([hidden]),.app.vpm #world3wrap:not([hidden]){display:block;z-index:1}
+.app.vpm .vpassive{cursor:crosshair}
+.app.vpm .ov-tl,.app.vpm #stageInfo{display:none}
+.app.vpm .ov-fs{top:calc(var(--aw-t) + 8px);right:auto;left:calc(var(--aw-l) + var(--aw-w) - 52px)}
+.app.vpm .ov-bl{left:calc(var(--aw-l) + 12px);bottom:auto;top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translateY(-100%)}
+.app.vpm .ov-bc{left:calc(var(--aw-l) + var(--aw-w) / 2);bottom:auto;top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translate(-50%,-100%);max-width:calc(var(--aw-w) - 24px)}
+.app.vpm .ov-tc{left:calc(var(--aw-l) + var(--aw-w) / 2);top:calc(var(--aw-t) + 12px);max-width:calc(var(--aw-w) - 24px)}
+.app.vpm .ov-rig{left:calc(var(--aw-l) + 12px);top:calc(var(--aw-t) + 40px)} .app.vpm .ov-rig.r{left:auto;right:auto;left:calc(var(--aw-l) + var(--aw-w) - 12px);transform:translateX(-100%)}
+.app.vpm .pip{right:auto;bottom:auto;left:calc(var(--aw-l) + var(--aw-w) - 12px);top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translate(-100%,-100%)}
+.app.vpm.vpcam .pip{display:none}
 .app.vpm .ov .toolbar.glass,.app.vpm .ov .modeseg.glass,.app.vpm .ov .chip{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.app.vpm #modeSeg + .ax-host > *,.app.vpm .ov-tl > .ax-host > *{background:transparent}
-.app.vpm .pip{display:none}
 .vplay{display:none}
 @media (min-width:1000px) and (min-height:560px){ .vplay{display:inline-flex} }
 
@@ -1799,8 +1799,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .tlb{width:28px;height:28px;border:1px solid var(--line-strong);border-radius:6px;background:var(--raise);color:var(--ink);font:600 15px var(--f-num)}
   .tlb:hover{border-color:var(--silver)} #tlDur{min-width:3ch;text-align:center;font:600 15px var(--f-num);color:var(--ink)}
   #camBar{display:none!important}
-  .app.vpm #worldwrap{bottom:0} .app.vpm .ov-bc{bottom:12px}
-  .app.vp3 #worldwrap{bottom:calc(50% + 4px)} .app.vp3 .ov-bc{bottom:calc(50% + 16px)}
 
   /* right index: the panel's tools as a thin column at the right edge, shown only while the inspector is closed */
   .rail{grid-area:rail;width:48px;padding:8px 4px;border-right:0;border-left:1px solid var(--line);gap:2px}
@@ -1835,7 +1833,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     </div>
     <div class="actions">
       <div class="hist"><button class="btn icon" id="undoBtn" title="실행 취소 (⌘Z)" aria-label="실행 취소" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="btn icon" id="redoBtn" title="다시 실행 (⌘⇧Z)" aria-label="다시 실행" disabled><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div>
-      <div class="vtoggle vplay" id="vpLay" role="group" aria-label="화면 배치"><button data-vp="1" aria-pressed="false" title="화면 하나: 3D · 모니터 · 탑을 바꿔 가며"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14"/></svg><span class="lab">1</span></button><button data-vp="2" aria-pressed="true" title="화면 둘: 모니터와 3D(또는 탑)를 나란히"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14"/><path d="M13 5v14"/></svg><span class="lab">2</span></button><button data-vp="3" aria-pressed="false" title="화면 셋: 모니터 · 3D · 탑을 한꺼번에"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14"/><path d="M13 5v14M13 12h7.5"/></svg><span class="lab">3</span></button></div>
+      <div class="vtoggle vplay" id="vpLay" role="group" aria-label="화면 배치"><button data-vp="1" aria-pressed="false" title="화면 하나: 3D · 모니터 · 탑을 바꿔 가며"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14"/></svg><span class="lab">1</span></button><button data-vp="2" hidden aria-pressed="false" title="화면 둘: 모니터와 3D(또는 탑)를 나란히"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14"/><path d="M13 5v14"/></svg><span class="lab">2</span></button><button data-vp="3" aria-pressed="false" title="화면 셋: 3D · 탑 · 카메라를 한꺼번에"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14"/><path d="M13 5v14M13 12h7.5"/></svg><span class="lab">3</span></button></div>
       <button class="btn primary" id="exportBtn" title="내보내기 · 공유" aria-haspopup="menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg><span class="lab">내보내기</span></button>
     </div>
   </header>
@@ -1867,7 +1865,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   <div class="stage" id="stage">
     <div class="sharedbar glass" id="sharedBar" hidden><span><b>공유받은 프로젝트</b> · 아직 저장 전이에요</span><button class="btn sm primary" id="saveSharedBtn">내 프로젝트로 저장</button></div>
     <div class="vpane" id="wPane" aria-hidden="true"></div><div class="vpane" id="w2Pane" aria-hidden="true"></div>
-    <div class="layer" id="world2wrap" role="button" tabindex="0" aria-label="두 번째 세트 화면. 누르면 이 화면이 큰 칸으로 바뀝니다."><canvas id="world2" aria-hidden="true"></canvas><span class="vplabel" id="w2Label">탑</span></div>
+    <div class="vpframe" data-vpi="0" hidden><div class="vphead"><span class="vpviews" role="group" aria-label="칸 1 시점"><button data-vview="3d" aria-pressed="false">3D</button><button data-vview="top" aria-pressed="false">탑</button><button data-vview="cam" aria-pressed="false">카메라</button></span><span class="vpopt"></span><button class="vpmax" aria-label="이 칸 크게" title="이 칸 크게 (더블클릭)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div><div class="vpframe" data-vpi="1" hidden><div class="vphead"><span class="vpviews" role="group" aria-label="칸 2 시점"><button data-vview="3d" aria-pressed="false">3D</button><button data-vview="top" aria-pressed="false">탑</button><button data-vview="cam" aria-pressed="false">카메라</button></span><span class="vpopt"></span><button class="vpmax" aria-label="이 칸 크게" title="이 칸 크게 (더블클릭)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div><div class="vpframe" data-vpi="2" hidden><div class="vphead"><span class="vpviews" role="group" aria-label="칸 3 시점"><button data-vview="3d" aria-pressed="false">3D</button><button data-vview="top" aria-pressed="false">탑</button><button data-vview="cam" aria-pressed="false">카메라</button></span><span class="vpopt"></span><button class="vpmax" aria-label="이 칸 크게" title="이 칸 크게 (더블클릭)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
+    <div class="layer vpassive" id="world3wrap" hidden><canvas id="world3" aria-hidden="true"></canvas></div>
+    <div class="layer vpassive" id="world2wrap" aria-label="세트 화면. 누르면 이 칸에서 바로 조작해요."><canvas id="world2" aria-hidden="true"></canvas><span class="vplabel" id="w2Label">탑</span></div>
     <div class="layer" id="worldwrap"><canvas id="world" aria-label="3D 세트. 빈 곳을 드래그하면 시점이 돌아가고, 핀치나 휠로 확대, 두 손가락을 위아래로 밀면 카메라가 앞뒤로 달리합니다. 카메라의 화살표와 고리를 끌면 카메라가 움직입니다."></canvas></div>
     <div class="layer vf" id="vf" hidden>
       <canvas id="viewBg" class="surround" aria-hidden="true" hidden></canvas>
@@ -6093,19 +6093,55 @@ let wsz = null, worldHandles = [], wDrag = null, worldV = null, view3d = null;
 const ptrs = new Map(), coarse = matchMedia('(pointer: coarse)'), pad = () => coarse.matches ? 1.8 : 1;
 // phone = upright phone layout; shortH = any phone held sideways (also narrow ones like the iPhone SE); small = either, for lighter rendering
 const phone = matchMedia('(max-width: 719px) and (orientation: portrait)'), shortH = matchMedia('(orientation: landscape) and (max-height: 520px)');
-/* viewport layouts, as in a 3D package (C4D): on a computer the stage can show one view, two (the camera monitor beside the 3D or top
-   view) or three (monitor, 3D and top at once). Phones always show one view at a time. '1' keeps the old one-view stage with its switch. */
-let vpLay = (() => { try { return localStorage.getItem('previo.vp') || '2'; } catch (e) { return '2'; } })(), worldCv = null, w2sz = null, w2T = 0;
+/* viewport layouts, as in a 3D package (C4D): on a computer the stage shows one view ('1', the old stage with its 3D · 모니터 · 탑 switch)
+   or three panes ('3'): 3D on the left (largest), top view upper right, camera lower right. Each pane picks its own view and keeps its own
+   viewpoint; the active 3D/top pane owns the interactive canvas (#world) and the global viewer, the others are drawn from their own
+   saved viewpoints a moment later (drawPassive). Phones always show one view. A stored '2' (two panes, retired) opens as three. */
+let vpLay = (() => { try { const v = localStorage.getItem('previo.vp'); if (v === '2' || v === '3') return '3'; if (v === '1') return '1'; } catch (e) {} return innerWidth >= 1280 ? '3' : '1'; })(), worldCv = null, w2sz = null, w2T = 0;
 const vpRoom = () => !phone.matches && !shortH.matches && innerWidth >= 1000 && innerHeight >= 560;
-const multi = () => vpLay !== '1' && vpRoom(), vp3 = () => vpLay === '3' && vpRoom();
-function applyVp() { const app = $('#app'); if (!app) return; const m2 = multi() && vpLay === '2', m3 = vp3();
-  if (app.classList.contains('vp2') === m2 && app.classList.contains('vp3') === m3) return;
-  app.classList.toggle('vp2', m2); app.classList.toggle('vp3', m3); app.classList.toggle('vpm', m2 || m3);
-  document.querySelectorAll('#vpLay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vp === vpLay));
-  if (multi() && mode === 'mon') { mode = '3d'; $('#stage').dataset.mode = '3d'; document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === '3d')); $('#worldwrap').hidden = false; }
-  $('#vf').hidden = mode !== 'mon' && !multi(); $('#pip').hidden = mode === 'mon' || multi(); $('#world2wrap').hidden = !m3;
-  wsz = null; vsz = null; requestAnimationFrame(() => { wsz = null; vsz = null; renderAll(); }); }
-function setVp(l) { vpLay = l; try { localStorage.setItem('previo.vp', l); } catch (e) {} if (!vpRoom()) toast('화면 여러 개는 넓은 화면(컴퓨터)에서만 돼요'); $('#app').classList.remove('vp2', 'vp3'); applyVp();
+const multi = () => vpLay === '3' && vpRoom(), vp3 = multi;
+const VP = { panes: [{ view: '3d', v: {}, grid: true }, { view: 'top', v: {}, grid: true }, { view: 'cam', v: {}, grid: true }], act: 0, split: { x: 0.62, y: 0.5 }, max: null };
+const VP_HEAD = 28, VP_GAP = 4, vpClamp = (v, a, b, d) => Math.max(a, Math.min(b, isFinite(+v) && v !== null ? +v : d));
+function vpLoad() { try { const o = JSON.parse(localStorage.getItem('previo.vpstate') || 'null'); if (!o) return;
+    if (Array.isArray(o.panes) && o.panes.length === 3) o.panes.forEach((q, i) => { if (['3d', 'top', 'cam'].includes(q.view)) VP.panes[i].view = q.view; VP.panes[i].grid = q.grid !== false; });
+    if (o.split) { VP.split.x = vpClamp(o.split.x, 0.3, 0.8, 0.62); VP.split.y = vpClamp(o.split.y, 0.2, 0.8, 0.5); } } catch (e) {}
+  let cams = 0; VP.panes.forEach(q => { if (q.view === 'cam' && cams++) q.view = '3d'; }); // one camera pane at most
+  VP.act = Math.max(0, VP.panes.findIndex(q => q.view !== 'cam')); }
+function vpSave() { try { localStorage.setItem('previo.vpstate', JSON.stringify({ panes: VP.panes.map(q => ({ view: q.view, grid: q.grid })), split: VP.split })); } catch (e) {} }
+vpLoad();
+const vpCamPane = () => VP.panes.findIndex(q => q.view === 'cam');
+// pane rectangles inside the stage, in px: left column full height, right column split top / bottom; a maximized pane takes it all
+function vpRects() { const st = $('#stage'), W = st.clientWidth, H = st.clientHeight;
+  if (VP.max !== null) return VP.panes.map((q, i) => i === VP.max ? { l: 0, t: 0, w: W, h: H } : null);
+  const xw = Math.round((W - VP_GAP) * VP.split.x), rw = W - VP_GAP - xw, th = Math.round((H - VP_GAP) * VP.split.y);
+  return [{ l: 0, t: 0, w: xw, h: H }, { l: xw + VP_GAP, t: 0, w: rw, h: th }, { l: xw + VP_GAP, t: th + VP_GAP, w: rw, h: H - VP_GAP - th }]; }
+function vpPlace(el, r) { Object.assign(el.style, { left: r.l + 'px', top: r.t + 'px', width: r.w + 'px', height: r.h + 'px', right: 'auto', bottom: 'auto' }); }
+function vpUnplace(el) { ['left', 'top', 'width', 'height', 'right', 'bottom'].forEach(k => el.style[k] = ''); }
+// which element shows each pane: the camera pane the monitor, the active world pane the interactive canvas, others the passive canvases
+function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document.querySelectorAll('.vpframe')], ww = $('#worldwrap'), vf = $('#vf'), pw = [$('#world2wrap'), $('#world3wrap')];
+  if (!st || !fr.length) return;
+  if (!multi()) { fr.forEach(f => f.hidden = true); [ww, vf, ...pw].forEach(vpUnplace); pw.forEach(e => e.hidden = true); app.classList.remove('vpcam'); VP.panes.forEach(q => q.el = null); return; }
+  const R = vpRects(); let k = 0; pw.forEach(e => e.hidden = true);
+  VP.panes.forEach((q, i) => { const f = fr[i], r = R[i]; f.hidden = !r; f.classList.toggle('act', i === VP.act); f.dataset.view = q.view;
+    f.querySelectorAll('[data-vview]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vview === q.view));
+    const el = q.view === 'cam' ? vf : i === VP.act ? ww : pw[k++]; q.el = el;
+    if (r) vpPlace(f, r);
+    if (!r) { if (el === ww || el === vf) el.hidden = true; return; }
+    el.hidden = false; vpPlace(el, { l: r.l + 1, t: r.t + VP_HEAD, w: r.w - 2, h: r.h - VP_HEAD - 1 }); });
+  if (vpCamPane() < 0) vf.hidden = true;
+  const ra = R[VP.act]; if (!ra) ww.hidden = true;
+  const a = ra || { l: 0, t: 0, w: st.clientWidth, h: st.clientHeight };
+  st.style.setProperty('--aw-l', a.l + 'px'); st.style.setProperty('--aw-t', (a.t + VP_HEAD) + 'px'); st.style.setProperty('--aw-w', a.w + 'px'); st.style.setProperty('--aw-h', (a.h - VP_HEAD) + 'px');
+  app.classList.toggle('vpcam', vpCamPane() >= 0 && !!R[vpCamPane()]);
+  $('#pip').hidden = mode === 'mon' || app.classList.contains('vpcam'); }
+function applyVp() { const app = $('#app'); if (!app) return; const m3 = vp3(), changed = app.classList.contains('vp3') !== m3 || app.classList.contains('vp2');
+  if (changed) { app.classList.remove('vp2'); app.classList.toggle('vp3', m3); app.classList.toggle('vpm', m3); VP.max = null;
+    document.querySelectorAll('#vpLay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vp === vpLay));
+    if (m3) { const want = VP.panes[VP.act].view; if (mode !== want) { if (mode === '3d') view3d = { ...viewer }; mode = want; $('#stage').dataset.mode = want; document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === want)); $('#tapeBtn').hidden = want !== 'top'; $('#buildBtn').hidden = false; $('#moveModeBtn').hidden = false; $('#fitBtn').hidden = false; if (want === 'top') requestAnimationFrame(() => { wsz = null; topViewer(); }); } $('#worldwrap').hidden = false; }
+    $('#vf').hidden = mode !== 'mon' && !m3; $('#pip').hidden = mode === 'mon' || m3; }
+  vpLayout();
+  if (changed || m3) { wsz = null; vsz = null; requestAnimationFrame(() => { wsz = null; vsz = null; renderAll(); }); } }
+function setVp(l) { if (l === '2') l = '3'; vpLay = l; try { localStorage.setItem('previo.vp', l); } catch (e) {} if (!vpRoom() && l !== '1') toast('화면 여러 개는 넓은 화면(컴퓨터)에서만 돼요'); VP.max = null; $('#app').classList.remove('vp3'); applyVp();
   document.querySelectorAll('#vpLay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vp === vpLay)); }
 const wide = matchMedia('(min-width: 1024px) and (min-height: 640px)'); // tablets and computers: docked inspector, timeline
 const small = () => phone.matches || shortH.matches;
@@ -6132,16 +6168,19 @@ function sizeWorld() {
 // The very first draw is immediate so hit-testing has a view to work with.
 let worldRaf = 0;
 function renderWorld() { if (!worldV) return drawWorld(); if (!worldRaf) worldRaf = requestAnimationFrame(() => { worldRaf = 0; drawWorld(); w2Soon(); }); }
-function w2Soon() { if (!vp3() || w2T) return; w2T = setTimeout(() => { w2T = 0; drawWorld2(); }, 140); }
-function drawWorld2() {
-  if (!vp3() || mode === 'mon') return; const cv = $('#world2'); if (!cv || !cv.parentElement.clientWidth) return;
-  const save = { v: { ...viewer }, wsz, worldV, worldHandles, gizmoSpot, gridInfo, mode, camSel, selObj };
-  try { worldCv = cv; w2sz = sizeWorld(); wsz = w2sz; let alt;
-    if (save.mode === 'top') alt = view3d || { tx: 0, ty: 1, tz: -1.5, az: 235, el: 28, dist: 9, fov: 30 };
-    else { const s = cur(), { c, r } = framePts(s, true), fov = 18, k = Math.min(w2sz.W, w2sz.H) / Math.max(w2sz.W, w2sz.H * 0.8) * Math.tan(fov * DEG); alt = { tx: c.x, ty: 0, tz: c.z, el: 89.9, az: 180, fov, dist: (r + 1.4) / k }; }
-    mode = save.mode === 'top' ? '3d' : 'top'; camSel = false; selObj = null; Object.assign(viewer, alt); $('#w2Label').textContent = mode === 'top' ? '탑' : '3D'; drawWorld(); }
-  catch (e) { console.warn(e); }
-  finally { worldCv = null; Object.assign(viewer, save.v); wsz = save.wsz; worldV = save.worldV; worldHandles = save.worldHandles; gizmoSpot = save.gizmoSpot; gridInfo = save.gridInfo; mode = save.mode; camSel = save.camSel; selObj = save.selObj; } }
+function w2Soon() { if (!vp3() || w2T) return; w2T = setTimeout(() => { w2T = 0; drawPassive(); }, 100); }
+// a pane's own viewpoint for a view it has not been given one for yet: 3D from the last 3D view, top framed on the shot like topViewer
+function vpDefaultView(view, sz) { if (view === '3d') return { ...(view3d || { tx: 0, ty: 1, tz: -1.5, az: 235, el: 28, dist: 9, fov: 30 }) };
+  const s = cur(), { c, r } = framePts(s, true), fov = 18, k = Math.min(sz.W, sz.H) / Math.max(sz.W, sz.H * 0.8) * Math.tan(fov * DEG); return { tx: c.x, ty: 0, tz: c.z, el: 89.9, az: 180, fov, dist: (r + 1.4) / k }; }
+// the panes that are not active, each from its own saved viewpoint, by borrowing the globals drawWorld uses for one draw
+function drawPassive() { if (!vp3()) return; window.__vpDraws = (window.__vpDraws || 0) + 1;
+  VP.panes.forEach((q, i) => { if (i === VP.act || q.view === 'cam' || !q.el || q.el.hidden) return; const cv = q.el.querySelector('canvas'); if (!cv || !cv.parentElement.clientWidth) return;
+    const save = { v: { ...viewer }, wsz, worldV, worldHandles, gizmoSpot, gridInfo, mode, camSel, selObj, grid: showGrid };
+    try { worldCv = cv; w2sz = sizeWorld(); wsz = w2sz; if (!q.v[q.view]) q.v[q.view] = vpDefaultView(q.view, w2sz);
+      mode = q.view; camSel = false; selObj = null; showGrid = q.grid; Object.assign(viewer, q.v[q.view]); drawWorld(); }
+    catch (e) { console.warn(e); }
+    finally { worldCv = null; Object.assign(viewer, save.v); wsz = save.wsz; worldV = save.worldV; worldHandles = save.worldHandles; gizmoSpot = save.gizmoSpot; gridInfo = save.gridInfo; mode = save.mode; camSel = save.camSel; selObj = save.selObj; showGrid = save.grid; } }); }
+function drawWorld2() { drawPassive(); } // older name, still called by renderAll
 function flushWorld() { if (worldRaf) { cancelAnimationFrame(worldRaf); worldRaf = 0; } drawWorld(); }
 function drawWorld() {
   if (mode === 'mon') return;
@@ -6196,7 +6235,7 @@ let showHeat = false, selObj = null, craneOn = false, camSel = false;
 /* ---------- measured floor grid: spacing follows the zoom, bold lines carry metre labels, world X (red) and Z (blue) axes ---------- */
 // [minor, major] pairs: the first whose minor spacing is at least 18 px on screen wins
 const GRID_STEPS = [[0.05, 0.5], [0.1, 1], [0.25, 1], [0.5, 2], [1, 5], [2, 10], [5, 25], [10, 50]];
-const showGrid = true; let gridInfo = null, gizmoSpot = null;
+let showGrid = true; let gridInfo = null, gizmoSpot = null;
 // how the camera is moved in the 3D and top views: 'free' = grab it and drag it over the floor (height kept), 'axis' = along the arrows
 let camMove = (() => { try { return localStorage.getItem('previo.cammove') || 'free'; } catch (e) { return 'free'; } })();
 function syncCamMove() { const b = $('#moveModeBtn'); if (!b) return; b.setAttribute('aria-pressed', camMove === 'free'); $('#moveModeT').textContent = camMove === 'free' ? '끌기' : '축'; }
@@ -8451,8 +8490,10 @@ document.addEventListener('keydown', e => { if (e.key !== 'F6') return; e.preven
   const i = zones.findIndex(z => z.contains(document.activeElement)), z = zones[(i + (e.shiftKey ? -1 : 1) + zones.length) % zones.length]; if (!z) return;
   const f = [...z.querySelectorAll('button, [tabindex="0"], input, select, textarea')].find(x => !x.disabled && !x.classList.contains('ax-legacy') && x.offsetParent !== null);
   if (f) f.focus(); else { z.tabIndex = -1; z.focus(); } });
-{ const swap = () => setMode(mode === 'top' ? '3d' : 'top'); $('#world2wrap').addEventListener('click', swap); $('#world2wrap').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); swap(); } }); }
+// (the passive panes take input themselves: see vpActivate)
 addEventListener('resize', applyVp); applyVp();
+// the stage also changes size without a window resize (timeline height, inspector, palette width): lay the panes out again
+if (window.ResizeObserver) { let vpRo = 0; new ResizeObserver(() => { if (!multi() || vpRo) return; vpRo = requestAnimationFrame(() => { vpRo = 0; vpLayout(); wsz = null; vsz = null; renderAll(); }); }).observe($('#stage')); }
 let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { vsz = null; wsz = null; renderAll(); if (view === 'board') buildBoard(); }, 60); }).observe($('#stage'));
 
 /* ---------- tutorial: short lessons, each a coached walk through one part of the app; "직접 해 보세요" steps wait until you have done it ---------- */
