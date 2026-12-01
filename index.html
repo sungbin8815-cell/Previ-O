@@ -1922,7 +1922,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .app.inspx .psh:hover{color:var(--ink);background:var(--raise)}
 .app.inspx .ptab.pcollapsed{padding-bottom:0!important} .app.inspx .ptab.pcollapsed > :not(.psh){display:none!important}
 .app.inspx .pane > .psh{width:100%;margin:0;border-top:1px solid var(--line)} .app.inspx .pane.pcollapsed > :not(.psh){display:none!important}
-.app.inspx .pane[data-pane="rig"].insp-on{padding:0 12px 12px} .app.inspx .pane[data-pane="rig"] > .psh{margin:0 -12px;width:calc(100% + 24px)}
+.app.inspx .pane[data-pane="rig"].insp-on{padding:0 12px 12px}
+.app.inspx .ptab .addgrid,.app.inspx .ptab .riglist{grid-template-columns:repeat(2,minmax(0,1fr))} /* names whole, not cut */ .app.inspx .pane[data-pane="rig"] > .psh{margin:0 -12px;width:calc(100% + 24px)}
 /* ---------- lens design system (first design meeting, rules 1 and 2): solid panels, three button kinds, one focus ring ---------- */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .glass,.toolbar.glass{background:var(--raise);border:1px solid var(--line-strong);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -8683,7 +8684,8 @@ function openPane(p) { if (p && !pane && small()) { let st = 'peek'; try { st = 
   document.querySelectorAll('.pane').forEach(x => x.hidden = x.dataset.pane !== p);
   document.querySelectorAll('#rail button').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === p));
   if (p) { $('#drawerTitle').textContent = PANES[p]; $('#drawerIcon').innerHTML = $(`#rail button[data-pane="${p}"] svg`).outerHTML; placeDrawer(); }
-  if (!p) { inspFocus = null; inspFocusSel = false; } inspRender();
+  // asking for a panel (C / L / T / H, a tab, the palette) beats the picked thing's view; autoInspect re-applies the picked view after this
+  if (!p || (inspFocus && !inspFocus.startsWith(p + ':'))) { inspFocus = null; inspFocusSel = false; } inspRender();
   if (mode === 'mon') { vsz = null; drawMonitor(); } else if (state && state.shots && state.shots.length && $('#startScreen').hidden) renderWorld(); }
 $('#rail').addEventListener('click', e => { const b = e.target.closest('button[data-pane]'); if (b) openPane(pane === b.dataset.pane ? null : b.dataset.pane); });
 $('#drawerClose').onclick = () => openPane(null);
@@ -8725,7 +8727,8 @@ function inspTargetName() { try {
 function syncInspTarget() { const el = $('#inspTarget'), t = inspX && pane ? ($('#drawerTitle').textContent || inspTargetName()) : inspTargetName(); if (el && el.textContent !== t) el.textContent = t; }
 var TOOLS = null, palFavs = [], palFolded = [], palReady = false;
 const palGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, palSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const PAL_GROUPS = [['fav', '즐겨찾기'], ['move', '선택·이동'], ['rotate', '회전'], ['camera', '카메라'], ['light', '조명'], ['set', '세트'], ['object', '오브젝트'], ['measure', '측정'], ['note', '주석']];
+// the palette holds what the hand does in the views and what can be put in; properties live in the inspector on the right
+const PAL_GROUPS = [['fav', '즐겨찾기'], ['move', '선택·이동'], ['rotate', '회전'], ['camera', '카메라'], ['add', '추가'], ['object', '오브젝트'], ['measure', '측정·표시']];
 function palTools() {
   const objSel = () => !$('#objBar').hidden, press = q => () => { const b = $(q); if (b) b.click(); }, panel = (pn, tab) => () => { openPane(pn); paneTab(pn, tab); };
   const svgOf = q => { const e = $(q); const v = e && e.querySelector('svg'); return v ? v.outerHTML : ''; };
@@ -8743,17 +8746,15 @@ function palTools() {
     { id: 'fit', group: 'camera', name: '맞춤', key: '0', icon: svgOf('#fitBtn'), run: press('#fitBtn'), on: () => mode !== 'mon' },
     { id: 'wider', group: 'camera', name: '렌즈 더 넓게', key: 'Z', icon: ic('<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>'), run: () => lensStep(-1) },
     { id: 'narrower', group: 'camera', name: '렌즈 더 좁게', key: 'X', icon: ic('<path d="M4 12h16M8 8l4 4-4 4M16 8l-4 4 4 4"/>'), run: () => lensStep(1) },
-    { id: 'lightAdd', group: 'light', name: '조명 추가', key: 'L', icon: svgOf('#rail [data-pane="light"]'), run: panel('light', 'add') },
-    { id: 'sky', group: 'light', name: '시간 · 날씨', icon: ic('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'), run: panel('light', 'sky') },
-    { id: 'cast', group: 'set', name: '인물', key: 'T', icon: ic('<circle cx="12" cy="7" r="3"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>'), run: panel('set', 'cast') },
-    { id: 'propAdd', group: 'set', name: '가구 추가', icon: svgOf('#rail [data-pane="set"]'), run: panel('set', 'add') },
-    { id: 'build', group: 'set', name: '짓기 (벽 · 바닥 · 블록)', icon: svgOf('#buildBtn'), run: press('#buildBtn'), on: () => mode !== 'mon', active: () => build.on },
+    { id: 'cast', group: 'add', name: '인물', key: 'T', icon: ic('<circle cx="12" cy="7" r="3"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>'), run: panel('set', 'cast') },
+    { id: 'lightAdd', group: 'add', name: '조명 추가', key: 'L', icon: svgOf('#rail [data-pane="light"]'), run: panel('light', 'add') },
+    { id: 'propAdd', group: 'add', name: '가구 추가', icon: svgOf('#rail [data-pane="set"]'), run: panel('set', 'add') },
+    { id: 'build', group: 'add', name: '짓기 (벽 · 바닥 · 블록)', icon: svgOf('#buildBtn'), run: press('#buildBtn'), on: () => mode !== 'mon', active: () => build.on },
     { id: 'dup', group: 'object', name: '복제', icon: svgOf('#oDup'), run: press('#oDup'), on: () => objSel() && !$('#oDup').hidden },
     { id: 'del', group: 'object', name: '삭제', key: 'Delete', icon: svgOf('#oDel'), run: press('#oDel'), on: () => objSel() && !$('#oDel').hidden },
     { id: 'edit', group: 'object', name: '편집', icon: svgOf('#oEdit'), run: press('#oEdit'), on: () => objSel() && !$('#oEdit').hidden },
     { id: 'tape', group: 'measure', name: '줄자 (탑 화면)', icon: svgOf('#tapeBtn'), run: press('#tapeBtn'), on: () => mode === 'top', active: () => !!(tape && tape.on) },
-    { id: 'axis', group: 'note', name: '가상선', icon: ic('<path d="M3 17L21 7"/><circle cx="8" cy="9" r="2"/><circle cx="16" cy="15" r="2"/>'), run: panel('shot', 'axis') },
-    { id: 'path', group: 'note', name: '인물 동선', icon: ic('<path d="M4 18c3-6 5 2 8-4s5-4 8-8"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="6" r="1.5"/>'), run: press('#kfAdd') },
+    { id: 'path', group: 'measure', name: '인물 동선', icon: ic('<path d="M4 18c3-6 5 2 8-4s5-4 8-8"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="6" r="1.5"/>'), run: press('#kfAdd') },
   ];
 }
 function toolBtn(t) { return `<button class="ptool" type="button" data-tool="${t.id}" title="${t.name}${t.key ? ` (${t.key})` : ''}" aria-pressed="false"><span class="pic">${t.icon}</span><span class="plabel">${t.name}</span></button>`; }
@@ -8794,7 +8795,7 @@ function cmdLabel(b) { const c = b.cloneNode(true); c.querySelectorAll(isPro() ?
 function cmdUsable(b, top) { if (!b || b.disabled) return false; for (let e = b; e && e !== top; e = e.parentElement) { if (e.hidden || (e.hasAttribute('data-pro') && !isPro()) || (e.hasAttribute('data-simple') && isPro())) return false; } return true; }
 function cmdItems() { const out = [], add = it => { try { if (!it.on || it.on()) out.push(it); } catch (e) {} }, pro = isPro(), click = q => () => { const b = $(q); if (b) b.click(); };
   // palette tools
-  const edit = view === 'edit', SAME_TAB = { 'light:add': 'lightAdd', 'light:sky': 'sky', 'set:cast': 'cast', 'set:add': 'propAdd', 'shot:axis': 'axis' };
+  const edit = view === 'edit', SAME_TAB = { 'light:add': 'lightAdd', 'set:cast': 'cast', 'set:add': 'propAdd' };
   if (edit) (TOOLS || palTools()).forEach(t => { if (t.pro && !pro) return; add({ id: 'tool:' + t.id, group: 'tool', name: t.name, key: t.key, on: t.on, run: () => { t.run(); syncPalette(); } }); });
   // panel sections
   if (edit) document.querySelectorAll('.pane[data-pane]').forEach(sec => { const pn = sec.dataset.pane, rb = $(`#rail [data-pane="${pn}"]`); if (!PANE_NAME[pn] || (rb && rb.hasAttribute('data-pro') && !pro) || (sec.hasAttribute('data-pro') && !pro)) return;
