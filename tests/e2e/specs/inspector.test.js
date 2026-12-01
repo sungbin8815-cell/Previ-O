@@ -17,7 +17,7 @@ test('picking switches the inspector and names the target', { timeout: 180_000 }
   await p.evaluate(() => { selObj = { id: 'SUN', kind: 'light' }; syncBars(); }); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => document.getElementById('inspTarget').textContent.trim()), '햇빛');
   await p.evaluate(() => { selObj = null; camSel = false; syncBars(); }); await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(() => document.getElementById('inspTarget').textContent.trim()), '카메라');
+  assert.equal(await p.evaluate(() => document.getElementById('inspTarget').textContent.trim()), '샷 · S01'); // nothing picked: the shot's own properties
   assert.deepEqual(errs, []);
 });
 

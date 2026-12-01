@@ -1,0 +1,70 @@
+const { test, after } = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('path');
+const { open, OUT } = require('../lib/harness');
+const { blank } = require('../lib/start');
+const BIG = { viewport: { width: 1440, height: 900 } };
+const start = async (pro = true, opts = BIG) => { const r = await open(opts); after(() => r.b.close()); await blank(r.p, pro); await r.p.evaluate(() => { const c = $('#coach'); if (c) c.hidden = true; }); await r.p.waitForTimeout(400); return r; };
+// the section headers shown in the drawer, top to bottom
+const secs = p => p.evaluate(() => [...document.querySelectorAll('#drawer .psh')].filter(h => h.getBoundingClientRect().height > 0).map(h => h.textContent.trim()));
+const shown = (p, s) => p.evaluate(s => { const e = document.querySelector(s); return !!e && e.getBoundingClientRect().width > 0; }, s);
+
+test('two tabs and sections in order', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(true);
+  await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
+  assert.equal(await shown(p, '#inspTabs'), true); assert.equal(await shown(p, '#dTabs'), false);
+  assert.equal(await p.evaluate(() => [...document.querySelectorAll('#drawer .ptabs')].some(e => e.getBoundingClientRect().height > 0)), false, 'no tabs inside tabs');
+  const shot = await secs(p);
+  assert.deepEqual(shot.slice(0, 4), ['렌즈', '초점', '노출', '거리']); assert.ok(shot.includes('무빙') && shot.includes('메모'), shot.join());
+  await p.screenshot({ path: path.join(OUT, 'insp2-shot.png') });
+  await p.click('#inspTabs [data-insp="scene"]'); await p.waitForTimeout(300);
+  const scene = await secs(p);
+  for (const n of ['시간 · 날씨', '공간', '인물']) assert.ok(scene.includes(n), scene.join());
+  assert.ok(!scene.includes('렌즈'));
+  await p.screenshot({ path: path.join(OUT, 'insp2-scene.png') }); assert.deepEqual(errs, []);
+});
+
+test('simple mode keeps pro sections hidden', { timeout: 180_000 }, async () => {
+  const { p } = await start(false);
+  await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
+  const s = await secs(p); assert.ok(!s.includes('초점') && !s.includes('노출'), s.join()); assert.ok(s.includes('렌즈'));
+});
+
+test('phones keep the tabbed sheet', { timeout: 180_000 }, async () => {
+  const { p } = await start(true, { device: 'iPhone 13 landscape' });
+  await p.evaluate(() => openPane('cam')); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => $('#app').classList.contains('inspx')), false);
+  assert.equal(await p.evaluate(() => [...document.querySelectorAll('.pane[data-pane="cam"] .ptab')].filter(e => e.getBoundingClientRect().height > 0).length), 1);
+});
+
+test('paneTab opens and shows its section', { timeout: 180_000 }, async () => {
+  const { p } = await start(true);
+  await p.evaluate(() => { openPane('cam'); document.querySelector('.ptab[data-tab="tech"]').classList.add('pcollapsed'); });
+  await p.evaluate(() => { openPane('shot'); paneTab('shot', 'tech'); }); await p.waitForTimeout(500);
+  const r = await p.evaluate(() => { const t = document.querySelector('.pane[data-pane="shot"] .ptab[data-tab="tech"]'), b = t.getBoundingClientRect(), d = $('#drawer').getBoundingClientRect(); return { open: !t.classList.contains('pcollapsed'), vis: b.top < d.bottom && b.bottom > d.top }; });
+  assert.deepEqual(r, { open: true, vis: true });
+  // a section outside the views (the light library) shows alone
+  await p.evaluate(() => { openPane('light'); paneTab('light', 'add'); }); await p.waitForTimeout(300);
+  assert.deepEqual(await secs(p), ['조명 추가']);
+});
+
+test('picking switches to the picked thing and back', { timeout: 180_000 }, async () => {
+  const { p } = await start(true);
+  await p.evaluate(() => { openPane('light'); paneTab('light', 'add'); }); await p.waitForTimeout(300);
+  for (let i = 0; i < 3; i++) { const btn = await p.$('[data-pane="light"] button[data-fx]:not([data-fx="SUN"])'); if (!btn) { const up = await p.$('[data-pane="light"] [data-fam]'); if (up) await up.click(); await p.waitForTimeout(300); continue; } await btn.click(); break; }
+  await p.waitForTimeout(400);
+  await p.evaluate(() => { selObj = null; camSel = false; syncBars(); }); await p.waitForTimeout(200);
+  await p.evaluate(() => { selObj = { id: shotLights()[0].id, kind: 'light' }; syncBars(); }); await p.waitForTimeout(300);
+  assert.deepEqual(await secs(p), ['배치된 조명']);
+  await p.evaluate(() => { selObj = null; camSel = false; syncBars(); }); await p.waitForTimeout(300);
+  assert.equal((await secs(p))[0], '렌즈');
+});
+
+test('collapsed sections are remembered', { timeout: 180_000 }, async () => {
+  const { p } = await start(true);
+  await p.evaluate(() => openPane('cam')); await p.waitForTimeout(200);
+  await p.click('#drawer .psh[data-sec="cam:expo"]'); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => document.querySelector('.ptab[data-tab="expo"]').classList.contains('pcollapsed')), true);
+  await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => document.querySelector('.pane[data-pane="cam"] .ptab[data-tab="expo"]').classList.contains('pcollapsed')), true);
+});

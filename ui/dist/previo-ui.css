@@ -3949,3 +3949,8 @@
 
 /* the shot strip's delete reads as danger, without a filled block */
 .ax-host[data-for="delBtn"] button{color:#E5675C}
+
+/* many-option choices in a panel: chips that wrap, the chosen one outlined in lime */
+.ax-chips{display:flex;flex-wrap:wrap;gap:4px;width:100%}
+.ax-chips button{min-width:0}
+.ax-chips button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px #C9DD4F}
