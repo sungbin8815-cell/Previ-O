@@ -10224,7 +10224,8 @@ const guideSteps = () => { const ph = phone.matches || shortH.matches;
     { t: '카메라', p: '렌즈 · 초점 · 노출 · 거리 · 센서는 카메라 패널에 있어요.', el: '#rail button[data-pane="cam"]' },
     { t: '샷', p: '「＋ 샷」으로 컷을 더하고, 아래 줄에서 샷을 골라요. 화살표로 접을 수 있어요.', el: '#addBtn' },
     ph ? { t: '더보기', p: '장비 · 조명 · 세트 · 샷 설정과 튜토리얼 · 촬영 계산기는 더보기에 있어요.', el: '#navMore' }
-       : { t: '도구', p: '장비 · 조명 · 세트 · 샷 패널은 왼쪽 레일에, 튜토리얼은 그 아래에 있어요.', el: '#rail' },
+       : inspOn() ? { t: '도구와 설정', p: '왼쪽 팔레트에서 도구를 고르고 인물 · 조명 · 가구를 더해요. 고른 것과 샷 · 씬의 설정은 오른쪽 패널에 있어요.', el: '#palette' }
+       : { t: '도구', p: '장비 · 조명 · 세트 · 샷 패널은 오른쪽 레일에 있어요.', el: '#rail' },
     { t: '내보내기', p: '콘티 인쇄 · 링크 공유 · AI 프롬프트는 여기서 해요.', el: '#exportBtn' } ]; };
 function guideShow(i) { const L = guideSteps(); if (i >= L.length) return guideEnd(true);
   guideOn = true; guideI = i; TOUR = L; tourI = i; const st = L[i];
@@ -10235,6 +10236,8 @@ function guideShow(i) { const L = guideSteps(); if (i >= L.length) return guideE
 function guideEnd(seen) { guideOn = false; $('#coach').hidden = true; $('#tourRing').hidden = true; $('#coachSkip').hidden = true; TOUR = []; tourI = -1;
   if (seen) try { localStorage.setItem(GUIDE_KEY, '1'); } catch (e) {} }
 $('#coachSkip').onclick = () => guideEnd(true);
+// Esc closes the first-run guide bubble, not the settings panel under it
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && guideOn && !$('#coach').hidden) { e.preventDefault(); e.stopImmediatePropagation(); guideEnd(true); } }, true);
 maybeTour = function () { let seen = null; try { seen = localStorage.getItem(GUIDE_KEY); } catch (e) {}
   if (seen || isTutScene() || sharedView) return; setTimeout(() => { if ($('#startScreen').hidden && !lessonCur) guideShow(0); }, 700); };
 </script>
