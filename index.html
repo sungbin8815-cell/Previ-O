@@ -1939,6 +1939,11 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .app.inspx .drawer .ptab .lh > .mini{min-width:0;font:500 12px var(--f-body);color:var(--ink2)}
 .app.inspx .drawer .ptab .lh > output{font:500 12px var(--f-num);color:var(--ink);min-width:0;text-align:right}
 .app.inspx .drawer .lh.meter{min-height:32px}
+.app.inspx .drawer .ptab > .lh:not(.meter){border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.app.inspx .drawer .roominfo{background:transparent;border:0;padding:0;font:500 12px var(--f-num);color:var(--ink2)}
+.app.inspx .drawer .empty{background:transparent;border:0;border-left:2px solid var(--line-strong);border-radius:0;padding:4px 0 4px 12px;text-align:left}
+.app.inspx .drawer .cname{background:transparent;border:0;border-bottom:1px solid var(--line-strong);border-radius:0;padding-left:2px}
+.app.inspx .drawer .cname:focus{border-bottom-color:var(--accent);outline:0}
 .app.inspx .drawer .bigval{align-items:baseline;gap:8px}
 .app.inspx #fOut,.app.inspx #nOut{font-size:18px}
 .app.inspx .drawer .bigval .eq{font:500 11px var(--f-num);color:var(--muted);letter-spacing:.02em}
@@ -2004,6 +2009,27 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .hm-body #mcRecent .hm-pt{gap:2px} .hm-body #mcRecent .hm-pt b{font-size:13px;font-weight:600} .hm-body #mcRecent .hm-pt small{font:500 12px var(--f-num);letter-spacing:.02em;color:var(--muted)}
   .hm-body .hm-resume{display:none}
   #startScreen .mc-foot{right:auto;width:240px;flex-direction:column;gap:2px;padding:10px 20px 14px;background:transparent;font:500 11px var(--f-num);letter-spacing:.02em}
+}
+/* no boxes: templates, the mode choice and the new-project list are lines on the page, like a camera menu */
+.mc .mc-panel{background:transparent;border:0;box-shadow:none}
+.mc .mc-modes{grid-template-columns:1fr;gap:0;border-top:1px solid var(--line)}
+.mc .mc-pick{position:relative;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:14px 32px 14px 4px}
+.mc .mc-pick::after{content:"›";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--muted)}
+.mc .mc-pick:hover{background:var(--raise);border-color:var(--line)} .mc .mc-pick:hover::after{color:var(--accent)}
+.mc .mc-panel.wide .hm-tpls{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+.mc .hm-tpls2{margin-top:-1px}
+.mc .hm-tpl{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:center;min-height:0;padding:12px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+.mc .hm-tpl i,.mc .hm-tpl:first-child i{grid-row:1/3;width:28px;height:28px;background:transparent;color:var(--ink2)}
+.mc .hm-tpl:hover{background:var(--raise);border-color:var(--line)} .mc .hm-tpl:hover b{color:var(--accent)}
+.mc .mc-panel .mc-row .sbtn:not(.primary){background:transparent;border:0;box-shadow:none;color:var(--ink2)} .mc .mc-panel .mc-row .sbtn:not(.primary):hover{color:var(--ink)}
+@media (min-width:1000px) and (min-height:560px){
+  .hm-body #hmTpls{display:flex;flex-direction:column;gap:0}
+  .hm-body .hm-tchip{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;height:44px;padding:0 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;font-weight:500}
+  .hm-body .hm-tchip:hover{background:var(--raise)} .hm-body .hm-tchip:hover{color:var(--accent)}
+  .hm-body .hm-tchip.more{justify-content:flex-start;border:0;border-bottom:1px solid var(--line);color:var(--ink2)} .hm-body .hm-tchip.more::after{content:"›";margin-left:auto;padding-right:8px}
+  .hm-body .hm-sec-h{border-bottom:0;padding-bottom:0}
+  .hm-side .hm-act:not(.primary){border-color:transparent;background:transparent} .hm-side .hm-act:not(.primary):hover{background:var(--raise);border-color:transparent}
+  .hm-side{background:var(--paper)}
 }
 }
 </style>
@@ -2144,7 +2170,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
           <button class="btn sm ghost engopen" data-engtab="lens" data-pro>렌즈 계산기 · 렌즈 비교 · 렌즈 준비</button></details>
         </div>
         <div class="ptab" data-tab="focus">
-          <div class="seg kr wide" id="focusSeg"><button data-fo="AF">AF 자동</button><button data-fo="M">MF 수동</button></div>
+          <div class="seg kr wide" id="focusSeg" aria-label="초점 방식"><button data-fo="AF">AF 자동</button><button data-fo="M">MF 수동</button></div>
           <div class="lh" id="afRow"><span class="mini">AF 대상</span><div class="seg kr" id="afSeg"><button data-af="auto">가운데</button><button data-af="A">A</button><button data-af="B">B</button><button data-af="C">C</button></div></div>
           <div class="lh"><span class="mini">포커스 링</span><input type="range" id="fdRange" min="0" max="1000" step="1" aria-label="포커스 링: 왼쪽 최소 초점, 오른쪽 무한대"><output id="fdOut"></output></div>
           <p class="sum ringsum" id="ringSum"></p>
@@ -2191,7 +2217,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <div class="ptab" data-tab="placed"><div class="objlist" id="lightList"></div><div id="lightEdit"></div><button class="btn sm ghost engopen" data-engtab="light" data-pro>조도 계산기 · 조명 합산</button></div>
         <div class="ptab" data-tab="add"><div id="fxAdd" data-pro></div><div id="fxSimple" data-simple></div></div>
         <div class="ptab" data-tab="sky">
-          <div class="seg kr todseg" id="todSeg"></div>
+          <div class="seg kr todseg" id="todSeg" aria-label="시간대"></div>
           <div class="lh"><span class="mini">날씨</span><div class="seg kr" id="wxSeg"></div></div>
           <div class="lh"><span class="mini">계절</span><div class="seg kr" id="seasonSeg"></div></div>
           <p class="sum" id="todSum"></p>
@@ -7622,7 +7648,7 @@ function groupTabs(box, prefer) {
   const cats = [...box.querySelectorAll(':scope > .cat')]; if (cats.length < 2) return;
   const names = cats.map(c => c.textContent);
   if (!names.includes(box.dataset.g)) box.dataset.g = names.includes(prefer) ? prefer : names[0];
-  const bar = document.createElement('div'); bar.className = 'seg kr gtabs'; bar.innerHTML = names.map(n => `<button data-g="${n}">${n}</button>`).join('');
+  const bar = document.createElement('div'); bar.className = 'seg kr gtabs'; bar.setAttribute('aria-label', '분류'); bar.innerHTML = names.map(n => `<button data-g="${n}">${n}</button>`).join('');
   box.prepend(bar);
   const show = () => { bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === box.dataset.g));
     cats.forEach(c => { c.hidden = true; if (c.nextElementSibling) c.nextElementSibling.hidden = c.textContent !== box.dataset.g; }); };
@@ -7937,9 +7963,9 @@ function syncCast() { const s = cur(); const ae = document.activeElement; if (ae
     return `<div class="castcard${on ? '' : ' off'}" data-k="${k}">
       <div class="ch"><span class="badge" style="background:${CAST_COL[k]}">${k}</span>${on ? `<input class="cname" maxlength="12" placeholder="${c.who === 'dog' ? '이름 (예: 콩이)' : '배역 이름 (예: 지수)'}" value="${esc(c.name || '')}" aria-label="${k} 이름">` : `<b>${castType(k)}</b>`}${k === 'A' ? '' : `<button class="btn sm" data-on="1">${on ? '이 샷에서 빼기' : '이 샷에 넣기'}</button>`}${CAST0[k] ? '' : `<button class="btn sm warn" data-rmcast="1" aria-label="${k} 삭제">삭제</button>`}</div>
       ${on ? `
-      <div class="seg kr">${Object.entries(WHO).map(([w, n]) => `<button data-who="${w}" aria-pressed="${c.who === w}">${n}</button>`).join('')}</div>
-      ${dog ? `<div class="seg kr">${Object.entries(DOG_SIZES).map(([z, n]) => `<button data-dsize="${z}" aria-pressed="${(c.size || 'm') === z}">${n}</button>`).join('')}</div>`
-        : `<div class="seg kr">${Object.entries(baseOnly(AGES)).map(([a, n]) => `<button data-age="${a}" aria-pressed="${(c.age || 'adult') === a}">${n}</button>`).join('')}</div><div class="lh"><span class="mini">키</span>${heightCtl(k)}</div>`}
+      <div class="seg kr" aria-label="종류">${Object.entries(WHO).map(([w, n]) => `<button data-who="${w}" aria-pressed="${c.who === w}">${n}</button>`).join('')}</div>
+      ${dog ? `<div class="seg kr" aria-label="크기">${Object.entries(DOG_SIZES).map(([z, n]) => `<button data-dsize="${z}" aria-pressed="${(c.size || 'm') === z}">${n}</button>`).join('')}</div>`
+        : `<div class="seg kr" aria-label="나이">${Object.entries(baseOnly(AGES)).map(([a, n]) => `<button data-age="${a}" aria-pressed="${(c.age || 'adult') === a}">${n}</button>`).join('')}</div><div class="lh"><span class="mini">키</span>${heightCtl(k)}</div>`}
       ${dog ? `<div class="lh"><span class="mini">털색</span><div class="sw">${pal.map((rgb, i) => `<button data-outfit="${i}" aria-pressed="${c.outfit % pal.length === i}" style="background:${linCss(rgb)}" aria-label="${FUR_NAMES[i]}"></button>`).join('')}</div></div>` : ''}` : ''}
     </div>`; }).join(''); }
 // the gallery of built-in characters and, on a model, its colours and expression

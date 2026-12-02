@@ -97,6 +97,9 @@ function LegacySeg({ el }) {
   // (never the panel's own tab rows, never icon choices: those keep their segmented look)
   const many = !!el.closest('.drawer') && !el.matches('.ptabs, [role=tablist]') && !items.some(b => iconOf(b)) && (items.length > 5 || items.reduce((n, b) => n + (labelOf(b) || '').length, 0) > 22);
   const row = el.closest('.lh, .xrow'), rowName = row && row.querySelector('.mini, label, span'), groupName = el.getAttribute('aria-label') || (rowName && rowName.textContent.trim()) || '선택';
+  // the computer's inspector reads like a camera menu: one value with ‹ › beside its name, the full list behind the value
+  if (stepMode(el) && marks.length === items.length && on.length <= 1 && !items.some(b => iconOf(b)))
+    return <ValueStep items={items} name={groupName} showName={!(row && rowName)} />;
   if (many && marks.length === items.length && on.length <= 1)
     return <span className="ax-chips" role="group" aria-label={groupName}>{items.map((b, i) => <ToggleButton key={i} label={labelOf(b) || String(i + 1)} size="sm" isDisabled={b.disabled} isPressed={pressed(b)} onPressedChange={() => b.click()}>{labelOf(b) || String(i + 1)}</ToggleButton>)}</span>;
   if (marks.length === items.length && on.length <= 1) {
@@ -106,6 +109,17 @@ function LegacySeg({ el }) {
     </SegmentedControl>;
   }
   return <span className="ax-row">{items.map((b, i) => <LegacyButton key={i} el={b} />)}</span>;
+}
+const stepMode = el => !!el.closest('.app.inspx .drawer') && !el.matches('.ptabs, .dtabs, [role=tablist]');
+const CHEV = d => <span className="ax-ic" dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>` }} />;
+function ValueStep({ items, name, showName }) {
+  const at = items.findIndex(pressed), go = d => { let i = at < 0 ? (d > 0 ? 0 : items.length - 1) : at + d; while (items[i] && items[i].disabled) i += d; if (items[i]) items[i].click(); };
+  const opts = items.map((b, i) => ({ value: String(i), label: labelOf(b) || String(i + 1), disabled: b.disabled }));
+  return <span className="ax-step" role="group" aria-label={name}>{showName ? <span className="ax-step-name" aria-hidden="true">{name}</span> : null}
+    <Button label={`${name}: 이전`} icon={CHEV('M15 6l-6 6 6 6')} isIconOnly size="sm" variant="ghost" isDisabled={at <= 0} onClick={() => go(-1)} />
+    <Selector label={name} isLabelHidden options={opts} value={at < 0 ? '' : String(at)} size="sm" placeholder="—" onChange={v => { const b = items[+v]; if (b && +v !== at) b.click(); }} />
+    <Button label={`${name}: 다음`} icon={CHEV('M9 6l6 6-6 6')} isIconOnly size="sm" variant="ghost" isDisabled={at >= items.length - 1} onClick={() => go(1)} />
+  </span>;
 }
 function LegacyTabs({ el }) {
   const items = [...el.querySelectorAll(':scope > button')].filter(shown); const on = items.findIndex(pressed);

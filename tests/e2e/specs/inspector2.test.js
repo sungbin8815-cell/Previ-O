@@ -118,3 +118,28 @@ test('scene sections follow the planned order; the shot picker stays out of 씬'
   assert.ok(order.every((v, i) => v >= 0 && (i === 0 || v > order[i - 1])), s.join());
   assert.equal(await p.evaluate(() => $('#shotPickS').getBoundingClientRect().height), 0);
 });
+
+// ---- camera-menu look: a choice is one value with ‹ › and its list ----
+test('a choice is a value with arrows and a list, no boxes', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(true);
+  await p.click('#inspTabs [data-insp="scene"]'); await p.waitForTimeout(400);
+  const step = '.ax-host[data-for="aspectSeg"] .ax-step';
+  assert.equal(await shown(p, step), true);
+  assert.equal(await p.evaluate(s => document.querySelector(s).getAttribute('aria-label'), step), '화면비');
+  const a0 = await p.evaluate(() => state.aspect);
+  await p.locator(`${step} > button`).last().click(); await p.waitForTimeout(300);
+  const a1 = await p.evaluate(() => state.aspect); assert.notEqual(a1, a0, 'next moves to the next value');
+  assert.match(await p.locator(`${step} .astryx-selector button`).textContent(), new RegExp(a1.replace('.', '\\.')));
+  await p.locator(`${step} > button`).first().click(); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => state.aspect), a0, 'previous goes back');
+  // the list: open it and pick an option by its name
+  await p.locator(`${step} .astryx-selector button`).click(); await p.waitForTimeout(300);
+  await p.getByRole('option', { name: '4:3' }).click(); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => state.aspect), '4:3');
+  // the arrows are reachable by keyboard and named
+  assert.equal(await p.locator(`${step} > button`).first().getAttribute('aria-label'), '화면비: 이전');
+  // no filled or outlined chips left in the panel's choices
+  assert.equal(await p.evaluate(() => document.querySelectorAll('.app.inspx .drawer .ax-chips').length), 0);
+  await p.screenshot({ path: path.join(OUT, 'inspector-camera-menu.png') });
+  assert.deepEqual(errs, []);
+});

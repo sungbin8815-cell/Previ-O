@@ -44,9 +44,14 @@ async function start(b, at, opts) {
   // a click aimed at the app's hidden control lands on the Astryx component drawn in its place
   const axTarget = sel => p.evaluateHandle(sel => { const el = document.querySelector(sel); if (!el || !window.PREVIO_UI) return el;
     const reg = PREVIO_UI.reg; if (reg.has(el)) return reg.get(el).host.querySelector('button, [role=slider], input') || el;
-    const grp = el.parentElement && reg.get(el.parentElement); if (grp) { const items = [...el.parentElement.querySelectorAll(':scope > button')].filter(b => getComputedStyle(b).display !== 'none' && !b.hidden);
+    const grp = el.parentElement && reg.get(el.parentElement);
+    // a choice drawn as a camera-menu value (‹ value ›, the list behind it) picks that option the way its list does
+    if (grp && grp.host.querySelector('.ax-step')) return { step: true };
+    if (grp) { const items = [...el.parentElement.querySelectorAll(':scope > button')].filter(b => getComputedStyle(b).display !== 'none' && !b.hidden);
       const ax = grp.host.querySelectorAll('[role=radio], [role=tab], button'); return ax[items.indexOf(el)] || el; } return el; }, sel);
-  const click0 = p.click.bind(p); p.click = async (sel, o) => { const h = (await axTarget(sel)).asElement(); if (h && await h.evaluate(e => !!e.closest('.ax-host'))) return h.click(o); return click0(sel, o); };
+  const click0 = p.click.bind(p); p.click = async (sel, o) => { const t = await axTarget(sel);
+    if (await t.evaluate(x => !!(x && x.step))) { await p.waitForSelector(sel, { state: 'attached' }); return p.evaluate(sel => document.querySelector(sel).click(), sel); }
+    const h = t.asElement(); if (h && await h.evaluate(e => !!e.closest('.ax-host'))) return h.click(o); return click0(sel, o); };
   const close = b.close.bind(b); b.close = async () => { await close(); stopServer(); };
   return { b, p, errs }; }
 
