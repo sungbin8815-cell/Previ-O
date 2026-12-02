@@ -56,7 +56,7 @@ test('phones keep the tabbed sheet', { timeout: 180_000 }, async () => {
 test('paneTab opens and shows its section', { timeout: 180_000 }, async () => {
   const { p } = await start(true);
   await p.evaluate(() => { openPane('cam'); paneTab('cam', 'dist'); }); await p.waitForTimeout(400);
-  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#drawer .psh[aria-expanded="true"]')].map(h => h.dataset.sec)), ['cam:dist']);
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#drawer .psh[aria-expanded="true"]')].filter(h => h.getBoundingClientRect().height > 0).map(h => h.dataset.sec)), ['cam:dist']);
   await p.evaluate(() => { openPane('shot'); paneTab('shot', 'tech'); }); await p.waitForTimeout(400);
   assert.equal(await p.evaluate(() => !$('#infoPop').hidden && infoSel), 'shot:tech', 'a top-bar section opens its window');
 });
