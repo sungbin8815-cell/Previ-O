@@ -60,13 +60,18 @@ test('picking switches to the picked thing and back', { timeout: 180_000 }, asyn
   assert.equal((await secs(p))[0], '렌즈');
 });
 
-test('collapsed sections are remembered', { timeout: 180_000 }, async () => {
+test('one section open at a time, and the open one is remembered', { timeout: 180_000 }, async () => {
   const { p } = await start(true);
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(200);
+  const open = () => p.evaluate(() => [...document.querySelectorAll('#drawer .psh[aria-expanded="true"]')].filter(h => h.getBoundingClientRect().height > 0).map(h => h.dataset.sec));
+  assert.deepEqual(await open(), ['cam:lens'], 'the shot view opens on 렌즈 alone');
   await p.click('#drawer .psh[data-sec="cam:expo"]'); await p.waitForTimeout(200);
-  assert.equal(await p.evaluate(() => document.querySelector('.ptab[data-tab="expo"]').classList.contains('pcollapsed')), true);
+  assert.deepEqual(await open(), ['cam:expo'], 'opening 노출 closes 렌즈');
+  await p.click('#drawer .psh[data-sec="cam:expo"]'); await p.waitForTimeout(200);
+  assert.deepEqual(await open(), [], 'pressing the open one closes it');
+  await p.click('#drawer .psh[data-sec="shot:memo"]'); await p.waitForTimeout(200);
   await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(() => document.querySelector('.pane[data-pane="cam"] .ptab[data-tab="expo"]').classList.contains('pcollapsed')), true);
+  assert.deepEqual(await open(), ['shot:memo']);
 });
 
 // ---- review fixes ----
@@ -105,6 +110,8 @@ test('a lesson step that asks for a tab can be done on a computer', { timeout: 1
 test('the focus planes show while the 초점 section is open', { timeout: 180_000 }, async () => {
   const { p } = await start(true);
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => inspSecShown('cam', 'focus')), false, 'closed while 렌즈 is the open one');
+  await p.click('#drawer .psh[data-sec="cam:focus"]'); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => inspSecShown('cam', 'focus')), true);
   await p.click('#drawer .psh[data-sec="cam:focus"]'); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => inspSecShown('cam', 'focus')), false);

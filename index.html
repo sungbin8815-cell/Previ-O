@@ -1944,6 +1944,14 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .app.inspx .drawer .empty{background:transparent;border:0;border-left:2px solid var(--line-strong);border-radius:0;padding:4px 0 4px 12px;text-align:left}
 .app.inspx .drawer .cname{background:transparent;border:0;border-bottom:1px solid var(--line-strong);border-radius:0;padding-left:2px}
 .app.inspx .drawer .cname:focus{border-bottom-color:var(--accent);outline:0}
+/* one open section: the closed ones are a menu of names; the open one stands apart (raised, a lime mark on its name) */
+.app.inspx .psh{height:38px;font-size:13px;font-weight:600;color:var(--ink2)}
+.app.inspx .drawer .ptab.insp-on,.app.inspx .pane > .psh{border-top:1px solid var(--line)}
+.app.inspx .psh[aria-expanded="true"]{color:var(--ink);background:var(--raise);box-shadow:inset 2px 0 0 var(--accent)}
+.app.inspx .drawer .ptab.insp-on:not(.pcollapsed){background:var(--raise);padding-bottom:18px}
+.app.inspx .drawer .pane.insp-on:not(.pcollapsed) > :not(.psh){background:var(--raise)}
+.app.inspx .drawer .ptab.insp-on:not(.pcollapsed) .psh{margin-bottom:2px;border-bottom:1px solid var(--line)}
+.app.inspx .drawer .ptab.insp-on:not(.pcollapsed) + .ptab,.app.inspx .drawer .ptab.insp-on.pcollapsed:last-child{border-bottom:0}
 .app.inspx .drawer .bigval{align-items:baseline;gap:8px}
 .app.inspx #fOut,.app.inspx #nOut{font-size:18px}
 .app.inspx .drawer .bigval .eq{font:500 11px var(--f-num);color:var(--muted);letter-spacing:.02em}
@@ -8731,6 +8739,9 @@ const deskQ = matchMedia('(min-width: 1000px) and (min-height: 560px)'), inspOn 
 const INSP_SHOT = ['cam:lens', 'cam:focus', 'cam:expo', 'cam:dist', 'rig:*', 'shot:move', 'shot:axis', 'shot:memo', 'shot:order', 'shot:tech'];
 const INSP_SCENE = ['cam:fmt', 'light:sky', 'set:room', 'set:cast', 'light:placed', 'set:props'];
 let inspFocus = null, inspFocusSel = false, inspCol = new Set(); try { inspCol = new Set(JSON.parse(localStorage.getItem('previo.inspcol') || '[]')); } catch (e) {}
+// one section open at a time, like a camera menu: the rest of the view is a list of section names. Each view remembers its open one.
+let inspOpenK = { shot: 'cam:lens', scene: 'cam:fmt' }; try { inspOpenK = { ...inspOpenK, ...JSON.parse(localStorage.getItem('previo.inspopen') || '{}') }; } catch (e) {}
+const inspOpenSet = (v, key) => { inspOpenK[v] = key; try { localStorage.setItem('previo.inspopen', JSON.stringify(inspOpenK)); } catch (e) {} };
 const inspBase = () => ['light', 'set'].includes(pane) ? 'scene' : 'shot', inspList = () => inspFocus ? [inspFocus] : inspBase() === 'scene' ? INSP_SCENE : INSP_SHOT;
 const inspTabBtn = (p, t) => document.querySelector(`.pane[data-pane="${p}"] .ptabs button[data-tab="${t}"]`);
 const inspOk = (p, t) => { const rb = $(`#rail button[data-pane="${p}"]`); if (rb && rb.hasAttribute('data-pro') && !isPro()) return false; if (t === '*') return true; const b = inspTabBtn(p, t); return !!b && !(b.hasAttribute('data-pro') && !isPro()); };
@@ -8757,18 +8768,24 @@ function inspRender() { const on = inspOn(); $('#app').classList.toggle('inspx',
   // the list's order, across panels: panels flatten (display: contents) and each section takes its place in the list
   list.forEach((key, i) => { const h = document.querySelector(`.psh[data-sec="${key}"]`); if (!h) return; const host = h.parentElement; if (host.classList.contains('pane')) [...host.children].forEach(c => c.style.order = i * 2 + 1); else host.style.order = i * 2 + 1; });
   const sp = $('#shotPickS'); if (sp) { const li = list.indexOf('cam:lens'); sp.classList.toggle('insp-hide', li < 0); sp.style.order = li * 2; } // the shot picker belongs to the shot, just before 렌즈
+  // the open section: the focused one alone, or the view's remembered one (the first section when that one is not in this view)
+  const ok = list.filter(k => { const h = document.querySelector(`.psh[data-sec="${k}"]`); return h && h.parentElement.classList.contains('insp-on'); });
+  if (!inspFocus && inspOpenK[v] !== null && !ok.includes(inspOpenK[v])) inspOpenK[v] = ok[0] || null;
+  const open = inspFocus ? inspFocus : inspOpenK[v]; ok.forEach(k => inspFold(k, k === open, false));
   $('#drawerTitle').textContent = inspTitle(); syncInspTarget(); }
 function inspTitle() { const v = inspFocus ? 'focus' : inspBase(); return v === 'scene' ? '씬' : v === 'shot' ? `샷 · S${String(state.sel + 1).padStart(2, '0')}` : inspFocusSel ? inspTargetName() : (document.querySelector(`.psh[data-sec="${inspFocus}"]`) || {}).textContent || ''; }
 // a section asked for by name (palette, commander, tutorial): opened and scrolled to inside its view, or shown alone when it is in no view
 function inspShow(p, t) { if (inspQuiet || !inspOn() || !pane) return; const key = `${p}:${t}`, base = inspBase() === 'scene' ? INSP_SCENE : INSP_SHOT;
   paneTabSel[p] = t; // the tutorial and the 3D focus planes read the asked-for section from here too
   if (key === inspFocus) {} else if (base.includes(key)) { inspFocus = null; inspFocusSel = false; } else { inspFocus = key; inspFocusSel = false; } // an explicit ask beats the picked view
-  inspRender(); inspFold(key, true, false); const h = document.querySelector(`.psh[data-sec="${key}"]`); if (h) requestAnimationFrame(() => { inspScrollTo(h); }); }
+  if (!inspFocus) inspOpenSet(inspBase(), key); inspRender(); inspFold(key, true, false); const h = document.querySelector(`.psh[data-sec="${key}"]`); if (h) requestAnimationFrame(() => { inspScrollTo(h); }); }
 // what is picked decides the view: a light, a person or an object shows just its section; nothing picked goes back to the shot
 function inspSelect() { if (!inspOn()) return; const k = selObj ? (selObj.kind === 'light' ? 'light:placed' : selObj.kind === 'subj' ? 'set:cast' : 'set:props') : null;
   if (k) { inspFocus = k; inspFocusSel = true; } else if (inspFocusSel) { inspFocus = null; inspFocusSel = false; if (pane !== 'cam') { openPane('cam'); return; } } inspRender(); }
 $('#inspTabs').addEventListener('click', e => { const b = e.target.closest('[data-insp]'); if (!b) return; inspFocus = null; inspFocusSel = false; openPane(b.dataset.insp === 'scene' ? 'set' : 'cam'); inspRender(); requestAnimationFrame(() => { const db = $('#drawer .db'); if (db) db.scrollTop = 0; }); }); // a tab starts at its top
-$('#drawer').addEventListener('click', e => { const h = e.target.closest('.psh'); if (!h) return; inspFold(h.dataset.sec); const [p, t] = h.dataset.sec.split(':'); if (t !== '*') paneTabSel[p] = t; if (h.dataset.sec === 'cam:focus') renderWorld(); });
+$('#drawer').addEventListener('click', e => { const h = e.target.closest('.psh'); if (!h) return; const key = h.dataset.sec, wasOpen = h.getAttribute('aria-expanded') === 'true';
+  if (inspFocus) inspFold(key); else { inspOpenSet(inspBase(), wasOpen ? null : key); inspRender(); if (!wasOpen) requestAnimationFrame(() => inspScrollTo(h)); }
+  const [p, t] = key.split(':'); if (t !== '*') paneTabSel[p] = t; if (h.dataset.sec === 'cam:focus') renderWorld(); });
 deskQ.addEventListener('change', () => inspRender());
 var inspReady = true; // var: paneTab runs at start-up, before this block
 // phones: an open panel takes its own part of the screen (beside the picture sideways, under it upright) instead of covering it,
