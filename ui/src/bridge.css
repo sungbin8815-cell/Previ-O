@@ -59,3 +59,24 @@
 .app.inspx .drawer .ptab :not(h4) > .ax-button:not(:has(+ .engopen)) > button:not([aria-pressed]),.app.inspx .drawer .ptab .ax-row > button:not([aria-pressed]){min-height:30px;height:auto;padding:0 2px;border:0;background:transparent;box-shadow:none;color:var(--ink);font-size:12px;font-weight:600}
 .app.inspx .drawer .ptab :not(h4) > .ax-button:not(:has(+ .engopen)) > button:not([aria-pressed])::after,.app.inspx .drawer .ptab .ax-row > button:not([aria-pressed])::after{content:"›";margin-left:6px;color:var(--muted);font-weight:400}
 .app.inspx .drawer .ptab :not(h4) > .ax-button:not(:has(+ .engopen)) > button:not([aria-pressed]):hover,.app.inspx .drawer .ptab .ax-row > button:not([aria-pressed]):hover{color:var(--accent);background:transparent}
+
+/* ---- the ring: a lens ring seen from the side. Knurled grip on top, an engraved scale under it, a fixed lime index ---- */
+.ax-ring{position:relative;display:block;width:100%;height:40px;border-radius:3px;overflow:hidden;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline-offset:2px;
+  background:linear-gradient(180deg,#08090a 0%,#25282c 18%,#34383d 46%,#2a2d31 74%,#0c0d0f 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.7),0 0 0 1px #000}
+.ax-ring:focus-visible{outline:2px solid var(--ink,#ECEDEE)}
+.ax-ring.turning{cursor:grabbing}
+.ax-ring[aria-disabled="true"]{opacity:.45;cursor:default}
+.ax-ring-knurl{position:absolute;left:0;right:0;top:0;height:12px;pointer-events:none;
+  background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.62) 0 2px,rgba(255,255,255,.10) 2px 3px,rgba(255,255,255,.02) 3px 6px);
+  box-shadow:inset 0 -1px 0 rgba(0,0,0,.8)}
+.ax-ring-tick{position:absolute;top:13px;width:1px;height:5px;margin-left:-.5px;background:rgba(220,224,230,.55);pointer-events:none}
+.ax-ring-tick.long{height:9px;background:rgba(236,237,238,.85)}
+.ax-ring-mark{position:absolute;top:22px;transform:translateX(-50%);padding:0 3px;font:600 11px/14px var(--f-num,'Archivo Narrow',sans-serif);letter-spacing:.02em;color:#C9CDD3;white-space:nowrap;cursor:pointer}
+.ax-ring-mark:hover{color:#fff}
+.ax-ring-mark.on{color:var(--accent,#C9DD4F)}
+/* the curve of the ring: the scale darkens toward both edges */
+.ax-ring::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,7,8,.92) 0%,rgba(6,7,8,0) 22%,rgba(6,7,8,0) 78%,rgba(6,7,8,.92) 100%)}
+.ax-ring-index{position:absolute;z-index:2;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent,#C9DD4F);box-shadow:0 0 6px rgba(201,221,79,.45);pointer-events:none}
+.ax-ring-index::before{content:"";position:absolute;left:-4px;top:0;border:5px solid transparent;border-top-color:var(--accent,#C9DD4F)}
+.ax-ring-stop{display:none}

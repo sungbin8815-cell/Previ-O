@@ -1943,14 +1943,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .app.inspx .drawer .empty{background:transparent;border:0;border-left:2px solid var(--line-strong);border-radius:0;padding:4px 0 4px 12px;text-align:left}
 .app.inspx .drawer .cname{background:transparent;border:0;border-bottom:1px solid var(--line-strong);border-radius:0;padding-left:2px}
 .app.inspx .drawer .cname:focus{border-bottom-color:var(--accent);outline:0}
-/* the aperture is one instrument: the value on the right of its name, the knob riding over the stop ruler (each number right
-   under its knob position), small marks for the thirds between the numbers */
-.app.inspx .drawer .lh:has(> #nRange){grid-template-columns:1fr auto;grid-template-rows:auto auto;row-gap:2px;border-bottom:0!important}
-.app.inspx .drawer .lh:has(> #nRange) > .ax-host > *{grid-column:1/-1;grid-row:2;margin:0 calc(100% / (2 * var(--nstops, 11)))}
-.app.inspx .drawer #nRuler{overflow:visible;margin-top:-6px}
-.app.inspx .drawer #nRuler button{flex:1 1 0;min-width:0}
-.app.inspx .drawer #nRuler button::after{content:"";position:absolute;top:-12px;left:16.67%;right:16.67%;height:5px;border-left:1px solid var(--muted);border-right:1px solid var(--muted);pointer-events:none}
-.app.inspx .drawer #nRuler button:first-child::after{border-left:0} .app.inspx .drawer #nRuler button:last-child::after{border-right:0}
 /* lists in the panel (placed lights and props, light and rig catalogues): one line each, no boxes; the picked one marked in lime */
 .app.inspx .drawer .objlist,.app.inspx .drawer .ptab:not(.editing) .objlist{display:flex;flex-direction:column;gap:0}
 .app.inspx .drawer .objlist button,.app.inspx .drawer #fxAdd .addgrid button,.app.inspx .drawer #fxSimple .addgrid button,.app.inspx .drawer .riglist button{flex-direction:row;justify-content:space-between;align-items:center;gap:12px;min-height:40px;padding:0 6px;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:13px}
@@ -2001,6 +1993,12 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .dock .field label{font:500 12px var(--f-body);color:var(--ink2)}
 .dock .sum{font:400 12px/1.5 var(--f-body);color:var(--muted)}
 @media (min-width:1000px) and (min-height:560px){ .infobtn{display:inline-flex} }
+/* rings take the whole row: the name and the value on one line, the ring under them */
+.drawer #nRuler,.drawer #ticks,.dock #nRuler,.dock #ticks{display:none!important}
+.app.inspx .drawer .ptab .lh:has(> input[type=range]),.dock .lh:has(> input[type=range]),.app.inspx .drawer .edit .xrow:has(> input[type=range]){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;row-gap:6px;padding:6px 0 8px}
+.app.inspx .drawer .ptab .lh:has(> input[type=range]) > .ax-host > *,.dock .lh:has(> input[type=range]) > .ax-host > *,.app.inspx .drawer .edit .xrow:has(> input[type=range]) > .ax-host > *{grid-column:1/-1;grid-row:2;margin:0!important}
+.app.inspx .drawer .edit .xrow:has(> input[type=range]) > output{grid-row:1;grid-column:2}
+.app.inspx .drawer .bigval + .ax-host > .ax-ring{margin-top:2px}
 /* one open section: the closed ones are a menu of names; the open one stands apart (raised, a lime mark on its name) */
 .app.inspx .psh{height:38px;font-size:13px;font-weight:600;color:var(--ink2)}
 .app.inspx .drawer .ptab.insp-on,.app.inspx .pane > .psh{border-top:1px solid var(--line)}
@@ -7945,13 +7943,16 @@ $('#gFC').onclick = () => { showFC = !showFC; $('#gFC').setAttribute('aria-press
 function syncPanels() { try { syncShotPick(); } catch (e) {}
   const s = cur(), o = optics(s), S = SENSOR(), act = document.activeElement;
   $('#fOut').textContent = `${fmt(s.f, s.f < 10 ? 2 : s.f < 100 ? 1 : 0).replace(/\.0+$/, '')}mm`;
+  { const fl = [...document.querySelectorAll('#ticks button')].map(b => +b.dataset.f).filter(x => x > 0), kt = KIT();
+    $('#fRange').min = kt.id === 'free' || !fl.length ? 0 : f2r(fl[0]); $('#fRange').max = kt.id === 'free' || !fl.length ? 1000 : f2r(fl[fl.length - 1]);
+    $('#fRange').dataset.marks = JSON.stringify(fl.map(x => [f2r(x), String(x)])); $('#fRange').dataset.span = kt.id === 'free' ? 3.4 : Math.max(1.2, fl.length / 4.5); }
   $('#fRange').value = f2r(s.f);
   $('#eqOut').textContent = `35mm 환산 ${Math.round(o.eq)}mm · 수평 ${fmt(o.hf / DEG)}°${state.squeeze > 1 ? ` · 스퀴즈 ${state.squeeze}x` : ''}`;
   document.querySelectorAll('#ticks button').forEach(b => b.setAttribute('aria-pressed', Math.abs(+b.dataset.f - s.f) < 0.01));
   document.querySelectorAll('#fPresets button').forEach(b => b.setAttribute('aria-pressed', Math.abs(+b.dataset.f - o.eq) < 1.5));
   document.querySelectorAll('#keepSeg button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.keep === '1') === (state.keepSize === true)));
   const st = stopsFor(s), nv = thirdOfN(st, s.N); $('#nRange').max = (st.length - 1) * 3; $('#nRange').value = nv; $('#nOut').textContent = stopTxt(s.N);
-  $('#nRange').closest('.lh').style.setProperty('--nstops', st.length);
+  $('#nRange').dataset.marks = JSON.stringify(st.map((x, i) => [i * 3, String(x)])); $('#nRange').dataset.span = Math.max(1.2, st.length / 4);
   $('#nRuler').innerHTML = st.map((x, i) => `<button data-ni="${i}" aria-pressed="${nv === i * 3}" aria-label="${stopTxt(x)}"><b>${x}</b></button>`).join('');
   { const kf = KIT().id === 'free'; $('#stopSeg').hidden = !kf; document.querySelectorAll('#stopSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.stop === stopKind()));
     $('#nAlt').textContent = stopKind() === 'f' ? `사진 렌즈 표기 · 노출은 ${stopAlt(s.N)} 상당` : `시네 렌즈 표기 · 심도는 ${stopAlt(s.N)} 상당`; }
@@ -7966,6 +7967,10 @@ function syncPanels() { try { syncShotPick(); } catch (e) {}
   document.querySelectorAll('#afSeg button').forEach(b => { const k = b.dataset.af; b.setAttribute('aria-pressed', (s.afT || 'auto') === k); b.disabled = k !== 'auto' && k !== 'A' && !(s[k] && s[k].on); });
   { const P = curProf(), t = RING.angle(P, o.fd), sn = ringSens(P, o.fd), inf = o.fd >= 999;
     $('#fdOut').textContent = inf ? '∞' : `${fmtM(o.fd)} · ${DIOPT.of(o.fd).toFixed(2)} D`; $('#fdRange').value = Math.round((1 - t / P.throw) * 1000);
+    if ($('#fdRange').dataset.prof !== P.throw + ':' + KIT().id + ':' + s.f) { $('#fdRange').dataset.prof = P.throw + ':' + KIT().id + ':' + s.f;
+      const pos = d => Math.round((1 - RING.angle(P, d) / P.throw) * 1000), ds = [0.3, 0.5, 0.7, 1, 1.5, 2, 3, 5, 10];
+      const mk = ds.map(d => [pos(d), d < 1 ? String(d).replace(/^0/, '') : String(d)]).filter(([v], i, a) => v > 0 && v < 1000 && (!i || Math.abs(v - a[i - 1][0]) > 25)); mk.push([pos(1e6), '∞']);
+      $('#fdRange').dataset.marks = JSON.stringify(mk); $('#fdRange').dataset.span = 2.6; }
     $('#ringSum').textContent = `링 ${Math.round(t)}° / ${Math.round(P.throw)}° · 지금 1°에 ${!isFinite(sn.mPerDeg) ? '∞' : sn.mPerDeg < 0.01 ? (sn.mPerDeg * 1000).toFixed(1) + 'mm' : fmtM(sn.mPerDeg)} (${sn.dPerDeg.toFixed(3)} D) · ${P.input === 'fbw' ? '전자식 링 (속도 반응 · 가상 모델)' : '기계식 링'} · 곡선: ${P.cSrc}`;
     const ta = $('#lcalTxt'), key = `${KIT().id}:${s.f}`; if (document.activeElement !== ta && ta.dataset.key !== key) { ta.dataset.key = key; const c = calPoints(key); ta.value = c ? c.map(([u, a]) => `${isFinite(u) ? u : 'inf'} ${a}`).join('\n') : ''; ta.placeholder = '0.5 270\n1 140\n2 70\ninf 0'; } }
   const fs = $('#focusSum');

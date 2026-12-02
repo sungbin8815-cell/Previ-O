@@ -6,7 +6,7 @@
 // legacy element (text, icon, pressed, disabled, value, options) and hands every action back to it (a click on the legacy
 // button, a value set on the legacy input followed by the same input / change events the app listens for). So the app's
 // code, its tests and its keyboard shortcuts keep working exactly as before; only the drawing changes.
-import React, { useEffect, useReducer } from 'react';
+import React, { useEffect, useReducer, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal, flushSync } from 'react-dom';
 import { Theme } from '@astryxdesign/core/theme';
@@ -145,7 +145,49 @@ function LegacySlider({ el }) {
   return <Slider label={rowLabel(el)} isLabelHidden valueDisplay="none" min={min} max={max} step={step} value={+el.value} isDisabled={el.disabled}
     onChange={v => { if (Math.abs(v - +el.value) < 1e-9) return; el.value = v; fire(el, 'input'); }} onChangeEnd={v => { el.value = v; fire(el, 'change'); }} />;
 }
-const DRAW = { button: LegacyButton, seg: LegacySeg, tabs: LegacyTabs, rail: RailItem, select: LegacySelect, slider: LegacySlider };
+// ---- the ring: a panel value turned like a lens ring ----------------------------------------------------------------------
+// A drum with fine knurling and engraved marks slides under a fixed lime index. Dragging turns it (relative to where it was
+// grabbed, so the app writing the value back never fights the hand), the wheel and the arrow keys step it, a mark jumps to its
+// value. The app may give the input marks as data-marks='[[value, "label"], …]' and how many widths the whole range spans
+// (data-span); without marks the ring draws plain ticks.
+const outText = el => { const o = el.nextElementSibling; return o && o.tagName === 'OUTPUT' ? o.textContent : ''; };
+function RingSlider({ el }) {
+  const min = el.min === '' ? 0 : +el.min, max = el.max === '' ? 100 : +el.max, step = el.step === '' ? 1 : el.step === 'any' ? (max - min) / 1000 : +el.step;
+  const box = useRef(null), drag = useRef(null), [w, setW] = useState(280), [, redraw] = useReducer(n => n + 1, 0);
+  let marks = null; try { marks = JSON.parse(el.dataset.marks || 'null'); } catch { marks = null; }
+  const span = +el.dataset.span || 2.6, ppu = w * span / Math.max(1e-9, max - min);
+  const clampV = v => Math.min(max, Math.max(min, v)), snap = v => clampV(min + Math.round((v - min) / step) * step);
+  const put = (v, done) => { v = snap(v); if (Math.abs(v - +el.value) > 1e-9) { el.value = v; fire(el, 'input'); } if (done) fire(el, 'change'); };
+  useEffect(() => { const n = box.current; if (!n) return; const ro = new ResizeObserver(e => setW(Math.max(80, e[0].contentRect.width))); ro.observe(n);
+    let wt = 0; const wheel = e => { e.preventDefault(); const k = e.shiftKey ? 10 : 1; put(+el.value + (e.deltaY > 0 || e.deltaX > 0 ? -1 : 1) * step * k); clearTimeout(wt); wt = setTimeout(() => fire(el, 'change'), 300); redraw(); };
+    n.addEventListener('wheel', wheel, { passive: false }); return () => { ro.disconnect(); n.removeEventListener('wheel', wheel); }; }, []);
+  const v = drag.current ? drag.current.v : +el.value;
+  const down = e => { if (el.disabled || e.button > 0) return; const mk = e.target.closest('[data-v]'); box.current.setPointerCapture(e.pointerId); box.current.focus({ preventScroll: true });
+    drag.current = { x: e.clientX, v0: +el.value, v: +el.value, moved: false, mk: mk ? +mk.dataset.v : null }; redraw(); };
+  const move = e => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 3) d.moved = true; if (!d.moved) return;
+    d.v = clampV(d.v0 - dx / ppu); put(d.v); redraw(); };
+  const up = () => { const d = drag.current; if (!d) return; drag.current = null; if (!d.moved && d.mk !== null) put(d.mk, true); else put(d.moved ? d.v : +el.value, true); redraw(); };
+  const key = e => { const k = e.key, big = Math.max(step, (max - min) / 20); let n = null;
+    if (k === 'ArrowRight' || k === 'ArrowUp') n = +el.value + step; else if (k === 'ArrowLeft' || k === 'ArrowDown') n = +el.value - step;
+    else if (k === 'PageUp') n = +el.value + big; else if (k === 'PageDown') n = +el.value - big; else if (k === 'Home') n = min; else if (k === 'End') n = max;
+    if (n === null) return; e.preventDefault(); put(n, true); redraw(); };
+  // ticks: the finest step that keeps them 7px apart, every fifth one longer
+  const unit = step * Math.max(1, Math.ceil(7 / (ppu * step))), half = w / 2 / ppu, ticks = [];
+  for (let t = Math.ceil((v - half) / unit) * unit; t <= v + half; t += unit) if (t >= min - 1e-9 && t <= max + 1e-9) ticks.push(t);
+  const x = t => w / 2 + (t - v) * ppu, label = el.getAttribute('aria-label') || rowLabel(el);
+  return <div className={'ax-ring' + (drag.current ? ' turning' : '')} ref={box} role="slider" tabIndex={el.disabled ? -1 : 0} aria-label={label} aria-disabled={el.disabled || undefined}
+    aria-valuemin={min} aria-valuemax={max} aria-valuenow={+el.value} aria-valuetext={outText(el) || undefined}
+    onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key}>
+    <span className="ax-ring-knurl" style={{ backgroundPosition: `${(-v * ppu) % 6}px 0` }} />
+    {ticks.map(t => <span key={'t' + t.toFixed(6)} className={'ax-ring-tick' + (Math.round((t - min) / unit) % 5 === 0 ? ' long' : '')} style={{ left: x(t) }} />)}
+    {(marks || []).filter(([mv]) => Math.abs(mv - v) <= half + 30 / ppu).map(([mv, lab]) => <span key={'m' + mv} data-v={mv} className={'ax-ring-mark' + (Math.abs(mv - +el.value) < step / 2 ? ' on' : '')} style={{ left: x(mv) }}>{lab}</span>)}
+    {v <= min + 1e-9 || v >= max - 1e-9 ? <span className={'ax-ring-stop ' + (v <= min + 1e-9 ? 'lo' : 'hi')} /> : null}
+    <span className="ax-ring-index" aria-hidden="true" />
+  </div>;
+}
+const ringMode = el => !!el.closest('.drawer, .dock');
+const SliderPick = ({ el }) => ringMode(el) ? <RingSlider el={el} /> : <LegacySlider el={el} />;
+const DRAW = { button: LegacyButton, seg: LegacySeg, tabs: LegacyTabs, rail: RailItem, select: LegacySelect, slider: SliderPick };
 
 // ---- one React root, one portal per host ------------------------------------------------------------------------------
 // The page changes all the time (the monitor's readouts, the timecode, the dial being turned), so the root does not redraw
