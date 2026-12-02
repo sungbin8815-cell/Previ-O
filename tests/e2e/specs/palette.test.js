@@ -62,10 +62,10 @@ test('favourites follow the tool state', { timeout: 180_000 }, async () => {
   assert.equal(await p.evaluate(() => document.querySelector('#palette [data-group="fav"] [data-tool="dup"]').disabled), true);
 });
 
-test('groups collapse and the palette narrows', { timeout: 180_000 }, async () => {
+test('groups collapse; the palette itself always stays open', { timeout: 180_000 }, async () => {
   const { p } = await setup();
   await p.click('#palette [data-group="camera"] .phead'); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => document.querySelector('#palette [data-group="camera"] [data-tool="fit"]').offsetParent), null);
-  await p.click('#paletteWidth'); await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(() => Math.round(document.getElementById('palette').getBoundingClientRect().width)), 52);
+  assert.equal(await p.evaluate(() => document.getElementById('paletteWidth')), null, 'no close / narrow button');
+  assert.ok(await p.evaluate(() => document.getElementById('palette').getBoundingClientRect().width) > 120);
 });

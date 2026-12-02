@@ -1163,13 +1163,13 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
 .esvg rect.asp{fill:color-mix(in srgb,var(--accent) 22%,transparent);stroke:none}
 .esvg .k0{stroke:var(--accent);fill:var(--accent)} .esvg .k1{stroke:var(--accent2);fill:var(--accent2)} .esvg .k2{stroke:var(--caution);fill:var(--caution)}
 .esvg rect.k0,.esvg rect.k1,.esvg rect.k2{fill:none;stroke-width:2}
-.esvg .lab{fill:var(--vf-dim);font:500 var(--fs-1) var(--f-mono);text-anchor:middle;stroke:none}
+.esvg .lab{fill:var(--vf-dim);font:500 var(--lab,var(--fs-1)) var(--f-mono);text-anchor:middle;stroke:none}
 .esvg.cmp .lab{text-anchor:start;font-weight:700}
 .esvg.cmp .who{fill:#55617a} .esvg .floor{stroke:var(--line);stroke-width:1}
-.esvg.dof{max-height:110px} .esvg.dof .lab{font-size:var(--fs-1)}
+.esvg.dof{max-height:110px} .esvg.dof .lab{font-size:var(--lab,var(--fs-1))}
 .esvg.dof .axis{fill:var(--soft);stroke:none} .esvg.dof .sharp{fill:color-mix(in srgb,var(--ok) 70%,transparent);stroke:none}
 .esvg.dof .fdl{stroke:#fff;stroke-width:1.5} .esvg.dof .hy{stroke:var(--caution);stroke-width:1.5;stroke-dasharray:2 2} .esvg.dof .tk{stroke:var(--muted);stroke-width:1}
-.esvg.inc{max-height:150px} .esvg.inc .lab{font-size:var(--fs-1);text-anchor:start}
+.esvg.inc{max-height:150px} .esvg.inc .lab{font-size:var(--lab,var(--fs-1));text-anchor:start}
 .esvg.inc .nrm{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3} .esvg.inc .ray{stroke:var(--caution);stroke-width:2} .esvg.inc .src{fill:var(--caution);stroke:none}
 .echips{display:flex;flex-wrap:wrap;gap:8px} .echips button{min-width:48px}
 .engopen{width:100%;min-height:40px;margin-top:4px}
@@ -8987,8 +8987,8 @@ function palTools() {
 function toolBtn(t) { return `<button class="ptool" type="button" data-tool="${t.id}" title="${t.name}${t.key ? ` (${t.key})` : ''}" aria-pressed="false"><span class="pic">${t.icon}</span><span class="plabel">${t.name}</span></button>`; }
 function buildPalette() {
   const el = $('#palette'); if (!el) return; TOOLS = palTools(); palFavs = palGet('previo.favs', []).filter(id => TOOLS.some(t => t.id === id)); palFolded = palGet('previo.palgroups', []);
-  const narrow = palGet('previo.palette', 'wide') === 'narrow'; $('#app').classList.toggle('palnarrow', narrow);
-  el.innerHTML = `<button class="pwidth" id="paletteWidth" type="button" aria-pressed="${narrow}" title="${narrow ? '팔레트 펼치기' : '아이콘만 보기'}"><svg viewBox="0 0 24 24"><path d="${narrow ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6'}"/></svg></button>`
+  const narrow = false; $('#app').classList.remove('palnarrow'); // the palette always stays open (no narrowing)
+  el.innerHTML = ``
     + PAL_GROUPS.map(([g, n]) => { const list = g === 'fav' ? palFavs.map(id => TOOLS.find(t => t.id === id)) : TOOLS.filter(t => t.group === g);
       return `<section class="pgroup" data-group="${g}"${g === 'fav' && !list.length ? ' hidden' : ''}><button class="phead" type="button" aria-expanded="${!palFolded.includes(g)}">${n}</button><div class="plist"${palFolded.includes(g) ? ' hidden' : ''}>${list.map(toolBtn).join('')}</div></section>`; }).join('');
   palReady = true; syncPalette(); }
@@ -10097,7 +10097,7 @@ const engM = m => !isFinite(m) ? '∞' : `${m.toFixed(m < 10 ? 2 : 1)} m <small>
 const engSensor = id => SENSORS.find(x => x.id === id) || SENSOR();
 const engKit = () => KITS.find(x => x.id === eng.kit && x.id !== 'free') || KITS.find(x => x.id === 'masterp') || KITS[1];
 const engAsp = () => eng.asp === 'c' ? Math.max(0.3, +eng.aspC || 1) : +eng.asp;
-const bdg = (kind, t) => `<em class="bdg ${kind}">${t}</em>`;
+const bdg = () => ''; // source tags (제조사 · 기본값 · 추정 · 측정값) are no longer shown
 function engLoad() { let o = {}; try { o = JSON.parse(localStorage.getItem('previo.eng') || '{}'); } catch (e) {}
   const s = cur(), k = KIT(), A = ASPECTS.find(a => a.k === state.aspect), X = expo(s);
   eng = { tab: 'cam', camB: '', asp: '2.39', aspC: 2, cmp: [], dist: 3, subjH: 1.75, frame: 'MS', fieldC: 1, prep: 'dist', coc: 'd1500', cocUm: 25, lam: 550,
@@ -10126,7 +10126,11 @@ const es = (k, lab, opts) => `<label class="ef"><span>${lab}</span><select data-
 const engSensOpts = (none) => (none ? [['', '비교 안 함']] : []).concat(SENSORS.map(x => [x.id, `${x.name} · ${x.mode}`]));
 const er = (k, v, note = '') => `<div class="er"><span>${k}</span><b>${v}</b>${note ? `<small>${note}</small>` : ''}</div>`;
 const engAct = (id, t, primary) => `<button class="btn sm${primary ? ' primary' : ''}" data-eact="${id}">${t}</button>`;
-function engRender() { const t = eng.tab;
+// the diagrams are drawn in their own units (mm, %): their labels are sized so they read at the panel's 11px whatever the scale
+function engFitLabels() { document.querySelectorAll('#engBody svg.esvg').forEach(svg => { const vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect(); if (!vb || !vb.width || !r.width) return;
+  const k = Math.min(r.width / vb.width, r.height / vb.height); if (k > 0) svg.style.setProperty('--lab', (11 / k).toFixed(3) + 'px'); }); }
+addEventListener('resize', () => { if (!$('#engModal').hidden) engFitLabels(); });
+function engRender() { requestAnimationFrame(engFitLabels); const t = eng.tab;
   $('#engTabs').innerHTML = Object.entries(ENG_TABS).map(([k, n]) => `<button role="tab" data-etab="${k}" aria-selected="${k === t}">${n}</button>`).join('');
   const kit = engKit();
   const form = {
@@ -10169,7 +10173,7 @@ const PHYS_LEN = { mf: '마운트면에서 렌즈 앞까지', all: '제조사 �
 function lensPhysNote(k) { const d = LENS_PHYS[k.id]; if (k.id === 'free') return '';
   if (!d) return '';
   const one = d.f.z || d.f.all, p = one ? { kg: one[0], mm: one[1] } : null;
-  return `<p class="enote ephys"><b>마운트</b> ${esc(d.m)}${p ? ` · <b>무게</b> ${physCell(p, 'kg')} · <b>길이</b> ${physCell(p, 'mm')}${d.f.all ? ' (세트 공통)' : ''}` : ''} · 길이 기준: ${PHYS_LEN[d.len]}<br>출처: <a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.src)}</a> ${bdg('meas', '제조사')}</p>`; }
+  return `<p class="enote ephys"><b>마운트</b> ${esc(d.m)}${p ? ` · <b>무게</b> ${physCell(p, 'kg')} · <b>길이</b> ${physCell(p, 'mm')}${d.f.all ? ' (세트 공통)' : ''}` : ''}</p>`; }
 function engLensOut() { const k = engKit(), S = engSensor(eng.camA), fs = k.type === 'prime' ? k.f : k.type === 'zoom' ? [...new Set([k.range[0], 24, 35, 50, 85, 135, 200, k.range[1]].filter(f => f >= k.range[0] && f <= k.range[1]))].sort((a, b) => a - b) : [k.f || 50], diag = ENG.diagMm(S.w, S.h);
   if (!eng.cmp.length || eng.cmp.some(f => !fs.includes(f))) eng.cmp = [fs[0], fs[Math.floor(fs.length / 2)], fs[fs.length - 1]].filter((v, i, a) => a.indexOf(v) === i);
   const ph = LENS_PHYS[k.id], perLens = !!(ph && !ph.f.z && !ph.f.all);
