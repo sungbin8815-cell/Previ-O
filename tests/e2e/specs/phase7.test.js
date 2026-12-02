@@ -120,7 +120,7 @@ test('5. focus: target, manual ring, and the distance in the panel', { timeout: 
 test('6. lights: add one from the palette, dim it, change the time of day', { timeout: 240_000 }, async () => {
   const { p, errs } = await start();
   const n0 = (await shot(p)).lights.length;
-  await p.click('#palette [data-group="add"] [data-tool="lightAdd"]'); await p.waitForTimeout(500);
+  await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300); await p.click('#drawer .psh[data-sec="light:add"]'); await p.waitForTimeout(400);
   // the add list goes category → family → fixture; pressing a fixture puts the light in the shot, aimed at the person
   for (let i = 0; i < 4; i++) { const sel = await p.evaluate(() => ['button[data-fx]:not([data-fx="SUN"])', '[data-fam]', '[data-cat]'].map(q => '#fxAdd ' + q).find(q => document.querySelector(q)));
     await p.click(sel); await p.waitForTimeout(400); if (sel.includes('data-fx')) break; }
@@ -144,7 +144,7 @@ test('6. lights: add one from the palette, dim it, change the time of day', { ti
 
 test('7. the set: room size, background and a piece of furniture', { timeout: 240_000 }, async () => {
   const { p, errs } = await start();
-  await p.click('#inspTabs [data-insp="scene"]'); await p.waitForTimeout(400);
+  await p.click('#rail [data-pane="set"]'); await p.waitForTimeout(400);
   await p.evaluate(() => { const h = document.querySelector('#drawer .psh[data-sec="set:room"]'); if (h && h.getAttribute('aria-expanded') === 'false') h.click(); }); await p.waitForTimeout(300);
   await p.click('#roomSeg [data-py="10"]'); await p.waitForTimeout(600);
   const room = await p.evaluate(() => state.set.room); assert.equal(room && room.py, 10, JSON.stringify(room));
@@ -152,7 +152,7 @@ test('7. the set: room size, background and a piece of furniture', { timeout: 24
   await p.click('#roomSeg [data-py="0"]'); await p.waitForTimeout(400); await p.click('#bgSeg [data-bg="forest"]'); await p.waitForTimeout(400);
   assert.equal(await p.evaluate(() => state.set.bg), 'forest');
   const n0 = await p.evaluate(() => state.set.props.length);
-  await p.click('#palette [data-group="add"] [data-tool="propAdd"]'); await p.waitForTimeout(400);
+  await p.click('#drawer .psh[data-sec="set:add"]'); await p.waitForTimeout(400);
   const kind = await p.evaluate(() => [...document.querySelectorAll('#propAdd button[data-prop]')].find(b => b.offsetParent).dataset.prop);
   await p.click(`#propAdd button[data-prop="${kind}"]`); await p.waitForTimeout(500);
   assert.ok(await p.evaluate(() => !!placing), 'placing starts'); await p.keyboard.press('Enter'); await p.waitForTimeout(600); // Enter sets it down where it is shown

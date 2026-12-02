@@ -9,11 +9,10 @@ const tool = (p, id) => p.evaluate(id => { const b = document.querySelector(`#pa
 test('palette shows the tool groups in order', { timeout: 180_000 }, async () => {
   const { p, errs } = await setup();
   const g = await p.evaluate(() => [...document.querySelectorAll('#palette .pgroup')].filter(x => x.offsetParent).map(x => x.querySelector('.phead').textContent.trim()));
-  assert.deepEqual(g, ['선택·이동', '회전', '카메라', '추가', '오브젝트', '측정·표시']);
-  // the palette does things and adds things; it no longer opens property sections that live in the inspector
-  const ids = await p.evaluate(() => TOOLS.map(t => t.id));
-  assert.ok(!ids.includes('sky') && !ids.includes('axis'));
-  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#palette [data-group="add"] [data-tool]')].map(b => b.dataset.tool)), ['cast', 'lightAdd', 'propAdd', 'build']);
+  assert.deepEqual(g, ['선택·이동', '회전', '카메라', '오브젝트', '측정·표시']);
+  // adding lives on the right index (조명 · 세트); the palette holds the 180° line
+  assert.equal(await p.evaluate(() => document.querySelectorAll('#palette [data-group="add"]').length), 0);
+  assert.equal(await p.evaluate(() => !!document.querySelector('#palette [data-group="measure"] [data-tool="axis"]')), true);
   assert.equal(await p.evaluate(() => document.getElementById('camBar').offsetParent), null);
   assert.deepEqual(errs, []);
 });
@@ -23,8 +22,8 @@ test('a palette tool runs the same action', { timeout: 180_000 }, async () => {
   await p.evaluate(() => { cur().cam.roll = 7; changed(true); });
   await p.click('#palette [data-group="rotate"] [data-tool="level"]'); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => cur().cam.roll), 0);
-  await p.click('#palette [data-group="add"] [data-tool="lightAdd"]'); await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(() => pane), 'light');
+  await p.click('#palette [data-group="measure"] [data-tool="axis"]'); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => !$('#axisPop').hidden), true);
   assert.deepEqual(errs, []);
 });
 
