@@ -90,10 +90,10 @@ test('3. the camera moves by dragging the camera pane, by a palette tool, and un
 
 test('4. the lens changes from the panel and the picture follows', { timeout: 240_000 }, async () => {
   const { p, errs } = await start();
-  const f0 = (await shot(p)).f, fov0 = await p.evaluate(() => optics(cur()).hfov);
+  const f0 = (await shot(p)).f, fov0 = await p.evaluate(() => optics(cur()).hf);
   await nudge(p, '#fRange', 'PageUp', 3); const f1 = (await shot(p)).f;
   assert.ok(f1 > f0, `${f0} → ${f1}`);
-  assert.ok(await p.evaluate(() => optics(cur()).hfov) < fov0, 'a longer lens sees less');
+  assert.ok(await p.evaluate(() => optics(cur()).hf) < fov0, 'a longer lens sees less');
   assert.match(await p.evaluate(() => $('#fOut').textContent), new RegExp(String(Math.round(f1))));
   // the simple-mode presets too
   await p.evaluate(() => setUiMode('simple')); await p.waitForTimeout(500);
@@ -121,11 +121,9 @@ test('6. lights: add one from the palette, dim it, change the time of day', { ti
   const { p, errs } = await start();
   const n0 = (await shot(p)).lights.length;
   await p.click('#palette [data-group="add"] [data-tool="lightAdd"]'); await p.waitForTimeout(500);
-  const btn = await p.evaluate(() => { const b = [...document.querySelectorAll('#fxAdd button, #fxSimple button')].find(x => x.offsetParent || x.closest('.ax-host') || true); return b ? null : 'none'; });
-  assert.equal(btn, null, 'the add list has fixtures');
-  await p.evaluate(() => { const b = document.querySelector('#fxAdd [data-fx], #fxAdd button'); b.click(); }); await p.waitForTimeout(600);
-  // placing: the next click in the 3D pane sets it down; if the app placed it at once this click just selects
-  const w = await p.locator('#world').boundingBox(); await p.mouse.click(w.x + w.width * 0.4, w.y + w.height * 0.6); await p.waitForTimeout(600);
+  // the add list goes category → family → fixture; pressing a fixture puts the light in the shot, aimed at the person
+  for (let i = 0; i < 4; i++) { const sel = await p.evaluate(() => ['button[data-fx]:not([data-fx="SUN"])', '[data-fam]', '[data-cat]'].map(q => '#fxAdd ' + q).find(q => document.querySelector(q)));
+    await p.click(sel); await p.waitForTimeout(400); if (sel.includes('data-fx')) break; }
   const s1 = await shot(p); assert.equal(s1.lights.length, n0 + 1, 'one light more');
   const id = s1.lights[s1.lights.length - 1].id;
   await p.evaluate(id => { selObj = { kind: 'light', id }; openPane('light'); paneTab('light', 'placed'); if (typeof editLight === 'function') editLight(id); renderAll(); }, id).catch(() => {});
@@ -149,13 +147,15 @@ test('7. the set: room size, background and a piece of furniture', { timeout: 24
   await p.click('#inspTabs [data-insp="scene"]'); await p.waitForTimeout(400);
   await p.evaluate(() => { const h = document.querySelector('#drawer .psh[data-sec="set:room"]'); if (h && h.getAttribute('aria-expanded') === 'false') h.click(); }); await p.waitForTimeout(300);
   await p.click('#roomSeg [data-py="10"]'); await p.waitForTimeout(600);
-  const room = await p.evaluate(() => state.set.room); assert.ok(room && room.w > 0 && room.d > 0, JSON.stringify(room));
+  const room = await p.evaluate(() => state.set.room); assert.equal(room && room.py, 10, JSON.stringify(room));
+  assert.ok(await p.evaluate(() => !!roomInfo()), 'walls are built');
   await p.click('#roomSeg [data-py="0"]'); await p.waitForTimeout(400); await p.click('#bgSeg [data-bg="forest"]'); await p.waitForTimeout(400);
   assert.equal(await p.evaluate(() => state.set.bg), 'forest');
   const n0 = await p.evaluate(() => state.set.props.length);
-  await p.evaluate(() => { openPane('set'); paneTab('set', 'add'); }); await p.waitForTimeout(300);
-  await p.evaluate(() => { const b = document.querySelector('.pane[data-pane="set"] .ptab[data-tab="add"] [data-prop], .pane[data-pane="set"] .ptab[data-tab="add"] button'); b.click(); }); await p.waitForTimeout(500);
-  const w = await p.locator('#world').boundingBox(); await p.mouse.click(w.x + w.width * 0.55, w.y + w.height * 0.65); await p.waitForTimeout(600);
+  await p.click('#palette [data-group="add"] [data-tool="propAdd"]'); await p.waitForTimeout(400);
+  const kind = await p.evaluate(() => [...document.querySelectorAll('#propAdd button[data-prop]')].find(b => b.offsetParent).dataset.prop);
+  await p.click(`#propAdd button[data-prop="${kind}"]`); await p.waitForTimeout(500);
+  assert.ok(await p.evaluate(() => !!placing), 'placing starts'); await p.keyboard.press('Enter'); await p.waitForTimeout(600); // Enter sets it down where it is shown
   assert.equal(await p.evaluate(() => state.set.props.length), n0 + 1, 'one piece more');
   await p.screenshot({ path: path.join(OUT, 'p7-set.png') }); assert.deepEqual(errs, []);
 });
