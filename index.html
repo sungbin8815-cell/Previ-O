@@ -1944,6 +1944,35 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .app.inspx .drawer .empty{background:transparent;border:0;border-left:2px solid var(--line-strong);border-radius:0;padding:4px 0 4px 12px;text-align:left}
 .app.inspx .drawer .cname{background:transparent;border:0;border-bottom:1px solid var(--line-strong);border-radius:0;padding-left:2px}
 .app.inspx .drawer .cname:focus{border-bottom-color:var(--accent);outline:0}
+/* the aperture is one instrument: the value on the right of its name, the knob riding over the stop ruler (each number right
+   under its knob position), small marks for the thirds between the numbers */
+.app.inspx .drawer .lh:has(> #nRange){grid-template-columns:1fr auto;grid-template-rows:auto auto;row-gap:2px;border-bottom:0!important}
+.app.inspx .drawer .lh:has(> #nRange) > .ax-host > *{grid-column:1/-1;grid-row:2;margin:0 calc(100% / (2 * var(--nstops, 11)))}
+.app.inspx .drawer #nRuler{overflow:visible;margin-top:-6px}
+.app.inspx .drawer #nRuler button{flex:1 1 0;min-width:0}
+.app.inspx .drawer #nRuler button::after{content:"";position:absolute;top:-12px;left:16.67%;right:16.67%;height:5px;border-left:1px solid var(--muted);border-right:1px solid var(--muted);pointer-events:none}
+.app.inspx .drawer #nRuler button:first-child::after{border-left:0} .app.inspx .drawer #nRuler button:last-child::after{border-right:0}
+/* lists in the panel (placed lights and props, light and rig catalogues): one line each, no boxes; the picked one marked in lime */
+.app.inspx .drawer .objlist,.app.inspx .drawer .ptab:not(.editing) .objlist{display:flex;flex-direction:column;gap:0}
+.app.inspx .drawer .objlist button,.app.inspx .drawer #fxAdd .addgrid button,.app.inspx .drawer #fxSimple .addgrid button,.app.inspx .drawer .riglist button{flex-direction:row;justify-content:space-between;align-items:center;gap:12px;min-height:40px;padding:0 6px;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:13px}
+.app.inspx .drawer .objlist button > span,.app.inspx .drawer .riglist button small{display:inline;max-width:none;font:500 12px var(--f-num)!important;color:var(--muted)}
+.app.inspx .drawer .objlist button:hover,.app.inspx .drawer #fxAdd .addgrid button:hover,.app.inspx .drawer #fxSimple .addgrid button:hover,.app.inspx .drawer .riglist button:hover{background:var(--sheet)!important}
+.app.inspx .drawer .objlist button[aria-pressed="true"],.app.inspx .drawer .riglist button[aria-pressed="true"]{background:transparent!important;color:var(--accent);box-shadow:inset 2px 0 0 var(--accent)!important;padding-left:10px}
+.app.inspx .drawer #fxAdd .addgrid,.app.inspx .drawer #fxSimple .addgrid,.app.inspx .drawer .ptab .riglist,.app.inspx .drawer #rigList .riglist{display:flex;flex-direction:column;gap:0}
+.app.inspx .drawer #fxAdd .addgrid button span{flex-direction:row;align-items:baseline;gap:10px} .app.inspx .drawer #fxAdd .addgrid button small{font-family:var(--f-num)}
+.app.inspx .drawer #propAdd .addgrid.thumbs button{border:0!important;background:transparent!important;box-shadow:none!important;padding:4px}
+.app.inspx .drawer #propAdd .addgrid.thumbs button:hover{background:var(--sheet)!important}
+/* a light's settings sit on the panel itself, not in a box inside it */
+.app.inspx .drawer .edit{background:transparent;border:0;box-shadow:none;padding:0;gap:6px}
+.app.inspx .drawer .edit h4{min-height:36px;margin:0 0 4px;border-bottom:1px solid var(--line)}
+.app.inspx .drawer .edit .xrow{grid-template-columns:68px minmax(0,1fr) 52px;min-height:36px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.app.inspx .drawer .edit .xrow label{font-size:12px;color:var(--ink2)} .app.inspx .drawer .edit .xrow output{font:500 12px var(--f-num)}
+.app.inspx .drawer .lh.stoprow{grid-template-columns:minmax(0,1fr) auto} .app.inspx .drawer .lh.stoprow > .mini{font-size:11px;color:var(--muted)}
+/* the camera panel, calmer: lens marks fit the width, the long ring readout goes, rows breathe */
+.app.inspx .drawer #ticks{overflow:visible} .app.inspx .drawer #ticks button{flex:1 1 0;min-width:0}
+.app.inspx .drawer .ringsum,.app.inspx .drawer #lensSum{display:none}
+.app.inspx .drawer .ptab.insp-on{gap:12px}
+.app.inspx .drawer .ptab .lh:not(.meter){min-height:36px}
 /* one open section: the closed ones are a menu of names; the open one stands apart (raised, a lime mark on its name) */
 .app.inspx .psh{height:38px;font-size:13px;font-weight:600;color:var(--ink2)}
 .app.inspx .drawer .ptab.insp-on,.app.inspx .pane > .psh{border-top:1px solid var(--line)}
@@ -7582,7 +7611,12 @@ document.addEventListener('input', e => { if (e.target.type === 'range') rangeFi
 setInterval(() => { for (const r of document.querySelectorAll('input[type=range]:not(.dialin)')) if (r.offsetParent) rangeFill(r); }, 300);
 $('#nRuler').addEventListener('click', e => { const b = e.target.closest('[data-ni]'); if (!b) return; const s = cur(); s.N = stopsFor(s)[+b.dataset.ni]; changed(true); });
 $('#stopSeg').addEventListener('click', e => { const b = e.target.closest('[data-stop]'); if (!b) return; state.freeStop = b.dataset.stop; changed(true, true); });
-$('#nRange').addEventListener('input', e => { const s = cur(); s.N = stopsFor(s)[+e.target.value]; changed(false); });
+// the aperture moves in 1/3 stops: the slider counts thirds along the full stops of the ruler under it
+const THIRDS = [1.0, 1.1, 1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.5, 2.8, 3.2, 3.5, 4, 4.5, 5, 5.6, 6.3, 7.1, 8, 9, 10, 11, 13, 14, 16, 18, 20, 22, 25, 29, 32];
+const nAtThird = (st, v) => { const i = Math.min(st.length - 1, Math.floor(v / 3)), fr = v / 3 - i; if (fr < 1e-6 || i >= st.length - 1) return st[i];
+  const x = st[i] * Math.pow(st[i + 1] / st[i], fr); return THIRDS.reduce((b, t) => Math.abs(Math.log(t / x)) < Math.abs(Math.log(b / x)) ? t : b, THIRDS[0]); };
+const thirdOfN = (st, N) => { let best = 0; for (let v = 0; v <= (st.length - 1) * 3; v++) if (Math.abs(Math.log(nAtThird(st, v) / N)) < Math.abs(Math.log(nAtThird(st, best) / N))) best = v; return best; };
+$('#nRange').addEventListener('input', e => { const s = cur(); s.N = nAtThird(stopsFor(s), +e.target.value); changed(false); });
 $('#nRange').addEventListener('change', () => changed(true));
 $('#focusSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const s = cur();
   if (b.dataset.fo === 'M') s.fd = +optics(s).fd.toFixed(2); s.focus = b.dataset.fo; changed(true); });
@@ -7668,7 +7702,7 @@ const FX_CATS = ['햇빛', ...new Set(FAMILIES.map(f => f[0]))];
 let fxCat = '텅스텐', fxFam = null;
 const lmTxt = lm => lm >= 1000 ? (lm >= 10000 ? Math.round(lm / 1000) : Math.round(lm / 100) / 10) + 'k lm' : lm + ' lm';
 function renderFxAdd() {
-  const bar = `<div class="seg kr gtabs">${FX_CATS.map(c => `<button data-cat="${c}" aria-pressed="${c === fxCat}">${c}</button>`).join('')}</div>`;
+  const bar = `<div class="seg kr gtabs" aria-label="종류">${FX_CATS.map(c => `<button data-cat="${c}" aria-pressed="${c === fxCat}">${c}</button>`).join('')}</div>`;
   let body;
   if (fxCat === '햇빛') body = `<div class="addgrid"><button data-fx="SUN" class="sunbtn"><span><b>햇빛 (태양)</b><small>계절 · 시간 · 날씨 · 방위</small></span></button></div>`;
   else if (fxFam) { const f = FAMILIES.find(x => x[1] === fxFam && x[0] === fxCat), grip = fxCat === '그립';
@@ -7818,22 +7852,22 @@ function syncSet() {
   else if (sl && isGrip(sl)) { const G = GRIPS[sl.fx], li = L.lights.find(x => x.cuts.includes(sl.id));
     $('#lightEdit').innerHTML = `<div class="edit"><h4><button class="btn sm ghost" data-back>← 목록</button>${G.name}<button class="btn sm warn hdel" data-del="1">삭제</button></h4>
       ${rangeRow('y', '높이', 0.3, 6, 0.05, sl.y, fmt(sl.y, 2) + 'm')}
-      <div class="xrow two"><label>팬 · 틸트</label><input type="range" data-k="pan" min="-180" max="180" step="1" value="${sl.pan || 0}" aria-label="팬"><output>${Math.round(sl.pan || 0)}°</output><input type="range" data-k="tilt" min="-90" max="90" step="1" value="${sl.tilt || 0}" aria-label="틸트"><output>${Math.round(sl.tilt || 0)}°</output></div>
+      <div class="xrow"><label>팬</label><input type="range" data-k="pan" min="-180" max="180" step="1" value="${sl.pan || 0}" aria-label="팬"><output>${Math.round(sl.pan || 0)}°</output></div><div class="xrow"><label>틸트</label><input type="range" data-k="tilt" min="-90" max="90" step="1" value="${sl.tilt || 0}" aria-label="틸트"><output>${Math.round(sl.tilt || 0)}°</output></div>
       <div class="row"><button class="btn sm" data-gripfit="1">조명과 인물 사이로</button></div>
       <p class="sum">${G.kind === 'flag' ? '빛을 가려 그림자를 만들어요 (그림자 계산 조명 기준)' : !li ? '아직 지나가는 조명이 없어요 — 조명과 인물 사이에 두세요'
         : `${fixName(li.l.fx).replace(/ \(.*\)/, '')} 빛을 ${G.kind === 'silk' ? '1스톱 줄이고 부드럽게 퍼뜨려요' : G.t < 0.6 ? '1스톱 줄여요 (빛의 질은 그대로)' : '½스톱 줄여요 (빛의 질은 그대로)'}`}</p></div>`; }
   else if (sl) { const fx = FIX(sl.fx), li = L.lights.find(x => x.l === sl), sb = s[afKey(s)], md = modOf(sl, fx), bm = beamOf(sl, fx);
     const dS = Math.hypot(sl.x - sb.x, sl.y - headY(s, sb), sl.z - sb.z), Eon = li.I0 / (dS * dS);
     $('#lightEdit').innerHTML = `<div class="edit"><h4><button class="btn sm ghost" data-back>← 목록</button>${isPro() ? fx.name : lightLabel(sl)}<button class="btn sm warn hdel" data-del="1">삭제</button></h4>
-      <div class="xrow two"><label>밝기 · 높이</label><input type="range" data-k="dim" min="5" max="100" step="1" value="${Math.round((sl.dim ?? 1) * 100)}" aria-label="밝기"><output>${Math.round((sl.dim ?? 1) * 100)}%</output><input type="range" data-k="y" min="0.2" max="8" step="0.05" value="${sl.y}" aria-label="높이"><output>${fmt(sl.y, 1)}m</output></div>
+      <div class="xrow"><label>밝기</label><input type="range" data-k="dim" min="5" max="100" step="1" value="${Math.round((sl.dim ?? 1) * 100)}" aria-label="밝기"><output>${Math.round((sl.dim ?? 1) * 100)}%</output></div><div class="xrow"><label>높이</label><input type="range" data-k="y" min="0.2" max="8" step="0.05" value="${sl.y}" aria-label="높이"><output>${fmt(sl.y, 1)}m</output></div>
       ${md || fx.rgb ? `<div class="lh modrow" data-pro><span>${md && fx.rgb ? '앞 · 모드' : md ? '앞에 다는 것' : '모드'}</span>${md ? `<select class="modsel" data-mod="1" aria-label="모디파이어">${modsFor(fx).map(id => `<option value="${id}"${md.id === id ? ' selected' : ''}>${MODS[id].name}</option>`).join('')}</select>` : ''}${fx.rgb ? `<div class="seg kr">${[['cct', 'CCT'], ['rgb', 'HSI'], ['gel', '젤']].map(([k, n]) => `<button data-cmode="${k}" aria-pressed="${(sl.cmode || 'cct') === k}">${n}</button>`).join('')}</div>` : ''}</div>` : ''}
       ${bm.range ? '<div data-pro>' + rangeRow('beam', md && md.id === 'fresatt' ? '빔 각 (어태치)' : '스팟 ↔ 플러드', bm.range[0], bm.range[1], 1, bm.v, bm.v + '°') + '</div>' : ''}
-      ${fx.rgb && sl.cmode === 'rgb' ? `<div class="xrow two"><label>색상 · 채도</label><input type="range" class="hue" data-k="hue" min="0" max="359" step="1" value="${sl.hue ?? 0}" aria-label="색상"><output>${Math.round(sl.hue ?? 0)}°</output><input type="range" data-k="sat" min="0" max="100" step="1" value="${sl.sat ?? 100}" aria-label="채도"><output>${Math.round(sl.sat ?? 100)}%</output></div>`
+      ${fx.rgb && sl.cmode === 'rgb' ? `<div class="xrow"><label>색상</label><input type="range" class="hue" data-k="hue" min="0" max="359" step="1" value="${sl.hue ?? 0}" aria-label="색상"><output>${Math.round(sl.hue ?? 0)}°</output></div><div class="xrow"><label>채도</label><input type="range" data-k="sat" min="0" max="100" step="1" value="${sl.sat ?? 100}" aria-label="채도"><output>${Math.round(sl.sat ?? 100)}%</output></div>`
         : Array.isArray(fx.K) && !(fx.rgb && sl.cmode === 'gel') ? '<div data-pro>' + rangeRow('K', '색온도', fx.K[0], fx.K[1], 100, sl.K ?? 5600, (sl.K ?? 5600) + 'K') + '</div>' : ''}
       ${fx.rgb && sl.cmode !== 'gel' ? '' : `<div class="lh"><span>${isPro() ? '젤' : '색'}</span><div class="sw gels">${Object.entries(GELS).map(([k, v]) => `<button data-gel="${k}" aria-pressed="${(sl.gel || 'none') === k}" title="${v.name}" aria-label="컬러 ${v.name}" style="background:${v.t ? linCss(v.t) : kelvinCss(Array.isArray(fx.K) ? sl.K ?? 5600 : fx.K)}"></button>`).join('')}</div></div>`}
       ${fx.gobo ? `<div class="lh" data-pro><span>패턴</span><div class="seg kr">${Object.entries(GOBOS).map(([k, v]) => `<button data-gobo="${k}" aria-pressed="${(sl.gobo || 'win') === k}">${v}</button>`).join('')}</div></div>` : ''}
       ${bm.beam < 360 ? `
-      <div class="xrow two"><label>팬 · 틸트</label><input type="range" data-k="pan" min="-180" max="180" step="1" value="${sl.pan || 0}" aria-label="팬"><output>${Math.round(sl.pan || 0)}°</output><input type="range" data-k="tilt" min="-90" max="30" step="1" value="${sl.tilt || 0}" aria-label="틸트"><output>${Math.round(sl.tilt || 0)}°</output></div>
+      <div class="xrow"><label>팬</label><input type="range" data-k="pan" min="-180" max="180" step="1" value="${sl.pan || 0}" aria-label="팬"><output>${Math.round(sl.pan || 0)}°</output></div><div class="xrow"><label>틸트</label><input type="range" data-k="tilt" min="-90" max="30" step="1" value="${sl.tilt || 0}" aria-label="틸트"><output>${Math.round(sl.tilt || 0)}°</output></div>
       <div class="row"><button class="btn sm" data-aim="1">${castName(afKey(s))} 쪽으로 다시 향하기</button></div>` : ''}
 </div>`; }
   else $('#lightEdit').innerHTML = '';
@@ -7884,9 +7918,9 @@ function syncPanels() { try { syncShotPick(); } catch (e) {}
   document.querySelectorAll('#ticks button').forEach(b => b.setAttribute('aria-pressed', Math.abs(+b.dataset.f - s.f) < 0.01));
   document.querySelectorAll('#fPresets button').forEach(b => b.setAttribute('aria-pressed', Math.abs(+b.dataset.f - o.eq) < 1.5));
   document.querySelectorAll('#keepSeg button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.keep === '1') === (state.keepSize === true)));
-  const st = stopsFor(s); $('#nRange').max = st.length - 1;
-  $('#nRange').value = st.reduce((bi, x, i) => Math.abs(x - s.N) < Math.abs(st[bi] - s.N) ? i : bi, 0); $('#nOut').textContent = stopTxt(s.N);
-  $('#nRuler').innerHTML = st.map((x, i) => `<button data-ni="${i}" aria-pressed="${+$('#nRange').value === i}" aria-label="${stopTxt(x)}"><b>${x}</b></button>`).join('');
+  const st = stopsFor(s), nv = thirdOfN(st, s.N); $('#nRange').max = (st.length - 1) * 3; $('#nRange').value = nv; $('#nOut').textContent = stopTxt(s.N);
+  $('#nRange').closest('.lh').style.setProperty('--nstops', st.length);
+  $('#nRuler').innerHTML = st.map((x, i) => `<button data-ni="${i}" aria-pressed="${nv === i * 3}" aria-label="${stopTxt(x)}"><b>${x}</b></button>`).join('');
   { const kf = KIT().id === 'free'; $('#stopSeg').hidden = !kf; document.querySelectorAll('#stopSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.stop === stopKind()));
     $('#nAlt').textContent = stopKind() === 'f' ? `사진 렌즈 표기 · 노출은 ${stopAlt(s.N)} 상당` : `시네 렌즈 표기 · 심도는 ${stopAlt(s.N)} 상당`; }
   // only what needs saying: a lens kit that doesn't cover the sensor

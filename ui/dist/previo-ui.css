@@ -3986,6 +3986,6 @@
 .app.inspx .drawer .astryx-selector[data-variant="input"]{border-color:transparent;background:transparent;box-shadow:inset 0 -1px 0 var(--line)}
 .app.inspx .drawer .astryx-selector[data-variant="input"]:hover{background:var(--raise)}
 /* commands in the panel: a text line with a caret, never a filled box */
-.app.inspx .drawer .ptab .ax-button:not(:has(+ .engopen)) > button:not([aria-pressed]),.app.inspx .drawer .ptab .ax-row > button:not([aria-pressed]){min-height:30px;height:auto;padding:0 2px;border:0;background:transparent;box-shadow:none;color:var(--ink);font-size:12px;font-weight:600}
-.app.inspx .drawer .ptab .ax-button:not(:has(+ .engopen)) > button:not([aria-pressed])::after,.app.inspx .drawer .ptab .ax-row > button:not([aria-pressed])::after{content:"›";margin-left:6px;color:var(--muted);font-weight:400}
-.app.inspx .drawer .ptab .ax-button:not(:has(+ .engopen)) > button:not([aria-pressed]):hover,.app.inspx .drawer .ptab .ax-row > button:not([aria-pressed]):hover{color:var(--accent);background:transparent}
+.app.inspx .drawer .ptab :not(h4) > .ax-button:not(:has(+ .engopen)) > button:not([aria-pressed]),.app.inspx .drawer .ptab .ax-row > button:not([aria-pressed]){min-height:30px;height:auto;padding:0 2px;border:0;background:transparent;box-shadow:none;color:var(--ink);font-size:12px;font-weight:600}
+.app.inspx .drawer .ptab :not(h4) > .ax-button:not(:has(+ .engopen)) > button:not([aria-pressed])::after,.app.inspx .drawer .ptab .ax-row > button:not([aria-pressed])::after{content:"›";margin-left:6px;color:var(--muted);font-weight:400}
+.app.inspx .drawer .ptab :not(h4) > .ax-button:not(:has(+ .engopen)) > button:not([aria-pressed]):hover,.app.inspx .drawer .ptab .ax-row > button:not([aria-pressed]):hover{color:var(--accent);background:transparent}
