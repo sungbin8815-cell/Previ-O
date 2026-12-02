@@ -23,12 +23,12 @@ import { lensTheme } from './themes/lens/lens.js';
 // rulers, shot cards), the start screen and full-screen tools, and anything inside a dialog the app builds on the fly.
 const SKIP = '.movepad, #craneBar, #joy, .dial, .fpresets, .ruler, .ticks, .card, .shots .cards, #home, .hm-top, .fp-top, .modal, .mc-panel, #lookModal, .ax-host, [data-ax-skip]';
 const SPECS = [
-  { kind: 'seg', sel: '.bar .vtoggle, .shots .vtoggle, #modeSeg, .drawer .seg' },
+  { kind: 'seg', sel: '.bar .vtoggle, .shots .vtoggle, #modeSeg, .drawer .seg, .dock .seg' },
   { kind: 'tabs', sel: '.drawer .ptabs, .drawer .dtabs' },
   { kind: 'rail', sel: '#rail > button' },
-  { kind: 'button', sel: '.bar .btn, .drawer .btn, .shots .btn, #camBar .fab, #kfBar .fab, #placeBar .btn, #placeBar .fab, #objBar .fab, #buildBar .btn, #buildBar .fab' },
-  { kind: 'select', sel: '.drawer select' },
-  { kind: 'slider', sel: '.drawer input[type=range]:not(.dialin)' },
+  { kind: 'button', sel: '.bar .btn, .drawer .btn, .dock .btn, .shots .btn, #camBar .fab, #kfBar .fab, #placeBar .btn, #placeBar .fab, #objBar .fab, #buildBar .btn, #buildBar .fab' },
+  { kind: 'select', sel: '.drawer select, .dock select' },
+  { kind: 'slider', sel: '.drawer input[type=range]:not(.dialin), .dock input[type=range]:not(.dialin)' },
 ];
 
 const reg = new Map();   // legacy element -> { host, kind }
@@ -95,7 +95,7 @@ function LegacySeg({ el }) {
   const compact = !!el.closest('.stage') && el.closest('.stage').clientWidth < 1000;
   // in a panel, a choice with many options (or long words) would be squeezed into an unreadable strip: wrapping chips instead
   // (never the panel's own tab rows, never icon choices: those keep their segmented look)
-  const many = !!el.closest('.drawer') && !el.matches('.ptabs, [role=tablist]') && !items.some(b => iconOf(b)) && (items.length > 5 || items.reduce((n, b) => n + (labelOf(b) || '').length, 0) > 22);
+  const many = !!el.closest('.drawer, .dock') && !el.matches('.ptabs, [role=tablist]') && !items.some(b => iconOf(b)) && (items.length > 5 || items.reduce((n, b) => n + (labelOf(b) || '').length, 0) > 22);
   const row = el.closest('.lh, .xrow'), rowName = row && row.querySelector('.mini, label, span'), groupName = el.getAttribute('aria-label') || (rowName && rowName.textContent.trim()) || '선택';
   // the computer's inspector reads like a camera menu: one value with ‹ › beside its name, the full list behind the value
   if (stepMode(el) && marks.length === items.length && on.length <= 1 && !items.some(b => iconOf(b)))
@@ -110,7 +110,7 @@ function LegacySeg({ el }) {
   }
   return <span className="ax-row">{items.map((b, i) => <LegacyButton key={i} el={b} />)}</span>;
 }
-const stepMode = el => !!el.closest('.app.inspx .drawer') && !el.matches('.ptabs, .dtabs, [role=tablist]');
+const stepMode = el => !!el.closest('.app.inspx .drawer, .dock') && !el.matches('.ptabs, .dtabs, [role=tablist]');
 const CHEV = d => <span className="ax-ic" dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>` }} />;
 function ValueStep({ items, name, showName }) {
   const at = items.findIndex(pressed), go = d => { let i = at < 0 ? (d > 0 ? 0 : items.length - 1) : at + d; while (items[i] && items[i].disabled) i += d; if (items[i]) items[i].click(); };

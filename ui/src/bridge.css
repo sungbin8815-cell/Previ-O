@@ -35,8 +35,8 @@
 .app.inspx .drawer .astryx-segmented-control{border-radius:6px}
 .app.inspx .drawer .astryx-segmented-control-item{min-height:26px;border-radius:4px;font-size:12px}
 /* calculators and other side doors: a quiet link line, not a floating button */
-.app.inspx .drawer .ax-host:has(+ .engopen) button{width:100%;height:30px;min-height:30px;justify-content:flex-start;padding:0;border:0;background:transparent;color:var(--ink2);font-size:12px;font-weight:500}
-.app.inspx .drawer .ax-host:has(+ .engopen) button::after{content:"↗";margin-left:6px;color:var(--muted)}
+.app.inspx .drawer .ax-host:has(+ .engopen) button,.dock .ax-host:has(+ .engopen) button{width:100%;height:30px;min-height:30px;justify-content:flex-start;padding:0;border:0;background:transparent;color:var(--ink2);font-size:12px;font-weight:500}
+.app.inspx .drawer .ax-host:has(+ .engopen) button::after,.dock .ax-host:has(+ .engopen) button::after{content:"↗";margin-left:6px;color:var(--muted)}
 .app.inspx .drawer .ax-host:has(+ .engopen) button:hover{color:var(--ink)}
 /* drop-downs fill the row at the row height */
 .app.inspx .drawer .astryx-selector{min-height:30px}
