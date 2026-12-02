@@ -5,7 +5,7 @@ const { open } = require('../lib/harness');
   const { b, p, errs } = await open({ viewport: { width: 1440, height: 900 }, q: '' });
   await p.goto(p.url().replace('index.html', 'old-8e0fef0.html')); await p.waitForTimeout(3000);
   const out = await p.evaluate(async () => {
-    newProject('옛 카페 씬', 'film'); await new Promise(r => setTimeout(r, 800));
+    setUiMode('pro'); newProject('옛 카페 씬', 'film'); await new Promise(r => setTimeout(r, 800));
     const s1 = state.shots[1]; s1.f = 85; s1.N = 1.4; s1.focus = 'AF'; s1.afT = 'B'; s1.action = '옛 버전에서 쓴 액션'; s1.dialogue = '“안녕, 오랜만이야.”'; s1.note = '렌즈 85, 조리개 1.4';
     s1.lights = [...(s1.lights || []), { id: 'Lx', fx: 'cob300', mod: 'dome', role: 'key', x: -1.5, y: 2.1, z: -1.2, dim: 0.7 }];
     state.set.props.push({ id: 'Px', type: 'table', x: 0.6, z: -0.6, yaw: 30 });
