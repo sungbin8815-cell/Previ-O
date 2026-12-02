@@ -10,11 +10,14 @@ const home = async (n = 2, opts = BIG) => { const r = await open(opts); after(()
   await r.p.waitForTimeout(500); await r.p.evaluate(() => { const c = $('#coach'); if (c) c.hidden = true; $('#homeBtn').click(); }); await r.p.waitForTimeout(900); return r; };
 const top = (p, s) => p.evaluate(s => { const e = document.querySelector(s); if (!e || !e.getBoundingClientRect().height) return null; return Math.round(e.getBoundingClientRect().top); }, s);
 
-test('sections in order: actions, recent, templates, links', { timeout: 180_000 }, async () => {
+test('computers: a sidebar (start, learn) beside the projects (recent, then templates)', { timeout: 180_000 }, async () => {
   const { p, errs } = await home(2);
-  const t = { act: await top(p, '#mcNew'), rec: await top(p, '#mcRecent'), tpl: await top(p, '#hmTpls'), tut: await top(p, '#mcTut') };
-  assert.ok(t.act < t.rec && t.rec < t.tpl && t.tpl < t.tut, JSON.stringify(t));
-  assert.equal(await top(p, '#mcFocus'), t.tut, 'tutorial and focus practice are links on one line');
+  const box = s => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right) }; }, s);
+  const side = await box('.hm-side'), nw = await box('#mcNew'), tut = await box('#mcTut'), foc = await box('#mcFocus'), rec = await box('#mcRecent'), tpl = await box('#hmTpls');
+  assert.ok(nw.r <= side.r && tut.r <= side.r, 'start and learn sit in the sidebar');
+  assert.ok(rec.l >= side.r && tpl.l >= side.r, 'projects sit beside it');
+  assert.ok(nw.t < foc.t && foc.t < tut.t, 'learn links stack under the start buttons');
+  assert.ok(rec.t < tpl.t, 'recent first, templates under it');
   await p.screenshot({ path: path.join(OUT, 'home-desk.png') }); assert.deepEqual(errs, []);
 });
 

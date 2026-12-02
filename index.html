@@ -1926,6 +1926,29 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .app.inspx .pane > .psh{width:100%;margin:0;border-top:1px solid var(--line)} .app.inspx .pane.pcollapsed > :not(.psh){display:none!important}
 .app.inspx .pane[data-pane="rig"] > :not(.psh){margin-left:12px;margin-right:12px}
 .app.inspx .ptab .addgrid,.app.inspx .ptab .riglist{grid-template-columns:repeat(2,minmax(0,1fr))} /* names whole, not cut */ .app.inspx .pane[data-pane="rig"] > .psh{margin:0;width:100%}
+/* the inspector in the palette's language: one header line, sticky section heads, a label column, small numbers, quiet notes */
+.app.inspx .dh{height:40px;min-height:40px;padding:0 4px 0 8px;align-items:stretch;gap:0}
+.app.inspx .insptabs{margin-left:0;align-items:stretch} .app.inspx .insptabs button{height:auto;padding:0 12px;font:600 12px var(--f-body);letter-spacing:.02em}
+.app.inspx .dh .xbtn{align-self:center;margin:0}
+.app.inspx .insptarget{display:flex;align-items:center;gap:8px;height:28px;padding:0 12px;font:500 12px/1 var(--f-num);letter-spacing:.03em;color:var(--ink2);background:var(--raise)}
+.app.inspx .insptarget::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+.app.inspx .psh{position:sticky;top:0;z-index:3;height:30px;background:var(--sheet);font:600 12px var(--f-body);letter-spacing:.02em;color:var(--ink2)}
+.app.inspx .psh[aria-expanded="true"]{color:var(--ink)}
+.app.inspx .drawer .ptab.insp-on{gap:10px;padding:0 12px 14px}
+.app.inspx .drawer .ptab .lh:not(.meter){display:grid;grid-template-columns:68px minmax(0,1fr) auto;align-items:center;column-gap:8px;min-height:30px}
+.app.inspx .drawer .ptab .lh > .mini{min-width:0;font:500 12px var(--f-body);color:var(--ink2)}
+.app.inspx .drawer .ptab .lh > output{font:500 12px var(--f-num);color:var(--ink);min-width:0;text-align:right}
+.app.inspx .drawer .lh.meter{min-height:32px}
+.app.inspx .drawer .bigval{align-items:baseline;gap:8px}
+.app.inspx #fOut,.app.inspx #nOut{font-size:18px}
+.app.inspx .drawer .bigval .eq{font:500 11px var(--f-num);color:var(--muted);letter-spacing:.02em}
+.app.inspx .drawer .sum{font:400 12px/1.5 var(--f-body);color:var(--muted)}
+.app.inspx .drawer .fpresets,.app.inspx .drawer .ruler,.app.inspx .drawer .ticks{margin-top:2px}
+.app.inspx .drawer .fpresets button b,.app.inspx .drawer .ruler button b,.app.inspx .drawer .ticks button{font-size:13px;font-weight:500}
+.app.inspx .drawer .fpresets button,.app.inspx .drawer .ruler button,.app.inspx .drawer .ticks button{min-width:30px;min-height:32px}
+.app.inspx .drawer details.fold{border-top:1px dashed var(--line);padding-top:0}
+.app.inspx .drawer details.fold > summary,.app.inspx .drawer .lcal summary{min-height:30px;font:500 12px var(--f-body);color:var(--ink2)}
+.app.inspx .drawer .kit{margin-top:2px}
 /* ---------- lens design system (first design meeting, rules 1 and 2): solid panels, three button kinds, one focus ring ---------- */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .glass,.toolbar.glass{background:var(--raise);border:1px solid var(--line-strong);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -1937,6 +1960,51 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .btn:disabled,.btn[aria-disabled="true"]{color:var(--muted)}
 .btn:hover{border:1px solid var(--silver);background:color-mix(in srgb,var(--raise),var(--ink) 8%)} .btn.primary:hover{border-color:var(--accent);background:var(--accent);filter:brightness(1.06)} .btn.ghost:hover,.btn.warn:hover{border-color:transparent}
 .card canvas,.pip{border-radius:4px}
+/* ---------- Home as a workspace: a sidebar (brand, start, learn) and a body (start from a template, recent projects).
+   Phones and short screens keep the single column, in the same order as before. ---------- */
+.hm-side,.hm-body{display:contents}
+.hm-side > .hm-top{order:0} .hm-side > .hm-actions{order:1} .hm-body > #mcRecentS{order:2} .hm-body > #hmTplS{order:3} .hm-side > .hm-linksec{order:4}
+.hm-navh{display:none}
+.mc-brand{margin-bottom:4px} .mc-brand .hm-mark{width:28px;height:28px}
+.mc .mc-pick b{font:600 16px var(--f-body);letter-spacing:0} .mc .mc-pick{border-radius:6px;background:var(--raise);border-color:var(--line)} .mc .mc-pick:hover{border-color:var(--silver);background:var(--raise2)}
+.mc .mc-panel{border-radius:6px} .mc .mc-panel h2{font-size:18px}
+.mc .hm-tpl{border-radius:6px;min-height:104px;padding:14px} .mc .hm-tpl i,.mc .hm-tpl:first-child i{width:32px;height:32px;border-radius:4px;background:var(--raise2);color:var(--ink)}
+.mc .hm-tpl:hover{transform:none;border-color:var(--silver)} .mc .hm-tpl b{font-size:14px} .mc .hm-tpl small{font-size:12px;color:var(--ink2)}
+@media (min-width:1000px) and (min-height:560px){
+  #mcMain.home.v2{display:grid;grid-template-columns:240px minmax(0,1fr);width:100%;max-width:none;height:var(--app-h,100dvh);margin:0;padding:0;gap:0;overflow:hidden}
+  #mcMain.home.v2 > *{width:auto}
+  .hm-side{display:flex;flex-direction:column;gap:20px;min-height:0;padding:14px 12px 72px;background:var(--sheet);border-right:1px solid var(--line);overflow-y:auto}
+  .hm-body{display:flex;flex-direction:column;gap:36px;min-width:0;min-height:0;padding:28px 40px 64px;overflow-y:auto}
+  .hm-side .hm-top{position:relative;padding:0 2px 0 4px}
+  .hm-side .hm-iconbtn{width:32px;height:32px;border-radius:6px}
+  .hm-side .hm-pop{top:40px;left:0;right:auto}
+  .hm-side .hm-actions{display:flex;flex-direction:column;gap:8px}
+  .hm-side .hm-act{display:flex;align-items:center;gap:10px;height:38px;min-height:38px;padding:0 12px;border-radius:6px;border:1px solid var(--line-strong);background:var(--raise)}
+  .hm-side .hm-act.primary{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)} .hm-side .hm-act.primary:hover{background:color-mix(in srgb,var(--accent) 88%,#fff)}
+  .hm-side .hm-act svg{width:18px;height:18px} .hm-side .hm-act b{font-size:13px;font-weight:600} .hm-side .hm-act small{display:none}
+  .hm-side .hm-act:not(.primary):hover{border-color:var(--silver);background:var(--raise2)}
+  .hm-navh{display:block;margin:0 0 4px;padding:0 8px;font:600 12px var(--f-body);letter-spacing:.02em;color:var(--ink2)}
+  .hm-side .hm-list.hm-links{flex-direction:column;gap:2px;overflow:visible}
+  .hm-side .hm-links .hm-row{height:32px;min-height:32px;padding:0 8px!important;border-radius:6px;color:var(--ink);font-size:13px}
+  .hm-side .hm-links .hm-row:hover{background:var(--raise)!important}
+  .hm-side .hm-links .hm-row svg{width:18px;height:18px}
+  .hm-body .hm-sec{gap:14px}
+  .hm-body .hm-sec-h{align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .hm-body .hm-sec-h h2{font:600 12px var(--f-body);letter-spacing:.02em;color:var(--ink2)}
+  .hm-body .hm-more{min-height:28px;font-size:12px}
+  .hm-body #hmTpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;overflow:visible}
+  .hm-body .hm-tchip{flex-direction:column;align-items:flex-start;justify-content:space-between;height:84px;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--raise);font:600 13px var(--f-body);white-space:normal;text-align:left}
+  .hm-body .hm-tchip svg{width:20px;height:20px;color:var(--ink2)}
+  .hm-body .hm-tchip:hover{border-color:var(--silver);background:var(--raise2)}
+  .hm-body .hm-tchip.more{justify-content:center;align-items:center;border:1px dashed var(--line-strong);background:transparent;color:var(--ink2);font-weight:500}
+  .hm-body .hm-tchip.more:hover{color:var(--ink)}
+  .hm-body #mcRecent.hm-rows{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:24px 16px}
+  .hm-body #mcRecent .hm-popen img,.hm-body #mcRecent .hm-noth{border:1px solid var(--line);border-radius:4px}
+  .hm-body #mcRecent .hm-popen:hover img{border-color:var(--silver)}
+  .hm-body #mcRecent .hm-pt{gap:2px} .hm-body #mcRecent .hm-pt b{font-size:13px;font-weight:600} .hm-body #mcRecent .hm-pt small{font:500 12px var(--f-num);letter-spacing:.02em;color:var(--muted)}
+  .hm-body .hm-resume{display:none}
+  #startScreen .mc-foot{right:auto;width:240px;flex-direction:column;gap:2px;padding:10px 20px 14px;background:transparent;font:500 11px var(--f-num);letter-spacing:.02em}
+}
 }
 </style>
 </head>
@@ -2241,38 +2309,43 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 <div class="mc" id="startScreen" hidden>
   <canvas id="pano" aria-hidden="true"></canvas><div class="mc-shade"></div>
   <div class="mc-main home v2" id="mcMain">
-    <header class="hm-top">
-      <div class="hm-id"><span class="hm-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.8"/></svg></span><b>PREVIO</b></div>
-      <button class="hm-iconbtn" id="mcMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="설정 · 메뉴"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
-      <div class="hm-pop" id="mcMenu" role="menu" hidden>
-        <button class="hm-link" id="mcModeBtn" role="menuitem"></button>
-        <button class="hm-link" id="mcTutOff" role="menuitem"></button>
-        <button class="hm-link" id="mcAsk" role="menuitem">문의하기</button>
-        <p class="hm-ver">버전 2026.11.14 01:36</p>
-      </div>
-    </header>
-    <section class="hm-actions" aria-label="시작">
-      <button class="hm-act primary" id="mcNew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>새 프로젝트</b><small id="mcNewT">템플릿 · 세트 프리셋</small></button>
-      <button class="hm-act" id="mcLoad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>불러오기</b><small id="mcLoadT">저장한 프로젝트</small></button>
-    </section>
-    <section class="hm-sec" id="mcRecentS">
-      <div class="hm-sec-h"><h2>최근 프로젝트</h2><button class="hm-more" id="mcAll">모두 보기</button></div>
-      <button class="hm-resume" id="mcResume" hidden>이어서 작업 · <b id="mcResumeT"></b></button>
-      <div class="hm-rows" id="mcRecent"></div>
-    </section>
-    <section class="hm-sec" id="hmTplS">
-      <div class="hm-sec-h"><h2>템플릿</h2></div>
-      <div class="hm-tline" id="hmTpls"></div>
-    </section>
-    <section class="hm-sec hm-linksec">
-      <div class="hm-list hm-links">
-        <button class="hm-row" id="mcFocus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M20.5 12h-3"/></svg><span>포커스 연습</span><i aria-hidden="true">›</i></button>
-        <button class="hm-row" id="mcTut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5l9-4.5 9 4.5-9 4.5zM6.5 11.2v4.3c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5v-4.3"/></svg><span>튜토리얼</span><i aria-hidden="true">›</i></button>
-        <button class="hm-row" id="mcHelp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 16.8v.2"/></svg><span>도움말 · 조작 가이드</span><i aria-hidden="true">›</i></button>
-      </div>
-    </section>
+    <aside class="hm-side">
+      <header class="hm-top">
+        <div class="hm-id"><span class="hm-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.8"/></svg></span><b>PREVIO</b></div>
+        <button class="hm-iconbtn" id="mcMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="설정 · 메뉴"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+        <div class="hm-pop" id="mcMenu" role="menu" hidden>
+          <button class="hm-link" id="mcModeBtn" role="menuitem"></button>
+          <button class="hm-link" id="mcTutOff" role="menuitem"></button>
+          <button class="hm-link" id="mcAsk" role="menuitem">문의하기</button>
+          <p class="hm-ver">버전 2026.11.14 01:36</p>
+        </div>
+      </header>
+      <section class="hm-actions" aria-label="시작">
+        <button class="hm-act primary" id="mcNew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>새 프로젝트</b><small id="mcNewT">템플릿 · 세트 프리셋</small></button>
+        <button class="hm-act" id="mcLoad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>불러오기</b><small id="mcLoadT">저장한 프로젝트</small></button>
+      </section>
+      <section class="hm-sec hm-linksec" aria-label="배우기"><h2 class="hm-navh">배우기</h2>
+        <div class="hm-list hm-links">
+          <button class="hm-row" id="mcFocus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M20.5 12h-3"/></svg><span>포커스 연습</span><i aria-hidden="true">›</i></button>
+          <button class="hm-row" id="mcTut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5l9-4.5 9 4.5-9 4.5zM6.5 11.2v4.3c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5v-4.3"/></svg><span>튜토리얼</span><i aria-hidden="true">›</i></button>
+          <button class="hm-row" id="mcHelp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 16.8v.2"/></svg><span>도움말 · 조작 가이드</span><i aria-hidden="true">›</i></button>
+        </div>
+      </section>
+    </aside>
+    <div class="hm-body">
+      <section class="hm-sec" id="hmTplS">
+        <div class="hm-sec-h"><h2>새로 시작</h2></div>
+        <div class="hm-tline" id="hmTpls"></div>
+      </section>
+      <section class="hm-sec" id="mcRecentS">
+        <div class="hm-sec-h"><h2>최근 프로젝트</h2><button class="hm-more" id="mcAll">모두 보기</button></div>
+        <button class="hm-resume" id="mcResume" hidden>이어서 작업 · <b id="mcResumeT"></b></button>
+        <div class="hm-rows" id="mcRecent"></div>
+      </section>
+    </div>
   </div>
   <div class="mc-panel mc-mode" id="mcModeP" hidden>
+    <div class="hm-id mc-brand" aria-hidden="true"><span class="hm-mark"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.8"/></svg></span><b>PREVIO</b></div>
     <h2>어떻게 쓰실 건가요?</h2>
     <p class="mc-note">언제든 메뉴에서 바꿀 수 있어요.</p>
     <div class="mc-modes">
