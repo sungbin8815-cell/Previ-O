@@ -27,19 +27,19 @@
 
 /* ---- the computer's inspector (#app.inspx): the left palette's language on the right ---- */
 /* choices: a matrix of small equal cells, the chosen one in lime */
-.app.inspx .drawer .ax-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px}
-.app.inspx .drawer .ax-chips button{height:30px;min-height:30px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:transparent;box-shadow:none;color:var(--ink);font-size:12px;font-weight:500;justify-content:center}
-.app.inspx .drawer .ax-chips button:hover{border-color:var(--silver);background:var(--raise)}
-.app.inspx .drawer .ax-chips button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);box-shadow:none}
+.drawer .ax-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px}
+.drawer .ax-chips button{height:30px;min-height:30px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:transparent;box-shadow:none;color:var(--ink);font-size:12px;font-weight:500;justify-content:center}
+.drawer .ax-chips button:hover{border-color:var(--silver);background:var(--raise)}
+.drawer .ax-chips button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);box-shadow:none}
 /* two-to-five way switches: square cells, small type */
-.app.inspx .drawer .astryx-segmented-control{border-radius:6px}
-.app.inspx .drawer .astryx-segmented-control-item{min-height:26px;border-radius:4px;font-size:12px}
+.drawer .astryx-segmented-control{border-radius:6px}
+.drawer .astryx-segmented-control-item{min-height:26px;border-radius:4px;font-size:12px}
 /* calculators and other side doors: a quiet link line, not a floating button */
-.app.inspx .drawer .ax-host:has(+ .engopen) button,.dock .ax-host:has(+ .engopen) button{width:100%;height:30px;min-height:30px;justify-content:flex-start;padding:0;border:0;background:transparent;color:var(--ink2);font-size:12px;font-weight:500}
-.app.inspx .drawer .ax-host:has(+ .engopen) button::after,.dock .ax-host:has(+ .engopen) button::after{content:"↗";margin-left:6px;color:var(--muted)}
-.app.inspx .drawer .ax-host:has(+ .engopen) button:hover{color:var(--ink)}
+.drawer .ax-host:has(+ .engopen) button,.dock .ax-host:has(+ .engopen) button{width:100%;height:30px;min-height:30px;justify-content:flex-start;padding:0;border:0;background:transparent;color:var(--ink2);font-size:12px;font-weight:500}
+.drawer .ax-host:has(+ .engopen) button::after,.dock .ax-host:has(+ .engopen) button::after{content:"↗";margin-left:6px;color:var(--muted)}
+.drawer .ax-host:has(+ .engopen) button:hover{color:var(--ink)}
 /* drop-downs fill the row at the row height */
-.app.inspx .drawer .astryx-selector{min-height:30px}
+.drawer .astryx-selector{min-height:30px}
 
 /* ---- camera-menu inspector: no boxes. A choice is "name ― ‹ value ›", a command is a text line, a list is lines ---- */
 .ax-step{display:flex;align-items:center;justify-content:flex-end;gap:0;width:100%;min-width:0;min-height:30px}
@@ -53,12 +53,12 @@
 .ax-step > button:hover:not(:disabled){color:var(--ink)}
 .ax-step > button:disabled{opacity:.3}
 /* drop-downs that stand alone in the panel (lens kit, sensor) read as a line, not an input box */
-.app.inspx .drawer .astryx-selector[data-variant="input"]{border-color:transparent;background:transparent;box-shadow:inset 0 -1px 0 var(--line)}
-.app.inspx .drawer .astryx-selector[data-variant="input"]:hover{background:var(--raise)}
+.drawer .astryx-selector[data-variant="input"]{border-color:transparent;background:transparent;box-shadow:inset 0 -1px 0 var(--line)}
+.drawer .astryx-selector[data-variant="input"]:hover{background:var(--raise)}
 /* commands in the panel: a text line with a caret, never a filled box */
-.app.inspx .drawer .ptab :not(h4) > .ax-button:not(:has(+ .engopen)) > button:not([aria-pressed]),.app.inspx .drawer .ptab .ax-row > button:not([aria-pressed]){min-height:30px;height:auto;padding:0 2px;border:0;background:transparent;box-shadow:none;color:var(--ink);font-size:12px;font-weight:600}
-.app.inspx .drawer .ptab :not(h4) > .ax-button:not(:has(+ .engopen)) > button:not([aria-pressed])::after,.app.inspx .drawer .ptab .ax-row > button:not([aria-pressed])::after{content:"›";margin-left:6px;color:var(--muted);font-weight:400}
-.app.inspx .drawer .ptab :not(h4) > .ax-button:not(:has(+ .engopen)) > button:not([aria-pressed]):hover,.app.inspx .drawer .ptab .ax-row > button:not([aria-pressed]):hover{color:var(--accent);background:transparent}
+.drawer .ptab :not(h4) > .ax-button:not(:has(+ .engopen)) > button:not([aria-pressed]),.drawer .ptab .ax-row > button:not([aria-pressed]){min-height:30px;height:auto;padding:0 2px;border:0;background:transparent;box-shadow:none;color:var(--ink);font-size:12px;font-weight:600}
+.drawer .ptab :not(h4) > .ax-button:not(:has(+ .engopen)) > button:not([aria-pressed])::after,.drawer .ptab .ax-row > button:not([aria-pressed])::after{content:"›";margin-left:6px;color:var(--muted);font-weight:400}
+.drawer .ptab :not(h4) > .ax-button:not(:has(+ .engopen)) > button:not([aria-pressed]):hover,.drawer .ptab .ax-row > button:not([aria-pressed]):hover{color:var(--accent);background:transparent}
 
 /* ---- the ring: a lens ring seen from the side. Knurled grip on top, an engraved scale under it, a fixed lime index ---- */
 .ax-ring{position:relative;display:block;width:100%;height:40px;border-radius:3px;overflow:hidden;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline-offset:2px;
@@ -80,3 +80,8 @@
 .ax-ring-index{position:absolute;z-index:2;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--accent,#C9DD4F);box-shadow:0 0 6px rgba(201,221,79,.45);pointer-events:none}
 .ax-ring-index::before{content:"";position:absolute;left:-4px;top:0;border:5px solid transparent;border-top-color:var(--accent,#C9DD4F)}
 .ax-ring-stop{display:none}
+
+/* panel sub-tabs (렌즈 · 초점 · 노출 …) read as text tabs with a lime underline, not a pill strip */
+.drawer .ax-host:has(+ .ptabs) .astryx-segmented-control{background:transparent;box-shadow:none;border-radius:0;border-bottom:1px solid var(--line);padding:0;gap:0}
+.drawer .ax-host:has(+ .ptabs) .astryx-segmented-control-item{border-radius:0;background:transparent;box-shadow:none;color:var(--ink2);font-weight:600;min-height:40px}
+.drawer .ax-host:has(+ .ptabs) .astryx-segmented-control-item[aria-checked="true"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}

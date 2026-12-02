@@ -110,7 +110,7 @@ function LegacySeg({ el }) {
   }
   return <span className="ax-row">{items.map((b, i) => <LegacyButton key={i} el={b} />)}</span>;
 }
-const stepMode = el => !!el.closest('.app.inspx .drawer, .dock') && !el.matches('.ptabs, .dtabs, [role=tablist]');
+const stepMode = el => !!el.closest(".drawer, .dock") && !el.matches('.ptabs, .dtabs, [role=tablist]');
 const CHEV = d => <span className="ax-ic" dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>` }} />;
 function ValueStep({ items, name, showName }) {
   const at = items.findIndex(pressed), go = d => { let i = at < 0 ? (d > 0 ? 0 : items.length - 1) : at + d; while (items[i] && items[i].disabled) i += d; if (items[i]) items[i].click(); };
