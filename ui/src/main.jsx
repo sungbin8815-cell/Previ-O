@@ -94,9 +94,11 @@ function LegacySeg({ el }) {
   // on the picture of a narrow stage (phones) the view switch shows its icons only, so it clears the shot chips beside it
   const compact = !!el.closest('.stage') && el.closest('.stage').clientWidth < 1000;
   // in a panel, a choice with many options (or long words) would be squeezed into an unreadable strip: wrapping chips instead
-  const many = !!el.closest('.drawer') && (items.length > 5 || items.reduce((n, b) => n + (labelOf(b) || '').length, 0) > 22);
+  // (never the panel's own tab rows, never icon choices: those keep their segmented look)
+  const many = !!el.closest('.drawer') && !el.matches('.ptabs, [role=tablist]') && !items.some(b => iconOf(b)) && (items.length > 5 || items.reduce((n, b) => n + (labelOf(b) || '').length, 0) > 22);
+  const row = el.closest('.lh, .xrow'), rowName = row && row.querySelector('.mini, label, span'), groupName = el.getAttribute('aria-label') || (rowName && rowName.textContent.trim()) || '선택';
   if (many && marks.length === items.length && on.length <= 1)
-    return <span className="ax-chips" role="group" aria-label={el.getAttribute('aria-label') || undefined}>{items.map((b, i) => <ToggleButton key={i} label={labelOf(b) || String(i + 1)} size="sm" isDisabled={b.disabled} isPressed={pressed(b)} onPressedChange={() => b.click()}>{labelOf(b) || String(i + 1)}</ToggleButton>)}</span>;
+    return <span className="ax-chips" role="group" aria-label={groupName}>{items.map((b, i) => <ToggleButton key={i} label={labelOf(b) || String(i + 1)} size="sm" isDisabled={b.disabled} isPressed={pressed(b)} onPressedChange={() => b.click()}>{labelOf(b) || String(i + 1)}</ToggleButton>)}</span>;
   if (marks.length === items.length && on.length <= 1) {
     const v = on.length ? String(items.indexOf(on[0])) : '';
     return <SegmentedControl label={el.getAttribute('aria-label') || '선택'} value={v} size={size(el)} layout={el.closest('.drawer') ? 'fill' : 'hug'} onChange={i => items[+i] && items[+i].click()}>

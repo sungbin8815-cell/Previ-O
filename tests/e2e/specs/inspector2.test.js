@@ -6,7 +6,7 @@ const { blank } = require('../lib/start');
 const BIG = { viewport: { width: 1440, height: 900 } };
 const start = async (pro = true, opts = BIG) => { const r = await open(opts); after(() => r.b.close()); await blank(r.p, pro); await r.p.evaluate(() => { const c = $('#coach'); if (c) c.hidden = true; }); await r.p.waitForTimeout(400); return r; };
 // the section headers shown in the drawer, top to bottom
-const secs = p => p.evaluate(() => [...document.querySelectorAll('#drawer .psh')].filter(h => h.getBoundingClientRect().height > 0).map(h => h.textContent.trim()));
+const secs = p => p.evaluate(() => [...document.querySelectorAll('#drawer .psh')].filter(h => h.getBoundingClientRect().height > 0).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map(h => h.textContent.trim())); // as seen, top to bottom
 const shown = (p, s) => p.evaluate(s => { const e = document.querySelector(s); return !!e && e.getBoundingClientRect().width > 0; }, s);
 
 test('two tabs and sections in order', { timeout: 180_000 }, async () => {
@@ -67,4 +67,54 @@ test('collapsed sections are remembered', { timeout: 180_000 }, async () => {
   assert.equal(await p.evaluate(() => document.querySelector('.ptab[data-tab="expo"]').classList.contains('pcollapsed')), true);
   await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => document.querySelector('.pane[data-pane="cam"] .ptab[data-tab="expo"]').classList.contains('pcollapsed')), true);
+});
+
+// ---- review fixes ----
+test('switching the mode with the drawer open keeps the right sections and their controls', { timeout: 180_000 }, async () => {
+  const { p } = await start(true);
+  await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
+  await p.evaluate(() => setUiMode('simple', true)); await p.waitForTimeout(500);
+  let s = await secs(p); assert.ok(!s.includes('초점') && !s.includes('노출') && !s.includes('장비'), s.join());
+  await p.evaluate(() => setUiMode('pro', true)); await p.waitForTimeout(600);
+  s = await secs(p); assert.ok(s.includes('초점') && s.includes('노출'), s.join());
+  assert.ok(await p.evaluate(() => document.querySelectorAll('.pane[data-pane="cam"] .ptab[data-tab="expo"] .ax-host').length) > 0, 'exposure controls drawn');
+});
+
+test('asking for a section while something is picked shows it', { timeout: 180_000 }, async () => {
+  const { p } = await start(true);
+  await p.evaluate(() => { selObj = { id: 'A', kind: 'subj', k: 'A' }; syncBars(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { openPane('set'); paneTab('set', 'room'); }); await p.waitForTimeout(400);
+  const s = await secs(p); assert.ok(s.includes('공간') && s.length > 1, s.join());
+});
+
+test('the title follows the shot', { timeout: 180_000 }, async () => {
+  const { p } = await start(true);
+  await p.evaluate(() => openPane('cam')); await p.evaluate(() => $('#addBtn').click()); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => $('#inspTarget').textContent.trim()), '샷 · S02');
+});
+
+test('a lesson step that asks for a tab can be done on a computer', { timeout: 180_000 }, async () => {
+  const { p } = await start(true);
+  await p.evaluate(() => { openPane('set'); }); await p.waitForTimeout(300);
+  const t = await p.evaluate(() => { const st = { el: TAB('set', 'room') }, e = stepEl(st); return e ? e.className + ':' + (e.dataset.sec || '') : null; });
+  assert.equal(t, 'psh:set:room');
+  await p.click('#drawer .psh[data-sec="set:room"]'); await p.click('#drawer .psh[data-sec="set:room"]'); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => onTab('set', 'room')()), true);
+});
+
+test('the focus planes show while the 초점 section is open', { timeout: 180_000 }, async () => {
+  const { p } = await start(true);
+  await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => inspSecShown('cam', 'focus')), true);
+  await p.click('#drawer .psh[data-sec="cam:focus"]'); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => inspSecShown('cam', 'focus')), false);
+});
+
+test('scene sections follow the planned order; the shot picker stays out of 씬', { timeout: 180_000 }, async () => {
+  const { p } = await start(false);
+  await p.evaluate(() => { openPane('cam'); }); await p.click('#inspTabs [data-insp="scene"]'); await p.waitForTimeout(400);
+  const s = await secs(p);
+  const order = ['화면비', '시간 · 날씨', '공간', '인물', '배치된 조명', '배치된 가구'].map(n => s.indexOf(n));
+  assert.ok(order.every((v, i) => v >= 0 && (i === 0 || v > order[i - 1])), s.join());
+  assert.equal(await p.evaluate(() => $('#shotPickS').getBoundingClientRect().height), 0);
 });

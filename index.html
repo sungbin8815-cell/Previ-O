@@ -1911,7 +1911,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .insptabs button{height:32px;padding:0 10px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--ink2);font:600 13px var(--f-body);cursor:pointer}
 .insptabs button:hover{color:var(--ink)} .insptabs button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--accent)}
 .app.inspx #dTabs,.app.inspx .dh .ax-host:has(+ #dTabs),.app.inspx .drawer .ptabs,.app.inspx .drawer .ax-host:has(+ .ptabs){display:none!important}
-.app.inspx .drawer .pane.insp-on{display:flex!important;gap:0}
+.app.inspx .drawer .db{display:flex;flex-direction:column}
+.app.inspx .drawer .pane.insp-on{display:contents!important}
+.app.inspx .shotpickbox.insp-hide{display:none!important}
 .app.inspx .drawer .pane:not(.insp-on){display:none!important}
 .app.inspx .drawer .ptab.insp-on{display:flex!important;padding:0 12px 12px;border-top:1px solid var(--line);border-radius:0}
 .app.inspx .drawer .ptab:not(.insp-on){display:none!important}
@@ -1922,8 +1924,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .app.inspx .psh:hover{color:var(--ink);background:var(--raise)}
 .app.inspx .ptab.pcollapsed{padding-bottom:0!important} .app.inspx .ptab.pcollapsed > :not(.psh){display:none!important}
 .app.inspx .pane > .psh{width:100%;margin:0;border-top:1px solid var(--line)} .app.inspx .pane.pcollapsed > :not(.psh){display:none!important}
-.app.inspx .pane[data-pane="rig"].insp-on{padding:0 12px 12px}
-.app.inspx .ptab .addgrid,.app.inspx .ptab .riglist{grid-template-columns:repeat(2,minmax(0,1fr))} /* names whole, not cut */ .app.inspx .pane[data-pane="rig"] > .psh{margin:0 -12px;width:calc(100% + 24px)}
+.app.inspx .pane[data-pane="rig"] > :not(.psh){margin-left:12px;margin-right:12px}
+.app.inspx .ptab .addgrid,.app.inspx .ptab .riglist{grid-template-columns:repeat(2,minmax(0,1fr))} /* names whole, not cut */ .app.inspx .pane[data-pane="rig"] > .psh{margin:0;width:100%}
 /* ---------- lens design system (first design meeting, rules 1 and 2): solid panels, three button kinds, one focus ring ---------- */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .glass,.toolbar.glass{background:var(--raise);border:1px solid var(--line-strong);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -6694,7 +6696,7 @@ function drawHandles(ctx, toC, scr, s, SB) {
   if (craneOn && !crane) { craneOn = false; setTimeout(syncBars); }
   if (crane) drawCrane(ctx, toC, scr, s, rev.r, crane, k);
   // while focus is being set: the focus plane (solid) and the near / far limits of the depth of field (dashed) on the floor, across the picture's width
-  if (pane === 'cam' && paneTabSel.cam === 'focus') drawFocusPlanes(ctx, toC, scr, s, SB);
+  if (inspX ? inspSecShown('cam', 'focus') : (pane === 'cam' && paneTabSel.cam === 'focus')) drawFocusPlanes(ctx, toC, scr, s, SB);
   // camera gizmo: arrows truck / boom / dolly along the camera's floor heading, rings pan / tilt / roll
   const P = SB.P, q0 = toC(P); if (q0.z < 0.2) return;
   const o0 = scr(q0), ppm = worldV.fp / q0.z, Lm = 78 / ppm, cw = ctx.canvas.clientWidth || 1e4, ch = ctx.canvas.clientHeight || 1e4;
@@ -6838,7 +6840,7 @@ $('#craneBar').addEventListener('click', e => { const b = e.target.closest('butt
 // wide screens: the drawer is an inspector — picking something opens its settings beside the stage (camera, light, furniture or a person);
 // with nothing picked it stays on what was open. Only a change of selection switches it, so a panel you opened yourself stays put.
 let inspKey = null;
-function autoInspect() { if (!wide.matches || view !== 'edit' || placing) return; const key = selObj ? selObj.id : camSel ? 'cam' : ''; if (key === inspKey) return; inspKey = key;
+function autoInspect() { if (!(wide.matches || inspOn()) || view !== 'edit' || placing) return; const key = selObj ? selObj.id : camSel ? 'cam' : ''; if (key === inspKey) return; inspKey = key;
   const want = selObj ? (selObj.kind === 'light' ? 'light' : 'set') : camSel ? 'cam' : null; if (want && pane !== want) openPane(want); else if (!pane) openPane('cam'); inspSelect(); }
 // fine posing for the picked person: head, upper body and each arm, on sliders; it takes the pose bar's place while open
 let rigOpen = false, rigTab = 'head', rigLock = false;
@@ -8638,8 +8640,11 @@ document.querySelectorAll('.pane[data-pane]').forEach(sec => { const p = sec.dat
   const mk = (key, label, host) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'psh'; h.dataset.sec = key; h.textContent = label; const c = inspCol.has(key); h.setAttribute('aria-expanded', !c); host.classList.toggle('pcollapsed', c); host.prepend(h); };
   if (!tabs.length) mk(p + ':*', p === 'rig' ? '장비' : PANES[p], sec);
   tabs.forEach(b => { const el = sec.querySelector(`.ptab[data-tab="${b.dataset.tab}"]`); if (el) mk(`${p}:${b.dataset.tab}`, cmdLabel(b), el); }); });
-function inspFold(key, open) { const h = document.querySelector(`.psh[data-sec="${key}"]`); if (!h) return; const host = h.parentElement, c = open === undefined ? !host.classList.contains('pcollapsed') : !open;
-  host.classList.toggle('pcollapsed', c); h.setAttribute('aria-expanded', !c); if (c) inspCol.add(key); else inspCol.delete(key); try { localStorage.setItem('previo.inspcol', JSON.stringify([...inspCol])); } catch (e) {} }
+// scroll the inspector itself (scrollIntoView would also move the page, which must never scroll)
+function inspScrollTo(h) { const db = $('#drawer .db'); if (!db || !h) return; db.scrollTop += h.getBoundingClientRect().top - db.getBoundingClientRect().top; if (scrollX || scrollY) scrollTo(0, 0); }
+function inspSecShown(p, t) { const h = document.querySelector(`.psh[data-sec="${p}:${t}"]`), host = h && h.parentElement; return !!host && host.classList.contains('insp-on') && !host.classList.contains('pcollapsed') && host.getBoundingClientRect().height > 0; }
+function inspFold(key, open, keep = true) { const h = document.querySelector(`.psh[data-sec="${key}"]`); if (!h) return; const host = h.parentElement, c = open === undefined ? !host.classList.contains('pcollapsed') : !open;
+  host.classList.toggle('pcollapsed', c); h.setAttribute('aria-expanded', !c); if (!keep) return; if (c) inspCol.add(key); else inspCol.delete(key); try { localStorage.setItem('previo.inspcol', JSON.stringify([...inspCol])); } catch (e) {} }
 var inspWas = '', inspX = false, inspQuiet = false; // var: syncInspTarget can run first
 function inspRender() { const on = inspOn(); $('#app').classList.toggle('inspx', on);
   if (!on && inspX) { inspX = false; document.querySelectorAll('.pane[data-pane]').forEach(x => { x.hidden = x.dataset.pane !== pane; if (x.querySelector('.ptabs')) paneTab(x.dataset.pane, paneTabSel[x.dataset.pane]); }); } // back to the tabbed sheet
@@ -8650,16 +8655,21 @@ function inspRender() { const on = inspOn(); $('#app').classList.toggle('inspx',
   document.querySelectorAll('#drawer .psh').forEach(h => { const [p, t] = h.dataset.sec.split(':'), b = t !== '*' && inspTabBtn(p, t); if (b) h.textContent = cmdLabel(b); }); // 센서 / 화면비 follows the mode
   document.querySelectorAll('#inspTabs button').forEach(b => b.setAttribute('aria-pressed', !inspFocus && b.dataset.insp === v));
   const vk = v + ':' + (inspFocus || ''); if (vk !== inspWas) { inspWas = vk; const db = $('#drawer .db'); if (db) db.scrollTop = 0; }
-  $('#drawerTitle').textContent = v === 'scene' ? '씬' : v === 'shot' ? `샷 · S${String(state.sel + 1).padStart(2, '0')}` : inspFocusSel ? inspTargetName() : (document.querySelector(`.psh[data-sec="${inspFocus}"]`) || {}).textContent || ''; syncInspTarget(); }
+  // the list's order, across panels: panels flatten (display: contents) and each section takes its place in the list
+  list.forEach((key, i) => { const h = document.querySelector(`.psh[data-sec="${key}"]`); if (!h) return; const host = h.parentElement; if (host.classList.contains('pane')) [...host.children].forEach(c => c.style.order = i * 2 + 1); else host.style.order = i * 2 + 1; });
+  const sp = $('#shotPickS'); if (sp) { const li = list.indexOf('cam:lens'); sp.classList.toggle('insp-hide', li < 0); sp.style.order = li * 2; } // the shot picker belongs to the shot, just before 렌즈
+  $('#drawerTitle').textContent = inspTitle(); syncInspTarget(); }
+function inspTitle() { const v = inspFocus ? 'focus' : inspBase(); return v === 'scene' ? '씬' : v === 'shot' ? `샷 · S${String(state.sel + 1).padStart(2, '0')}` : inspFocusSel ? inspTargetName() : (document.querySelector(`.psh[data-sec="${inspFocus}"]`) || {}).textContent || ''; }
 // a section asked for by name (palette, commander, tutorial): opened and scrolled to inside its view, or shown alone when it is in no view
 function inspShow(p, t) { if (inspQuiet || !inspOn() || !pane) return; const key = `${p}:${t}`, base = inspBase() === 'scene' ? INSP_SCENE : INSP_SHOT;
-  if (base.includes(key)) { if (!inspFocusSel) inspFocus = null; } else { inspFocus = key; inspFocusSel = false; }
-  inspRender(); inspFold(key, true); const h = document.querySelector(`.psh[data-sec="${key}"]`); if (h) requestAnimationFrame(() => { try { h.scrollIntoView({ block: 'start' }); } catch (e) {} }); }
+  paneTabSel[p] = t; // the tutorial and the 3D focus planes read the asked-for section from here too
+  if (key === inspFocus) {} else if (base.includes(key)) { inspFocus = null; inspFocusSel = false; } else { inspFocus = key; inspFocusSel = false; } // an explicit ask beats the picked view
+  inspRender(); inspFold(key, true, false); const h = document.querySelector(`.psh[data-sec="${key}"]`); if (h) requestAnimationFrame(() => { inspScrollTo(h); }); }
 // what is picked decides the view: a light, a person or an object shows just its section; nothing picked goes back to the shot
 function inspSelect() { if (!inspOn()) return; const k = selObj ? (selObj.kind === 'light' ? 'light:placed' : selObj.kind === 'subj' ? 'set:cast' : 'set:props') : null;
   if (k) { inspFocus = k; inspFocusSel = true; } else if (inspFocusSel) { inspFocus = null; inspFocusSel = false; if (pane !== 'cam') { openPane('cam'); return; } } inspRender(); }
-$('#inspTabs').addEventListener('click', e => { const b = e.target.closest('[data-insp]'); if (!b) return; inspFocus = null; inspFocusSel = false; openPane(b.dataset.insp === 'scene' ? 'set' : 'cam'); inspRender(); });
-$('#drawer').addEventListener('click', e => { const h = e.target.closest('.psh'); if (h) inspFold(h.dataset.sec); });
+$('#inspTabs').addEventListener('click', e => { const b = e.target.closest('[data-insp]'); if (!b) return; inspFocus = null; inspFocusSel = false; openPane(b.dataset.insp === 'scene' ? 'set' : 'cam'); inspRender(); requestAnimationFrame(() => { const db = $('#drawer .db'); if (db) db.scrollTop = 0; }); }); // a tab starts at its top
+$('#drawer').addEventListener('click', e => { const h = e.target.closest('.psh'); if (!h) return; inspFold(h.dataset.sec); const [p, t] = h.dataset.sec.split(':'); if (t !== '*') paneTabSel[p] = t; if (h.dataset.sec === 'cam:focus') renderWorld(); });
 deskQ.addEventListener('change', () => inspRender());
 var inspReady = true; // var: paneTab runs at start-up, before this block
 // phones: an open panel takes its own part of the screen (beside the picture sideways, under it upright) instead of covering it,
@@ -8686,6 +8696,7 @@ function openPane(p) { if (p && !pane && small()) { let st = 'peek'; try { st = 
   if (p) { $('#drawerTitle').textContent = PANES[p]; $('#drawerIcon').innerHTML = $(`#rail button[data-pane="${p}"] svg`).outerHTML; placeDrawer(); }
   // asking for a panel (C / L / T / H, a tab, the palette) beats the picked thing's view; autoInspect re-applies the picked view after this
   if (!p || (inspFocus && !inspFocus.startsWith(p + ':'))) { inspFocus = null; inspFocusSel = false; } inspRender();
+  if (p && inspX && !inspFocus) { const first = inspList().find(k => k.startsWith(p + ':')), h = first && document.querySelector(`.psh[data-sec="${first}"]`); if (h) requestAnimationFrame(() => { inspScrollTo(h); }); }
   if (mode === 'mon') { vsz = null; drawMonitor(); } else if (state && state.shots && state.shots.length && $('#startScreen').hidden) renderWorld(); }
 $('#rail').addEventListener('click', e => { const b = e.target.closest('button[data-pane]'); if (b) openPane(pane === b.dataset.pane ? null : b.dataset.pane); });
 $('#drawerClose').onclick = () => openPane(null);
@@ -8724,7 +8735,7 @@ function inspTargetName() { try {
   if (selObj.kind === 'prop') return (PROPS[o.type] && PROPS[o.type].name) || '가구';
   if (selObj.kind === 'light') return lightLabel(o);
   return '고른 것'; } catch (e) { return '카메라'; } }
-function syncInspTarget() { const el = $('#inspTarget'), t = inspX && pane ? ($('#drawerTitle').textContent || inspTargetName()) : inspTargetName(); if (el && el.textContent !== t) el.textContent = t; }
+function syncInspTarget() { const el = $('#inspTarget'), t = inspX && pane ? inspTitle() : inspTargetName(); if (inspX && pane && $('#drawerTitle').textContent !== t) $('#drawerTitle').textContent = t; if (el && el.textContent !== t) el.textContent = t; }
 var TOOLS = null, palFavs = [], palFolded = [], palReady = false;
 const palGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, palSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 // the palette holds what the hand does in the views and what can be put in; properties live in the inspector on the right
@@ -8935,8 +8946,10 @@ const lessonSnap = () => { const s = canon(() => cur()); return { xz: s.cam.x.to
   ldim: shotLights(s).map(l => `${l.dim},${l.K || ''},${l.gel || ''},${l.x},${l.z}`).join(), tod: todOf() + (state.set.sun && state.set.sun.on ? 1 : 0) }; };
 const vcamOK = () => coarse.matches && !!window.DeviceOrientationEvent;
 // helpers for the steps: rings on a panel's tool button or one of its tabs; checks that a panel / tab is open
-const RAIL = p => `#rail [data-pane="${p}"]`, TAB = (p, t) => `.pane[data-pane="${p}"] .ptabs [data-tab="${t}"]`;
-const onPane = p => () => pane === p, onTab = (p, t) => () => pane === p && paneTabSel[p] === t;
+// on a computer the panel tabs are folding sections of the inspector: a step points at the section header (or, for a library, the palette tool)
+const TAB_LIB = { 'light:add': '#palette [data-tool="lightAdd"]', 'set:add': '#palette [data-tool="propAdd"]', 'set:cast': '#palette [data-tool="cast"]' };
+const RAIL = p => `#rail [data-pane="${p}"]`, TAB = (p, t) => `.pane[data-pane="${p}"] .ptabs [data-tab="${t}"], .app.inspx .psh[data-sec="${p}:${t}"]${TAB_LIB[p + ':' + t] ? ', ' + TAB_LIB[p + ':' + t] : ''}`;
+const onPane = p => () => pane === p, onTab = (p, t) => () => (pane === p || (inspX && inspSecShown(p, t))) && paneTabSel[p] === t;
 const eqNow = () => optics(cur()).eq, sizeNow = () => autoSize(cur(), optics(cur())), angNow = () => autoAngle(cur()).k;
 const lensEl = () => isPro() ? '#fRange' : '#fPresets';
 // the tutorial builds one scene, chapter by chapter: an empty room → furniture and people → five shots (wide, two-shot, low close-up, dolly in, crane up) → animatic
@@ -9070,7 +9083,7 @@ let vpTour = false; function vpTourEnd() { if (!vpTour) return; vpTour = false; 
 /* ---------- the coach: a small bubble with one mission, a glowing ring on what to use ---------- */
 let TOUR = [];
 let tourI = -1, tourLoop = false;
-const stepEl = st => { const q = st.elFn ? st.elFn() : st.el, e = q && $(q); if (!e || e.hidden || e.closest('[hidden]')) return null;
+const stepEl = st => { const q = st.elFn ? st.elFn() : st.el, all = q ? [...document.querySelectorAll(q)] : [], e = all.find(x => x.getBoundingClientRect().width > 0 && !x.closest('[hidden]')) || all[0]; if (!e || e.hidden || e.closest('[hidden]')) return null; // a list of targets: the first one on screen
   // on a phone held sideways the camera tools are in the camera sheet: point at the copy there (and open that sheet)
   if (!e.getBoundingClientRect().width && typeof q === 'string') { const px = document.querySelector(`.ctools [data-proxy="${q}"]`); if (px) { if (pane !== 'cam') openPane('cam'); return px; } }
   return e; };
@@ -9117,7 +9130,7 @@ $('#seqBtn').onclick = () => playSeq(); $('#animStop').onclick = () => stopSeq()
 // switching mode: the class shows / hides what each mode has, open tabs fall back to ones the mode shows
 function setUiMode(m, quiet) { uiMode = m; try { localStorage.setItem('framecontis.uimode', m); } catch (e) {} document.documentElement.classList.toggle('simple', m === 'simple');
   if (m === 'simple') { if (showFC) $('#gFC').click(); if (pane === 'rig') openPane(null); }
-  inspQuiet = true; document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane)); inspQuiet = false; syncUiMode(); vsz = null; renderAll(); if (typeof mcSync === 'function') mcSync();
+  inspQuiet = true; document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane)); inspQuiet = false; if (inspX && pane) inspRender(); syncUiMode(); vsz = null; renderAll(); if (typeof mcSync === 'function') mcSync();
   if (!quiet) toast(m === 'simple' ? '간편 모드: 앵글 · 위치 · 세트에 집중해요' : '프로 모드: 렌즈 키트 · 노출 · 조명 장비까지 모두 보여요'); }
 const syncUiMode = () => { $('#uiModeBtn').textContent = isPro() ? '간편 모드로 바꾸기' : '프로 모드로 바꾸기 (렌즈 · 노출 · 장비)'; };
 $('#uiModeBtn').onclick = () => { xMenu(false); setUiMode(isPro() ? 'simple' : 'pro'); };
