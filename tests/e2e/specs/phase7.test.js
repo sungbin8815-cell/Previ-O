@@ -94,7 +94,7 @@ test('4. the lens changes from the panel and the picture follows', { timeout: 24
   await nudge(p, '#fRange', 'PageUp', 3); const f1 = (await shot(p)).f;
   assert.ok(f1 > f0, `${f0} → ${f1}`);
   assert.ok(await p.evaluate(() => optics(cur()).hf) < fov0, 'a longer lens sees less');
-  assert.match(await p.evaluate(() => $('#fOut').textContent), new RegExp(String(Math.round(f1))));
+  assert.ok(Math.abs(parseFloat(await p.evaluate(() => $('#fOut').textContent)) - f1) < 0.06, 'the panel shows the new focal length');
   // the simple-mode presets too
   await p.evaluate(() => setUiMode('simple')); await p.waitForTimeout(500);
   const pre = await p.evaluate(() => [...document.querySelectorAll('#fPresets button')].map(b => b.textContent));
