@@ -9,7 +9,8 @@ test('shortcut, slider, kit, board and add shot through Astryx', { timeout: 180_
   await blank(p, true); await p.waitForTimeout(800);
   await p.evaluate(() => { $('#coach') && ($('#coach').hidden = true); });
   // keyboard shortcut
-  await p.mouse.click(400, 400); await p.keyboard.press('c'); await p.waitForTimeout(500);
+  // computers open with the panel showing; close it so the key has something to open
+  await p.evaluate(() => openPane(null)); await p.mouse.click(400, 400); await p.keyboard.press('c'); await p.waitForTimeout(500);
   out.keyC = await p.evaluate(() => document.querySelector('#rail [data-pane="cam"]').getAttribute('aria-pressed'));
   // focal slider through Astryx: press End on the slider
   const f0 = await p.evaluate(() => cur().f);

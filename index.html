@@ -2086,7 +2086,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
           <details class="lcal" data-pro><summary>링 캘리브레이션 (내 렌즈 측정값)</summary>
             <p class="mini">이 렌즈를 실제로 재서 거리와 링 각도를 한 줄에 하나씩 적어요: <b>거리(m 또는 inf) 각도(°)</b>. 두 줄 이상이면 그 사이를 매끄럽게 이어요.</p>
             <textarea id="lcalTxt" rows="5" spellcheck="false" aria-label="링 캘리브레이션 값"></textarea>
-            <div class="row"><button class="btn sm primary" id="lcalSave">적용</button><button class="btn sm ghost" id="lcalClear">모델로 되돌리기</button></div><p class="sum" id="lcalMsg"></p></details>
+            <div class="row"><button class="btn sm" id="lcalSave">적용</button><button class="btn sm ghost" id="lcalClear">모델로 되돌리기</button></div><p class="sum" id="lcalMsg"></p></details>
         </div>
         <div class="ptab" data-tab="expo">
           <div class="lh"><span class="mini">조리개</span><input type="range" id="nRange" min="0" max="10" step="1" aria-label="조리개"><output id="nOut"></output></div>
@@ -2096,7 +2096,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
           <div class="lh"><span class="mini" id="isoLab">ISO</span><div class="seg" id="isoSeg"></div></div>
           <div class="lh"><span class="mini">ND</span><div class="seg" id="ndSeg"></div></div>
           <div class="lh"><span class="mini">WB</span><div class="seg" id="wbSeg"></div></div>
-          <div class="lh meter"><b id="expMeter"></b><button class="btn sm primary" id="autoExpBtn">자동 노출</button></div>
+          <div class="lh meter"><b id="expMeter"></b><button class="btn sm" id="autoExpBtn">자동 노출</button></div>
           <button class="btn sm ghost engopen" data-engtab="light" data-pro>조도 · 노출 스톱 계산기</button>
         </div>
         <div class="ptab" data-tab="dist">
@@ -2166,7 +2166,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <div class="ptab" data-tab="order">
           <div class="orderlist" id="orderList"></div>
           <p class="sum" id="orderSum"></p>
-          <div class="row"><button class="btn sm" id="orderAuto">방향별로 자동 정리</button><button class="btn sm primary" id="orderMap">배치도 PDF</button></div>
+          <div class="row"><button class="btn sm" id="orderAuto">방향별로 자동 정리</button><button class="btn sm" id="orderMap">배치도 PDF</button></div>
         </div>
         <div class="ptab" data-tab="tech">
           <table class="techtbl" id="techTbl"></table>
