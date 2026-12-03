@@ -79,7 +79,7 @@ test('dragging the grip snaps to the nearest step', { timeout: 180_000 }, async 
 
 test('portrait sheet comes up from the bottom', { timeout: 180_000 }, async () => {
   const { p } = await phoneStart(PORT);
-  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); camMini = false; openPane('cam'); }); await p.waitForTimeout(500); // the full panel (전체), not the quick bar
+  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('cam'); }); await p.waitForTimeout(500); // the full panel (전체), not the quick bar
   const d = await rectOf(p, '#drawer'), rail = await rectOf(p, '#rail'), app = await rectOf(p, '#app');
   assert.ok(Math.abs(d.b - rail.t) <= 2, JSON.stringify([d, rail])); assert.ok(Math.abs(d.h / app.h - 0.34) < 0.05, d.h / app.h);
   await p.click('#sheetGrip'); await p.waitForTimeout(400);
@@ -89,7 +89,7 @@ test('portrait sheet comes up from the bottom', { timeout: 180_000 }, async () =
 
 test('rotating keeps the sheet on screen', { timeout: 180_000 }, async () => {
   const { p } = await phoneStart();
-  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); camMini = false; openPane('set'); sheetStage('full'); }); await p.waitForTimeout(400);
+  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('set'); sheetStage('full'); }); await p.waitForTimeout(400);
   await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(700);
   const d = await rectOf(p, '#drawer'); assert.ok(d.l >= -1 && d.r <= 391 && d.t >= 0 && d.b <= 845 && d.h > 100, JSON.stringify(d));
 });
@@ -155,7 +155,7 @@ test('only numbers that are the slider\'s own value can be typed; looking change
 
 test('portrait full keeps the tabs their size; the grip works from the keyboard', { timeout: 180_000 }, async () => {
   const { p } = await phoneStart(PORT);
-  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); camMini = false; openPane('cam'); sheetStage('full'); }); await p.waitForTimeout(500);
+  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('cam'); sheetStage('full'); }); await p.waitForTimeout(500);
   assert.ok((await rectOf(p, '#rail')).h >= 44);
   await p.evaluate(() => sheetStage('peek')); await p.focus('#sheetGrip'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => $('#app').dataset.sheet), 'half');
@@ -180,39 +180,25 @@ test('the shot chips follow the current shot', { timeout: 180_000 }, async () =>
   assert.equal(r, true);
 });
 
-// ---- the camera's quick bar (phones held upright) ----
-test('upright, the camera opens as a quick bar that keeps the picture; 전체 opens the panel and 작게 brings the bar back', { timeout: 180_000 }, async () => {
-  const { open } = require('../lib/harness'); const { blank } = require('../lib/start');
-  const r = await open({ device: 'iPhone 13' }); after(() => r.b.close()); const p = r.p;
-  await p.evaluate(() => localStorage.setItem('framecontis.portok', '1')); await p.reload(); await p.waitForTimeout(1500);
-  await blank(p, true); await p.waitForTimeout(600);
-  const size = () => p.evaluate(() => { const b = $('#stage').getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; });
-  const s0 = await size(); await p.evaluate(() => openPane('cam')); await p.waitForTimeout(500);
-  assert.deepEqual(await size(), s0, 'the picture keeps its size');
-  assert.equal(await p.evaluate(() => !$('#miniBar').hidden && $('#drawer').hidden), true);
-  const ring = await p.locator('#miniBar .ax-ring').boundingBox(), f0 = await p.evaluate(() => cur().f);
-  await p.mouse.move(ring.x + ring.width / 2, ring.y + ring.height / 2); await p.mouse.down(); await p.mouse.move(ring.x + ring.width / 2 - 100, ring.y + ring.height / 2, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(300);
-  assert.ok(await p.evaluate(() => cur().f) > f0, 'turning the ring changes the lens');
-  await p.locator('#mbFull').click(); await p.waitForTimeout(500);
-  assert.equal(await p.evaluate(() => !$('#drawer').hidden && $('#miniBar').hidden), true);
-  await p.locator('.ax-host[data-for="dhMini"] button').click(); await p.waitForTimeout(500);
-  assert.equal(await p.evaluate(() => !$('#miniBar').hidden), true);
-  assert.deepEqual(r.errs, []);
-});
 
-test('upright, every panel opens as a quick bar with its own values', { timeout: 180_000 }, async () => {
+// ---- upright: a small panel over the picture, everything inside it ----
+test('upright, a panel floats small over the picture and keeps its size; all of the panel is inside it', { timeout: 180_000 }, async () => {
   const { open } = require('../lib/harness'); const { blank } = require('../lib/start');
   const r = await open({ device: 'iPhone 13' }); after(() => r.b.close()); const p = r.p;
   await p.evaluate(() => localStorage.setItem('framecontis.portok', '1')); await p.reload(); await p.waitForTimeout(1500);
   await blank(p, true); await p.waitForTimeout(600);
-  const want = { rig: ['장비'], light: ['시간대', '날씨'], set: ['방 크기', '배경'], shot: ['무빙', '길이', '속도'] };
-  for (const [pn, names] of Object.entries(want)) {
+  const box = s => p.evaluate(s => { const b = document.querySelector(s).getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom), h: Math.round(b.height), w: Math.round(b.width) }; }, s);
+  const s0 = await box('#stage');
+  for (const pn of ['cam', 'light', 'set', 'shot']) {
     await p.evaluate(pn => openPane(pn), pn); await p.waitForTimeout(400);
-    assert.equal(await p.evaluate(() => !$('#miniBar').hidden && $('#drawer').hidden), true, pn);
-    assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#mbChips small')].map(x => x.textContent)), names);
+    const st = await box('#stage'), d = await box('#drawer');
+    assert.deepEqual([st.t, st.h], [s0.t, s0.h], pn + ': the picture keeps its size');
+    assert.ok(d.h <= 300 && d.b <= st.b + 1 && d.t > st.t, pn + ': the panel sits small inside the picture ' + JSON.stringify(d));
   }
-  await p.evaluate(() => openPane('set')); await p.waitForTimeout(300);
-  await p.locator('#miniBar .ax-step > button').last().click(); await p.waitForTimeout(400);
-  assert.equal(await p.evaluate(() => state.set.room && state.set.room.py), 3, 'the next room size from the bar');
+  // the whole panel is reachable: every sub-tab of the camera shows its controls inside the small sheet
+  await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
+  for (const t of ['lens', 'focus', 'expo', 'dist', 'fmt']) { await p.evaluate(t => paneTab('cam', t), t); await p.waitForTimeout(200);
+    assert.ok(await p.evaluate(t => { const e = document.querySelector(`.pane[data-pane="cam"] .ptab[data-tab="${t}"]`); return !e.hidden; }, t), t); }
+  assert.equal(await p.evaluate(() => !!document.getElementById('mbFull') || !!document.getElementById('dhMini')), false, 'no 전체 / 작게');
   assert.deepEqual(r.errs, []);
 });

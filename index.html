@@ -2020,25 +2020,17 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .rothint svg{width:30px;height:30px;flex:none}
 .rothint .rottxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px} .rothint b{font-size:14px} .rothint p{font-size:12px;line-height:1.45;color:var(--ink2)}
 .rothint .btn{flex:none;min-height:44px}
-/* the camera's quick bar on phones: over the bottom of the picture, a row of values and the ring of the picked one */
-.minibar{position:absolute;z-index:8;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;padding:6px 8px 8px;
-  background:rgba(11,11,12,.9);border:1px solid var(--line-strong);border-radius:6px}
-.minibar[hidden]{display:none}
-.minibar .mb-ring[hidden],.minibar .mb-seg[hidden]{display:none}
-.minibar .mb-seg{min-height:44px;display:flex;align-items:center;padding:0 4px}
-.minibar .mb-seg .ax-row{justify-content:center;gap:16px} .minibar .mb-seg .ax-row button{min-width:64px;min-height:44px;font-size:18px}
-.mb-row{display:flex;align-items:stretch;gap:4px}
-.mb-chips{display:flex;flex:1;min-width:0;gap:0;overflow-x:auto;scrollbar-width:none}
-.mb-chips button{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:72px;min-height:44px;padding:2px 8px;border:0;background:transparent;color:var(--ink2)}
-.mb-chips button small{font:500 11px var(--f-body);color:var(--muted)} .mb-chips button b{font:600 15px var(--f-num);letter-spacing:.02em;color:var(--ink);white-space:nowrap} .mb-chips button b{max-width:8.5em;overflow:hidden;text-overflow:ellipsis}
-.mb-chips button[aria-selected="true"]{box-shadow:inset 0 -2px 0 var(--accent)} .mb-chips button[aria-selected="true"] b{color:var(--accent)}
-.mb-full{flex:none;display:flex;align-items:center;gap:4px;min-height:44px;padding:0 10px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px var(--f-body)}
-.mb-full svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.app.camini .pip{bottom:calc(122px + env(safe-area-inset-bottom,0px))}
-.app.camini .movepad,.app.camini #craneBar,.app.camini #camBar{transform:translateY(calc(-1 * var(--mbh,118px)))}
-
+/* phones held upright: the panel is a small sheet over the bottom of the picture instead of taking the picture's space.
+   Everything of the panel is in it (sub-tabs, then its own scroll); no half / full stages */
+@media (max-width:719px) and (orientation:portrait){
+  .app.docked,.app.docked[data-sheet]{grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"bar" "stage" "shots" "rail"}
+  .app.docked .shots{display:flex}
+  .app.docked .drawer,.app.docked[data-sheet] .drawer{grid-row:2/3;grid-column:1/-1;align-self:end;height:min(290px,54%);z-index:20;margin:0 6px 6px;border:1px solid var(--line-strong);border-radius:6px;background:color-mix(in srgb,var(--sheet) 96%,transparent);overflow:hidden}
+  .app.docked .sheetgrip{display:none!important}
+  .app.docked .drawer .db{overflow-y:auto;overscroll-behavior:contain}
+  .app.docked .dh{padding:4px 4px 0 8px;min-height:0}
+  .app.docked .pip{bottom:calc(min(290px,54%) + 14px)}
 }
-.dhmini{flex:none}
 /* one open section: the closed ones are a menu of names; the open one stands apart (raised, a lime mark on its name) */
 .app.inspx .psh{height:38px;font-size:13px;font-weight:600;color:var(--ink2)}
 .app.inspx .drawer .ptab.insp-on,.app.inspx .pane > .psh{border-top:1px solid var(--line)}
@@ -2266,12 +2258,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="tring" id="tourRing" hidden></div><div class="coach glass" id="coach" hidden role="dialog" aria-labelledby="coachT"><div class="coach-h"><span class="dots" id="coachN"></span><b id="coachT"></b></div><p id="coachP"></p><p class="coach-do" id="coachDo" hidden aria-live="polite"></p>
       <div class="coach-btns"><button class="btn sm ghost" id="coachSkip" hidden>건너뛰기</button><button class="btn sm primary" id="coachAct" hidden></button></div></div>
     <canvas class="pip" id="pip" role="button" tabindex="0" aria-label="카메라 모니터 미리보기. 누르면 모니터 화면으로 바뀝니다."></canvas>
-    <!-- phones: the camera's quick bar, like a camera app's dial — one value at a time over the picture, the full panel on 전체 -->
-    <div class="minibar" id="miniBar" role="group" aria-label="빠른 조절" hidden>
-      <div class="mb-row"><div class="mb-chips" id="mbChips" role="tablist" aria-label="조절할 값"></div><button class="mb-full" id="mbFull" type="button" aria-label="패널 전체 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>전체</button></div>
-      <div class="mb-ring"><input type="range" id="miniRange" min="0" max="1000" step="1" aria-label="렌즈"></div>
-      <div class="mb-seg" hidden><div class="seg" id="miniSeg" aria-label="선택"></div></div>
-    </div>
   </div>
 
   <!-- computers: the settings one rarely touches while working live in a window under the top bar; the 180° line next to the palette -->
@@ -2279,7 +2265,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   <div class="dock axispop" id="axisPop" role="dialog" aria-labelledby="axisPopT" hidden><div class="dockh"><b id="axisPopT">가상선</b><button class="xbtn" id="axisClose" type="button" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dockb" id="axisBody"></div></div>
   <aside class="drawer" id="drawer" hidden aria-labelledby="drawerTitle">
     <button class="sheetgrip" id="sheetGrip" type="button" aria-label="시트 크기: 살짝" title="눌러서 크기 바꾸기 · 끌어서 조절"><span></span></button>
-    <div class="dh"><div class="ico" id="drawerIcon"></div><div class="tt"><h3 id="drawerTitle"></h3></div><nav class="dtabs" id="dTabs" aria-label="도구 전환"><button data-dpane="cam">카메라</button><button data-dpane="rig" data-pro>장비</button><button data-dpane="light">조명</button><button data-dpane="set">세트</button><button data-dpane="shot">샷</button></nav><nav class="insptabs" id="inspTabs" aria-label="인스펙터 보기"><button type="button" data-insp="shot" aria-pressed="true">샷</button><button type="button" data-insp="scene" aria-pressed="false">씬</button></nav><button class="btn sm ghost dhmini" id="dhMini" type="button" hidden>작게</button><button class="xbtn" id="drawerClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="insptarget" id="inspTarget"></div>
+    <div class="dh"><div class="ico" id="drawerIcon"></div><div class="tt"><h3 id="drawerTitle"></h3></div><nav class="dtabs" id="dTabs" aria-label="도구 전환"><button data-dpane="cam">카메라</button><button data-dpane="rig" data-pro>장비</button><button data-dpane="light">조명</button><button data-dpane="set">세트</button><button data-dpane="shot">샷</button></nav><nav class="insptabs" id="inspTabs" aria-label="인스펙터 보기"><button type="button" data-insp="shot" aria-pressed="true">샷</button><button type="button" data-insp="scene" aria-pressed="false">씬</button></nav><button class="xbtn" id="drawerClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="insptarget" id="inspTarget"></div>
     <div class="db">
       <section class="pane" data-pane="cam" hidden>
         <div class="shotpickbox" id="shotPickS" data-simple></div>
@@ -8000,7 +7986,7 @@ let showFC = false;
 $('#gFC').onclick = () => { showFC = !showFC; $('#gFC').setAttribute('aria-pressed', showFC); $('#fcLegend').hidden = !showFC; vsz = null; drawMonitor(); };
 
 /* ---------- sync panels ---------- */
-function syncPanels() { try { syncShotPick(); } catch (e) {} requestAnimationFrame(() => { try { miniSync(); } catch (e) {} });
+function syncPanels() { try { syncShotPick(); } catch (e) {} 
   const s = cur(), o = optics(s), S = SENSOR(), act = document.activeElement;
   $('#fOut').textContent = `${fmt(s.f, s.f < 10 ? 2 : s.f < 100 ? 1 : 0).replace(/\.0+$/, '')}mm`;
   { const fl = [...document.querySelectorAll('#ticks button')].map(b => +b.dataset.f).filter(x => x > 0), kt = KIT();
@@ -8892,40 +8878,6 @@ function inspSecShown(p, t) { const key = `${p}:${t}`; if (docked) { if (INFO_SE
 function inspFold(key, open, keep = true) { const h = document.querySelector(`.psh[data-sec="${key}"]`); if (!h) return; const host = h.parentElement, c = open === undefined ? !host.classList.contains('pcollapsed') : !open;
   host.classList.toggle('pcollapsed', c); h.setAttribute('aria-expanded', !c); if (!keep) return; if (c) inspCol.add(key); else inspCol.delete(key); try { localStorage.setItem('previo.inspcol', JSON.stringify([...inspCol])); } catch (e) {} }
 var inspWas = '', inspX = false, inspQuiet = false; // var: syncInspTarget can run first
-// what each panel shows in the quick bar: a ring for a number (r: the panel's range input), ‹ value › for a choice (c: its buttons),
-// − value + for a stepped count (pm). Everything else stays in the full panel (전체).
-const mbVal = el => { if (!el) return ''; const sm = el.querySelector && el.querySelector(':scope > small'); return ((sm ? sm.textContent : el.textContent) || '').replace(/\s+/g, ' ').trim(); };
-const mbBtns = q => [...document.querySelectorAll(q)].filter(b => !b.hidden && !(b.hasAttribute('data-pro') && !isPro()));
-const MB_PANES = {
-  cam: () => [{ k: 'f', n: '렌즈', r: '#fRange', o: '#fOut' }, ...(isPro() ? [{ k: 'fd', n: '초점', r: '#fdRange', o: '#fdOut' }, { k: 'N', n: '조리개', r: '#nRange', o: '#nOut' }] : [])],
-  rig: () => [{ k: 'rig', n: '장비', c: '#rigList button[data-rig]' }],
-  light: () => [...[['dim', '밝기'], ['y', '높이'], ['pan', '팬'], ['tilt', '틸트']].filter(([k]) => document.querySelector(`#lightEdit input[data-k="${k}"]`)).map(([k, n]) => ({ k, n, r: `#lightEdit input[data-k="${k}"]` })),
-    { k: 'tod', n: '시간대', c: '#todSeg button' }, { k: 'wx', n: '날씨', c: '#wxSeg button' }],
-  set: () => [{ k: 'room', n: '방 크기', c: '#roomSeg button' }, { k: 'bg', n: '배경', c: '#bgSeg button' }],
-  shot: () => [{ k: 'move', n: '무빙', c: '#moves button' }, { k: 'dur', n: '길이', pm: ['#durM', '#durP'], o: '#durOut' }, { k: 'ease', n: '속도', c: '#easeSeg button' }] };
-let mbSel = {};
-const MB_LIST = () => (MB_PANES[pane] || (() => []))().filter(x => x.r ? document.querySelector(x.r) : x.c ? mbBtns(x.c).length : true);
-const mbText = x => { if (x.r) { const el = $(x.r), o = x.o ? $(x.o) : el && el.nextElementSibling; return o ? o.textContent.split(' · ')[0] : ''; }
-  if (x.c) { const on = mbBtns(x.c).find(b => b.getAttribute('aria-pressed') === 'true'); return on ? mbVal(on) : '—'; } return x.o ? $(x.o).textContent : ''; };
-function miniSync() { const on = $('#app').classList.contains('camini') && !!pane; $('#miniBar').hidden = !on; if (!on) return;
-  const L = MB_LIST(); if (!L.length) return; if (!L.some(x => x.k === mbSel[pane])) mbSel[pane] = L[0].k; const it = L.find(x => x.k === mbSel[pane]);
-  const html = L.map(x => `<button type="button" role="tab" data-mb="${x.k}" aria-selected="${x.k === it.k}"><small>${x.n}</small><b>${esc(mbText(x))}</b></button>`).join('');
-  if ($('#mbChips').innerHTML !== html) $('#mbChips').innerHTML = html;
-  $('#miniBar .mb-ring').hidden = !it.r; $('#miniBar .mb-seg').hidden = !!it.r;
-  if (it.r) { const src = $(it.r), m = $('#miniRange');
-    for (const k of ['min', 'max', 'step']) if (m[k] !== src[k]) m[k] = src[k];
-    if (m.dataset.marks !== (src.dataset.marks || '')) m.dataset.marks = src.dataset.marks || ''; if (m.dataset.span !== (src.dataset.span || '')) m.dataset.span = src.dataset.span || '';
-    if (m.getAttribute('aria-label') !== it.n) m.setAttribute('aria-label', it.n); if (m.value !== src.value) m.value = src.value; return; }
-  const seg = $('#miniSeg'), sh = it.c ? mbBtns(it.c).map((b, i) => `<button type="button" data-i="${i}" aria-pressed="${b.getAttribute('aria-pressed') === 'true'}"${b.disabled ? ' disabled' : ''}>${esc(mbVal(b))}</button>`).join('')
-    : `<button type="button" data-pm="0" aria-label="${it.n} 줄이기">−</button><button type="button" data-pm="1" aria-label="${it.n} 늘리기">＋</button>`;
-  if (seg.getAttribute('aria-label') !== it.n) seg.setAttribute('aria-label', it.n); if (seg.innerHTML !== sh) seg.innerHTML = sh; }
-const miniSrc = () => { const it = MB_LIST().find(x => x.k === mbSel[pane]); return it && it.r ? $(it.r) : null; };
-['input', 'change'].forEach(t => $('#miniRange').addEventListener(t, e => { const src = miniSrc(); if (!src) return; src.value = e.target.value; src.dispatchEvent(new Event(t, { bubbles: true })); miniSync(); }));
-$('#miniSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const it = MB_LIST().find(x => x.k === mbSel[pane]); if (!it) return;
-  const t = it.c ? mbBtns(it.c)[+b.dataset.i] : $(it.pm[+b.dataset.pm]); if (t) t.click(); requestAnimationFrame(miniSync); });
-$('#mbChips').addEventListener('click', e => { const b = e.target.closest('[data-mb]'); if (b) { mbSel[pane] = b.dataset.mb; miniSync(); } });
-$('#dhMini').onclick = () => { camMini = true; try { localStorage.setItem('previo.cammini', '1'); } catch (e) {} openPane(pane); };
-$('#mbFull').onclick = () => { camMini = false; try { localStorage.setItem('previo.cammini', '0'); } catch (e) {} openPane(pane); };
 // the docked sections move into their windows on a computer and back into their panels on a phone (same nodes, same listeners)
 var docked = false, infoSel = 'shot:memo'; const dockHome = new Map(); // var: inspRender can run before this line
 const secEl = key => { const [p, t] = key.split(':'); return document.querySelector(`.ptab[data-tab="${t}"][data-sec-home="${key}"]`) || document.querySelector(`.pane[data-pane="${p}"] .ptab[data-tab="${t}"]`); };
@@ -8998,18 +8950,14 @@ function sheetStage(st) { const app = $('#app'); if (!st) return app.dataset.she
     const want = side ? [300, total / 2, total] : [total * 0.34, total * 0.55, total * 0.92]; let bi = 0; want.forEach((w, i) => { if (Math.abs(w - size) < Math.abs(want[bi] - size)) bi = i; }); sheetStage(SHEET_STEPS[bi]); });
   g.addEventListener('pointercancel', () => { d = null; });
   g.addEventListener('click', e => { if (e.detail === 0) sheetStage(SHEET_STEPS[(SHEET_STEPS.indexOf(sheetStage()) + 1) % 3]); }); } // Enter / Space
-function placeDrawer() { $('#drawer').style.bottom = ''; $('#app').classList.toggle('docked', !!pane && !$('#app').classList.contains('camini') && (phone.matches || shortH.matches)); }
-// phones: the camera opens as the quick bar unless the full panel was asked for (전체); the choice is remembered
-var camMini = true; try { camMini = localStorage.getItem('previo.cammini') !== '0'; } catch (e) {}
-const miniWanted = p => !!p && camMini && phone.matches && !inspOn(); // every panel, phones held upright only; sideways keeps the side panel
-function openPane(p) { const mini = miniWanted(p); if (p && !pane && small() && !mini) { let st = 'peek'; try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && (phone.matches || shortH.matches)); $('#app').classList.toggle('paneon', !!p && !mini); $('#app').classList.toggle('camini', !!p && mini);
+function placeDrawer() { $('#drawer').style.bottom = ''; $('#app').classList.toggle('docked', !!pane && (phone.matches || shortH.matches)); }
+function openPane(p) { const mini = false; if (p && !pane && small()) { let st = 'peek'; try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && (phone.matches || shortH.matches)); $('#app').classList.toggle('paneon', !!p && !mini); 
   document.querySelectorAll('.pane').forEach(x => x.hidden = x.dataset.pane !== p);
   document.querySelectorAll('#rail button').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === p));
   if (p) { $('#drawerTitle').textContent = PANES[p]; $('#drawerIcon').innerHTML = $(`#rail button[data-pane="${p}"] svg`).outerHTML; placeDrawer(); }
   // asking for a panel (C / L / T / H, a tab, the palette) beats the picked thing's view; autoInspect re-applies the picked view after this
   if (!p || (inspFocus && !inspFocus.startsWith(p + ':'))) { inspFocus = null; inspFocusSel = false; } inspRender();
   if (p && inspX && !inspFocus) { const first = inspList().find(k => k.startsWith(p + ':')), h = first && document.querySelector(`.psh[data-sec="${first}"]`); if (h) requestAnimationFrame(() => { inspScrollTo(h); }); }
-  $('#dhMini').hidden = !(p && !mini && phone.matches); try { miniSync(); } catch (e) {}
   if (mode === 'mon') { vsz = null; drawMonitor(); } else if (state && state.shots && state.shots.length && $('#startScreen').hidden) renderWorld(); }
 $('#rail').addEventListener('click', e => { const b = e.target.closest('button[data-pane]'); if (b) openPane(pane === b.dataset.pane ? null : b.dataset.pane); });
 $('#drawerClose').onclick = () => openPane(null);
