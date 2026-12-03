@@ -89,7 +89,7 @@ test('portrait sheet comes up from the bottom', { timeout: 180_000 }, async () =
 
 test('rotating keeps the sheet on screen', { timeout: 180_000 }, async () => {
   const { p } = await phoneStart();
-  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('set'); sheetStage('full'); }); await p.waitForTimeout(400);
+  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); camMini = false; openPane('set'); sheetStage('full'); }); await p.waitForTimeout(400);
   await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(700);
   const d = await rectOf(p, '#drawer'); assert.ok(d.l >= -1 && d.r <= 391 && d.t >= 0 && d.b <= 845 && d.h > 100, JSON.stringify(d));
 });
@@ -197,5 +197,22 @@ test('upright, the camera opens as a quick bar that keeps the picture; 전체 op
   assert.equal(await p.evaluate(() => !$('#drawer').hidden && $('#miniBar').hidden), true);
   await p.locator('.ax-host[data-for="dhMini"] button').click(); await p.waitForTimeout(500);
   assert.equal(await p.evaluate(() => !$('#miniBar').hidden), true);
+  assert.deepEqual(r.errs, []);
+});
+
+test('upright, every panel opens as a quick bar with its own values', { timeout: 180_000 }, async () => {
+  const { open } = require('../lib/harness'); const { blank } = require('../lib/start');
+  const r = await open({ device: 'iPhone 13' }); after(() => r.b.close()); const p = r.p;
+  await p.evaluate(() => localStorage.setItem('framecontis.portok', '1')); await p.reload(); await p.waitForTimeout(1500);
+  await blank(p, true); await p.waitForTimeout(600);
+  const want = { rig: ['장비'], light: ['시간대', '날씨'], set: ['방 크기', '배경'], shot: ['무빙', '길이', '속도'] };
+  for (const [pn, names] of Object.entries(want)) {
+    await p.evaluate(pn => openPane(pn), pn); await p.waitForTimeout(400);
+    assert.equal(await p.evaluate(() => !$('#miniBar').hidden && $('#drawer').hidden), true, pn);
+    assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#mbChips small')].map(x => x.textContent)), names);
+  }
+  await p.evaluate(() => openPane('set')); await p.waitForTimeout(300);
+  await p.locator('#miniBar .ax-step > button').last().click(); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => state.set.room && state.set.room.py), 3, 'the next room size from the bar');
   assert.deepEqual(r.errs, []);
 });

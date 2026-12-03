@@ -2024,15 +2024,18 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .minibar{position:absolute;z-index:8;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px;padding:6px 8px 8px;
   background:rgba(11,11,12,.9);border:1px solid var(--line-strong);border-radius:6px}
 .minibar[hidden]{display:none}
+.minibar .mb-ring[hidden],.minibar .mb-seg[hidden]{display:none}
+.minibar .mb-seg{min-height:44px;display:flex;align-items:center;padding:0 4px}
+.minibar .mb-seg .ax-row{justify-content:center;gap:16px} .minibar .mb-seg .ax-row button{min-width:64px;min-height:44px;font-size:18px}
 .mb-row{display:flex;align-items:stretch;gap:4px}
 .mb-chips{display:flex;flex:1;min-width:0;gap:0;overflow-x:auto;scrollbar-width:none}
 .mb-chips button{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:72px;min-height:44px;padding:2px 8px;border:0;background:transparent;color:var(--ink2)}
-.mb-chips button small{font:500 11px var(--f-body);color:var(--muted)} .mb-chips button b{font:600 15px var(--f-num);letter-spacing:.02em;color:var(--ink);white-space:nowrap}
+.mb-chips button small{font:500 11px var(--f-body);color:var(--muted)} .mb-chips button b{font:600 15px var(--f-num);letter-spacing:.02em;color:var(--ink);white-space:nowrap} .mb-chips button b{max-width:8.5em;overflow:hidden;text-overflow:ellipsis}
 .mb-chips button[aria-selected="true"]{box-shadow:inset 0 -2px 0 var(--accent)} .mb-chips button[aria-selected="true"] b{color:var(--accent)}
 .mb-full{flex:none;display:flex;align-items:center;gap:4px;min-height:44px;padding:0 10px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--ink);font:600 13px var(--f-body)}
 .mb-full svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .app.camini .pip{bottom:calc(122px + env(safe-area-inset-bottom,0px))}
-.app.camini .movepad,.app.camini #craneBar{transform:translateY(calc(-1 * var(--mbh,118px)))}
+.app.camini .movepad,.app.camini #craneBar,.app.camini #camBar{transform:translateY(calc(-1 * var(--mbh,118px)))}
 
 }
 .dhmini{flex:none}
@@ -2264,9 +2267,10 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <div class="coach-btns"><button class="btn sm ghost" id="coachSkip" hidden>건너뛰기</button><button class="btn sm primary" id="coachAct" hidden></button></div></div>
     <canvas class="pip" id="pip" role="button" tabindex="0" aria-label="카메라 모니터 미리보기. 누르면 모니터 화면으로 바뀝니다."></canvas>
     <!-- phones: the camera's quick bar, like a camera app's dial — one value at a time over the picture, the full panel on 전체 -->
-    <div class="minibar" id="miniBar" role="group" aria-label="카메라 빠른 조절" hidden>
-      <div class="mb-row"><div class="mb-chips" id="mbChips" role="tablist" aria-label="조절할 값"></div><button class="mb-full" id="mbFull" type="button" aria-label="카메라 패널 전체 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>전체</button></div>
+    <div class="minibar" id="miniBar" role="group" aria-label="빠른 조절" hidden>
+      <div class="mb-row"><div class="mb-chips" id="mbChips" role="tablist" aria-label="조절할 값"></div><button class="mb-full" id="mbFull" type="button" aria-label="패널 전체 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>전체</button></div>
       <div class="mb-ring"><input type="range" id="miniRange" min="0" max="1000" step="1" aria-label="렌즈"></div>
+      <div class="mb-seg" hidden><div class="seg" id="miniSeg" aria-label="선택"></div></div>
     </div>
   </div>
 
@@ -8888,21 +8892,40 @@ function inspSecShown(p, t) { const key = `${p}:${t}`; if (docked) { if (INFO_SE
 function inspFold(key, open, keep = true) { const h = document.querySelector(`.psh[data-sec="${key}"]`); if (!h) return; const host = h.parentElement, c = open === undefined ? !host.classList.contains('pcollapsed') : !open;
   host.classList.toggle('pcollapsed', c); h.setAttribute('aria-expanded', !c); if (!keep) return; if (c) inspCol.add(key); else inspCol.delete(key); try { localStorage.setItem('previo.inspcol', JSON.stringify([...inspCol])); } catch (e) {} }
 var inspWas = '', inspX = false, inspQuiet = false; // var: syncInspTarget can run first
-let mbSel = 'f';
-const MB_LIST = () => [['f', '렌즈', '#fRange', '#fOut'], ...(isPro() ? [['fd', '초점', '#fdRange', '#fdOut'], ['N', '조리개', '#nRange', '#nOut']] : [])];
-function miniSync() { const on = $('#app').classList.contains('camini') && pane === 'cam'; $('#miniBar').hidden = !on; if (!on) return;
-  const L = MB_LIST(); if (!L.some(x => x[0] === mbSel)) mbSel = L[0][0];
-  const html = L.map(([k, n, , o]) => `<button type="button" role="tab" data-mb="${k}" aria-selected="${k === mbSel}"><small>${n}</small><b>${$(o).textContent.split(' · ')[0]}</b></button>`).join('');
+// what each panel shows in the quick bar: a ring for a number (r: the panel's range input), ‹ value › for a choice (c: its buttons),
+// − value + for a stepped count (pm). Everything else stays in the full panel (전체).
+const mbVal = el => { if (!el) return ''; const sm = el.querySelector && el.querySelector(':scope > small'); return ((sm ? sm.textContent : el.textContent) || '').replace(/\s+/g, ' ').trim(); };
+const mbBtns = q => [...document.querySelectorAll(q)].filter(b => !b.hidden && !(b.hasAttribute('data-pro') && !isPro()));
+const MB_PANES = {
+  cam: () => [{ k: 'f', n: '렌즈', r: '#fRange', o: '#fOut' }, ...(isPro() ? [{ k: 'fd', n: '초점', r: '#fdRange', o: '#fdOut' }, { k: 'N', n: '조리개', r: '#nRange', o: '#nOut' }] : [])],
+  rig: () => [{ k: 'rig', n: '장비', c: '#rigList button[data-rig]' }],
+  light: () => [...[['dim', '밝기'], ['y', '높이'], ['pan', '팬'], ['tilt', '틸트']].filter(([k]) => document.querySelector(`#lightEdit input[data-k="${k}"]`)).map(([k, n]) => ({ k, n, r: `#lightEdit input[data-k="${k}"]` })),
+    { k: 'tod', n: '시간대', c: '#todSeg button' }, { k: 'wx', n: '날씨', c: '#wxSeg button' }],
+  set: () => [{ k: 'room', n: '방 크기', c: '#roomSeg button' }, { k: 'bg', n: '배경', c: '#bgSeg button' }],
+  shot: () => [{ k: 'move', n: '무빙', c: '#moves button' }, { k: 'dur', n: '길이', pm: ['#durM', '#durP'], o: '#durOut' }, { k: 'ease', n: '속도', c: '#easeSeg button' }] };
+let mbSel = {};
+const MB_LIST = () => (MB_PANES[pane] || (() => []))().filter(x => x.r ? document.querySelector(x.r) : x.c ? mbBtns(x.c).length : true);
+const mbText = x => { if (x.r) { const el = $(x.r), o = x.o ? $(x.o) : el && el.nextElementSibling; return o ? o.textContent.split(' · ')[0] : ''; }
+  if (x.c) { const on = mbBtns(x.c).find(b => b.getAttribute('aria-pressed') === 'true'); return on ? mbVal(on) : '—'; } return x.o ? $(x.o).textContent : ''; };
+function miniSync() { const on = $('#app').classList.contains('camini') && !!pane; $('#miniBar').hidden = !on; if (!on) return;
+  const L = MB_LIST(); if (!L.length) return; if (!L.some(x => x.k === mbSel[pane])) mbSel[pane] = L[0].k; const it = L.find(x => x.k === mbSel[pane]);
+  const html = L.map(x => `<button type="button" role="tab" data-mb="${x.k}" aria-selected="${x.k === it.k}"><small>${x.n}</small><b>${esc(mbText(x))}</b></button>`).join('');
   if ($('#mbChips').innerHTML !== html) $('#mbChips').innerHTML = html;
-  const it = L.find(x => x[0] === mbSel), src = $(it[2]), m = $('#miniRange');
-  for (const k of ['min', 'max', 'step']) if (m[k] !== src[k]) m[k] = src[k];
-  if (m.dataset.marks !== (src.dataset.marks || '')) m.dataset.marks = src.dataset.marks || ''; if (m.dataset.span !== (src.dataset.span || '')) m.dataset.span = src.dataset.span || '';
-  if (m.getAttribute('aria-label') !== it[1]) m.setAttribute('aria-label', it[1]); if (m.value !== src.value) m.value = src.value; }
-const miniSrc = () => $(MB_LIST().find(x => x[0] === mbSel)[2]);
-['input', 'change'].forEach(t => $('#miniRange').addEventListener(t, e => { const src = miniSrc(); src.value = e.target.value; src.dispatchEvent(new Event(t, { bubbles: true })); miniSync(); }));
-$('#mbChips').addEventListener('click', e => { const b = e.target.closest('[data-mb]'); if (b) { mbSel = b.dataset.mb; miniSync(); } });
-$('#dhMini').onclick = () => { camMini = true; try { localStorage.setItem('previo.cammini', '1'); } catch (e) {} openPane('cam'); };
-$('#mbFull').onclick = () => { camMini = false; try { localStorage.setItem('previo.cammini', '0'); } catch (e) {} openPane('cam'); };
+  $('#miniBar .mb-ring').hidden = !it.r; $('#miniBar .mb-seg').hidden = !!it.r;
+  if (it.r) { const src = $(it.r), m = $('#miniRange');
+    for (const k of ['min', 'max', 'step']) if (m[k] !== src[k]) m[k] = src[k];
+    if (m.dataset.marks !== (src.dataset.marks || '')) m.dataset.marks = src.dataset.marks || ''; if (m.dataset.span !== (src.dataset.span || '')) m.dataset.span = src.dataset.span || '';
+    if (m.getAttribute('aria-label') !== it.n) m.setAttribute('aria-label', it.n); if (m.value !== src.value) m.value = src.value; return; }
+  const seg = $('#miniSeg'), sh = it.c ? mbBtns(it.c).map((b, i) => `<button type="button" data-i="${i}" aria-pressed="${b.getAttribute('aria-pressed') === 'true'}"${b.disabled ? ' disabled' : ''}>${esc(mbVal(b))}</button>`).join('')
+    : `<button type="button" data-pm="0" aria-label="${it.n} 줄이기">−</button><button type="button" data-pm="1" aria-label="${it.n} 늘리기">＋</button>`;
+  if (seg.getAttribute('aria-label') !== it.n) seg.setAttribute('aria-label', it.n); if (seg.innerHTML !== sh) seg.innerHTML = sh; }
+const miniSrc = () => { const it = MB_LIST().find(x => x.k === mbSel[pane]); return it && it.r ? $(it.r) : null; };
+['input', 'change'].forEach(t => $('#miniRange').addEventListener(t, e => { const src = miniSrc(); if (!src) return; src.value = e.target.value; src.dispatchEvent(new Event(t, { bubbles: true })); miniSync(); }));
+$('#miniSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const it = MB_LIST().find(x => x.k === mbSel[pane]); if (!it) return;
+  const t = it.c ? mbBtns(it.c)[+b.dataset.i] : $(it.pm[+b.dataset.pm]); if (t) t.click(); requestAnimationFrame(miniSync); });
+$('#mbChips').addEventListener('click', e => { const b = e.target.closest('[data-mb]'); if (b) { mbSel[pane] = b.dataset.mb; miniSync(); } });
+$('#dhMini').onclick = () => { camMini = true; try { localStorage.setItem('previo.cammini', '1'); } catch (e) {} openPane(pane); };
+$('#mbFull').onclick = () => { camMini = false; try { localStorage.setItem('previo.cammini', '0'); } catch (e) {} openPane(pane); };
 // the docked sections move into their windows on a computer and back into their panels on a phone (same nodes, same listeners)
 var docked = false, infoSel = 'shot:memo'; const dockHome = new Map(); // var: inspRender can run before this line
 const secEl = key => { const [p, t] = key.split(':'); return document.querySelector(`.ptab[data-tab="${t}"][data-sec-home="${key}"]`) || document.querySelector(`.pane[data-pane="${p}"] .ptab[data-tab="${t}"]`); };
@@ -8978,7 +9001,7 @@ function sheetStage(st) { const app = $('#app'); if (!st) return app.dataset.she
 function placeDrawer() { $('#drawer').style.bottom = ''; $('#app').classList.toggle('docked', !!pane && !$('#app').classList.contains('camini') && (phone.matches || shortH.matches)); }
 // phones: the camera opens as the quick bar unless the full panel was asked for (전체); the choice is remembered
 var camMini = true; try { camMini = localStorage.getItem('previo.cammini') !== '0'; } catch (e) {}
-const miniWanted = p => p === 'cam' && camMini && phone.matches && !inspOn(); // phones held upright only; sideways keeps the side panel
+const miniWanted = p => !!p && camMini && phone.matches && !inspOn(); // every panel, phones held upright only; sideways keeps the side panel
 function openPane(p) { const mini = miniWanted(p); if (p && !pane && small() && !mini) { let st = 'peek'; try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && (phone.matches || shortH.matches)); $('#app').classList.toggle('paneon', !!p && !mini); $('#app').classList.toggle('camini', !!p && mini);
   document.querySelectorAll('.pane').forEach(x => x.hidden = x.dataset.pane !== p);
   document.querySelectorAll('#rail button').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === p));
@@ -8986,11 +9009,11 @@ function openPane(p) { const mini = miniWanted(p); if (p && !pane && small() && 
   // asking for a panel (C / L / T / H, a tab, the palette) beats the picked thing's view; autoInspect re-applies the picked view after this
   if (!p || (inspFocus && !inspFocus.startsWith(p + ':'))) { inspFocus = null; inspFocusSel = false; } inspRender();
   if (p && inspX && !inspFocus) { const first = inspList().find(k => k.startsWith(p + ':')), h = first && document.querySelector(`.psh[data-sec="${first}"]`); if (h) requestAnimationFrame(() => { inspScrollTo(h); }); }
-  $('#dhMini').hidden = !(p === 'cam' && !mini && phone.matches); try { miniSync(); } catch (e) {}
+  $('#dhMini').hidden = !(p && !mini && phone.matches); try { miniSync(); } catch (e) {}
   if (mode === 'mon') { vsz = null; drawMonitor(); } else if (state && state.shots && state.shots.length && $('#startScreen').hidden) renderWorld(); }
 $('#rail').addEventListener('click', e => { const b = e.target.closest('button[data-pane]'); if (b) openPane(pane === b.dataset.pane ? null : b.dataset.pane); });
 $('#drawerClose').onclick = () => openPane(null);
-phone.addEventListener('change', () => { if (pane === 'cam') openPane('cam'); placeDrawer(); buildStrip(); }); // turning the phone swaps the quick bar (upright) and the side panel (sideways)
+phone.addEventListener('change', () => { if (pane) openPane(pane); placeDrawer(); buildStrip(); }); // turning the phone swaps the quick bar (upright) and the side panel (sideways)
 let raf = 0, cardT = 0;
 function changed(commit, all) {
   if (play) stopPlay();

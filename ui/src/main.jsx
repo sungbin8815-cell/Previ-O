@@ -23,7 +23,7 @@ import { lensTheme } from './themes/lens/lens.js';
 // rulers, shot cards), the start screen and full-screen tools, and anything inside a dialog the app builds on the fly.
 const SKIP = '.movepad, #craneBar, #joy, .dial, .fpresets, .ruler, .ticks, .card, .shots .cards, #home, .hm-top, .fp-top, .modal, .mc-panel, #lookModal, .ax-host, [data-ax-skip]';
 const SPECS = [
-  { kind: 'seg', sel: '.bar .vtoggle, .shots .vtoggle, #modeSeg, .drawer .seg, .dock .seg' },
+  { kind: 'seg', sel: '.bar .vtoggle, .shots .vtoggle, #modeSeg, .drawer .seg, .dock .seg, #miniBar .seg' },
   { kind: 'tabs', sel: '.drawer .ptabs, .drawer .dtabs' },
   { kind: 'rail', sel: '#rail > button' },
   { kind: 'button', sel: '.bar .btn, .drawer .btn, .dock .btn, .shots .btn, #camBar .fab, #kfBar .fab, #placeBar .btn, #placeBar .fab, #objBar .fab, #buildBar .btn, #buildBar .fab' },
@@ -110,7 +110,7 @@ function LegacySeg({ el }) {
   }
   return <span className="ax-row">{items.map((b, i) => <LegacyButton key={i} el={b} />)}</span>;
 }
-const stepMode = el => !!el.closest(".drawer, .dock") && !el.matches('.ptabs, .dtabs, [role=tablist]');
+const stepMode = el => !!el.closest(".drawer, .dock, #miniBar") && !el.matches('.ptabs, .dtabs, [role=tablist]');
 const CHEV = d => <span className="ax-ic" dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>` }} />;
 function ValueStep({ items, name, showName }) {
   const at = items.findIndex(pressed), go = d => { let i = at < 0 ? (d > 0 ? 0 : items.length - 1) : at + d; while (items[i] && items[i].disabled) i += d; if (items[i]) items[i].click(); };
