@@ -2044,10 +2044,13 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .app.docked .drawer .dh .tt{display:none}
   .app.docked .drawer .dh .xbtn{width:40px;height:40px;margin:0}
   .app.docked .drawer .ax-host:has(+ .ptabs) > *{margin-right:40px!important;width:auto!important}
-  .app.docked .drawer .pane:not(:has(.ptabs)){padding-top:40px}
+  .app.docked .drawer .pane:not(:has(.ptabs)){padding:40px 12px 12px}
   .app.docked .drawer,.app.docked[data-sheet] .drawer{background:var(--sheet)}
   .app.docked .drawer .kit .astryx-selector{min-height:34px}
 }
+/* panels scroll up and down only: nothing in them may push the sheet sideways */
+.drawer .db{overflow-x:hidden;touch-action:pan-y} .drawer .pane,.drawer .ptab{min-width:0;max-width:100%}
+.app.docked .drawer .pane[data-pane="rig"] .rigstat{margin:0 0 8px}
 /* one open section: the closed ones are a menu of names; the open one stands apart (raised, a lime mark on its name) */
 .app.inspx .psh{height:38px;font-size:13px;font-weight:600;color:var(--ink2)}
 .app.inspx .drawer .ptab.insp-on,.app.inspx .pane > .psh{border-top:1px solid var(--line)}
