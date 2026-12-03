@@ -79,7 +79,7 @@ test('dragging the grip snaps to the nearest step', { timeout: 180_000 }, async 
 
 test('portrait sheet comes up from the bottom', { timeout: 180_000 }, async () => {
   const { p } = await phoneStart(PORT);
-  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('cam'); }); await p.waitForTimeout(500);
+  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); camMini = false; openPane('cam'); }); await p.waitForTimeout(500); // the full panel (전체), not the quick bar
   const d = await rectOf(p, '#drawer'), rail = await rectOf(p, '#rail'), app = await rectOf(p, '#app');
   assert.ok(Math.abs(d.b - rail.t) <= 2, JSON.stringify([d, rail])); assert.ok(Math.abs(d.h / app.h - 0.34) < 0.05, d.h / app.h);
   await p.click('#sheetGrip'); await p.waitForTimeout(400);
@@ -155,7 +155,7 @@ test('only numbers that are the slider\'s own value can be typed; looking change
 
 test('portrait full keeps the tabs their size; the grip works from the keyboard', { timeout: 180_000 }, async () => {
   const { p } = await phoneStart(PORT);
-  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('cam'); sheetStage('full'); }); await p.waitForTimeout(500);
+  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); camMini = false; openPane('cam'); sheetStage('full'); }); await p.waitForTimeout(500);
   assert.ok((await rectOf(p, '#rail')).h >= 44);
   await p.evaluate(() => sheetStage('peek')); await p.focus('#sheetGrip'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => $('#app').dataset.sheet), 'half');

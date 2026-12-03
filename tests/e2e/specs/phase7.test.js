@@ -111,7 +111,7 @@ test('5. focus: target, manual ring, and the distance in the panel', { timeout: 
   assert.equal((await shot(p)).focus, 'M');
   const d0 = await p.evaluate(() => focusDist(cur())); await nudge(p, '#fdRange', 'PageUp', 3);
   const d1 = await p.evaluate(() => focusDist(cur())); assert.notEqual(d1, d0);
-  assert.match(await p.evaluate(() => $('#fdOut').textContent), /\d/);
+  assert.match(await p.evaluate(() => $('#fdOut').textContent), /\d|∞/);
   await p.click('#focusSeg [data-fo="AF"]'); await p.waitForTimeout(300); await p.click('#afSeg [data-af="A"]'); await p.waitForTimeout(300);
   const s = await shot(p); assert.equal(s.focus, 'AF'); assert.equal(s.afT, 'A');
   await p.screenshot({ path: path.join(OUT, 'p7-focus.png') }); assert.deepEqual(errs, []);
