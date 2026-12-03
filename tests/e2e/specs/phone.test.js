@@ -77,13 +77,12 @@ test('dragging the grip snaps to the nearest step', { timeout: 180_000 }, async 
   assert.equal(await p.evaluate(() => $('#app').dataset.sheet), 'half');
 });
 
-test('portrait sheet comes up from the bottom', { timeout: 180_000 }, async () => {
+test('portrait panel floats low over the picture, just above the bottom bar', { timeout: 180_000 }, async () => {
   const { p } = await phoneStart(PORT);
-  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('cam'); }); await p.waitForTimeout(500); // the full panel (전체), not the quick bar
-  const d = await rectOf(p, '#drawer'), rail = await rectOf(p, '#rail'), app = await rectOf(p, '#app');
-  assert.ok(Math.abs(d.b - rail.t) <= 2, JSON.stringify([d, rail])); assert.ok(Math.abs(d.h / app.h - 0.34) < 0.05, d.h / app.h);
-  await p.click('#sheetGrip'); await p.waitForTimeout(400);
-  const d2 = await rectOf(p, '#drawer'); assert.ok(Math.abs(d2.h / app.h - 0.55) < 0.05, d2.h / app.h);
+  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('cam'); }); await p.waitForTimeout(500);
+  const d = await rectOf(p, '#drawer'), rail = await rectOf(p, '#rail');
+  assert.ok(rail.t - d.b >= 0 && rail.t - d.b <= 8, JSON.stringify([d, rail])); assert.ok(d.h <= 260, 'a low panel ' + d.h);
+  assert.equal((await rectOf(p, '#sheetGrip')).h, 0, 'no grip stages');
   await p.screenshot({ path: path.join(OUT, 'ph7-port-sheet.png') });
 });
 
@@ -153,12 +152,11 @@ test('only numbers that are the slider\'s own value can be typed; looking change
   assert.equal(await p.evaluate(q => +document.querySelector(q).value, found.q), want); assert.deepEqual(errs, []);
 });
 
-test('portrait full keeps the tabs their size; the grip works from the keyboard', { timeout: 180_000 }, async () => {
+test('portrait: every tool is in the bottom bar and switches the panel in one press', { timeout: 180_000 }, async () => {
   const { p } = await phoneStart(PORT);
-  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('cam'); sheetStage('full'); }); await p.waitForTimeout(500);
+  await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('cam'); }); await p.waitForTimeout(400);
+  for (const pn of ['rig', 'light', 'set', 'shot']) { await p.click(`#rail [data-pane="${pn}"]`); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => pane), pn); }
   assert.ok((await rectOf(p, '#rail')).h >= 44);
-  await p.evaluate(() => sheetStage('peek')); await p.focus('#sheetGrip'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(() => $('#app').dataset.sheet), 'half');
 });
 
 test('the camera sheet has the tape measure in the top view', { timeout: 180_000 }, async () => {
@@ -193,7 +191,7 @@ test('upright, a panel floats small over the picture and keeps its size; all of 
     await p.evaluate(pn => openPane(pn), pn); await p.waitForTimeout(400);
     const st = await box('#stage'), d = await box('#drawer');
     assert.deepEqual([st.t, st.h], [s0.t, s0.h], pn + ': the picture keeps its size');
-    assert.ok(d.h <= 300 && d.b <= st.b + 1 && d.t > st.t, pn + ': the panel sits small inside the picture ' + JSON.stringify(d));
+    const rail = await box('#rail'); assert.ok(d.h <= 260 && d.b <= rail.t && d.t > st.t, pn + ': the panel sits small over the picture ' + JSON.stringify(d));
   }
   // the whole panel is reachable: every sub-tab of the camera shows its controls inside the small sheet
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
