@@ -28,7 +28,7 @@ const SPECS = [
   { kind: 'rail', sel: '#rail > button' },
   { kind: 'button', sel: '.bar .btn, .drawer .btn, .dock .btn, .shots .btn, #camBar .fab, #kfBar .fab, #placeBar .btn, #placeBar .fab, #objBar .fab, #buildBar .btn, #buildBar .fab' },
   { kind: 'select', sel: '.drawer select, .dock select' },
-  { kind: 'slider', sel: '.drawer input[type=range]:not(.dialin), .dock input[type=range]:not(.dialin)' },
+  { kind: 'slider', sel: '.drawer input[type=range]:not(.dialin), .dock input[type=range]:not(.dialin), #miniBar input[type=range]' },
 ];
 
 const reg = new Map();   // legacy element -> { host, kind }
@@ -185,7 +185,7 @@ function RingSlider({ el }) {
     <span className="ax-ring-index" aria-hidden="true" />
   </div>;
 }
-const ringMode = el => !!el.closest('.drawer, .dock');
+const ringMode = el => !!el.closest('.drawer, .dock, #miniBar');
 const SliderPick = ({ el }) => ringMode(el) ? <RingSlider el={el} /> : <LegacySlider el={el} />;
 const DRAW = { button: LegacyButton, seg: LegacySeg, tabs: LegacyTabs, rail: RailItem, select: LegacySelect, slider: SliderPick };
 

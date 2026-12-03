@@ -179,3 +179,23 @@ test('the shot chips follow the current shot', { timeout: 180_000 }, async () =>
   const r = await p.evaluate(() => { const c = document.querySelector('#strip .card[aria-current="true"]').getBoundingClientRect(), s = $('#strip').getBoundingClientRect(); return c.left >= s.left - 1 && c.right <= s.right + 1; });
   assert.equal(r, true);
 });
+
+// ---- the camera's quick bar (phones held upright) ----
+test('upright, the camera opens as a quick bar that keeps the picture; 전체 opens the panel and 작게 brings the bar back', { timeout: 180_000 }, async () => {
+  const { open } = require('../lib/harness'); const { blank } = require('../lib/start');
+  const r = await open({ device: 'iPhone 13' }); after(() => r.b.close()); const p = r.p;
+  await p.evaluate(() => localStorage.setItem('framecontis.portok', '1')); await p.reload(); await p.waitForTimeout(1500);
+  await blank(p, true); await p.waitForTimeout(600);
+  const size = () => p.evaluate(() => { const b = $('#stage').getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; });
+  const s0 = await size(); await p.evaluate(() => openPane('cam')); await p.waitForTimeout(500);
+  assert.deepEqual(await size(), s0, 'the picture keeps its size');
+  assert.equal(await p.evaluate(() => !$('#miniBar').hidden && $('#drawer').hidden), true);
+  const ring = await p.locator('#miniBar .ax-ring').boundingBox(), f0 = await p.evaluate(() => cur().f);
+  await p.mouse.move(ring.x + ring.width / 2, ring.y + ring.height / 2); await p.mouse.down(); await p.mouse.move(ring.x + ring.width / 2 - 100, ring.y + ring.height / 2, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(300);
+  assert.ok(await p.evaluate(() => cur().f) > f0, 'turning the ring changes the lens');
+  await p.locator('#mbFull').click(); await p.waitForTimeout(500);
+  assert.equal(await p.evaluate(() => !$('#drawer').hidden && $('#miniBar').hidden), true);
+  await p.locator('.ax-host[data-for="dhMini"] button').click(); await p.waitForTimeout(500);
+  assert.equal(await p.evaluate(() => !$('#miniBar').hidden), true);
+  assert.deepEqual(r.errs, []);
+});
