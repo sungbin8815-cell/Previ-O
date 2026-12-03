@@ -2020,16 +2020,33 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .rothint svg{width:30px;height:30px;flex:none}
 .rothint .rottxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px} .rothint b{font-size:14px} .rothint p{font-size:12px;line-height:1.45;color:var(--ink2)}
 .rothint .btn{flex:none;min-height:44px}
-/* phones held upright: the panel is a small sheet over the bottom of the picture instead of taking the picture's space.
-   Everything of the panel is in it (sub-tabs, then its own scroll); no half / full stages */
+/* phones held upright: the panel is a small sheet over the bottom of the picture and the shot strip (the picture keeps its size).
+   Everything of the panel is in it (tight tabs, then its own scroll); no half / full stages */
 @media (max-width:719px) and (orientation:portrait){
   .app.docked,.app.docked[data-sheet]{grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"bar" "stage" "shots" "rail"}
   .app.docked .shots{display:flex}
-  .app.docked .drawer,.app.docked[data-sheet] .drawer{grid-row:2/3;grid-column:1/-1;align-self:end;height:min(290px,54%);z-index:20;margin:0 6px 6px;border:1px solid var(--line-strong);border-radius:6px;background:color-mix(in srgb,var(--sheet) 96%,transparent);overflow:hidden}
+  .app.docked .drawer,.app.docked[data-sheet] .drawer{grid-row:2/4;grid-column:1/-1;align-self:end;height:min(250px,46%);z-index:20;margin:0 4px 4px;border:1px solid var(--line-strong);border-radius:6px;background:color-mix(in srgb,var(--sheet) 97%,transparent);overflow:hidden}
   .app.docked .sheetgrip{display:none!important}
-  .app.docked .drawer .db{overflow-y:auto;overscroll-behavior:contain}
-  .app.docked .dh{padding:4px 4px 0 8px;min-height:0}
-  .app.docked .pip{bottom:calc(min(290px,54%) + 14px)}
+  .app.docked .drawer .db{overflow-y:auto;overscroll-behavior:contain;padding:0}
+  .app.docked .dh{padding:0 0 0 4px;min-height:0;gap:0}
+  .app.docked .dh .xbtn{width:36px;height:36px}
+  .app.docked #dTabs + *,.app.docked .dh .ax-host[data-for="dTabs"] [role=tab]{min-height:36px;font-size:13px}
+  .app.docked .drawer .ax-host:has(+ .ptabs) .astryx-segmented-control-item{min-height:32px;font-size:12px}
+  .app.docked .drawer .ptab{padding:4px 12px 12px;gap:8px}
+  .app.docked .drawer .ptab .lh:not(.meter){min-height:32px}
+  .app.docked .pip{bottom:calc(min(250px,46%) - 50px)}
+  /* the tools sit in the bottom bar (one press switches), so the panel needs no row of tool tabs: just its name and close */
+  .rail button[data-pane]:not([data-pro]){display:flex!important} html:not(.simple) .rail button[data-pane][data-pro]{display:flex!important}
+  .rail{justify-content:space-between} .rail button,.rail .navx{flex:1 1 0;min-width:0;font-size:11px}
+  .app.docked #dTabs,.app.docked .dh .ax-host:has(+ #dTabs){display:none!important}
+  /* no title row either: the bottom bar already says which tool is open; close sits at the end of the sub-tab row */
+  .app.docked .drawer .dh{position:absolute;top:0;right:0;z-index:4;min-height:0;height:auto;padding:0;border:0;background:transparent}
+  .app.docked .drawer .dh .tt{display:none}
+  .app.docked .drawer .dh .xbtn{width:40px;height:40px;margin:0}
+  .app.docked .drawer .ax-host:has(+ .ptabs) > *{margin-right:40px!important;width:auto!important}
+  .app.docked .drawer .pane:not(:has(.ptabs)){padding-top:40px}
+  .app.docked .drawer,.app.docked[data-sheet] .drawer{background:var(--sheet)}
+  .app.docked .drawer .kit .astryx-selector{min-height:34px}
 }
 /* one open section: the closed ones are a menu of names; the open one stands apart (raised, a lime mark on its name) */
 .app.inspx .psh{height:38px;font-size:13px;font-weight:600;color:var(--ink2)}
