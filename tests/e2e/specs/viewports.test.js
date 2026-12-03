@@ -34,13 +34,6 @@ test('three views: 3D left and largest, top right, camera bottom right', { timeo
   await p.screenshot({ path: path.join(OUT, 'vp-three.png') });
 });
 
-test('a stored two-view layout opens as three views', { timeout: 180_000 }, async () => {
-  const { b, p } = await open(BIG); after(() => b.close());
-  await p.evaluate(() => localStorage.setItem('previo.vp', '2')); await p.reload(); await p.waitForTimeout(600);
-  await blank(p, true);
-  assert.equal(await p.evaluate(() => vpLay), '3');
-});
-
 test('narrow computers start with one view', { timeout: 180_000 }, async () => {
   const { b, p } = await open({ viewport: { width: 1100, height: 800 } }); after(() => b.close());
   await blank(p, true);

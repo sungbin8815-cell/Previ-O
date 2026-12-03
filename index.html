@@ -2171,7 +2171,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="vsep"></div>
     <div class="scene">
       <input id="title" class="title-in" aria-label="씬 제목" value="">
-      <div class="meta"><span class="savest" id="saveState" aria-live="polite"></span><span class="tag" id="exampleTag">예시 씬</span><span id="sceneMeta"></span></div>
+      <div class="meta"><span class="savest" id="saveState" aria-live="polite"></span><span id="sceneMeta"></span></div>
     </div>
     <div class="actions">
       <div class="hist"><button class="btn icon" id="undoBtn" title="실행 취소 (⌘Z)" aria-label="실행 취소" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="btn icon" id="redoBtn" title="다시 실행 (⌘⇧Z)" aria-label="다시 실행" disabled><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div>
@@ -2799,7 +2799,7 @@ function kitF(f, k = KIT()) {
 const stopsFor = s => { const t = maxT(KIT(), s.f); return [t, ...STOPS.filter(x => x > t + 0.05)]; };
 // two ways to use the app, chosen per device: 'simple' (angles, positions and the set; no lens kits, exposure or fixture catalogue)
 // and 'pro' (everything). null until chosen on the start screen. Elements marked data-pro only show in pro, data-simple only in 간편 모드.
-let uiMode = null; try { uiMode = localStorage.getItem('framecontis.uimode'); if (uiMode === 'previz') uiMode = 'simple'; } catch (e) {} // 'previz' was the old name of 간편 모드
+let uiMode = null; try { uiMode = localStorage.getItem('framecontis.uimode'); } catch (e) {}
 const isPro = () => uiMode !== 'simple';
 document.documentElement.classList.toggle('simple', uiMode === 'simple');
 // 간편 모드 lens choices: views by name (full-frame focal lengths)
@@ -2875,18 +2875,10 @@ function newShot(o = {}) {
     A: { x: 0, z: 0, face: 180 }, B: { on: false, x: 1.1, z: 0, face: 270 }, C: { on: false, x: -0.8, z: 0.4, face: 180 },
   }, o);
 }
-const KEY = 'framecontis.v2';
-let state;
-try { state = JSON.parse(localStorage.getItem(KEY)); } catch (e) { state = null; }
-const firstRun = !state || !state.sensor;
-if (!state || !Array.isArray(state.shots) || !state.shots.length) state = { title: '씬 12 · 카페 테라스 — 이별', aspect: '16:9', sensor: null, squeeze: 1, breathing: true, blur: true, example: true, sel: 0, shots: [] };
-// the set (room, furniture, lights) is shared by every shot of the scene
-function sampleSet() {
-  return { env: 'magic', room: null, sun: { on: true, month: 10, hour: 17.15, north: 0, wx: 'clear' }, // golden hour (todHour('golden', 10))
-    lights: [{ id: 'L1', fx: 'cob600', diff: 'box', x: -2.2, y: 2.3, z: -1.6, track: 'A', dim: 0.3 }, { id: 'L2', fx: 'bulb', diff: 'none', x: 0, y: 0.95, z: 2.2, dim: 1 }],
-    props: [{ id: 'P1', type: 'cafe', x: 0, z: 2.2, yaw: 0 }, { id: 'P2', type: 'chair', x: -0.6, z: 2.2, yaw: 90 }, { id: 'P3', type: 'chair', x: 0.6, z: 2.2, yaw: 270 }] };
-}
-if (!state.set) state.set = sampleSet();
+let state = { title: '새 씬', aspect: '16:9', sensor: null, squeeze: 1, breathing: true, blur: true, sel: 0, shots: [] };
+// the set (room, furniture, lights) is shared by every shot of the scene: an open-air set at golden hour, nothing placed yet
+function blankSet() { return { env: 'magic', room: null, sun: { on: true, month: 10, hour: 17.5, north: 0, wx: 'clear' }, lights: [], props: [] }; }
+if (!state.set) state.set = blankSet();
 if (!state.set.sun) state.set.sun = { on: false, month: 10, hour: 17.6, north: 0, wx: 'clear' };
 state.set.lights = state.set.lights || []; state.set.props = state.set.props || [];
 if (state.lit === undefined) state.lit = true;
@@ -5726,7 +5718,7 @@ const vrmCache = {};
 // built-in characters, shipped with the app (chars/vrm/): VRoid-made models whose licences allow use, change and redistribution.
 // A cast slot wears one as c.vrm = 'lib:<id>', which, unlike an imported file, works on every device and in shared projects.
 const VRM_LIB = [
-  // one character per sex and age, picked automatically from the cast's sex and age (made from concept art, tools/char3d)
+  // one character per sex and age, picked automatically from the cast's sex and age (made from concept art)
   { id: 'm_young', name: '남성 청년', who: 'm', age: 'adult', file: 'chars/vrm/m_young.vrm', credit: 'PREVIO 자체 제작 (앞·뒤·옆 그림 → 3D)' },
 ];
 const vrmLibOf = id => VRM_LIB.find(v => 'lib:' + v.id === id);
@@ -6502,7 +6494,7 @@ const phone = matchMedia('(max-width: 719px) and (orientation: portrait)'), shor
    or three panes ('3'): 3D on the left (largest), top view upper right, camera lower right. Each pane picks its own view and keeps its own
    viewpoint; the active 3D/top pane owns the interactive canvas (#world) and the global viewer, the others are drawn from their own
    saved viewpoints a moment later (drawPassive). Phones always show one view. A stored '2' (two panes, retired) opens as three. */
-let vpLay = (() => { try { const v = localStorage.getItem('previo.vp'); if (v === '2' || v === '3') return '3'; if (v === '1') return '1'; } catch (e) {} return innerWidth >= 1280 ? '3' : '1'; })(), worldCv = null, w2sz = null, w2T = 0;
+let vpLay = (() => { try { const v = localStorage.getItem('previo.vp'); if (v === '3' || v === '1') return v; } catch (e) {} return innerWidth >= 1280 ? '3' : '1'; })(), worldCv = null, w2sz = null, w2T = 0;
 const vpRoom = () => !phone.matches && !shortH.matches && innerWidth >= 1000 && innerHeight >= 560;
 const multi = () => vpLay === '3' && vpRoom(), vp3 = multi;
 const VP = { panes: [{ view: '3d', v: {}, grid: true }, { view: 'top', v: {}, grid: true }, { view: 'cam', v: {}, grid: true }], act: 0, hot: 0, split: { x: 0.62, y: 0.5 }, max: null };
@@ -6579,7 +6571,7 @@ function vpSetView(i, view) { if (!multi()) return; const q = VP.panes[i]; if (!
 function vpMax(i) { if (!multi() || !VP.panes[i]) return; const back = VP.max === i; VP.max = back ? null : i; VP.hot = i;
   if (!back && VP.panes[i].view !== 'cam' && i !== VP.act) { vpStash(); VP.act = i; vpLoadActive(); } else vpLayout();
   wsz = null; vsz = null; requestAnimationFrame(() => { wsz = null; vsz = null; renderAll(); }); }
-function setVp(l) { if (l === '2') l = '3'; vpLay = l; try { localStorage.setItem('previo.vp', l); } catch (e) {} if (!vpRoom() && l !== '1') toast('화면 여러 개는 넓은 화면(컴퓨터)에서만 돼요'); VP.max = null; applyVp();
+function setVp(l) { vpLay = l; try { localStorage.setItem('previo.vp', l); } catch (e) {} if (!vpRoom() && l !== '1') toast('화면 여러 개는 넓은 화면(컴퓨터)에서만 돼요'); VP.max = null; applyVp();
   document.querySelectorAll('#vpLay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vp === vpLay)); }
 const wide = matchMedia('(min-width: 1024px) and (min-height: 640px)'); // tablets and computers: docked inspector, timeline
 const small = () => phone.matches || shortH.matches;
@@ -6621,7 +6613,6 @@ function drawPassive(force) { if (!vp3()) return; const sk = vpSceneKey();
       mode = q.view; camSel = false; selObj = null; showGrid = q.grid; Object.assign(viewer, q.v[q.view]); drawWorld(); }
     catch (e) { console.warn(e); }
     finally { worldCv = null; Object.assign(viewer, save.v); wsz = save.wsz; worldV = save.worldV; worldHandles = save.worldHandles; gizmoSpot = save.gizmoSpot; gridInfo = save.gridInfo; mode = save.mode; camSel = save.camSel; selObj = save.selObj; showGrid = save.grid; setupHits = save.hits; } }); }
-function drawWorld2() { drawPassive(true); } // older name, still called by renderAll
 function flushWorld() { if (worldRaf) { cancelAnimationFrame(worldRaf); worldRaf = 0; } drawWorld(); }
 function drawWorld() {
   if (mode === 'mon') return;
@@ -8062,7 +8053,6 @@ function syncPanels() { try { syncShotPick(); } catch (e) {}
     const mv = kfShown(c); $('#easeRow').hidden = $('#kfSum').hidden = !mv; $('#kfSum').textContent = mv ? canon(() => kfSummary(cur())) : ''; } // speed and the start→end summary only for a shot that moves
   syncAxis(s); syncOrder(); syncTech();
   if (act !== $('#title')) $('#title').value = state.title;
-  $('#exampleTag').hidden = !state.example;
   syncSensorSel();
   syncExposure(); syncSet();
 }
@@ -8146,7 +8136,7 @@ $('#castList').addEventListener('click', e => { const b = e.target.closest('butt
   if (d.hd) c.height = clamp(castHeight(k) + +d.hd, 90, 220);
   if (d.outfit) c.outfit = +d.outfit; if (d.skin) c.skin = +d.skin; if (d.pose) setPose(s[k], d.pose);
   changed(true, true); });
-[['#fAction', 'action'], ['#fDialogue', 'dialogue'], ['#fNote', 'note']].forEach(([id, k]) => $(id).addEventListener('input', e => { cur()[k] = e.target.value; state.example = false; save(); $('#exampleTag').hidden = true; updateBoardIfOpen(); }));
+[['#fAction', 'action'], ['#fDialogue', 'dialogue'], ['#fNote', 'note']].forEach(([id, k]) => $(id).addEventListener('input', e => { cur()[k] = e.target.value; save(); updateBoardIfOpen(); }));
 $('#title').addEventListener('input', e => { state.title = e.target.value; save(); });
 $('#durM').onclick = () => { const s = cur(); s.dur = Math.max(1, s.dur - 1); changed(true); };
 $('#durP').onclick = () => { const s = cur(); s.dur = Math.min(120, s.dur + 1); changed(true); };
@@ -8307,7 +8297,7 @@ function select(i) { if (play) stopPlay(); kfReset(); state.sel = clamp(i, 0, st
 const nextOrder = () => Math.max(0, ...state.shots.map(x => x.order || 0)) + 1;
 // the new shot picks up where this one is shown: its end, when the end is being edited (the next shot continues the move)
 function addShot() { const s = JSON.parse(JSON.stringify(cur())); Object.assign(s, { id: mkId(), action: '', dialogue: '', note: '', move: 'static', takes: 1, order: nextOrder(), end: null, cross: false });
-  state.shots.splice(state.sel + 1, 0, s); state.sel++; state.example = false; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast(`S${String(state.sel + 1).padStart(2, '0')} 추가됨 — 앞 샷의 카메라와 배치를 이어받았어요`); }
+  state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast(`S${String(state.sel + 1).padStart(2, '0')} 추가됨 — 앞 샷의 카메라와 배치를 이어받았어요`); }
 $('#dupBtn').onclick = () => { kfReset(); const s = JSON.parse(JSON.stringify(cur())); s.id = mkId(); s.order = nextOrder(); state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('복제됨'); };
 $('#delBtn').onclick = () => { kfReset(); if (state.shots.length === 1) state.shots[0] = newShot({ f: cur().f }); else { state.shots.splice(state.sel, 1); state.sel = Math.min(state.sel, state.shots.length - 1); }
   save(); histCommit(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('샷 삭제됨', { label: '되돌리기', action: undo, ms: 5000 }); };
@@ -8397,7 +8387,7 @@ $('#board').addEventListener('click', e => { const row = e.target.closest('.brow
     const fail = () => { const pre = row.querySelector('.bptext'), r = document.createRange(); r.selectNodeContents(pre); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); toast('복사가 막혔어요. 선택된 글을 복사해 주세요'); };
     try { navigator.clipboard.writeText(t).then(() => toast(`${n} 프롬프트를 복사했어요`), fail); } catch (er) { fail(); } } });
 $('#board').addEventListener('input', e => { const t = e.target.closest('textarea[data-bf]'); if (!t) return; const row = t.closest('.brow'), i = boardIdx(row), s = state.shots[i]; if (!s) return;
-  s[t.dataset.bf] = t.value; state.example = false; save(); $('#exampleTag').hidden = true; boardFit(t); row.querySelector('.bptext').textContent = boardPrompt(i); row.querySelector('.bprint').innerHTML = boardPrintHtml(s, specList(s)); });
+  s[t.dataset.bf] = t.value; save(); boardFit(t); row.querySelector('.bptext').textContent = boardPrompt(i); row.querySelector('.bprint').innerHTML = boardPrintHtml(s, specList(s)); });
 $('#bKind').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; aiKind = b.dataset.k === 'vid' ? 'vid' : 'img'; buildBoard(); });
 if (window.Sortable) Sortable.create($('#board'), { animation: 150, handle: '.bgrip', draggable: '.brow', ghostClass: 'sortable-ghost',
   onEnd(ev) { if (ev.oldIndex === ev.newIndex) return; const order = [...$('#board').querySelectorAll('.brow')].map(el => el.dataset.id), id = cur().id;
@@ -8474,7 +8464,7 @@ let resetArm = null;
 $('#resetBtn').onclick = () => { const b = $('#resetBtn');
   if (!resetArm) { b.textContent = '모두 지울까요? 한 번 더'; b.classList.add('warn'); resetArm = setTimeout(() => { resetArm = null; b.textContent = '처음부터 새로 시작'; b.classList.remove('warn'); }, 3500); return; }
   clearTimeout(resetArm); resetArm = null; b.textContent = '처음부터 새로 시작'; b.classList.remove('warn'); xMenu(false);
-  state.shots = [newShot({ f: roundF(35 * imageArea().iw / 36) })]; state.sel = 0; state.title = '새 씬'; state.example = false;
+  state.shots = [newShot({ f: roundF(35 * imageArea().iw / 36) })]; state.sel = 0; state.title = '새 씬';
   save(); buildStrip(); renderAll(); updateBoardIfOpen(); fitViewer('fit'); toast('빈 콘티로 시작합니다'); };
 
 /* ---------- AI prompts: each shot written out for an image (ChatGPT) or video (Higgsfield) generator; the style is left to the user (no photoreal wording) ---------- */
@@ -8786,7 +8776,7 @@ function exportTech() { kfReset(); if (play) stopPlay();
   document.body.classList.add('print-tech'); const done = () => { document.body.classList.remove('print-tech'); removeEventListener('afterprint', done); };
   addEventListener('afterprint', done); setTimeout(() => { window.print(); addEventListener('pointerdown', done, { once: true }); }, 200); }
 $('#techPrintBtn').onclick = exportTech; $('#techMenuBtn').onclick = () => { xMenu(false); exportTech(); };
-/* ---------- example scene ---------- */
+/* ---------- shot placement ---------- */
 // placed the way a DP would describe it (size, height angle, bearing, full-frame focal length), then converted to this sensor so the framing matches
 function placeShot(o) {
   const S = SIZES[o.size], asp = aspectV(), ff = imageArea({ w: 36, h: 24 }, 1, asp);
@@ -8813,20 +8803,6 @@ function fullFrame(s) {
     if (!cut) return; const B = shotBasis(s); s.cam.x = +(s.cam.x - B.fh.x * 0.06).toFixed(3); s.cam.z = +(s.cam.z - B.fh.z * 0.06).toFixed(3); }
 }
 // every camera stays on the −z side of the A–B line, the side S01 sets (180° rule); S03 and S04 are a matched OTS / reverse
-function sampleShots() {
-  const A2 = { x: -0.55, z: 0, face: 90 }, B2 = { on: true, x: 0.55, z: 0, face: 270 };
-  return [
-    placeShot({ size: 'FS', eye: true, elev: 0, ff: 35, az: 200, aim: 'AB', N: 4, dur: 5, A: { x: -0.55, z: 0, face: 180 }, B: { ...B2, face: 200 },
-      action: '해 질 녘 카페 테라스. 지수(A)와 민호(B)가 나란히 서 있다.', note: '매직아워. 아이레벨 풀샷으로 시작.' }),
-    placeShot({ size: 'MS', elev: 0, ff: 35, az: 180, aim: 'AB', N: 2.8, dur: 6, A: A2, B: B2, action: '마주 선 두 사람. 어색한 침묵.', note: '앰비언스만. 음악 없음.' }),
-    placeShot({ size: 'MCU', elev: 0, ff: 85, az: 105, aim: 'A', N: 2, dur: 4, A: A2, B: B2, action: '민호 어깨 너머로 지수.', dialogue: '지수: 우리, 여기까지 하자.' }),
-    placeShot({ size: 'CU', elev: -10, ff: 85, az: 240, aim: 'B', focus: 'B', N: 2, dur: 3, A: A2, B: B2, action: '민호의 반응. 시선을 피한다.', dialogue: '민호: ……그래.' }),
-    placeShot({ size: 'ECU', elev: 0, ff: 135, az: 115, aim: 'A', N: 2, move: 'dollyin', dur: 3, A: A2, B: B2, action: '지수의 눈. 눈물이 고인다.', note: '아주 느린 푸시 인.' }),
-    // S06 is blocked: Minho starts beside Jisu and walks out of frame right (6 m in 5 s), the camera holds
-    placeShot({ size: 'WS', elev: 82, ff: 18, az: 180, aim: 'A', N: 4, dur: 5, A: { x: -0.55, z: 0, face: 180 }, B: { on: true, x: 0.55, z: 0, face: 90 },
-      blocking: { B: { x: 6.6, z: -0.4, face: 95 } }, action: '민호가 프레임 밖으로 걸어 나간다. 지수만 남는다.' }),
-  ];
-}
 
 /* ---------- sensor: picked in the camera panel (센서 tab); a new project starts on full frame ---------- */
 $('#sensorSel').innerHTML = ['기준', '시네마 풀프레임 · LF', '시네마 Super 35 이하', '미러리스 · 사진', '필름', '기타'].map(g => `<optgroup label="${g}">${SENSORS.filter(x => SENSOR_GROUP(x) === g)
@@ -8853,7 +8829,7 @@ function toastClear() { const t = $('#toast'); clearTimeout(tt); t.classList.rem
 // the corner monitor is lit (slower), so while dragging it redraws at most every 120 ms
 let pipT = 0, pipTimer = 0;
 function pipSoon() { clearTimeout(pipTimer); const now = performance.now(); if (now - pipT > 120) { pipT = now; drawPip(); } else pipTimer = setTimeout(() => { pipT = performance.now(); drawPip(); }, 120); }
-function renderAll() { boardGen++; syncTlHead(); if (refURL) refPlace(); if (kf === 'end' && kfId !== cur().id) kfReset(); syncKfBar(); syncPanels(); syncHud(); syncBars(); if (view === 'edit') { flushWorld(); drawWorld2(); drawMonitor(); pipSoon(); } }
+function renderAll() { boardGen++; syncTlHead(); if (refURL) refPlace(); if (kf === 'end' && kfId !== cur().id) kfReset(); syncKfBar(); syncPanels(); syncHud(); syncBars(); if (view === 'edit') { flushWorld(); drawPassive(true); drawMonitor(); pipSoon(); } }
 
 /* ---------- tool drawer: beside the stage on wide screens, a bottom sheet over it on phones ---------- */
 const PANES = { cam: '카메라', rig: '카메라 장비', light: '조명', set: '세트 · 인물', shot: '샷' };
@@ -8985,7 +8961,6 @@ phone.addEventListener('change', () => { if (pane) openPane(pane); placeDrawer()
 let raf = 0, cardT = 0;
 function changed(commit, all) {
   if (play) stopPlay();
-  if (commit) state.example = false;
   if (commit && !isPro() && !play) fitExposure(cur()); // 간편 모드 never asks about exposure: every change is metered for you
   save(); if (commit) histCommit();
   if (all) { buildStrip(); renderAll(); updateBoardIfOpen(); return; }
@@ -9426,9 +9401,6 @@ const IDX = 'framecontis.projects', PK = id => 'framecontis.p.' + id;
 let projId = null, sharedView = false;
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-// earlier versions kept one scene under a single key: bring it into the list once
-(() => { if (lsGet(IDX)) return; const old = lsGet(KEY); if (!old || !Array.isArray(old.shots) || !old.shots.length) return;
-  const id = 'p' + Date.now().toString(36); lsSet(PK(id), old); lsSet(IDX, [{ id, title: old.title || '제목 없는 씬', shots: old.shots.length, updated: Date.now() }]); })();
 
 /* ---------- storage: IndexedDB (key 'index' + 'p.<id>'), copied once from localStorage; localStorage stays as the fallback and is never deleted ---------- */
 const store = (() => {
@@ -9485,7 +9457,7 @@ function saveProject() { if (!projId) return; state.schema = SCHEMA;
 // data version: bump when the saved shape changes and add the step here
 const SCHEMA = 10;
 function normalizeState() {
-  if (!state.set) state.set = sampleSet();
+  if (!state.set) state.set = blankSet();
   if (!state.set.sun) state.set.sun = { on: false, month: 10, hour: 17.6, north: 0, wx: 'clear' };
   state.set.props = (state.set.props || []).filter(p => p && PROPS[p.type]);
   // v6 → 7: daylight is one time-of-day field. Old sky presets without the sun become the matching time of day.
@@ -9497,7 +9469,7 @@ function normalizeState() {
   // and the 'moving' badges only appear where something moves
   (state.shots || []).forEach(sh => { if (sh.end && !MOVING[sh.move] && !endDiffers(sh)) delete sh.end; });
   if (!state.cast) state.cast = JSON.parse(JSON.stringify(CAST0));
-  if (!state.shots.length) state.shots = sampleShots();
+  if (!state.shots.length) state.shots = firstShots();
   state.shots.forEach(sh => { if (sh.focus !== 'M' && sh.focus !== 'AF') { sh.afT = sh.focus === 'B' ? 'B' : 'auto'; sh.focus = 'AF'; } }); // v2 → 3: A/B focus became AF with a target
   state.shots.forEach(sh => { if (!sh.C) sh.C = { on: false, x: +(sh.A.x - 0.8).toFixed(2), z: +(sh.A.z + 0.4).toFixed(2), face: sh.A.face }; });
   // v5 → 6: lights moved from the set into each shot; every shot starts with the set's old lights
@@ -9530,9 +9502,10 @@ async function openProject(id) { let st = null; try { st = await store.get(id); 
   state = st; normalizeState(); projId = id; sharedView = false; hideStart(); afterLoad(); setHash('#/p/' + id); toast(`"${state.title}" 열었어요`); return true; }
 // project templates on the Home screen. Each is a real, editable scene: its set, lights (aimed once at the person, then fixed) and first shots.
 const solo = { x: 0, z: 0, face: 180 }, noB = { on: false, x: 1.1, z: 0, face: 270 };
+// the first shot of an empty scene: a full shot of the one person, eye level, 35 mm
+const firstShots = () => [placeShot({ size: 'FS', eye: true, elev: 0, ff: 35, az: 180, aim: 'A', N: 2.8, dur: 3, A: { x: 0, z: 0, face: 180 }, B: { on: false, x: 1.1, z: 0, face: 270 } })];
 const TEMPLATES = {
   blank: { name: '빈 프로젝트', desc: '빈 야외 세트와 인물 한 명', meta: { ie: 'INT', dn: 'DAY' } },
-  film: { name: '단편영화', desc: '카페 테라스 대화 씬 6컷 (무빙 · 동선 포함)', meta: { sceneNo: '12', location: '카페 테라스', ie: 'EXT', dn: 'DAY' } },
   ad: { name: '광고', desc: '스튜디오 배경지 · 3점 조명 · 제품 테이블', meta: { sceneNo: '1', location: '스튜디오', ie: 'INT', dn: 'DAY' },
     set: () => ({ env: 'studio', room: null, sun: { on: false, month: 10, hour: 12, north: 0, wx: 'clear' }, bg: 'none',
       lights: [{ id: 'L1', fx: 'cob300', mod: 'dome', role: 'key', x: -2.0, y: 2.2, z: -1.6, track: 'A', dim: 0.6 }, { id: 'L2', fx: 'panel', mod: 'open', role: 'fill', x: 2.2, y: 1.8, z: -1.4, track: 'A', dim: 0.25 },
@@ -9630,12 +9603,12 @@ function fitFrame(s) { try { for (let i = 0; i < 6; i++) { const c = frameClip(s
 function newProject(title, kind) {
   const pr = typeof kind === 'string' && kind.startsWith('set:') && SET_PRESETS.find(x => 'set:' + x.k === kind);
   if (pr) return newFromPreset(pr, title);
-  const t = TEMPLATES[kind === true ? 'film' : kind] || TEMPLATES.blank, example = t === TEMPLATES.film;
-  state = { schema: SCHEMA, title: title || (t === TEMPLATES.blank ? '새 씬' : t.name), aspect: '16:9', sensor: { ...SENSORS[0] }, squeeze: 1, breathing: true, blur: true, example, sel: 0, kit: 'free', lit: true, shots: [],
-    set: skyOnly(example ? sampleSet() : t.set ? t.set() : { env: 'magic', room: null, sun: { on: true, month: 10, hour: 17.5, north: 0, wx: 'clear' }, lights: [], props: [] }), cast: JSON.parse(JSON.stringify(CAST0)) };
-  state.shots = example ? sampleShots() : t.shots ? t.shots() : [placeShot({ size: 'FS', eye: true, elev: 0, ff: 35, az: 180, aim: 'A', N: 2.8, dur: 3, A: solo, B: noB })];
+  const t = TEMPLATES[kind] || TEMPLATES.blank;
+  state = { schema: SCHEMA, title: title || (t === TEMPLATES.blank ? '새 씬' : t.name), aspect: '16:9', sensor: { ...SENSORS[0] }, squeeze: 1, breathing: true, blur: true, sel: 0, kit: 'free', lit: true, shots: [],
+    set: skyOnly(t.set ? t.set() : blankSet()), cast: JSON.parse(JSON.stringify(CAST0)) };
+  state.shots = t.shots ? t.shots() : firstShots();
   state.meta = { sceneNo: '', location: '', ...t.meta };
-  if (!example) state.shots[0].iso = 800;
+  state.shots[0].iso = 800;
   normalizeState();
   if (t !== TEMPLATES.blank) state.shots.forEach(s => { s.f = roundF(kitF(s.f)); s.N = Math.max(s.N, maxT(KIT(), s.f)); fitExposure(s); fitFrame(s); });
   projId = newId(); sharedView = false; hideStart(); afterLoad(); saveProject(); setHash('#/p/' + projId); fitViewer('fit');
@@ -9697,7 +9670,7 @@ function route() { const h = location.hash;
 addEventListener('hashchange', route);
 // a set preset as the new scene: its set, one person (two where the space is for two) and a first wide shot to start blocking from
 function presetState(pr, title) {
-  state = { schema: SCHEMA, title: title || pr.name, aspect: '16:9', sensor: { ...SENSORS[0] }, squeeze: 1, breathing: true, blur: true, example: false, sel: 0, kit: 'free', lit: true, shots: [], set: presetSet(pr), cast: JSON.parse(JSON.stringify(CAST0)) };
+  state = { schema: SCHEMA, title: title || pr.name, aspect: '16:9', sensor: { ...SENSORS[0] }, squeeze: 1, breathing: true, blur: true, sel: 0, kit: 'free', lit: true, shots: [], set: presetSet(pr), cast: JSON.parse(JSON.stringify(CAST0)) };
   const sh = pr.shot; state.shots = [placeShot({ size: sh.size, eye: true, elev: 0, ff: sh.ff, az: sh.az || 180, aim: 'A', N: 2.8, dur: 4, A: sh.A, B: pr.B || noB })];
   state.meta = { sceneNo: '', location: pr.name, ie: pr.ie, dn: pr.tod === 'night' ? 'NIGHT' : 'DAY' }; normalizeState();
   state.shots.forEach(s => { s.f = roundF(kitF(s.f)); s.N = Math.max(s.N, maxT(KIT(), s.f)); fitExposure(s); fitFrame(s); }); return state; }
@@ -9840,7 +9813,7 @@ readColors();
 gl = initGL();
 if (!gl) addEventListener('three-ready', () => { gl = initGL(); if (!gl) return; wsz = null; vsz = null; buildStrip(); renderAll(); }, { once: true });
 if (!state.cast) state.cast = JSON.parse(JSON.stringify(CAST0));
-if (!state.shots.length) state.shots = sampleShots();
+if (!state.shots.length) state.shots = firstShots();
 state.shots.forEach(sh => { if (!sh.C) sh.C = { on: false, x: +(sh.A.x - 0.8).toFixed(2), z: +(sh.A.z + 0.4).toFixed(2), face: sh.A.face }; });
 state.sel = clamp(state.sel | 0, 0, state.shots.length - 1);
 buildTicks(); buildStrip(); wsz = sizeWorld(); fitViewer(true); renderAll();
@@ -9929,7 +9902,7 @@ function fpScene(lv) {
   const sensor = SENSORS.find(x => x.id === (k.cover === 'S35' || k.cover === 'APS-C' ? 'alexa35' : 'alexalf')) || SENSORS[0], L = lensFocus(k, f), v = lv.gen(L);
   const props = []; for (let z = 1; z <= 13; z += 2) props.push({ id: 'P' + z, type: 'bollard', x: -1.7, z, yaw: 0 }, { id: 'Q' + z, type: 'bollard', x: 1.9, z, yaw: 0 });
   props.push({ id: 'L1', type: 'lamp', x: -2.6, z: 9, yaw: 90 }, { id: 'L2', type: 'lamp', x: 2.8, z: 14, yaw: 270 });
-  state = { schema: SCHEMA, title: '포커스 연습', aspect: '16:9', sensor: { ...sensor }, squeeze: k.sq || 1, breathing: true, blur: true, example: false, sel: 0, kit: k.id, lit: true, shots: [],
+  state = { schema: SCHEMA, title: '포커스 연습', aspect: '16:9', sensor: { ...sensor }, squeeze: k.sq || 1, breathing: true, blur: true, sel: 0, kit: k.id, lit: true, shots: [],
     set: skyOnly({ env: 'shade', room: null, sun: { on: false, month: 10, hour: 14, north: 0, wx: 'clear' }, bg: 'street', props, lights: [] }), cast: JSON.parse(JSON.stringify(CAST0)), meta: {} };
   const p0 = v.at(0), s = newShot({ f, N: Math.max(c.N || 2, maxT(k, f)), focus: 'M', fd: 1000, cam: { x: 0, y: 1.55, z: 0, pan: 0, tilt: -1.5, roll: 0 },
     A: { x: p0.A.x, z: p0.A.z, face: 180 }, B: p0.B ? { on: true, x: p0.B.x, z: p0.B.z, face: 180 } : { on: false, x: 1.1, z: 0, face: 270 } });

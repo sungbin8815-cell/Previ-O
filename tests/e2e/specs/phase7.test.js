@@ -1,12 +1,9 @@
 // ⑩ 전체 확인: the original PHASE 7 list, each item walked through the way a person would do it.
-// The "existing project" is a real one: tests/e2e/fixtures was made with the app before the redesign (8e0fef0, 2026-11-23).
 const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'), path = require('path');
 const { open, OUT } = require('../lib/harness');
 const { blank } = require('../lib/start');
-const FIX = path.resolve(__dirname, '../fixtures');
-const OLD_FILE = path.join(FIX, 'pre-redesign.previo'), OLD_STORE = JSON.parse(fs.readFileSync(path.join(FIX, 'pre-redesign-storage.json'), 'utf8'));
 const BIG = { viewport: { width: 1440, height: 900 } };
 const go = async (opts = BIG) => { const r = await open(opts); after(() => r.b.close()); return r; };
 const hideCoach = p => p.evaluate(() => { const c = document.getElementById('coach'); if (c) c.hidden = true; });
@@ -19,42 +16,6 @@ const shot = (p, i) => p.evaluate(i => JSON.parse(JSON.stringify(i == null ? cur
 const noOverflow = p => p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1);
 const shown = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
   return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight; }, sel);
-// what the old project held when it was made (see the fixture script notes in fixtures/README.md)
-const oldOk = async p => {
-  const s = await p.evaluate(() => ({ title: state.title, n: state.shots.length, aspect: state.aspect, schema: state.schema, s1: state.shots[1], props: state.set.props.map(x => x.id), hour: state.set.sun.hour }));
-  assert.equal(s.title, '옛 카페 씬'); assert.equal(s.n, 6); assert.equal(s.aspect, '2.39:1'); assert.equal(s.schema, await p.evaluate(() => SCHEMA));
-  assert.equal(s.s1.f, 85); assert.equal(s.s1.N, 1.4); assert.equal(s.s1.afT, 'B'); assert.equal(s.s1.dialogue, '“안녕, 오랜만이야.”'); assert.equal(s.s1.action, '옛 버전에서 쓴 액션');
-  assert.ok(s.s1.lights.some(l => l.id === 'Lx'), 'the light added in the old version'); assert.ok(s.props.includes('Px'), 'the table added in the old version'); assert.equal(s.hour, 18.2);
-};
-
-// ---- 1. 기존 프로젝트 불러오기 ----
-test('1a. a project file from before the redesign opens with everything in it', { timeout: 240_000 }, async () => {
-  const { p, errs } = await go();
-  await p.setInputFiles('#fileIn', OLD_FILE); await p.waitForTimeout(2500); await hideCoach(p);
-  await oldOk(p);
-  await p.evaluate(() => select(1)); await p.waitForTimeout(500);
-  assert.match(await p.evaluate(() => $('#fOut').textContent), /85/);
-  await p.evaluate(() => $('#boardBtn').click()); await p.waitForTimeout(800);
-  assert.equal(await p.evaluate(() => $('#board .brow[data-i="1"] textarea[data-bf="dialogue"]').value), '“안녕, 오랜만이야.”');
-  await p.screenshot({ path: path.join(OUT, 'p7-old-file-board.png') });
-  assert.deepEqual(errs, []);
-});
-
-test('1b. a project saved in this browser by the old version is on Home and opens', { timeout: 240_000 }, async () => {
-  const { p, errs } = await go();
-  // what the old app left in this browser: its IndexedDB records and its settings
-  await p.evaluate(async st => { Object.entries(st.localStorage).forEach(([k, v]) => localStorage.setItem(k, v));
-    const db = await new Promise(res => { const rq = indexedDB.open('frameconti', 1); rq.onupgradeneeded = () => rq.result.createObjectStore('kv'); rq.onsuccess = () => res(rq.result); });
-    await new Promise(res => { const t = db.transaction('kv', 'readwrite'), o = t.objectStore('kv'); o.clear(); Object.entries(st.idb).forEach(([k, v]) => o.put(v, k)); t.oncomplete = res; }); db.close(); }, OLD_STORE);
-  await p.reload(); await p.waitForTimeout(2500);
-  assert.match(await p.evaluate(() => $('#mcRecent').textContent), /옛 카페 씬/);
-  await p.screenshot({ path: path.join(OUT, 'p7-old-home.png') });
-  await p.click('#mcRecent .hm-prow:first-child [data-open]'); await p.waitForTimeout(2500); await hideCoach(p);
-  await oldOk(p);
-  assert.equal(await p.evaluate(() => location.hash), '#/p/' + OLD_STORE.projId);
-  assert.deepEqual(errs, []);
-});
-
 // ---- 2. 저장 및 재접속 ----
 test('2. changes are saved and come back after closing and reopening', { timeout: 240_000 }, async () => {
   const { p, errs } = await start();
