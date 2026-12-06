@@ -355,6 +355,35 @@ body:has(.app.boarding) .rothint{display:none!important}
 .seg button small{font-size:var(--fs-1);opacity:.7}
 .kit select{width:100%;font-size:var(--fs-2);font-weight:500;border:1px solid var(--line);border-radius:var(--r-3);padding:8px 36px 8px 12px;background:var(--raise) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23657285' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--ink);-webkit-appearance:none;appearance:none}
 .kit select:focus{outline:2px solid var(--accent);outline-offset:1px}
+/* camera and lens pickers (카메라 tab): one button, a panel of brands, then that brand's models */
+.pick{display:flex;flex-direction:column;gap:6px;margin:2px 0 10px}
+.pick>.mini{color:var(--muted)}
+.pickbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 10px 6px 12px;text-align:left;background:var(--raise);border:1px solid var(--line);border-radius:var(--r-3);color:var(--ink);cursor:pointer}
+.pickbtn:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.pickbtn[aria-expanded="true"]{border-color:var(--accent)}
+.pickbtn>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.pickbtn b{font:600 var(--fs-2) var(--f-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pickbtn small{font-size:var(--fs-1);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pickbtn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;transition:transform .15s}
+.pickbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.pickpanel{border:1px solid var(--line);border-radius:var(--r-3);background:var(--sheet);max-height:min(52vh,420px);overflow:auto;padding:6px}
+.pickpanel .pkhead{display:flex;align-items:center;gap:6px;position:sticky;top:-6px;margin:-6px -6px 6px;padding:6px;background:var(--sheet);border-bottom:1px solid var(--line);font:600 var(--fs-2) var(--f-body)}
+.pickpanel .pkback{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--raise);color:var(--ink);cursor:pointer;font-size:var(--fs-1)}
+.pickpanel .pkbrands{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px}
+.pickpanel button.pkb,.pickpanel button.pki{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:36px;padding:6px 10px;text-align:left;border:1px solid transparent;border-radius:var(--r-3);background:none;color:var(--ink);cursor:pointer;font-size:var(--fs-2)}
+.pickpanel button.pkb:hover,.pickpanel button.pki:hover{background:var(--raise)}
+.pickpanel button[aria-current="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.pickpanel button small{color:var(--muted);font-size:var(--fs-1);white-space:nowrap}
+.pickpanel .pktog{margin-left:auto}
+.pickpanel .pktog[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.pickpanel button.pki.withd{flex-direction:column;align-items:stretch;gap:2px}
+.pickpanel .pkt{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
+.pickpanel .pkd{font-size:var(--fs-1);color:var(--ink2);line-height:1.45;white-space:normal}
+.pktip{position:fixed;z-index:90;width:280px;padding:10px 12px;background:var(--raise);border:1px solid var(--line-strong);border-radius:var(--r-3);box-shadow:var(--sh-float);font-size:var(--fs-1);color:var(--ink2);line-height:1.5;pointer-events:none}
+.pktip b{display:block;color:var(--ink);font-size:var(--fs-2);margin-bottom:4px}
+.pktip p{margin:0 0 6px;color:var(--ink)}
+.pktip ul{margin:0;padding-left:16px}
+.pickpanel .pkgrp{margin:8px 4px 4px;font-size:var(--fs-1);color:var(--muted);font-weight:600}
 #kitInfo.warn,#modInfo.warn,.warn-t{color:var(--warn)}
 .mini{font-size:var(--fs-1);color:var(--muted)}
 .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:var(--fs-2);color:var(--muted);font-weight:500}
@@ -2292,6 +2321,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
   <!-- computers: the settings one rarely touches while working live in a window under the top bar; the 180° line next to the palette -->
   <div class="dock infopop" id="infoPop" role="dialog" aria-label="샷 정보" hidden><div class="dockh"><nav class="infotabs" id="infoTabs" role="tablist" aria-label="샷 정보"></nav><button class="xbtn" id="infoClose" type="button" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dockb" id="infoBody"></div></div>
+  <div class="pktip" id="pkTip" role="tooltip" hidden></div>
   <div class="dock axispop" id="axisPop" role="dialog" aria-labelledby="axisPopT" hidden><div class="dockh"><b id="axisPopT">가상선</b><button class="xbtn" id="axisClose" type="button" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="dockb" id="axisBody"></div></div>
   <aside class="drawer" id="drawer" hidden aria-labelledby="drawerTitle">
     <button class="sheetgrip" id="sheetGrip" type="button" aria-label="시트 크기: 살짝" title="눌러서 크기 바꾸기 · 끌어서 조절"><span></span></button>
@@ -2302,8 +2332,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <div class="ctools" role="group" aria-label="카메라 도구"><button type="button" data-proxy="#moveModeBtn"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>끌기 / 축</button><button type="button" data-proxy="#levelBtn"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 8.5L3 12l4 3.5M17 8.5l4 3.5-4 3.5"/></svg>수평</button><button type="button" data-proxy="#aimA"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/></svg>A 보기</button><button type="button" data-proxy="#aimB"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/></svg>B 보기</button><button type="button" data-proxy="#fitBtn"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>맞춤</button><button type="button" data-proxy="#tapeBtn"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v2"/></svg>줄자</button><button type="button" data-proxy="#buildBtn"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l7-5 7 5v10"/><path d="M10 20v-5h4v5"/></svg>짓기</button></div>
         <div class="ptabs seg kr" role="tablist"><button data-tab="lens">렌즈</button><button data-tab="focus" data-pro>초점</button><button data-tab="expo" data-pro>노출</button><button data-tab="dist" data-pro>거리</button><button data-tab="fmt"><span data-pro>카메라</span><span data-simple>화면비</span></button></div>
         <div class="ptab" data-tab="lens">
-          <div class="kit" data-pro><select id="lensBrand" aria-label="렌즈 브랜드"></select></div>
-          <div class="kit" data-pro><select id="kitSel" aria-label="렌즈 키트"></select></div>
           <div class="bigval"><output id="fOut"></output><span class="eq" id="eqOut"></span></div>
           <input type="range" id="fRange" min="0" max="1000" step="1" aria-label="초점거리">
           <div class="ticks" id="ticks" data-pro></div>
@@ -2343,9 +2371,17 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
           <div class="cmp" id="cmpViz"></div>
         </div>
         <div class="ptab" data-tab="fmt">
-          <div class="kit" data-pro><select id="camBrand" aria-label="카메라 브랜드"></select></div>
-          <div class="kit" data-pro><select id="sensorSel" aria-label="카메라"></select></div>
+          <!-- one button each for the camera and the lens: it opens a panel of brands, a brand opens its cameras / lenses. The selects
+               underneath keep the app's wiring (the panel sets them and fires their change); they are not shown. -->
+          <div class="pick" data-pro><span class="mini">카메라</span>
+            <button type="button" class="pickbtn" id="camPick" aria-expanded="false" aria-controls="camPanel"><span><b></b><small></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg></button>
+            <div class="pickpanel" id="camPanel" role="group" aria-label="카메라 고르기" hidden></div>
+            <div hidden data-ax-skip><select id="camBrand" aria-label="카메라 브랜드"></select><select id="sensorSel" aria-label="카메라"></select></div></div>
           <p class="sum" id="sensorSum" data-pro></p>
+          <div class="pick" data-pro><span class="mini">렌즈</span>
+            <button type="button" class="pickbtn" id="lensPick" aria-expanded="false" aria-controls="lensPanel"><span><b></b><small></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg></button>
+            <div class="pickpanel" id="lensPanel" role="group" aria-label="렌즈 고르기" hidden></div>
+            <div hidden data-ax-skip><select id="lensBrand" aria-label="렌즈 브랜드"></select><select id="kitSel" aria-label="렌즈 키트"></select></div></div>
           <div class="lh"><span class="mini">화면비</span><div class="seg" id="aspectSeg" role="group" aria-label="화면비"></div></div>
           <div class="lh" data-pro><span class="mini">프레임레이트</span><div class="seg" id="fpsSeg"></div></div>
           <button class="btn sm ghost engopen" data-engtab="cam" data-pro>카메라 비교 · 화각 계산기</button>
@@ -3224,6 +3260,53 @@ const LENS_BRANDS_RE = [[/^(자유|피시아이)/, '일반'], [/Panavision|Panat
 const LENS_BRAND = {}; { const raw = k => (LENS_BRANDS_RE.find(([r]) => r.test(k.name)) || [0, k.name.split(/[ -]/)[0]])[1];
   const n = {}; KITS.forEach(k => n[raw(k)] = (n[raw(k)] || 0) + 1); KITS.forEach(k => { const b = raw(k); LENS_BRAND[k.id] = n[b] > 1 || b === '일반' ? b : '기타'; }); }
 const lensBrandOf = k => LENS_BRAND[k.id] || '기타';
+// what a set is like, for a DP planning the look: coverage and build from the data, the series' character from what it is known for
+// (a short, general description; one set can be tuned or coated differently from house to house)
+const LENS_COVER_TXT = { S16: '슈퍼16 (16mm 필름)', S35: '슈퍼35', 'APS-C': 'APS-C', FF: '풀프레임', LF: '라지 포맷 (ALEXA LF)', VV: '비스타비전 · 라지 포맷', 65: '65mm 필름 · 대형 센서' };
+const LENS_LOOK = [
+  [/Master Prime|ARRI \/ ZEISS Master \(/, '아주 선명하고 왜곡·포커스 브리딩이 적은 깔끔한 현대 룩'], [/Master Macro|ARRI Macro|Gnosis|Raptor|Cooke FF Macro|AT-X Macro|Panavision Macro$/, '가까이 다가가는 매크로 촬영용'],
+  [/Master Anamorphic/, '깨끗한 현대 아나모픽: 왜곡이 적고 플레어가 절제됨'], [/Ultra Prime|ZEISS Ultra/, '선명하고 중립적인 작업용 표준'],
+  [/ZEISS (Super|Standard) Speed/, '70~80년대 고속 렌즈: 부드러운 하이라이트와 특유의 플레어·보케'], [/Supreme Radiance/, '푸른 플레어가 일부러 나게 만든 코팅'],
+  [/Supreme Prime/, '선명하지만 초점 밖이 부드럽게 넘어가는 현대 풀프레임'], [/CP\.3|Compact/, '가볍고 중립적인 보급형 시네'], [/Nano Prime/, '미러리스 카메라용 소형 고속 렌즈'],
+  [/ZEISS Contax/, '스틸 렌즈 개조: 선명하면서 콘트라스트가 높은 편'], [/Signature Prime/, '부드럽고 자연스러운 피부 톤의 현대 라지 포맷'],
+  [/Speed Panchro|Panchro\/i|TelePanchro|Varopanchro/, '빈티지 쿡: 낮은 콘트라스트, 부드러운 플레어와 피부 톤'], [/Varotal|Cinetal|Cooke SK4|Cooke 18-100/, '빈티지 쿡 줌·16mm: 부드럽고 따뜻함'],
+  [/Cooke.*Anamorphic/, '쿡 아나모픽: 따뜻한 톤과 부드러운 타원 보케 (SF는 플레어를 강조한 코팅)'], [/Cooke/, '"쿡 룩": 따뜻하고 부드러운 콘트라스트, 자연스러운 피부'],
+  [/Summilux|Summicron|Leitz Prime|Leitz M 0\.8/, '선명하면서 고급스러운 보케, 왜곡이 적음'], [/Thalias/, '라지 포맷, 부드럽고 은은한 빈티지 느낌'], [/HUGO/, '부드러운 소프트 포커스 효과'],
+  [/HEKTOR/, '빈티지 라이카 유리: 부드럽고 개성 있는 렌더링'], [/Leica|Dalsa/, '라이카 스틸 렌즈 개조: 따뜻하고 부드러운 빈티지'],
+  [/K35|K-35/, '70년대 빈티지: 따뜻한 색, 부드러운 플레어'], [/Canon FD|Rangefinder|Type SK|Canon Century|Canon FD 3x/, '캐논 빈티지 스틸 유리 개조: 따뜻하고 부드러움'],
+  [/Super Baltar/, '60~70년대 할리우드 빈티지: 부드러운 콘트라스트와 플레어'], [/Primo 70|Primo 65/, '프리모의 깨끗한 룩을 대형 센서로'], [/Primo/, '선명하고 중립적인 할리우드 표준 (90년대~)'],
+  [/Panaspeed/, '라지 포맷 고속, 부드럽고 깨끗함'], [/Ultra Panatar/, '라지 포맷용 1.3x 아나모픽: 넓은 화면, 은은한 아나모픽 느낌'],
+  [/Panavision C Series/, '70년대 빈티지 아나모픽: 작고 가벼우며 부드럽고 플레어가 개성 있음'], [/Panavision B Series/, '50~60년대 빈티지 아나모픽: 아주 부드럽고 클래식'],
+  [/Panavision E Series/, '80년대 아나모픽: C보다 선명하고 콘트라스트가 높음'], [/Panavision G Series/, '작고 가벼운 현대 아나모픽'], [/Panavision T Series/, '현대 아나모픽: 선명하고 일관된 룩'],
+  [/Panavision H Series/, '빈티지 느낌을 살린 부드러운 구면 렌즈'], [/Panavision Flare/, '플레어가 강하게 나도록 만든 렌즈'], [/Panavision 65 Vintage|Panavision VA/, '대형 포맷 빈티지: 부드럽고 클래식'],
+  [/Panavision Array/, '라지 포맷 구면 세트'], [/Frazier/, '깊은 심도로 아주 가까이 찍는 스노클 시스템 (미니어처·제품)'],
+  [/Hawk V-Lite Vintage|Vintage '74/, '70년대식 코팅을 재현한 빈티지 아나모픽'], [/Hawk|MiniHawk/, '밴티지 호크: 개성 있는 아나모픽 왜곡과 보케'], [/Vantage ONE/, 'T1 초고속, 낮은 콘트라스트의 부드러운 빈티지 느낌'],
+  [/LOMO|Lomo/, '소련 빈티지: 왜곡이 강하고 개성적인 플레어'], [/Atlas/, '현대 2x 아나모픽: 줄 모양 플레어가 뚜렷함 (Silver는 은색 플레어)'], [/Kowa/, '빈티지 일본 렌즈: 따뜻하고 부드러운 플레어'],
+  [/Todd-AO/, '65mm 대작 영화의 빈티지 유리'], [/IronGlass.*Soviet/, '소련 스틸 렌즈 개조: 소용돌이 보케와 부드러운 이미지'], [/IronGlass.*Flare/, '색 플레어가 나도록 만든 개조 렌즈'],
+  [/Petzval/, '가장자리로 갈수록 소용돌이치는 보케'], [/Blurtar|Soft Flare|Portrait|Bokeh/, '일부러 흐리고 부드럽게 퍼지는 개성 렌즈'], [/Ancient Optics/, '빈티지 광학을 새로 만든 개성 렌즈'],
+  [/Optimo/, '현대 시네 줌의 표준: 따뜻한 톤, 촬영 중 줌'], [/Angénieux/, '앙제니외 줌: 따뜻한 톤 (빈티지는 부드럽고 플레어가 많음)'],
+  [/Premista/, '라지 포맷 줌: 부드러운 보케'], [/Alura/, '가벼운 슈퍼35 줌'], [/Cabrio|Duvo|Cine-Servo|CN7|CN-E \d|Canon Cinema/, '서보 핸드그립 줌: 다큐·방송·1인 운용에 편함'], [/Premier|ZK/, '선명한 시네 줌'],
+  [/Sigma/, '선명하고 가성비 좋은 현대 렌즈'], [/Vespid Retro/, '플레어가 잘 나도록 만든 빈티지풍 코팅'], [/DZOFilm|XEEN|Samyang|SIRUI/, '가성비 좋은 현대 렌즈'],
+  [/Probe|Pro2be|X-Tract/, '렌즈 끝을 피사체 속까지 넣는 긴 프로브 매크로'], [/Zero-D/, '왜곡이 거의 없는 초광각'], [/Fisheye|피시아이/, '둥글게 휘는 어안 투영'],
+  [/Nanomorph|Proteus/, '작고 가벼운 아나모픽, 색 플레어'], [/Blackwing7/, '개성(플레어·보케)이 렌즈마다 다르게 조율된 세트'], [/Tokina Vista/, '라지 포맷 고속, 깨끗하고 부드러움'],
+  [/Telephoto|Telephotos|Clairmont 1000/, '먼 거리 망원 (스포츠·자연·압축된 원근)'], [/Nikkor|NIKKOR|Nikon/, '니콘 스틸 유리: 선명하고 중립적 (빈티지는 부드러움)'], [/Olympus/, '작은 빈티지 스틸 유리 개조'],
+  [/MasterBuilt/, '빈티지 광학을 새로 만든 렌즈'],
+  [/Sumire/, '부드럽게 풀어지는 따뜻한 현대 시네 (개방에서 은은함)'], [/CN-E Prime/, '선명하고 중립적인 캐논 시네'], [/G Master|GM II|RF L|RF 24|RF 70|Batis|Fujifilm XF/, '현대 미러리스 사진 렌즈: 아주 선명, 자동 초점'],
+  [/Canon \d.*\(16mm\)|ZEISS 11-110/, '16mm 필름용 빈티지 줌'], [/NiSi/, '가성비 좋은 현대 풀프레임'], [/ARRI Ultra Wide|Duclos Tokina/, '아주 넓은 초광각 줌'],
+  [/Caldwell Chameleon/, '현대식으로 만든 빈티지풍 아나모픽: 부드럽고 개성 있는 플레어'], [/Clairmont Anamorphic|Todd|Xelmus|STATERA|NEO-AO|Second Reef|Scorpio|Technovision/, '개성 있는 아나모픽 (플레어·타원 보케)'],
+  [/Panavision Anamorphic|ARRI Anamorphic/, '아나모픽 줌: 촬영 중 화각을 바꾸는 시네마스코프 화면'], [/Panavision Large Format/, '라지 포맷 커버 줌'], [/Zoomar/, '빈티지 스틸 줌 개조'],
+  [/Gecko-Cam/, '60년대 빈티지 룩을 재현한 렌즈'], [/Kinoptik|Optika|Elite|Century|Optex|Fuji EBC|Series 65|Lensworks/, '빈티지·특수 렌즈'], [/Anamorphic/, '개성 있는 아나모픽 (플레어·타원 보케)']];
+function lensInfo(k) { if (k.id === 'free') return { look: '렌즈 세트 없이 초점거리를 자유롭게 고릅니다', facts: [] };
+  const n = k.name, look = (LENS_LOOK.find(([r]) => r.test(n)) || [0, ''])[1], fs = [];
+  fs.push(`${LENS_COVER_TXT[k.cover] || k.cover} 커버 (이미지 서클 ${k.circle}mm)`);
+  fs.push(k.type === 'zoom' ? `${k.range[0]}–${k.range[1]}mm 줌` : k.f.length > 1 ? `단렌즈 ${k.f.length}개 (${k.f[0]}–${k.f[k.f.length - 1]}mm)` : `${k.f[0]}mm 단렌즈`);
+  fs.push(`가장 밝은 ${stopTxt(k.T.d, k)}`);
+  if (k.sq) fs.push(`아나모픽 ${k.sq}x 스퀴즈`);
+  if (/Uncoated/i.test(n)) fs.push('코팅 없음: 플레어가 많고 콘트라스트가 낮음');
+  if (/Rehoused|TLS|Conversion|Converted|Zero Optik|GL Optics|Whitepoint|Cinescope/i.test(n)) fs.push('스틸·빈티지 유리를 시네 하우징으로 개조');
+  if (k.stop === 'f') fs.push('사진 렌즈 (f값 표기)');
+  return { look, facts: fs }; }
+const lensInfoTxt = k => { const i = lensInfo(k); return [i.look, ...i.facts].filter(Boolean).join(' · '); };
 const LENS_BRANDS = [...new Set(KITS.map(lensBrandOf))].sort((a, b) => (a === '일반' ? -1 : b === '일반' ? 1 : a === '기타' ? 1 : b === '기타' ? -1 : a.localeCompare(b)));
 const DEF_THROW = 270; // used where no rotation figure was found — a typical cine value, not that lens's own
 function kitMOD(k, f) { if (k.id === 'free') return 0; const d = LENS_DATA[k.id]; if (d && d.mod[f]) return d.mod[f]; if (KIT_MODZ[k.id]) return KIT_MODZ[k.id]; const m = KIT_MAG[k.id] ?? 0.1; return Math.max(0.15, f * (2 + m + 1 / m) / 1000); }
@@ -8516,7 +8599,46 @@ function syncSensorSel() { const S = SENSOR(), sel = $('#sensorSel'), bs = $('#c
   if (document.activeElement !== bs && bs.value !== b) bs.value = b;
   if (sel.dataset.b !== b + '|' + S.id) fillCamSel(b);
   if (document.activeElement !== sel) sel.value = sel.querySelector(`option[value="${CSS.escape(S.id)}"]`) ? S.id : '';
-  $('#sensorSum').textContent = `센서 ${fmt(S.w, 2)}×${fmt(S.h, 2)}mm · 크롭 ${fmt(FF_DIAG / Math.hypot(S.w, S.h), 2)}x · ${S.mode}${S.approx ? ' · 이 모드의 실제 영역이 공개되지 않아 형식 크기로 근사' : ''}`; }
+  syncPicks(); $('#sensorSum').textContent = `센서 ${fmt(S.w, 2)}×${fmt(S.h, 2)}mm · 크롭 ${fmt(FF_DIAG / Math.hypot(S.w, S.h), 2)}x · ${S.mode}${S.approx ? ' · 이 모드의 실제 영역이 공개되지 않아 형식 크기로 근사' : ''}`; }
+// the picker: brand first, then that brand's models; picking one sets the hidden select and fires its change, as the old lists did
+function picker(btn, panel, o) { let brand = null;
+  const close = () => { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+  const draw = () => { const cur = o.cur(), cb = o.brandOf(cur);
+    const dOn = o.desc && descOn(), tg = o.desc ? `<button type="button" class="pkback pktog" data-tog aria-pressed="${dOn}">특징 ${dOn ? '숨기기' : '보기'}</button>` : '';
+    if (!brand) panel.innerHTML = `<div class="pkhead">${o.title} 브랜드${tg}</div><div class="pkbrands">${o.brands().map(b => `<button type="button" class="pkb" data-b="${esc(b)}"${b === cb ? ' aria-current="true"' : ''}>${esc(b)}<small>${o.count(b)}</small></button>`).join('')}</div>`;
+    else { const its = o.items(brand), gs = [...new Set(its.map(x => x.g))];
+      panel.innerHTML = `<div class="pkhead"><button type="button" class="pkback" data-back>‹ 브랜드</button>${esc(brand)}${tg}</div>`
+        + gs.map(g => (gs.length > 1 && g ? `<div class="pkgrp">${esc(g)}</div>` : '') + its.filter(x => x.g === g).map(x => `<button type="button" class="pki${dOn ? ' withd' : ''}" data-id="${esc(x.id)}"${x.id === cur ? ' aria-current="true"' : ''}><span class="pkt">${esc(x.t)}<small>${esc(x.s || '')}</small></span>${dOn && x.d ? `<span class="pkd">${esc(x.d)}</span>` : ''}</button>`).join('')).join(''); }
+    panel.scrollTop = 0; const a = panel.querySelector('[aria-current="true"]'); a && a.scrollIntoView({ block: 'nearest' }); };
+  btn.addEventListener('click', () => { if (!panel.hidden) return close(); brand = null; draw(); panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); });
+  panel.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.tog != null) { descSet(!descOn()); draw(); panel.querySelector('[data-tog]')?.focus(); return; }
+    if (t.dataset.back != null) { brand = null; draw(); panel.querySelector('.pkb')?.focus(); }
+    else if (t.dataset.b != null) { brand = t.dataset.b; draw(); (panel.querySelector('.pki[aria-current="true"]') || panel.querySelector('.pki'))?.focus(); }
+    else if (t.dataset.id != null) { o.pick(brand, t.dataset.id); close(); btn.focus(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { e.stopImmediatePropagation(); close(); btn.focus(); } }, true); // Esc closes the panel before the drawer
+  // a computer's mouse: resting on a lens shows what it is like beside the panel
+  if (o.desc) { const tip = $('#pkTip'), hide = () => { tip.hidden = true; };
+    panel.addEventListener('pointerover', e => { const t = e.target.closest('.pki'); if (!t || e.pointerType !== 'mouse' || !matchMedia('(hover: hover)').matches) return;
+      const d = o.desc(t.dataset.id); if (!d) return hide(); tip.innerHTML = d; tip.hidden = false;
+      const r = t.getBoundingClientRect(), w = tip.offsetWidth, hh = tip.offsetHeight, x = r.left - w - 10 >= 8 ? r.left - w - 10 : Math.min(innerWidth - w - 8, r.right + 10);
+      tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, Math.min(innerHeight - hh - 8, r.top)) + 'px'; });
+    panel.addEventListener('pointerleave', hide); panel.addEventListener('click', hide); btn.addEventListener('click', hide); }
+  return { close }; }
+const descOn = () => { try { return localStorage.getItem('previo.lensdesc') === '1'; } catch (e) { return false; } };
+const descSet = v => { try { localStorage.setItem('previo.lensdesc', v ? '1' : '0'); } catch (e) {} };
+const setSel = (sel, v) => { sel.value = v; sel.dispatchEvent(new Event('change')); };
+picker($('#camPick'), $('#camPanel'), { title: '카메라', cur: () => SENSOR().id, brandOf: id => camBrandOf({ id }), brands: () => CAM_BRANDS, count: b => SENSORS.filter(x => x.b === b).length,
+  items: b => SENSORS.filter(x => x.b === b).map(x => ({ id: x.id, g: x.l || '', t: `${camShort(x)} · ${x.mode}`, s: `${fmt(x.w, 2)}×${fmt(x.h, 2)}${x.approx ? ' 근사' : ''}` })),
+  pick: (b, id) => { setSel($('#camBrand'), b); setSel($('#sensorSel'), id); } });
+picker($('#lensPick'), $('#lensPanel'), { title: '렌즈', cur: () => KIT().id, brandOf: id => lensBrandOf({ id }), brands: () => LENS_BRANDS, count: b => KITS.filter(k => lensBrandOf(k) === b).length,
+  items: b => KIT_GRPS.flatMap(g => KITS.filter(k => lensBrandOf(k) === b && KIT_GRP(k) === g).map(k => ({ id: k.id, g, t: k.name,
+    s: [k.type === 'zoom' ? `${k.range[0]}-${k.range[1]}mm` : k.f.length > 1 ? `${k.f.length}개` : '', k.sq ? `${k.sq}x` : '', k.cover, k.T ? stopTxt(k.T.d, k) : ''].filter(Boolean).join(' · '), d: lensInfoTxt(k) }))),
+  desc: id => { const k = KITS.find(x => x.id === id); if (!k) return ''; const i = lensInfo(k); return `<b>${esc(k.name)}</b>${i.look ? `<p>${esc(i.look)}</p>` : ''}<ul>${i.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>`; },
+  pick: (b, id) => { setSel($('#lensBrand'), b); setSel($('#kitSel'), id); } });
+function syncPicks() { const S = SENSOR(), k = KIT();
+  $('#camPick b').textContent = S.name; $('#camPick small').textContent = `${camBrandOf(S)} · ${S.mode}`;
+  $('#lensPick b').textContent = k.name; $('#lensPick small').textContent = k.id === 'free' ? '키트 없이 초점거리를 자유롭게' : [lensBrandOf(k), k.type === 'zoom' ? `${k.range[0]}-${k.range[1]}mm 줌` : (k.f.length > 1 ? `${k.f[0]}–${k.f[k.f.length - 1]}mm · ${k.f.length}개` : `${k.f[0]}mm`), k.sq ? `아나모픽 ${k.sq}x` : ''].filter(Boolean).join(' · '); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && pane) openPane(null); });
 
 /* ---------- glue ---------- */
