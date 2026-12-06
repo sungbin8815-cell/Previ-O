@@ -28,7 +28,7 @@ test('rarely touched settings sit in the top bar window; the 180° line beside t
   const { p, errs } = await start(true);
   await p.locator('.ax-host[data-for="infoBtn"] button').click(); await p.waitForTimeout(300);
   assert.equal(await shown(p, '#infoPop'), true);
-  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#infoTabs [data-info]')].map(b => b.textContent)), ['메모', '촬영 순서', '테크비즈', '센서']);
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#infoTabs [data-info]')].map(b => b.textContent)), ['메모', '촬영 순서', '테크비즈', '카메라']);
   await p.locator('#infoTabs [data-info="shot:memo"]').click(); await p.waitForTimeout(200);
   await p.locator('#fAction').fill('창 안에서 쓴 액션'); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => cur().action), '창 안에서 쓴 액션');

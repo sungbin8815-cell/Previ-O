@@ -23,7 +23,7 @@ test('landscape: tabs along the bottom, one full-width view', { timeout: 180_000
   const vh = await p.evaluate(() => innerHeight), rail = await rectOf(p, '#rail'), st = await rectOf(p, '#stage'), ww = await rectOf(p, '#worldwrap');
   assert.ok(Math.abs(rail.b - vh) <= 1, JSON.stringify(rail)); assert.ok(rail.h <= 56, 'rail ' + rail.h);
   const t = await tabs(p);
-  assert.deepEqual(t.map(x => x.t), ['카메라', '장비', '조명', '세트', '샷', '스토리보드', '더보기']);
+  assert.deepEqual(t.map(x => x.t), ['카메라', '장비', '조명', '세트', '인물', '샷', '스토리보드', '더보기']);
   assert.ok(t.every(x => x.w >= 44 && x.h >= 44), JSON.stringify(t));
   assert.equal(ww.l, st.l); assert.equal(await p.evaluate(() => getComputedStyle($('#camBar')).display), 'none');
   const sh = await rectOf(p, '.shots'); assert.ok(sh.r <= rail.l + 1 && Math.abs(sh.t - rail.t) <= 4, JSON.stringify([sh, rail]));
@@ -152,10 +152,11 @@ test('only numbers that are the slider\'s own value can be typed; looking change
   assert.equal(await p.evaluate(q => +document.querySelector(q).value, found.q), want); assert.deepEqual(errs, []);
 });
 
-test('portrait: every tool is in the bottom bar and switches the panel in one press', { timeout: 180_000 }, async () => {
+test('portrait: every tool is in the bottom bar and switches the panel in one press; 샷 sits in the top bar', { timeout: 180_000 }, async () => {
   const { p } = await phoneStart(PORT);
   await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('cam'); }); await p.waitForTimeout(400);
-  for (const pn of ['rig', 'light', 'set', 'shot']) { await p.click(`#rail [data-pane="${pn}"]`); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => pane), pn); }
+  for (const pn of ['rig', 'light', 'set', 'person']) { await p.click(`#rail [data-pane="${pn}"]`); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => pane), pn); }
+  await p.evaluate(() => $('#topShot').click()); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => pane), 'shot');
   assert.ok((await rectOf(p, '#rail')).h >= 44);
 });
 

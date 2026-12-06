@@ -2185,7 +2185,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <button class="btn icon phtop" id="topShot" type="button" aria-label="샷" title="샷" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M3.5 9l2-5 15 1.5-1.2 3.5M8.5 4.5l-1.5 4.5M13.5 5l-1.5 4"/></svg></button>
       <button class="btn icon phtop" id="topBoard" type="button" aria-label="스토리보드" title="스토리보드" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4" width="7.5" height="7" rx="1.5"/><rect x="13" y="4" width="7.5" height="7" rx="1.5"/><rect x="3.5" y="13" width="7.5" height="7" rx="1.5"/><rect x="13" y="13" width="7.5" height="7" rx="1.5"/></svg></button>
       <div class="hist"><button class="btn icon" id="undoBtn" title="실행 취소 (⌘Z)" aria-label="실행 취소" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="btn icon" id="redoBtn" title="다시 실행 (⌘⇧Z)" aria-label="다시 실행" disabled><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div>
-      <button class="btn infobtn" id="infoBtn" type="button" aria-haspopup="dialog" aria-expanded="false" title="샷 정보: 메모 · 촬영 순서 · 테크비즈 · 센서"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg>샷 정보</button>
+      <button class="btn infobtn" id="infoBtn" type="button" aria-haspopup="dialog" aria-expanded="false" title="샷 정보: 메모 · 촬영 순서 · 테크비즈 · 카메라"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg>샷 정보</button>
       <button class="btn cmdbtn" id="cmdBtn" type="button" title="도구 검색: 도구 · 패널 · 내보내기 · 설정을 이름으로 찾아 실행"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>검색<kbd id="cmdKey">Ctrl K</kbd></button>
       <div class="vtoggle vplay" id="vpLay" role="group" aria-label="화면 배치"><button data-vp="1" aria-pressed="false" title="화면 하나: 3D · 모니터 · 탑을 바꿔 가며"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14"/></svg><span class="lab">1</span></button><button data-vp="2" hidden aria-pressed="false" title="화면 둘: 모니터와 3D(또는 탑)를 나란히"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14"/><path d="M13 5v14"/></svg><span class="lab">2</span></button><button data-vp="3" aria-pressed="false" title="화면 셋: 3D · 탑 · 카메라를 한꺼번에"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14"/><path d="M13 5v14M13 12h7.5"/></svg><span class="lab">3</span></button></div>
       <button class="btn primary" id="exportBtn" title="내보내기 · 공유" aria-haspopup="menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg><span class="lab">내보내기</span></button>
@@ -2300,7 +2300,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <section class="pane" data-pane="cam" hidden>
         <div class="shotpickbox" id="shotPickS" data-simple></div>
         <div class="ctools" role="group" aria-label="카메라 도구"><button type="button" data-proxy="#moveModeBtn"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>끌기 / 축</button><button type="button" data-proxy="#levelBtn"><svg viewBox="0 0 24 24"><path d="M3 12h18M7 8.5L3 12l4 3.5M17 8.5l4 3.5-4 3.5"/></svg>수평</button><button type="button" data-proxy="#aimA"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/></svg>A 보기</button><button type="button" data-proxy="#aimB"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/></svg>B 보기</button><button type="button" data-proxy="#fitBtn"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>맞춤</button><button type="button" data-proxy="#tapeBtn"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v2"/></svg>줄자</button><button type="button" data-proxy="#buildBtn"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l7-5 7 5v10"/><path d="M10 20v-5h4v5"/></svg>짓기</button></div>
-        <div class="ptabs seg kr" role="tablist"><button data-tab="lens">렌즈</button><button data-tab="focus" data-pro>초점</button><button data-tab="expo" data-pro>노출</button><button data-tab="dist" data-pro>거리</button><button data-tab="fmt"><span data-pro>센서</span><span data-simple>화면비</span></button></div>
+        <div class="ptabs seg kr" role="tablist"><button data-tab="lens">렌즈</button><button data-tab="focus" data-pro>초점</button><button data-tab="expo" data-pro>노출</button><button data-tab="dist" data-pro>거리</button><button data-tab="fmt"><span data-pro>카메라</span><span data-simple>화면비</span></button></div>
         <div class="ptab" data-tab="lens">
           <div class="kit" data-pro><select id="kitSel" aria-label="렌즈 키트"></select></div>
           <div class="bigval"><output id="fOut"></output><span class="eq" id="eqOut"></span></div>
@@ -2342,11 +2342,12 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
           <div class="cmp" id="cmpViz"></div>
         </div>
         <div class="ptab" data-tab="fmt">
-          <div class="kit" data-pro><select id="sensorSel" aria-label="카메라 센서"></select></div>
+          <div class="kit" data-pro><select id="camBrand" aria-label="카메라 브랜드"></select></div>
+          <div class="kit" data-pro><select id="sensorSel" aria-label="카메라"></select></div>
           <p class="sum" id="sensorSum" data-pro></p>
           <div class="lh"><span class="mini">화면비</span><div class="seg" id="aspectSeg" role="group" aria-label="화면비"></div></div>
           <div class="lh" data-pro><span class="mini">프레임레이트</span><div class="seg" id="fpsSeg"></div></div>
-          <button class="btn sm ghost engopen" data-engtab="cam" data-pro>센서 비교 · 화각 계산기</button>
+          <button class="btn sm ghost engopen" data-engtab="cam" data-pro>카메라 비교 · 화각 계산기</button>
         </div>
       </section>
 
@@ -2641,51 +2642,253 @@ const ASPECTS = [{ k: '16:9', v: 16 / 9 }, { k: '2.39:1', v: 2.39 }, { k: '1.85:
 const STOPS = [1.0, 1.4, 2, 2.8, 4, 5.6, 8, 11, 16, 22, 32];
 const PRIMES = [8, 10, 12, 14, 16, 18, 21, 24, 28, 35, 40, 50, 65, 75, 85, 100, 135, 180, 200, 300];
 const SQUEEZES = [1, 1.33, 1.5, 1.8, 2];
-// active image area in mm for the named recording mode
-const SENSORS = [
-  { id: 'ff', name: '풀프레임 (스틸 기준)', mode: '36 × 24', w: 36, h: 24 },
-  { id: 'alexalf', name: 'ARRI ALEXA Mini LF', mode: '4.5K LF Open Gate', w: 36.70, h: 25.54 },
-  { id: 'alexa35', name: 'ARRI ALEXA 35', mode: '4.6K 3:2 Open Gate', w: 27.99, h: 19.22 },
-  { id: 'alexamini', name: 'ARRI ALEXA Mini', mode: '3.4K Open Gate', w: 28.25, h: 18.17 },
-  { id: 'venice2', name: 'Sony VENICE 2', mode: '8.6K 3:2 FF', w: 36.2, h: 24.1 },
-  { id: 'fx', name: 'Sony FX3 · FX6 · A7S III', mode: 'FF', w: 35.6, h: 23.8 },
-  { id: 'vraptor', name: 'RED V-RAPTOR 8K VV', mode: '8K 17:9', w: 40.96, h: 21.60 },
-  { id: 'komodo', name: 'RED KOMODO 6K', mode: '6K 17:9 S35', w: 27.03, h: 14.26 },
-  { id: 'c70', name: 'Canon C70 · C300 Mk III', mode: '4K S35 DGO', w: 26.2, h: 13.8 },
-  { id: 'bm6k', name: 'Blackmagic Pocket 6K', mode: '6K 16:9 S35', w: 23.10, h: 12.99 },
-  { id: 'bm4k', name: 'Blackmagic Pocket 4K', mode: '4K MFT', w: 18.96, h: 10.00 },
-  { id: 'apsc', name: 'APS-C (Sony · Fujifilm)', mode: '23.5 × 15.6', w: 23.5, h: 15.6 },
-  { id: 'mft', name: '마이크로포서드 (GH6 · GH7)', mode: '17.3 × 13.0', w: 17.3, h: 13.0 },
-  { id: 's16', name: '슈퍼 16mm 필름', mode: 'S16', w: 12.52, h: 7.41 },
-  { id: 'iphone', name: 'iPhone 15 Pro 메인 (근사)', mode: '1/1.28형 · 실제 6.86mm', w: 9.8, h: 7.35 },
-];
-// more cameras. "Full frame" is not one size: each camera (and each recording mode) uses its own active area, so the same lens frames
-// differently — e.g. 35 mm is 36.0 mm wide on a still camera, 36.7 on an ALEXA Mini LF, 40.96 on a RED VV, 38.1 on a C500 Mk II.
-SENSORS.push(
-  { id: 'alexa65', name: 'ARRI ALEXA 65', mode: '6.5K Open Gate', w: 54.12, h: 25.58 },
-  { id: 'burano', name: 'Sony BURANO', mode: '8.6K 3:2 FF', w: 35.9, h: 24.0 },
-  { id: 'fx9', name: 'Sony FX9', mode: '6K FF 16:9', w: 35.7, h: 18.8 },
-  { id: 'fx30', name: 'Sony FX30', mode: 'S35 (APS-C)', w: 23.3, h: 15.5 },
-  { id: 'c500', name: 'Canon C500 Mk II', mode: '5.9K FF', w: 38.1, h: 20.1 },
-  { id: 'c400', name: 'Canon C400', mode: '6K FF', w: 36.0, h: 19.0 },
-  { id: 'r5c', name: 'Canon EOS R5 C', mode: '8K FF', w: 36.0, h: 19.0 },
-  { id: 'vraps35', name: 'RED V-RAPTOR [X] 8K S35', mode: '8K 17:9 S35', w: 26.21, h: 13.82 },
-  { id: 'ursacine', name: 'Blackmagic URSA Cine 12K LF', mode: '12K 3:2 Open Gate', w: 35.64, h: 23.32 },
-  { id: 'bmcc6k', name: 'Blackmagic Cinema Camera 6K · PYXIS 6K', mode: '6K 3:2 Open Gate', w: 36.0, h: 24.0 },
-  { id: 'ursa12k', name: 'Blackmagic URSA Mini Pro 12K', mode: '12K 17:9 S35', w: 27.03, h: 14.25 },
-  { id: 's1h', name: 'Panasonic S1H · S5 II', mode: '6K 3:2 FF', w: 35.6, h: 23.8 },
-  { id: 'z9', name: 'Nikon Z9 · Z8', mode: 'FX 8K', w: 35.9, h: 20.2 },
-  { id: 'r4d', name: 'DJI Ronin 4D 6K', mode: '6K FF', w: 35.9, h: 24.0 },
-  { id: 'gfx', name: 'Fujifilm GFX100 II (중형)', mode: 'GF 4:3', w: 43.8, h: 32.9 },
-  { id: 's35film', name: '35mm 필름 4퍼프 (Super 35)', mode: 'S35 4-perf', w: 24.89, h: 18.66 },
-  { id: 'film3p', name: '35mm 필름 3퍼프', mode: 'S35 3-perf', w: 24.89, h: 13.87 },
-  // the same body in another recording mode uses a different part of the sensor
-  { id: 'alexa35uhd', name: 'ARRI ALEXA 35', mode: '4K 16:9', w: 24.88, h: 14.00 },
-  { id: 'alexalfuhd', name: 'ARRI ALEXA Mini LF', mode: 'UHD 16:9', w: 31.68, h: 17.82 },
-  { id: 'alexamini43', name: 'ARRI ALEXA Mini', mode: '2.8K 4:3 (아나모픽)', w: 23.76, h: 17.82 });
-// which shelf each camera sits on in the picker
-const SENSOR_GROUP = s => ({ ff: '기준', iphone: '기타', gfx: '기타', s16: '필름', s35film: '필름', film3p: '필름', apsc: '미러리스 · 사진', mft: '미러리스 · 사진', z9: '미러리스 · 사진', s1h: '미러리스 · 사진', r5c: '미러리스 · 사진' })[s.id]
-  || (s.w >= 34 ? '시네마 풀프레임 · LF' : '시네마 Super 35 이하');
+// cameras by brand. Each entry is one camera in one recording mode: the ACTIVE image area in mm that the mode uses (not the
+// marketing class), from the makers' published specs. "Full frame" is not one size: 36.0 mm on a still camera, 36.7 on an
+// ALEXA Mini LF, 40.96 on a RED VV, 38.1 on a C500 Mk II, so the same lens frames differently on each.
+// ~ = the maker gives no active area for the mode, so the size of its format is used (marked 근사 in the panel).
+// iso: the camera whose ISO steps it shares. Photo bodies use the whole sensor; a camera that crops for video says so in its mode.
+const CAM_BRANDS = ['일반 규격', 'Apple', 'ARRI', 'Blackmagic Design', 'Canon', 'Digital Bolex', 'DJI', '필름', 'Freefly', 'Fujifilm', 'Hasselblad', 'Kinefinity',
+  'Leica', 'Mamiya', 'Nikon', 'OM System · Olympus', 'Panasonic', 'Panavision', 'Pentax', 'Phantom', 'Phase One', 'RED', 'Sigma', 'Sony', 'Z CAM'];
+const SENSORS = [];
+// cam(brand, name prefix, line, rows): row = [id, model, mode, w, h, extra]
+const cam = (b, pre, l, rows) => rows.forEach(([id, m, mode, w, h, x]) => SENSORS.push({ id, name: (pre ? pre + ' ' : '') + m, mode, w, h, b, l, ...(x || {}) }));
+const FFS = '센서 전체 (풀프레임)', APS = '센서 전체 (APS-C)', M43 = '센서 전체 (포서드)', GF = '센서 전체 (중형 44×33)', MF54 = '센서 전체 (중형 54×40)';
+cam('일반 규격', '', '규격', [
+  ['ff', '풀프레임 (36×24)', '스틸 사진 기준 36 × 24', 36, 24],
+  ['apsc', 'APS-C (23.5×15.6)', 'Sony · Fujifilm · Nikon 계열', 23.5, 15.6],
+  ['apscc', 'APS-C Canon (22.3×14.9)', 'Canon 계열', 22.3, 14.9],
+  ['mft', '마이크로포서드 (17.3×13)', '포서드 계열', 17.3, 13.0],
+  ['one', '1형 (13.2×8.8)', '1인치형 센서', 13.2, 8.8]]);
+cam('Apple', 'Apple', '스마트폰', [
+  ['iphone', 'iPhone 15 Pro · 16 Pro 메인 (근사)', '1/1.28형 · 실제 초점거리 6.86mm', 9.8, 7.35, { approx: 1 }]]);
+cam('ARRI', 'ARRI', '시네마', [
+  ['alexa265', 'ALEXA 265', '6.5K Open Gate', 54.12, 25.58, { iso: 'alexa65', res: [6560, 3100] }],
+  ['alexa265c', 'ALEXA 265', '5.1K 크롭', 42.24, 25.58, { iso: 'alexa65' }],
+  ['alexa65', 'ALEXA 65', '6.5K Open Gate', 54.12, 25.58],
+  ['alexa35', 'ALEXA 35', '4.6K 3:2 Open Gate', 27.99, 19.22],
+  ['alexa35uhd', 'ALEXA 35', '4K 16:9', 24.88, 14.00],
+  ['alexa35x', 'ALEXA 35 Xtreme', '4.6K 3:2 Open Gate', 27.99, 19.22, { iso: 'alexa35', res: [4608, 3164] }],
+  ['alexalf', 'ALEXA Mini LF', '4.5K LF Open Gate', 36.70, 25.54],
+  ['alexalfuhd', 'ALEXA Mini LF', 'UHD 16:9', 31.68, 17.82],
+  ['alexalf0', 'ALEXA LF', '4.5K LF Open Gate', 36.70, 25.54, { iso: 'alexalf', res: [4448, 3096] }],
+  ['alexamini', 'ALEXA Mini', '3.4K Open Gate', 28.25, 18.17],
+  ['alexamini32', 'ALEXA Mini', '3.2K 16:9', 26.40, 14.85, { iso: 'alexamini', res: [3200, 1800] }],
+  ['alexamini43', 'ALEXA Mini', '2.8K 4:3 (아나모픽)', 23.76, 17.82],
+  ['alexasxt', 'ALEXA SXT', '3.4K Open Gate', 28.25, 18.17, { iso: 'alexamini', res: [3424, 2202] }],
+  ['alexaxt', 'ALEXA XT', '3.4K Open Gate', 28.25, 18.17, { iso: 'alexamini', res: [3424, 2202] }],
+  ['alexaxt169', 'ALEXA XT · ALEXA', '2.8K 16:9 (HD)', 23.76, 13.37, { iso: 'alexamini' }],
+  ['amira', 'AMIRA', '3.2K 16:9', 26.40, 14.85, { iso: 'alexamini', res: [3200, 1800] }]]);
+cam('Blackmagic Design', 'Blackmagic', '시네마', [
+  ['ursacine17k', 'URSA Cine 17K 65', '17K 65mm Open Gate', 50.81, 23.32, { iso: 'ursacine', res: [17520, 8040] }],
+  ['ursacine', 'URSA Cine 12K LF', '12K 3:2 Open Gate', 35.64, 23.32],
+  ['bmcc6k', 'Cinema Camera 6K', '6K 3:2 Open Gate', 36.0, 24.0],
+  ['pyxis6k', 'PYXIS 6K', '6K 3:2 Open Gate', 36.0, 24.0, { iso: 'bmcc6k', res: [6048, 4032] }],
+  ['ursa12k', 'URSA Mini Pro 12K', '12K 17:9 S35', 27.03, 14.25],
+  ['ursa46g2', 'URSA Mini Pro 4.6K G2', '4.6K 16:9 S35', 25.34, 14.25, { iso: 'ursa12k', res: [4608, 2592] }],
+  ['ursa46', 'URSA Mini 4.6K', '4.6K 16:9 S35', 25.34, 14.25, { iso: 'ursa12k', res: [4608, 2592] }],
+  ['ursa4k', 'URSA Mini 4K', '4K S35', 21.12, 11.88, { iso: 'ursa12k' }],
+  ['ursabg2', 'URSA Broadcast G2', '6K 16:9', 23.10, 12.99, { iso: 'bm6k', res: [6144, 3456] }],
+  ['bmpc4k', 'Production Camera 4K', '4K S35', 21.12, 11.88, { iso: 'ursa12k' }],
+  ['bmcc25', 'Cinema Camera 2.5K (2012)', '2.5K', 15.81, 8.88, { iso: 'bm4k' }]]);
+cam('Blackmagic Design', 'Blackmagic', '포켓 · 소형', [
+  ['bm6k', 'Pocket Cinema Camera 6K', '6K 16:9 S35', 23.10, 12.99],
+  ['bm6kpro', 'Pocket Cinema Camera 6K Pro · 6K G2', '6K 16:9 S35', 23.10, 12.99, { iso: 'bm6k', res: [6144, 3456] }],
+  ['bm4k', 'Pocket Cinema Camera 4K', '4K MFT', 18.96, 10.00],
+  ['bmpcc', 'Pocket Cinema Camera (1세대)', 'HD S16', 12.48, 7.02, { iso: 'bm4k', res: [1920, 1080] }],
+  ['bmmicro', 'Micro Cinema Camera', 'HD S16', 12.48, 7.02, { iso: 'bm4k', res: [1920, 1080] }]]);
+cam('Canon', 'Canon EOS', '시네마 EOS', [
+  ['c400', 'C400', '6K FF', 36.0, 19.0, { res: [6000, 3164] }],
+  ['c80', 'C80', '6K FF', 36.0, 19.0, { iso: 'c400', res: [6000, 3164] }],
+  ['c50', 'C50', '7K 3:2 Open Gate', 36.0, 24.0, { iso: 'c400', approx: 1 }],
+  ['c500', 'C500 Mark II', '5.9K FF', 38.1, 20.1],
+  ['c700ff', 'C700 FF', '5.9K FF', 38.1, 20.1, { iso: 'c500', res: [5952, 3140] }],
+  ['c70', 'C70', '4K DCI S35', 26.2, 13.8],
+  ['c300iii', 'C300 Mark III', '4K DCI S35', 26.2, 13.8, { iso: 'c70' }],
+  ['c300ii', 'C300 Mark II', '4K DCI S35', 26.2, 13.8, { iso: 'c70' }],
+  ['c200', 'C200', '4K DCI S35', 26.2, 13.8, { iso: 'c70' }],
+  ['c100ii', 'C100 Mark II', 'HD S35', 24.6, 13.8, { iso: 'c70' }],
+  ['c300', 'C300', 'HD S35', 24.6, 13.8, { iso: 'c70' }]]);
+cam('Canon', 'Canon EOS', '미러리스 EOS R', [
+  ['r5c', 'R5 C', '8K FF', 36.0, 19.0],
+  ['canr1', 'R1', FFS, 36.0, 24.0, { iso: 'r5c' }], ['canr3', 'R3', FFS, 36.0, 24.0, { iso: 'r5c' }],
+  ['canr5ii', 'R5 Mark II', FFS, 36.0, 24.0, { iso: 'r5c' }], ['canr5', 'R5', FFS, 36.0, 24.0, { iso: 'r5c' }],
+  ['canr6iii', 'R6 Mark III', FFS, 36.0, 24.0, { iso: 'r5c' }], ['canr6ii', 'R6 Mark II', FFS, 35.9, 23.9, { iso: 'r5c' }],
+  ['canr6', 'R6', FFS, 35.9, 23.9, { iso: 'r5c' }], ['canr8', 'R8', FFS, 35.9, 23.9, { iso: 'r5c' }],
+  ['canr', 'R', FFS, 36.0, 24.0, { iso: 'r5c' }], ['canrp', 'RP', FFS, 35.9, 24.0, { iso: 'r5c' }],
+  ['canr7', 'R7', '센서 전체 (APS-C 1.6x)', 22.3, 14.8, { iso: 'r5c' }], ['canr10', 'R10', '센서 전체 (APS-C 1.6x)', 22.3, 14.9, { iso: 'r5c' }],
+  ['canr50v', 'R50 V', '센서 전체 (APS-C 1.6x)', 22.3, 14.9, { iso: 'r5c' }], ['canr50', 'R50', '센서 전체 (APS-C 1.6x)', 22.3, 14.9, { iso: 'r5c' }],
+  ['canr100', 'R100', '센서 전체 (APS-C 1.6x)', 22.3, 14.9, { iso: 'r5c' }]]);
+cam('Canon', 'Canon EOS', 'DSLR', [
+  ['can1dx3', '1D X Mark III', FFS, 36.0, 24.0, { iso: 'r5c' }],
+  ['can5d4', '5D Mark IV', '센서 전체 (4K 동영상은 1.74배 크롭)', 36.0, 24.0, { iso: 'r5c' }],
+  ['can6d2', '6D Mark II', FFS, 35.9, 24.0, { iso: 'r5c' }],
+  ['can90d', '90D', '센서 전체 (APS-C 1.6x)', 22.3, 14.8, { iso: 'r5c' }]]);
+cam('Digital Bolex', 'Digital Bolex', '시네마', [
+  ['d16', 'D16', '2K 16:9 (2048×1152)', 11.26, 6.34, { iso: 's16', res: [2048, 1152] }]]);
+cam('DJI', 'DJI', '시네마 · 짐벌', [
+  ['r4d8k', 'Ronin 4D 8K (Zenmuse X9-8K)', '8K FF', 36.0, 24.0, { iso: 'r4d', approx: 1 }],
+  ['r4d', 'Ronin 4D 6K (Zenmuse X9-6K)', '6K FF', 35.9, 24.0]]);
+cam('DJI', 'DJI', '드론 · 소형', [
+  ['inspire3', 'Inspire 3 (Zenmuse X9-8K Air)', '8K FF', 36.0, 24.0, { iso: 'r4d', approx: 1 }],
+  ['djix7', 'Inspire 2 (Zenmuse X7)', '6K S35', 23.5, 15.7, { iso: 'r4d' }],
+  ['mavic3', 'Mavic 3 Pro · Cine (Hasselblad 카메라)', '센서 전체 (포서드)', 17.3, 13.0, { iso: 'r4d' }],
+  ['pocket3', 'Osmo Pocket 3', '센서 전체 (1형)', 13.2, 8.8, { iso: 'iphone' }]]);
+cam('필름', '', '필름', [
+  ['imax', 'IMAX 15/70 필름', '15-perf 70mm', 70.41, 52.63, { iso: 's35film' }],
+  ['film65', '65mm 필름 5퍼프', '5-perf 65mm', 52.48, 23.01, { iso: 's35film' }],
+  ['vista', 'VistaVision 8퍼프', '8-perf 35mm (가로 주행)', 37.72, 24.92, { iso: 's35film' }],
+  ['still35', '35mm 스틸 필름 (135)', '36 × 24', 36.0, 24.0, { iso: 's35film' }],
+  ['s35film', '35mm 필름 4퍼프 (Super 35)', 'S35 4-perf', 24.89, 18.66],
+  ['film3p', '35mm 필름 3퍼프', 'S35 3-perf', 24.89, 13.87],
+  ['film2p', '35mm 필름 2퍼프 (테크니스코프)', 'S35 2-perf', 24.89, 9.35, { iso: 's35film' }],
+  ['academy', '35mm 아카데미', 'Academy 4-perf', 21.95, 16.00, { iso: 's35film' }],
+  ['s16', '슈퍼 16mm 필름', 'S16', 12.52, 7.41],
+  ['std16', '16mm 필름 (표준)', '16mm', 10.26, 7.49, { iso: 's16' }],
+  ['s8', '슈퍼 8 필름', 'Super 8', 5.79, 4.01, { iso: 's16' }],
+  ['film645', '120 필름 6×4.5', '6×4.5 (56 × 41.5)', 56.0, 41.5, { iso: 's35film' }],
+  ['film67', '120 필름 6×7', '6×7 (56 × 70, 공칭)', 56.0, 70.0, { iso: 's35film' }]]);
+cam('Freefly', 'Freefly', '고속 시네마', [
+  ['embers5k', 'Ember S5K', '5K S35 (5120×4096)', 23.04, 18.43, { res: [5120, 4096] }]]);
+cam('Fujifilm', 'Fujifilm', '시네마 · 중형', [
+  ['eterna55', 'GFX ETERNA 55', 'GF 4:3 Open Gate', 43.8, 32.9, { iso: 'gfx' }],
+  ['gfx', 'GFX100 II', 'GF 4:3', 43.8, 32.9],
+  ['gfx100s2', 'GFX100S II', GF, 43.8, 32.9, { iso: 'gfx' }], ['gfx100s', 'GFX100S', GF, 43.8, 32.9, { iso: 'gfx' }],
+  ['gfx100', 'GFX100', GF, 43.8, 32.9, { iso: 'gfx' }], ['gfx100rf', 'GFX100RF (렌즈 일체형)', GF, 43.8, 32.9, { iso: 'gfx' }],
+  ['gfx50s2', 'GFX50S II', GF, 43.8, 32.9, { iso: 'gfx' }]]);
+cam('Fujifilm', 'Fujifilm', 'X 시리즈 (APS-C)', [
+  ['xh2s', 'X-H2S', APS, 23.5, 15.6, { iso: 'fx30' }], ['xh2', 'X-H2', APS, 23.5, 15.6, { iso: 'fx30' }],
+  ['xt5', 'X-T5', APS, 23.5, 15.6, { iso: 'fx30' }], ['xt50', 'X-T50', APS, 23.5, 15.6, { iso: 'fx30' }],
+  ['xt4', 'X-T4', APS, 23.5, 15.6, { iso: 'fx30' }], ['xs20', 'X-S20', APS, 23.5, 15.6, { iso: 'fx30' }],
+  ['xm5', 'X-M5', APS, 23.5, 15.6, { iso: 'fx30' }], ['xe5', 'X-E5', APS, 23.5, 15.6, { iso: 'fx30' }],
+  ['x100vi', 'X100VI (렌즈 일체형)', APS, 23.5, 15.6, { iso: 'fx30' }]]);
+cam('Hasselblad', 'Hasselblad', '중형', [
+  ['x2d2', 'X2D II 100C', GF, 43.8, 32.9, { iso: 'gfx' }], ['x2d', 'X2D 100C', GF, 43.8, 32.9, { iso: 'gfx' }],
+  ['x1d2', 'X1D II 50C', GF, 43.8, 32.9, { iso: 'gfx' }], ['h907x', '907X & CFV 100C', GF, 43.8, 32.9, { iso: 'gfx' }],
+  ['h6d100', 'H6D-100c', MF54, 53.4, 40.0, { iso: 'gfx' }], ['h6d50', 'H6D-50c', GF, 43.8, 32.9, { iso: 'gfx' }]]);
+cam('Kinefinity', 'Kinefinity', '시네마', [
+  ['mavoedge8k', 'MAVO Edge 8K', '8K 3:2 FF', 36.0, 24.0, { iso: 'bmcc6k', res: [8192, 5456] }],
+  ['mavoedge6k', 'MAVO Edge 6K', '6K 3:2 FF', 36.0, 24.0, { iso: 'bmcc6k', res: [6016, 3984] }],
+  ['mavolf2', 'MAVO mark2 LF', '6K 3:2 FF', 36.0, 24.0, { iso: 'bmcc6k', res: [6016, 3984] }],
+  ['mavolf', 'MAVO LF', '6K 3:2 FF', 36.0, 24.0, { iso: 'bmcc6k', res: [6016, 3984] }],
+  ['mavos35', 'MAVO mark2 S35', '6K 3:2 S35 Open Gate', 24.0, 16.0, { iso: 'bmcc6k', res: [6144, 4016] }]]);
+cam('Leica', 'Leica', '미러리스', [
+  ['sl3', 'SL3', FFS, 36.0, 24.0, { iso: 's1h' }], ['sl3s', 'SL3-S', FFS, 36.0, 24.0, { iso: 's1h' }],
+  ['sl2', 'SL2', FFS, 36.0, 24.0, { iso: 's1h' }], ['sl2s', 'SL2-S', FFS, 36.0, 24.0, { iso: 's1h' }],
+  ['q3', 'Q3 (렌즈 일체형)', FFS, 36.0, 24.0, { iso: 's1h' }], ['leicas3', 'S3 (중형)', '센서 전체 (45 × 30)', 45.0, 30.0, { iso: 'gfx' }]]);
+cam('Mamiya', 'Mamiya', '중형', [
+  ['credo80', '645DF+ · Leaf Credo 80', MF54, 53.7, 40.3, { iso: 'gfx' }],
+  ['mamiyazd', 'ZD', '센서 전체 (48 × 36)', 48.0, 36.0, { iso: 'gfx' }],
+  ['mamiya645', '645 (필름)', '6×4.5 (56 × 41.5)', 56.0, 41.5, { iso: 's35film' }],
+  ['mamiya67', 'RZ67 · RB67 · Mamiya 7 (필름)', '6×7 (56 × 70, 공칭)', 56.0, 70.0, { iso: 's35film' }]]);
+cam('Nikon', 'Nikon', '시네마 · 미러리스', [
+  ['nikzr', 'ZR', '6K 16:9 (R3D NE)', 35.9, 20.2, { iso: 'z9', res: [6048, 3402] }],
+  ['z9', 'Z9', 'FX 8K', 35.9, 20.2], ['z8', 'Z8', 'FX 8K', 35.9, 20.2, { iso: 'z9' }],
+  ['z6iii', 'Z6III', FFS, 35.9, 23.9, { iso: 'z9' }], ['z6ii', 'Z6II', FFS, 35.9, 23.9, { iso: 'z9' }],
+  ['z7ii', 'Z7II', FFS, 35.9, 23.9, { iso: 'z9' }], ['zf', 'Zf', FFS, 35.9, 23.9, { iso: 'z9' }],
+  ['z5ii', 'Z5II', FFS, 35.9, 23.9, { iso: 'z9' }], ['z5', 'Z5', FFS, 35.9, 23.9, { iso: 'z9' }],
+  ['z50ii', 'Z50II', '센서 전체 (DX)', 23.5, 15.7, { iso: 'z9' }], ['zfc', 'Zfc', '센서 전체 (DX)', 23.5, 15.7, { iso: 'z9' }],
+  ['z30', 'Z30', '센서 전체 (DX)', 23.5, 15.7, { iso: 'z9' }]]);
+cam('Nikon', 'Nikon', 'DSLR', [
+  ['d6', 'D6', FFS, 35.9, 23.9, { iso: 'z9' }], ['d850', 'D850', FFS, 35.9, 23.9, { iso: 'z9' }],
+  ['d780', 'D780', FFS, 35.9, 23.9, { iso: 'z9' }], ['d500', 'D500', '센서 전체 (DX)', 23.5, 15.7, { iso: 'z9' }]]);
+cam('OM System · Olympus', '', '미러리스 (포서드)', [
+  ['om1ii', 'OM System OM-1 Mark II', M43, 17.3, 13.0, { iso: 'mft' }], ['om1', 'OM System OM-1', M43, 17.3, 13.0, { iso: 'mft' }],
+  ['om3', 'OM System OM-3', M43, 17.3, 13.0, { iso: 'mft' }], ['om5', 'OM System OM-5', M43, 17.3, 13.0, { iso: 'mft' }],
+  ['em1x', 'Olympus OM-D E-M1X', M43, 17.3, 13.0, { iso: 'mft' }], ['em1iii', 'Olympus OM-D E-M1 Mark III', M43, 17.3, 13.0, { iso: 'mft' }],
+  ['em5iii', 'Olympus OM-D E-M5 Mark III', M43, 17.3, 13.0, { iso: 'mft' }], ['em10iv', 'Olympus OM-D E-M10 Mark IV', M43, 17.3, 13.0, { iso: 'mft' }]]);
+cam('Panasonic', 'Panasonic', '시네마', [
+  ['eva1', 'AU-EVA1', '5.7K S35', 24.60, 12.97, { iso: 's1h', res: [5720, 3016] }],
+  ['varicamlt', 'VariCam LT', '4K S35', 24.6, 13.8, { iso: 's1h', approx: 1 }],
+  ['varicam35', 'VariCam 35', '4K S35', 24.6, 13.8, { iso: 's1h', approx: 1 }],
+  ['bs1h', 'LUMIX BS1H', '6K 3:2 FF', 35.6, 23.8, { iso: 's1h', res: [5952, 3968] }],
+  ['bgh1', 'LUMIX BGH1', M43, 17.3, 13.0, { iso: 'mft' }]]);
+cam('Panasonic', 'Panasonic LUMIX', '미러리스 풀프레임', [
+  ['s1h', 'S1H', '6K 3:2 FF', 35.6, 23.8],
+  ['s1ii', 'S1II', FFS, 35.6, 23.8, { iso: 's1h' }], ['s1iie', 'S1IIE', FFS, 35.6, 23.8, { iso: 's1h' }],
+  ['s1rii', 'S1RII', FFS, 35.8, 23.9, { iso: 's1h' }], ['s5ii', 'S5II · S5IIX', FFS, 35.6, 23.8, { iso: 's1h' }],
+  ['s9', 'S9', FFS, 35.6, 23.8, { iso: 's1h' }], ['s5', 'S5', FFS, 35.6, 23.8, { iso: 's1h' }],
+  ['s1', 'S1', FFS, 35.6, 23.8, { iso: 's1h' }], ['s1r', 'S1R', FFS, 36.0, 24.0, { iso: 's1h' }]]);
+cam('Panasonic', 'Panasonic LUMIX', '미러리스 포서드', [
+  ['gh7', 'GH7', M43, 17.3, 13.0, { iso: 'mft' }], ['gh6', 'GH6', M43, 17.3, 13.0, { iso: 'mft' }],
+  ['gh5ii', 'GH5 II', M43, 17.3, 13.0, { iso: 'mft' }], ['gh5s', 'GH5S', M43, 17.3, 13.0, { iso: 'mft' }],
+  ['gh5', 'GH5', M43, 17.3, 13.0, { iso: 'mft' }], ['g9ii', 'G9 II', M43, 17.3, 13.0, { iso: 'mft' }],
+  ['g9', 'G9', M43, 17.3, 13.0, { iso: 'mft' }]]);
+cam('Panavision', 'Panavision', '시네마', [
+  ['dxl2', 'Millennium DXL2', '8K VV (RED MONSTRO)', 40.96, 21.60, { iso: 'vraptor', res: [8192, 4320] }]]);
+cam('Pentax', 'Pentax', 'DSLR · 중형', [
+  ['p645z', '645Z', '센서 전체 (중형 44×33)', 43.8, 32.8, { iso: 'gfx' }],
+  ['k1ii', 'K-1 Mark II', FFS, 35.9, 24.0, { iso: 'z9' }],
+  ['k3iii', 'K-3 Mark III', APS, 23.3, 15.5, { iso: 'z9' }],
+  ['kp', 'KP', APS, 23.5, 15.6, { iso: 'z9' }], ['kf', 'KF', APS, 23.5, 15.6, { iso: 'z9' }]]);
+cam('Phantom', 'Phantom', '고속 시네마', [
+  ['flex4k', 'Flex4K', '4K 16:9', 27.6, 15.5, { iso: 'komodo', res: [4096, 2304] }],
+  ['veo4k', 'VEO4K 990 · 590', '4K 16:9', 27.6, 15.5, { iso: 'komodo', res: [4096, 2304] }],
+  ['tmx7510', 'TMX 7510', '1280 × 800', 23.7, 14.8, { iso: 'komodo', res: [1280, 800] }],
+  ['v2640', 'v2640', '2048 × 1952', 27.65, 26.35, { iso: 'komodo', res: [2048, 1952] }]]);
+cam('Phase One', 'Phase One', '중형', [
+  ['iq4150', 'IQ4 150MP', MF54, 53.4, 40.0, { iso: 'gfx' }],
+  ['iq4100t', 'IQ4 100MP Trichromatic', MF54, 53.4, 40.0, { iso: 'gfx' }],
+  ['iq3100', 'IQ3 100MP', MF54, 53.7, 40.4, { iso: 'gfx' }]]);
+cam('RED', 'RED', 'DSMC3 (현행)', [
+  ['vraptorx', 'V-RAPTOR [X] 8K VV', '8K 17:9 VV', 40.96, 21.60, { iso: 'vraptor', res: [8192, 4320] }],
+  ['vraptor', 'V-RAPTOR 8K VV', '8K 17:9', 40.96, 21.60],
+  ['vraptorxl', 'V-RAPTOR XL 8K VV', '8K 17:9 VV', 40.96, 21.60, { iso: 'vraptor', res: [8192, 4320] }],
+  ['vraps35', 'V-RAPTOR [X] 8K S35', '8K 17:9 S35', 26.21, 13.82],
+  ['komodox', 'KOMODO-X 6K', '6K 17:9 S35', 27.03, 14.26, { iso: 'komodo', res: [6144, 3240] }],
+  ['komodo', 'KOMODO 6K', '6K 17:9 S35', 27.03, 14.26]]);
+cam('RED', 'RED', 'DSMC2 · 이전', [
+  ['monstro', 'DSMC2 MONSTRO 8K VV', '8K 17:9 VV', 40.96, 21.60, { iso: 'vraptor', res: [8192, 4320] }],
+  ['helium', 'DSMC2 HELIUM 8K S35', '8K 17:9 S35', 29.90, 15.77, { iso: 'vraptor', res: [8192, 4320] }],
+  ['gemini', 'DSMC2 GEMINI 5K S35', '5K 3:2 S35', 30.72, 18.00, { iso: 'vraptor', res: [5120, 3000] }],
+  ['dragonx', 'DSMC2 DRAGON-X 6K S35', '6K 17:9 S35', 30.72, 15.80, { iso: 'vraptor', res: [6144, 3160] }],
+  ['scarletw', 'SCARLET-W 5K', '5K 17:9', 25.60, 13.50, { iso: 'vraptor', res: [5120, 2700] }],
+  ['raven', 'RAVEN 4.5K', '4.5K 17:9', 23.04, 10.80, { iso: 'vraptor', res: [4608, 2160] }],
+  ['epicmx', 'EPIC-M MYSTERIUM-X 5K', '5K 17:9', 27.7, 14.6, { iso: 'vraptor', res: [5120, 2700] }],
+  ['redonemx', 'RED ONE MYSTERIUM-X', '4.5K', 24.2, 12.5, { iso: 'vraptor' }]]);
+cam('Sigma', 'Sigma', '미러리스', [
+  ['sigmafp', 'fp', FFS, 35.9, 23.9, { iso: 'fx' }], ['sigmafpl', 'fp L', FFS, 35.7, 23.8, { iso: 'fx' }],
+  ['sigmabf', 'BF', FFS, 35.9, 23.9, { iso: 'fx', approx: 1 }],
+  ['sdqh', 'sd Quattro H', '센서 전체 (APS-H)', 26.7, 17.9, { iso: 'fx' }]]);
+cam('Sony', 'Sony', '시네마 라인', [
+  ['venice2', 'VENICE 2 8K', '8.6K 3:2 FF', 36.2, 24.1],
+  ['venice26k', 'VENICE 2 6K', '6K 3:2 FF', 35.9, 24.0, { iso: 'venice2', res: [6048, 4032] }],
+  ['venice', 'VENICE', '6K 3:2 FF', 35.9, 24.0, { iso: 'venice2', res: [6048, 4032] }],
+  ['burano', 'BURANO', '8.6K 3:2 FF', 35.9, 24.0],
+  ['fx9', 'FX9', '6K FF 16:9', 35.7, 18.8],
+  ['fx6', 'FX6', FFS, 35.6, 23.8, { iso: 'fx' }],
+  ['fx', 'FX3', FFS, 35.6, 23.8],
+  ['fx2', 'FX2', FFS, 35.9, 23.9, { iso: 'fx' }],
+  ['fr7', 'FR7', FFS, 35.6, 23.8, { iso: 'fx' }],
+  ['fx30', 'FX30', 'S35 (APS-C)', 23.3, 15.5],
+  ['f55', 'PMW-F55', '4K S35', 24.0, 12.7, { iso: 'fx9', approx: 1 }],
+  ['f5', 'PMW-F5', '4K S35', 24.0, 12.7, { iso: 'fx9', approx: 1 }],
+  ['fs7', 'PXW-FS7 · FS7 II', '4K S35', 24.0, 12.7, { iso: 'fx9', approx: 1 }],
+  ['fs5', 'PXW-FS5 · FS5 II', '4K S35', 24.0, 12.7, { iso: 'fx9', approx: 1 }],
+  ['fs700', 'NEX-FS700', '4K S35', 23.6, 13.3, { iso: 'fx9', approx: 1 }]]);
+cam('Sony', 'Sony', '알파 풀프레임', [
+  ['sa1ii', 'α1 II', FFS, 35.9, 24.0, { iso: 'fx' }], ['sa1', 'α1', FFS, 35.9, 24.0, { iso: 'fx' }],
+  ['sa9iii', 'α9 III', FFS, 35.6, 23.8, { iso: 'fx' }], ['sa7v', 'α7 V', FFS, 35.9, 23.9, { iso: 'fx' }],
+  ['sa7iv', 'α7 IV', FFS, 35.9, 23.9, { iso: 'fx' }], ['sa7siii', 'α7S III', FFS, 35.6, 23.8, { iso: 'fx' }],
+  ['sa7sii', 'α7S II', FFS, 35.6, 23.8, { iso: 'fx' }], ['sa7rv', 'α7R V', FFS, 35.7, 23.8, { iso: 'fx' }],
+  ['sa7riv', 'α7R IV', FFS, 35.7, 23.8, { iso: 'fx' }], ['sa7iii', 'α7 III', FFS, 35.6, 23.8, { iso: 'fx' }],
+  ['sa7cii', 'α7C II', FFS, 35.9, 23.9, { iso: 'fx' }], ['sa7cr', 'α7CR', FFS, 35.7, 23.8, { iso: 'fx' }],
+  ['zve1', 'ZV-E1', FFS, 35.6, 23.8, { iso: 'fx' }]]);
+cam('Sony', 'Sony', '알파 APS-C', [
+  ['sa6700', 'α6700', APS, 23.3, 15.5, { iso: 'fx30' }], ['sa6400', 'α6400', APS, 23.5, 15.6, { iso: 'fx30' }],
+  ['zve10ii', 'ZV-E10 II', APS, 23.3, 15.5, { iso: 'fx30' }], ['zve10', 'ZV-E10', APS, 23.5, 15.6, { iso: 'fx30' }]]);
+cam('Z CAM', 'Z CAM', '시네마', [
+  ['e2f8ii', 'E2-F8 Mark II', '8K FF', 35.9, 24.0, { iso: 'bmcc6k' }],
+  ['e2f8', 'E2-F8', '8K FF', 35.97, 23.98, { iso: 'bmcc6k' }],
+  ['e2f6ii', 'E2-F6 Mark II', '6K FF', 35.9, 24.0, { iso: 'bmcc6k' }],
+  ['e2f6pro', 'E2-F6 Pro', '6K FF', 37.09, 24.75, { iso: 'bmcc6k' }],
+  ['e2f6', 'E2-F6', '6K FF', 36.0, 24.0, { iso: 'bmcc6k', approx: 1 }],
+  ['e2s6ii', 'E2-S6 Mark II', '6K S35', 23.5, 15.7, { iso: 'bmcc6k' }],
+  ['e2s6', 'E2-S6', '6K S35', 23.4, 15.67, { iso: 'bmcc6k' }],
+  ['e2m4', 'E2-M4', '4K 포서드', 17.3, 13.0, { iso: 'mft', approx: 1 }]]);
+// the picker's shelves inside a brand, in order
+const camLines = b => [...new Set(SENSORS.filter(x => x.b === b).map(x => x.l))];
+const camShort = x => { const p = x.b === '일반 규격' || x.b === '필름' || x.b === 'OM System · Olympus' ? '' : x.name.startsWith(x.b) ? x.b : x.name.split(' ')[0];
+  return p && x.name.startsWith(p + ' ') ? x.name.slice(p.length + 1) : x.name; };
 const FF_DIAG = Math.hypot(36, 24);
 // lens kits: focal lengths and fastest T-stop per manufacturer line-ups; circle = nominal image circle (mm) of the format they cover
 const KITS = [
@@ -3118,6 +3321,7 @@ const ENG = {
 const SENSOR_RES = { alexalf: [4448, 3096], alexa35: [4608, 3164], alexamini: [3424, 2202], alexa65: [6560, 3100], venice2: [8640, 5760], vraptor: [8192, 4320],
   vraps35: [8192, 4320], komodo: [6144, 3240], bm6k: [6144, 3456], bm4k: [4096, 2160], ursa12k: [12288, 6480], ursacine: [12288, 8040], bmcc6k: [6048, 4032],
   c500: [5952, 3140], s1h: [5952, 3968], alexa35uhd: [4096, 2304], alexalfuhd: [3840, 2160], alexamini43: [2880, 2160] };
+SENSORS.forEach(x => { if (x.res && !SENSOR_RES[x.id]) SENSOR_RES[x.id] = x.res; });
 /* ---------- vectors & cameras ---------- */
 const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
 const cross = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
@@ -4088,7 +4292,7 @@ const CAMERA_ISO = {
   ursa12k: { list: [200, 400, 800, 1600, 3200], native: [800] }, s1h: { list: [200, 400, 640, 1600, 4000, 6400], native: [640, 4000] },
   r4d: { list: [200, 400, 800, 1600, 5000, 10000], native: [800, 5000] }, s35film: { list: [50, 200, 250, 500], native: [] }, film3p: { list: [50, 200, 250, 500], native: [] },
 };
-const isoInfo = () => CAMERA_ISO[(state.sensor || SENSORS[0]).id] || { list: ISOS, native: [] };
+const isoInfo = () => { const S = state.sensor || SENSORS[0]; return CAMERA_ISO[S.id] || CAMERA_ISO[S.iso] || { list: ISOS, native: [] }; };
 const isoNear = (want, info = isoInfo()) => info.list.reduce((b, x) => Math.abs(Math.log(x / want)) < Math.abs(Math.log(b / want)) ? x : b, info.list[0]);
 const ISOS = [200, 400, 800, 1280, 1600, 3200], SHUTTERS = [360, 270, 180, 90, 45], NDS = [0, 1, 2, 3, 4, 5, 6, 7], WBS = [2700, 3200, 4300, 5600, 6500], FPS_LIST = [23.976, 24, 25, 29.97, 30, 48, 50, 60, 120];
 const fpsNow = () => (state && state.fps) || 24;
@@ -7649,7 +7853,7 @@ function shotTable() {
     return [`S${String(i + 1).padStart(2, '0')}`, sp.cast, sp.text[0], sp.text[1], fmt(s.f, s.f < 20 ? 1 : 0) + 'mm', stopTxt(s.N), `${s.shutter ?? 180}° (1/${shutterSpeed(s.shutter ?? 180)})`, fmt(sp.o.hf / DEG) + '°', sp.dist, `${fmt(sp.cp.ratio, 2)}× (배경 +${fmtM(sp.cp.B)})`, fmt(s.cam.y, 2) + 'm',
       `${fmt(s.cam.pan, 0)}° / ${fmt(s.cam.tilt, 0)}° / ${fmt(s.cam.roll, 0)}°`, fmtM(sp.o.fd), sp.mv.ko, ...endCols(s), s.dur, s.action, s.dialogue, s.note].map(v => String(v ?? '').replace(/\s+/g, ' ')); });
   const cast = castKeys().filter(k => k === 'A' || state.shots.some(x => x[k] && x[k].on)).map(k => `${k}${castName(k) !== k ? ' ' + castName(k) : ''} (${castType(k)})`).join(', ');
-  const meta = [state.title, `시간대: ${todLabel()}`, `${fpsNow()}fps`, `배역: ${cast}`, `센서: ${S.name} ${fmt(S.w, 2)}×${fmt(S.h, 2)}mm · ${state.aspect}${state.squeeze > 1 ? ` · 아나모픽 ${state.squeeze}x` : ''} · 렌즈: ${KIT().name}`];
+  const meta = [state.title, `시간대: ${todLabel()}`, `${fpsNow()}fps`, `배역: ${cast}`, `카메라: ${S.name} (${S.mode}) ${fmt(S.w, 2)}×${fmt(S.h, 2)}mm · ${state.aspect}${state.squeeze > 1 ? ` · 아나모픽 ${state.squeeze}x` : ''} · 렌즈: ${KIT().name}`];
   return { meta, head, rows };
 }
 // no clipboard (iframe, http, old Safari): show the text in settings, focused and selected, so a long-press copy is one step
@@ -8032,20 +8236,30 @@ function fullFrame(s) {
 }
 // every camera stays on the −z side of the A–B line, the side S01 sets (180° rule); S03 and S04 are a matched OTS / reverse
 
-/* ---------- sensor: picked in the camera panel (센서 tab); a new project starts on full frame ---------- */
-$('#sensorSel').innerHTML = ['기준', '시네마 풀프레임 · LF', '시네마 Super 35 이하', '미러리스 · 사진', '필름', '기타'].map(g => `<optgroup label="${g}">${SENSORS.filter(x => SENSOR_GROUP(x) === g)
-  .map(x => `<option value="${x.id}">${x.name} · ${fmt(x.w, 2)}×${fmt(x.h, 2)}mm</option>`).join('')}</optgroup>`).join('');
-// changing the sensor keeps each shot's focal length (the view gets wider or tighter); the toast offers to convert for the same view instead
+/* ---------- camera: picked by brand, then model and recording mode, in the camera panel (카메라 tab); a new project starts on 36×24 ---------- */
+// the brand list only browses: the camera changes when a model is picked
+const camBrandOf = S => (SENSORS.find(x => x.id === S.id) || {}).b || '일반 규격';
+let camBrowse = null, camSid = null; // the brand being looked through, until a model is picked (or another project brings its own camera)
+$('#camBrand').innerHTML = CAM_BRANDS.map(b => `<option value="${esc(b)}">${esc(b)} (${SENSORS.filter(x => x.b === b).length})</option>`).join('');
+function fillCamSel(b) { const S = SENSOR(), sel = $('#sensorSel'), mine = SENSORS.some(x => x.id === S.id && x.b === b);
+  const ln = camLines(b), opt = x => `<option value="${x.id}">${esc(camShort(x))} · ${esc(x.mode)} · ${fmt(x.w, 2)}×${fmt(x.h, 2)}mm${x.approx ? ' (근사)' : ''}</option>`;
+  sel.innerHTML = (mine ? '' : `<option value="" disabled>${esc(b)} 카메라 고르기</option>`)
+    + (!SENSORS.some(x => x.id === S.id) && b === camBrandOf(S) ? `<option value="${esc(S.id)}">${esc(S.name)}</option>` : '') // an older project's own size
+    + (ln.length > 1 ? ln.map(l => `<optgroup label="${esc(l)}">${SENSORS.filter(x => x.b === b && x.l === l).map(opt).join('')}</optgroup>`).join('') : SENSORS.filter(x => x.b === b).map(opt).join(''));
+  sel.dataset.b = b + '|' + S.id; }
+$('#camBrand').addEventListener('change', e => { camBrowse = e.target.value; syncSensorSel(); });
+// changing the camera keeps each shot's focal length (the view gets wider or tighter); the toast offers to convert for the same view instead
 $('#sensorSel').addEventListener('change', e => { const nx = SENSORS.find(x => x.id === e.target.value); if (!nx) return;
-  const oldIw = imageArea().iw, before = state.shots.map(sh => sh.f); state.sensor = { ...nx };
+  camBrowse = null; const oldIw = imageArea().iw, before = state.shots.map(sh => sh.f); state.sensor = { ...nx };
   state.shots.forEach(sh => { sh.iso = isoNear(sh.iso || 800); });
   state.shots.forEach(sh => { sh.f = roundF(kitF(sh.f)); sh.N = Math.max(sh.N, maxT(KIT(), sh.f)); }); buildTicks(); vsz = null; changed(true, true);
-  toast(`${nx.name.split(' (')[0]} 센서로 바꿨어요`, { label: '같은 화각으로 환산', ms: 6000, action: () => { const k = imageArea().iw / oldIw;
+  toast(`카메라: ${nx.name} · ${nx.mode}`, { label: '같은 화각으로 환산', ms: 6000, action: () => { const k = imageArea().iw / oldIw;
     state.shots.forEach((sh, i) => { sh.f = roundF(kitF(before[i] * k)); sh.N = Math.max(sh.N, maxT(KIT(), sh.f)); }); buildTicks(); changed(true, true); } }); });
-function syncSensorSel() { const S = SENSOR(), sel = $('#sensorSel');
-  if (!sel.querySelector(`option[value="${S.id}"]`)) sel.insertAdjacentHTML('beforeend', `<option value="${S.id}">${S.name}</option>`); // an older project's custom size
-  if (document.activeElement !== sel) sel.value = S.id;
-  $('#sensorSum').textContent = `크롭 ${fmt(FF_DIAG / Math.hypot(S.w, S.h), 2)}x · ${S.mode}`; }
+function syncSensorSel() { const S = SENSOR(), sel = $('#sensorSel'), bs = $('#camBrand'); if (camSid !== S.id) { camSid = S.id; camBrowse = null; } const b = camBrowse || camBrandOf(S);
+  if (document.activeElement !== bs && bs.value !== b) bs.value = b;
+  if (sel.dataset.b !== b + '|' + S.id) fillCamSel(b);
+  if (document.activeElement !== sel) sel.value = sel.querySelector(`option[value="${CSS.escape(S.id)}"]`) ? S.id : '';
+  $('#sensorSum').textContent = `센서 ${fmt(S.w, 2)}×${fmt(S.h, 2)}mm · 크롭 ${fmt(FF_DIAG / Math.hypot(S.w, S.h), 2)}x · ${S.mode}${S.approx ? ' · 이 모드의 실제 영역이 공개되지 않아 형식 크기로 근사' : ''}`; }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && pane) openPane(null); });
 
 /* ---------- glue ---------- */
@@ -9390,8 +9604,10 @@ function engClose(fromHistory) { if ($('#engModal').hidden) return; $('#engModal
   if (!fromHistory && history.state && history.state.eng) try { history.back(); } catch (e) {} }
 addEventListener('popstate', () => engClose(true));
 const ef = (k, lab, unit = '', o = {}) => `<label class="ef"><span>${lab}</span><span class="efi"><input type="number" inputmode="decimal" data-ek="${k}" value="${+(+eng[k]).toFixed(o.d ?? 3)}" step="${o.step || 'any'}" min="${o.min ?? 0}"${o.max ? ` max="${o.max}"` : ''}><i>${unit}</i></span></label>`;
-const es = (k, lab, opts) => `<label class="ef"><span>${lab}</span><select data-ek="${k}">${opts.map(([v, t]) => `<option value="${v}"${String(eng[k]) === String(v) ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
-const engSensOpts = (none) => (none ? [['', '비교 안 함']] : []).concat(SENSORS.map(x => [x.id, `${x.name} · ${x.mode}`]));
+const es = (k, lab, opts) => { const o = ([v, t]) => `<option value="${v}"${String(eng[k]) === String(v) ? ' selected' : ''}>${t}</option>`; let h = '', g = null;
+  for (const x of opts) { if (x[2] !== g) { if (g) h += '</optgroup>'; g = x[2]; if (g) h += `<optgroup label="${g}">`; } h += o(x); } if (g) h += '</optgroup>';
+  return `<label class="ef"><span>${lab}</span><select data-ek="${k}">${h}</select></label>`; };
+const engSensOpts = (none) => (none ? [['', '비교 안 함']] : []).concat(CAM_BRANDS.flatMap(b => SENSORS.filter(x => x.b === b).map(x => [x.id, `${camShort(x)} · ${x.mode}`, b])));
 const er = (k, v, note = '') => `<div class="er"><span>${k}</span><b>${v}</b>${note ? `<small>${note}</small>` : ''}</div>`;
 const engAct = (id, t, primary) => `<button class="btn sm${primary ? ' primary' : ''}" data-eact="${id}">${t}</button>`;
 // the diagrams are drawn in their own units (mm, %): their labels are sized so they read at the panel's 11px whatever the scale
