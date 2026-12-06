@@ -198,6 +198,8 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .jside .lh > .ax-host,.jside .lh > input{grid-column:1/-1;grid-row:2;min-width:0}
 .jfoot{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 @media (max-width:520px){ .jgrid{grid-template-columns:84px minmax(0,1fr)} .bodymap{width:84px} }
+/* upright phones: 샷 and 스토리보드 live in the top bar; the bottom bar keeps the tools */
+@media (max-width:719px) and (orientation:portrait){ #rail :is(button[data-pane="shot"],#navBoard),#rail .ax-host:is(:has(+ button[data-pane="shot"]),[data-for="navBoard"]){display:none!important} }
 .posebar .psep{flex:none;width:1px;margin:6px 4px;background:var(--line)}
 .posebar button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .addgrid button.sunbtn::before{content:"☀";background:rgba(255,194,74,.2);color:#D9901A}
@@ -2180,6 +2182,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <div class="meta"><span class="savest" id="saveState" aria-live="polite"></span><span id="sceneMeta"></span></div>
     </div>
     <div class="actions">
+      <button class="btn icon phtop" id="topShot" type="button" aria-label="샷" title="샷" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M3.5 9l2-5 15 1.5-1.2 3.5M8.5 4.5l-1.5 4.5M13.5 5l-1.5 4"/></svg></button>
+      <button class="btn icon phtop" id="topBoard" type="button" aria-label="스토리보드" title="스토리보드" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4" width="7.5" height="7" rx="1.5"/><rect x="13" y="4" width="7.5" height="7" rx="1.5"/><rect x="3.5" y="13" width="7.5" height="7" rx="1.5"/><rect x="13" y="13" width="7.5" height="7" rx="1.5"/></svg></button>
       <div class="hist"><button class="btn icon" id="undoBtn" title="실행 취소 (⌘Z)" aria-label="실행 취소" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="btn icon" id="redoBtn" title="다시 실행 (⌘⇧Z)" aria-label="다시 실행" disabled><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div>
       <button class="btn infobtn" id="infoBtn" type="button" aria-haspopup="dialog" aria-expanded="false" title="샷 정보: 메모 · 촬영 순서 · 테크비즈 · 센서"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg>샷 정보</button>
       <button class="btn cmdbtn" id="cmdBtn" type="button" title="도구 검색: 도구 · 패널 · 내보내기 · 설정을 이름으로 찾아 실행"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>검색<kbd id="cmdKey">Ctrl K</kbd></button>
@@ -8174,7 +8178,7 @@ function placeDrawer() { $('#drawer').style.bottom = ''; $('#app').classList.tog
 function openPane(p) { const mini = false; if (p === 'person' && selObj && selObj.kind === 'subj') poseK = castK = selObj.k; if (p === 'person') poseSig = ''; if (p && !pane && small()) { let st = 'peek'; try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && (phone.matches || shortH.matches)); $('#app').classList.toggle('paneon', !!p && !mini); 
   document.querySelectorAll('.pane').forEach(x => x.hidden = x.dataset.pane !== p);
   if (p === 'person') syncPose();
-  document.querySelectorAll('#rail button').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === p));
+  document.querySelectorAll('#rail button').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === p)); $('#topShot').setAttribute('aria-pressed', p === 'shot');
   if (p) { $('#drawerTitle').textContent = PANES[p]; $('#drawerIcon').innerHTML = $(`#rail button[data-pane="${p}"] svg`).outerHTML; placeDrawer(); }
   // asking for a panel (C / L / T / H, a tab, the palette) beats the picked thing's view; autoInspect re-applies the picked view after this
   if (!p || (inspFocus && !inspFocus.startsWith(p + ':'))) { inspFocus = null; inspFocusSel = false; } inspRender();
@@ -9548,11 +9552,15 @@ const saveState = (t, cls = '') => { const el = $('#saveState'); if (!el) return
 function syncSaveState() { if (sharedView) saveState('저장 전 · 공유받은 프로젝트', 'bad'); else if (!projId) saveState(''); else if (!/저장/.test($('#saveState').textContent)) saveState('저장됨', 'ok'); }
 { const sync0 = syncShared; syncShared = function () { const r = sync0.apply(this, arguments); syncSaveState(); return r; }; }
 // storyboard tab mirrors the board/edit switch in the header
-function syncNav() { $('#navBoard').setAttribute('aria-pressed', view === 'board');
+function syncNav() { $('#navBoard').setAttribute('aria-pressed', view === 'board'); $('#topBoard').setAttribute('aria-pressed', view === 'board');
   document.querySelectorAll('#dTabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.dpane === pane)); }
 { const sv0 = setView; setView = function (v) { const r = sv0.apply(this, arguments); syncNav(); return r; }; }
 { const op0 = openPane; openPane = function (p) { const r = op0.apply(this, arguments); syncNav(); return r; }; }
 $('#navBoard').onclick = () => setView(view === 'board' ? 'edit' : 'board');
+// upright phones: 샷 and 스토리보드 sit in the top bar, so the bottom bar keeps only the tools
+const syncPhTop = () => { const on = phone.matches; $('#topShot').hidden = $('#topBoard').hidden = !on; }; syncPhTop(); phone.addEventListener('change', syncPhTop);
+$('#topShot').onclick = () => { if (view === 'board') setView('edit'); openPane(pane === 'shot' ? null : 'shot'); };
+$('#topBoard').onclick = () => $('#navBoard').click();
 // a tool tab pressed while the storyboard is showing goes back to the set first
 $('#rail').addEventListener('click', e => { if (view === 'board' && e.target.closest('button[data-pane]')) setView('edit'); }, true);
 $('#dTabs').addEventListener('click', e => { const b = e.target.closest('[data-dpane]'); if (b && b.dataset.dpane !== pane) openPane(b.dataset.dpane); });

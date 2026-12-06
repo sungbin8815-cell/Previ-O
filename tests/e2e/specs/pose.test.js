@@ -65,3 +65,15 @@ test('인물 동작 on an upright phone: a tab in the bottom bar and the small p
   assert.ok(await p.evaluate(() => { const m = document.querySelector('#poseBody .bodymap').getBoundingClientRect(); return m.width > 60 && m.right <= innerWidth; }), 'the body map fits');
   await p.screenshot({ path: path.join(OUT, 'pose-phone.png') }); assert.deepEqual(errs, []);
 });
+
+test('upright phone: 샷 and 스토리보드 sit in the top bar, the bottom bar keeps the tools', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  const vis = sel => p.evaluate(sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 ? Math.round(r.top) : null; }, sel);
+  for (const id of ['topShot', 'topBoard']) { const y = await vis(`.ax-host[data-for="${id}"]`) ?? await vis('#' + id); assert.ok(y !== null && y < 60, id + ' in the top bar: ' + y); }
+  const bottom = await p.evaluate(() => [...document.querySelectorAll('#rail .ax-host, #rail > button')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.textContent.trim().replace(/\s+/g, '')));
+  assert.ok(!bottom.some(t => t.startsWith('샷') || t.startsWith('스토리보드')), bottom.join());
+  assert.ok(bottom.some(t => t.startsWith('인물')), bottom.join());
+  await p.evaluate(() => $('#topShot').click()); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => pane), 'shot');
+  await p.evaluate(() => $('#topBoard').click()); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => view), 'board');
+  await p.screenshot({ path: path.join(OUT, 'phone-topbar.png') }); assert.deepEqual(errs, []);
+});
