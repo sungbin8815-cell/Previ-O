@@ -191,6 +191,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 @media (max-width:520px){ .ov-rig{top:86px} }
 @media (max-height:520px){ .ov-rig{top:42px;left:8px} .ov-rig.r{left:auto;right:8px} .rigbar{width:min(258px,calc(100vw - 24px));padding:4px 8px} }
 .posebar button{border:0;background:transparent;color:var(--ink);font-size:var(--fs-2);padding:8px 12px;border-radius:var(--r-3);white-space:nowrap}
+.posebar .psep{flex:none;width:1px;margin:6px 4px;background:var(--line)}
 .posebar button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .addgrid button.sunbtn::before{content:"☀";background:rgba(255,194,74,.2);color:#D9901A}
 .sunedit{border-color:#FFC24A}
@@ -3393,6 +3394,46 @@ function torsoGeo(f, child) { const key = (f ? 'f' : 'm') + (child ? 'c' : ''); 
   for (let r = 0; r <= R; r++) { const t = r / R, q = sec(t); for (let n = 0; n <= N; n++) { const a = Math.PI + n / N * Math.PI * 2; pos.push(Math.sin(a) * q[0], t - 0.5, Math.cos(a) * q[1] + q[2]); } }
   for (let r = 0; r < R; r++) for (let n = 0; n < N; n++) { const a = r * (N + 1) + n, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); g.userData.shared = true; return gl.torso[key] = g; }
+// a rounded block: superellipse rings [height 0–1, half width, half depth, forward offset] closed at both ends, height −0.5 to 0.5
+function blockGeo(name, rings) { gl.blocks = gl.blocks || {}; if (gl.blocks[name]) return gl.blocks[name];
+  const N = 36, p = 2.8, pos = [], idx = [], e = 2 / p, sg = v => Math.sign(v) * Math.pow(Math.abs(v), e);
+  // Catmull-Rom between the given rings, so the sides curve evenly with no terraces
+  const K = i => rings[Math.max(0, Math.min(rings.length - 1, i))], cr = (p0, p1, p2, p3, u) => 0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u * u * u);
+  const fine = []; for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < 6; j++) { const u = j / 6; fine.push([0, 1, 2, 3].map(q => q ? Math.max(0, cr(K(i - 1)[q], K(i)[q], K(i + 1)[q], K(i + 2)[q], u)) : K(i)[0] + (K(i + 1)[0] - K(i)[0]) * u)); }
+  fine.push(rings[rings.length - 1]); const last = fine[fine.length - 1];
+  const all = [[fine[0][0], 0, 0, fine[0][3]], ...fine, [last[0], 0, 0, last[3]]];
+  for (const [y, w, d, z] of all) for (let n = 0; n <= N; n++) { const a = n / N * Math.PI * 2; pos.push(sg(Math.sin(a)) * w, y - 0.5, sg(Math.cos(a)) * d + z); }
+  for (let r = 0; r < all.length - 1; r++) for (let n = 0; n < N; n++) { const a = r * (N + 1) + n, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); g.userData.shared = true; return gl.blocks[name] = g; }
+// the head: a unit egg, a little fuller at the crown than at the chin
+const eggR = t => Math.sqrt(Math.max(0, 1 - t * t)) * (1 + 0.1 * t);
+function headEggGeo() { if (gl.egg) return gl.egg; const pts = [];
+  for (let i = 0; i <= 32; i++) { const t = -Math.cos(i / 32 * Math.PI); pts.push(new THREE.Vector2(Math.max(1e-4, eggR(t)), t)); }
+  const g = new THREE.LatheGeometry(pts, 40); g.userData.shared = true; return gl.egg = g; }
+// faces: dots for eyes and lines for the mouth and brows, as [latitude, longitude] in radians on the head (right side positive)
+const FACE_EYE = 0.14;
+const EXPRS = { smile: '웃음', calm: '무표정', sad: '슬픔', wow: '놀람', angry: '화남' };
+const EXPR_EN = { smile: 'smiling', calm: 'with a neutral expression', sad: 'looking sad', wow: 'looking surprised', angry: 'looking angry' };
+const EXPR_KO = { smile: '웃는 얼굴', calm: '무표정', sad: '슬픈 얼굴', wow: '놀란 얼굴', angry: '화난 얼굴' };
+function faceShape(expr) { const E = FACE_EYE, arc = (w, y0, bend, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n * 2 - 1; return [y0 - bend * (1 - u * u), u * w]; });
+  const both = l => [l, l.map(([a, b]) => [a, -b])];
+  switch (EXPRS[expr] ? expr : 'smile') {
+    case 'calm': return { eye: 0.012, lines: [arc(0.26, -0.36, 0)] };
+    case 'sad': return { eye: 0.012, lines: [arc(0.3, -0.46, -0.1), ...both([[E + 0.2, 0.5], [E + 0.27, 0.18]])] };
+    case 'wow': return { eye: 0.016, lines: [Array.from({ length: 17 }, (_, i) => { const a = i / 16 * Math.PI * 2; return [-0.4 + Math.sin(a) * 0.1, Math.cos(a) * 0.085]; })] };
+    case 'angry': return { eye: 0.012, lines: [arc(0.26, -0.42, -0.05), ...both([[E + 0.24, 0.52], [E + 0.15, 0.16]])] };
+    default: return { eye: 0.012, lines: [arc(0.44, -0.2, 0.2, 16)] };
+  } }
+// the face as meshes on an egg of radii rx, ry, rz: small flattened eyes and thin tubes, lifted off the surface
+function faceGeo(expr, rx, ry, rz) { const key = [expr || 'smile', rx, ry, rz].map(v => typeof v === 'number' ? v.toFixed(4) : v).join('/'); gl.faces = gl.faces || {}; if (gl.faces[key]) return gl.faces[key];
+  const sh = faceShape(expr), on = ([la, lo], lift = 0.0022) => { const t = Math.sin(la), r = eggR(t), p = v3(rx * r * Math.sin(lo), ry * t, rz * r * Math.cos(lo));
+    const n = v3(p.x / (rx * rx), p.y / (ry * ry), p.z / (rz * rz)).normalize(); return { p: p.addScaledVector(n, lift), n }; };
+  const out = [], sc = rx / 0.08;
+  for (const sd of [-1, 1]) { const { p, n } = on([FACE_EYE, sd * 0.36]), e = new THREE.SphereGeometry(1, 16, 12); e.scale(sh.eye * sc * 0.78, sh.eye * sc, 0.0035 * sc);
+    e.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(v3(0, 0, 1), n)); e.translate(p.x, p.y, p.z); e.userData.shared = true; out.push(e); }
+  for (const l of sh.lines) { const tg = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(l.map(q => on(q).p)), 32, 0.0032 * sc, 6, false); tg.userData.shared = true; out.push(tg);
+    for (const q of [l[0], l[l.length - 1]]) { const c = on(q).p, s = new THREE.SphereGeometry(0.0032 * sc, 8, 6); s.translate(c.x, c.y, c.z); s.userData.shared = true; out.push(s); } }
+  return gl.faces[key] = out; }
 function glCharacter(s, k) {
   if (s[k].pose === 'lie' && castOf(k).who !== 'dog') { // built standing, then laid on its back: (x, y, z) → (x, z + 0.12, LIE_Z − y), as in skeleton()
     const sb = s[k], o = new THREE.Group(), inner = glCharacter({ ...s, [k]: { ...sb, pose: 'stand', x: 0, z: 0, face: 0 } }, k);
@@ -3425,43 +3466,46 @@ function glCharacter(s, k) {
     const col = new THREE.Mesh(gl.geo.torus, mat([0.75, 0.12, 0.1], 0.5)), nd = P('hd').sub(P('ch')).normalize(); col.position.copy(P('nk').lerp(P('ch'), 0.2)); col.quaternion.setFromUnitVectors(v3(0, 0, 1), nd); col.scale.setScalar(0.075 * S); put(col);
     return toonOutline(g); }
   const toon = mat; mat = softMat;
-  // a jointed artist's mannequin with true human proportions (head about 1/7.5 of the height), no face: satin shells in the cast
-  // member's colour shaped like muscle groups, graphite ball joints, and a glossy visor band round the head at eye height on the
-  // front only (its top edge in the cast colour), so the facing reads from any side. Body type from sex, age, height and build.
+  // a wooden artist's mannequin in true human proportions: a chest block the shoulder balls sink into, a short waist, a pelvis
+  // block, barrel limbs between ball joints, paddle hands and a short neck under an egg head with a drawn face (two dots and a
+  // mouth), which shows where the figure looks and how it feels. Every part takes the cast member's colour; body type from sex,
+  // age, height and build.
   const child = sk.child, f = sk.f, build = BUILDS[c.build] ? c.build : 'normal', bw = { slim: 0.88, normal: 1, fit: 1.04, muscle: 1.12, big: 1.2 }[build];
-  const ws = sk.wsh * bw, wh = sk.whp * bw, tint = castRGB(k), col = tint.map(v => 0.2 + v * 0.62);
-  const satin = (rgb, rough, metal = 0, key = '') => { const id = 'mq' + key + rgb.map(v => v.toFixed(3)).join(',') + rough + metal; let m = gl.charMats[id];
-    if (!m) { m = new THREE.MeshStandardMaterial({ roughness: rough, metalness: metal }); m.color.setRGB(...rgb); m.userData.shared = true; gl.charMats[id] = m; } return m; };
-  const shell = satin(col, 0.48), shellD = satin(col.map(v => v * 0.82), 0.5), joint = satin([0.11, 0.115, 0.125], 0.32, 0.45), visor = satin([0.015, 0.016, 0.02], 0.14, 0.25), trim = satin(tint.map(v => Math.min(1, 0.1 + v * 1.1)), 0.35, 0.1, 't');
-  const mid = (a, b, t) => P(a).lerp(P(b), t);
-  // torso: the shaped chest-to-hips shell, a waist joint, a pelvis
-  { const A = P('pv'), B = P('n0'), d = B.clone().sub(A), l = d.length(), o = new THREE.Mesh(torsoGeo(f, child), shell); o.position.copy(A).add(B).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(Y, d.normalize()); o.scale.set((ws + wh) / 2 * 0.96, l, (0.5 + bw / 2) * 0.94); put(o); }
-  if (build === 'big') sph(mid('ch', 'pv', 0.62).add(v3(0, 0, 0.035)), [0.14 * ws, 0.12, 0.12], shell);
-  sph(mid('pv', 'ch', 0.42), [0.118 * (ws + wh) / 2, 0.035, 0.082 * (0.5 + bw / 2)], joint);
-  along(mid('pv', 'ch', -0.28), mid('pv', 'ch', 0.3), 0.152 * wh, 0.1 * (0.5 + bw / 2), shell, 1.05);
-  // neck: a graphite column into a ball under the head
-  limb('n0', 'n1', 0.042 * ws, 0.036 * ws, shell, 0); sph('n1', 0.033 * ws, joint);
+  const ws = sk.wsh * bw, wh = sk.whp * bw, dz = 0.5 + bw / 2, tint = castRGB(k), col = tint.map(v => 0.2 + v * 0.62);
+  const satin = (rgb, rough, key = '') => { const id = 'mq' + key + rgb.map(v => v.toFixed(3)).join(',') + rough; let m = gl.charMats[id];
+    if (!m) { m = new THREE.MeshStandardMaterial({ roughness: rough, metalness: 0 }); m.color.setRGB(...rgb); m.userData.shared = true; gl.charMats[id] = m; } return m; };
+  const shell = satin(col, 0.55), joint = satin(col.map(v => v * 0.86), 0.5), ink = satin([0.018, 0.018, 0.02], 0.35, 'i');
+  const L0 = P('n0').distanceTo(P('pv')), uc = P('n0').sub(P('pv')).normalize(), up = P('ch').sub(P('pv')).normalize();
+  // a block along an axis, its right side towards the line from a to b; ring widths are metres for an average man
+  const block = (name, rings, from, to, ax, a, b, sx) => { const A = P('pv').addScaledVector(ax, from * L0), B = P('pv').addScaledVector(ax, to * L0);
+    const r = P(b).sub(P(a)); r.addScaledVector(ax, -r.dot(ax)); if (r.lengthSq() < 1e-6) r.set(1, 0, 0); r.normalize();
+    const fw = new THREE.Vector3().crossVectors(r, ax), o = new THREE.Mesh(blockGeo(name, rings), shell);
+    o.position.copy(A).add(B).multiplyScalar(0.5); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, ax, fw)); o.scale.set(sx, A.distanceTo(B), dz); put(o); o.receiveShadow = false; return o; }; // no self-shadow stripes on the broad blocks
+  // chest: widest across the shoulders, narrowing to the ribs; the shoulder balls sit half inside its top corners
+  block('chest', [[0, 0.075, 0.05, 0], [0.04, 0.118, 0.078, 0], [0.1, 0.13, 0.088, 0], [0.3, 0.145, 0.097, 0.004], [0.62, 0.172, 0.104, 0.01], [0.8, 0.186, 0.1, 0.006], [0.9, 0.176, 0.088, 0], [0.97, 0.13, 0.07, 0], [1, 0.07, 0.05, 0]],
+    0.5, 1.17, uc, 'shL', 'shR', ws);
+  if (build === 'big') sph(P('pv').addScaledVector(uc, 0.42 * L0).add(v3(0, 0, 0.04)), [0.13 * ws, 0.1, 0.1], shell);
+  block('waist', [[0, 0.088, 0.062, 0], [0.5, 0.084, 0.06, 0], [1, 0.088, 0.062, 0]], 0.12, 0.6, uc, 'hiL', 'hiR', (ws + wh) / 2);
+  // pelvis: shaped like shorts, the legs leaving from under its sides
+  block('pelvis', [[0, 0.07, 0.05, 0], [0.07, 0.12, 0.08, 0], [0.22, 0.155, 0.095, 0], [0.5, 0.165, 0.1, 0], [0.8, 0.15, 0.094, 0], [0.93, 0.13, 0.085, 0], [1, 0.07, 0.05, 0]],
+    -0.43, 0.2, up, 'hiL', 'hiR', wh);
+  // neck: short, from inside the chest top to under the jaw
+  { const top = P('pv').addScaledVector(uc, 1.1 * L0); limb(top, P('hd').add(v3(0, -0.08, 0.004)), 0.045 * ws, 0.04 * ws, shell, 0); }
   for (const sd of ['L', 'R']) {
-    // arms: smooth tapering segments between ball joints, real lengths and thicknesses; a plain hand
-    sph('sh' + sd, 0.048 * ws, joint); limb('sh' + sd, 'el' + sd, 0.043 * ws, 0.036 * ws, shell, 0); sph('el' + sd, 0.034 * ws, joint);
-    limb('el' + sd, 'ha' + sd, 0.034 * ws, 0.026 * ws, shell, 0); sph('ha' + sd, 0.024 * ws, joint);
-    { const H = P('ha' + sd), dir = H.clone().sub(P('el' + sd)).normalize(); sph(H.clone().addScaledVector(dir, 0.055), [0.03 * ws, 0.06, 0.017], shell, new THREE.Quaternion().setFromUnitVectors(Y, dir)); }
-    // legs: the same, thigh to knee to ankle, and a foot with a heel
-    sph('hi' + sd, 0.058 * wh, joint); limb('hi' + sd, 'kn' + sd, 0.074 * wh, 0.05 * wh, shell, 0); sph('kn' + sd, 0.048 * wh, joint);
-    limb('kn' + sd, 'an' + sd, 0.048 * wh, 0.032 * wh, shell, 0); sph('an' + sd, 0.031 * wh, joint);
-    along(P('an' + sd).add(v3(0, -0.04, -0.012)), P('to' + sd).add(v3(0, -0.014, 0)), 0.04 * wh, 0.027, shellD, 1.22); }
-  // the head: a real-size egg (about 15 cm wide, 23 cm tall, 20 cm deep) with a hint of the jaw, turned with the head rig
+    // arms: barrel segments between ball joints, a paddle hand
+    sph('sh' + sd, 0.052 * ws, joint); limb('sh' + sd, 'el' + sd, 0.042 * ws, 0.036 * ws, shell, 0); sph('el' + sd, 0.038 * ws, joint);
+    limb('el' + sd, 'ha' + sd, 0.034 * ws, 0.026 * ws, shell, 0); sph('ha' + sd, 0.028 * ws, joint);
+    { const H = P('ha' + sd), dir = H.clone().sub(P('el' + sd)).normalize(); sph(H.clone().addScaledVector(dir, 0.06), [0.034 * ws, 0.064, 0.016], shell, new THREE.Quaternion().setFromUnitVectors(Y, dir)); }
+    // legs: thigh, knee, shin, ankle and a shoe-shaped foot
+    sph('hi' + sd, 0.074 * wh, joint); limb('hi' + sd, 'kn' + sd, 0.072 * wh, 0.05 * wh, shell, 0); sph('kn' + sd, 0.052 * wh, joint);
+    limb('kn' + sd, 'an' + sd, 0.048 * wh, 0.032 * wh, shell, 0); sph('an' + sd, 0.034 * wh, joint);
+    along(P('an' + sd).add(v3(0, -0.04, -0.012)), P('to' + sd).add(v3(0, -0.014, 0)), 0.042 * wh, 0.028, shell, 1.22); }
+  // the head: an egg a little wider at the crown, turned with the head rig, with the face on its front
   const hd = P('hd'), hg = new THREE.Group(); hg.position.copy(hd); g.add(hg); into = hg;
   { const r = rigOf(sb); if (r) { hg.rotation.order = 'YXZ'; hg.rotation.set(-(r.hp || 0) * DEG, ((r.hy || 0) + (r.tw || 0)) * DEG, 0); } }
-  const hs = (child ? 0.97 : 1) * (f ? 0.95 : 1), RX = 0.077 * hs, RY = 0.112 * hs, RZ = 0.098 * hs, ey = (sk.eye - hd.y) || 0.02;
-  sph(v3(0, 0.004, -0.004), [RX, RY, RZ], shell);
-  sph(v3(0, -0.058 * hs, 0.022 * hs), [RX * 0.78, RY * 0.48, RZ * 0.72], shell);
-  // the visor: a rounded strap hugging the front of the head at eye level, capped at both ends, the cast colour along its top
-  { const arc = Math.PI * 1.12, vg = gl.visorGeo || (gl.visorGeo = (() => { const t = new THREE.TorusGeometry(1, 0.075, 12, 64, arc); t.rotateX(Math.PI / 2); t.rotateY(-Math.PI / 2 - arc / 2); t.userData.shared = true; return t; })());
-    const tg = gl.visorTrim || (gl.visorTrim = (() => { const t = new THREE.TorusGeometry(1, 0.03, 8, 64, arc * 0.96); t.rotateX(Math.PI / 2); t.rotateY(-Math.PI / 2 - arc * 0.48); t.userData.shared = true; return t; })());
-    const sx = RX * 1.05, sz = RZ * 1.06, o = new THREE.Mesh(vg, visor); o.scale.set(sx, 0.24, sz); o.position.set(0, ey, 0.006); put(o);
-    const t = new THREE.Mesh(tg, trim); t.scale.set(sx * 1.004, 0.32, sz * 1.004); t.position.set(0, ey + 0.016, 0.006); put(t);
-    for (const sd of [-1, 1]) { const a = arc / 2 * sd; sph(v3(Math.sin(a) * sx, ey, Math.cos(a) * sz + 0.006), [0.0065, 0.018, 0.0065], visor); } }
+  const hs = (child ? 0.97 : 1) * (f ? 0.95 : 1), RX = 0.08 * hs, RY = 0.116 * hs, RZ = 0.094 * hs, hc = ((sk.eye - hd.y) || 0.02) - RY * Math.sin(FACE_EYE);
+  { const o = new THREE.Mesh(headEggGeo(), shell); o.scale.set(RX, RY, RZ); o.position.set(0, hc, 0); put(o); }
+  { const fg = faceGeo(sb.expr, RX, RY, RZ); for (const m of fg) { const o = new THREE.Mesh(m, ink); o.position.set(0, hc, 0); put(o); } }
   return g;
 }
 
@@ -5050,13 +5094,13 @@ function renderScene(ctx, W, H, V, s, opt = {}) {
       ctx.beginPath(); ctx.ellipse(c.x, c.y, rr * 0.7, rr * 0.98, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); // a real-size head (about 1/7.5 of the height)
       const sphere = d => ({ x: hw.x + d.x * HR * 0.72, y: hw.y + d.y * HR * 0.98, z: hw.z + d.z * HR * 0.86 });
       const vis = (d, pt) => (d.x * (V.P.x - pt.x) + d.y * (V.P.y - pt.y) + d.z * (V.P.z - pt.z)) > 0;
-      const curve = fn => { ctx.beginPath(); let pen = false;
-        for (let t = -80; t <= 80; t += 8) { const d = fn(t * DEG), pt = sphere(d);
-          if (vis(d, pt)) { const qq = toC(pt); if (qq.z < 0.05) { pen = false; continue; } const p = scr(qq); pen ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); pen = true; } else pen = false; }
-        ctx.stroke(); };
-      // no face: a dark band round the front of the head at eye height shows where the figure looks
-      ctx.strokeStyle = '#0b0c0e'; ctx.globalAlpha = 1; ctx.lineWidth = Math.max(1.5, 0.022 * fp / hq.z);
-      curve(t => { const l = 0.18, cl = Math.cos(l); return { x: (rg.x * Math.sin(t) + fw.x * Math.cos(t)) * cl, y: Math.sin(l), z: (rg.z * Math.sin(t) + fw.z * Math.cos(t)) * cl }; });
+      // the face: two dots and a mouth (and brows) on the front of the head, from the same shapes as the 3D figure
+      const dirOf = ([la, lo]) => { const cl = Math.cos(la); return { x: (rg.x * Math.sin(lo) + fw.x * Math.cos(lo)) * cl, y: Math.sin(la), z: (rg.z * Math.sin(lo) + fw.z * Math.cos(lo)) * cl }; };
+      const at = q => { const d = dirOf(q), pt = sphere(d); if (!vis(d, pt)) return null; const qq = toC(pt); return qq.z < 0.05 ? null : scr(qq); };
+      const fs = faceShape(sb.expr), px = fp / hq.z;
+      ctx.strokeStyle = ctx.fillStyle = '#141416'; ctx.globalAlpha = 1; ctx.lineWidth = Math.max(1, 0.008 * px); ctx.lineCap = 'round';
+      for (const sd of [-1, 1]) { const p = at([FACE_EYE, sd * 0.36]); if (p) { ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1, fs.eye * px), 0, Math.PI * 2); ctx.fill(); } }
+      for (const l of fs.lines) { ctx.beginPath(); let pen = false; for (const q of l) { const p = at(q); if (!p) { pen = false; continue; } pen ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); pen = true; } ctx.stroke(); }
     } });
     if (opt.labels !== false) { const top = toC({ x: sb.x, y: sk.top + 0.2, z: sb.z }); if (top.z > 0.2) labels.push({ p: scr(top), t: label }); }
   };
@@ -6288,7 +6332,8 @@ function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget(
     $('#objName').textContent = sun ? '햇빛' : isS ? castLabel(selObj.k) : isP ? PROPS[o.type].name : lightLabel(o);
     document.querySelectorAll('#objBar [data-p]').forEach(b => b.hidden = !isP && !(isS && (b.id === 'oRotL' || b.id === 'oRotR')));
     document.querySelectorAll('#objBar [data-sj]').forEach(b => b.hidden = !isS); if (isS) { const dog = castOf(selObj.k).who === 'dog';
-      $('#poseBar').innerHTML = Object.entries(POSES).filter(([p]) => !dog || p === 'stand' || p === 'sit').map(([p, v]) => `<button data-pose="${p}" aria-pressed="${(o.pose || 'stand') === p}">${v.name}</button>`).join('') + (rigCan(o) ? `<button data-rig>세부 조절${rigOf(o) ? ' •' : ''}</button>` : ''); }
+      $('#poseBar').innerHTML = Object.entries(POSES).filter(([p]) => !dog || p === 'stand' || p === 'sit').map(([p, v]) => `<button data-pose="${p}" aria-pressed="${(o.pose || 'stand') === p}">${v.name}</button>`).join('') + (rigCan(o) ? `<button data-rig>세부 조절${rigOf(o) ? ' •' : ''}</button>` : '')
+        + (dog ? '' : '<i class="psep" aria-hidden="true"></i>' + Object.entries(EXPRS).map(([x, n]) => `<button data-expr="${x}" aria-pressed="${(o.expr || 'smile') === x}" title="표정">${n}</button>`).join('')); }
     syncRig(isS && o);
     $('#oEdit .lab').textContent = isP ? '크기' : '설정'; $('#oDel .lab').textContent = sun ? '끄기' : isS ? '빼기' : '삭제'; $('#oDel').hidden = isS && selObj.k === 'A';
     $('#oRotL').disabled = $('#oRotR').disabled = !!(isP && WALLED[o.type] && roomInfo()); ob.style.bottom = (cb.offsetHeight + 22) + 'px'; }
@@ -6300,6 +6345,7 @@ $('#oMove').onclick = () => { const o = findObj(selObj.id); startPlace(o.type, o
 $('#oDup').onclick = () => { const o = findObj(selObj.id); startPlace(o.type, null, o); };
 $('#oEdit').onclick = () => openPane(selObj.kind === 'prop' ? 'set' : selObj.kind === 'subj' ? 'shot' : 'light');
 $('#poseBar').addEventListener('click', e => { const o = selObj && findObj(selObj.id); if (!o) return; if (e.target.closest('[data-rig]')) { rigOpen = true; syncBars(); return; }
+  const x = e.target.closest('[data-expr]'); if (x) { if (x.dataset.expr === 'smile') delete o.expr; else o.expr = x.dataset.expr; changed(true, true); return; }
   const b = e.target.closest('[data-pose]'); if (!b) return; setPose(o, b.dataset.pose); changed(true, true); });
 $('#rigBar').addEventListener('input', e => { const el = e.target.closest('[data-rk]'), o = selObj && findObj(selObj.id); if (!el || !o) return; rigLock = true;
   const k = el.dataset.rk, v = +el.value, r = { ...(o.rig || {}) };
@@ -7626,7 +7672,7 @@ function promptParts(s, lang = 'en') {
     const fa = sb.face * DEG, toC = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z), da = Math.abs(((fa - toC) / DEG + 540) % 360 - 180), fi = da < 30 ? 0 : da < 75 ? 1 : da < 115 ? 2 : 3;
     const facing = (ko ? ['카메라를 정면으로 봄', '3/4 측면', '옆모습', '뒷모습'] : ['facing the camera', 'in three-quarter view', 'in profile', 'with their back to the camera'])[fi];
     const out = !q || Math.abs(q.x) > 1.05, pose = ko ? KO_POSE[sb.pose || 'stand'] : EN_POSE[sb.pose || 'stand'];
-    return { k, out, look: lookWords(k, ko), line: `${k}${nm ? ` (${nm})` : ''}: ${lookWords(k, ko)}, ${pose}, ${facing}, ${out ? (ko ? '화면 밖' : 'outside the frame') : third(q.x)}` }; });
+    return { k, out, look: lookWords(k, ko), line: `${k}${nm ? ` (${nm})` : ''}: ${lookWords(k, ko)}, ${pose}${c.who !== 'dog' && EXPRS[sb.expr] ? ', ' + (ko ? EXPR_KO : EXPR_EN)[sb.expr] : ''}, ${facing}, ${out ? (ko ? '화면 밖' : 'outside the frame') : third(q.x)}` }; });
   // the place, and the time of day — only from the time-of-day field and the weather
   const rm = roomInfo(), t = todOf(), wx = state.set.sun.wx || 'clear', daylight = t !== 'night' && t !== 'studio';
   const place = ko ? (rm ? `실내: 약 ${Math.round(rm.area)}㎡ 방, ${FINISH[rm.fin].name} 벽, 천장 ${rm.h}m${L.nWin ? `, 창 ${L.nWin}개` : ''}` : `야외${backdropOn() ? ': ' + BG_KO[bgOf()] : ''}`)
