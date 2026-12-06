@@ -185,7 +185,7 @@ function RingSlider({ el }) {
     <span className="ax-ring-index" aria-hidden="true" />
   </div>;
 }
-const ringMode = el => !!el.closest('.drawer, .dock');
+const ringMode = el => !!el.closest('.drawer, .dock') && !el.hasAttribute('data-plain'); // data-plain: an ordinary slider in a panel (the joints)
 const SliderPick = ({ el }) => ringMode(el) ? <RingSlider el={el} /> : <LegacySlider el={el} />;
 const DRAW = { button: LegacyButton, seg: LegacySeg, tabs: LegacyTabs, rail: RailItem, select: LegacySelect, slider: SliderPick };
 

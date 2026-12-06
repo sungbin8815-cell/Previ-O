@@ -19,7 +19,8 @@ test('each tool on the index has its own sections, no 샷 | 씬 tabs', { timeout
   await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['무빙']);
   await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['배치된 조명', '조명 추가', '시간 · 날씨']);
   await p.click('#rail [data-pane="set"]'); await p.waitForTimeout(300); const set = await secs(p);
-  for (const n of ['인물', '공간', '배치된 가구', '가구 추가']) assert.ok(set.includes(n), set.join());
+  for (const n of ['공간', '배치된 가구', '가구 추가']) assert.ok(set.includes(n), set.join());
+  await p.click('#rail [data-pane="person"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['인물', '동작']);
   await p.screenshot({ path: path.join(OUT, 'insp2-scene.png') }); assert.deepEqual(errs, []);
 });
 
