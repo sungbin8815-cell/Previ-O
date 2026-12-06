@@ -3260,53 +3260,23 @@ const LENS_BRANDS_RE = [[/^(자유|피시아이)/, '일반'], [/Panavision|Panat
 const LENS_BRAND = {}; { const raw = k => (LENS_BRANDS_RE.find(([r]) => r.test(k.name)) || [0, k.name.split(/[ -]/)[0]])[1];
   const n = {}; KITS.forEach(k => n[raw(k)] = (n[raw(k)] || 0) + 1); KITS.forEach(k => { const b = raw(k); LENS_BRAND[k.id] = n[b] > 1 || b === '일반' ? b : '기타'; }); }
 const lensBrandOf = k => LENS_BRAND[k.id] || '기타';
-// what a set is like, for a DP planning the look: coverage and build from the data, the series' character from what it is known for
-// (a short, general description; one set can be tuned or coated differently from house to house)
+// what a set is, for a DP planning the kit: facts only — coverage, build, speed and squeeze from the set's data, and what its own
+// name states (macro, probe, fisheye, uncoated, rehoused)
 const LENS_COVER_TXT = { S16: '슈퍼16 (16mm 필름)', S35: '슈퍼35', 'APS-C': 'APS-C', FF: '풀프레임', LF: '라지 포맷 (ALEXA LF)', VV: '비스타비전 · 라지 포맷', 65: '65mm 필름 · 대형 센서' };
-const LENS_LOOK = [
-  [/Master Prime|ARRI \/ ZEISS Master \(/, '아주 선명하고 왜곡·포커스 브리딩이 적은 깔끔한 현대 룩'], [/Master Macro|ARRI Macro|Gnosis|Raptor|Cooke FF Macro|AT-X Macro|Panavision Macro$/, '가까이 다가가는 매크로 촬영용'],
-  [/Master Anamorphic/, '깨끗한 현대 아나모픽: 왜곡이 적고 플레어가 절제됨'], [/Ultra Prime|ZEISS Ultra/, '선명하고 중립적인 작업용 표준'],
-  [/ZEISS (Super|Standard) Speed/, '70~80년대 고속 렌즈: 부드러운 하이라이트와 특유의 플레어·보케'], [/Supreme Radiance/, '푸른 플레어가 일부러 나게 만든 코팅'],
-  [/Supreme Prime/, '선명하지만 초점 밖이 부드럽게 넘어가는 현대 풀프레임'], [/CP\.3|Compact/, '가볍고 중립적인 보급형 시네'], [/Nano Prime/, '미러리스 카메라용 소형 고속 렌즈'],
-  [/ZEISS Contax/, '스틸 렌즈 개조: 선명하면서 콘트라스트가 높은 편'], [/Signature Prime/, '부드럽고 자연스러운 피부 톤의 현대 라지 포맷'],
-  [/Speed Panchro|Panchro\/i|TelePanchro|Varopanchro/, '빈티지 쿡: 낮은 콘트라스트, 부드러운 플레어와 피부 톤'], [/Varotal|Cinetal|Cooke SK4|Cooke 18-100/, '빈티지 쿡 줌·16mm: 부드럽고 따뜻함'],
-  [/Cooke.*Anamorphic/, '쿡 아나모픽: 따뜻한 톤과 부드러운 타원 보케 (SF는 플레어를 강조한 코팅)'], [/Cooke/, '"쿡 룩": 따뜻하고 부드러운 콘트라스트, 자연스러운 피부'],
-  [/Summilux|Summicron|Leitz Prime|Leitz M 0\.8/, '선명하면서 고급스러운 보케, 왜곡이 적음'], [/Thalias/, '라지 포맷, 부드럽고 은은한 빈티지 느낌'], [/HUGO/, '부드러운 소프트 포커스 효과'],
-  [/HEKTOR/, '빈티지 라이카 유리: 부드럽고 개성 있는 렌더링'], [/Leica|Dalsa/, '라이카 스틸 렌즈 개조: 따뜻하고 부드러운 빈티지'],
-  [/K35|K-35/, '70년대 빈티지: 따뜻한 색, 부드러운 플레어'], [/Canon FD|Rangefinder|Type SK|Canon Century|Canon FD 3x/, '캐논 빈티지 스틸 유리 개조: 따뜻하고 부드러움'],
-  [/Super Baltar/, '60~70년대 할리우드 빈티지: 부드러운 콘트라스트와 플레어'], [/Primo 70|Primo 65/, '프리모의 깨끗한 룩을 대형 센서로'], [/Primo/, '선명하고 중립적인 할리우드 표준 (90년대~)'],
-  [/Panaspeed/, '라지 포맷 고속, 부드럽고 깨끗함'], [/Ultra Panatar/, '라지 포맷용 1.3x 아나모픽: 넓은 화면, 은은한 아나모픽 느낌'],
-  [/Panavision C Series/, '70년대 빈티지 아나모픽: 작고 가벼우며 부드럽고 플레어가 개성 있음'], [/Panavision B Series/, '50~60년대 빈티지 아나모픽: 아주 부드럽고 클래식'],
-  [/Panavision E Series/, '80년대 아나모픽: C보다 선명하고 콘트라스트가 높음'], [/Panavision G Series/, '작고 가벼운 현대 아나모픽'], [/Panavision T Series/, '현대 아나모픽: 선명하고 일관된 룩'],
-  [/Panavision H Series/, '빈티지 느낌을 살린 부드러운 구면 렌즈'], [/Panavision Flare/, '플레어가 강하게 나도록 만든 렌즈'], [/Panavision 65 Vintage|Panavision VA/, '대형 포맷 빈티지: 부드럽고 클래식'],
-  [/Panavision Array/, '라지 포맷 구면 세트'], [/Frazier/, '깊은 심도로 아주 가까이 찍는 스노클 시스템 (미니어처·제품)'],
-  [/Hawk V-Lite Vintage|Vintage '74/, '70년대식 코팅을 재현한 빈티지 아나모픽'], [/Hawk|MiniHawk/, '밴티지 호크: 개성 있는 아나모픽 왜곡과 보케'], [/Vantage ONE/, 'T1 초고속, 낮은 콘트라스트의 부드러운 빈티지 느낌'],
-  [/LOMO|Lomo/, '소련 빈티지: 왜곡이 강하고 개성적인 플레어'], [/Atlas/, '현대 2x 아나모픽: 줄 모양 플레어가 뚜렷함 (Silver는 은색 플레어)'], [/Kowa/, '빈티지 일본 렌즈: 따뜻하고 부드러운 플레어'],
-  [/Todd-AO/, '65mm 대작 영화의 빈티지 유리'], [/IronGlass.*Soviet/, '소련 스틸 렌즈 개조: 소용돌이 보케와 부드러운 이미지'], [/IronGlass.*Flare/, '색 플레어가 나도록 만든 개조 렌즈'],
-  [/Petzval/, '가장자리로 갈수록 소용돌이치는 보케'], [/Blurtar|Soft Flare|Portrait|Bokeh/, '일부러 흐리고 부드럽게 퍼지는 개성 렌즈'], [/Ancient Optics/, '빈티지 광학을 새로 만든 개성 렌즈'],
-  [/Optimo/, '현대 시네 줌의 표준: 따뜻한 톤, 촬영 중 줌'], [/Angénieux/, '앙제니외 줌: 따뜻한 톤 (빈티지는 부드럽고 플레어가 많음)'],
-  [/Premista/, '라지 포맷 줌: 부드러운 보케'], [/Alura/, '가벼운 슈퍼35 줌'], [/Cabrio|Duvo|Cine-Servo|CN7|CN-E \d|Canon Cinema/, '서보 핸드그립 줌: 다큐·방송·1인 운용에 편함'], [/Premier|ZK/, '선명한 시네 줌'],
-  [/Sigma/, '선명하고 가성비 좋은 현대 렌즈'], [/Vespid Retro/, '플레어가 잘 나도록 만든 빈티지풍 코팅'], [/DZOFilm|XEEN|Samyang|SIRUI/, '가성비 좋은 현대 렌즈'],
-  [/Probe|Pro2be|X-Tract/, '렌즈 끝을 피사체 속까지 넣는 긴 프로브 매크로'], [/Zero-D/, '왜곡이 거의 없는 초광각'], [/Fisheye|피시아이/, '둥글게 휘는 어안 투영'],
-  [/Nanomorph|Proteus/, '작고 가벼운 아나모픽, 색 플레어'], [/Blackwing7/, '개성(플레어·보케)이 렌즈마다 다르게 조율된 세트'], [/Tokina Vista/, '라지 포맷 고속, 깨끗하고 부드러움'],
-  [/Telephoto|Telephotos|Clairmont 1000/, '먼 거리 망원 (스포츠·자연·압축된 원근)'], [/Nikkor|NIKKOR|Nikon/, '니콘 스틸 유리: 선명하고 중립적 (빈티지는 부드러움)'], [/Olympus/, '작은 빈티지 스틸 유리 개조'],
-  [/MasterBuilt/, '빈티지 광학을 새로 만든 렌즈'],
-  [/Sumire/, '부드럽게 풀어지는 따뜻한 현대 시네 (개방에서 은은함)'], [/CN-E Prime/, '선명하고 중립적인 캐논 시네'], [/G Master|GM II|RF L|RF 24|RF 70|Batis|Fujifilm XF/, '현대 미러리스 사진 렌즈: 아주 선명, 자동 초점'],
-  [/Canon \d.*\(16mm\)|ZEISS 11-110/, '16mm 필름용 빈티지 줌'], [/NiSi/, '가성비 좋은 현대 풀프레임'], [/ARRI Ultra Wide|Duclos Tokina/, '아주 넓은 초광각 줌'],
-  [/Caldwell Chameleon/, '현대식으로 만든 빈티지풍 아나모픽: 부드럽고 개성 있는 플레어'], [/Clairmont Anamorphic|Todd|Xelmus|STATERA|NEO-AO|Second Reef|Scorpio|Technovision/, '개성 있는 아나모픽 (플레어·타원 보케)'],
-  [/Panavision Anamorphic|ARRI Anamorphic/, '아나모픽 줌: 촬영 중 화각을 바꾸는 시네마스코프 화면'], [/Panavision Large Format/, '라지 포맷 커버 줌'], [/Zoomar/, '빈티지 스틸 줌 개조'],
-  [/Gecko-Cam/, '60년대 빈티지 룩을 재현한 렌즈'], [/Kinoptik|Optika|Elite|Century|Optex|Fuji EBC|Series 65|Lensworks/, '빈티지·특수 렌즈'], [/Anamorphic/, '개성 있는 아나모픽 (플레어·타원 보케)']];
-function lensInfo(k) { if (k.id === 'free') return { look: '렌즈 세트 없이 초점거리를 자유롭게 고릅니다', facts: [] };
-  const n = k.name, look = (LENS_LOOK.find(([r]) => r.test(n)) || [0, ''])[1], fs = [];
+const LENS_KIND = [[/Macro|Gnosis/i, '매크로'], [/Probe|Pro2be|X-Tract/i, '프로브 매크로'], [/Fisheye|피시아이/i, '어안 (등거리 투영)'], [/Telephoto|Clairmont 1000/i, '망원'],
+  [/Uncoated/i, '코팅 없음 (Uncoated)'], [/Rehoused|TLS|Conversion|Converted|Zero Optik|GL Optics|Whitepoint|Cinescope/i, '스틸·빈티지 렌즈를 시네 하우징으로 개조'], [/Vintage/i, '빈티지']];
+function lensInfo(k) { if (k.id === 'free') return { facts: ['렌즈 세트 없이 초점거리를 자유롭게 고릅니다'] };
+  const n = k.name, fs = [];
   fs.push(`${LENS_COVER_TXT[k.cover] || k.cover} 커버 (이미지 서클 ${k.circle}mm)`);
   fs.push(k.type === 'zoom' ? `${k.range[0]}–${k.range[1]}mm 줌` : k.f.length > 1 ? `단렌즈 ${k.f.length}개 (${k.f[0]}–${k.f[k.f.length - 1]}mm)` : `${k.f[0]}mm 단렌즈`);
-  fs.push(`가장 밝은 ${stopTxt(k.T.d, k)}`);
-  if (k.sq) fs.push(`아나모픽 ${k.sq}x 스퀴즈`);
-  if (/Uncoated/i.test(n)) fs.push('코팅 없음: 플레어가 많고 콘트라스트가 낮음');
-  if (/Rehoused|TLS|Conversion|Converted|Zero Optik|GL Optics|Whitepoint|Cinescope/i.test(n)) fs.push('스틸·빈티지 유리를 시네 하우징으로 개조');
+  fs.push(`최대 개방 ${stopTxt(k.T.d, k)}`);
+  fs.push(k.sq ? `아나모픽 ${k.sq}x 스퀴즈` : '구면');
+  const mod = k.type === 'zoom' ? KIT_MODZ[k.id] : LENS_DATA[k.id] && Math.min(...Object.values(LENS_DATA[k.id].mod));
+  if (mod) fs.push(`최소 초점거리 ${fmtM(mod)}${k.type === 'zoom' ? '' : ' (세트 중 가장 가까운 렌즈)'}`);
+  LENS_KIND.forEach(([r, t]) => { if (r.test(n)) fs.push(t); });
   if (k.stop === 'f') fs.push('사진 렌즈 (f값 표기)');
-  return { look, facts: fs }; }
-const lensInfoTxt = k => { const i = lensInfo(k); return [i.look, ...i.facts].filter(Boolean).join(' · '); };
+  return { facts: fs }; }
+const lensInfoTxt = k => lensInfo(k).facts.join(' · ');
 const LENS_BRANDS = [...new Set(KITS.map(lensBrandOf))].sort((a, b) => (a === '일반' ? -1 : b === '일반' ? 1 : a === '기타' ? 1 : b === '기타' ? -1 : a.localeCompare(b)));
 const DEF_THROW = 270; // used where no rotation figure was found — a typical cine value, not that lens's own
 function kitMOD(k, f) { if (k.id === 'free') return 0; const d = LENS_DATA[k.id]; if (d && d.mod[f]) return d.mod[f]; if (KIT_MODZ[k.id]) return KIT_MODZ[k.id]; const m = KIT_MAG[k.id] ?? 0.1; return Math.max(0.15, f * (2 + m + 1 / m) / 1000); }
@@ -8634,7 +8604,7 @@ picker($('#camPick'), $('#camPanel'), { title: '카메라', cur: () => SENSOR().
 picker($('#lensPick'), $('#lensPanel'), { title: '렌즈', cur: () => KIT().id, brandOf: id => lensBrandOf({ id }), brands: () => LENS_BRANDS, count: b => KITS.filter(k => lensBrandOf(k) === b).length,
   items: b => KIT_GRPS.flatMap(g => KITS.filter(k => lensBrandOf(k) === b && KIT_GRP(k) === g).map(k => ({ id: k.id, g, t: k.name,
     s: [k.type === 'zoom' ? `${k.range[0]}-${k.range[1]}mm` : k.f.length > 1 ? `${k.f.length}개` : '', k.sq ? `${k.sq}x` : '', k.cover, k.T ? stopTxt(k.T.d, k) : ''].filter(Boolean).join(' · '), d: lensInfoTxt(k) }))),
-  desc: id => { const k = KITS.find(x => x.id === id); if (!k) return ''; const i = lensInfo(k); return `<b>${esc(k.name)}</b>${i.look ? `<p>${esc(i.look)}</p>` : ''}<ul>${i.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>`; },
+  desc: id => { const k = KITS.find(x => x.id === id); if (!k) return ''; const i = lensInfo(k); return `<b>${esc(k.name)}</b><ul>${i.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>`; },
   pick: (b, id) => { setSel($('#lensBrand'), b); setSel($('#kitSel'), id); } });
 function syncPicks() { const S = SENSOR(), k = KIT();
   $('#camPick b').textContent = S.name; $('#camPick small').textContent = `${camBrandOf(S)} · ${S.mode}`;

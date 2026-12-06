@@ -7,7 +7,7 @@ const { blank } = require('../lib/start');
 test('렌즈: rental-house sets sit under their brand; browsing keeps the lens until a set is picked', { timeout: 180_000 }, async () => {
   const { b, p, errs } = await open({ viewport: { width: 1280, height: 860 } }); after(() => b.close()); await blank(p, true);
   await p.evaluate(() => { $('#coach') && ($('#coach').hidden = true); openPane('cam'); }); await p.waitForTimeout(600);
-  assert.equal(await p.evaluate(() => KITS.filter(k => k.id !== 'free' && !lensInfo(k).look).map(k => k.name).join()), '', 'every set has a look');
+  assert.equal(await p.evaluate(() => KITS.filter(k => k.id !== 'free' && lensInfo(k).facts.length < 4).length), 0, 'every set has its facts');
   // the catalogue: every set well formed, ids unique, every set on a brand shelf
   const r = await p.evaluate(() => ({ n: KITS.length, uniq: new Set(KITS.map(k => k.id)).size,
     bad: KITS.filter(k => k.id !== 'free' && (!(k.type === 'zoom' ? k.range[0] < k.range[1] : k.f.length) || !(k.circle > 0) || !(k.T.d > 0))).map(k => k.id),
@@ -55,7 +55,7 @@ test('카메라 탭: one camera button and one lens button, each opening brands 
   const id = await p.evaluate(() => KITS.find(k => lensBrandOf(k) === 'Cooke' && k.type === 'prime' && !k.sq).id);
   // what each set is like: on a mouse it shows beside the panel, and a switch writes it into the list
   await p.hover(`#lensPanel .pki[data-id="${id}"]`); await p.waitForTimeout(200);
-  assert.equal(await p.isVisible('#pkTip'), true); assert.match(await p.textContent('#pkTip'), /쿡 룩.*커버/s);
+  assert.equal(await p.isVisible('#pkTip'), true); assert.match(await p.textContent('#pkTip'), /커버.*최대 개방/s);
   await p.screenshot({ path: path.join(OUT, 'lens-tip.png') });
   await p.click('#lensPanel [data-tog]'); assert.ok(await p.locator('#lensPanel .pkd').count() > 3);
   assert.match(await p.textContent(`#lensPanel .pki[data-id="${id}"] .pkd`), /슈퍼35|풀프레임/);
