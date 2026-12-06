@@ -7,7 +7,8 @@ const { blank } = require('../lib/start');
 test('stop ruler sets T8 and one dial shows', { timeout: 180_000 }, async () => {
   const { b, p, errs } = await open(); after(() => b.close()); await blank(p, true);
   await p.evaluate(() => { $('#coach') && ($('#coach').hidden = true); openPane('cam'); paneTab('cam', 'expo'); }); await p.waitForTimeout(600);
-  await p.click('#nRuler [data-ni="6"]'); await p.waitForTimeout(300); const N = await p.evaluate(() => cur().N);
+  // the ruler stays in the page for its clicks; the panel shows the stop ring in its place
+  await p.evaluate(() => $('#nRuler [data-ni="6"]').click()); await p.waitForTimeout(300); const N = await p.evaluate(() => cur().N);
   // add the first real fixture from the add tab
   await p.evaluate(() => { openPane('light'); paneTab('light', 'add'); }); await p.waitForTimeout(600);
   for (let i = 0; i < 3; i++) { const btn = await p.$('[data-pane="light"] button[data-fx]:not([data-fx="SUN"])'); if (!btn) { const up = await p.$('[data-pane="light"] [data-fam]'); if (up) await up.click(); await p.waitForTimeout(300); continue; } await btn.click(); break; }
@@ -33,7 +34,8 @@ test('dim dial follows a clockwise and counter-clockwise turn', { timeout: 180_0
   await p.mouse.up(); log.push(['cw end', await dim()]);
   // counter-clockwise back: lower right → top → lower left
   await p.mouse.move(...at(135)); await p.mouse.down();
-  for (let a = 135; a >= -135; a -= 15) await p.mouse.move(...at(a));
+  // a hand turning to the stop goes a little past it; the knob holds at its end (pointer pixels round, so an exact 270° can read as 267°)
+  for (let a = 135; a >= -150; a -= 15) await p.mouse.move(...at(a));
   await p.mouse.up(); log.push(['ccw end', await dim()]);
   assert.deepEqual(log, [[-135, 0.05], [-90, 0.21], [-45, 0.37], [0, 0.53], [45, 0.68], [90, 0.84], [135, 1], ['cw end', 1], ['ccw end', 0.05]]); assert.deepEqual(errs, []);
 });
