@@ -9258,7 +9258,25 @@ function saveProject() { if (!projId) return; state.schema = SCHEMA;
   return store.put(projId, state, row).catch(e => store.fail(e)); }
 // data version: bump when the saved shape changes and add the step here
 const SCHEMA = 10;
-function normalizeState() {
+// A project can come from someone else (a shared link, a file). The words people write (title, action, dialogue, note, names,
+// scene heading, an older project's own camera name and mode) keep every character and are escaped wherever they are shown; every
+// other string (ids, kinds, numbers stored as text) loses the characters that could start HTML, keys must be plain words, and
+// numbers must be finite — so nothing in a project can turn into markup when the app draws it.
+const FREE_TEXT = new Set(['title', 'action', 'dialogue', 'note', 'name', 'sceneNo', 'location', 'mode']);
+function cleanData(o, key) {
+  if (Array.isArray(o)) return o.map(x => cleanData(x, key));
+  if (o && typeof o === 'object') { const r = {}; for (const [k, v] of Object.entries(o)) if (/^[\w-]{1,40}$/.test(k) && k !== '__proto__') r[k] = cleanData(v, k); return r; }
+  if (typeof o === 'string') return FREE_TEXT.has(key) ? o : o.replace(/[<>"'`&\\]/g, '');
+  if (typeof o === 'number') return Number.isFinite(o) ? o : 0;
+  return typeof o === 'boolean' || o === null ? o : undefined; }
+// a number field that came as anything else takes its number, or the value a new shot / project has
+function fixNums(o, ref) { if (!o || typeof o !== 'object' || !ref || typeof ref !== 'object') return;
+  for (const k of Object.keys(ref)) { const r = ref[k], v = o[k]; if (v === undefined) continue;
+    if (typeof r === 'number' && typeof v !== 'number') o[k] = Number.isFinite(+v) && v !== '' && v !== null ? +v : r;
+    else if (r && typeof r === 'object' && !Array.isArray(r)) fixNums(v, r); } }
+function normalizeState() { state = cleanData(state);
+  fixNums(state, { fps: 24, squeeze: 1, sel: 0, schema: SCHEMA }); { const ref = newShot({ order: 1 }); (Array.isArray(state.shots) ? state.shots : []).forEach(s => fixNums(s, ref)); }
+  if (state.sensor) fixNums(state.sensor, { w: 36, h: 24 });
   if (!state.set) state.set = blankSet();
   if (!state.set.sun) state.set.sun = { on: false, month: 10, hour: 17.6, north: 0, wx: 'clear' };
   state.set.props = (state.set.props || []).filter(p => p && PROPS[p.type]);
