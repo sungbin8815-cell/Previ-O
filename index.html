@@ -9282,6 +9282,7 @@ const okOf = (v, ok, d) => ok(v) ? v : d;
 function fixProject() { const st = state;
   fixShape(st, { title: '', aspect: '16:9', kit: 'free', fps: 24, squeeze: 1, sel: 0, schema: SCHEMA, breathing: true, blur: true, meta: { sceneNo: '', location: '', ie: 'INT', dn: 'DAY' }, axis: { a: 'A', b: 'B', show: true } });
   st.aspect = okOf(st.aspect, v => ASPECTS.some(a => a.k === v), '16:9');
+  for (const k of ['sceneNo', 'location']) if (typeof st.meta[k] !== 'string') st.meta[k] = '';
   // the camera: one from the list is taken from the list; an older project's own size keeps its words and a real size
   { const S = st.sensor, c = plainObj(S) && SENSORS.find(x => x.id === S.id);
     if (c) st.sensor = { ...c }; else if (plainObj(S) && typeof S.id === 'string' && S.id) { st.sensor = { id: S.id, name: typeof S.name === 'string' ? S.name : S.id, mode: typeof S.mode === 'string' ? S.mode : '',
@@ -9297,7 +9298,9 @@ function fixProject() { const st = state;
   for (const k of Object.keys(st.cast)) { const c = st.cast[k], d = CAST0[k] || { who: 'm', age: 'adult' };
     if (!CAST_KEYS.includes(k) || !plainObj(c)) { if (CAST0[k]) st.cast[k] = JSON.parse(JSON.stringify(d)); else delete st.cast[k]; continue; }
     c.who = okOf(c.who, v => WHO[v], d.who); c.age = okOf(c.age, v => HUMAN_H[v], 'adult'); if (c.size !== undefined) c.size = okOf(c.size, v => DOG_SIZES[v], 'm');
-    if (c.height !== undefined && !(+c.height > 30 && +c.height < 260)) delete c.height; }
+    if (c.height !== undefined && !(+c.height > 30 && +c.height < 260)) delete c.height;
+    if (c.name !== undefined && typeof c.name !== 'string') delete c.name;
+    for (const n of ['outfit', 'skin']) if (c[n] !== undefined) c[n] = Number.isInteger(+c[n]) && +c[n] >= 0 && +c[n] < 100 ? +c[n] : 0; }
   // the shots
   if (!Array.isArray(st.shots)) st.shots = []; st.shots = st.shots.filter(plainObj);
   const ref = newShot({ order: 1 }), slot = { on: false, x: 0, z: 0, face: 0 }, ids = new Set();
