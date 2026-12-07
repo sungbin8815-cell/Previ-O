@@ -24,3 +24,16 @@ test('보안: a shared link or project file cannot put markup into the page', { 
   assert.equal(await p.evaluate(() => /[<>"']/.test(String(state.shots[0].dur)) || /[<>"']/.test(String(state.fps)) || '<b>' in state.cast), false);
   assert.deepEqual(errs, []);
 });
+
+test('보안: a link with fields of the wrong kind still opens, put back in shape', { timeout: 180_000 }, async () => {
+  const { b, p, errs } = await open({ viewport: { width: 1400, height: 900 } }); after(() => b.close()); await blank(p, true);
+  await p.evaluate(() => { const st = JSON.parse(JSON.stringify(state)); const s = st.shots[0];
+    st.sensor = 'zz'; st.set.room = 'zz'; st.set.props = 'zz'; st.aspect = 'zz'; st.cast.A.age = 'zz'; st.cast.B = { name: {}, who: 'zz', outfit: 'zz' };
+    s.A = null; s.cam = 'zz'; s.rig = 'zz'; s.move = 'zz'; s.lights = [null, 'zz', { fx: 'zz' }]; s.end = { cam: null }; s.f = 'zz';
+    location.hash = '#d=' + LZString.compressToEncodedURIComponent(JSON.stringify({ f: 'frameconti', v: SCHEMA, p: st })); });
+  await p.waitForTimeout(2500);
+  for (const pn of ['cam', 'light', 'set', 'person', 'shot']) { await p.evaluate(pn => openPane(pn), pn); await p.waitForTimeout(300); }
+  assert.deepEqual(await p.evaluate(() => [SENSOR().id, state.set.room, state.aspect, state.cast.A.age, typeof state.shots[0].A.x, state.shots[0].rig, state.shots[0].move, state.shots[0].lights.length]),
+    ['ff', null, '16:9', 'adult', 'number', 'auto', 'static', 0]);
+  assert.deepEqual(errs, []);
+});
