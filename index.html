@@ -9269,14 +9269,46 @@ function cleanData(o, key) {
   if (typeof o === 'string') return FREE_TEXT.has(key) ? o : o.replace(/[<>"'`&\\]/g, '');
   if (typeof o === 'number') return Number.isFinite(o) ? o : 0;
   return typeof o === 'boolean' || o === null ? o : undefined; }
-// a number field that came as anything else takes its number, or the value a new shot / project has
-function fixNums(o, ref) { if (!o || typeof o !== 'object' || !ref || typeof ref !== 'object') return;
+// the shape a project must have to be drawn: a field of the wrong kind (a word where a position belongs, a list where a light belongs)
+// takes the value a new shot / project has; a number field that came as text takes its number
+const plainObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+function fixShape(o, ref) { if (!plainObj(o) || !plainObj(ref)) return;
   for (const k of Object.keys(ref)) { const r = ref[k], v = o[k]; if (v === undefined) continue;
-    if (typeof r === 'number' && typeof v !== 'number') o[k] = Number.isFinite(+v) && v !== '' && v !== null ? +v : r;
-    else if (r && typeof r === 'object' && !Array.isArray(r)) fixNums(v, r); } }
-function normalizeState() { state = cleanData(state);
-  fixNums(state, { fps: 24, squeeze: 1, sel: 0, schema: SCHEMA }); { const ref = newShot({ order: 1 }); (Array.isArray(state.shots) ? state.shots : []).forEach(s => fixNums(s, ref)); }
-  if (state.sensor) fixNums(state.sensor, { w: 36, h: 24 });
+    if (typeof r === 'number') { if (typeof v !== 'number') o[k] = Number.isFinite(+v) && v !== '' && v !== null && typeof v !== 'object' ? +v : r; }
+    else if (plainObj(r)) { if (!plainObj(v)) o[k] = JSON.parse(JSON.stringify(r)); else fixShape(v, r); }
+    else if (Array.isArray(r)) { if (!Array.isArray(v)) o[k] = []; }
+    else if (typeof r === 'string' || typeof r === 'boolean') { if (typeof v !== typeof r) o[k] = r; } } }
+const okOf = (v, ok, d) => ok(v) ? v : d;
+function fixProject() { const st = state;
+  fixShape(st, { title: '', aspect: '16:9', kit: 'free', fps: 24, squeeze: 1, sel: 0, schema: SCHEMA, breathing: true, blur: true, meta: { sceneNo: '', location: '', ie: 'INT', dn: 'DAY' }, axis: { a: 'A', b: 'B', show: true } });
+  st.aspect = okOf(st.aspect, v => ASPECTS.some(a => a.k === v), '16:9');
+  // the camera: one from the list is taken from the list; an older project's own size keeps its words and a real size
+  { const S = st.sensor, c = plainObj(S) && SENSORS.find(x => x.id === S.id);
+    if (c) st.sensor = { ...c }; else if (plainObj(S) && typeof S.id === 'string' && S.id) { st.sensor = { id: S.id, name: typeof S.name === 'string' ? S.name : S.id, mode: typeof S.mode === 'string' ? S.mode : '',
+      w: +S.w > 0 && +S.w < 100 ? +S.w : 36, h: +S.h > 0 && +S.h < 100 ? +S.h : 24 }; } else st.sensor = { ...SENSORS[0] }; }
+  // the set
+  if (!plainObj(st.set)) st.set = blankSet(); const set = st.set; fixShape(set, { env: 'magic', bg: 'street', sun: { on: false, month: 10, hour: 17.5, north: 0, wx: 'clear' } });
+  if (!Array.isArray(set.props)) set.props = []; set.props = set.props.filter(p => plainObj(p) && PROPS[p.type]); set.props.forEach(p => fixShape(p, { x: 0, z: 0, rot: 0 }));
+  if (set.lights !== undefined && !Array.isArray(set.lights)) delete set.lights;
+  if (set.room !== null && set.room !== undefined) { const r = set.room; set.room = plainObj(r) && +r.py > 0 ? { ...r, py: +r.py, h: +r.h > 0 ? +r.h : 2.7, fin: FINISH[r.fin] ? r.fin : 'white' } : null; }
+  set.sun.wx = okOf(set.sun.wx, v => WEATHER[v], 'clear');
+  // the people
+  if (!plainObj(st.cast)) st.cast = JSON.parse(JSON.stringify(CAST0));
+  for (const k of Object.keys(st.cast)) { const c = st.cast[k], d = CAST0[k] || { who: 'm', age: 'adult' };
+    if (!CAST_KEYS.includes(k) || !plainObj(c)) { if (CAST0[k]) st.cast[k] = JSON.parse(JSON.stringify(d)); else delete st.cast[k]; continue; }
+    c.who = okOf(c.who, v => WHO[v], d.who); c.age = okOf(c.age, v => HUMAN_H[v], 'adult'); if (c.size !== undefined) c.size = okOf(c.size, v => DOG_SIZES[v], 'm');
+    if (c.height !== undefined && !(+c.height > 30 && +c.height < 260)) delete c.height; }
+  // the shots
+  if (!Array.isArray(st.shots)) st.shots = []; st.shots = st.shots.filter(plainObj);
+  const ref = newShot({ order: 1 }), slot = { on: false, x: 0, z: 0, face: 0 }, ids = new Set();
+  st.shots.forEach(s => { fixShape(s, ref); if (typeof s.id !== 'string' || !s.id || ids.has(s.id)) s.id = mkId(); ids.add(s.id);
+    s.move = okOf(s.move, v => MOVES.some(m => m.k === v), 'static'); s.rig = okOf(s.rig, v => v === 'auto' || !!RIG(v), 'auto'); s.focus = okOf(s.focus, v => v === 'AF' || v === 'M' || v === 'A' || v === 'B', 'AF');
+    CAST_KEYS.forEach(k => { if (s[k] === undefined) return; if (!plainObj(s[k])) delete s[k]; else fixShape(s[k], slot); });
+    if (s.lights !== undefined) { if (!Array.isArray(s.lights)) s.lights = []; s.lights = s.lights.filter(l => plainObj(l) && typeof l.fx === 'string' && (FIXTURES.some(f => f.id === l.fx) || GRIPS[l.fx])); }
+    // the end of a move: kept only whole (a camera, and each person a position), else made again from the start
+    if (s.end !== undefined && s.end !== null) { const e = s.end; if (!plainObj(e) || !plainObj(e.cam) || (e.actors !== undefined && (!plainObj(e.actors) || Object.values(e.actors).some(a => !plainObj(a))))) delete s.end;
+      else { fixShape(e.cam, ref.cam); if (e.actors) Object.values(e.actors).forEach(a => fixShape(a, slot)); } } }); }
+function normalizeState() { state = cleanData(state); if (!plainObj(state)) state = {}; fixProject();
   if (!state.set) state.set = blankSet();
   if (!state.set.sun) state.set.sun = { on: false, month: 10, hour: 17.6, north: 0, wx: 'clear' };
   state.set.props = (state.set.props || []).filter(p => p && PROPS[p.type]);
