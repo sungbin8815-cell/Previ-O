@@ -45,6 +45,10 @@ test('카메라 탭: one camera button and one lens button, each opening brands 
   await p.click('#camPick'); assert.equal(await p.isVisible('#camPanel'), true);
   await p.click('#camPanel .pkb[data-b="Sony"]');
   assert.ok((await p.locator('#camPanel .pkgrp').allTextContents()).includes('시네마 라인'));
+  await p.hover('#camPanel .pki[data-id="fx6"]'); await p.waitForTimeout(200);
+  assert.match(await p.textContent('#pkTip'), /센서 영역 35\.6.*크롭/s);
+  await p.click('#camPanel [data-tog]'); assert.match(await p.textContent('#camPanel .pki[data-id="fx6"] .pkd'), /크롭/);
+  await p.click('#camPanel [data-tog]');
   await p.click('#camPanel .pki[data-id="fx6"]');
   assert.deepEqual(await p.evaluate(() => [SENSOR().id, $('#camPanel').hidden, $('#camPick b').textContent]), ['fx6', true, 'Sony FX6']);
   // the panel goes back to the brands

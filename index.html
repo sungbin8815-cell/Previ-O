@@ -8597,9 +8597,19 @@ function picker(btn, panel, o) { let brand = null;
   return { close }; }
 const descOn = () => { try { return localStorage.getItem('previo.lensdesc') === '1'; } catch (e) { return false; } };
 const descSet = v => { try { localStorage.setItem('previo.lensdesc', v ? '1' : '0'); } catch (e) {} };
+// what a camera is, facts only: from its entry (sensor area of the mode, line), the maker's resolution and ISO tables where entered
+function camInfo(x) { const fs = [], res = SENSOR_RES[x.id], iso = CAMERA_ISO[x.id] || CAMERA_ISO[x.iso];
+  fs.push(`센서 영역 ${fmt(x.w, 2)}×${fmt(x.h, 2)}mm${x.approx ? ' (이 모드의 실제 영역이 공개되지 않아 형식 크기로 근사)' : ''}`);
+  fs.push(`풀프레임 대비 크롭 ${fmt(FF_DIAG / Math.hypot(x.w, x.h), 2)}x · 센서 비율 ${fmt(x.w / x.h, 2)}:1`);
+  fs.push(`모드: ${x.mode}`);
+  if (res) fs.push(`기록 해상도 ${res[0]}×${res[1]} · 픽셀 피치 ${fmt(x.w / res[0] * 1000, 2)}µm`);
+  if (iso) fs.push(`${iso.ei ? 'EI' : 'ISO'} ${iso.list[0]}–${iso.list[iso.list.length - 1]}${iso.native && iso.native.length ? ` · 기준 ${iso.native.join(' / ')}` : ''}`);
+  if (x.l) fs.push(`${x.b} · ${x.l}`);
+  return fs; }
 const setSel = (sel, v) => { sel.value = v; sel.dispatchEvent(new Event('change')); };
 picker($('#camPick'), $('#camPanel'), { title: '카메라', cur: () => SENSOR().id, brandOf: id => camBrandOf({ id }), brands: () => CAM_BRANDS, count: b => SENSORS.filter(x => x.b === b).length,
-  items: b => SENSORS.filter(x => x.b === b).map(x => ({ id: x.id, g: x.l || '', t: `${camShort(x)} · ${x.mode}`, s: `${fmt(x.w, 2)}×${fmt(x.h, 2)}${x.approx ? ' 근사' : ''}` })),
+  items: b => SENSORS.filter(x => x.b === b).map(x => ({ id: x.id, g: x.l || '', t: `${camShort(x)} · ${x.mode}`, s: `${fmt(x.w, 2)}×${fmt(x.h, 2)}${x.approx ? ' 근사' : ''}`, d: camInfo(x).join(' · ') })),
+  desc: id => { const x = SENSORS.find(c => c.id === id); return x ? `<b>${esc(x.name)}</b><ul>${camInfo(x).map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''; },
   pick: (b, id) => { setSel($('#camBrand'), b); setSel($('#sensorSel'), id); } });
 picker($('#lensPick'), $('#lensPanel'), { title: '렌즈', cur: () => KIT().id, brandOf: id => lensBrandOf({ id }), brands: () => LENS_BRANDS, count: b => KITS.filter(k => lensBrandOf(k) === b).length,
   items: b => KIT_GRPS.flatMap(g => KITS.filter(k => lensBrandOf(k) === b && KIT_GRP(k) === g).map(k => ({ id: k.id, g, t: k.name,
