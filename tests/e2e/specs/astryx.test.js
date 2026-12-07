@@ -18,10 +18,11 @@ test('shortcut, slider, kit, board and add shot through Astryx', { timeout: 180_
   out.focal = [f0, await p.evaluate(() => cur().f)];
   // undo through the Astryx button
   await p.getByRole('button', { name: '실행 취소' }).click(); await p.waitForTimeout(400); out.undo = await p.evaluate(() => cur().f);
-  // lens kit selector
-  await p.locator('.drawer [role=combobox]').first().click(); await p.waitForTimeout(400);
-  const opt = p.getByRole('option').nth(1); out.kitOpt = await opt.textContent().catch(() => null); await opt.click().catch(e => out.kitErr = e.message.slice(0, 80)); await p.waitForTimeout(500);
-  out.kit = await p.evaluate(() => document.querySelector('.drawer select') && document.querySelector('.drawer select').value);
+  // lens kit: the camera tab's lens picker (brand, then set) — its select stays underneath, hidden
+  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.waitForTimeout(400);
+  await p.click('#lensPick'); await p.click('#lensPanel .pkb[data-b="ARRI"]'); await p.click('#lensPanel .pki[data-id="sig"]'); await p.waitForTimeout(500);
+  out.kit = await p.evaluate(() => $('#kitSel').value);
+  await p.evaluate(() => { infoOpen(false); openPane('cam'); paneTab('cam', 'lens'); }); await p.waitForTimeout(300);
   // board / edit switch and the export menu
   await p.getByRole('radio', { name: '보드' }).click(); await p.waitForTimeout(600); out.board = await p.evaluate(() => document.querySelector('#boardBtn').getAttribute('aria-pressed'));
   await p.getByRole('radio', { name: '편집' }).click(); await p.waitForTimeout(600);
