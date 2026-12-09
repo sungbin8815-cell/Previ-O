@@ -2084,18 +2084,22 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 }
 /* ---------- 현장 카메라 (phones, pro, held sideways): tools at the left, the picture, camera + lens + capture along the bottom ---------- */
 html.scouting .rothint{display:none!important}
-.scout{position:fixed;inset:0;z-index:95;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"side view" "bar bar";
+.scout{position:fixed;inset:0;z-index:95;--glass:rgba(14,14,16,.62);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);
   background:#000;color:var(--ink);font:400 13px var(--f-body);-webkit-user-select:none;user-select:none}
 .scout[hidden]{display:none}
 .scout svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.sc-side{grid-area:side;width:calc(150px + env(safe-area-inset-left));padding-left:env(safe-area-inset-left);background:var(--paper);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.sc-side{position:absolute;z-index:3;left:calc(6px + var(--sl));top:6px;bottom:calc(64px + var(--sb));width:56px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:10px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.sc-side.tool{width:212px}
+.scout.sideoff .sc-side{display:none}
+.sc-sideopen{display:none;position:absolute;z-index:3;left:calc(6px + var(--sl));top:50%;transform:translateY(-50%);width:28px;height:64px;border:0;border-radius:8px;background:var(--glass);color:#fff;font:400 22px/1 var(--f-body)}
+.scout.sideoff .sc-sideopen{display:block}
 .sc-menu{display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto}
-.sc-mi{position:relative;flex:1 0 50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:var(--ink2);font:500 11px var(--f-body);letter-spacing:.02em}
-.sc-mi svg{width:24px;height:24px} .sc-mi:hover{color:var(--ink)}
-.sc-mi i{position:absolute;top:8px;right:34px;width:7px;height:7px;border-radius:50%;background:var(--accent);display:none} .sc-mi.on i{display:block} .sc-mi.on{color:var(--ink)}
-.sc-tool{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;padding:6px 8px 8px;overflow-y:auto}
+.sc-mi{position:relative;flex:1 0 44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:#cfcfd4;font:500 9.5px var(--f-body);letter-spacing:0;padding:0}
+.sc-mi svg{width:20px;height:20px} .sc-mi:hover{color:var(--ink)}
+.sc-mi i{position:absolute;top:6px;right:10px;width:7px;height:7px;border-radius:50%;background:var(--accent);display:none} .sc-mi.on i{display:block} .sc-mi.on{color:var(--ink)}
+.sc-tool{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;padding:2px 8px 8px;overflow-y:auto}
 .sc-tool[hidden]{display:none}
-.sc-tool header{display:flex;align-items:center;gap:4px;min-height:40px} .sc-tool header b{flex:1;font-size:14px}
+.sc-tool header{display:flex;align-items:center;gap:4px;min-height:36px} .sc-tool header b{flex:1;font-size:13px}
 .sc-back{min-width:36px;min-height:40px;border:0;background:transparent;color:var(--ink);font:400 24px/1 var(--f-body)}
 .sc-tg{min-height:32px;padding:0 10px;border:1px solid var(--line-strong);border-radius:16px;background:transparent;color:var(--ink2);font:500 12px var(--f-body)}
 .sc-tg[aria-pressed="true"]{color:#111;background:var(--accent);border-color:var(--accent)}
@@ -2103,7 +2107,7 @@ html.scouting .rothint{display:none!important}
 .sc-chips input[type=date]{height:32px;max-width:100%;border:0;border-radius:16px;background:var(--raise);color:var(--ink);font:600 12px var(--f-num);padding:0 10px;color-scheme:dark}
 .sc-acc{font:600 12px var(--f-num);color:var(--ink2)}
 .sc-wx{margin:0;font:500 12px/1.4 var(--f-body);color:var(--ink)}
-.sc-track{position:relative;flex:1 0 150px;min-height:150px;touch-action:none;outline:none;border-radius:6px}
+.sc-track{position:relative;flex:1 0 120px;min-height:120px;touch-action:none;outline:none;border-radius:6px}
 .sc-track:focus-visible{box-shadow:0 0 0 2px var(--accent)}
 .sc-track canvas{position:absolute;inset:0;width:100%;height:100%}
 .sc-chip{position:absolute;left:30px;transform:translateY(-50%);height:26px;padding:0 10px;border-radius:13px;font:700 12px/26px var(--f-num);white-space:nowrap;border:0}
@@ -2121,34 +2125,45 @@ html.scouting .rothint{display:none!important}
 .sc-note{margin:0;color:var(--ink2);font-size:11px;line-height:1.45}
 .sc-legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font:500 11px var(--f-num)}
 .sc-legend li{display:flex;align-items:center;gap:8px} .sc-legend i{width:14px;height:14px;border-radius:3px;flex:none}
-.sc-view{grid-area:view;position:relative;min-height:0;overflow:hidden;background:#000;touch-action:none}
+.sc-view{position:absolute;inset:0;overflow:hidden;background:#000;touch-action:none}
 .sc-view video,.sc-view #scGL{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);object-fit:fill}
 .scout.gl .sc-view video{opacity:0}
 .scout:not(.gl) #scGL{display:none}
 .sc-view #scCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sc-msg{position:absolute;left:16px;right:16px;top:42%;margin:0;text-align:center;color:var(--ink);font-size:13px;line-height:1.5}
 .sc-msg[hidden]{display:none}
-.sc-sun{position:absolute;left:10px;right:10px;bottom:6px;margin:0;font:500 12px var(--f-num);color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
-.sc-rec{position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:2px 10px;border-radius:12px;background:#c62828;color:#fff;font:600 13px var(--f-num)}
+.sc-sun{position:absolute;left:calc(70px + var(--sl));right:calc(10px + var(--sr));bottom:calc(64px + var(--sb));margin:0;font:500 11px var(--f-num);text-align:center;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
+.sc-rec{position:absolute;top:56px;left:50%;transform:translateX(-50%);padding:2px 10px;border-radius:12px;background:#c62828;color:#fff;font:600 13px var(--f-num)}
 .sc-rec[hidden]{display:none}
-.sc-bar{grid-area:bar;display:flex;align-items:center;gap:10px;min-height:60px;padding:4px max(12px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--paper);border-top:1px solid var(--line)}
-.sc-rig{flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;background:transparent;color:var(--ink);padding:0 4px}
-.sc-rig b{font:500 15px var(--f-body);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .sc-rig small{font-size:12px;color:var(--ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-bar{position:absolute;z-index:2;left:calc(6px + var(--sl));right:calc(6px + var(--sr));bottom:calc(4px + var(--sb));display:flex;align-items:center;gap:6px;height:54px;padding:0 6px 0 8px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:12px}
+.sc-rig{flex:1;min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;background:transparent;color:var(--ink);padding:0 4px}
+.sc-rig b{font:500 13px var(--f-body);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .sc-rig small{font-size:11px;color:var(--ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sc-rig[aria-expanded="true"] b{color:var(--accent)}
 .sc-zoom{display:flex;align-items:center;gap:4px}
-.sc-round{width:44px;height:44px;border-radius:50%;border:0;background:var(--raise);color:var(--ink);display:grid;place-items:center} .sc-round svg{width:20px;height:20px} .sc-round:disabled{opacity:.3}
-.sc-f{min-width:86px;text-align:center;font:500 22px var(--f-num);color:var(--ink);touch-action:none;cursor:ew-resize;outline:none} .sc-f:focus-visible{color:var(--accent)}
+.sc-round{width:40px;height:40px;border-radius:50%;border:0;background:var(--raise);color:var(--ink);display:grid;place-items:center} .sc-round svg{width:20px;height:20px} .sc-round:disabled{opacity:.3}
+.sc-f{min-width:72px;text-align:center;font:500 19px var(--f-num);color:var(--ink);touch-action:none;cursor:ew-resize;outline:none} .sc-f:focus-visible{color:var(--accent)}
 .sc-modes{display:flex;flex-direction:column;gap:0}
-.sc-modes button{width:44px;height:26px;border:0;background:transparent;color:var(--ink2);display:grid;place-items:center} .sc-modes svg{width:22px;height:22px}
+.sc-modes button{width:40px;height:24px;border:0;background:transparent;color:var(--ink2);display:grid;place-items:center} .sc-modes svg{width:22px;height:22px}
 .sc-modes button[aria-checked="true"]{color:var(--ink)} .sc-modes button[aria-checked="true"] svg{stroke:var(--accent)}
-.sc-shutter{width:58px;height:58px;border-radius:50%;border:3px solid var(--ink);background:transparent;display:grid;place-items:center;padding:0;flex:none}
-.sc-shutter i{width:44px;height:44px;border-radius:50%;background:var(--ink);transition:all .15s}
-.sc-shutter.video i{background:#e53935} .sc-shutter.rec i{width:22px;height:22px;border-radius:5px;background:#e53935}
-.sc-rigpop{position:absolute;left:calc(160px + env(safe-area-inset-left));bottom:calc(68px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 190px));display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;background:var(--paper);border:1px solid var(--line-strong);border-radius:8px;box-shadow:var(--sh-float)}
+.sc-shutter{width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:transparent;display:grid;place-items:center;padding:0;flex:none}
+.sc-shutter i{width:36px;height:36px;border-radius:50%;background:var(--ink);transition:all .15s}
+.sc-shutter.video i{background:#e53935} .sc-shutter.rec i{width:18px;height:18px;border-radius:5px;background:#e53935}
+.sc-rigpop{position:absolute;z-index:4;left:calc(6px + var(--sl));bottom:calc(64px + var(--sb));width:min(520px,calc(100% - 12px));display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;background:var(--paper);border:1px solid var(--line-strong);border-radius:8px;box-shadow:var(--sh-float)}
 .sc-rigpop[hidden]{display:none}
 .sc-rigpop label{display:flex;flex-direction:column;gap:4px;color:var(--ink2);font-size:11px;min-width:0}
 .sc-rigpop select{height:40px;border:1px solid var(--line-strong);border-radius:6px;background:var(--raise);color:var(--ink);font:500 13px var(--f-body);padding:0 8px;min-width:0}
 .sc-rigpop .sc-note,.sc-rigpop .sc-b{grid-column:1/-1}
+.sc-hud{position:absolute;z-index:2;top:6px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:1px;padding:2px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:10px;max-width:calc(100% - 140px - var(--sl) - var(--sr))}
+.sc-hud button{min-width:48px;min-height:40px;padding:0 7px;border:0;border-radius:8px;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.sc-hud small{font:500 9px var(--f-body);color:#a9a9b0} .sc-hud b{font:600 13px var(--f-num);white-space:nowrap}
+.sc-hud button[aria-expanded="true"]{background:rgba(255,255,255,.14)} .sc-hud button[aria-expanded="true"] b{color:var(--accent)}
+.sc-hud .sc-meter b.ok{color:#4ade80} .sc-hud .sc-meter b.hi{color:#ffb04d} .sc-hud .sc-meter b.lo{color:#7aa2ff}
+.sc-hud .sc-ae{min-width:40px;font:700 13px var(--f-num);color:var(--accent)}
+.sc-xpop{position:absolute;z-index:4;top:54px;left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 140px));display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:10px}
+.sc-xpop[hidden]{display:none}
+.sc-xvals{display:flex;flex-wrap:wrap;gap:4px}
+.sc-xvals button{min-width:46px;min-height:36px;padding:0 8px;border:0;border-radius:6px;background:rgba(255,255,255,.08);color:#fff;font:600 12px var(--f-num)}
+.sc-xvals button[aria-pressed="true"]{background:var(--accent);color:#111}
 .sc-turn{display:none;position:absolute;inset:0;z-index:5;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:var(--paper)}
 .sc-turn svg{width:72px;height:72px;stroke:var(--accent);stroke-width:2.2} .sc-turn b{font-size:var(--fs-3)} .sc-turn p{margin:0;color:var(--ink2)}
 @media (orientation:portrait){ .sc-turn{display:flex} }
@@ -2561,6 +2576,7 @@ html.scouting .rothint{display:none!important}
       <button type="button" class="sc-mi" data-tool="fc"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="4.5" height="14" rx="1"/><rect x="9.75" y="5" width="4.5" height="14" rx="1"/><rect x="16.5" y="5" width="4.5" height="14" rx="1"/></svg><span>폴스컬러</span><i></i></button>
       <button type="button" class="sc-mi" data-tool="look"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="5"/><circle cx="15" cy="9" r="5"/><circle cx="12" cy="15" r="5"/></svg><span>룩</span><i></i></button>
       <button type="button" class="sc-mi" data-tool="phone"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="10" cy="6.5" r="1.6"/></svg><span>폰 렌즈</span></button>
+      <button type="button" class="sc-mi" id="scHide" aria-label="도구 줄 숨기기"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/><path d="M19 5v14"/></svg><span>숨기기</span></button>
     </nav>
     <section class="sc-tool" data-tool="sun" hidden aria-label="해와 날씨">
       <header><button type="button" class="sc-back" data-back aria-label="도구 목록으로">‹</button><b>해</b><button type="button" class="sc-tg" data-on="sun" aria-pressed="true">표시</button></header>
@@ -2597,6 +2613,17 @@ html.scouting .rothint{display:none!important}
   </aside>
   <div class="sc-view" id="scView"><video id="scVid" playsinline muted autoplay></video><canvas id="scGL" aria-hidden="true"></canvas><canvas id="scCv" aria-hidden="true"></canvas>
     <p class="sc-msg" id="scMsg" hidden></p><p class="sc-sun" id="scSun" aria-live="polite"></p><span class="sc-rec" id="scRec" hidden>● 0:00</span></div>
+  <button type="button" class="sc-sideopen" id="scSideOpen" aria-label="도구 줄 열기">›</button>
+  <div class="sc-hud" id="scHud" role="group" aria-label="노출 설정">
+    <button type="button" data-x="N" aria-expanded="false" aria-controls="scXPop"><small>조리개</small><b id="scxN"></b></button>
+    <button type="button" data-x="sh" aria-expanded="false" aria-controls="scXPop"><small id="scxshL">셔터</small><b id="scxsh"></b></button>
+    <button type="button" data-x="iso" aria-expanded="false" aria-controls="scXPop"><small>ISO</small><b id="scxiso"></b></button>
+    <button type="button" data-x="nd" aria-expanded="false" aria-controls="scXPop"><small>ND</small><b id="scxnd"></b></button>
+    <button type="button" data-x="wb" aria-expanded="false" aria-controls="scXPop"><small>WB</small><b id="scxwb"></b></button>
+    <button type="button" data-x="ev" class="sc-meter" aria-expanded="false" aria-controls="scXPop"><small>노출계</small><b id="scxev"></b></button>
+    <button type="button" class="sc-ae" id="scAE" aria-label="자동 노출 (ND, 조리개, ISO 순서로 맞춤)">A</button>
+  </div>
+  <div class="sc-xpop" id="scXPop" hidden role="group"><div class="sc-xvals" id="scXVals"></div><p class="sc-note" id="scXNote"></p></div>
   <footer class="sc-bar">
     <button type="button" class="sc-rig" id="scRigBtn" aria-expanded="false" aria-controls="scRig"><b id="scRig1"></b><small id="scRig2"></small></button>
     <div class="sc-zoom"><button type="button" class="sc-round" id="scFm" aria-label="더 넓게"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -10508,7 +10535,7 @@ function scProj(az, el) { const R = sc.R, L = sc.L; if (!R || !L) return null; c
 const scRoll = () => { const R = sc.R; if (!R) return null; const [ux, uy] = scScr(R[6], R[7]); return Math.atan2(ux, uy) / DEG; };
 const scTime = () => sc.t0 + sc.hour * 36e5;
 function scLayout() { const v = $('#scView'), W = v.clientWidth, H = v.clientHeight; if (!W || !H) return;
-  const asp = sc.asp; let fw = W - 24, fh = fw / asp; if (fh > H - 24) { fh = H - 24; fw = fh * asp; }
+  const asp = sc.asp; let fw = W, fh = fw / asp; if (fh > H) { fh = H; fw = fh * asp; } // the frame fills the screen; the tools float over it
   const S = scS(), k = scK(), ia = imageArea(S, k.sq || 1, asp), hfT = 2 * Math.atan(ia.iw / (2 * sc.f)), px = fw / (2 * Math.tan(hfT / 2));
   const vid = $('#scVid'), vw = vid.videoWidth || 4, vh = vid.videoHeight || 3, hmm = vw >= vh ? 34.62 : 34.62 * vw / vh; // the phone's 4:3 sensor, 35mm equivalent
   const hfP = 2 * Math.atan(hmm / (2 * scEq())), dw = 2 * Math.tan(hfP / 2) * px, dh = dw * vh / vw, gc = $('#scGL'), dpr = devicePixelRatio || 1;
@@ -10519,15 +10546,16 @@ function scLayout() { const v = $('#scView'), W = v.clientWidth, H = v.clientHei
   const fl = scFocals(); $('#scFm').disabled = sc.f <= fl[0]; $('#scFp').disabled = sc.f >= fl[fl.length - 1];
   $('#scRig1').textContent = `${S.name}  |  ${S.mode}  |  ${sc.aspK}`;
   $('#scRig2').textContent = `${k.name}${k.type === 'zoom' ? `  |  ${k.range[0]}–${k.range[1]}mm` : ''}`;
+  scExpUI();
   $('#scRigInfo').textContent = `센서 ${fmt(S.w, 2)}×${fmt(S.h, 2)}mm · 수평 화각 ${Math.round(hfT / DEG)}° · 35mm 환산 ${Math.round(sc.f * FF_DIAG / Math.hypot(S.w, S.h))}mm${L_wide(dw, fw, dh, fh) ? ' · 폰 카메라보다 넓어서 검은 곳은 안 보여요' : ''}`; }
 const L_wide = (dw, fw, dh, fh) => dw < fw * 0.98 || dh < fh * 0.98;
 
 /* the picture: the phone's video through WebGL, so a look (3D LUT) and false colour can be put on it live */
 const SC_VS = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-const SC_FS = `precision mediump float;varying vec2 uv;uniform sampler2D v;uniform sampler2D lut;uniform float n;uniform float mixL;uniform float fc;
+const SC_FS = `precision mediump float;varying vec2 uv;uniform sampler2D v;uniform sampler2D lut;uniform float n;uniform float mixL;uniform float fc;uniform vec3 ex;
 vec3 lutAt(vec3 c){float b=c.b*(n-1.);float b0=floor(b);float b1=min(b0+1.,n-1.);vec2 xy=vec2(c.r*(n-1.)+.5,c.g*(n-1.)+.5);
  vec3 s0=texture2D(lut,vec2((xy.x+b0*n)/(n*n),xy.y/n)).rgb;vec3 s1=texture2D(lut,vec2((xy.x+b1*n)/(n*n),xy.y/n)).rgb;return mix(s0,s1,b-b0);}
-void main(){vec3 c=texture2D(v,uv).rgb;if(mixL>0.)c=mix(c,lutAt(clamp(c,0.,1.)),mixL);
+void main(){vec3 c=texture2D(v,uv).rgb;c=pow(clamp(pow(c,vec3(2.2))*ex,0.,1.),vec3(1./2.2));if(mixL>0.)c=mix(c,lutAt(clamp(c,0.,1.)),mixL);
  if(fc>.5){float y=dot(c,vec3(.2126,.7152,.0722));vec3 g=vec3(y);
   c=y<.03?vec3(.55,.2,.85):y<.10?vec3(.15,.35,.95):y<.20?vec3(.15,.6,.7):y<.40?g:y<.46?vec3(.2,.8,.3):y<.54?g:y<.60?vec3(1.,.55,.72):y<.80?g:y<.95?vec3(1.,.85,.1):vec3(1.,.15,.1);}
  gl_FragColor=vec4(c,1.);}`;
@@ -10542,13 +10570,13 @@ function glInit() { const cv = $('#scGL'); let gl = null; try { gl = cv.getConte
   gl.activeTexture(gl.TEXTURE1); const lt = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
   gl.activeTexture(gl.TEXTURE0); const vt = tex();
   const u = n => gl.getUniformLocation(pr, n); gl.uniform1i(u('v'), 0); gl.uniform1i(u('lut'), 1);
-  return { gl, vt, lt, n: 0, u: { n: u('n'), mixL: u('mixL'), fc: u('fc') } }; }
+  return { gl, vt, lt, n: 0, u: { n: u('n'), mixL: u('mixL'), fc: u('fc'), ex: u('ex') } }; }
 function glLut(o) { const G = sc.gl; if (!G) return; const gl = G.gl; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.lt);
   if (o) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, o.n * o.n, o.n, 0, gl.RGBA, gl.UNSIGNED_BYTE, o.data); G.n = o ? o.n : 0; gl.activeTexture(gl.TEXTURE0); }
 // one picture: the new video frame goes up once, then is drawn (fc = false colour on or off)
 function glFrame(fc, upload) { const G = sc.gl, v = $('#scVid'); if (!G || v.readyState < 2 || !v.videoWidth) return false; const gl = G.gl, cv = $('#scGL');
   if (upload) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.vt); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); } catch (e) { return false; } }
-  gl.viewport(0, 0, cv.width, cv.height); gl.uniform1f(G.u.n, G.n || 2); gl.uniform1f(G.u.mixL, G.n ? sc.opt.mix : 0); gl.uniform1f(G.u.fc, fc ? 1 : 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return true; }
+  gl.viewport(0, 0, cv.width, cv.height); gl.uniform1f(G.u.n, G.n || 2); gl.uniform1f(G.u.mixL, G.n ? sc.opt.mix : 0); gl.uniform1f(G.u.fc, fc ? 1 : 0); gl.uniform3fv(G.u.ex, scGain()); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return true; }
 // the frame as that camera records it (the look on, false colour off), into a 2D canvas of w × h
 function scGrab(c, w, h) { const L = sc.L, gl = !!sc.gl, src = gl ? $('#scGL') : $('#scVid'), k = w / L.fw;
   if (gl) glFrame(false, false); c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.drawImage(src, (L.fw - L.dw) / 2 * k, (L.fh - L.dh) / 2 * k, L.dw * k, L.dh * k); if (gl && sc.opt.fc) glFrame(true, false); }
@@ -10575,7 +10603,6 @@ function scDraw() { if (!sc.on) return; sc.raf = requestAnimationFrame(scDraw); 
   if (g.level && roll != null) { const t = -roll * DEG, r = L.fw * 0.18, ok = Math.abs(roll) < 0.5; c.strokeStyle = ok ? '#4ade80' : '#fff'; c.lineWidth = 2; c.beginPath();
     line(L.cx - Math.cos(t) * r, L.cy - Math.sin(t) * r, L.cx + Math.cos(t) * r, L.cy + Math.sin(t) * r); c.stroke();
     c.fillStyle = ok ? '#4ade80' : '#fff'; c.font = '600 11px sans-serif'; c.textAlign = 'center'; c.fillText(`${fmt(roll, 1)}°`, L.cx, L.cy - 10); }
-  c.fillStyle = '#fff'; c.font = '600 12px sans-serif'; c.textAlign = 'left'; c.fillText(`${scS().name} · ${scFmtF(sc.f)} · ${sc.aspK}`, fx + 4, fy + 16);
   const s = sunAt(sc.lat, sc.lon, scTime()), lk = scLook(), wx = scWxAt(), cloudy = wx && (wx.c >= 85 || wx.w >= 45);
   sc.sunXY = null;
   if (sc.opt.sun && live && sc.abs) {
@@ -10664,12 +10691,65 @@ $('#scLookFile').onchange = async e => { const f = e.target.files && e.target.fi
   catch (x) { toast(x && x.message === '1D' ? '1D LUT은 못 써요. 3D LUT(.cube)을 골라 주세요' : '읽을 수 없는 .cube 파일이에요'); } };
 $('#scLookMix').oninput = e => { sc.opt.mix = +e.target.value; $('#scLookMixOut').textContent = Math.round(sc.opt.mix * 100) + '%'; scKeep(); };
 
+/* exposure, set like the camera: iris, shutter, ISO, ND and white balance against how bright the place really is.
+   The phone keeps exposing itself, so its picture stands for a correct exposure of the scene; the difference between the scene's
+   brightness (EV at ISO 100) and what these settings expose for is put back on the picture in linear light, and it clips like a sensor. */
+sc.ex = { N: 2.8, sh: 180, iso: 800, nd: 0, wb: 5600, adj: 0 }; sc.scene = { ev: 13, K: 5600, src: '' };
+const scFps = () => fpsNow();
+const scStops = () => { const t = maxT(scK(), sc.f); return [t, ...STOPS.filter(x => x > t + 0.05)]; };
+const scIsos = () => { const S = scS(); return (CAMERA_ISO[S.id] || CAMERA_ISO[S.iso] || { list: ISOS }).list; };
+const scNearIn = (list, v) => list.reduce((b, x) => Math.abs(Math.log(x / v)) < Math.abs(Math.log(b / v)) ? x : b, list[0]);
+const scEvSet = () => { const e = sc.ex, t = e.sh / (360 * scFps()); return Math.log2(e.N * e.N / t) - Math.log2(e.iso / 100) + e.nd; };
+const scOver = () => sc.scene.ev + sc.ex.adj - scEvSet(); // stops over (+) or under (−)
+function scGain() { const g = Math.pow(2, clamp(scOver(), -8, 8)), w = wbf(sc.scene.K, sc.ex.wb); return [g * w[0], g * w[1], g * w[2]]; }
+// how bright the place is: the phone's own exposure when it tells it (Android), else a guess from the sun's height and the clouds now
+function scMeasure() { const tr = sc.stream && sc.stream.getVideoTracks()[0], st = tr && tr.getSettings ? tr.getSettings() : {};
+  const s = sunAt(sc.lat, sc.lon, Date.now()), w = sc.wx, i = Math.floor((Date.now() - sc.t0) / 36e5), cl = w && !w.none && i >= 0 && i < w.c.length ? w.c[i] : 30, el = s.el;
+  sc.scene.K = el >= 15 ? (cl >= 85 ? 6500 : 5600) : el >= 0 ? (cl >= 85 ? 6000 : 4300) : el >= -6 ? 9000 : 3200;
+  if (st.exposureTime > 0 && st.iso > 0) { const t = st.exposureTime * 1e-4; sc.scene.ev = Math.log2(1.8 * 1.8 / t) - Math.log2(st.iso / 100); sc.scene.src = '폰 측광'; }
+  else { let ev = el >= 30 ? 15 : el >= 15 ? 14.3 : el >= 6 ? 13.3 : el >= 0 ? 12 : el >= -4 ? 10 : el >= -6 ? 8 : 5;
+    if (el > 0) ev -= cl >= 85 ? 2.3 : cl >= 50 ? 1 : 0; sc.scene.ev = ev; sc.scene.src = '해·날씨로 추정 (야외 기준)'; }
+  scExpUI(); }
+const scShTxt = () => `1/${Math.round(scFps() * 360 / sc.ex.sh)}`;
+function scExpUI() { const e = sc.ex, st = scStops(); if (e.N < st[0] - 0.01) e.N = st[0];
+  $('#scxN').textContent = stopTxt(e.N, scK()); $('#scxsh').textContent = `${e.sh}°`; $('#scxshL').textContent = `셔터 ${scShTxt()}`;
+  $('#scxiso').textContent = e.iso; $('#scxnd').textContent = e.nd ? (e.nd * 0.3).toFixed(1) : '없음'; $('#scxwb').textContent = `${e.wb}K`;
+  const d = scOver(), m = $('#scxev'); m.textContent = Math.abs(d) < 0.05 ? '±0' : `${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}`; m.className = Math.abs(d) <= 0.3 ? 'ok' : d > 0 ? 'hi' : 'lo';
+  $('#scHud .sc-meter').setAttribute('aria-label', `노출계 ${d > 0 ? '과다' : '부족'} ${Math.abs(d).toFixed(1)}스톱`);
+  if (!sc.gl) $('#scVid').style.filter = `brightness(${Math.pow(2, clamp(d, -6, 6) / 2.2).toFixed(3)})`;
+  if (sc.xk) scXFill(sc.xk); }
+const SC_X = { N: '조리개', sh: '셔터 개각도', iso: 'ISO', nd: 'ND 필터', wb: '화이트 밸런스', ev: '노출계' };
+function scXFill(k) { const e = sc.ex, b = (v, t, on) => `<button type="button" data-v="${v}" aria-pressed="${on}">${t}</button>`; let h = '', note = '';
+  if (k === 'N') { h = scStops().map(v => b(v, stopTxt(v, scK()), v === e.N)).join(''); note = `${scK().name} · 화면 밝기만 바뀌어요 (심도는 프로젝트에서)`; }
+  if (k === 'sh') { h = SHUTTERS.map(v => b(v, `${v}° · 1/${Math.round(scFps() * 360 / v)}`, v === e.sh)).join(''); note = `${fmt(scFps(), 3)}fps 기준`; }
+  if (k === 'iso') { const nat = (CAMERA_ISO[scS().id] || {}).native || []; h = scIsos().map(v => b(v, v + (nat.includes(v) ? ' ●' : ''), v === e.iso)).join(''); note = `${scS().name}${nat.length ? ' · ● 기본 감도' : ''}`; }
+  if (k === 'nd') { h = NDS.map(v => b(v, v ? `ND ${(v * 0.3).toFixed(1)}` : '없음', v === e.nd)).join(''); note = 'ND 0.3마다 1스톱 어두워져요'; }
+  if (k === 'wb') { h = WBS.map(v => b(v, `${v}K`, v === e.wb)).join(''); note = `지금 빛은 약 ${sc.scene.K}K로 봐요`; }
+  if (k === 'ev') { h = b('-0.5', '장면 −½', false) + b('0.5', '장면 +½', false) + b('m', '다시 재기', false) + b('use', '이 노출을 지금 샷에', false);
+    note = `장면 밝기 EV ${fmt(sc.scene.ev + e.adj, 1)} (${sc.scene.src}${e.adj ? ` · 직접 ${e.adj > 0 ? '+' : ''}${e.adj}` : ''}) · 설정 EV ${fmt(scEvSet(), 1)} · 그늘이나 실내라면 장면을 낮춰 주세요`; }
+  $('#scXVals').innerHTML = h; $('#scXNote').textContent = note; $('#scXPop').setAttribute('aria-label', SC_X[k]); }
+function scXOpen(k) { sc.xk = sc.xk === k ? null : k; $('#scXPop').hidden = !sc.xk; document.querySelectorAll('#scHud [data-x]').forEach(x => x.setAttribute('aria-expanded', x.dataset.x === sc.xk)); if (sc.xk) scXFill(sc.xk); }
+$('#scHud').addEventListener('click', e => { const x = e.target.closest('[data-x]'); if (x) scXOpen(x.dataset.x); });
+$('#scXPop').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const k = sc.xk, v = b.dataset.v, ex = sc.ex;
+  if (k === 'ev') { if (v === 'm') { ex.adj = 0; scMeasure(); toast(`장면 밝기를 다시 쟀어요 (${sc.scene.src})`); }
+    else if (v === 'use') { const s = cur(); s.N = ex.N; s.shutter = ex.sh; s.iso = ex.iso; s.nd = ex.nd; s.wb = ex.wb; changed(true, true); toast('이 노출을 지금 샷에 넣었어요'); }
+    else ex.adj = Math.round((ex.adj + +v) * 2) / 2; }
+  else ex[k] = +v; scExpUI(); });
+// one tap, like the app's auto exposure: ND first (keeps the stop), then the iris, then ISO for what is left
+$('#scAE').onclick = () => { const e = sc.ex; let r = scOver(); const nd = clamp(Math.round(e.nd + r), 0, 7); r -= nd - e.nd; e.nd = nd;
+  const N = scNearIn(scStops(), e.N * Math.pow(2, r / 2)); r -= 2 * Math.log2(N / e.N); e.N = N;
+  if (Math.abs(r) > 0.3) e.iso = scNearIn(scIsos(), e.iso / Math.pow(2, r)); scExpUI(); toast(`${stopTxt(e.N, scK())} · ${scShTxt()} · ISO ${e.iso} · ND ${(e.nd * 0.3).toFixed(1)}`); };
+// the tool rail folds away to leave the whole picture
+const scSideShow = on => { sc.opt.side = on; scKeep(); $('#scout').classList.toggle('sideoff', !on); if (!on) scTool(null); };
+$('#scHide').onclick = () => { scSideShow(false); $('#scSideOpen').focus(); };
+$('#scSideOpen').onclick = () => { scSideShow(true); $('#scHide').focus(); };
+
 /* the side: the tool list, or one tool's panel */
 function scMenuDots() { const on = { sun: sc.opt.sun, guide: Object.values(sc.opt.g).some(Boolean), fc: sc.opt.fc, look: !!sc.opt.look };
   document.querySelectorAll('#scMenu [data-tool]').forEach(b => b.classList.toggle('on', !!on[b.dataset.tool]));
   document.querySelectorAll('#scout [data-on]').forEach(b => b.setAttribute('aria-pressed', !!sc.opt[b.dataset.on]));
   document.querySelectorAll('#scout [data-g]').forEach(b => b.setAttribute('aria-pressed', !!sc.opt.g[b.dataset.g])); }
-function scTool(t) { sc.tool = t; $('#scMenu').hidden = !!t; document.querySelectorAll('#scSide .sc-tool').forEach(s => { s.hidden = s.dataset.tool !== t; });
+function scTool(t) { sc.tool = t; $('#scMenu').hidden = !!t; $('#scSide').classList.toggle('tool', !!t); document.querySelectorAll('#scSide .sc-tool').forEach(s => { s.hidden = s.dataset.tool !== t; });
   if (t === 'sun') requestAnimationFrame(scDrawTrack); if (t === 'phone') scDevList(); const f = t ? $(`#scSide .sc-tool[data-tool="${t}"] .sc-back`) : $(`#scMenu [data-tool]`); if (f) f.focus(); }
 $('#scSide').addEventListener('click', e => { const m = e.target.closest('#scMenu [data-tool]'); if (m) return scTool(m.dataset.tool);
   if (e.target.closest('[data-back]')) { const t = sc.tool; scTool(null); const b = $(`#scMenu [data-tool="${t}"]`); if (b) b.focus(); return; }
@@ -10771,22 +10851,25 @@ async function scStart(id) { const msg = m => { $('#scMsg').hidden = !m; $('#scM
 async function scOpen() {
   // iPhone asks for the motion sensors on a tap
   try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch (e) {}
+  { const s0 = cur(); Object.assign(sc.ex, { N: s0.N || 2.8, sh: s0.shutter ?? 180, iso: s0.iso ?? 800, nd: s0.nd ?? 0, wb: s0.wb || 5600, adj: 0 }); } sc.xk = null; $('#scXPop').hidden = true;
   sc.cam = SENSOR().id; sc.kit = KIT().id; sc.f = cur().f; sc.aspK = state.aspect; sc.asp = aspectV(); sc.R = null; sc.L = null; sc.iosOff = null; sc.acc = null;
   document.documentElement.classList.add('scouting'); $('#scout').hidden = false; sc.on = true;
   if (!sc.gl) sc.gl = glInit(); $('#scout').classList.toggle('gl', !!sc.gl);
-  scTool(null); scMenuDots(); scLooks(); scNow(); addEventListener(scOriEv(), scOri);
+  scTool(null); scMenuDots(); scLooks(); scNow(); addEventListener(scOriEv(), scOri); $('#scout').classList.toggle('sideoff', sc.opt.side === false);
+  try { const d = document; if (d.documentElement.requestFullscreen && !d.fullscreenElement && matchMedia('(pointer:coarse)').matches && !navigator.webdriver) { sc.fs = true; d.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => { sc.fs = false; }); } } catch (e) {}
   try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
-  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { if (!sc.on) return; sc.lat = p.coords.latitude; sc.lon = p.coords.longitude; sc.geo = true; scDayTxt(); scWeather(); scDrawTrack(); },
+  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { if (!sc.on) return; sc.lat = p.coords.latitude; sc.lon = p.coords.longitude; sc.geo = true; scDayTxt(); scWeather().then(scMeasure, () => {}); scDrawTrack(); },
     () => { if (sc.on) toast('위치를 못 받아 서울 기준으로 계산해요'); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 600000 });
-  scDraw(); await scStart(); }
+  scMeasure(); scDraw(); await scStart(); scMeasure(); }
 function scClose() { if (!sc.on) return; scRecStop(); sc.on = false; cancelAnimationFrame(sc.raf); removeEventListener(scOriEv(), scOri);
   if (sc.stream) sc.stream.getTracks().forEach(t => t.stop()); sc.stream = null; $('#scVid').srcObject = null; $('#scout').hidden = true; $('#scRig').hidden = true; $('#scRigBtn').setAttribute('aria-expanded', 'false');
-  document.documentElement.classList.remove('scouting');
+  document.documentElement.classList.remove('scouting'); sc.xk = null; $('#scXPop').hidden = true;
+  try { if (sc.fs && document.fullscreenElement && !$('#app').classList.contains('fullscr')) document.exitFullscreen().catch(() => {}); } catch (e) {} sc.fs = false;
   try { if (screen.orientation && screen.orientation.lock && matchMedia('(display-mode: standalone)').matches) screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
   const n = $('#navMore'); if (n) n.focus(); }
 $('#scClose').onclick = scClose; $('#scTurnX').onclick = scClose;
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !sc.on) return; e.stopImmediatePropagation();
-  if (!$('#scRig').hidden) { $('#scRig').hidden = true; $('#scRigBtn').setAttribute('aria-expanded', 'false'); $('#scRigBtn').focus(); } else if (sc.tool) scTool(null); else scClose(); }, true);
+  if (sc.xk) { const k = sc.xk; scXOpen(k); $(`#scHud [data-x="${k}"]`).focus(); } else if (!$('#scRig').hidden) { $('#scRig').hidden = true; $('#scRigBtn').setAttribute('aria-expanded', 'false'); $('#scRigBtn').focus(); } else if (sc.tool) scTool(null); else scClose(); }, true);
 addEventListener('resize', () => { sc.L = null; if (sc.on && sc.tool === 'sun') requestAnimationFrame(scDrawTrack); });
 $('#msScout').onclick = () => { moreOpen(false); scOpen(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#moreSheet').hidden) { e.stopPropagation(); moreOpen(false); } }, true);
