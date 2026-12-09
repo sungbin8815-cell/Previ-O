@@ -45,7 +45,7 @@ test('no projects shows templates right away', { timeout: 180_000 }, async () =>
 });
 
 test('long names are cut, not widened', { timeout: 180_000 }, async () => {
-  for (const opts of [BIG, { device: 'iPhone 13 landscape' }]) {
+  for (const opts of [BIG, { device: 'iPhone 13' }]) {
     const { p } = await home(1, opts);
     await p.evaluate(async () => { newProject('아주 아주 긴 이름의 프로젝트 제목이 여기까지 계속 이어집니다 정말로 길어요', Object.keys(TEMPLATES)[0]); await new Promise(r => setTimeout(r, 500)); $('#homeBtn').click(); }); await p.waitForTimeout(800);
     const r = await p.evaluate(() => { const a = document.querySelectorAll('#mcRecent .hm-prow'), b = a[0].querySelector('.hm-pt b'); return { cut: b.scrollWidth > b.clientWidth, w0: Math.round(a[0].getBoundingClientRect().width), w1: Math.round(a[1].getBoundingClientRect().width) }; });
@@ -76,7 +76,7 @@ test('tutorial switch in the menu follows changes made elsewhere and is kept', {
 });
 
 test('the tile menu stays inside the recent row on phones', { timeout: 180_000 }, async () => {
-  for (const opts of [{ device: 'iPhone 13 landscape' }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]) {
+  for (const opts of [{ device: 'iPhone 13' }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]) {
     const { p } = await home(2, opts);
     await p.click('#mcRecent .hm-prow:first-child [data-pmenu]'); await p.waitForTimeout(200);
     const r = await p.evaluate(() => { const m = document.querySelector('#mcRecent .hm-rmenu').getBoundingClientRect(), row = $('#mcRecent').getBoundingClientRect(), d = document.querySelector('#mcRecent .hm-dots').getBoundingClientRect(); return { inside: m.left >= row.left - 1 && m.right <= row.right + 1 && m.top >= row.top - 1 && m.bottom <= row.bottom + 1, dots: Math.min(d.width, d.height), focus: document.activeElement.closest('.hm-rmenu') !== null }; });
@@ -85,7 +85,7 @@ test('the tile menu stays inside the recent row on phones', { timeout: 180_000 }
 });
 
 test('phone home has no sideways scroll', { timeout: 180_000 }, async () => {
-  const { p } = await home(3, { device: 'iPhone 13 landscape' });
+  const { p } = await home(3, { device: 'iPhone 13' });
   assert.ok(await p.evaluate(() => { const m = $('#startScreen'); return m.scrollWidth <= m.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1; }));
   assert.ok(await p.evaluate(() => document.querySelector('#mcRecent .hm-prow').getBoundingClientRect().width <= 160), 'phone tiles stay small');
   await p.screenshot({ path: path.join(OUT, 'home-phone.png') });

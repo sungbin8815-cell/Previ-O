@@ -34,7 +34,7 @@ test('simple mode uses the same tokens', { timeout: 180_000 }, async () => {
 });
 
 test('phone bars are dark', { timeout: 180_000 }, async () => {
-  const { b, p } = await open({ device: 'iPhone 13 landscape' }); after(() => b.close());
+  const { b, p } = await open({ device: 'iPhone 13' }); after(() => b.close());
   await blank(p, true);
   // step 7: the camera tools moved into the camera sheet; the bars a phone shows are the tab row and the shot chips
   const bgs = await p.evaluate(() => ['#rail', '.shots'].map(q => getComputedStyle(document.querySelector(q)).backgroundColor));

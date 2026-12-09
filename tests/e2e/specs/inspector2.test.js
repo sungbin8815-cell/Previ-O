@@ -48,7 +48,7 @@ test('simple mode keeps pro sections hidden', { timeout: 180_000 }, async () => 
 });
 
 test('phones keep the tabbed sheet', { timeout: 180_000 }, async () => {
-  const { p } = await start(true, { device: 'iPhone 13 landscape' });
+  const { p } = await start(true, { device: 'iPhone 13' });
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(400);
   assert.equal(await p.evaluate(() => $('#app').classList.contains('inspx')), false);
   assert.equal(await p.evaluate(() => [...document.querySelectorAll('.pane[data-pane="cam"] .ptab')].filter(e => e.getBoundingClientRect().height > 0).length), 1);

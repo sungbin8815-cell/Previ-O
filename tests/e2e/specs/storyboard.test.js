@@ -102,13 +102,12 @@ test('board edits show in the shot panel', { timeout: 180_000 }, async () => {
   assert.deepEqual(await p.evaluate(() => [$('#fNote').value, $('#tlNote').value]), ['역광으로', '역광으로']);
 });
 
-test('phones get no turn hint on the storyboard', { timeout: 180_000 }, async () => {
+test('upright phones get no turn hint, on the storyboard or the editor', { timeout: 180_000 }, async () => {
   const { p } = await board(2, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  await p.evaluate(() => { document.documentElement.classList.remove('port-ok'); }); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => getComputedStyle($('#rotHint')).display), 'none');
   await p.screenshot({ path: path.join(OUT, 'board-phone.png') });
   await p.evaluate(() => setView('edit')); await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(() => getComputedStyle($('#rotHint')).display), 'flex');
+  assert.equal(await p.evaluate(() => getComputedStyle($('#rotHint')).display), 'none');
 });
 
 test('print keeps the two-column board', { timeout: 180_000 }, async () => {

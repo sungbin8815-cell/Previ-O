@@ -20,12 +20,3 @@ test('휴대폰 세로: 패널이 작은 모니터를 가리지 않고, 렌즈 "
     const hit = y => bt.contains(document.elementFromPoint(r.left + r.width / 2, y)); return [hit(r.top - 4), hit(r.bottom + 4)]; }), [true, true], 'arrows take taps just outside their edge');
   assert.deepEqual(errs, []);
 });
-
-test('휴대폰 가로: 카메라 도구 줄이 패널 안에 다 들어간다', { timeout: 180_000 }, async () => {
-  const { b, p, errs } = await open({ device: 'iPhone 13 landscape' }); after(() => b.close()); await blank(p, true);
-  await pane(p, 'cam', 'lens'); await p.waitForTimeout(800);
-  const r = await p.evaluate(() => { const ct = [...document.querySelectorAll('.ctools')].find(e => e.getBoundingClientRect().width), d = $('#drawer').getBoundingClientRect();
-    return { over: ct.scrollWidth - ct.clientWidth, out: [...ct.children].filter(k => { const q = k.getBoundingClientRect(); return q.width && (q.right > d.right || q.left < d.left); }).map(k => k.textContent.trim()) }; });
-  assert.ok(r.over <= 1, `no hidden overflow (${r.over}px)`); assert.deepEqual(r.out, []);
-  assert.deepEqual(errs, []);
-});

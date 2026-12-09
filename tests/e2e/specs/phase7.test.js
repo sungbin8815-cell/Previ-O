@@ -164,7 +164,7 @@ test('9. one view and three views switch both ways and keep working', { timeout:
 const SIZES = [
   ['pc-1920', { viewport: { width: 1920, height: 1080 } }], ['pc-1440', BIG], ['pc-1280', { viewport: { width: 1280, height: 720 } }],
   ['tablet-land', { viewport: { width: 1024, height: 768 }, hasTouch: true }], ['tablet-port', { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true }],
-  ['phone-small', { viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true }], ['phone-port', { device: 'iPhone 13' }], ['phone-land', { device: 'iPhone 13 landscape' }],
+  ['phone-small', { viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true }], ['phone-port', { device: 'iPhone 13' }],
   ['phone-large', { viewport: { width: 430, height: 932 }, isMobile: true, hasTouch: true }]];
 for (const [name, opts] of SIZES) test(`10. ${name}: home and editor fit the screen and work`, { timeout: 240_000 }, async () => {
   const { p, errs } = await go(opts);

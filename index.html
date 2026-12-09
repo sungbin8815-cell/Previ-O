@@ -334,7 +334,6 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .bkind button{padding:4px 10px;border:1px solid var(--line-strong);background:transparent;color:var(--ink2);font:500 12px var(--f-body)} .bkind button:first-child{border-radius:6px 0 0 6px} .bkind button:last-child{border-radius:0 6px 6px 0;border-left:0}
 .bkind button[aria-pressed="true"]{background:var(--raise);color:var(--ink)}
 @media (max-width:719px){ .brow{grid-template-columns:auto minmax(0,1fr)} .brow .bmain{grid-column:1/-1} .bside{flex-direction:row;grid-column:1/-1} .bpic{grid-column:1/-1} }
-body:has(.app.boarding) .rothint{display:none!important}
 .bcard{background:var(--sheet);border:1px solid var(--line2);border-radius:var(--r-3);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0;box-shadow:var(--sh-1);break-inside:avoid}
 .bcard canvas{width:100%;display:block;border-radius:var(--r-3)}
 .bcard .bh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 4px}
@@ -560,11 +559,12 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .fclegend{font-size:9px;padding:4px 8px;gap:1px;bottom:26px} .fclegend b{display:none} .fclegend i{width:10px;height:7px}
 }
 /* the app is laid out for a phone held sideways; held upright it asks once to turn, and can be waved off */
-.rothint{display:none;position:fixed;inset:0;z-index:45;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:color-mix(in srgb,var(--paper) 94%,transparent);}
+.rothint{display:none;position:fixed;inset:0;z-index:2147483000;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:var(--paper);}
 .rothint svg{width:72px;height:72px;fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:turn 2.4s ease-in-out infinite}
 .rothint b{font-size:var(--fs-3)} .rothint p{margin:0;color:var(--ink2);font-size:var(--fs-3);line-height:1.6}
 @keyframes turn{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
-@media (orientation:portrait) and (max-width:719px){ html:not(.port-ok) .rothint{display:flex} }
+/* phones are used upright only: held sideways, a wall asks to turn back (tablets and computers are not touched) */
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){ .rothint{display:flex} }
 @keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.toast{transition:none} .drawer,.chipi.pop,.coach,.spot,.tring,.rothint svg{animation:none} .btn,.fab,.rail button,.card{transition:none}}
 
@@ -2051,19 +2051,16 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .app.docked .dh .tt{position:static;width:auto;height:auto;overflow:visible;clip:auto;flex:1}
   .app.docked .dh h3{font:600 15px var(--f-body)}
 }
-/* the turn-the-phone note is a one-time card under the top bar, not a wall: portrait is a full way to use the app */
-.rothint{inset:auto 12px auto 12px;top:calc(var(--barh,56px) + env(safe-area-inset-top,0px) + 8px);flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:10px 8px 10px 12px;text-align:left;
-  background:var(--raise);border:1px solid var(--line-strong);border-radius:6px;box-shadow:var(--sh-float)}
-.rothint svg{width:30px;height:30px;flex:none}
-.rothint .rottxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px} .rothint b{font-size:14px} .rothint p{font-size:12px;line-height:1.45;color:var(--ink2)}
-.rothint .btn{flex:none;min-height:44px}
 /* phones held upright: the panel is a small sheet over the bottom of the picture and the shot strip (the picture keeps its size).
    Everything of the panel is in it (tight tabs, then its own scroll); no half / full stages */
 @media (max-width:719px) and (orientation:portrait){
   .app.docked,.app.docked[data-sheet]{grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"bar" "stage" "shots" "rail"}
   .app.docked .shots{display:flex}
-  .app.docked .drawer,.app.docked[data-sheet] .drawer{grid-row:2/4;grid-column:1/-1;align-self:end;height:min(250px,46%);z-index:20;margin:0 4px 4px;border:1px solid var(--line-strong);border-radius:6px;background:color-mix(in srgb,var(--sheet) 97%,transparent);overflow:hidden}
-  .app.docked .sheetgrip{display:none!important}
+  .app.docked .drawer,.app.docked[data-sheet] .drawer{grid-row:2/4;grid-column:1/-1;align-self:end;height:min(200px,32%);z-index:20;margin:0 4px 4px;border:1px solid var(--line-strong);border-radius:6px;background:color-mix(in srgb,var(--sheet) 97%,transparent);overflow:hidden}
+  .app.docked[data-sheet="half"] .drawer,.app.docked[data-sheet="full"] .drawer{height:58%}
+  /* the grip: a slim bar across the top of the sheet; tap or drag it to pull the sheet to half and back */
+  .app.docked .sheetgrip{display:block!important;top:0;height:22px;width:120px;z-index:5;touch-action:none} .app.docked .sheetgrip span{margin:8px auto 0;width:36px}
+  .app.docked .drawer .db{padding-top:16px!important} .app.docked .drawer .dh{top:16px!important}
   .app.docked .drawer .db{overflow-y:auto;overscroll-behavior:contain;padding:0}
   .app.docked .dh{padding:0 0 0 4px;min-height:0;gap:0}
   .app.docked .dh .xbtn{width:36px;height:36px}
@@ -2071,7 +2068,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .app.docked .drawer .ax-host:has(+ .ptabs) .astryx-segmented-control-item{min-height:32px;font-size:12px}
   .app.docked .drawer .ptab{padding:4px 12px 12px;gap:8px}
   .app.docked .drawer .ptab .lh:not(.meter){min-height:32px}
-  .app.docked .pip{bottom:calc(var(--sheetcov, calc(min(250px,46%) - 58px)) + 8px)} /* just above the sheet, measured (syncSheetCover) */
+  .app.docked .pip{bottom:calc(var(--sheetcov, calc(min(200px,32%) - 58px)) + 8px)} /* just above the sheet, measured (syncSheetCover) */
   /* the tools sit in the bottom bar (one press switches), so the panel needs no row of tool tabs: just its name and close */
   .rail button[data-pane]:not([data-pro]){display:flex!important} html:not(.simple) .rail button[data-pane][data-pro]{display:flex!important}
   .rail{justify-content:space-between} .rail button,.rail .navx{flex:1 1 0;min-width:0;font-size:11px}
@@ -2483,7 +2480,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 </div>
 
 <div class="rothint" id="rotHint" role="note" aria-labelledby="rotT"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="6" width="18" height="32" rx="3"/><path d="M8 30a16 16 0 0 0 14 12M40 18A16 16 0 0 0 26 6"/><path d="M22 42l-3-3M22 42l-3 3M26 6l3-3M26 6l3 3"/></svg>
-  <span class="rottxt"><b id="rotT">가로로 돌리면 더 넓게 보여요</b><p>3D 세트와 카메라 화면을 크게 쓰려면 가로가 편해요. 세로도 그대로 쓸 수 있어요.</p></span><button class="btn ghost" id="rotOk">알겠어요</button></div>
+  <span class="rottxt"><b id="rotT">휴대폰을 세로로 돌려 주세요</b><p>휴대폰에서는 세로 화면으로만 써요.</p></span></div>
 <div class="fp" id="fp" hidden role="dialog" aria-label="포커스 연습">
   <header class="fp-top"><button class="btn sm ghost" id="fpLevels">단계</button><div class="fp-tl"><span id="fpWho"></span><div class="fp-prog"><i id="fpBar"></i></div></div><span class="fp-time" id="fpTime"></span><button class="btn sm ghost" id="fpExit" aria-label="포커스 연습 끝내기">나가기</button></header>
   <div class="fp-main">
@@ -8743,6 +8740,10 @@ var inspReady = true; // var: paneTab runs at start-up, before this block
 // the phone's settings sheet has three steps: 살짝 (a small part), 반 (half), 전체 (all); a tap on its grip goes to the next step and a
 // drag snaps to the nearest one. Sideways it comes from the right, upright from the bottom. The step is kept for this visit.
 const SHEET_STEPS = ['peek', 'half', 'full'], SHEET_KO = { peek: '살짝', half: '반', full: '전체' };
+// installed on a phone: keep it upright (browsers that cannot lock just show the turn-back wall)
+if (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 520 && matchMedia('(display-mode: standalone)').matches) try { screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
+// upright phones: the panel opens low ('살짝') and the grip pulls it to half; sideways sheets keep three sizes
+const sheetSteps = () => phone.matches ? ['peek', 'half'] : SHEET_STEPS;
 function sheetStage(st) { const app = $('#app'); if (!st) return app.dataset.sheet || 'peek'; if (!SHEET_STEPS.includes(st)) st = 'peek';
   app.dataset.sheet = st; try { sessionStorage.setItem('previo.sheet', st); } catch (e) {} $('#sheetGrip').setAttribute('aria-label', '시트 크기: ' + SHEET_KO[st]);
   wsz = null; vsz = null; requestAnimationFrame(() => { wsz = null; vsz = null; renderAll(); }); return st; }
@@ -8750,13 +8751,13 @@ function sheetStage(st) { const app = $('#app'); if (!st) return app.dataset.she
   g.addEventListener('pointerdown', e => { d = { x: e.clientX, y: e.clientY, moved: false }; g.setPointerCapture(e.pointerId); e.preventDefault(); });
   g.addEventListener('pointermove', e => { if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) d.moved = true; });
   g.addEventListener('pointerup', e => { if (!d) return; const moved = d.moved; d = null;
-    if (!moved) return sheetStage(SHEET_STEPS[(SHEET_STEPS.indexOf(sheetStage()) + 1) % 3]);
+    if (!moved) { const ss = sheetSteps(); return sheetStage(ss[(ss.indexOf(sheetStage()) + 1) % ss.length]); }
     const side = shortH.matches, a = $('#app').getBoundingClientRect(), size = side ? a.right - e.clientX : $('#rail').getBoundingClientRect().top - e.clientY, total = side ? a.width : a.height;
-    const want = side ? [300, total / 2, total] : [total * 0.34, total * 0.55, total * 0.92]; let bi = 0; want.forEach((w, i) => { if (Math.abs(w - size) < Math.abs(want[bi] - size)) bi = i; }); sheetStage(SHEET_STEPS[bi]); });
+    const want = side ? [300, total / 2, total] : phone.matches ? [Math.min(200, total * 0.3), total * 0.5] : [total * 0.34, total * 0.55, total * 0.92]; let bi = 0; want.forEach((w, i) => { if (Math.abs(w - size) < Math.abs(want[bi] - size)) bi = i; }); sheetStage(SHEET_STEPS[bi]); });
   g.addEventListener('pointercancel', () => { d = null; });
-  g.addEventListener('click', e => { if (e.detail === 0) sheetStage(SHEET_STEPS[(SHEET_STEPS.indexOf(sheetStage()) + 1) % 3]); }); } // Enter / Space
+  g.addEventListener('click', e => { if (e.detail === 0) { const ss = sheetSteps(); sheetStage(ss[(ss.indexOf(sheetStage()) + 1) % ss.length]); } }); } // Enter / Space
 function placeDrawer() { $('#drawer').style.bottom = ''; $('#app').classList.toggle('docked', !!pane && (phone.matches || shortH.matches)); }
-function openPane(p) { const mini = false; if (p === 'person' && selObj && selObj.kind === 'subj') poseK = castK = selObj.k; if (p === 'person') poseSig = ''; if (p && !pane && small()) { let st = 'peek'; try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && (phone.matches || shortH.matches)); $('#app').classList.toggle('paneon', !!p && !mini); 
+function openPane(p) { const mini = false; if (p === 'person' && selObj && selObj.kind === 'subj') poseK = castK = selObj.k; if (p === 'person') poseSig = ''; if (p && !pane && small()) { let st = 'peek'; if (!phone.matches) try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && (phone.matches || shortH.matches)); $('#app').classList.toggle('paneon', !!p && !mini); 
   document.querySelectorAll('.pane').forEach(x => x.hidden = x.dataset.pane !== p);
   if (p === 'person') syncPose();
   document.querySelectorAll('#rail button').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === p)); $('#topShot').setAttribute('aria-pressed', p === 'shot');
@@ -9621,8 +9622,6 @@ function showStart() { setHash(''); sharedView = false; syncShared(); const st =
   cancelAnimationFrame(panoRaf); panoRaf = requestAnimationFrame(panoFrame); }
 function hideStart() { $('#startScreen').hidden = true; cancelAnimationFrame(panoRaf); if (/이 기기에 없는/.test($('#toast').textContent)) toastClear(); // a project opened fine: drop the missing-project notice
   try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} } // only takes in fullscreen / installed app
-try { if (localStorage.getItem('framecontis.portok')) document.documentElement.classList.add('port-ok'); } catch (e) {}
-$('#rotOk').onclick = () => { document.documentElement.classList.add('port-ok'); try { localStorage.setItem('framecontis.portok', '1'); } catch (e) {} fitApp(); };
 function mcShow(id) { ['mcMain', 'mcModeP', 'mcNewP', 'mcSetP', 'mcLoadP', 'mcAskP'].forEach(k => $('#' + k).hidden = k !== id); const f = id !== 'mcMain' && $('#' + id).querySelector('input,.hm-big,.hm-tpl,.hm-card,.mc-item,.sbtn:not([disabled])'); if (f && !matchMedia('(pointer:coarse)').matches) setTimeout(() => f.focus({ preventScroll: true }), 30); $('#' + id).scrollTop = 0; }
 document.querySelectorAll('#startScreen [data-back]').forEach(b => b.onclick = () => { mcSync(); mcShow('mcMain'); });
 let mcPick = null, mcDelArm = 0;
