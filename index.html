@@ -8207,7 +8207,7 @@ function stripFold(fold) {
   try { localStorage.setItem('framecontis.strip', fold ? '0' : '1'); } catch (e) {}
   syncStripCur(); wsz = null; vsz = null; requestAnimationFrame(() => { fitApp(); renderAll(); });
 }
-function syncStripCur() { requestAnimationFrame(() => { const c = document.querySelector('#strip .card[aria-current="true"]'); if (c && shortH.matches) try { c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }); $('#stripCur').textContent = `S${String(state.sel + 1).padStart(2, '0')} / ${state.shots.length}컷`;
+function syncStripCur() { requestAnimationFrame(() => { const c = document.querySelector('#strip .card[aria-current="true"]'); if (c && (shortH.matches || phone.matches)) try { c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }); $('#stripCur').textContent = `S${String(state.sel + 1).padStart(2, '0')} / ${state.shots.length}컷`;
   document.querySelectorAll('#tl .tl-seg').forEach(b => b.setAttribute('aria-current', +b.dataset.i === state.sel)); } // the timeline marks the picked shot too
 $('#snav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(state.sel + +b.dataset.nav); });
 $('#stripToggle').onclick = () => stripFold(!$('.shots').classList.contains('folded'));
