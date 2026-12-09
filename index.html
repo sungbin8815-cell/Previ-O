@@ -2039,8 +2039,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 /* phones (docked sheet): the same camera-menu look; the tab contents sit on the sheet instead of in a card */
 .app.docked .drawer .ptab{background:transparent;border:0;box-shadow:none;border-radius:0;padding:6px 16px 18px;gap:12px}
 /* phones: the camera tools are a strip of icons with a word under them, like the palette (no boxes) */
-.app.docked .ctools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:0;padding:2px 8px 0;border-bottom:1px solid var(--line)}
-.app.docked .ctools button{flex:0 0 auto;flex-direction:column;gap:3px;min-width:60px;min-height:52px;padding:6px 6px 8px;border:0;border-radius:0;background:transparent;color:var(--ink);font:500 11px var(--f-body)}
+.app.docked .ctools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:0;padding:2px 4px 0;border-bottom:1px solid var(--line)}
+.app.docked .ctools button{flex:1 1 0;flex-direction:column;justify-content:center;gap:3px;min-width:44px;min-height:52px;padding:6px 2px 8px;line-height:1.15;text-align:center;word-break:keep-all;border:0;border-radius:0;background:transparent;color:var(--ink);font:500 11px var(--f-body)}
 .app.docked .ctools button svg{width:20px;height:20px}
 .app.docked .ctools button[aria-pressed="true"]{color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
 .app.docked .ctools button:disabled{color:var(--muted)}
@@ -8621,7 +8621,7 @@ picker($('#camPick'), $('#camPanel'), { title: '카메라', cur: () => SENSOR().
   pick: (b, id) => { setSel($('#camBrand'), b); setSel($('#sensorSel'), id); } });
 picker($('#lensPick'), $('#lensPanel'), { title: '렌즈', cur: () => KIT().id, brandOf: id => lensBrandOf({ id }), brands: () => LENS_BRANDS, count: b => KITS.filter(k => lensBrandOf(k) === b).length,
   items: b => KIT_GRPS.flatMap(g => KITS.filter(k => lensBrandOf(k) === b && KIT_GRP(k) === g).map(k => ({ id: k.id, g, t: k.name,
-    s: [k.type === 'zoom' ? `${k.range[0]}-${k.range[1]}mm` : k.f.length > 1 ? `${k.f.length}개` : '', k.sq ? `${k.sq}x` : '', k.cover, k.T ? stopTxt(k.T.d, k) : ''].filter(Boolean).join(' · '), d: lensInfoTxt(k) }))),
+    s: [k.type === 'zoom' ? `${k.range[0]}-${k.range[1]}mm` : k.f && k.f.length > 1 ? `${k.f.length}개` : '', k.sq ? `${k.sq}x` : '', k.cover, k.T ? stopTxt(k.T.d, k) : ''].filter(Boolean).join(' · '), d: lensInfoTxt(k) }))),
   desc: id => { const k = KITS.find(x => x.id === id); if (!k) return ''; const i = lensInfo(k); return `<b>${esc(k.name)}</b><ul>${i.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>`; },
   pick: (b, id) => { setSel($('#lensBrand'), b); setSel($('#kitSel'), id); } });
 function syncPicks() { const S = SENSOR(), k = KIT();
