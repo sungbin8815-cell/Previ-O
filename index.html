@@ -2082,6 +2082,37 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .app.docked .drawer,.app.docked[data-sheet] .drawer{background:var(--sheet)}
   .app.docked .drawer .kit .astryx-selector{min-height:34px}
 }
+/* ---------- 현장 카메라 (phones, pro): the phone's own camera through the chosen camera + lens frame, with the real sun ---------- */
+.scout{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:#000;color:var(--ink);font:400 13px var(--f-body);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.scout[hidden]{display:none}
+.sc-top{display:flex;align-items:center;gap:8px;padding:4px 8px;background:var(--paper)}
+.sc-x,.sc-cal{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;font:500 13px var(--f-body)}
+.sc-x svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.sc-tt{flex:1;min-width:0;display:flex;flex-direction:column} .sc-tt b{font-size:15px} .sc-tt small{color:var(--ink2);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-hd{font:600 14px var(--f-num);color:var(--accent);white-space:nowrap}
+.sc-cal[aria-expanded="true"]{color:var(--accent)}
+.sc-cal-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:8px 14px 10px;background:var(--paper);border-top:1px solid var(--line)}
+.sc-cal-row[hidden]{display:none} .sc-cal-row label{grid-column:1/-1;color:var(--ink2);font-size:12px} .sc-cal-row small{grid-column:1/-1;color:var(--ink2);font-size:11px;line-height:1.4}
+.sc-cal-row output{font:600 14px var(--f-num);color:var(--accent)} .sc-cal-row .sc-b{grid-column:1/-1}
+.sc-view{position:relative;flex:1;min-height:0;overflow:hidden;background:#000}
+.sc-view video{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);object-fit:fill;background:#111}
+.sc-view canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sc-msg{position:absolute;left:16px;right:16px;top:40%;margin:0;text-align:center;color:var(--ink);font-size:14px;line-height:1.5}
+.sc-msg[hidden]{display:none}
+.sc-sun{position:absolute;left:8px;right:8px;bottom:6px;margin:0;font:500 12px var(--f-num);color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
+.sc-ctl{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;background:var(--paper);border-top:1px solid var(--line)}
+.sc-row{display:flex;align-items:center;gap:6px;min-width:0}
+.sc-row select{flex:1 1 0;min-width:0;height:40px;border:1px solid var(--line-strong);border-radius:6px;background:var(--raise);color:var(--ink);font:500 13px var(--f-body);padding:0 8px}
+.sc-b{min-width:44px;min-height:44px;padding:0 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--raise);color:var(--ink);font:500 13px var(--f-body)}
+.sc-b[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)} .sc-b:disabled{opacity:.4}
+.sc-f{min-width:64px;text-align:center;font:600 18px var(--f-num);color:var(--accent)}
+.sc-fov{flex:1;min-width:0;text-align:right;color:var(--ink2);font:500 12px var(--f-num)}
+.sc-row input[type=date]{height:40px;border:1px solid var(--line-strong);border-radius:6px;background:var(--raise);color:var(--ink);font:500 13px var(--f-num);padding:0 6px;color-scheme:dark;min-width:0;flex:0 1 128px}
+.sc-row input[type=range]{flex:1;min-width:60px;accent-color:var(--accent);height:44px}
+.sc-time{min-width:44px;text-align:right;font:600 15px var(--f-num)}
+.sc-day{margin:0;color:var(--ink2);font:500 12px var(--f-num);line-height:1.4}
+.sc-acts .sc-b{flex:1 1 auto;padding:0 6px;font-size:12px}
 /* panels scroll up and down only: nothing in them may push the sheet sideways */
 .drawer .db{overflow-x:hidden;touch-action:pan-y} .drawer .pane,.drawer .ptab{min-width:0;max-width:100%}
 .app.docked .drawer .pane[data-pane="rig"] .rigstat{margin:0 0 8px}
@@ -2481,6 +2512,23 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
 <div class="rothint" id="rotHint" role="note" aria-labelledby="rotT"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="6" width="18" height="32" rx="3"/><path d="M8 30a16 16 0 0 0 14 12M40 18A16 16 0 0 0 26 6"/><path d="M22 42l-3-3M22 42l-3 3M26 6l3-3M26 6l3 3"/></svg>
   <span class="rottxt"><b id="rotT">휴대폰을 세로로 돌려 주세요</b><p>휴대폰에서는 세로 화면으로만 써요.</p></span></div>
+<div class="scout" id="scout" hidden role="dialog" aria-modal="true" aria-labelledby="scT" data-ax-skip>
+  <header class="sc-top"><button type="button" class="sc-x" id="scClose" aria-label="현장 카메라 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <span class="sc-tt"><b id="scT">현장 카메라</b><small id="scWhere">위치 찾는 중…</small></span><span class="sc-hd" id="scHead" aria-live="polite">—</span>
+    <button type="button" class="sc-cal" id="scCalBtn" aria-expanded="false" aria-controls="scCalRow">보정</button></header>
+  <div class="sc-cal-row" id="scCalRow" hidden><label for="scEq">내 폰 기본 카메라 (35mm 환산)</label><input type="range" id="scEq" min="13" max="40" step="0.5" value="26"><output id="scEqOut">26mm</output>
+    <small>폰 화면과 실제 풍경의 크기가 맞도록 맞추세요. 아이폰 기본 카메라는 24·26mm예요.</small><button type="button" class="sc-b" id="scSunFix">해를 화면 가운데 두고 나침반 맞추기</button></div>
+  <div class="sc-view" id="scView"><video id="scVid" playsinline muted autoplay></video><canvas id="scCv" aria-hidden="true"></canvas>
+    <p class="sc-msg" id="scMsg" hidden></p><p class="sc-sun" id="scSun" aria-live="polite"></p></div>
+  <div class="sc-ctl">
+    <div class="sc-row"><select id="scCam" aria-label="카메라"></select><select id="scKit" aria-label="렌즈"></select></div>
+    <div class="sc-row"><button type="button" class="sc-b" id="scFm" aria-label="더 넓은 렌즈">‹</button><output class="sc-f" id="scF">35mm</output><button type="button" class="sc-b" id="scFp" aria-label="더 좁은 렌즈">›</button>
+      <small class="sc-fov" id="scFov"></small></div>
+    <div class="sc-row"><input type="date" id="scDate" aria-label="날짜"><input type="range" id="scHour" min="0" max="24" step="0.0833333" aria-label="시각"><output class="sc-time" id="scTime">12:00</output><button type="button" class="sc-b sc-now" id="scNow">지금</button></div>
+    <p class="sc-day" id="scDay"></p>
+    <div class="sc-row sc-acts"><button type="button" class="sc-b" id="scPath" aria-pressed="true">해 경로</button><button type="button" class="sc-b" id="scShot">찍기</button><button type="button" class="sc-b" id="scUseSun">해를 세트에</button><button type="button" class="sc-b" id="scUseCam">카메라·렌즈를 샷에</button></div>
+  </div>
+</div>
 <div class="fp" id="fp" hidden role="dialog" aria-label="포커스 연습">
   <header class="fp-top"><button class="btn sm ghost" id="fpLevels">단계</button><div class="fp-tl"><span id="fpWho"></span><div class="fp-prog"><i id="fpBar"></i></div></div><span class="fp-time" id="fpTime"></span><button class="btn sm ghost" id="fpExit" aria-label="포커스 연습 끝내기">나가기</button></header>
   <div class="fp-main">
@@ -2595,6 +2643,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <button data-proxy="#questBtn">튜토리얼<b id="msQuest"></b></button>
     <button data-proxy="[data-engtab=cam]" data-pro>촬영 계산기</button>
     <button data-proxy="#fpMenuBtn">포커스 연습</button>
+    <button id="msScout" data-pro>현장 카메라<b>해 · 화각</b></button>
     <button data-proxy="#keysBtn">조작 가이드</button>
     <button data-proxy="#homeBtn">홈으로</button>
   </div>
@@ -10310,6 +10359,159 @@ $('#drawer').addEventListener('click', e => { const b = e.target.closest('.ctool
 function syncCtools() { document.querySelectorAll('.ctools [data-proxy]').forEach(b => { const t = $(b.dataset.proxy); b.hidden = !t || t.hidden; b.disabled = !!(t && t.disabled); const pr = t && t.getAttribute('aria-pressed'); if (pr) b.setAttribute('aria-pressed', pr); else b.removeAttribute('aria-pressed'); }); }
 $('#moreSheet').addEventListener('click', e => { if (e.target.closest('[data-msclose]')) return moreOpen(false);
   const b = e.target.closest('[data-proxy]'); if (!b) return; const t = document.querySelector(b.dataset.proxy); moreOpen(false); if (t) setTimeout(() => t.click(), 0); }); // after this tap has finished, so menus that close on an outside tap stay open
+/* ---------- 현장 카메라 (phones, pro): the phone's camera seen through the chosen camera + lens frame, with the real sun ----------
+   The frame is the chosen camera's image area at the project's aspect; the phone picture is scaled so both share one angle scale
+   (pixels per unit of tan), so what lies inside the frame is what that camera and lens would see from here. Wider than the phone:
+   the picture ends inside the frame. The sun comes from the place (GPS) and the chosen date and time; with a compass it is drawn
+   where it stands in the sky, with its path over the day. */
+// the sun for any place and moment (low-precision solar ephemeris, about ±0.1°), azimuth clockwise from north, height with refraction
+function sunAt(lat, lon, t) { const d = t / 864e5 - 10957.5, r = DEG;
+  const g = (357.529 + 0.98560028 * d) * r, q = 280.459 + 0.98564736 * d, L = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * r, e = (23.439 - 3.6e-7 * d) * r;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const H = ((18.697374558 + 24.06570982441908 * d) * 15 + lon) * r - ra, phi = lat * r;
+  let el = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H)) / r;
+  const az = (Math.atan2(-Math.sin(H) * Math.cos(dec), Math.sin(dec) * Math.cos(phi) - Math.cos(dec) * Math.sin(phi) * Math.cos(H)) / r + 360) % 360;
+  if (el > -2) el += 1.02 / Math.tan((el + 10.3 / (el + 5.11)) * r) / 60; // the air lifts it a little near the horizon
+  return { az, el }; }
+// a day's sun: rise and set (top edge on the horizon), and for each height the times it passes going up and coming down
+// (golden hour: 4° below to 6° above; blue hour: 6° to 4° below)
+function sunDay(lat, lon, t0) { const ev = { rise: null, set: null, up: {}, down: {} }, at = m => sunAt(lat, lon, t0 + m * 6e4).el; let p = at(0);
+  for (let m = 2; m <= 1440; m += 2) { const e = at(m);
+    for (const a of [-6, -4, -0.27, 6]) if ((p < a) !== (e < a)) { const t = (m - 2 + 2 * (a - p) / (e - p)) / 60; (e > p ? ev.up : ev.down)[a] = t; if (a === -0.27) ev[e > p ? 'rise' : 'set'] = t; }
+    p = e; }
+  return ev; }
+const sc = { on: false, stream: null, cam: null, kit: null, f: 35, t0: 0, hour: 12, lat: LAT, lon: LON, geo: false, R: null, abs: false, off: 0, path: true, raf: 0, L: null, day: null, sunXY: null, oriT: 0, eq: 26 };
+try { sc.eq = +localStorage.getItem('previo.phoneEq') || 26; sc.off = +localStorage.getItem('previo.compassOff') || 0; } catch (e) {}
+const scS = () => SENSORS.find(x => x.id === sc.cam) || SENSOR(), scK = () => KITS.find(k => k.id === sc.kit) || KIT();
+function scFocals() { const k = scK(), S = scS(), crop = FF_DIAG / Math.hypot(S.w, S.h);
+  if (k.type === 'prime' && k.f && k.f.length) return k.f.slice();
+  if (k.type === 'zoom') return [k.range[0], ...PRIMES.filter(f => f > k.range[0] && f < k.range[1]), k.range[1]];
+  return PRIMES.filter(f => f * crop >= 11 && f * crop <= 450); }
+const scNear = (list, f) => list.reduce((a, b) => Math.abs(b - f) < Math.abs(a - f) ? b : a, list[0]);
+// device → earth rotation (W3C: Z-X'-Y'' from alpha, beta, gamma); columns are the phone's axes in east-north-up
+function oriMatrix(a, b, g) { a *= DEG; b *= DEG; g *= DEG; const cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b), cG = Math.cos(g), sG = Math.sin(g);
+  return [cA * cG - sA * sB * sG, -sA * cB, cA * sG + sA * sB * cG, sA * cG + cA * sB * sG, cA * cB, sA * sG - cA * sB * cG, -cB * sG, sB, cB * cG]; }
+function scOri(e) { if (e.beta == null) return; let a = e.alpha || 0, abs = e.type === 'deviceorientationabsolute' || e.absolute === true;
+  if (e.webkitCompassHeading != null && e.webkitCompassHeading >= 0) { a = 360 - e.webkitCompassHeading; abs = true; }
+  sc.abs = abs; const M = oriMatrix(a - sc.off, e.beta, e.gamma || 0);
+  if (!sc.R) sc.R = M; else for (let i = 0; i < 9; i++) sc.R[i] += (M[i] - sc.R[i]) * 0.3; // a little smoothing against sensor jitter
+  sc.oriT = performance.now(); }
+const scOriEv = () => 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+// where the back camera points: compass bearing and height, from the smoothed rotation
+const scLook = () => { const R = sc.R; if (!R) return null; const E = -R[2], N = -R[5], U = -R[8]; return { yaw: (Math.atan2(E, N) / DEG + 360) % 360, pitch: Math.asin(clamp(U, -1, 1)) / DEG }; };
+// a direction in the sky (bearing, height) to view coordinates; z > 0 = in front of the camera
+function scProj(az, el) { const R = sc.R, L = sc.L; if (!R || !L) return null; const ca = Math.cos(el * DEG), E = Math.sin(az * DEG) * ca, N = Math.cos(az * DEG) * ca, U = Math.sin(el * DEG);
+  const x = R[0] * E + R[3] * N + R[6] * U, y = R[1] * E + R[4] * N + R[7] * U, z = -(R[2] * E + R[5] * N + R[8] * U);
+  return { x: L.cx + x / Math.max(z, 1e-3) * L.px, y: L.cy - y / Math.max(z, 1e-3) * L.px, z, dx: x, dy: y }; }
+const scTime = () => sc.t0 + sc.hour * 36e5;
+function scLayout() { const v = $('#scView'), W = v.clientWidth, H = v.clientHeight, asp = aspectV(); if (!W || !H) return;
+  let fw = W - 24, fh = fw / asp; if (fh > H - 24) { fh = H - 24; fw = fh * asp; }
+  const S = scS(), k = scK(), ia = imageArea(S, k.sq || 1, asp), hfT = 2 * Math.atan(ia.iw / (2 * sc.f)), px = fw / (2 * Math.tan(hfT / 2));
+  const vid = $('#scVid'), vw = vid.videoWidth || 3, vh = vid.videoHeight || 4, hmm = vw >= vh ? 34.62 : 34.62 * vw / vh; // the phone's 4:3 sensor, 35mm equivalent
+  const hfP = 2 * Math.atan(hmm / (2 * sc.eq)), dw = 2 * Math.tan(hfP / 2) * px, dh = dw * vh / vw;
+  vid.style.width = dw + 'px'; vid.style.height = dh + 'px';
+  sc.L = { W, H, fw, fh, px, cx: W / 2, cy: H / 2, dw, dh, hfT, hfP };
+  $('#scF').textContent = `${fmt(sc.f, sc.f < 20 ? 1 : 0)}mm`;
+  $('#scFov').textContent = `수평 ${Math.round(hfT / DEG)}° · ${state.aspect}${dw < fw * 0.98 || dh < fh * 0.98 ? ' · 폰보다 넓어요: 검은 곳은 폰에 안 보여요' : ''}`;
+  const fl = scFocals(); $('#scFm').disabled = sc.f <= fl[0]; $('#scFp').disabled = sc.f >= fl[fl.length - 1]; }
+function scDraw() { if (!sc.on) return; sc.raf = requestAnimationFrame(scDraw); const cv = $('#scCv'), L = sc.L; if (!L) return scLayout();
+  const dpr = devicePixelRatio || 1; if (cv.width !== Math.round(L.W * dpr) || cv.height !== Math.round(L.H * dpr)) { cv.width = Math.round(L.W * dpr); cv.height = Math.round(L.H * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, L.W, L.H);
+  const fx = L.cx - L.fw / 2, fy = L.cy - L.fh / 2;
+  // outside the frame is dimmed; where the phone sees nothing inside the frame stays dark (wider than the phone)
+  c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.rect(0, 0, L.W, L.H); c.rect(fx, fy, L.fw, L.fh); c.fill('evenodd');
+  c.strokeStyle = C.accent || '#CDEB45'; c.lineWidth = 2; c.strokeRect(fx, fy, L.fw, L.fh);
+  c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.beginPath(); for (const i of [1, 2]) { c.moveTo(fx + L.fw * i / 3, fy); c.lineTo(fx + L.fw * i / 3, fy + L.fh); c.moveTo(fx, fy + L.fh * i / 3); c.lineTo(fx + L.fw, fy + L.fh * i / 3); } c.stroke();
+  c.fillStyle = '#fff'; c.font = '600 12px sans-serif'; c.textAlign = 'left'; c.fillText(`${scS().name} · ${fmt(sc.f, sc.f < 20 ? 1 : 0)}mm`, fx + 2, fy - 6 > 12 ? fy - 6 : fy + 14);
+  const s = sunAt(sc.lat, sc.lon, scTime()), lk = scLook(), live = sc.R && performance.now() - sc.oriT < 2000;
+  sc.sunXY = null;
+  if (live && sc.abs) {
+    // the horizon, then the day's path with the hours, then the sun at the chosen time
+    c.setLineDash([4, 4]); c.strokeStyle = 'rgba(255,255,255,.5)'; c.beginPath(); let on = false;
+    for (let a = -90; a <= 90; a += 3) { const q = scProj(lk.yaw + a, 0); if (!q || q.z <= 0.05) { on = false; continue; } on ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); on = true; } c.stroke(); c.setLineDash([]);
+    if (sc.path && sc.day) { c.strokeStyle = 'rgba(255,200,60,.9)'; c.lineWidth = 2; c.beginPath(); on = false; const marks = [];
+      for (let m = 0; m <= 1440; m += 6) { const p = sunAt(sc.lat, sc.lon, sc.t0 + m * 6e4); if (p.el < -6) { on = false; continue; } const q = scProj(p.az, p.el); if (!q || q.z <= 0.05) { on = false; continue; }
+        on ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); on = true; if (m % 60 === 0) marks.push([q, m / 60]); }
+      c.stroke(); c.fillStyle = '#FFD34D'; c.font = '600 11px sans-serif'; c.textAlign = 'center';
+      for (const [q, h] of marks) { c.beginPath(); c.arc(q.x, q.y, 3, 0, 7); c.fill(); c.fillText(String(h), q.x, q.y - 8); } }
+    const q = scProj(s.az, s.el);
+    if (q && q.z > 0.05 && q.x > -20 && q.x < L.W + 20 && q.y > -20 && q.y < L.H + 20) { sc.sunXY = { x: q.x, y: q.y };
+      c.beginPath(); c.arc(q.x, q.y, 13, 0, 7); c.fillStyle = s.el > 0 ? 'rgba(255,211,77,.9)' : 'rgba(255,211,77,.25)'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#FFD34D'; c.stroke(); }
+    else if (q) { // off screen: an arrow at the edge, the way to turn
+      const ang = Math.atan2(-q.dy, q.dx), r = Math.min(L.W, L.H) / 2 - 26, ex = L.cx + Math.cos(ang) * r, ey = L.cy + Math.sin(ang) * r;
+      c.save(); c.translate(ex, ey); c.rotate(ang); c.fillStyle = '#FFD34D'; c.beginPath(); c.moveTo(14, 0); c.lineTo(-6, -9); c.lineTo(-6, 9); c.fill(); c.restore();
+      c.fillStyle = '#FFD34D'; c.font = '600 12px sans-serif'; c.textAlign = 'center'; c.fillText('해', ex - Math.cos(ang) * 22, ey - Math.sin(ang) * 22 + 4); } }
+  $('#scHead').textContent = live && sc.abs ? `${compass(lk.yaw)} ${Math.round(lk.yaw)}°` : '—';
+  const txt = `해 ${hhmm(sc.hour)} · 높이 ${Math.round(s.el)}° · ${compass(s.az)} ${Math.round(s.az)}°` + (live && sc.abs ? '' : ' · 나침반이 없어 해 위치를 화면에 그리지 못해요');
+  if ($('#scSun').textContent !== txt) $('#scSun').textContent = txt; }
+function scDayTxt() { const d = sc.day = sunDay(sc.lat, sc.lon, sc.t0), h = x => x == null ? '—' : hhmm(x);
+  const span = (x, y) => x != null && y != null ? `${h(x)}–${h(y)}` : null, both = (m, e) => [m, e].filter(Boolean).join(', ');
+  const gold = both(span(d.up[-4], d.up[6]), span(d.down[6], d.down[-4])), blue = both(span(d.up[-6], d.up[-4]), span(d.down[-4], d.down[-6]));
+  $('#scDay').textContent = d.rise == null && d.set == null ? (sunAt(sc.lat, sc.lon, sc.t0 + 432e5).el > 0 ? '해가 지지 않는 날이에요' : '해가 뜨지 않는 날이에요')
+    : `일출 ${h(d.rise)} · 일몰 ${h(d.set)}` + (gold ? ` · 골든아워 ${gold}` : '') + (blue ? ` · 블루아워 ${blue}` : ''); }
+const scDateVal = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function scSetDate(t) { const d = new Date(t); sc.t0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); $('#scDate').value = scDateVal(sc.t0); scDayTxt(); }
+function scNow() { const n = new Date(); scSetDate(n.getTime()); sc.hour = (n.getTime() - sc.t0) / 36e5; $('#scHour').value = sc.hour; $('#scTime').textContent = hhmm(sc.hour); }
+function scFill() {
+  $('#scCam').innerHTML = CAM_BRANDS.map(b => `<optgroup label="${esc(b)}">${SENSORS.filter(x => x.b === b).map(x => `<option value="${esc(x.id)}">${esc(x.name)} · ${esc(x.mode)}</option>`).join('')}</optgroup>`).join('');
+  $('#scKit').innerHTML = LENS_BRANDS.map(b => `<optgroup label="${esc(b)}">${KITS.filter(k => lensBrandOf(k) === b).map(k => `<option value="${esc(k.id)}">${esc(k.name)}</option>`).join('')}</optgroup>`).join('');
+  $('#scCam').value = sc.cam; $('#scKit').value = sc.kit; }
+async function scOpen() {
+  // iPhone asks for the motion sensors on a tap
+  try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch (e) {}
+  sc.cam = SENSOR().id; sc.kit = KIT().id; sc.f = cur().f; sc.R = null; sc.L = null; scFill();
+  $('#scEq').value = sc.eq; $('#scEqOut').textContent = `${sc.eq}mm`; $('#scPath').setAttribute('aria-pressed', sc.path);
+  $('#scout').hidden = false; sc.on = true; scNow(); addEventListener(scOriEv(), scOri); $('#scClose').focus();
+  const msg = m => { $('#scMsg').hidden = !m; $('#scMsg').textContent = m || ''; };
+  msg(''); $('#scWhere').textContent = '위치 찾는 중…';
+  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { if (!sc.on) return; sc.lat = p.coords.latitude; sc.lon = p.coords.longitude; sc.geo = true;
+      $('#scWhere').textContent = `${Math.abs(sc.lat).toFixed(3)}°${sc.lat >= 0 ? 'N' : 'S'} ${Math.abs(sc.lon).toFixed(3)}°${sc.lon >= 0 ? 'E' : 'W'} · ±${Math.round(p.coords.accuracy)}m`; scDayTxt(); },
+    () => { if (sc.on) $('#scWhere').textContent = '위치를 못 받아 서울 기준으로 계산해요'; }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 600000 });
+  else $('#scWhere').textContent = '위치를 못 받아 서울 기준으로 계산해요';
+  scDraw();
+  try { if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw 0;
+    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, aspectRatio: { ideal: 4 / 3 }, width: { ideal: 1920 } }, audio: false });
+    if (!sc.on) { st.getTracks().forEach(t => t.stop()); return; }
+    sc.stream = st; const v = $('#scVid'); v.srcObject = st; v.onloadedmetadata = () => { sc.L = null; }; await v.play().catch(() => {}); }
+  catch (e) { msg('카메라를 켤 수 없어요. 브라우저 설정에서 카메라를 허용해 주세요. 해 위치와 시간은 그대로 볼 수 있어요.'); } }
+function scClose() { if (!sc.on) return; sc.on = false; cancelAnimationFrame(sc.raf); removeEventListener(scOriEv(), scOri);
+  if (sc.stream) sc.stream.getTracks().forEach(t => t.stop()); sc.stream = null; $('#scVid').srcObject = null; $('#scout').hidden = true; const n = $('#navMore'); if (n) n.focus(); }
+$('#scClose').onclick = scClose;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sc.on) { e.stopImmediatePropagation(); scClose(); } }, true);
+addEventListener('resize', () => { sc.L = null; });
+$('#scCam').onchange = e => { sc.cam = e.target.value; sc.L = null; };
+$('#scKit').onchange = e => { sc.kit = e.target.value; sc.f = scNear(scFocals(), sc.f); sc.L = null; };
+const scStep = d => { const fl = scFocals(), i = fl.indexOf(scNear(fl, sc.f)), j = clamp(i + d, 0, fl.length - 1); sc.f = fl[j]; sc.L = null; };
+$('#scFm').onclick = () => scStep(-1); $('#scFp').onclick = () => scStep(1);
+$('#scHour').oninput = e => { sc.hour = +e.target.value; $('#scTime').textContent = hhmm(sc.hour); };
+$('#scDate').onchange = e => { const [y, m, d] = (e.target.value || '').split('-').map(Number); if (y && m && d) scSetDate(new Date(y, m - 1, d).getTime()); };
+$('#scNow').onclick = scNow;
+$('#scPath').onclick = () => { sc.path = !sc.path; $('#scPath').setAttribute('aria-pressed', sc.path); };
+$('#scCalBtn').onclick = () => { const r = $('#scCalRow'); r.hidden = !r.hidden; $('#scCalBtn').setAttribute('aria-expanded', !r.hidden); sc.L = null; };
+$('#scEq').oninput = e => { sc.eq = +e.target.value; $('#scEqOut').textContent = `${sc.eq}mm`; try { localStorage.setItem('previo.phoneEq', sc.eq); } catch (x) {} sc.L = null; };
+// the compass is often a few degrees off (and points at magnetic north): aiming the frame centre at the real sun and tapping fixes it
+$('#scSunFix').onclick = () => { const lk = scLook(); if (!lk || !sc.abs) return toast('나침반 신호가 없어요');
+  const s = sunAt(sc.lat, sc.lon, Date.now()); if (s.el < -1) return toast('해가 떠 있을 때 할 수 있어요');
+  sc.off = ((sc.off - wrap180(lk.yaw - s.az)) % 360 + 360) % 360; if (sc.off > 180) sc.off -= 360; try { localStorage.setItem('previo.compassOff', sc.off); } catch (x) {} sc.R = null;
+  scNow(); toast(`나침반을 ${Math.round(wrap180(lk.yaw - s.az))}° 맞췄어요`); };
+$('#scUseSun').onclick = () => { const d = new Date(sc.t0), sn = state.set.sun, lk = scLook();
+  sn.on = true; sn.month = d.getMonth() + 1; sn.hour = Math.round(sc.hour * 4) / 4;
+  // the way the phone faces becomes the way this shot's camera faces, so the sun falls on the set from the real side
+  const turned = !!(lk && sc.abs && performance.now() - sc.oriT < 2000); if (turned) sn.north = Math.round(((cur().cam.pan - lk.yaw) % 360 + 360) % 360);
+  changed(true); toast(`세트의 해: ${sn.month}월 ${hhmm(sn.hour)}${turned ? ' · 방향도 폰이 향한 쪽으로' : ''}${Math.abs(sc.lat - LAT) > 3 ? ' (세트의 해는 서울 위도로 계산해요)' : ''}`); };
+$('#scUseCam').onclick = () => { const S = scS(), k = scK();
+  setSel($('#camBrand'), S.b); setSel($('#sensorSel'), S.id); setSel($('#lensBrand'), lensBrandOf(k)); setSel($('#kitSel'), k.id); setF(sc.f); changed(true);
+  toast(`이 샷: ${S.name} · ${k.name} ${fmt(sc.f, sc.f < 20 ? 1 : 0)}mm`); };
+// 찍기: the frame as that camera would record it, with a line saying what and when
+$('#scShot').onclick = () => { const L = sc.L, v = $('#scVid'); if (!L || !v.videoWidth) return toast('카메라 화면이 아직 없어요');
+  const asp = aspectV(), Wo = asp >= 1 ? 1600 : Math.round(1600 * asp), Ho = Math.round(Wo / asp), s = Wo / L.fw, cv = document.createElement('canvas'); cv.width = Wo; cv.height = Ho + 44;
+  const c = cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, Wo, Ho + 44); c.drawImage(v, (L.fw - L.dw) / 2 * s, (L.fh - L.dh) / 2 * s, L.dw * s, L.dh * s);
+  c.fillStyle = '#000'; c.fillRect(0, Ho, Wo, 44); c.fillStyle = '#fff'; c.font = '500 20px sans-serif';
+  c.fillText(`${scS().name} · ${scK().name} ${fmt(sc.f, sc.f < 20 ? 1 : 0)}mm · ${state.aspect} · ${scDateVal(sc.t0)} ${hhmm(sc.hour)}`, 14, Ho + 29);
+  cv.toBlob(b => { if (!b) return; const name = `previo-현장-${scDateVal(Date.now())}-${String(Date.now()).slice(-6)}.jpg`, file = new File([b], name, { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(() => {});
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } }, 'image/jpeg', 0.9); };
+$('#msScout').onclick = () => { moreOpen(false); scOpen(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#moreSheet').hidden) { e.stopPropagation(); moreOpen(false); } }, true);
 // full-screen viewport: the chrome steps aside; on devices that allow it the browser goes full screen too
 function setFull(on) { $('#app').classList.toggle('fullscr', on); $('#fsBtn').setAttribute('aria-pressed', on); $('#fsBtn').setAttribute('aria-label', on ? '전체 화면 끝내기' : '뷰포트 전체 화면');
