@@ -7675,7 +7675,7 @@ $('#kitSel').addEventListener('change', e => { if (!KITS.some(k => k.id === e.ta
 // ---------- dials: every 0–100 % setting (a slider whose reading ends in %) is turned like a lens ring / a knob on a light ----------
 // The range input stays (keyboard, screen readers, the existing handlers); a knob is drawn over it. Turn it by circling round it:
 // clockwise raises the value, counter-clockwise lowers it, by the angle swept (270° = the whole range); the wheel turns it in steps. Turning fires the input's own input / change events.
-function dialize(root) { root.querySelectorAll('input[type=range]').forEach(r => { if (r.dataset.dial) return; const o = r.nextElementSibling;
+function dialize(root) { root.querySelectorAll('input[type=range]').forEach(r => { if (r.dataset.dial || r.closest(".scout")) return; const o = r.nextElementSibling;
     if (!(o && o.tagName === 'OUTPUT' && /%$/.test(o.textContent.trim()))) return; r.dataset.dial = 1;
     const k = document.createElement('span'); k.className = 'dial'; k.setAttribute('aria-hidden', 'true'); k.innerHTML = '<i class="dk"><i class="dx"></i></i>'; r.before(k); r.classList.add('dialin');
     const span = () => { const a = +r.min, b = +r.max; return (+r.value - a) / ((b - a) || 1); };
