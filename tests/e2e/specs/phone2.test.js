@@ -15,7 +15,9 @@ test('휴대폰 세로: 패널이 작은 모니터를 가리지 않고, 렌즈 "
   await p.evaluate(() => document.querySelector('#lensPanel [data-b="일반"]').click()); await p.waitForTimeout(300);
   assert.ok(await p.evaluate(() => $('#lensPanel').querySelectorAll('[data-id]').length > 0), 'the 일반 shelf lists its sets');
   await p.evaluate(() => document.querySelector('#lensPanel [data-id]').click()); await p.waitForTimeout(300);
-  await pane(p, 'cam', 'expo'); await p.waitForTimeout(800);
+  await pane(p, 'cam', 'expo');
+  // the bridge redraws on the next frame; with software 3D a frame right after a panel switch can take most of a second
+  await p.waitForFunction(() => [...document.querySelectorAll('#drawer .ax-step > button')].some(e => e.getBoundingClientRect().width), null, { timeout: 8000 });
   assert.deepEqual(await p.evaluate(() => { const bt = [...document.querySelectorAll('#drawer .ax-step > button')].find(e => e.getBoundingClientRect().width); bt.scrollIntoView({ block: 'center' }); const r = bt.getBoundingClientRect();
     const hit = y => bt.contains(document.elementFromPoint(r.left + r.width / 2, y)); return [hit(r.top - 4), hit(r.bottom + 4)]; }), [true, true], 'arrows take taps just outside their edge');
   assert.deepEqual(errs, []);

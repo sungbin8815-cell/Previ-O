@@ -2082,37 +2082,77 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .app.docked .drawer,.app.docked[data-sheet] .drawer{background:var(--sheet)}
   .app.docked .drawer .kit .astryx-selector{min-height:34px}
 }
-/* ---------- 현장 카메라 (phones, pro): the phone's own camera through the chosen camera + lens frame, with the real sun ---------- */
-.scout{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:#000;color:var(--ink);font:400 13px var(--f-body);
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* ---------- 현장 카메라 (phones, pro, held sideways): tools at the left, the picture, camera + lens + capture along the bottom ---------- */
+html.scouting .rothint{display:none!important}
+.scout{position:fixed;inset:0;z-index:95;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"side view" "bar bar";
+  background:#000;color:var(--ink);font:400 13px var(--f-body);-webkit-user-select:none;user-select:none}
 .scout[hidden]{display:none}
-.sc-top{display:flex;align-items:center;gap:8px;padding:4px 8px;background:var(--paper)}
-.sc-x,.sc-cal{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;font:500 13px var(--f-body)}
-.sc-x svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
-.sc-tt{flex:1;min-width:0;display:flex;flex-direction:column} .sc-tt b{font-size:15px} .sc-tt small{color:var(--ink2);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sc-hd{font:600 14px var(--f-num);color:var(--accent);white-space:nowrap}
-.sc-cal[aria-expanded="true"]{color:var(--accent)}
-.sc-cal-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:8px 14px 10px;background:var(--paper);border-top:1px solid var(--line)}
-.sc-cal-row[hidden]{display:none} .sc-cal-row label{grid-column:1/-1;color:var(--ink2);font-size:12px} .sc-cal-row small{grid-column:1/-1;color:var(--ink2);font-size:11px;line-height:1.4}
-.sc-cal-row output{font:600 14px var(--f-num);color:var(--accent)} .sc-cal-row .sc-b{grid-column:1/-1}
-.sc-view{position:relative;flex:1;min-height:0;overflow:hidden;background:#000}
-.sc-view video{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);object-fit:fill;background:#111}
-.sc-view canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.sc-msg{position:absolute;left:16px;right:16px;top:40%;margin:0;text-align:center;color:var(--ink);font-size:14px;line-height:1.5}
+.scout svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sc-side{grid-area:side;width:calc(150px + env(safe-area-inset-left));padding-left:env(safe-area-inset-left);background:var(--paper);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.sc-menu{display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto}
+.sc-mi{position:relative;flex:1 0 50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:var(--ink2);font:500 11px var(--f-body);letter-spacing:.02em}
+.sc-mi svg{width:24px;height:24px} .sc-mi:hover{color:var(--ink)}
+.sc-mi i{position:absolute;top:8px;right:34px;width:7px;height:7px;border-radius:50%;background:var(--accent);display:none} .sc-mi.on i{display:block} .sc-mi.on{color:var(--ink)}
+.sc-tool{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;padding:6px 8px 8px;overflow-y:auto}
+.sc-tool[hidden]{display:none}
+.sc-tool header{display:flex;align-items:center;gap:4px;min-height:40px} .sc-tool header b{flex:1;font-size:14px}
+.sc-back{min-width:36px;min-height:40px;border:0;background:transparent;color:var(--ink);font:400 24px/1 var(--f-body)}
+.sc-tg{min-height:32px;padding:0 10px;border:1px solid var(--line-strong);border-radius:16px;background:transparent;color:var(--ink2);font:500 12px var(--f-body)}
+.sc-tg[aria-pressed="true"]{color:#111;background:var(--accent);border-color:var(--accent)}
+.sc-chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.sc-chips input[type=date]{height:32px;max-width:100%;border:0;border-radius:16px;background:var(--raise);color:var(--ink);font:600 12px var(--f-num);padding:0 10px;color-scheme:dark}
+.sc-acc{font:600 12px var(--f-num);color:var(--ink2)}
+.sc-wx{margin:0;font:500 12px/1.4 var(--f-body);color:var(--ink)}
+.sc-track{position:relative;flex:1 0 150px;min-height:150px;touch-action:none;outline:none;border-radius:6px}
+.sc-track:focus-visible{box-shadow:0 0 0 2px var(--accent)}
+.sc-track canvas{position:absolute;inset:0;width:100%;height:100%}
+.sc-chip{position:absolute;left:30px;transform:translateY(-50%);height:26px;padding:0 10px;border-radius:13px;font:700 12px/26px var(--f-num);white-space:nowrap;border:0}
+.sc-tchip{background:#F5A524;color:#111;pointer-events:none} .sc-nowchip{background:#1d3b25;color:#57d27a;left:auto;right:0;min-width:44px}
+.sc-day{margin:0;font:500 11px/1.45 var(--f-num);color:var(--ink2)}
+.sc-b{min-height:40px;padding:0 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--raise);color:var(--ink);font:500 12px var(--f-body);display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.sc-b:disabled{opacity:.4}
+.sc-list{display:flex;flex-direction:column;gap:2px}
+.sc-list button{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:40px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--ink);font:500 12px var(--f-body);text-align:left}
+.sc-list button[aria-pressed="true"],.sc-list button[aria-checked="true"]{background:var(--raise);color:var(--accent)}
+.sc-list button[aria-pressed]::after{content:'끔';font-size:11px;color:var(--ink2)} .sc-list button[aria-pressed="true"]::after{content:'켬';color:var(--accent)}
+.sc-list .sc-del{min-width:40px;justify-content:center;color:var(--ink2);flex:none}
+.sc-look{display:flex;align-items:center;gap:2px}.sc-look > button:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-mix{display:grid;grid-template-columns:1fr auto;gap:2px 6px;align-items:center;color:var(--ink2);font-size:11px} .sc-mix input{grid-column:1/-1;accent-color:var(--accent);height:32px} .sc-mix output{font:600 12px var(--f-num);color:var(--ink);grid-row:1;grid-column:2}
+.sc-note{margin:0;color:var(--ink2);font-size:11px;line-height:1.45}
+.sc-legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font:500 11px var(--f-num)}
+.sc-legend li{display:flex;align-items:center;gap:8px} .sc-legend i{width:14px;height:14px;border-radius:3px;flex:none}
+.sc-view{grid-area:view;position:relative;min-height:0;overflow:hidden;background:#000;touch-action:none}
+.sc-view video,.sc-view #scGL{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);object-fit:fill}
+.scout.gl .sc-view video{opacity:0}
+.scout:not(.gl) #scGL{display:none}
+.sc-view #scCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sc-msg{position:absolute;left:16px;right:16px;top:42%;margin:0;text-align:center;color:var(--ink);font-size:13px;line-height:1.5}
 .sc-msg[hidden]{display:none}
-.sc-sun{position:absolute;left:8px;right:8px;bottom:6px;margin:0;font:500 12px var(--f-num);color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
-.sc-ctl{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;background:var(--paper);border-top:1px solid var(--line)}
-.sc-row{display:flex;align-items:center;gap:6px;min-width:0}
-.sc-row select{flex:1 1 0;min-width:0;height:40px;border:1px solid var(--line-strong);border-radius:6px;background:var(--raise);color:var(--ink);font:500 13px var(--f-body);padding:0 8px}
-.sc-b{min-width:44px;min-height:44px;padding:0 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--raise);color:var(--ink);font:500 13px var(--f-body)}
-.sc-b[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)} .sc-b:disabled{opacity:.4}
-.sc-f{min-width:64px;text-align:center;font:600 18px var(--f-num);color:var(--accent)}
-.sc-fov{flex:1;min-width:0;text-align:right;color:var(--ink2);font:500 12px var(--f-num)}
-.sc-row input[type=date]{height:40px;border:1px solid var(--line-strong);border-radius:6px;background:var(--raise);color:var(--ink);font:500 13px var(--f-num);padding:0 6px;color-scheme:dark;min-width:0;flex:0 1 128px}
-.sc-row input[type=range]{flex:1;min-width:60px;accent-color:var(--accent);height:44px}
-.sc-time{min-width:44px;text-align:right;font:600 15px var(--f-num)}
-.sc-day{margin:0;color:var(--ink2);font:500 12px var(--f-num);line-height:1.4}
-.sc-acts .sc-b{flex:1 1 auto;padding:0 6px;font-size:12px}
+.sc-sun{position:absolute;left:10px;right:10px;bottom:6px;margin:0;font:500 12px var(--f-num);color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
+.sc-rec{position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:2px 10px;border-radius:12px;background:#c62828;color:#fff;font:600 13px var(--f-num)}
+.sc-rec[hidden]{display:none}
+.sc-bar{grid-area:bar;display:flex;align-items:center;gap:10px;min-height:60px;padding:4px max(12px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--paper);border-top:1px solid var(--line)}
+.sc-rig{flex:1;min-width:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;background:transparent;color:var(--ink);padding:0 4px}
+.sc-rig b{font:500 15px var(--f-body);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .sc-rig small{font-size:12px;color:var(--ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc-rig[aria-expanded="true"] b{color:var(--accent)}
+.sc-zoom{display:flex;align-items:center;gap:4px}
+.sc-round{width:44px;height:44px;border-radius:50%;border:0;background:var(--raise);color:var(--ink);display:grid;place-items:center} .sc-round svg{width:20px;height:20px} .sc-round:disabled{opacity:.3}
+.sc-f{min-width:86px;text-align:center;font:500 22px var(--f-num);color:var(--ink);touch-action:none;cursor:ew-resize;outline:none} .sc-f:focus-visible{color:var(--accent)}
+.sc-modes{display:flex;flex-direction:column;gap:0}
+.sc-modes button{width:44px;height:26px;border:0;background:transparent;color:var(--ink2);display:grid;place-items:center} .sc-modes svg{width:22px;height:22px}
+.sc-modes button[aria-checked="true"]{color:var(--ink)} .sc-modes button[aria-checked="true"] svg{stroke:var(--accent)}
+.sc-shutter{width:58px;height:58px;border-radius:50%;border:3px solid var(--ink);background:transparent;display:grid;place-items:center;padding:0;flex:none}
+.sc-shutter i{width:44px;height:44px;border-radius:50%;background:var(--ink);transition:all .15s}
+.sc-shutter.video i{background:#e53935} .sc-shutter.rec i{width:22px;height:22px;border-radius:5px;background:#e53935}
+.sc-rigpop{position:absolute;left:calc(160px + env(safe-area-inset-left));bottom:calc(68px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 190px));display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px;background:var(--paper);border:1px solid var(--line-strong);border-radius:8px;box-shadow:var(--sh-float)}
+.sc-rigpop[hidden]{display:none}
+.sc-rigpop label{display:flex;flex-direction:column;gap:4px;color:var(--ink2);font-size:11px;min-width:0}
+.sc-rigpop select{height:40px;border:1px solid var(--line-strong);border-radius:6px;background:var(--raise);color:var(--ink);font:500 13px var(--f-body);padding:0 8px;min-width:0}
+.sc-rigpop .sc-note,.sc-rigpop .sc-b{grid-column:1/-1}
+.sc-turn{display:none;position:absolute;inset:0;z-index:5;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:var(--paper)}
+.sc-turn svg{width:72px;height:72px;stroke:var(--accent);stroke-width:2.2} .sc-turn b{font-size:var(--fs-3)} .sc-turn p{margin:0;color:var(--ink2)}
+@media (orientation:portrait){ .sc-turn{display:flex} }
+.sc-nowchip.off{display:none}
 /* panels scroll up and down only: nothing in them may push the sheet sideways */
 .drawer .db{overflow-x:hidden;touch-action:pan-y} .drawer .pane,.drawer .ptab{min-width:0;max-width:100%}
 .app.docked .drawer .pane[data-pane="rig"] .rigstat{margin:0 0 8px}
@@ -2512,22 +2552,67 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
 <div class="rothint" id="rotHint" role="note" aria-labelledby="rotT"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="6" width="18" height="32" rx="3"/><path d="M8 30a16 16 0 0 0 14 12M40 18A16 16 0 0 0 26 6"/><path d="M22 42l-3-3M22 42l-3 3M26 6l3-3M26 6l3 3"/></svg>
   <span class="rottxt"><b id="rotT">휴대폰을 세로로 돌려 주세요</b><p>휴대폰에서는 세로 화면으로만 써요.</p></span></div>
-<div class="scout" id="scout" hidden role="dialog" aria-modal="true" aria-labelledby="scT" data-ax-skip>
-  <header class="sc-top"><button type="button" class="sc-x" id="scClose" aria-label="현장 카메라 닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <span class="sc-tt"><b id="scT">현장 카메라</b><small id="scWhere">위치 찾는 중…</small></span><span class="sc-hd" id="scHead" aria-live="polite">—</span>
-    <button type="button" class="sc-cal" id="scCalBtn" aria-expanded="false" aria-controls="scCalRow">보정</button></header>
-  <div class="sc-cal-row" id="scCalRow" hidden><label for="scEq">내 폰 기본 카메라 (35mm 환산)</label><input type="range" id="scEq" min="13" max="40" step="0.5" value="26"><output id="scEqOut">26mm</output>
-    <small>폰 화면과 실제 풍경의 크기가 맞도록 맞추세요. 아이폰 기본 카메라는 24·26mm예요.</small><button type="button" class="sc-b" id="scSunFix">해를 화면 가운데 두고 나침반 맞추기</button></div>
-  <div class="sc-view" id="scView"><video id="scVid" playsinline muted autoplay></video><canvas id="scCv" aria-hidden="true"></canvas>
-    <p class="sc-msg" id="scMsg" hidden></p><p class="sc-sun" id="scSun" aria-live="polite"></p></div>
-  <div class="sc-ctl">
-    <div class="sc-row"><select id="scCam" aria-label="카메라"></select><select id="scKit" aria-label="렌즈"></select></div>
-    <div class="sc-row"><button type="button" class="sc-b" id="scFm" aria-label="더 넓은 렌즈">‹</button><output class="sc-f" id="scF">35mm</output><button type="button" class="sc-b" id="scFp" aria-label="더 좁은 렌즈">›</button>
-      <small class="sc-fov" id="scFov"></small></div>
-    <div class="sc-row"><input type="date" id="scDate" aria-label="날짜"><input type="range" id="scHour" min="0" max="24" step="0.0833333" aria-label="시각"><output class="sc-time" id="scTime">12:00</output><button type="button" class="sc-b sc-now" id="scNow">지금</button></div>
-    <p class="sc-day" id="scDay"></p>
-    <div class="sc-row sc-acts"><button type="button" class="sc-b" id="scPath" aria-pressed="true">해 경로</button><button type="button" class="sc-b" id="scShot">찍기</button><button type="button" class="sc-b" id="scUseSun">해를 세트에</button><button type="button" class="sc-b" id="scUseCam">카메라·렌즈를 샷에</button></div>
+<div class="scout" id="scout" hidden role="dialog" aria-modal="true" aria-label="현장 카메라" data-ax-skip>
+  <aside class="sc-side" id="scSide">
+    <nav class="sc-menu" id="scMenu" aria-label="현장 카메라 도구">
+      <button type="button" class="sc-mi" id="scClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span>닫기</span></button>
+      <button type="button" class="sc-mi" data-tool="sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>해 · 날씨</span><i></i></button>
+      <button type="button" class="sc-mi" data-tool="guide"><svg viewBox="0 0 24 24"><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg><span>가이드</span><i></i></button>
+      <button type="button" class="sc-mi" data-tool="fc"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="4.5" height="14" rx="1"/><rect x="9.75" y="5" width="4.5" height="14" rx="1"/><rect x="16.5" y="5" width="4.5" height="14" rx="1"/></svg><span>폴스컬러</span><i></i></button>
+      <button type="button" class="sc-mi" data-tool="look"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="5"/><circle cx="15" cy="9" r="5"/><circle cx="12" cy="15" r="5"/></svg><span>룩</span><i></i></button>
+      <button type="button" class="sc-mi" data-tool="phone"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="10" cy="6.5" r="1.6"/></svg><span>폰 렌즈</span></button>
+    </nav>
+    <section class="sc-tool" data-tool="sun" hidden aria-label="해와 날씨">
+      <header><button type="button" class="sc-back" data-back aria-label="도구 목록으로">‹</button><b>해</b><button type="button" class="sc-tg" data-on="sun" aria-pressed="true">표시</button></header>
+      <div class="sc-chips"><input type="date" id="scDate" aria-label="날짜"><span class="sc-acc" id="scAcc" hidden></span></div>
+      <p class="sc-wx" id="scWx" aria-live="polite"></p>
+      <div class="sc-track" id="scTrack" role="slider" tabindex="0" aria-label="시각" aria-valuemin="0" aria-valuemax="24" aria-valuenow="12"><canvas id="scTrackCv" aria-hidden="true"></canvas>
+        <span class="sc-chip sc-tchip" id="scTime">12:00</span><button type="button" class="sc-chip sc-nowchip" id="scNow">지금</button></div>
+      <p class="sc-day" id="scDay"></p><p class="sc-note">날씨: Open-Meteo 예보 (위치는 약 1km 단위로만 보내요)</p>
+      <button type="button" class="sc-b" id="scUseSun">이 해를 세트에</button>
+    </section>
+    <section class="sc-tool" data-tool="guide" hidden aria-label="가이드">
+      <header><button type="button" class="sc-back" data-back aria-label="도구 목록으로">‹</button><b>가이드</b></header>
+      <div class="sc-list"><button type="button" data-g="thirds" aria-pressed="false">3분할</button><button type="button" data-g="grid" aria-pressed="false">4×4 격자</button><button type="button" data-g="center" aria-pressed="false">가운데 십자</button>
+        <button type="button" data-g="diag" aria-pressed="false">대각선</button><button type="button" data-g="safe" aria-pressed="false">세이프 영역 (90 · 80%)</button><button type="button" data-g="level" aria-pressed="false">수평계</button></div>
+    </section>
+    <section class="sc-tool" data-tool="fc" hidden aria-label="폴스컬러">
+      <header><button type="button" class="sc-back" data-back aria-label="도구 목록으로">‹</button><b>폴스컬러</b><button type="button" class="sc-tg" data-on="fc" aria-pressed="false">켜기</button></header>
+      <ul class="sc-legend" id="scLegend"></ul><p class="sc-note">밝기(Rec.709 신호 %)를 색으로 보여줘요. 사진·영상에는 담기지 않아요.</p>
+    </section>
+    <section class="sc-tool" data-tool="look" hidden aria-label="룩">
+      <header><button type="button" class="sc-back" data-back aria-label="도구 목록으로">‹</button><b>룩</b></header>
+      <div class="sc-list" id="scLooks" role="radiogroup" aria-label="룩 고르기"></div>
+      <label class="sc-mix">세기 <input type="range" id="scLookMix" min="0" max="1" step="0.05" value="1"><output id="scLookMixOut">100%</output></label>
+      <label class="sc-b sc-file">.cube 파일 가져오기<input type="file" id="scLookFile" accept=".cube,.CUBE" hidden></label>
+      <p class="sc-note">내려받은 3D LUT(.cube)만 써요. 폰 화면은 이미 Rec.709라 로그용 LUT은 색이 세게 나올 수 있어요. 룩은 사진·영상에도 담겨요.</p>
+    </section>
+    <section class="sc-tool" data-tool="phone" hidden aria-label="폰 렌즈">
+      <header><button type="button" class="sc-back" data-back aria-label="도구 목록으로">‹</button><b>폰 렌즈</b></header>
+      <div class="sc-list" id="scDevs" role="radiogroup" aria-label="폰 카메라"></div>
+      <label class="sc-mix">35mm 환산 <input type="range" id="scEq" min="10" max="130" step="0.5" value="26"><output id="scEqOut">26mm</output></label>
+      <p class="sc-note">화면 속 크기가 실제와 맞도록 폰 카메라의 환산 초점거리를 맞추세요 (아이폰 기본 24·26, 초광각 13, 망원 52·77·120mm).</p>
+      <button type="button" class="sc-b" id="scSunFix">해를 가운데 두고 나침반 맞추기</button>
+    </section>
+  </aside>
+  <div class="sc-view" id="scView"><video id="scVid" playsinline muted autoplay></video><canvas id="scGL" aria-hidden="true"></canvas><canvas id="scCv" aria-hidden="true"></canvas>
+    <p class="sc-msg" id="scMsg" hidden></p><p class="sc-sun" id="scSun" aria-live="polite"></p><span class="sc-rec" id="scRec" hidden>● 0:00</span></div>
+  <footer class="sc-bar">
+    <button type="button" class="sc-rig" id="scRigBtn" aria-expanded="false" aria-controls="scRig"><b id="scRig1"></b><small id="scRig2"></small></button>
+    <div class="sc-zoom"><button type="button" class="sc-round" id="scFm" aria-label="더 넓게"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <output class="sc-f" id="scF" tabindex="0" role="slider" aria-label="초점거리 (좌우로 끌기)">35mm</output>
+      <button type="button" class="sc-round" id="scFp" aria-label="더 좁게"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <div class="sc-modes" role="radiogroup" aria-label="찍기 방식"><button type="button" role="radio" data-m="photo" aria-checked="true" aria-label="사진"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      <button type="button" role="radio" data-m="video" aria-checked="false" aria-label="동영상"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="12.5" height="10" rx="1.5"/><path d="M15.5 10.5L21 7.5v9l-5.5-3"/></svg></button></div>
+    <button type="button" class="sc-shutter" id="scShot" aria-label="사진 찍기"><i></i></button>
+  </footer>
+  <div class="sc-rigpop" id="scRig" hidden role="group" aria-label="카메라 · 렌즈 · 코덱 · 화면비">
+    <label>카메라<select id="scCam"></select></label><label>코덱 · 해상도<select id="scMode"></select></label>
+    <label>렌즈<select id="scKit"></select></label><label>화면비<select id="scAsp"></select></label>
+    <p class="sc-note" id="scRigInfo"></p><button type="button" class="sc-b" id="scUseCam">이 조합을 지금 샷에 쓰기</button>
   </div>
+  <div class="sc-turn" id="scTurn"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="15" width="32" height="18" rx="3"/><path d="M42 20a16 16 0 0 0-10-12M32 8l1-4M32 8l4 1"/></svg>
+    <b>가로로 돌려 주세요</b><p>현장 카메라는 가로 화면으로 써요.</p><button type="button" class="sc-b" id="scTurnX">닫기</button></div>
 </div>
 <div class="fp" id="fp" hidden role="dialog" aria-label="포커스 연습">
   <header class="fp-top"><button class="btn sm ghost" id="fpLevels">단계</button><div class="fp-tl"><span id="fpWho"></span><div class="fp-prog"><i id="fpBar"></i></div></div><span class="fp-time" id="fpTime"></span><button class="btn sm ghost" id="fpExit" aria-label="포커스 연습 끝내기">나가기</button></header>
@@ -10380,137 +10465,329 @@ function sunDay(lat, lon, t0) { const ev = { rise: null, set: null, up: {}, down
     for (const a of [-6, -4, -0.27, 6]) if ((p < a) !== (e < a)) { const t = (m - 2 + 2 * (a - p) / (e - p)) / 60; (e > p ? ev.up : ev.down)[a] = t; if (a === -0.27) ev[e > p ? 'rise' : 'set'] = t; }
     p = e; }
   return ev; }
-const sc = { on: false, stream: null, cam: null, kit: null, f: 35, t0: 0, hour: 12, lat: LAT, lon: LON, geo: false, R: null, abs: false, off: 0, path: true, raf: 0, L: null, day: null, sunXY: null, oriT: 0, eq: 26 };
-try { sc.eq = +localStorage.getItem('previo.phoneEq') || 26; sc.off = +localStorage.getItem('previo.compassOff') || 0; } catch (e) {}
+// the field camera's state: the chosen camera, lens and aspect (its own until "이 조합을 지금 샷에 쓰기"), the date and time, the place,
+// the phone's rotation (device → east-north-up), and the tools (sun, guides, false colour, look) remembered between visits
+const sc = { on: false, stream: null, dev: '', devs: [], cam: null, kit: null, f: 35, aspK: '16:9', asp: 16 / 9, t0: 0, hour: 12, lat: LAT, lon: LON, geo: false,
+  R: null, abs: false, acc: null, off: 0, iosOff: null, raf: 0, L: null, day: null, sunXY: null, oriT: 0, eqs: {}, ang: null, tool: null, wx: null, wxKey: '',
+  opt: { sun: true, fc: false, g: { thirds: true }, look: null, mix: 1 }, mode: 'photo', rec: null, lastBlob: null, gl: null, looks: [], ptr: new Map() };
+try { const o = JSON.parse(localStorage.getItem('previo.scout') || '{}'); sc.eqs = o.eqs || {}; sc.off = +o.off || 0; Object.assign(sc.opt, o.opt || {}); } catch (e) {}
+const scKeep = () => { try { localStorage.setItem('previo.scout', JSON.stringify({ eqs: sc.eqs, off: sc.off, opt: sc.opt })); } catch (e) {} };
 const scS = () => SENSORS.find(x => x.id === sc.cam) || SENSOR(), scK = () => KITS.find(k => k.id === sc.kit) || KIT();
+const scFmtF = f => `${+(+f).toFixed(f < 20 ? 1 : 0)}mm`;
+// the phone's own lenses: a guess from the camera's name until the person sets it
+const devEq = lab => /ultra|초광각/i.test(lab || '') ? 13 : /tele|망원/i.test(lab || '') ? 77 : 26;
+const scEq = () => sc.eqs[sc.dev || 'main'] || devEq((sc.devs.find(d => d.deviceId === sc.dev) || {}).label);
 function scFocals() { const k = scK(), S = scS(), crop = FF_DIAG / Math.hypot(S.w, S.h);
   if (k.type === 'prime' && k.f && k.f.length) return k.f.slice();
   if (k.type === 'zoom') return [k.range[0], ...PRIMES.filter(f => f > k.range[0] && f < k.range[1]), k.range[1]];
   return PRIMES.filter(f => f * crop >= 11 && f * crop <= 450); }
 const scNear = (list, f) => list.reduce((a, b) => Math.abs(b - f) < Math.abs(a - f) ? b : a, list[0]);
+// a focal length the chosen lens can give: a zoom anywhere in its range, a set of primes only its own
+function scSetF(f) { const k = scK(), fl = scFocals(); if (!isFinite(f)) return;
+  sc.f = k.type === 'zoom' || !(k.f && k.f.length) ? +clamp(f, fl[0], fl[fl.length - 1]).toFixed(f < 20 ? 1 : 0) : scNear(fl, f); sc.L = null; }
 // device → earth rotation (W3C: Z-X'-Y'' from alpha, beta, gamma); columns are the phone's axes in east-north-up
 function oriMatrix(a, b, g) { a *= DEG; b *= DEG; g *= DEG; const cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b), cG = Math.cos(g), sG = Math.sin(g);
   return [cA * cG - sA * sB * sG, -sA * cB, cA * sG + sA * sB * cG, sA * cG + cA * sB * sG, cA * cB, sA * sG - cA * sB * cG, -cB * sG, sB, cB * cG]; }
 function scOri(e) { if (e.beta == null) return; let a = e.alpha || 0, abs = e.type === 'deviceorientationabsolute' || e.absolute === true;
-  if (e.webkitCompassHeading != null && e.webkitCompassHeading >= 0) { a = 360 - e.webkitCompassHeading; abs = true; }
+  // iPhone: alpha starts anywhere; the compass heading says where north is (kept as a slowly followed offset)
+  if (e.webkitCompassHeading != null && e.webkitCompassHeading >= 0) { const o = wrap180(360 - e.webkitCompassHeading - a); sc.iosOff = sc.iosOff == null ? o : sc.iosOff + wrap180(o - sc.iosOff) * 0.05; a += sc.iosOff; abs = true; sc.acc = e.webkitCompassAccuracy; }
   sc.abs = abs; const M = oriMatrix(a - sc.off, e.beta, e.gamma || 0);
   if (!sc.R) sc.R = M; else for (let i = 0; i < 9; i++) sc.R[i] += (M[i] - sc.R[i]) * 0.3; // a little smoothing against sensor jitter
   sc.oriT = performance.now(); }
 const scOriEv = () => 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
-// where the back camera points: compass bearing and height, from the smoothed rotation
-const scLook = () => { const R = sc.R; if (!R) return null; const E = -R[2], N = -R[5], U = -R[8]; return { yaw: (Math.atan2(E, N) / DEG + 360) % 360, pitch: Math.asin(clamp(U, -1, 1)) / DEG }; };
+const scAng = () => sc.ang != null ? sc.ang : screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : +(window.orientation || 0);
+// where the back camera points: compass bearing and height
+const scLook = () => { const R = sc.R; if (!R) return null; return { yaw: (Math.atan2(-R[2], -R[5]) / DEG + 360) % 360, pitch: Math.asin(clamp(-R[8], -1, 1)) / DEG }; };
+// screen axes in device terms: the picture turns with the screen (0, 90, 180, 270)
+const scScr = (x, y) => { const t = scAng() * DEG, c = Math.cos(t), s = Math.sin(t); return [c * x - s * y, s * x + c * y]; };
 // a direction in the sky (bearing, height) to view coordinates; z > 0 = in front of the camera
 function scProj(az, el) { const R = sc.R, L = sc.L; if (!R || !L) return null; const ca = Math.cos(el * DEG), E = Math.sin(az * DEG) * ca, N = Math.cos(az * DEG) * ca, U = Math.sin(el * DEG);
-  const x = R[0] * E + R[3] * N + R[6] * U, y = R[1] * E + R[4] * N + R[7] * U, z = -(R[2] * E + R[5] * N + R[8] * U);
-  return { x: L.cx + x / Math.max(z, 1e-3) * L.px, y: L.cy - y / Math.max(z, 1e-3) * L.px, z, dx: x, dy: y }; }
+  const [x, y] = scScr(R[0] * E + R[3] * N + R[6] * U, R[1] * E + R[4] * N + R[7] * U), z = -(R[2] * E + R[5] * N + R[8] * U), zz = Math.max(z, 1e-3);
+  return { x: L.cx + x / zz * L.px, y: L.cy - y / zz * L.px, z, dx: x, dy: y }; }
+// how far the phone is rolled from level, in degrees (0 = the horizon runs straight across the screen)
+const scRoll = () => { const R = sc.R; if (!R) return null; const [ux, uy] = scScr(R[6], R[7]); return Math.atan2(ux, uy) / DEG; };
 const scTime = () => sc.t0 + sc.hour * 36e5;
-function scLayout() { const v = $('#scView'), W = v.clientWidth, H = v.clientHeight, asp = aspectV(); if (!W || !H) return;
-  let fw = W - 24, fh = fw / asp; if (fh > H - 24) { fh = H - 24; fw = fh * asp; }
+function scLayout() { const v = $('#scView'), W = v.clientWidth, H = v.clientHeight; if (!W || !H) return;
+  const asp = sc.asp; let fw = W - 24, fh = fw / asp; if (fh > H - 24) { fh = H - 24; fw = fh * asp; }
   const S = scS(), k = scK(), ia = imageArea(S, k.sq || 1, asp), hfT = 2 * Math.atan(ia.iw / (2 * sc.f)), px = fw / (2 * Math.tan(hfT / 2));
-  const vid = $('#scVid'), vw = vid.videoWidth || 3, vh = vid.videoHeight || 4, hmm = vw >= vh ? 34.62 : 34.62 * vw / vh; // the phone's 4:3 sensor, 35mm equivalent
-  const hfP = 2 * Math.atan(hmm / (2 * sc.eq)), dw = 2 * Math.tan(hfP / 2) * px, dh = dw * vh / vw;
-  vid.style.width = dw + 'px'; vid.style.height = dh + 'px';
-  sc.L = { W, H, fw, fh, px, cx: W / 2, cy: H / 2, dw, dh, hfT, hfP };
-  $('#scF').textContent = `${fmt(sc.f, sc.f < 20 ? 1 : 0)}mm`;
-  $('#scFov').textContent = `수평 ${Math.round(hfT / DEG)}° · ${state.aspect}${dw < fw * 0.98 || dh < fh * 0.98 ? ' · 폰보다 넓어요: 검은 곳은 폰에 안 보여요' : ''}`;
-  const fl = scFocals(); $('#scFm').disabled = sc.f <= fl[0]; $('#scFp').disabled = sc.f >= fl[fl.length - 1]; }
-function scDraw() { if (!sc.on) return; sc.raf = requestAnimationFrame(scDraw); const cv = $('#scCv'), L = sc.L; if (!L) return scLayout();
+  const vid = $('#scVid'), vw = vid.videoWidth || 4, vh = vid.videoHeight || 3, hmm = vw >= vh ? 34.62 : 34.62 * vw / vh; // the phone's 4:3 sensor, 35mm equivalent
+  const hfP = 2 * Math.atan(hmm / (2 * scEq())), dw = 2 * Math.tan(hfP / 2) * px, dh = dw * vh / vw, gc = $('#scGL'), dpr = devicePixelRatio || 1;
+  for (const e of [vid, gc]) { e.style.width = dw + 'px'; e.style.height = dh + 'px'; }
+  const gw = Math.round(Math.min(dw * dpr, vw, 2560)), gh = Math.round(gw * vh / vw); if (gc.width !== gw || gc.height !== gh) { gc.width = gw; gc.height = gh; }
+  sc.L = { W, H, fw, fh, px, cx: W / 2, cy: H / 2, dw, dh, hfT, hfP, wide: dw < fw * 0.98 || dh < fh * 0.98 };
+  $('#scF').textContent = scFmtF(sc.f); $('#scF').setAttribute('aria-valuetext', scFmtF(sc.f));
+  const fl = scFocals(); $('#scFm').disabled = sc.f <= fl[0]; $('#scFp').disabled = sc.f >= fl[fl.length - 1];
+  $('#scRig1').textContent = `${S.name}  |  ${S.mode}  |  ${sc.aspK}`;
+  $('#scRig2').textContent = `${k.name}${k.type === 'zoom' ? `  |  ${k.range[0]}–${k.range[1]}mm` : ''}`;
+  $('#scRigInfo').textContent = `센서 ${fmt(S.w, 2)}×${fmt(S.h, 2)}mm · 수평 화각 ${Math.round(hfT / DEG)}° · 35mm 환산 ${Math.round(sc.f * FF_DIAG / Math.hypot(S.w, S.h))}mm${L_wide(dw, fw, dh, fh) ? ' · 폰 카메라보다 넓어서 검은 곳은 안 보여요' : ''}`; }
+const L_wide = (dw, fw, dh, fh) => dw < fw * 0.98 || dh < fh * 0.98;
+
+/* the picture: the phone's video through WebGL, so a look (3D LUT) and false colour can be put on it live */
+const SC_VS = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+const SC_FS = `precision mediump float;varying vec2 uv;uniform sampler2D v;uniform sampler2D lut;uniform float n;uniform float mixL;uniform float fc;
+vec3 lutAt(vec3 c){float b=c.b*(n-1.);float b0=floor(b);float b1=min(b0+1.,n-1.);vec2 xy=vec2(c.r*(n-1.)+.5,c.g*(n-1.)+.5);
+ vec3 s0=texture2D(lut,vec2((xy.x+b0*n)/(n*n),xy.y/n)).rgb;vec3 s1=texture2D(lut,vec2((xy.x+b1*n)/(n*n),xy.y/n)).rgb;return mix(s0,s1,b-b0);}
+void main(){vec3 c=texture2D(v,uv).rgb;if(mixL>0.)c=mix(c,lutAt(clamp(c,0.,1.)),mixL);
+ if(fc>.5){float y=dot(c,vec3(.2126,.7152,.0722));vec3 g=vec3(y);
+  c=y<.03?vec3(.55,.2,.85):y<.10?vec3(.15,.35,.95):y<.20?vec3(.15,.6,.7):y<.40?g:y<.46?vec3(.2,.8,.3):y<.54?g:y<.60?vec3(1.,.55,.72):y<.80?g:y<.95?vec3(1.,.85,.1):vec3(1.,.15,.1);}
+ gl_FragColor=vec4(c,1.);}`;
+const SC_FC = [['#8c33d9', '0–3%', '검정 뭉개짐'], ['#2659f2', '3–10%', ''], ['#2699b3', '10–20%', ''], ['#33cc4d', '40–46%', '18% 회색'], ['#ff8cb8', '54–60%', '밝은 피부'], ['#ffd91a', '80–95%', ''], ['#ff261a', '95–100%', '하이라이트 날아감']];
+function glInit() { const cv = $('#scGL'); let gl = null; try { gl = cv.getContext('webgl', { preserveDrawingBuffer: true, alpha: false, antialias: false }); } catch (e) {} if (!gl) return null;
+  const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
+  const vs = sh(gl.VERTEX_SHADER, SC_VS), fs = sh(gl.FRAGMENT_SHADER, SC_FS); if (!vs || !fs) return null;
+  const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; gl.useProgram(pr);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const ap = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+  const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+  gl.activeTexture(gl.TEXTURE1); const lt = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+  gl.activeTexture(gl.TEXTURE0); const vt = tex();
+  const u = n => gl.getUniformLocation(pr, n); gl.uniform1i(u('v'), 0); gl.uniform1i(u('lut'), 1);
+  return { gl, vt, lt, n: 0, u: { n: u('n'), mixL: u('mixL'), fc: u('fc') } }; }
+function glLut(o) { const G = sc.gl; if (!G) return; const gl = G.gl; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.lt);
+  if (o) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, o.n * o.n, o.n, 0, gl.RGBA, gl.UNSIGNED_BYTE, o.data); G.n = o ? o.n : 0; gl.activeTexture(gl.TEXTURE0); }
+// one picture: the new video frame goes up once, then is drawn (fc = false colour on or off)
+function glFrame(fc, upload) { const G = sc.gl, v = $('#scVid'); if (!G || v.readyState < 2 || !v.videoWidth) return false; const gl = G.gl, cv = $('#scGL');
+  if (upload) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.vt); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); } catch (e) { return false; } }
+  gl.viewport(0, 0, cv.width, cv.height); gl.uniform1f(G.u.n, G.n || 2); gl.uniform1f(G.u.mixL, G.n ? sc.opt.mix : 0); gl.uniform1f(G.u.fc, fc ? 1 : 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return true; }
+// the frame as that camera records it (the look on, false colour off), into a 2D canvas of w × h
+function scGrab(c, w, h) { const L = sc.L, gl = !!sc.gl, src = gl ? $('#scGL') : $('#scVid'), k = w / L.fw;
+  if (gl) glFrame(false, false); c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.drawImage(src, (L.fw - L.dw) / 2 * k, (L.fh - L.dh) / 2 * k, L.dw * k, L.dh * k); if (gl && sc.opt.fc) glFrame(true, false); }
+const scOutW = max => { const L = sc.L, v = $('#scVid'), s = (sc.gl ? $('#scGL').width : v.videoWidth) / L.dw; return Math.max(320, Math.round(Math.min(L.fw * s, max) / 2) * 2); };
+
+function scDraw() { if (!sc.on) return; sc.raf = requestAnimationFrame(scDraw); if (!sc.L) scLayout(); const L = sc.L, cv = $('#scCv'); if (!L) return;
+  if (sc.gl) glFrame(sc.opt.fc, true);
+  if (sc.rec && sc.rec.c) scGrab(sc.rec.ctx, sc.rec.c.width, sc.rec.c.height);
   const dpr = devicePixelRatio || 1; if (cv.width !== Math.round(L.W * dpr) || cv.height !== Math.round(L.H * dpr)) { cv.width = Math.round(L.W * dpr); cv.height = Math.round(L.H * dpr); }
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, L.W, L.H);
-  const fx = L.cx - L.fw / 2, fy = L.cy - L.fh / 2;
-  // outside the frame is dimmed; where the phone sees nothing inside the frame stays dark (wider than the phone)
-  c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.rect(0, 0, L.W, L.H); c.rect(fx, fy, L.fw, L.fh); c.fill('evenodd');
-  c.strokeStyle = C.accent || '#CDEB45'; c.lineWidth = 2; c.strokeRect(fx, fy, L.fw, L.fh);
-  c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.beginPath(); for (const i of [1, 2]) { c.moveTo(fx + L.fw * i / 3, fy); c.lineTo(fx + L.fw * i / 3, fy + L.fh); c.moveTo(fx, fy + L.fh * i / 3); c.lineTo(fx + L.fw, fy + L.fh * i / 3); } c.stroke();
-  c.fillStyle = '#fff'; c.font = '600 12px sans-serif'; c.textAlign = 'left'; c.fillText(`${scS().name} · ${fmt(sc.f, sc.f < 20 ? 1 : 0)}mm`, fx + 2, fy - 6 > 12 ? fy - 6 : fy + 14);
-  const s = sunAt(sc.lat, sc.lon, scTime()), lk = scLook(), live = sc.R && performance.now() - sc.oriT < 2000;
+  const fx = L.cx - L.fw / 2, fy = L.cy - L.fh / 2, acc = C.accent || '#CDEB45';
+  c.fillStyle = 'rgba(0,0,0,.6)'; c.beginPath(); c.rect(0, 0, L.W, L.H); c.rect(fx, fy, L.fw, L.fh); c.fill('evenodd');
+  c.strokeStyle = acc; c.lineWidth = 1.5; c.strokeRect(fx, fy, L.fw, L.fh);
+  // guides, inside the frame
+  const g = sc.opt.g, line = (x1, y1, x2, y2) => { c.moveTo(x1, y1); c.lineTo(x2, y2); };
+  c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 1; c.beginPath();
+  if (g.thirds) for (const i of [1, 2]) { line(fx + L.fw * i / 3, fy, fx + L.fw * i / 3, fy + L.fh); line(fx, fy + L.fh * i / 3, fx + L.fw, fy + L.fh * i / 3); }
+  if (g.grid) for (const i of [1, 2, 3]) { line(fx + L.fw * i / 4, fy, fx + L.fw * i / 4, fy + L.fh); line(fx, fy + L.fh * i / 4, fx + L.fw, fy + L.fh * i / 4); }
+  if (g.diag) { line(fx, fy, fx + L.fw, fy + L.fh); line(fx + L.fw, fy, fx, fy + L.fh); }
+  if (g.center) { line(L.cx - 14, L.cy, L.cx + 14, L.cy); line(L.cx, L.cy - 14, L.cx, L.cy + 14); }
+  c.stroke();
+  if (g.safe) { c.setLineDash([5, 4]); c.beginPath(); for (const s of [0.9, 0.8]) c.rect(L.cx - L.fw * s / 2, L.cy - L.fh * s / 2, L.fw * s, L.fh * s); c.stroke(); c.setLineDash([]); }
+  const live = sc.R && performance.now() - sc.oriT < 2000, roll = live ? scRoll() : null;
+  if (g.level && roll != null) { const t = -roll * DEG, r = L.fw * 0.18, ok = Math.abs(roll) < 0.5; c.strokeStyle = ok ? '#4ade80' : '#fff'; c.lineWidth = 2; c.beginPath();
+    line(L.cx - Math.cos(t) * r, L.cy - Math.sin(t) * r, L.cx + Math.cos(t) * r, L.cy + Math.sin(t) * r); c.stroke();
+    c.fillStyle = ok ? '#4ade80' : '#fff'; c.font = '600 11px sans-serif'; c.textAlign = 'center'; c.fillText(`${fmt(roll, 1)}°`, L.cx, L.cy - 10); }
+  c.fillStyle = '#fff'; c.font = '600 12px sans-serif'; c.textAlign = 'left'; c.fillText(`${scS().name} · ${scFmtF(sc.f)} · ${sc.aspK}`, fx + 4, fy + 16);
+  const s = sunAt(sc.lat, sc.lon, scTime()), lk = scLook(), wx = scWxAt(), cloudy = wx && (wx.c >= 85 || wx.w >= 45);
   sc.sunXY = null;
-  if (live && sc.abs) {
-    // the horizon, then the day's path with the hours, then the sun at the chosen time
-    c.setLineDash([4, 4]); c.strokeStyle = 'rgba(255,255,255,.5)'; c.beginPath(); let on = false;
-    for (let a = -90; a <= 90; a += 3) { const q = scProj(lk.yaw + a, 0); if (!q || q.z <= 0.05) { on = false; continue; } on ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); on = true; } c.stroke(); c.setLineDash([]);
-    if (sc.path && sc.day) { c.strokeStyle = 'rgba(255,200,60,.9)'; c.lineWidth = 2; c.beginPath(); on = false; const marks = [];
-      for (let m = 0; m <= 1440; m += 6) { const p = sunAt(sc.lat, sc.lon, sc.t0 + m * 6e4); if (p.el < -6) { on = false; continue; } const q = scProj(p.az, p.el); if (!q || q.z <= 0.05) { on = false; continue; }
-        on ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); on = true; if (m % 60 === 0) marks.push([q, m / 60]); }
-      c.stroke(); c.fillStyle = '#FFD34D'; c.font = '600 11px sans-serif'; c.textAlign = 'center';
-      for (const [q, h] of marks) { c.beginPath(); c.arc(q.x, q.y, 3, 0, 7); c.fill(); c.fillText(String(h), q.x, q.y - 8); } }
+  if (sc.opt.sun && live && sc.abs) {
+    // the horizon with the compass points, then the day's path with the hours, then the sun at the chosen time
+    c.setLineDash([4, 4]); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1; c.beginPath(); let on = false;
+    for (let a = -100; a <= 100; a += 2) { const q = scProj(lk.yaw + a, 0); if (!q || q.z <= 0.05) { on = false; continue; } on ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); on = true; } c.stroke(); c.setLineDash([]);
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '600 14px sans-serif'; c.textAlign = 'center';
+    for (let a = 0; a < 360; a += 45) { const q = scProj(a, 0); if (q && q.z > 0.1 && q.x > 0 && q.x < L.W) c.fillText(['북', '북동', '동', '남동', '남', '남서', '서', '북서'][a / 45], q.x, q.y - 8); }
+    if (sc.day) { c.lineWidth = 2; let prev = null; const marks = [];
+      for (let m = 0; m <= 1440; m += 6) { const p = sunAt(sc.lat, sc.lon, sc.t0 + m * 6e4), q = p.el < -8 ? null : scProj(p.az, p.el);
+        if (q && q.z > 0.05 && prev) { c.strokeStyle = p.el < -4 ? '#5b7cfa' : p.el < 6 ? '#F5A524' : '#FFD34D'; c.beginPath(); c.moveTo(prev.x, prev.y); c.lineTo(q.x, q.y); c.stroke(); }
+        prev = q && q.z > 0.05 ? q : null; if (prev && m % 60 === 0) marks.push([q, m / 60]); }
+      c.font = '600 11px sans-serif'; c.fillStyle = '#fff'; for (const [q, h] of marks) { c.beginPath(); c.arc(q.x, q.y, 3, 0, 7); c.fill(); c.fillText(`${h}시`, q.x + 18, q.y + 4); } }
     const q = scProj(s.az, s.el);
     if (q && q.z > 0.05 && q.x > -20 && q.x < L.W + 20 && q.y > -20 && q.y < L.H + 20) { sc.sunXY = { x: q.x, y: q.y };
-      c.beginPath(); c.arc(q.x, q.y, 13, 0, 7); c.fillStyle = s.el > 0 ? 'rgba(255,211,77,.9)' : 'rgba(255,211,77,.25)'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#FFD34D'; c.stroke(); }
+      c.beginPath(); c.arc(q.x, q.y, 16, 0, 7); c.fillStyle = s.el < 0 ? 'rgba(91,124,250,.35)' : cloudy ? 'rgba(200,200,200,.35)' : 'rgba(255,211,77,.9)'; c.fill(); c.lineWidth = 3; c.strokeStyle = s.el < 0 ? '#5b7cfa' : '#fff'; c.stroke();
+      c.fillStyle = '#fff'; c.font = '700 12px sans-serif'; c.fillText(hhmm(sc.hour), q.x, q.y - 22); }
     else if (q) { // off screen: an arrow at the edge, the way to turn
-      const ang = Math.atan2(-q.dy, q.dx), r = Math.min(L.W, L.H) / 2 - 26, ex = L.cx + Math.cos(ang) * r, ey = L.cy + Math.sin(ang) * r;
-      c.save(); c.translate(ex, ey); c.rotate(ang); c.fillStyle = '#FFD34D'; c.beginPath(); c.moveTo(14, 0); c.lineTo(-6, -9); c.lineTo(-6, 9); c.fill(); c.restore();
-      c.fillStyle = '#FFD34D'; c.font = '600 12px sans-serif'; c.textAlign = 'center'; c.fillText('해', ex - Math.cos(ang) * 22, ey - Math.sin(ang) * 22 + 4); } }
-  $('#scHead').textContent = live && sc.abs ? `${compass(lk.yaw)} ${Math.round(lk.yaw)}°` : '—';
-  const txt = `해 ${hhmm(sc.hour)} · 높이 ${Math.round(s.el)}° · ${compass(s.az)} ${Math.round(s.az)}°` + (live && sc.abs ? '' : ' · 나침반이 없어 해 위치를 화면에 그리지 못해요');
-  if ($('#scSun').textContent !== txt) $('#scSun').textContent = txt; }
+      const ang = Math.atan2(-q.dy, q.dx), ca = Math.cos(ang), sa = Math.sin(ang), r = Math.min((L.W / 2 - 30) / Math.max(Math.abs(ca), 1e-3), (L.H / 2 - 30) / Math.max(Math.abs(sa), 1e-3)), ex = L.cx + ca * r, ey = L.cy + sa * r;
+      c.save(); c.translate(ex, ey); c.rotate(ang); c.fillStyle = '#F5A524'; c.beginPath(); c.moveTo(16, 0); c.lineTo(-6, -10); c.lineTo(-6, 10); c.fill(); c.restore();
+      c.beginPath(); c.arc(ex - Math.cos(ang) * 24, ey - Math.sin(ang) * 24, 12, 0, 7); c.fillStyle = 'rgba(245,165,36,.9)'; c.fill(); } }
+  const txt = (live && sc.abs ? `보는 방향 ${compass(lk.yaw)} ${Math.round(lk.yaw)}° · ` : '') + `해 ${hhmm(sc.hour)} 높이 ${Math.round(s.el)}° ${compass(s.az)} ${Math.round(s.az)}°`
+    + (cloudy && s.el > 0 ? ' · 구름에 가려 그림자가 약해요' : '') + (sc.opt.sun && !(live && sc.abs) ? ' · 나침반이 없어 하늘에 그리지 못해요' : '') + (L.wide ? ' · 폰보다 넓은 화각: 검은 곳은 안 보여요' : '');
+  if ($('#scSun').textContent !== txt) $('#scSun').textContent = txt;
+  if (sc.rec) { const t = Math.floor((performance.now() - sc.rec.t) / 1000), tt = `● ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; if ($('#scRec').textContent !== tt) $('#scRec').textContent = tt; }
+  const a = $('#scAcc'); a.hidden = sc.acc == null; if (sc.acc != null) a.textContent = `나침반 ±${Math.round(sc.acc)}°`; }
+
+/* the day: a vertical time line (night, blue and golden hours, day; cloud cover beside it), dragged to pick the time */
+const scTrackY = h => { const H = $('#scTrack').clientHeight; return 12 + (H - 24) * h / 24; };
+function scDrawTrack() { const el = $('#scTrack'), cv = $('#scTrackCv'), W = el.clientWidth, H = el.clientHeight; if (!W || !H) return; const dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); const x0 = 14, y = scTrackY;
+  for (let m = 0; m < 1440; m += 10) { const e = sunAt(sc.lat, sc.lon, sc.t0 + (m + 5) * 6e4).el; c.fillStyle = e < -6 ? '#2a2e36' : e < -4 ? '#3b5bd6' : e < 6 ? '#F5A524' : '#e6e6e6'; c.fillRect(x0 - 3, y(m / 60), 6, y((m + 10) / 60) - y(m / 60) + 0.6); }
+  const w = sc.wx && !sc.wx.none ? sc.wx : null; if (w) for (let h = 0; h < 24; h++) { c.fillStyle = `rgba(160,175,195,${(w.c[h] || 0) / 100})`; c.fillRect(x0 + 6, y(h), 5, y(h + 1) - y(h) - 0.6); }
+  c.fillStyle = '#8a909a'; c.font = '500 10px sans-serif'; c.textAlign = 'left'; for (let h = 0; h <= 24; h += 3) c.fillText(String(h), x0 + 14, y(h) + 3.5);
+  const d = sc.day; if (d) for (const t of [d.rise, d.set]) if (t != null) { c.fillStyle = '#F5A524'; c.beginPath(); c.arc(x0, y(t), 5, 0, 7); c.fill(); }
+  $('#scTime').style.top = y(sc.hour) + 'px'; $('#scTime').textContent = hhmm(sc.hour);
+  const nh = (Date.now() - sc.t0) / 36e5, nb = $('#scNow'); nb.style.top = (nh >= 0 && nh <= 24 ? y(nh) : y(sc.hour) + 30) + 'px'; nb.classList.toggle('off', !(nh >= 0 && nh <= 24)); }
+function scSetHour(h) { sc.hour = clamp(h, 0, 24); const t = $('#scTrack'); t.setAttribute('aria-valuenow', sc.hour.toFixed(2)); t.setAttribute('aria-valuetext', hhmm(sc.hour)); scWxTxt(); scDrawTrack(); }
 function scDayTxt() { const d = sc.day = sunDay(sc.lat, sc.lon, sc.t0), h = x => x == null ? '—' : hhmm(x);
   const span = (x, y) => x != null && y != null ? `${h(x)}–${h(y)}` : null, both = (m, e) => [m, e].filter(Boolean).join(', ');
   const gold = both(span(d.up[-4], d.up[6]), span(d.down[6], d.down[-4])), blue = both(span(d.up[-6], d.up[-4]), span(d.down[-4], d.down[-6]));
   $('#scDay').textContent = d.rise == null && d.set == null ? (sunAt(sc.lat, sc.lon, sc.t0 + 432e5).el > 0 ? '해가 지지 않는 날이에요' : '해가 뜨지 않는 날이에요')
     : `일출 ${h(d.rise)} · 일몰 ${h(d.set)}` + (gold ? ` · 골든아워 ${gold}` : '') + (blue ? ` · 블루아워 ${blue}` : ''); }
 const scDateVal = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-function scSetDate(t) { const d = new Date(t); sc.t0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); $('#scDate').value = scDateVal(sc.t0); scDayTxt(); }
-function scNow() { const n = new Date(); scSetDate(n.getTime()); sc.hour = (n.getTime() - sc.t0) / 36e5; $('#scHour').value = sc.hour; $('#scTime').textContent = hhmm(sc.hour); }
-function scFill() {
-  $('#scCam').innerHTML = CAM_BRANDS.map(b => `<optgroup label="${esc(b)}">${SENSORS.filter(x => x.b === b).map(x => `<option value="${esc(x.id)}">${esc(x.name)} · ${esc(x.mode)}</option>`).join('')}</optgroup>`).join('');
-  $('#scKit').innerHTML = LENS_BRANDS.map(b => `<optgroup label="${esc(b)}">${KITS.filter(k => lensBrandOf(k) === b).map(k => `<option value="${esc(k.id)}">${esc(k.name)}</option>`).join('')}</optgroup>`).join('');
-  $('#scCam').value = sc.cam; $('#scKit').value = sc.kit; }
-async function scOpen() {
-  // iPhone asks for the motion sensors on a tap
-  try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch (e) {}
-  sc.cam = SENSOR().id; sc.kit = KIT().id; sc.f = cur().f; sc.R = null; sc.L = null; scFill();
-  $('#scEq').value = sc.eq; $('#scEqOut').textContent = `${sc.eq}mm`; $('#scPath').setAttribute('aria-pressed', sc.path);
-  $('#scout').hidden = false; sc.on = true; scNow(); addEventListener(scOriEv(), scOri); $('#scClose').focus();
-  const msg = m => { $('#scMsg').hidden = !m; $('#scMsg').textContent = m || ''; };
-  msg(''); $('#scWhere').textContent = '위치 찾는 중…';
-  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { if (!sc.on) return; sc.lat = p.coords.latitude; sc.lon = p.coords.longitude; sc.geo = true;
-      $('#scWhere').textContent = `${Math.abs(sc.lat).toFixed(3)}°${sc.lat >= 0 ? 'N' : 'S'} ${Math.abs(sc.lon).toFixed(3)}°${sc.lon >= 0 ? 'E' : 'W'} · ±${Math.round(p.coords.accuracy)}m`; scDayTxt(); },
-    () => { if (sc.on) $('#scWhere').textContent = '위치를 못 받아 서울 기준으로 계산해요'; }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 600000 });
-  else $('#scWhere').textContent = '위치를 못 받아 서울 기준으로 계산해요';
-  scDraw();
-  try { if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw 0;
-    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, aspectRatio: { ideal: 4 / 3 }, width: { ideal: 1920 } }, audio: false });
-    if (!sc.on) { st.getTracks().forEach(t => t.stop()); return; }
-    sc.stream = st; const v = $('#scVid'); v.srcObject = st; v.onloadedmetadata = () => { sc.L = null; }; await v.play().catch(() => {}); }
-  catch (e) { msg('카메라를 켤 수 없어요. 브라우저 설정에서 카메라를 허용해 주세요. 해 위치와 시간은 그대로 볼 수 있어요.'); } }
-function scClose() { if (!sc.on) return; sc.on = false; cancelAnimationFrame(sc.raf); removeEventListener(scOriEv(), scOri);
-  if (sc.stream) sc.stream.getTracks().forEach(t => t.stop()); sc.stream = null; $('#scVid').srcObject = null; $('#scout').hidden = true; const n = $('#navMore'); if (n) n.focus(); }
-$('#scClose').onclick = scClose;
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && sc.on) { e.stopImmediatePropagation(); scClose(); } }, true);
-addEventListener('resize', () => { sc.L = null; });
-$('#scCam').onchange = e => { sc.cam = e.target.value; sc.L = null; };
-$('#scKit').onchange = e => { sc.kit = e.target.value; sc.f = scNear(scFocals(), sc.f); sc.L = null; };
-const scStep = d => { const fl = scFocals(), i = fl.indexOf(scNear(fl, sc.f)), j = clamp(i + d, 0, fl.length - 1); sc.f = fl[j]; sc.L = null; };
-$('#scFm').onclick = () => scStep(-1); $('#scFp').onclick = () => scStep(1);
-$('#scHour').oninput = e => { sc.hour = +e.target.value; $('#scTime').textContent = hhmm(sc.hour); };
-$('#scDate').onchange = e => { const [y, m, d] = (e.target.value || '').split('-').map(Number); if (y && m && d) scSetDate(new Date(y, m - 1, d).getTime()); };
-$('#scNow').onclick = scNow;
-$('#scPath').onclick = () => { sc.path = !sc.path; $('#scPath').setAttribute('aria-pressed', sc.path); };
-$('#scCalBtn').onclick = () => { const r = $('#scCalRow'); r.hidden = !r.hidden; $('#scCalBtn').setAttribute('aria-expanded', !r.hidden); sc.L = null; };
-$('#scEq').oninput = e => { sc.eq = +e.target.value; $('#scEqOut').textContent = `${sc.eq}mm`; try { localStorage.setItem('previo.phoneEq', sc.eq); } catch (x) {} sc.L = null; };
+function scSetDate(t) { const d = new Date(t); sc.t0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); $('#scDate').value = scDateVal(sc.t0); scDayTxt(); scWeather(); scDrawTrack(); }
+function scNow() { const n = Date.now(); scSetDate(n); scSetHour((n - sc.t0) / 36e5); }
+
+/* real weather for the place and day (Open-Meteo: free, no key; the place is sent rounded to about 1 km) */
+const WMO = c => c === 0 ? '맑음' : c === 1 ? '대체로 맑음' : c === 2 ? '구름 조금' : c === 3 ? '흐림' : c <= 48 ? '안개' : c <= 57 ? '이슬비' : c <= 67 ? '비' : c <= 77 ? '눈' : c <= 82 ? '소나기' : c <= 86 ? '눈 소나기' : '뇌우';
+const scWxAt = () => { const w = sc.wx; if (!w || w.none) return null; const i = clamp(Math.floor(sc.hour), 0, w.c.length - 1); return { c: w.c[i], t: w.t[i], p: w.p ? w.p[i] : null, w: w.w[i] }; };
+function scWxTxt(m) { const x = scWxAt(); $('#scWx').textContent = m || (sc.wx && sc.wx.none) || (x ? `${hhmm(Math.floor(sc.hour))} ${WMO(x.w)} · ${Math.round(x.t)}° · 구름 ${x.c}%${x.p != null ? ` · 비 올 확률 ${x.p}%` : ''}` : '날씨 불러오는 중…'); }
+async function scWeather() { const d = scDateVal(sc.t0), la = sc.lat.toFixed(2), lo = sc.lon.toFixed(2), key = `${la},${lo},${d}`; if (sc.wxKey === key) return; sc.wxKey = key; sc.wx = null; scWxTxt();
+  const days = Math.round((sc.t0 - new Date(new Date().toDateString()).getTime()) / 864e5);
+  if (days > 15 || days < -90) { sc.wx = { none: days > 15 ? '날씨 예보는 16일 뒤까지만 있어요' : '석 달보다 지난 날씨는 없어요' }; scWxTxt(); return; }
+  try { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=temperature_2m,cloud_cover,precipitation_probability,weather_code&timezone=auto&start_date=${d}&end_date=${d}`, { signal: ctl.signal });
+    clearTimeout(tm); const j = await r.json(), h = j && j.hourly; if (sc.wxKey !== key) return; if (!h || !Array.isArray(h.cloud_cover)) throw 0;
+    sc.wx = { t: h.temperature_2m.map(Number), c: h.cloud_cover.map(Number), p: (h.precipitation_probability || []).map(Number), w: h.weather_code.map(Number) }; }
+  catch (e) { if (sc.wxKey === key) { sc.wx = { none: '날씨를 불러오지 못했어요 (인터넷 연결을 확인해 주세요)' }; sc.wxKey = ''; } }
+  scWxTxt(); scDrawTrack(); }
+
+/* looks: .cube files the person brings, kept on this phone (IndexedDB) */
+const lookDB = () => new Promise((ok, no) => { const r = indexedDB.open('previo-looks', 1); r.onupgradeneeded = () => r.result.createObjectStore('looks', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const lookTx = (mode, fn) => lookDB().then(db => new Promise((ok, no) => { const t = db.transaction('looks', mode), q = fn(t.objectStore('looks')); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }));
+function parseCube(txt) { let n = 0; const v = [];
+  for (const line of String(txt).split(/\r?\n/)) { const s = line.trim(); if (!s || s[0] === '#') continue; const w = s.split(/\s+/);
+    if (w[0] === 'LUT_3D_SIZE') n = +w[1]; else if (w[0] === 'LUT_1D_SIZE') throw new Error('1D'); else if (/^[-+.\d]/.test(w[0]) && w.length >= 3) v.push(+w[0], +w[1], +w[2]); }
+  if (!(n >= 2 && n <= 65) || v.length !== n * n * n * 3 || v.some(x => !isFinite(x))) throw new Error('bad');
+  const d = new Uint8Array(n * n * n * 4);
+  for (let i = 0; i < n * n * n; i++) { const r = i % n, g = Math.floor(i / n) % n, b = Math.floor(i / (n * n)), o = (g * n * n + b * n + r) * 4;
+    for (let k = 0; k < 3; k++) d[o + k] = Math.round(clamp(v[i * 3 + k], 0, 1) * 255); d[o + 3] = 255; }
+  return { n, data: d }; }
+async function scLooks() { try { sc.looks = (await lookTx('readonly', s => s.getAll())) || []; } catch (e) { sc.looks = []; }
+  if (sc.opt.look && !sc.looks.some(l => l.id === sc.opt.look)) sc.opt.look = null; scLookList(); glLut(sc.looks.find(l => l.id === sc.opt.look) || null); scMenuDots(); }
+function scLookList() { const cur = sc.opt.look, item = (id, name) => `<div class="sc-look"><button type="button" role="radio" data-look="${esc(id)}" aria-checked="${cur === id || (!cur && !id)}">${esc(name)}</button>${id ? `<button type="button" class="sc-del" data-lookdel="${esc(id)}" aria-label="${esc(name)} 지우기">✕</button>` : ''}</div>`;
+  $('#scLooks').innerHTML = item('', '없음') + sc.looks.map(l => item(l.id, l.name)).join('') + (sc.looks.length ? '' : '<p class="sc-note">아직 가져온 룩이 없어요.</p>');
+  $('#scLookMix').disabled = !cur; }
+$('#scLooks').addEventListener('click', async e => { const d = e.target.closest('[data-lookdel]'), b = e.target.closest('[data-look]');
+  if (d) { await lookTx('readwrite', s => s.delete(d.dataset.lookdel)).catch(() => {}); if (sc.opt.look === d.dataset.lookdel) sc.opt.look = null; scKeep(); return scLooks(); }
+  if (b) { sc.opt.look = b.dataset.look || null; scKeep(); scLookList(); glLut(sc.looks.find(l => l.id === sc.opt.look) || null); scMenuDots(); } });
+$('#scLookFile').onchange = async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (!sc.gl) return toast('이 폰에서는 룩을 화면에 입힐 수 없어요 (WebGL 없음)');
+  try { const o = parseCube(await f.text()), id = 'look' + Date.now(); await lookTx('readwrite', s => s.put({ id, name: f.name.replace(/\.cube$/i, '').slice(0, 60), n: o.n, data: o.data }));
+    sc.opt.look = id; scKeep(); await scLooks(); toast('룩을 가져왔어요'); }
+  catch (x) { toast(x && x.message === '1D' ? '1D LUT은 못 써요. 3D LUT(.cube)을 골라 주세요' : '읽을 수 없는 .cube 파일이에요'); } };
+$('#scLookMix').oninput = e => { sc.opt.mix = +e.target.value; $('#scLookMixOut').textContent = Math.round(sc.opt.mix * 100) + '%'; scKeep(); };
+
+/* the side: the tool list, or one tool's panel */
+function scMenuDots() { const on = { sun: sc.opt.sun, guide: Object.values(sc.opt.g).some(Boolean), fc: sc.opt.fc, look: !!sc.opt.look };
+  document.querySelectorAll('#scMenu [data-tool]').forEach(b => b.classList.toggle('on', !!on[b.dataset.tool]));
+  document.querySelectorAll('#scout [data-on]').forEach(b => b.setAttribute('aria-pressed', !!sc.opt[b.dataset.on]));
+  document.querySelectorAll('#scout [data-g]').forEach(b => b.setAttribute('aria-pressed', !!sc.opt.g[b.dataset.g])); }
+function scTool(t) { sc.tool = t; $('#scMenu').hidden = !!t; document.querySelectorAll('#scSide .sc-tool').forEach(s => { s.hidden = s.dataset.tool !== t; });
+  if (t === 'sun') requestAnimationFrame(scDrawTrack); if (t === 'phone') scDevList(); const f = t ? $(`#scSide .sc-tool[data-tool="${t}"] .sc-back`) : $(`#scMenu [data-tool]`); if (f) f.focus(); }
+$('#scSide').addEventListener('click', e => { const m = e.target.closest('#scMenu [data-tool]'); if (m) return scTool(m.dataset.tool);
+  if (e.target.closest('[data-back]')) { const t = sc.tool; scTool(null); const b = $(`#scMenu [data-tool="${t}"]`); if (b) b.focus(); return; }
+  const o = e.target.closest('[data-on]'); if (o) { sc.opt[o.dataset.on] = !sc.opt[o.dataset.on]; if (o.dataset.on === 'fc' && !sc.gl) { sc.opt.fc = false; toast('이 폰에서는 폴스컬러를 쓸 수 없어요 (WebGL 없음)'); } scKeep(); return scMenuDots(); }
+  const g = e.target.closest('[data-g]'); if (g) { sc.opt.g[g.dataset.g] = !sc.opt.g[g.dataset.g]; scKeep(); scMenuDots(); } });
+$('#scLegend').innerHTML = SC_FC.map(([c, r, n]) => `<li><i style="background:${c}"></i>${r}${n ? ` · ${n}` : ''}</li>`).join('') + '<li><i style="background:#888"></i>그 밖: 흑백</li>';
+
+/* the phone's cameras (iPhone lists its wide, ultra-wide and telephoto separately) */
+async function scDevList() { try { const all = await navigator.mediaDevices.enumerateDevices(); sc.devs = all.filter(d => d.kind === 'videoinput' && !/front|전면|facetime|user/i.test(d.label)); } catch (e) { sc.devs = []; }
+  $('#scDevs').innerHTML = sc.devs.length ? sc.devs.map((d, i) => `<button type="button" role="radio" data-dev="${esc(d.deviceId)}" aria-checked="${d.deviceId === sc.dev}">${esc(d.label || `카메라 ${i + 1}`)}</button>`).join('') : '<p class="sc-note">카메라 목록을 볼 수 없어요.</p>';
+  $('#scEq').value = scEq(); $('#scEqOut').textContent = scFmtF(scEq()); }
+$('#scDevs').addEventListener('click', e => { const b = e.target.closest('[data-dev]'); if (b && b.dataset.dev !== sc.dev) scStart(b.dataset.dev).then(scDevList); });
+$('#scEq').oninput = e => { sc.eqs[sc.dev || 'main'] = +e.target.value; $('#scEqOut').textContent = scFmtF(+e.target.value); scKeep(); sc.L = null; };
 // the compass is often a few degrees off (and points at magnetic north): aiming the frame centre at the real sun and tapping fixes it
 $('#scSunFix').onclick = () => { const lk = scLook(); if (!lk || !sc.abs) return toast('나침반 신호가 없어요');
   const s = sunAt(sc.lat, sc.lon, Date.now()); if (s.el < -1) return toast('해가 떠 있을 때 할 수 있어요');
-  sc.off = ((sc.off - wrap180(lk.yaw - s.az)) % 360 + 360) % 360; if (sc.off > 180) sc.off -= 360; try { localStorage.setItem('previo.compassOff', sc.off); } catch (x) {} sc.R = null;
-  scNow(); toast(`나침반을 ${Math.round(wrap180(lk.yaw - s.az))}° 맞췄어요`); };
-$('#scUseSun').onclick = () => { const d = new Date(sc.t0), sn = state.set.sun, lk = scLook();
-  sn.on = true; sn.month = d.getMonth() + 1; sn.hour = Math.round(sc.hour * 4) / 4;
+  const d = wrap180(lk.yaw - s.az); sc.off = wrap180(sc.off - d); scKeep(); sc.R = null; scNow(); toast(`나침반을 ${Math.round(d)}° 맞췄어요`); };
+
+/* camera · codec · lens · aspect */
+function scRigFill() { const S = scS(), same = x => x.b === S.b && x.name === S.name, seen = new Set();
+  $('#scCam').innerHTML = CAM_BRANDS.map(b => `<optgroup label="${esc(b)}">${SENSORS.filter(x => x.b === b && !seen.has(b + '|' + x.name) && seen.add(b + '|' + x.name)).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup>`).join('');
+  $('#scCam').value = (SENSORS.find(same) || S).id;
+  $('#scMode').innerHTML = SENSORS.filter(same).map(x => { const r = SENSOR_RES[x.id]; return `<option value="${esc(x.id)}">${esc(x.mode)}${r ? ` · ${r[0]}×${r[1]}` : ''}</option>`; }).join(''); $('#scMode').value = S.id;
+  $('#scKit').innerHTML = LENS_BRANDS.map(b => `<optgroup label="${esc(b)}">${KITS.filter(k => lensBrandOf(k) === b).map(k => `<option value="${esc(k.id)}">${esc(k.name)}</option>`).join('')}</optgroup>`).join(''); $('#scKit').value = sc.kit;
+  $('#scAsp').innerHTML = ASPECTS.map(a => `<option value="${a.k}">${a.k}</option>`).join('') + `<option value="native">센서 그대로 (${fmt(S.w / S.h, 2)}:1)</option>`; $('#scAsp').value = sc.aspK === `${fmt(S.w / S.h, 2)}:1` ? 'native' : sc.aspK; }
+$('#scRigBtn').onclick = () => { const p = $('#scRig'), open = p.hidden; p.hidden = !open; $('#scRigBtn').setAttribute('aria-expanded', open); if (open) { scRigFill(); $('#scCam').focus(); } };
+$('#scCam').onchange = e => { sc.cam = e.target.value; scRigFill(); sc.L = null; };
+$('#scMode').onchange = e => { sc.cam = e.target.value; scRigFill(); sc.L = null; };
+$('#scKit').onchange = e => { sc.kit = e.target.value; scSetF(sc.f); };
+$('#scAsp').onchange = e => { const S = scS(), v = e.target.value, a = ASPECTS.find(x => x.k === v); sc.asp = a ? a.v : S.w / S.h; sc.aspK = a ? a.k : `${fmt(S.w / S.h, 2)}:1`; sc.L = null; };
+$('#scUseCam').onclick = () => { const S = scS(), k = scK(), a = ASPECTS.find(x => x.k === sc.aspK);
+  setSel($('#camBrand'), S.b); setSel($('#sensorSel'), S.id); setSel($('#lensBrand'), lensBrandOf(k)); setSel($('#kitSel'), k.id); setF(sc.f); if (a) { state.aspect = a.k; vsz = null; }
+  changed(true, true); toast(`이 샷: ${S.name} ${S.mode} · ${k.name} ${scFmtF(sc.f)}${a ? ` · ${a.k}` : ''}`); };
+$('#scUseSun').onclick = () => { const d = new Date(sc.t0), sn = state.set.sun, lk = scLook(), x = scWxAt();
+  sn.on = true; sn.month = d.getMonth() + 1; sn.hour = Math.round(sc.hour * 4) / 4; if (x) sn.wx = x.c < 30 ? 'clear' : x.c < 75 ? 'partly' : 'overcast';
   // the way the phone faces becomes the way this shot's camera faces, so the sun falls on the set from the real side
   const turned = !!(lk && sc.abs && performance.now() - sc.oriT < 2000); if (turned) sn.north = Math.round(((cur().cam.pan - lk.yaw) % 360 + 360) % 360);
-  changed(true); toast(`세트의 해: ${sn.month}월 ${hhmm(sn.hour)}${turned ? ' · 방향도 폰이 향한 쪽으로' : ''}${Math.abs(sc.lat - LAT) > 3 ? ' (세트의 해는 서울 위도로 계산해요)' : ''}`); };
-$('#scUseCam').onclick = () => { const S = scS(), k = scK();
-  setSel($('#camBrand'), S.b); setSel($('#sensorSel'), S.id); setSel($('#lensBrand'), lensBrandOf(k)); setSel($('#kitSel'), k.id); setF(sc.f); changed(true);
-  toast(`이 샷: ${S.name} · ${k.name} ${fmt(sc.f, sc.f < 20 ? 1 : 0)}mm`); };
-// 찍기: the frame as that camera would record it, with a line saying what and when
-$('#scShot').onclick = () => { const L = sc.L, v = $('#scVid'); if (!L || !v.videoWidth) return toast('카메라 화면이 아직 없어요');
-  const asp = aspectV(), Wo = asp >= 1 ? 1600 : Math.round(1600 * asp), Ho = Math.round(Wo / asp), s = Wo / L.fw, cv = document.createElement('canvas'); cv.width = Wo; cv.height = Ho + 44;
-  const c = cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, Wo, Ho + 44); c.drawImage(v, (L.fw - L.dw) / 2 * s, (L.fh - L.dh) / 2 * s, L.dw * s, L.dh * s);
-  c.fillStyle = '#000'; c.fillRect(0, Ho, Wo, 44); c.fillStyle = '#fff'; c.font = '500 20px sans-serif';
-  c.fillText(`${scS().name} · ${scK().name} ${fmt(sc.f, sc.f < 20 ? 1 : 0)}mm · ${state.aspect} · ${scDateVal(sc.t0)} ${hhmm(sc.hour)}`, 14, Ho + 29);
-  cv.toBlob(b => { if (!b) return; const name = `previo-현장-${scDateVal(Date.now())}-${String(Date.now()).slice(-6)}.jpg`, file = new File([b], name, { type: 'image/jpeg' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(() => {});
-    else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } }, 'image/jpeg', 0.9); };
+  changed(true); toast(`세트의 해: ${sn.month}월 ${hhmm(sn.hour)}${x ? ` · ${WEATHER[sn.wx]}` : ''}${turned ? ' · 방향도 폰이 향한 쪽으로' : ''}${Math.abs(sc.lat - LAT) > 3 ? ' (세트의 해는 서울 위도로 계산해요)' : ''}`); };
+
+/* focal length: ‹ ›, dragging the number sideways, or pinching the picture */
+const scStep = d => { const fl = scFocals(), i = fl.indexOf(scNear(fl, sc.f)); scSetF(fl[clamp(i + d, 0, fl.length - 1)]); };
+$('#scFm').onclick = () => scStep(-1); $('#scFp').onclick = () => scStep(1);
+$('#scF').addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); scStep(-1); } if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); scStep(1); } });
+{ let d0 = null; const f = $('#scF');
+  f.addEventListener('pointerdown', e => { d0 = { x: e.clientX, f: sc.f }; f.setPointerCapture(e.pointerId); });
+  f.addEventListener('pointermove', e => { if (d0) scSetF(d0.f * Math.pow(2, (e.clientX - d0.x) / 90)); });
+  f.addEventListener('pointerup', () => { d0 = null; }); f.addEventListener('pointercancel', () => { d0 = null; }); }
+{ const v = $('#scView'), P = sc.ptr; let pin = null; const dist = () => { const [a, b] = [...P.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  v.addEventListener('pointerdown', e => { P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (P.size === 2) pin = { d: dist(), f: sc.f }; });
+  v.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pin && P.size === 2) scSetF(pin.f * dist() / pin.d); });
+  const up = e => { P.delete(e.pointerId); if (P.size < 2) pin = null; }; v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up); }
+
+/* the time line */
+{ const t = $('#scTrack'), at = e => { const r = t.getBoundingClientRect(); return clamp((e.clientY - r.top - 12) / (r.height - 24) * 24, 0, 24); }; let drag = false;
+  t.addEventListener('pointerdown', e => { if (e.target.closest('#scNow')) return; drag = true; t.setPointerCapture(e.pointerId); scSetHour(Math.round(at(e) * 12) / 12); });
+  t.addEventListener('pointermove', e => { if (drag) scSetHour(Math.round(at(e) * 12) / 12); });
+  t.addEventListener('pointerup', () => { drag = false; }); t.addEventListener('pointercancel', () => { drag = false; });
+  t.addEventListener('keydown', e => { const d = { ArrowUp: -1 / 12, ArrowDown: 1 / 12, PageUp: -1, PageDown: 1, Home: -24, End: 24 }[e.key]; if (d != null) { e.preventDefault(); scSetHour(sc.hour + d); } }); }
+$('#scNow').onclick = scNow;
+$('#scDate').onchange = e => { const [y, m, d] = (e.target.value || '').split('-').map(Number); if (y && m && d) scSetDate(new Date(y, m - 1, d).getTime()); };
+
+/* capture: a photo of the frame, or a video of it (with sound when the microphone is allowed) */
+function scSaveFile(b, name) { sc.lastBlob = b; const file = new File([b], name, { type: b.type });
+  const dl = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); };
+  if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(x => { if (!x || x.name !== 'AbortError') dl(); }); else dl(); }
+const scName = ext => { const d = new Date(); return `previo-${scDateVal(d.getTime())}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}.${ext}`; };
+function scPhoto() { const L = sc.L, v = $('#scVid'); if (!L || !v.videoWidth) return toast('카메라 화면이 아직 없어요');
+  const w = scOutW(4096), h = Math.round(w * L.fh / L.fw / 2) * 2, bar = Math.round(w / 36), cv = document.createElement('canvas'); cv.width = w; cv.height = h + bar; const c = cv.getContext('2d');
+  scGrab(c, w, h); c.fillStyle = '#000'; c.fillRect(0, h, w, bar); c.fillStyle = '#fff'; c.font = `500 ${Math.round(bar * 0.45)}px sans-serif`; c.textBaseline = 'middle';
+  const lk = scLook(); c.fillText(`${scS().name} ${scS().mode} · ${scK().name} ${scFmtF(sc.f)} · ${sc.aspK} · ${scDateVal(Date.now())} ${hhmm((Date.now() - new Date(new Date().toDateString()).getTime()) / 36e5)}${lk && sc.abs ? ` · ${compass(lk.yaw)} ${Math.round(lk.yaw)}°` : ''}${sc.geo ? ` · ${sc.lat.toFixed(4)}, ${sc.lon.toFixed(4)}` : ''}`, bar * 0.4, h + bar / 2);
+  const fl = $('#scView'); fl.animate && fl.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 180 });
+  cv.toBlob(b => b && scSaveFile(b, scName('jpg')), 'image/jpeg', 0.92); }
+async function scRecStart() { const L = sc.L, v = $('#scVid'); if (!L || !v.videoWidth) return toast('카메라 화면이 아직 없어요');
+  if (!window.MediaRecorder) return toast('이 브라우저는 동영상을 찍을 수 없어요');
+  const w = scOutW(1920), h = Math.round(w * L.fh / L.fw / 2) * 2, c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d'); scGrab(ctx, w, h);
+  const st = c.captureStream(30); let mic = null;
+  try { mic = await navigator.mediaDevices.getUserMedia({ audio: true }); mic.getAudioTracks().forEach(t => st.addTrack(t)); } catch (e) {}
+  const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+  let mr; try { mr = new MediaRecorder(st, mime ? { mimeType: mime, videoBitsPerSecond: 12e6 } : undefined); } catch (e) { if (mic) mic.getTracks().forEach(t => t.stop()); return toast('동영상을 찍을 수 없어요'); }
+  const parts = []; mr.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+  mr.onstop = () => { if (mic) mic.getTracks().forEach(t => t.stop()); st.getTracks().forEach(t => t.stop()); const type = mr.mimeType || mime || 'video/webm', b = new Blob(parts, { type });
+    if (b.size) scSaveFile(b, scName(/mp4/.test(type) ? 'mp4' : 'webm')); };
+  sc.rec = { mr, c, ctx, t: performance.now() }; mr.start(1000); $('#scRec').hidden = false; $('#scShot').classList.add('rec'); $('#scShot').setAttribute('aria-label', '녹화 멈추기'); }
+function scRecStop() { const r = sc.rec; if (!r) return; sc.rec = null; try { r.mr.stop(); } catch (e) {} $('#scRec').hidden = true; $('#scShot').classList.remove('rec'); $('#scShot').setAttribute('aria-label', sc.mode === 'video' ? '녹화 시작' : '사진 찍기'); }
+$('#scShot').onclick = () => { if (sc.mode === 'photo') return scPhoto(); sc.rec ? scRecStop() : scRecStart(); };
+$('#scout .sc-modes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || sc.rec) return; sc.mode = b.dataset.m;
+  document.querySelectorAll('#scout .sc-modes [data-m]').forEach(x => x.setAttribute('aria-checked', x === b)); $('#scShot').classList.toggle('video', sc.mode === 'video');
+  $('#scShot').setAttribute('aria-label', sc.mode === 'video' ? '녹화 시작' : '사진 찍기'); });
+
+/* open / close */
+async function scStart(id) { const msg = m => { $('#scMsg').hidden = !m; $('#scMsg').textContent = m || ''; };
+  if (sc.stream) sc.stream.getTracks().forEach(t => t.stop()); sc.stream = null;
+  try { if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw 0;
+    const st = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, width: { ideal: 1920 } } : { facingMode: { ideal: 'environment' }, aspectRatio: { ideal: 4 / 3 }, width: { ideal: 1920 } }, audio: false });
+    if (!sc.on) { st.getTracks().forEach(t => t.stop()); return; }
+    sc.stream = st; const tr = st.getVideoTracks()[0], s = tr && tr.getSettings ? tr.getSettings() : {}; sc.dev = s.deviceId || id || '';
+    const v = $('#scVid'); v.srcObject = st; v.onloadedmetadata = () => { sc.L = null; }; await v.play().catch(() => {}); msg(''); }
+  catch (e) { msg('카메라를 켤 수 없어요. 브라우저 설정에서 카메라를 허용해 주세요. 해와 날씨는 그대로 볼 수 있어요.'); } }
+async function scOpen() {
+  // iPhone asks for the motion sensors on a tap
+  try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch (e) {}
+  sc.cam = SENSOR().id; sc.kit = KIT().id; sc.f = cur().f; sc.aspK = state.aspect; sc.asp = aspectV(); sc.R = null; sc.L = null; sc.iosOff = null; sc.acc = null;
+  document.documentElement.classList.add('scouting'); $('#scout').hidden = false; sc.on = true;
+  if (!sc.gl) sc.gl = glInit(); $('#scout').classList.toggle('gl', !!sc.gl);
+  scTool(null); scMenuDots(); scLooks(); scNow(); addEventListener(scOriEv(), scOri);
+  try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
+  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { if (!sc.on) return; sc.lat = p.coords.latitude; sc.lon = p.coords.longitude; sc.geo = true; scDayTxt(); scWeather(); scDrawTrack(); },
+    () => { if (sc.on) toast('위치를 못 받아 서울 기준으로 계산해요'); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 600000 });
+  scDraw(); await scStart(); }
+function scClose() { if (!sc.on) return; scRecStop(); sc.on = false; cancelAnimationFrame(sc.raf); removeEventListener(scOriEv(), scOri);
+  if (sc.stream) sc.stream.getTracks().forEach(t => t.stop()); sc.stream = null; $('#scVid').srcObject = null; $('#scout').hidden = true; $('#scRig').hidden = true; $('#scRigBtn').setAttribute('aria-expanded', 'false');
+  document.documentElement.classList.remove('scouting');
+  try { if (screen.orientation && screen.orientation.lock && matchMedia('(display-mode: standalone)').matches) screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
+  const n = $('#navMore'); if (n) n.focus(); }
+$('#scClose').onclick = scClose; $('#scTurnX').onclick = scClose;
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !sc.on) return; e.stopImmediatePropagation();
+  if (!$('#scRig').hidden) { $('#scRig').hidden = true; $('#scRigBtn').setAttribute('aria-expanded', 'false'); $('#scRigBtn').focus(); } else if (sc.tool) scTool(null); else scClose(); }, true);
+addEventListener('resize', () => { sc.L = null; if (sc.on && sc.tool === 'sun') requestAnimationFrame(scDrawTrack); });
 $('#msScout').onclick = () => { moreOpen(false); scOpen(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#moreSheet').hidden) { e.stopPropagation(); moreOpen(false); } }, true);
 // full-screen viewport: the chrome steps aside; on devices that allow it the browser goes full screen too
