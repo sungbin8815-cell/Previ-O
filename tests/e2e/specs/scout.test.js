@@ -31,7 +31,7 @@ test('현장 카메라: the sun of the place and time, drawn where it stands, wi
   assert.ok(Math.abs(day[0] - (5 + 11 / 60)) < 0.07 && Math.abs(day[1] - (19 + 57 / 60)) < 0.07, JSON.stringify(day));
   assert.ok(day[2] < day[3] && day[3] < day[0] && day[0] < day[4] && day[5] < day[1] && day[1] < day[6] && day[6] < day[7], JSON.stringify(day));
   // opened from 더보기 while upright: it asks to turn the phone; sideways, the camera is there and the portrait wall is not
-  await p.evaluate(() => $('#navMore').click()); await p.waitForTimeout(200); await p.click('#msScout'); await p.waitForTimeout(900);
+  await p.evaluate(() => showStart()); await p.waitForTimeout(300); await p.click('#msScout'); await p.waitForTimeout(900);
   assert.equal(await p.evaluate(() => getComputedStyle($('#scTurn')).display), 'flex');
   await toLandscape(p);
   assert.deepEqual(await p.evaluate(() => [getComputedStyle($('#scTurn')).display, getComputedStyle($('#rotHint')).display, sc.on, $('#scout').classList.contains('gl')]), ['none', 'none', true, true]);
@@ -149,14 +149,14 @@ test('현장 카메라: no camera, place or compass still gives the sun times; s
   assert.match(await p.textContent('#scSun'), /나침반이 없어/); assert.match(await p.textContent('#scDay'), /일출/);
   await p.keyboard.press('Escape'); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => $('#scout').hidden), true);
   await p.setViewportSize({ width: 390, height: 844 });
-  await p.evaluate(() => setUiMode('simple')); await p.evaluate(() => $('#navMore').click()); await p.waitForTimeout(200);
+  await p.evaluate(() => { setUiMode('simple'); showStart(); }); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => $('#msScout').getBoundingClientRect().width), 0);
   assert.deepEqual(errs, []);
 });
 
 test('현장 카메라: the picture fills the screen, the tool rail folds away, exposure set like the camera', { timeout: 240_000 }, async () => {
   const { p, errs } = await phone({ grey: 118 });
-  await p.evaluate(() => $('#navMore').click()); await p.waitForTimeout(200); await p.click('#msScout'); await p.waitForTimeout(900); await toLandscape(p);
+  await p.evaluate(() => showStart()); await p.waitForTimeout(300); await p.click('#msScout'); await p.waitForTimeout(900); await toLandscape(p);
   // the frame fills the screen edge to edge in one direction; the bars float over it
   const L = await p.evaluate(() => { scLayout(); const L = sc.L; return [L.W, L.H, L.fw, L.fh]; });
   assert.ok(Math.abs(L[0] - L[2]) < 1 || Math.abs(L[1] - L[3]) < 1, JSON.stringify(L));
@@ -190,5 +190,28 @@ test('현장 카메라: the picture fills the screen, the tool rail folds away, 
   // Escape closes the value picker first
   await p.keyboard.press('Escape'); await p.waitForTimeout(100);
   assert.deepEqual(await p.evaluate(() => [$('#scXPop').hidden, sc.on]), [true, true]);
+  assert.deepEqual(errs, []);
+});
+
+test('현장 카메라: opened from the start screen; a photo from the phone\'s camera app is cut to the frame', { timeout: 240_000 }, async () => {
+  const { p, errs } = await phone({ grey: 120 });
+  await p.evaluate(() => showStart()); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => $('#msScout').textContent.trim()), '현장 카메라');
+  await p.click('#msScout'); await p.waitForTimeout(900); await toLandscape(p);
+  // a 4:3 photo as the camera app would hand it over; 26mm main lens, a 35mm frame is narrower, so it is cut, not padded
+  await p.evaluate(() => { sc.lastBlob = null; sc.f = 35; sc.L = null; scLayout(); sc.scene.K = 5600; sc.ex.wb = 5600; sc.ex.adj = 0; sc.scene.ev = scEvSet(); });
+  const buf = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 4032; c.height = 3024; const x = c.getContext('2d'); x.fillStyle = '#808080'; x.fillRect(0, 0, 4032, 3024); x.fillStyle = '#f00'; x.fillRect(0, 0, 300, 3024);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9)); await scNative(new File([b], 'IMG_0001.JPG', { type: 'image/jpeg' })); return true; });
+  assert.ok(buf);
+  await p.waitForFunction(() => sc.lastBlob, null, { timeout: 8000 });
+  const r = await p.evaluate(async () => { const im = await createImageBitmap(sc.lastBlob), c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    const px = x.getImageData(4, 4, 1, 1).data; return [im.width, im.height, px[0], px[1], sc.lastBlob.type]; });
+  // the red strip at the photo's left edge lies outside a 35mm frame; the cut is about 26/35 of 4032 wide
+  const want = await p.evaluate(() => 4032 * Math.tan(sc.L.hfT / 2) / (34.62 / (2 * 26)));
+  assert.ok(want < 3500 && Math.abs(r[0] - want) < 8, JSON.stringify([want, r]));
+  assert.ok(r[2] < 200 && Math.abs(r[2] - r[3]) < 40, 'edge is grey, not the red strip: ' + JSON.stringify(r));
+  assert.equal(r[4], 'image/jpeg');
+  await p.evaluate(() => scClose()); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'msScout', 'focus goes back to where it was opened');
   assert.deepEqual(errs, []);
 });
