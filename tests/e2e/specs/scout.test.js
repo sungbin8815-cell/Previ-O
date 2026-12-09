@@ -154,7 +154,7 @@ test('현장 카메라: no camera, place or compass still gives the sun times; s
   assert.deepEqual(errs, []);
 });
 
-test('현장 카메라: the picture fills the screen, the tool rail folds away, exposure set like the camera', { timeout: 240_000 }, async () => {
+test('현장 카메라: the picture fills the screen, the tool rail folds away', { timeout: 240_000 }, async () => {
   const { p, errs } = await phone({ grey: 118 });
   await p.evaluate(() => showStart()); await p.waitForTimeout(300); await p.click('#msScout'); await p.waitForTimeout(900); await toLandscape(p);
   // the frame fills the screen edge to edge in one direction; the bars float over it
@@ -166,30 +166,7 @@ test('현장 카메라: the picture fills the screen, the tool rail folds away, 
   assert.deepEqual(await p.evaluate(() => [getComputedStyle($('#scSide')).display, getComputedStyle($('#scSideOpen')).display, sc.opt.side]), ['none', 'block', false]);
   await p.click('#scSideOpen'); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => getComputedStyle($('#scSide')).display), 'flex');
-  // exposure: a fixed scene; one stop more ISO is one stop over, and the picture gets brighter
-  await p.evaluate(() => { sc.scene.K = 5600; Object.assign(sc.ex, { N: 2.8, sh: 180, iso: 800, nd: 0, wb: 5600, adj: 0 }); sc.scene.ev = scEvSet() - 1; scExpUI(); }); // a stop under
-  const ev0 = await p.evaluate(() => scOver());
-  const lum = () => p.evaluate(() => { glFrame(false, true); const gl = sc.gl.gl, cv = $('#scGL'), px = new Uint8Array(4); gl.readPixels(cv.width >> 1, cv.height >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return px[1]; });
-  const y0 = await lum();
-  await p.click('#scHud [data-x="iso"]'); await p.waitForTimeout(150);
-  assert.equal(await p.evaluate(() => $('#scXPop').hidden), false);
-  await p.click('#scXVals [data-v="1600"]'); await p.waitForTimeout(150);
-  assert.ok(Math.abs(await p.evaluate(() => scOver()) - ev0 - 1) < 0.01);
-  assert.ok(await lum() > y0 + 20, 'brighter');
-  // ND darkens by a stop per 0.3; the strip reads it
-  await p.click('#scHud [data-x="nd"]'); await p.click('#scXVals [data-v="3"]'); await p.waitForTimeout(150);
-  assert.equal(await p.evaluate(() => $('#scxnd').textContent), '0.9');
-  // A: ND, iris, ISO until the meter reads near zero
-  await p.click('#scAE'); await p.waitForTimeout(150);
-  assert.ok(Math.abs(await p.evaluate(() => scOver())) <= 0.6, 'auto exposes');
-  // the scene can be told it is darker (shade, indoors); the settings go to the shot
-  await p.click('#scHud [data-x="ev"]'); await p.click('#scXVals [data-v="-0.5"]'); await p.waitForTimeout(100);
-  assert.equal(await p.evaluate(() => sc.ex.adj), -0.5);
-  await p.click('#scXVals [data-v="use"]'); await p.waitForTimeout(200);
-  assert.deepEqual(await p.evaluate(() => { const s = cur(); return [s.N, s.iso, s.nd] ; }), await p.evaluate(() => [sc.ex.N, sc.ex.iso, sc.ex.nd]));
-  // Escape closes the value picker first
-  await p.keyboard.press('Escape'); await p.waitForTimeout(100);
-  assert.deepEqual(await p.evaluate(() => [$('#scXPop').hidden, sc.on]), [true, true]);
+  assert.equal(await p.evaluate(() => !!document.querySelector('#scHud, #scXPop')), false, 'no exposure strip');
   assert.deepEqual(errs, []);
 });
 
@@ -199,7 +176,7 @@ test('현장 카메라: opened from the start screen; a photo from the phone\'s 
   assert.equal(await p.evaluate(() => $('#msScout').textContent.trim()), '현장 카메라');
   await p.click('#msScout'); await p.waitForTimeout(900); await toLandscape(p);
   // a 4:3 photo as the camera app would hand it over; 26mm main lens, a 35mm frame is narrower, so it is cut, not padded
-  await p.evaluate(() => { sc.lastBlob = null; sc.f = 35; sc.L = null; scLayout(); sc.scene.K = 5600; sc.ex.wb = 5600; sc.ex.adj = 0; sc.scene.ev = scEvSet(); });
+  await p.evaluate(() => { sc.lastBlob = null; sc.f = 35; sc.L = null; scLayout(); });
   const buf = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 4032; c.height = 3024; const x = c.getContext('2d'); x.fillStyle = '#808080'; x.fillRect(0, 0, 4032, 3024); x.fillStyle = '#f00'; x.fillRect(0, 0, 300, 3024);
     const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9)); await scNative(new File([b], 'IMG_0001.JPG', { type: 'image/jpeg' })); return true; });
   assert.ok(buf);

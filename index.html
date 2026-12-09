@@ -2156,17 +2156,6 @@ html.scouting .rothint{display:none!important}
 .sc-rigpop label{display:flex;flex-direction:column;gap:4px;color:var(--ink2);font-size:11px;min-width:0}
 .sc-rigpop select{height:40px;border:1px solid var(--line-strong);border-radius:6px;background:var(--raise);color:var(--ink);font:500 13px var(--f-body);padding:0 8px;min-width:0}
 .sc-rigpop .sc-note,.sc-rigpop .sc-b{grid-column:1/-1}
-.sc-hud{position:absolute;z-index:2;top:6px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:1px;padding:2px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:10px;max-width:calc(100% - 140px - var(--sl) - var(--sr))}
-.sc-hud button{min-width:48px;min-height:40px;padding:0 7px;border:0;border-radius:8px;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
-.sc-hud small{font:500 9px var(--f-body);color:#a9a9b0} .sc-hud b{font:600 13px var(--f-num);white-space:nowrap}
-.sc-hud button[aria-expanded="true"]{background:rgba(255,255,255,.14)} .sc-hud button[aria-expanded="true"] b{color:var(--accent)}
-.sc-hud .sc-meter b.ok{color:#4ade80} .sc-hud .sc-meter b.hi{color:#ffb04d} .sc-hud .sc-meter b.lo{color:#7aa2ff}
-.sc-hud .sc-ae{min-width:40px;font:700 13px var(--f-num);color:var(--accent)}
-.sc-xpop{position:absolute;z-index:4;top:54px;left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 140px));display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:10px}
-.sc-xpop[hidden]{display:none}
-.sc-xvals{display:flex;flex-wrap:wrap;gap:4px}
-.sc-xvals button{min-width:46px;min-height:36px;padding:0 8px;border:0;border-radius:6px;background:rgba(255,255,255,.08);color:#fff;font:600 12px var(--f-num)}
-.sc-xvals button[aria-pressed="true"]{background:var(--accent);color:#111}
 .sc-turn{display:none;position:absolute;inset:0;z-index:5;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:var(--paper)}
 .sc-turn svg{width:72px;height:72px;stroke:var(--accent);stroke-width:2.2} .sc-turn b{font-size:var(--fs-3)} .sc-turn p{margin:0;color:var(--ink2)}
 @media (orientation:portrait){ .sc-turn{display:flex} }
@@ -2436,7 +2425,7 @@ html.scouting .rothint{display:none!important}
           <p class="sum" id="focusSum"></p>
           <button class="btn sm ghost engopen" data-engtab="focus" data-pro>심도 계산기 · 회절</button>
           <details class="lcal" data-pro><summary>링 캘리브레이션 (내 렌즈 측정값)</summary>
-            <p class="mini">이 렌즈를 실제로 재서 거리와 링 각도를 한 줄에 하나씩 적어요: <b>거리(m 또는 inf) 각도(°)</b>. 두 줄 이상이면 그 사이를 매끄럽게 이어요.</p>
+            <p class="mini">한 줄에 <b>거리(m 또는 inf) 각도(°)</b></p>
             <textarea id="lcalTxt" rows="5" spellcheck="false" aria-label="링 캘리브레이션 값"></textarea>
             <div class="row"><button class="btn sm" id="lcalSave">적용</button><button class="btn sm ghost" id="lcalClear">모델로 되돌리기</button></div><p class="sum" id="lcalMsg"></p></details>
         </div>
@@ -2587,7 +2576,7 @@ html.scouting .rothint{display:none!important}
       <p class="sc-wx" id="scWx" aria-live="polite"></p>
       <div class="sc-track" id="scTrack" role="slider" tabindex="0" aria-label="시각" aria-valuemin="0" aria-valuemax="24" aria-valuenow="12"><canvas id="scTrackCv" aria-hidden="true"></canvas>
         <span class="sc-chip sc-tchip" id="scTime">12:00</span><button type="button" class="sc-chip sc-nowchip" id="scNow">지금</button></div>
-      <p class="sc-day" id="scDay"></p><p class="sc-note">날씨: Open-Meteo 예보 (위치는 약 1km 단위로만 보내요)</p>
+      <p class="sc-day" id="scDay"></p>
       <button type="button" class="sc-b" id="scUseSun">이 해를 세트에</button>
     </section>
     <section class="sc-tool" data-tool="guide" hidden aria-label="가이드">
@@ -2597,42 +2586,30 @@ html.scouting .rothint{display:none!important}
     </section>
     <section class="sc-tool" data-tool="fc" hidden aria-label="폴스컬러">
       <header><button type="button" class="sc-back" data-back aria-label="도구 목록으로">‹</button><b>폴스컬러</b><button type="button" class="sc-tg" data-on="fc" aria-pressed="false">켜기</button></header>
-      <ul class="sc-legend" id="scLegend"></ul><p class="sc-note">밝기(Rec.709 신호 %)를 색으로 보여줘요. 사진·영상에는 담기지 않아요.</p>
+      <ul class="sc-legend" id="scLegend"></ul>
     </section>
     <section class="sc-tool" data-tool="look" hidden aria-label="룩">
       <header><button type="button" class="sc-back" data-back aria-label="도구 목록으로">‹</button><b>룩</b></header>
       <div class="sc-list" id="scLooks" role="radiogroup" aria-label="룩 고르기"></div>
       <label class="sc-mix">세기 <input type="range" id="scLookMix" min="0" max="1" step="0.05" value="1"><output id="scLookMixOut">100%</output></label>
       <label class="sc-b sc-file">.cube 파일 가져오기<input type="file" id="scLookFile" accept=".cube,.CUBE" hidden></label>
-      <p class="sc-note">내려받은 3D LUT(.cube)만 써요. 폰 화면은 이미 Rec.709라 로그용 LUT은 색이 세게 나올 수 있어요. 룩은 사진·영상에도 담겨요.</p>
     </section>
     <section class="sc-tool" data-tool="phone" hidden aria-label="폰 렌즈">
       <header><button type="button" class="sc-back" data-back aria-label="도구 목록으로">‹</button><b>폰 렌즈</b></header>
       <div class="sc-list" id="scDevs" role="radiogroup" aria-label="폰 카메라"></div>
       <label class="sc-mix">35mm 환산 <input type="range" id="scEq" min="10" max="130" step="0.5" value="26"><output id="scEqOut">26mm</output></label>
-      <p class="sc-note">화면 속 크기가 실제와 맞도록 폰 카메라의 환산 초점거리를 맞추세요 (아이폰 기본 24·26, 초광각 13, 망원 52·77·120mm).</p>
       <button type="button" class="sc-b" id="scSunFix">해를 가운데 두고 나침반 맞추기</button>
     </section>
   </aside>
   <div class="sc-view" id="scView"><video id="scVid" playsinline muted autoplay></video><canvas id="scGL" aria-hidden="true"></canvas><canvas id="scCv" aria-hidden="true"></canvas>
     <p class="sc-msg" id="scMsg" hidden></p><p class="sc-sun" id="scSun" aria-live="polite"></p><span class="sc-rec" id="scRec" hidden>● 0:00</span></div>
   <button type="button" class="sc-sideopen" id="scSideOpen" aria-label="도구 줄 열기">›</button>
-  <div class="sc-hud" id="scHud" role="group" aria-label="노출 설정">
-    <button type="button" data-x="N" aria-expanded="false" aria-controls="scXPop"><small>조리개</small><b id="scxN"></b></button>
-    <button type="button" data-x="sh" aria-expanded="false" aria-controls="scXPop"><small id="scxshL">셔터</small><b id="scxsh"></b></button>
-    <button type="button" data-x="iso" aria-expanded="false" aria-controls="scXPop"><small>ISO</small><b id="scxiso"></b></button>
-    <button type="button" data-x="nd" aria-expanded="false" aria-controls="scXPop"><small>ND</small><b id="scxnd"></b></button>
-    <button type="button" data-x="wb" aria-expanded="false" aria-controls="scXPop"><small>WB</small><b id="scxwb"></b></button>
-    <button type="button" data-x="ev" class="sc-meter" aria-expanded="false" aria-controls="scXPop"><small>노출계</small><b id="scxev"></b></button>
-    <button type="button" class="sc-ae" id="scAE" aria-label="자동 노출 (ND, 조리개, ISO 순서로 맞춤)">A</button>
-  </div>
-  <div class="sc-xpop" id="scXPop" hidden role="group"><div class="sc-xvals" id="scXVals"></div><p class="sc-note" id="scXNote"></p></div>
   <footer class="sc-bar">
     <button type="button" class="sc-rig" id="scRigBtn" aria-expanded="false" aria-controls="scRig"><b id="scRig1"></b><small id="scRig2"></small></button>
     <div class="sc-zoom"><button type="button" class="sc-round" id="scFm" aria-label="더 넓게"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
       <output class="sc-f" id="scF" tabindex="0" role="slider" aria-label="초점거리 (좌우로 끌기)">35mm</output>
       <button type="button" class="sc-round" id="scFp" aria-label="더 좁게"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
-    <label class="sc-round sc-nat" id="scNat" title="폰 카메라 앱으로 찍고, 이 프레임 · 노출 · 룩으로 잘라 저장" aria-label="폰 카메라 앱으로 사진 찍기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="9" r="2.6"/><path d="M10 17.5h4"/></svg><input type="file" id="scNatIn" accept="image/*" capture="environment" hidden></label>
+    <label class="sc-round sc-nat" id="scNat" aria-label="폰 카메라 앱으로 사진 찍기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="9" r="2.6"/><path d="M10 17.5h4"/></svg><input type="file" id="scNatIn" accept="image/*" capture="environment" hidden></label>
     <div class="sc-modes" role="radiogroup" aria-label="찍기 방식"><button type="button" role="radio" data-m="photo" aria-checked="true" aria-label="사진"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button type="button" role="radio" data-m="video" aria-checked="false" aria-label="동영상"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="12.5" height="10" rx="1.5"/><path d="M15.5 10.5L21 7.5v9l-5.5-3"/></svg></button></div>
     <button type="button" class="sc-shutter" id="scShot" aria-label="사진 찍기"><i></i></button>
@@ -2643,7 +2620,7 @@ html.scouting .rothint{display:none!important}
     <p class="sc-note" id="scRigInfo"></p><button type="button" class="sc-b" id="scUseCam">이 조합을 지금 샷에 쓰기</button>
   </div>
   <div class="sc-turn" id="scTurn"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="15" width="32" height="18" rx="3"/><path d="M42 20a16 16 0 0 0-10-12M32 8l1-4M32 8l4 1"/></svg>
-    <b>가로로 돌려 주세요</b><p>현장 카메라는 가로 화면으로 써요.</p><button type="button" class="sc-b" id="scTurnX">닫기</button></div>
+    <b>가로로 돌려 주세요</b><button type="button" class="sc-b" id="scTurnX">닫기</button></div>
 </div>
 <div class="fp" id="fp" hidden role="dialog" aria-label="포커스 연습">
   <header class="fp-top"><button class="btn sm ghost" id="fpLevels">단계</button><div class="fp-tl"><span id="fpWho"></span><div class="fp-prog"><i id="fpBar"></i></div></div><span class="fp-time" id="fpTime"></span><button class="btn sm ghost" id="fpExit" aria-label="포커스 연습 끝내기">나가기</button></header>
@@ -2712,20 +2689,19 @@ html.scouting .rothint{display:none!important}
   <div class="mc-panel mc-mode" id="mcModeP" hidden>
     <div class="hm-id mc-brand" aria-hidden="true"><span class="hm-mark"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.8"/></svg></span><b>PREVIO</b></div>
     <h2>어떻게 쓰실 건가요?</h2>
-    <p class="mc-note">언제든 메뉴에서 바꿀 수 있어요.</p>
     <div class="mc-modes">
-      <button class="mc-pick" data-uimode="simple"><b>간편 모드</b><span>카메라 앵글 · 위치 · 세트 만들기에 집중해요. 렌즈 키트나 노출, 조명 장비는 몰라도 돼요.</span><small>처음이거나 촬영 용어가 낯설다면</small></button>
-      <button class="mc-pick" data-uimode="pro"><b>프로</b><span>실제 렌즈 키트 · 센서 · 노출(ND · ISO · 폴스컬러) · 조명 장비 · 촬영 순서까지 모두 다뤄요.</span><small>감독 · 촬영감독 · 조감독</small></button>
+      <button class="mc-pick" data-uimode="simple"><b>간편 모드</b><span>앵글 · 위치 · 세트</span></button>
+      <button class="mc-pick" data-uimode="pro"><b>프로</b><span>렌즈 · 센서 · 노출 · 조명 · 촬영 순서</span></button>
     </div>
   </div>
   <div class="mc-panel wide" id="mcNewP" hidden>
-    <h2>새 프로젝트</h2><p class="mc-note">어떤 작업인지 고르면 그에 맞는 세트와 첫 샷이 준비돼요. 이름은 나중에 위에서 바꿔요.</p>
+    <h2>새 프로젝트</h2>
     <div class="hm-tpls" id="mcTpls"></div>
     <div class="hm-tpls hm-tpls2"><button class="hm-tpl" id="mcSetsBtn"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10.5L12 4l9 6.5V20H3z"/><path d="M9 20v-6h6v6"/></svg></i><b>세트 프리셋</b><small>공간 17가지</small></button></div>
     <div class="mc-row"><button class="sbtn center" id="mcImport2"><b>파일에서 가져오기</b></button><button class="sbtn center" data-back><b>돌아가기</b></button></div>
   </div>
   <div class="mc-panel wide" id="mcSetP" hidden>
-    <h2>세트 프리셋</h2><p class="mc-note">공간을 고르면 가구 · 조명 · 시간대가 갖춰진 세트에서 시작해요.</p>
+    <h2>세트 프리셋</h2>
     <div class="hm-recent hm-sets" id="mcSets"></div>
     <div class="mc-row"><button class="sbtn center" data-back><b>돌아가기</b></button></div>
   </div>
@@ -2769,8 +2745,7 @@ html.scouting .rothint{display:none!important}
   <div class="kh-cols">
     <section><h4>이동 (게임처럼)</h4>
       <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 앞 · 왼쪽 · 뒤 · 오른쪽</p><p><kbd>Q</kbd><kbd>E</kbd> 아래 · 위 (붐)</p>
-      <p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> 둘러보기 (팬 · 틸트)</p><p><kbd>Shift</kbd> 빠르게 · <kbd>Alt</kbd> 천천히</p>
-      <p class="kh-note">모니터에선 카메라가, 3D에서 인물을 고르면 그 인물이 움직여요.</p></section>
+      <p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> 둘러보기 (팬 · 틸트)</p><p><kbd>Shift</kbd> 빠르게 · <kbd>Alt</kbd> 천천히</p></section>
     <section><h4>화면</h4>
       <p><kbd>1</kbd> 3D · <kbd>2</kbd> 모니터 · <kbd>3</kbd> 탑</p><p><kbd>V</kbd> 다음 화면</p><p><kbd>0</kbd> 화면 맞춤</p>
       <p><kbd>G</kbd> 구도 가이드</p><p data-pro><kbd>F</kbd> 폴스컬러</p><p><kbd>B</kbd> 보드 ↔ 편집</p></section>
@@ -7078,7 +7053,7 @@ function syncPose() { const box = $('#poseBody'); if (!box || pane !== 'person')
       ${Object.keys(POSE_PARTS).map(p => `<button type="button" class="jdot${posePartDone(o, p) ? ' set' : ''}" data-part="${p}" aria-pressed="${posePart === p}" aria-label="${POSE_PARTS[p].name}" style="left:${POSE_MAP[p][0]}%;top:${POSE_MAP[p][1]}%"></button>`).join('')}</div>`;
   const rows = P.rows.map(([, lab, min, max], i) => `<div class="lh"><span class="mini">${lab}</span><input type="range" data-jk="${i}" min="${min}" max="${max}" step="1" value="${vals[i]}" aria-label="${P.name} ${lab}" data-plain><output>${Math.round(vals[i])}°</output></div>`).join('');
   box.innerHTML = who + `<div class="jgrid">${map}<div class="jside"><div class="jhead"><b>${P.name}</b><button class="btn sm ghost" data-pclear ${posePartDone(o, posePart) ? '' : 'disabled'}>되돌리기</button></div>${rows}</div></div>` + poses + face
-    + `<div class="jfoot"><p class="sum">3D 화면에서 관절 점을 끌어도 돼요. 손과 발은 끄는 곳으로 따라와요.</p><button class="btn sm ghost" data-pclearall ${rigOf(o) ? '' : 'disabled'}>모든 관절 되돌리기</button></div>`; }
+    + `<div class="jfoot"><button class="btn sm ghost" data-pclearall ${rigOf(o) ? '' : 'disabled'}>모든 관절 되돌리기</button></div>`; }
 $('#poseBody').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const { o } = poseWho();
   if (b.dataset.pk) { poseK = b.dataset.pk; selObj = { id: 'SUBJ_' + poseK, kind: 'subj', k: poseK }; syncBars(); renderAll(); return; }
   if (b.dataset.part) { posePart = b.dataset.part; poseSig = ''; syncPose(); renderWorld(); return; }
@@ -7825,7 +7800,7 @@ function renderFxAdd() {
   if (fxCat === '햇빛') body = `<div class="addgrid"><button data-fx="SUN" class="sunbtn"><span><b>햇빛 (태양)</b><small>계절 · 시간 · 날씨 · 방위</small></span></button></div>`;
   else if (fxFam) { const f = FAMILIES.find(x => x[1] === fxFam && x[0] === fxCat), grip = fxCat === '그립';
     body = `<div class="fxpath"><button class="btn sm ghost" data-up="1">← ${fxCat}</button><b>${f[1]}</b></div><div class="addgrid sizes">${f[2].map(id => { const g = GRIPS[id], x = !g && FIX(id);
-      return `<button data-fx="${id}"><span><b>${fixTag(id)}</b><small>${g ? `${fmt(g.w, 1)}×${fmt(g.h, 1)}m` : `${lmTxt(x.lm)}${x.rgb ? ' · RGB' : ''}`}</small></span></button>`; }).join('')}</div>${grip ? '<p class="hint">고른 조명(없으면 가장 센 조명)과 인물 사이에 세워져요</p>' : ''}`; }
+      return `<button data-fx="${id}"><span><b>${fixTag(id)}</b><small>${g ? `${fmt(g.w, 1)}×${fmt(g.h, 1)}m` : `${lmTxt(x.lm)}${x.rgb ? ' · RGB' : ''}`}</small></span></button>`; }).join('')}</div>`; }
   else body = `<div class="addgrid">${FAMILIES.filter(f => f[0] === fxCat).map(f => { const ids = f[2];
     return `<button data-fam="${f[1]}"><span><b>${f[1]}</b><small>${ids.length > 1 ? fixTag(ids[0]) + ' – ' + fixTag(ids[ids.length - 1]) : fixTag(ids[0])} · ${ids.length}종</small></span><i class="go">›</i></button>`; }).join('')}</div>`;
   $('#fxAdd').innerHTML = bar + body;
@@ -7843,8 +7818,7 @@ $('#fxAdd').addEventListener('click', e => {
   const a = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z) - 45 * DEG, fx = FIX(b.dataset.fx);
   const l = { id: 'L' + Date.now().toString(36), fx: fx.id, mod: modsFor(fx)[0], x: +(sb.x + Math.sin(a) * 2.5).toFixed(2), y: fixKind(fx.id) === 'bulb' ? 1.0 : 2.2, z: +(sb.z + Math.cos(a) * 2.5).toFixed(2), track: null, dim: 0.5, pan: 0, tilt: -20 }; if (fixKind(fx.id) !== 'bulb') aimLight(l, s, k);
   shotLights().push(l); selObj = { id: l.id, kind: 'light' }; changed(true, true); toast(`${josa(fx.name, '을', '를')} 놓았어요. 3D 세트에서 끌어 옮기세요`); });
-$('#fxSimple').innerHTML = `<div class="addgrid simple">${SIMPLE_LIGHTS.map(x => `<button data-lrole="${x.k}"><span><b>${x.name}</b><small>${x.desc}</small></span></button>`).join('')}</div>
-  <p class="hint">놓은 뒤 3D에서 끌어 옮기고, 배치된 조명에서 밝기와 색을 바꿔요.</p>`;
+$('#fxSimple').innerHTML = `<div class="addgrid simple">${SIMPLE_LIGHTS.map(x => `<button data-lrole="${x.k}"><span><b>${x.name}</b><small>${x.desc}</small></span></button>`).join('')}</div>`;
 $('#fxSimple').addEventListener('click', e => { const b = e.target.closest('[data-lrole]'); if (!b) return; const x = SIMPLE_LIGHTS.find(v => v.k === b.dataset.lrole);
   if (x.k === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요. 시간 · 날씨 탭에서 바꿔 보세요'); return; }
   const s = cur(), k = afKey(s), sb = s[k], a = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z) + x.ang * DEG, fx = FIX(x.fx);
@@ -8339,7 +8313,7 @@ function shotTable() {
 // no clipboard (iframe, http, old Safari): show the text in settings, focused and selected, so a long-press copy is one step
 function copyFallback(text) {
   xMenu(true);
-  const box = $('#copyFallback'); box.hidden = false; box.innerHTML = '<p class="mini" style="margin:4px 0">자동 복사가 막혀 있어요. 아래 선택된 글을 길게 눌러 복사하세요.</p><textarea class="copybox" readonly></textarea>';
+  const box = $('#copyFallback'); box.hidden = false; box.innerHTML = '<p class="mini" style="margin:4px 0">길게 눌러 복사하세요.</p><textarea class="copybox" readonly></textarea>';
   const ta = box.querySelector('textarea'); ta.value = text;
   requestAnimationFrame(() => { ta.scrollIntoView({ block: 'center' }); ta.focus({ preventScroll: true }); ta.select(); try { ta.setSelectionRange(0, text.length); } catch (e) {} });
   toast('자동 복사가 막혀 있어 설정에 글을 띄웠어요'); }
@@ -10079,7 +10053,7 @@ function fpMap(F) { const cv = $('#fpMap'), r = cv.getBoundingClientRect(), dpr 
 // --- the list: difficulty, lens, the challenge and every shot type ---
 function fpList() { fpChal = null; fpStop(); const kits = FP_KITS(), k = fpLens && KITS.find(x => x.id === fpLens.kit);
   const fs = k ? fpFocals(k) : [], f = k ? kitF(fpLens.f, k) : 0, st = k ? [maxT(k, f), ...STOPS.filter(x => x > maxT(k, f) + 0.05 && x <= 8)] : [];
-  $('#fpList').innerHTML = `<h2>포커스 연습</h2><p class="fp-note">실제 렌즈 수치로 계산한 흐림을 보고 팔로우 포커스 휠을 돌려요. 관객이 화면에서 1′(각도 1분) 넘게 흐림을 보면 놓친 거예요. 매번 위치와 속도가 달라져요.</p>
+  $('#fpList').innerHTML = `<h2>포커스 연습</h2>
     <div class="seg kr fp-diff" role="group" aria-label="난이도">${Object.entries(FP_DIFF).map(([d, v]) => `<button data-fpd="${d}" aria-pressed="${d === fpDiff}">${v.name}<small>${FP_VIEWS[v.view].name}</small></button>`).join('')}</div>
     <div class="fp-lenspick"><span>렌즈</span><select id="fpKit" aria-label="렌즈 키트"><option value="">샷마다 정해진 렌즈</option>${LENS_BRANDS.map(b => kits.filter(x => lensBrandOf(x) === b)).filter(g => g.length).map(g => `<optgroup label="${esc(lensBrandOf(g[0]))}">${g.map(x => `<option value="${x.id}"${k && k.id === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select>
       ${k ? `<select id="fpF" aria-label="초점거리">${fs.map(x => `<option value="${x}"${x === f ? ' selected' : ''}>${x}mm</option>`).join('')}</select><select id="fpN" aria-label="조리개">${st.map(x => `<option value="${x}"${x === fpLens.N ? ' selected' : ''}>${stopTxt(x, k)}</option>`).join('')}</select>` : ''}</div>
@@ -10550,16 +10524,15 @@ function scLayout() { const v = $('#scView'), W = v.clientWidth, H = v.clientHei
   const fl = scFocals(); $('#scFm').disabled = sc.f <= fl[0]; $('#scFp').disabled = sc.f >= fl[fl.length - 1];
   $('#scRig1').textContent = `${S.name}  |  ${S.mode}  |  ${sc.aspK}`;
   $('#scRig2').textContent = `${k.name}${k.type === 'zoom' ? `  |  ${k.range[0]}–${k.range[1]}mm` : ''}`;
-  scExpUI();
-  $('#scRigInfo').textContent = `센서 ${fmt(S.w, 2)}×${fmt(S.h, 2)}mm · 수평 화각 ${Math.round(hfT / DEG)}° · 35mm 환산 ${Math.round(sc.f * FF_DIAG / Math.hypot(S.w, S.h))}mm${L_wide(dw, fw, dh, fh) ? ' · 폰 카메라보다 넓어서 검은 곳은 안 보여요' : ''}`; }
+  $('#scRigInfo').textContent = `센서 ${fmt(S.w, 2)}×${fmt(S.h, 2)}mm · 수평 화각 ${Math.round(hfT / DEG)}° · 35mm 환산 ${Math.round(sc.f * FF_DIAG / Math.hypot(S.w, S.h))}mm`; }
 const L_wide = (dw, fw, dh, fh) => dw < fw * 0.98 || dh < fh * 0.98;
 
 /* the picture: the phone's video through WebGL, so a look (3D LUT) and false colour can be put on it live */
 const SC_VS = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-const SC_FS = `precision mediump float;varying vec2 uv;uniform sampler2D v;uniform sampler2D lut;uniform float n;uniform float mixL;uniform float fc;uniform vec3 ex;
+const SC_FS = `precision mediump float;varying vec2 uv;uniform sampler2D v;uniform sampler2D lut;uniform float n;uniform float mixL;uniform float fc;
 vec3 lutAt(vec3 c){float b=c.b*(n-1.);float b0=floor(b);float b1=min(b0+1.,n-1.);vec2 xy=vec2(c.r*(n-1.)+.5,c.g*(n-1.)+.5);
  vec3 s0=texture2D(lut,vec2((xy.x+b0*n)/(n*n),xy.y/n)).rgb;vec3 s1=texture2D(lut,vec2((xy.x+b1*n)/(n*n),xy.y/n)).rgb;return mix(s0,s1,b-b0);}
-void main(){vec3 c=texture2D(v,uv).rgb;c=pow(clamp(pow(c,vec3(2.2))*ex,0.,1.),vec3(1./2.2));if(mixL>0.)c=mix(c,lutAt(clamp(c,0.,1.)),mixL);
+void main(){vec3 c=texture2D(v,uv).rgb;if(mixL>0.)c=mix(c,lutAt(clamp(c,0.,1.)),mixL);
  if(fc>.5){float y=dot(c,vec3(.2126,.7152,.0722));vec3 g=vec3(y);
   c=y<.03?vec3(.55,.2,.85):y<.10?vec3(.15,.35,.95):y<.20?vec3(.15,.6,.7):y<.40?g:y<.46?vec3(.2,.8,.3):y<.54?g:y<.60?vec3(1.,.55,.72):y<.80?g:y<.95?vec3(1.,.85,.1):vec3(1.,.15,.1);}
  gl_FragColor=vec4(c,1.);}`;
@@ -10574,13 +10547,13 @@ function glInit() { const cv = $('#scGL'); let gl = null; try { gl = cv.getConte
   gl.activeTexture(gl.TEXTURE1); const lt = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
   gl.activeTexture(gl.TEXTURE0); const vt = tex();
   const u = n => gl.getUniformLocation(pr, n); gl.uniform1i(u('v'), 0); gl.uniform1i(u('lut'), 1);
-  return { gl, vt, lt, n: 0, u: { n: u('n'), mixL: u('mixL'), fc: u('fc'), ex: u('ex') } }; }
+  return { gl, vt, lt, n: 0, u: { n: u('n'), mixL: u('mixL'), fc: u('fc') } }; }
 function glLut(o) { const G = sc.gl; if (!G) return; const gl = G.gl; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.lt);
   if (o) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, o.n * o.n, o.n, 0, gl.RGBA, gl.UNSIGNED_BYTE, o.data); G.n = o ? o.n : 0; gl.activeTexture(gl.TEXTURE0); }
 // one picture: the new video frame goes up once, then is drawn (fc = false colour on or off)
 function glFrame(fc, upload) { const G = sc.gl, v = $('#scVid'); if (!G || v.readyState < 2 || !v.videoWidth) return false; const gl = G.gl, cv = $('#scGL');
   if (upload) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.vt); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); } catch (e) { return false; } }
-  gl.viewport(0, 0, cv.width, cv.height); gl.uniform1f(G.u.n, G.n || 2); gl.uniform1f(G.u.mixL, G.n ? sc.opt.mix : 0); gl.uniform1f(G.u.fc, fc ? 1 : 0); gl.uniform3fv(G.u.ex, scGain()); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return true; }
+  gl.viewport(0, 0, cv.width, cv.height); gl.uniform1f(G.u.n, G.n || 2); gl.uniform1f(G.u.mixL, G.n ? sc.opt.mix : 0); gl.uniform1f(G.u.fc, fc ? 1 : 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return true; }
 // the frame as that camera records it (the look on, false colour off), into a 2D canvas of w × h
 function scGrab(c, w, h) { const L = sc.L, gl = !!sc.gl, src = gl ? $('#scGL') : $('#scVid'), k = w / L.fw;
   if (gl) glFrame(false, false); c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.drawImage(src, (L.fw - L.dw) / 2 * k, (L.fh - L.dh) / 2 * k, L.dw * k, L.dh * k); if (gl && sc.opt.fc) glFrame(true, false); }
@@ -10696,54 +10669,6 @@ $('#scLookFile').onchange = async e => { const f = e.target.files && e.target.fi
   catch (x) { toast(x && x.message === '1D' ? '1D LUT은 못 써요. 3D LUT(.cube)을 골라 주세요' : '읽을 수 없는 .cube 파일이에요'); } };
 $('#scLookMix').oninput = e => { sc.opt.mix = +e.target.value; $('#scLookMixOut').textContent = Math.round(sc.opt.mix * 100) + '%'; scKeep(); };
 
-/* exposure, set like the camera: iris, shutter, ISO, ND and white balance against how bright the place really is.
-   The phone keeps exposing itself, so its picture stands for a correct exposure of the scene; the difference between the scene's
-   brightness (EV at ISO 100) and what these settings expose for is put back on the picture in linear light, and it clips like a sensor. */
-sc.ex = { N: 2.8, sh: 180, iso: 800, nd: 0, wb: 5600, adj: 0 }; sc.scene = { ev: 13, K: 5600, src: '' };
-const scFps = () => fpsNow();
-const scStops = () => { const t = maxT(scK(), sc.f); return [t, ...STOPS.filter(x => x > t + 0.05)]; };
-const scIsos = () => { const S = scS(); return (CAMERA_ISO[S.id] || CAMERA_ISO[S.iso] || { list: ISOS }).list; };
-const scNearIn = (list, v) => list.reduce((b, x) => Math.abs(Math.log(x / v)) < Math.abs(Math.log(b / v)) ? x : b, list[0]);
-const scEvSet = () => { const e = sc.ex, t = e.sh / (360 * scFps()); return Math.log2(e.N * e.N / t) - Math.log2(e.iso / 100) + e.nd; };
-const scOver = () => sc.scene.ev + sc.ex.adj - scEvSet(); // stops over (+) or under (−)
-function scGain() { const g = Math.pow(2, clamp(scOver(), -8, 8)), w = wbf(sc.scene.K, sc.ex.wb); return [g * w[0], g * w[1], g * w[2]]; }
-// how bright the place is: the phone's own exposure when it tells it (Android), else a guess from the sun's height and the clouds now
-function scMeasure() { const tr = sc.stream && sc.stream.getVideoTracks()[0], st = tr && tr.getSettings ? tr.getSettings() : {};
-  const s = sunAt(sc.lat, sc.lon, Date.now()), w = sc.wx, i = Math.floor((Date.now() - sc.t0) / 36e5), cl = w && !w.none && i >= 0 && i < w.c.length ? w.c[i] : 30, el = s.el;
-  sc.scene.K = el >= 15 ? (cl >= 85 ? 6500 : 5600) : el >= 0 ? (cl >= 85 ? 6000 : 4300) : el >= -6 ? 9000 : 3200;
-  if (st.exposureTime > 0 && st.iso > 0) { const t = st.exposureTime * 1e-4; sc.scene.ev = Math.log2(1.8 * 1.8 / t) - Math.log2(st.iso / 100); sc.scene.src = '폰 측광'; }
-  else { let ev = el >= 30 ? 15 : el >= 15 ? 14.3 : el >= 6 ? 13.3 : el >= 0 ? 12 : el >= -4 ? 10 : el >= -6 ? 8 : 5;
-    if (el > 0) ev -= cl >= 85 ? 2.3 : cl >= 50 ? 1 : 0; sc.scene.ev = ev; sc.scene.src = '해·날씨로 추정 (야외 기준)'; }
-  scExpUI(); }
-const scShTxt = () => `1/${Math.round(scFps() * 360 / sc.ex.sh)}`;
-function scExpUI() { const e = sc.ex, st = scStops(); if (e.N < st[0] - 0.01) e.N = st[0];
-  $('#scxN').textContent = stopTxt(e.N, scK()); $('#scxsh').textContent = `${e.sh}°`; $('#scxshL').textContent = `셔터 ${scShTxt()}`;
-  $('#scxiso').textContent = e.iso; $('#scxnd').textContent = e.nd ? (e.nd * 0.3).toFixed(1) : '없음'; $('#scxwb').textContent = `${e.wb}K`;
-  const d = scOver(), m = $('#scxev'); m.textContent = Math.abs(d) < 0.05 ? '±0' : `${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}`; m.className = Math.abs(d) <= 0.3 ? 'ok' : d > 0 ? 'hi' : 'lo';
-  $('#scHud .sc-meter').setAttribute('aria-label', `노출계 ${d > 0 ? '과다' : '부족'} ${Math.abs(d).toFixed(1)}스톱`);
-  if (!sc.gl) $('#scVid').style.filter = `brightness(${Math.pow(2, clamp(d, -6, 6) / 2.2).toFixed(3)})`;
-  if (sc.xk) scXFill(sc.xk); }
-const SC_X = { N: '조리개', sh: '셔터 개각도', iso: 'ISO', nd: 'ND 필터', wb: '화이트 밸런스', ev: '노출계' };
-function scXFill(k) { const e = sc.ex, b = (v, t, on) => `<button type="button" data-v="${v}" aria-pressed="${on}">${t}</button>`; let h = '', note = '';
-  if (k === 'N') { h = scStops().map(v => b(v, stopTxt(v, scK()), v === e.N)).join(''); note = `${scK().name} · 화면 밝기만 바뀌어요 (심도는 프로젝트에서)`; }
-  if (k === 'sh') { h = SHUTTERS.map(v => b(v, `${v}° · 1/${Math.round(scFps() * 360 / v)}`, v === e.sh)).join(''); note = `${fmt(scFps(), 3)}fps 기준`; }
-  if (k === 'iso') { const nat = (CAMERA_ISO[scS().id] || {}).native || []; h = scIsos().map(v => b(v, v + (nat.includes(v) ? ' ●' : ''), v === e.iso)).join(''); note = `${scS().name}${nat.length ? ' · ● 기본 감도' : ''}`; }
-  if (k === 'nd') { h = NDS.map(v => b(v, v ? `ND ${(v * 0.3).toFixed(1)}` : '없음', v === e.nd)).join(''); note = 'ND 0.3마다 1스톱 어두워져요'; }
-  if (k === 'wb') { h = WBS.map(v => b(v, `${v}K`, v === e.wb)).join(''); note = `지금 빛은 약 ${sc.scene.K}K로 봐요`; }
-  if (k === 'ev') { h = b('-0.5', '장면 −½', false) + b('0.5', '장면 +½', false) + b('m', '다시 재기', false) + b('use', '이 노출을 지금 샷에', false);
-    note = `장면 밝기 EV ${fmt(sc.scene.ev + e.adj, 1)} (${sc.scene.src}${e.adj ? ` · 직접 ${e.adj > 0 ? '+' : ''}${e.adj}` : ''}) · 설정 EV ${fmt(scEvSet(), 1)} · 그늘이나 실내라면 장면을 낮춰 주세요`; }
-  $('#scXVals').innerHTML = h; $('#scXNote').textContent = note; $('#scXPop').setAttribute('aria-label', SC_X[k]); }
-function scXOpen(k) { sc.xk = sc.xk === k ? null : k; $('#scXPop').hidden = !sc.xk; document.querySelectorAll('#scHud [data-x]').forEach(x => x.setAttribute('aria-expanded', x.dataset.x === sc.xk)); if (sc.xk) scXFill(sc.xk); }
-$('#scHud').addEventListener('click', e => { const x = e.target.closest('[data-x]'); if (x) scXOpen(x.dataset.x); });
-$('#scXPop').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; const k = sc.xk, v = b.dataset.v, ex = sc.ex;
-  if (k === 'ev') { if (v === 'm') { ex.adj = 0; scMeasure(); toast(`장면 밝기를 다시 쟀어요 (${sc.scene.src})`); }
-    else if (v === 'use') { const s = cur(); s.N = ex.N; s.shutter = ex.sh; s.iso = ex.iso; s.nd = ex.nd; s.wb = ex.wb; changed(true, true); toast('이 노출을 지금 샷에 넣었어요'); }
-    else ex.adj = Math.round((ex.adj + +v) * 2) / 2; }
-  else ex[k] = +v; scExpUI(); });
-// one tap, like the app's auto exposure: ND first (keeps the stop), then the iris, then ISO for what is left
-$('#scAE').onclick = () => { const e = sc.ex; let r = scOver(); const nd = clamp(Math.round(e.nd + r), 0, 7); r -= nd - e.nd; e.nd = nd;
-  const N = scNearIn(scStops(), e.N * Math.pow(2, r / 2)); r -= 2 * Math.log2(N / e.N); e.N = N;
-  if (Math.abs(r) > 0.3) e.iso = scNearIn(scIsos(), e.iso / Math.pow(2, r)); scExpUI(); toast(`${stopTxt(e.N, scK())} · ${scShTxt()} · ISO ${e.iso} · ND ${(e.nd * 0.3).toFixed(1)}`); };
 // the tool rail folds away to leave the whole picture
 const scSideShow = on => { sc.opt.side = on; scKeep(); $('#scout').classList.toggle('sideoff', !on); if (!on) scTool(null); };
 $('#scHide').onclick = () => { scSideShow(false); $('#scSideOpen').focus(); };
@@ -10839,7 +10764,7 @@ async function scNative(file) { const L = sc.L; if (!L) return;
   let src = img; const G = sc.gl;
   if (G) { const gl = G.gl, g = $('#scGL'), ow = g.width, oh = g.height, mx = gl.getParameter(gl.MAX_TEXTURE_SIZE), f = Math.min(1, mx / iw, mx / ih);
     g.width = Math.round(iw * f); g.height = Math.round(ih * f); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.vt);
-    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.viewport(0, 0, g.width, g.height); gl.uniform1f(G.u.n, G.n || 2); gl.uniform1f(G.u.mixL, G.n ? sc.opt.mix : 0); gl.uniform1f(G.u.fc, 0); gl.uniform3fv(G.u.ex, scGain()); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.viewport(0, 0, g.width, g.height); gl.uniform1f(G.u.n, G.n || 2); gl.uniform1f(G.u.mixL, G.n ? sc.opt.mix : 0); gl.uniform1f(G.u.fc, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       const o = document.createElement('canvas'); o.width = g.width; o.height = g.height; o.getContext('2d').drawImage(g, 0, 0); src = o; } catch (e) {}
     g.width = ow; g.height = oh; }
   c.drawImage(src, 0, 0, src.width, src.height, (w - iw * s) / 2, (h - ih * s) / 2, iw * s, ih * s); scStamp(c, w, h, bar);
@@ -10875,25 +10800,24 @@ async function scStart(id) { const msg = m => { $('#scMsg').hidden = !m; $('#scM
 async function scOpen() {
   // iPhone asks for the motion sensors on a tap
   try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch (e) {}
-  { const s0 = cur(); Object.assign(sc.ex, { N: s0.N || 2.8, sh: s0.shutter ?? 180, iso: s0.iso ?? 800, nd: s0.nd ?? 0, wb: s0.wb || 5600, adj: 0 }); } sc.xk = null; $('#scXPop').hidden = true;
   sc.cam = SENSOR().id; sc.kit = KIT().id; sc.f = cur().f; sc.aspK = state.aspect; sc.asp = aspectV(); sc.R = null; sc.L = null; sc.iosOff = null; sc.acc = null;
   document.documentElement.classList.add('scouting'); $('#scout').hidden = false; sc.on = true;
   if (!sc.gl) sc.gl = glInit(); $('#scout').classList.toggle('gl', !!sc.gl);
   scTool(null); scMenuDots(); scLooks(); scNow(); addEventListener(scOriEv(), scOri); $('#scout').classList.toggle('sideoff', sc.opt.side === false);
   try { const d = document; if (d.documentElement.requestFullscreen && !d.fullscreenElement && matchMedia('(pointer:coarse)').matches && !navigator.webdriver) { sc.fs = true; d.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => { sc.fs = false; }); } } catch (e) {}
   try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
-  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { if (!sc.on) return; sc.lat = p.coords.latitude; sc.lon = p.coords.longitude; sc.geo = true; scDayTxt(); scWeather().then(scMeasure, () => {}); scDrawTrack(); },
+  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { if (!sc.on) return; sc.lat = p.coords.latitude; sc.lon = p.coords.longitude; sc.geo = true; scDayTxt(); scWeather().catch(() => {}); scDrawTrack(); },
     () => { if (sc.on) toast('위치를 못 받아 서울 기준으로 계산해요'); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 600000 });
-  scMeasure(); scDraw(); await scStart(); scMeasure(); }
+  scDraw(); await scStart(); }
 function scClose() { if (!sc.on) return; scRecStop(); sc.on = false; cancelAnimationFrame(sc.raf); removeEventListener(scOriEv(), scOri);
   if (sc.stream) sc.stream.getTracks().forEach(t => t.stop()); sc.stream = null; $('#scVid').srcObject = null; $('#scout').hidden = true; $('#scRig').hidden = true; $('#scRigBtn').setAttribute('aria-expanded', 'false');
-  document.documentElement.classList.remove('scouting'); sc.xk = null; $('#scXPop').hidden = true;
+  document.documentElement.classList.remove('scouting');
   try { if (sc.fs && document.fullscreenElement && !$('#app').classList.contains('fullscr')) document.exitFullscreen().catch(() => {}); } catch (e) {} sc.fs = false;
   try { if (screen.orientation && screen.orientation.lock && matchMedia('(display-mode: standalone)').matches) screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
   const n = sc.from && sc.from.isConnected ? sc.from : $('#navMore'); if (n) n.focus(); }
 $('#scClose').onclick = scClose; $('#scTurnX').onclick = scClose;
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !sc.on) return; e.stopImmediatePropagation();
-  if (sc.xk) { const k = sc.xk; scXOpen(k); $(`#scHud [data-x="${k}"]`).focus(); } else if (!$('#scRig').hidden) { $('#scRig').hidden = true; $('#scRigBtn').setAttribute('aria-expanded', 'false'); $('#scRigBtn').focus(); } else if (sc.tool) scTool(null); else scClose(); }, true);
+  if (!$('#scRig').hidden) { $('#scRig').hidden = true; $('#scRigBtn').setAttribute('aria-expanded', 'false'); $('#scRigBtn').focus(); } else if (sc.tool) scTool(null); else scClose(); }, true);
 addEventListener('resize', () => { sc.L = null; if (sc.on && sc.tool === 'sun') requestAnimationFrame(scDrawTrack); });
 $('#msScout').onclick = () => { sc.from = document.activeElement; scOpen(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#moreSheet').hidden) { e.stopPropagation(); moreOpen(false); } }, true);
