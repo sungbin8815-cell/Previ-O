@@ -2071,7 +2071,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .app.docked .drawer .ax-host:has(+ .ptabs) .astryx-segmented-control-item{min-height:32px;font-size:12px}
   .app.docked .drawer .ptab{padding:4px 12px 12px;gap:8px}
   .app.docked .drawer .ptab .lh:not(.meter){min-height:32px}
-  .app.docked .pip{bottom:calc(min(250px,46%) - 50px)}
+  .app.docked .pip{bottom:calc(var(--sheetcov, calc(min(250px,46%) - 58px)) + 8px)} /* just above the sheet, measured (syncSheetCover) */
   /* the tools sit in the bottom bar (one press switches), so the panel needs no row of tool tabs: just its name and close */
   .rail button[data-pane]:not([data-pro]){display:flex!important} html:not(.simple) .rail button[data-pane][data-pro]{display:flex!important}
   .rail{justify-content:space-between} .rail button,.rail .navx{flex:1 1 0;min-width:0;font-size:11px}
@@ -6853,6 +6853,14 @@ function syncCrane() {
   placeCraneBar();
 }
 // the crane controls sit bottom-centre; where the little monitor in the corner would cover them, they move left of it, or above it when there is no room
+// phones: the panel sheet sits over the bottom of the 3D view; how much of the view it covers lifts the small monitor above it
+function syncSheetCover() { const app = $('#app'), d = $('#drawer'), st = $('#stage'); if (!app || !d || !st) return;
+  const cov = d.hidden || !app.classList.contains('docked') ? 0 : Math.max(0, st.getBoundingClientRect().bottom - d.getBoundingClientRect().top);
+  app.style.setProperty('--sheetcov', Math.round(cov) + 'px'); }
+if (window.ResizeObserver) { const ro = new ResizeObserver(syncSheetCover); ['#drawer', '#stage'].forEach(q => $(q) && ro.observe($(q))); }
+new MutationObserver(syncSheetCover).observe($('#drawer'), { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
+new MutationObserver(syncSheetCover).observe($('#app'), { attributes: true, attributeFilter: ['class'] });
+addEventListener('resize', syncSheetCover);
 function placeCraneBar() { const bar = $('#craneBar'), pip = $('#pip'); if (bar.hidden) return; bar.style.transform = ''; bar.style.bottom = '';
   if (!pip || pip.hidden || !pip.offsetParent) return; const b = bar.getBoundingClientRect(), p = pip.getBoundingClientRect(), st = $('#stage').getBoundingClientRect();
   if (b.right <= p.left - 8 || b.bottom <= p.top) return;
