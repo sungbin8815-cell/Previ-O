@@ -8893,6 +8893,8 @@ function sheetStage(st) { const app = $('#app'); if (!st) return app.dataset.she
     const side = shortH.matches, a = $('#app').getBoundingClientRect(), size = side ? a.right - e.clientX : $('#rail').getBoundingClientRect().top - e.clientY, total = side ? a.width : a.height;
     const want = side ? [300, total / 2, total] : phone.matches ? [Math.min(200, total * 0.3), total * 0.5] : [total * 0.34, total * 0.55, total * 0.92]; let bi = 0; want.forEach((w, i) => { if (Math.abs(w - size) < Math.abs(want[bi] - size)) bi = i; }); sheetStage(SHEET_STEPS[bi]); });
   g.addEventListener('pointercancel', () => { d = null; });
+  // a tap that moves the sheet must not also click whatever slides under the finger
+  g.addEventListener('touchend', e => e.preventDefault(), { passive: false });
   g.addEventListener('click', e => { if (e.detail === 0) { const ss = sheetSteps(); sheetStage(ss[(ss.indexOf(sheetStage()) + 1) % ss.length]); } }); } // Enter / Space
 function placeDrawer() { $('#drawer').style.bottom = ''; $('#app').classList.toggle('docked', !!pane && (phone.matches || shortH.matches)); }
 function openPane(p) { const mini = false; if (p === 'person' && selObj && selObj.kind === 'subj') poseK = castK = selObj.k; if (p === 'person') poseSig = ''; if (p && !pane && small()) { let st = 'peek'; if (!phone.matches) try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && (phone.matches || shortH.matches)); $('#app').classList.toggle('paneon', !!p && !mini); 
