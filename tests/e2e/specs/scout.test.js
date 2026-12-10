@@ -44,9 +44,9 @@ test('현장 카메라: the sun of the place and time, drawn where it stands, wi
   assert.match(await p.textContent('#scWx'), /대체로 맑음 · 21° · 구름 10% · 비 올 확률 5%/);
   const at = await p.evaluate(() => ({ xy: sc.sunXY, c: [sc.L.cx, sc.L.cy], look: scLook() }));
   assert.ok(at.xy && Math.hypot(at.xy.x - at.c[0], at.xy.y - at.c[1]) < 4, JSON.stringify(at));
-  // turned 20° to the left, the sun sits right of the centre by tan(20°) in frame units
-  const r = await p.evaluate(() => { const s = sunAt(sc.lat, sc.lon, scTime()); for (let i = 0; i < 40; i++) faceTo(s.az - 20, s.el); return new Promise(ok => setTimeout(() => ok({ xy: sc.sunXY, L: sc.L }), 300)); });
-  assert.ok(r.xy && r.xy.x > r.L.cx && Math.abs((r.xy.x - r.L.cx) / r.L.px - Math.tan(20 * Math.PI / 180)) < 0.03, JSON.stringify(r.xy));
+  // turned 20° to the left, the sun sits right of the centre where the lens puts a ray 20° off-axis
+  const r = await p.evaluate(() => { const s = sunAt(sc.lat, sc.lon, scTime()); for (let i = 0; i < 40; i++) faceTo(s.az - 20, s.el); return new Promise(ok => setTimeout(() => ok({ xy: sc.sunXY, L: { cx: sc.L.cx }, want: sc.L.lens.rAt(Math.tan(20 * Math.PI / 180)) * sc.L.mm }), 300)); });
+  assert.ok(r.xy && r.xy.x > r.L.cx && Math.abs((r.xy.x - r.L.cx) / r.want - 1) < 0.03, JSON.stringify(r));
   // the level: square to the horizon reads 0°
   assert.ok(Math.abs(await p.evaluate(() => scRoll())) < 0.5);
   // dragging the day line picks the time; the afternoon is cloudy in this forecast
@@ -86,9 +86,19 @@ test('현장 카메라: camera, codec, lens and aspect; the frame against the ph
   // a narrower angle makes the phone picture larger behind the same frame
   await p.evaluate(() => scSetF(scFocals()[0])); await p.waitForTimeout(100); const w0 = await p.evaluate(() => { scLayout(); return sc.L.dw; });
   await p.evaluate(() => scSetF(scFocals().slice(-1)[0])); const w1 = await p.evaluate(() => { scLayout(); return sc.L.dw; }); assert.ok(w1 > w0);
-  // 14mm on full frame is wider than a 26mm phone camera: it says so; set as a 13mm phone lens it fits
-  await p.evaluate(() => { sc.cam = 'ff'; sc.kit = 'free'; scSetF(14); scLayout(); }); assert.equal(await p.evaluate(() => sc.L.wide), true);
-  await p.evaluate(() => { sc.eqs[sc.dev || 'main'] = 13; scLayout(); }); assert.equal(await p.evaluate(() => sc.L.wide), false);
+  // 14mm on full frame (with its barrel distortion) is wider than a 26mm phone camera: no black, the phone's whole picture fills the frame
+  await p.evaluate(() => { sc.cam = 'ff'; sc.kit = 'free'; scSetF(14); scLayout(); });
+  const edge = await p.evaluate(() => { glFrame(false, true); const gl = sc.gl.gl, px = new Uint8Array(4); gl.readPixels(1, 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return [sc.L.wide, px[1]]; });
+  assert.ok(edge[0] && edge[1] > 60, 'corner is picture, not black: ' + JSON.stringify(edge));
+  await p.evaluate(() => { sc.eqs[sc.dev || 'main'] = 12; scLayout(); }); assert.equal(await p.evaluate(() => sc.L.wide), false);
+  await p.evaluate(() => { delete sc.eqs[sc.dev || 'main']; });
+  // the phone lens follows the frame by itself: ultra-wide for 14mm, the main camera for 50mm, the telephoto for 135mm
+  const picks = await p.evaluate(async () => { const real = scStart, dev0 = sc.dev, out = [];
+    sc.devs = [{ deviceId: 'w', label: '후면 카메라' }, { deviceId: 'u', label: '후면 울트라 와이드 카메라' }, { deviceId: 't', label: '후면 망원 카메라' }, { deviceId: 'x', label: '후면 트리플 카메라' }];
+    sc.opt.lens = 'auto'; sc.dev = 'w'; scStart = async id => { out.push(id); sc.dev = id; };
+    for (const f of [14, 50, 135]) { scSetF(f); scLayout(); await new Promise(r => setTimeout(r, 20)); }
+    scStart = real; sc.devs = []; sc.dev = dev0; sc.L = null; return out; });
+  assert.deepEqual(picks, ['u', 'w', 't']);
   // the combination goes to the shot
   await p.evaluate(() => { $('#scCam').value = SENSORS[3].id; $('#scCam').dispatchEvent(new Event('change')); sc.kit = KITS.find(k => k.type === 'prime').id; scSetF(scFocals()[0]); sc.aspK = '2.39:1'; sc.asp = 2.39; });
   const want = await p.evaluate(() => [sc.cam, sc.kit, sc.f, '2.39:1']);
@@ -119,7 +129,7 @@ test('현장 카메라: guides, false colour, an imported look, photo and video'
   await p.click('#scMenu [data-tool="look"]');
   const cube = ['TITLE "invert"', 'LUT_3D_SIZE 2'];
   for (let b = 0; b < 2; b++) for (let g = 0; g < 2; g++) for (let r = 0; r < 2; r++) cube.push(`${1 - r} ${1 - g} ${1 - b}`);
-  await p.setInputFiles('#scLookFile', { name: 'invert.cube', mimeType: 'text/plain', buffer: Buffer.from(cube.join('\n')) }); await p.waitForTimeout(600);
+  await p.setInputFiles('#scLookFile', { name: 'invert.cube', mimeType: 'text/plain', buffer: Buffer.from(cube.join('\n')) }); await p.waitForFunction(() => sc.looks.length === 1, null, { timeout: 8000 }); await p.waitForTimeout(300);
   assert.deepEqual(await p.evaluate(() => [sc.looks.length, sc.looks[0].name, sc.opt.look === sc.looks[0].id]), [1, 'invert', true]);
   const p2 = await px(); assert.ok(p2.every(v => v > 230), 'inverted ' + JSON.stringify(p2));
   await p.setInputFiles('#scLookFile', { name: 'bad.cube', mimeType: 'text/plain', buffer: Buffer.from('LUT_3D_SIZE 3\n0 0 0\n') }); await p.waitForTimeout(300);
@@ -184,7 +194,7 @@ test('현장 카메라: opened from the start screen; a photo from the phone\'s 
   const r = await p.evaluate(async () => { const im = await createImageBitmap(sc.lastBlob), c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
     const px = x.getImageData(4, 4, 1, 1).data; return [im.width, im.height, px[0], px[1], sc.lastBlob.type]; });
   // the red strip at the photo's left edge lies outside a 35mm frame; the cut is about 26/35 of 4032 wide
-  const want = await p.evaluate(() => 4032 * Math.tan(sc.L.hfT / 2) / (34.62 / (2 * 26)));
+  const want = await p.evaluate(() => 4032 * sc.L.nx / (34.62 / (2 * 26)));
   assert.ok(want < 3500 && Math.abs(r[0] - want) < 8, JSON.stringify([want, r]));
   assert.ok(r[2] < 200 && Math.abs(r[2] - r[3]) < 40, 'edge is grey, not the red strip: ' + JSON.stringify(r));
   assert.equal(r[4], 'image/jpeg');

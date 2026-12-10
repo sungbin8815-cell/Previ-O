@@ -3555,9 +3555,7 @@ function optics(s) {
   const kt = KIT(), fish = !!kt.fish, dm = fish ? 'fisheye' : 'kit';
   const k = fish ? 0 : clamp(autoK(f * crop) * (KIT_DIST[kt.id] ?? 1) - (kt.sq > 1 ? 0.01 : 0), -0.25, 0.1);
   const tD = Math.hypot(area.iw, area.ih) / 2 / v;
-  const rc = k < 0 ? Math.min(3, Math.sqrt(-1 / (3 * k)) * 0.97) : 3; // stop before the curve folds back
-  const slope = p => p <= rc ? 1 + 3 * k * p * p : Math.max(0.05, 1 + 3 * k * rc * rc);
-  const gN = p => p <= rc ? p * (1 + k * p * p) : rc * (1 + k * rc * rc) + (p - rc) * slope(rc);
+  const { rc, slope, gN } = lensCurve(k);
   const R = th => fish ? v * th : th >= Math.PI / 2 - 1e-4 ? 1e9 : v * tD * gN(Math.tan(th) / tD);
   const inv = r => { if (fish) return r / v; const t = r / v / tD; let p = t;
     for (let i = 0; i < 8; i++) { p -= (gN(p) - t) / slope(p); if (p < 0) p = 0; } return Math.atan(p * tD); };
@@ -3568,6 +3566,11 @@ function optics(s) {
   return { ...area, f, N, v, tanH, tanV, hf: 2 * cov(area.iw / 2), vf: 2 * cov(area.ih / 2), df: 2 * cov(Math.hypot(area.iw, area.ih) / 2),
     crop, eq: f * crop, coc, fd: smm / 1000, want: fdm, mod, tooClose, smm, near: near / 1000, far: far / 1000, hyper: Hy / 1000, dm, fish, k, R, inv, dirAt, thMax, circle: fish ? v * thMax : Infinity };
 }
+// the distortion curve in units of the half-diagonal: g(ρ) = ρ(1 + kρ²), straightened past where it would fold back
+function lensCurve(k) { const rc = k < 0 ? Math.min(3, Math.sqrt(-1 / (3 * k)) * 0.97) : 3;
+  const slope = p => p <= rc ? 1 + 3 * k * p * p : Math.max(0.05, 1 + 3 * k * rc * rc);
+  const gN = p => p <= rc ? p * (1 + k * p * p) : rc * (1 + k * rc * rc) + (p - rc) * slope(rc);
+  return { rc, slope, gN }; }
 // typical corner distortion of spherical cine primes by full-frame-equivalent focal length (a tendency, not a specific lens)
 const DIST_TABLE = [[10, -0.08], [14, -0.06], [18, -0.035], [24, -0.02], [35, -0.01], [50, -0.003], [85, 0.003], [135, 0.006], [300, 0.008]];
 function autoK(eq) {
@@ -10476,7 +10479,7 @@ const scKeep = () => { try { localStorage.setItem('previo.scout', JSON.stringify
 const scS = () => SENSORS.find(x => x.id === sc.cam) || SENSOR(), scK = () => KITS.find(k => k.id === sc.kit) || KIT();
 const scFmtF = f => `${+(+f).toFixed(f < 20 ? 1 : 0)}mm`;
 // the phone's own lenses: a guess from the camera's name until the person sets it
-const devEq = lab => /ultra|초광각/i.test(lab || '') ? 13 : /tele|망원/i.test(lab || '') ? 77 : 26;
+const devEq = lab => /ultra|울트라|초광각/i.test(lab || '') ? 13 : /tele|망원/i.test(lab || '') ? 77 : 26;
 const scEq = () => sc.eqs[sc.dev || 'main'] || devEq((sc.devs.find(d => d.deviceId === sc.dev) || {}).label);
 function scFocals() { const k = scK(), S = scS(), crop = FF_DIAG / Math.hypot(S.w, S.h);
   if (k.type === 'prime' && k.f && k.f.length) return k.f.slice();
@@ -10504,31 +10507,57 @@ const scScr = (x, y) => { const t = scAng() * DEG, c = Math.cos(t), s = Math.sin
 // a direction in the sky (bearing, height) to view coordinates; z > 0 = in front of the camera
 function scProj(az, el) { const R = sc.R, L = sc.L; if (!R || !L) return null; const ca = Math.cos(el * DEG), E = Math.sin(az * DEG) * ca, N = Math.cos(az * DEG) * ca, U = Math.sin(el * DEG);
   const [x, y] = scScr(R[0] * E + R[3] * N + R[6] * U, R[1] * E + R[4] * N + R[7] * U), z = -(R[2] * E + R[5] * N + R[8] * U), zz = Math.max(z, 1e-3);
-  return { x: L.cx + x / zz * L.px, y: L.cy - y / zz * L.px, z, dx: x, dy: y }; }
+  const h = Math.hypot(x, y), r = h < 1e-9 ? 0 : L.lens.rAt(h / zz / L.z) * L.mm / h; return { x: L.cx + x * r, y: L.cy - y * r, z, dx: x, dy: y }; }
 // how far the phone is rolled from level, in degrees (0 = the horizon runs straight across the screen)
 const scRoll = () => { const R = sc.R; if (!R) return null; const [ux, uy] = scScr(R[6], R[7]); return Math.atan2(ux, uy) / DEG; };
 const scTime = () => sc.t0 + sc.hour * 36e5;
+/* the chosen camera and lens, as the picture it would record: the same angle of view and the same distortion model as the monitor
+   (rectilinear with the kit's barrel or pincushion, or an equidistant fisheye). Perspective comes from where the phone stands. */
+function scLens() { const S = scS(), k = scK(), sq = k.sq || 1, ia = imageArea(S, sq, sc.asp), v = sc.f, fish = !!k.fish, crop = FF_DIAG / Math.hypot(S.w, S.h);
+  const kk = fish ? 0 : clamp(autoK(v * crop) * (KIT_DIST[k.id] ?? 1) - (sq > 1 ? 0.01 : 0), -0.25, 0.1), tD = Math.hypot(ia.iw, ia.ih) / 2 / v, cv = lensCurve(kk);
+  // tan of the angle off-axis of the ray that lands r mm from the centre of the frame, and back
+  const tanAt = r => { if (fish) return Math.tan(Math.min(r / v, 1.45)); const t = r / v / tD; let q = t; for (let i = 0; i < 8; i++) { q -= (cv.gN(q) - t) / cv.slope(q); if (q < 0) q = 0; } return q * tD; };
+  const rAt = T => fish ? v * Math.atan(T) : v * tD * cv.gN(T / tD);
+  // how far the phone must see, across and up: the edges, and the corners (barrel distortion reaches further there)
+  const hw = ia.iw / 2, hh = ia.ih / 2, d = Math.hypot(hw, hh), Td = tanAt(d);
+  return { ia, v, tD, k: kk, rc: cv.rc, fish, tanAt, rAt, nx: Math.max(tanAt(hw), Td * hw / d), ny: Math.max(tanAt(hh), Td * hh / d) }; }
+// the phone's picture: its 4:3 sensor as 35mm equivalent, tan of half the angle across and up
+const scPhoneTan = (eq, w, h) => { const t = (w >= h ? 34.62 : 34.62 * w / h) / (2 * eq); return [t, t * h / w]; };
 function scLayout() { const v = $('#scView'), W = v.clientWidth, H = v.clientHeight; if (!W || !H) return;
   const asp = sc.asp; let fw = W, fh = fw / asp; if (fh > H) { fh = H; fw = fh * asp; } // the frame fills the screen; the tools float over it
-  const S = scS(), k = scK(), ia = imageArea(S, k.sq || 1, asp), hfT = 2 * Math.atan(ia.iw / (2 * sc.f)), px = fw / (2 * Math.tan(hfT / 2));
-  const vid = $('#scVid'), vw = vid.videoWidth || 4, vh = vid.videoHeight || 3, hmm = vw >= vh ? 34.62 : 34.62 * vw / vh; // the phone's 4:3 sensor, 35mm equivalent
-  const hfP = 2 * Math.atan(hmm / (2 * scEq())), dw = 2 * Math.tan(hfP / 2) * px, dh = dw * vh / vw, gc = $('#scGL'), dpr = devicePixelRatio || 1;
-  for (const e of [vid, gc]) { e.style.width = dw + 'px'; e.style.height = dh + 'px'; }
-  const gw = Math.round(Math.min(dw * dpr, vw, 2560)), gh = Math.round(gw * vh / vw); if (gc.width !== gw || gc.height !== gh) { gc.width = gw; gc.height = gh; }
-  sc.L = { W, H, fw, fh, px, cx: W / 2, cy: H / 2, dw, dh, hfT, hfP, wide: dw < fw * 0.98 || dh < fh * 0.98 };
+  const S = scS(), k = scK(), Ln = scLens(), mm = fw / Ln.ia.iw; // screen px per mm on the sensor
+  const vid = $('#scVid'), vw = vid.videoWidth || 4, vh = vid.videoHeight || 3, [tH, tV] = scPhoneTan(scEq(), vw, vh);
+  // wider than the phone can see: the phone's whole picture fills the frame instead of leaving black
+  const z = Math.max(1, Ln.nx / tH, Ln.ny / tV), dw = 2 * Ln.v * tH / z * mm, dh = dw * vh / vw, gc = $('#scGL'), dpr = devicePixelRatio || 1;
+  vid.style.width = dw + 'px'; vid.style.height = dh + 'px'; gc.style.width = fw + 'px'; gc.style.height = fh + 'px';
+  const gw = Math.round(Math.min(fw * dpr, 2560)), gh = Math.round(gw * fh / fw); if (gc.width !== gw || gc.height !== gh) { gc.width = gw; gc.height = gh; }
+  const hfT = 2 * Math.atan(Ln.nx);
+  sc.L = { W, H, fw, fh, mm, cx: W / 2, cy: H / 2, dw, dh, hfT, tH, tV, z, lens: Ln, nx: Ln.nx, ny: Ln.ny, wide: z > 1.01 };
   $('#scF').textContent = scFmtF(sc.f); $('#scF').setAttribute('aria-valuetext', scFmtF(sc.f));
   const fl = scFocals(); $('#scFm').disabled = sc.f <= fl[0]; $('#scFp').disabled = sc.f >= fl[fl.length - 1];
   $('#scRig1').textContent = `${S.name}  |  ${S.mode}  |  ${sc.aspK}`;
   $('#scRig2').textContent = `${k.name}${k.type === 'zoom' ? `  |  ${k.range[0]}–${k.range[1]}mm` : ''}`;
-  $('#scRigInfo').textContent = `센서 ${fmt(S.w, 2)}×${fmt(S.h, 2)}mm · 수평 화각 ${Math.round(hfT / DEG)}° · 35mm 환산 ${Math.round(sc.f * FF_DIAG / Math.hypot(S.w, S.h))}mm`; }
-const L_wide = (dw, fw, dh, fh) => dw < fw * 0.98 || dh < fh * 0.98;
+  $('#scRigInfo').textContent = `센서 ${fmt(S.w, 2)}×${fmt(S.h, 2)}mm · 수평 화각 ${Math.round(hfT / DEG)}° · 35mm 환산 ${Math.round(sc.f * FF_DIAG / Math.hypot(S.w, S.h))}mm`;
+  scAuto(Ln.nx, Ln.ny); }
 
 /* the picture: the phone's video through WebGL, so a look (3D LUT) and false colour can be put on it live */
 const SC_VS = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-const SC_FS = `precision mediump float;varying vec2 uv;uniform sampler2D v;uniform sampler2D lut;uniform float n;uniform float mixL;uniform float fc;
+const SC_FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 uv;uniform sampler2D v;uniform sampler2D lut;uniform float n;uniform float mixL;uniform float fc;
+uniform vec2 ar;uniform vec4 lp;uniform float fi;uniform vec2 tp;
+float sl(float p){return p<=lp.w?1.+3.*lp.z*p*p:max(.05,1.+3.*lp.z*lp.w*lp.w);}
+float gN(float p){return p<=lp.w?p*(1.+lp.z*p*p):lp.w*(1.+lp.z*lp.w*lp.w)+(p-lp.w)*sl(lp.w);}
 vec3 lutAt(vec3 c){float b=c.b*(n-1.);float b0=floor(b);float b1=min(b0+1.,n-1.);vec2 xy=vec2(c.r*(n-1.)+.5,c.g*(n-1.)+.5);
  vec3 s0=texture2D(lut,vec2((xy.x+b0*n)/(n*n),xy.y/n)).rgb;vec3 s1=texture2D(lut,vec2((xy.x+b1*n)/(n*n),xy.y/n)).rgb;return mix(s0,s1,b-b0);}
-void main(){vec3 c=texture2D(v,uv).rgb;if(mixL>0.)c=mix(c,lutAt(clamp(c,0.,1.)),mixL);
+void main(){vec2 X=vec2(uv.x*2.-1.,1.-uv.y*2.)*ar;float r=length(X),T=0.;
+ if(fi>.5)T=tan(min(r/lp.x,1.45));else if(abs(lp.z)<1e-5)T=r/lp.x;else{float t=r/lp.x/lp.y,q=t;for(int i=0;i<4;i++){q-=(gN(q)-t)/sl(q);q=max(q,0.);}T=q*lp.y;}
+ vec2 d=r>1e-6?X/r:vec2(0.);vec2 s=vec2(.5+T*d.x/(2.*tp.x),.5-T*d.y/(2.*tp.y));
+ if(s.x<0.||s.x>1.||s.y<0.||s.y>1.){gl_FragColor=vec4(0.,0.,0.,1.);return;}
+ vec3 c=texture2D(v,s).rgb;if(mixL>0.)c=mix(c,lutAt(clamp(c,0.,1.)),mixL);
  if(fc>.5){float y=dot(c,vec3(.2126,.7152,.0722));vec3 g=vec3(y);
   c=y<.03?vec3(.55,.2,.85):y<.10?vec3(.15,.35,.95):y<.20?vec3(.15,.6,.7):y<.40?g:y<.46?vec3(.2,.8,.3):y<.54?g:y<.60?vec3(1.,.55,.72):y<.80?g:y<.95?vec3(1.,.85,.1):vec3(1.,.15,.1);}
  gl_FragColor=vec4(c,1.);}`;
@@ -10543,17 +10572,28 @@ function glInit() { const cv = $('#scGL'); let gl = null; try { gl = cv.getConte
   gl.activeTexture(gl.TEXTURE1); const lt = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
   gl.activeTexture(gl.TEXTURE0); const vt = tex();
   const u = n => gl.getUniformLocation(pr, n); gl.uniform1i(u('v'), 0); gl.uniform1i(u('lut'), 1);
-  return { gl, vt, lt, n: 0, u: { n: u('n'), mixL: u('mixL'), fc: u('fc') } }; }
+  return { gl, vt, lt, n: 0, u: { n: u('n'), mixL: u('mixL'), fc: u('fc'), ar: u('ar'), lp: u('lp'), fi: u('fi'), tp: u('tp') } }; }
+// the lens for the shader; tH, tV: what the picture in the texture spans (tan of half its angle), already widened by z when it falls short
+function glLens(tH, tV) { const G = sc.gl, L = sc.L, n = L.lens, gl = G.gl; gl.uniform2f(G.u.ar, n.ia.iw / 2, n.ia.ih / 2); gl.uniform4f(G.u.lp, n.v, n.tD, n.k, n.rc); gl.uniform1f(G.u.fi, n.fish ? 1 : 0); gl.uniform2f(G.u.tp, tH, tV); }
 function glLut(o) { const G = sc.gl; if (!G) return; const gl = G.gl; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.lt);
   if (o) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, o.n * o.n, o.n, 0, gl.RGBA, gl.UNSIGNED_BYTE, o.data); G.n = o ? o.n : 0; gl.activeTexture(gl.TEXTURE0); }
 // one picture: the new video frame goes up once, then is drawn (fc = false colour on or off)
 function glFrame(fc, upload) { const G = sc.gl, v = $('#scVid'); if (!G || v.readyState < 2 || !v.videoWidth) return false; const gl = G.gl, cv = $('#scGL');
   if (upload) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.vt); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); } catch (e) { return false; } }
+  if (!sc.L) return false; glLens(sc.L.tH * sc.L.z, sc.L.tV * sc.L.z);
   gl.viewport(0, 0, cv.width, cv.height); gl.uniform1f(G.u.n, G.n || 2); gl.uniform1f(G.u.mixL, G.n ? sc.opt.mix : 0); gl.uniform1f(G.u.fc, fc ? 1 : 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return true; }
 // the frame as that camera records it (the look on, false colour off), into a 2D canvas of w × h
-function scGrab(c, w, h) { const L = sc.L, gl = !!sc.gl, src = gl ? $('#scGL') : $('#scVid'), k = w / L.fw;
-  if (gl) glFrame(false, false); c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.drawImage(src, (L.fw - L.dw) / 2 * k, (L.fh - L.dh) / 2 * k, L.dw * k, L.dh * k); if (gl && sc.opt.fc) glFrame(true, false); }
-const scOutW = max => { const L = sc.L, v = $('#scVid'), s = (sc.gl ? $('#scGL').width : v.videoWidth) / L.dw; return Math.max(320, Math.round(Math.min(L.fw * s, max) / 2) * 2); };
+function scGrab(c, w, h) { const L = sc.L, k = w / L.fw; c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
+  if (sc.gl) { glFrame(false, false); c.drawImage($('#scGL'), 0, 0, w, h); if (sc.opt.fc) glFrame(true, false); }
+  else c.drawImage($('#scVid'), (L.fw - L.dw) / 2 * k, (L.fh - L.dh) / 2 * k, L.dw * k, L.dh * k); }
+// as many pixels across as the phone's picture gives for the frame
+const scOutW = max => { const L = sc.L, v = $('#scVid'); return Math.max(320, Math.round(Math.min(v.videoWidth * L.nx / (L.tH * L.z), max) / 2) * 2); };
+// the GL picture at a size of its own (a photo), copied out before the canvas goes back to the screen's size
+function scGLAt(w, h, tH, tV) { const G = sc.gl, gl = G.gl, g = $('#scGL'), ow = g.width, oh = g.height, mx = gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0], f = Math.min(1, mx / w, mx / h);
+  g.width = Math.round(w * f); g.height = Math.round(h * f); let o = null;
+  try { glLens(tH, tV); gl.viewport(0, 0, g.width, g.height); gl.uniform1f(G.u.n, G.n || 2); gl.uniform1f(G.u.mixL, G.n ? sc.opt.mix : 0); gl.uniform1f(G.u.fc, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    o = document.createElement('canvas'); o.width = g.width; o.height = g.height; o.getContext('2d').drawImage(g, 0, 0); } catch (e) { o = null; }
+  g.width = ow; g.height = oh; return o; }
 
 function scDraw() { if (!sc.on) return; sc.raf = requestAnimationFrame(scDraw); if (!sc.L) scLayout(); const L = sc.L, cv = $('#scCv'); if (!L) return;
   { const v = $('#scVid'); if (v.srcObject && v.paused && !sc.playTry) { sc.playTry = true; v.play().then(() => { sc.playTry = false; }, () => { sc.playTry = false; sc.needTap = true; }); } }
@@ -10599,7 +10639,7 @@ function scDraw() { if (!sc.on) return; sc.raf = requestAnimationFrame(scDraw); 
       c.save(); c.translate(ex, ey); c.rotate(ang); c.fillStyle = '#F5A524'; c.beginPath(); c.moveTo(16, 0); c.lineTo(-6, -10); c.lineTo(-6, 10); c.fill(); c.restore();
       c.beginPath(); c.arc(ex - Math.cos(ang) * 24, ey - Math.sin(ang) * 24, 12, 0, 7); c.fillStyle = 'rgba(245,165,36,.9)'; c.fill(); } }
   const txt = (live && sc.abs ? `보는 방향 ${compass(lk.yaw)} ${Math.round(lk.yaw)}° · ` : '') + `해 ${hhmm(sc.hour)} 높이 ${Math.round(s.el)}° ${compass(s.az)} ${Math.round(s.az)}°`
-    + (cloudy && s.el > 0 ? ' · 구름에 가려 그림자가 약해요' : '') + (sc.opt.sun && !(live && sc.abs) ? ' · 나침반이 없어 하늘에 그리지 못해요' : '') + (L.wide ? ' · 폰보다 넓은 화각: 검은 곳은 안 보여요' : '');
+    + (cloudy && s.el > 0 ? ' · 구름에 가려 그림자가 약해요' : '') + (sc.opt.sun && !(live && sc.abs) ? ' · 나침반이 없어 하늘에 그리지 못해요' : '') + (L.wide ? ' · 폰 최대 화각' : '');
   if ($('#scSun').textContent !== txt) $('#scSun').textContent = txt;
   if (sc.rec) { const t = Math.floor((performance.now() - sc.rec.t) / 1000), tt = `● ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; if ($('#scRec').textContent !== tt) $('#scRec').textContent = tt; }
   const a = $('#scAcc'); a.hidden = sc.acc == null; if (sc.acc != null) a.textContent = `나침반 ±${Math.round(sc.acc)}°`; }
@@ -10685,9 +10725,18 @@ $('#scLegend').innerHTML = SC_FC.map(([c, r, n]) => `<li><i style="background:${
 
 /* the phone's cameras (iPhone lists its wide, ultra-wide and telephoto separately) */
 async function scDevList() { try { const all = await navigator.mediaDevices.enumerateDevices(); sc.devs = all.filter(d => d.kind === 'videoinput' && !/front|전면|facetime|user/i.test(d.label)); } catch (e) { sc.devs = []; }
-  $('#scDevs').innerHTML = sc.devs.length ? sc.devs.map((d, i) => `<button type="button" role="radio" data-dev="${esc(d.deviceId)}" aria-checked="${d.deviceId === sc.dev}">${esc(d.label || `카메라 ${i + 1}`)}</button>`).join('') : '<p class="sc-note">카메라 목록을 볼 수 없어요.</p>';
+  const man = sc.opt.lens === 'manual';
+  $('#scDevs').innerHTML = sc.devs.length ? `<button type="button" role="radio" data-dev="auto" aria-checked="${!man}">자동</button>` + sc.devs.map((d, i) => `<button type="button" role="radio" data-dev="${esc(d.deviceId)}" aria-checked="${man && d.deviceId === sc.dev}">${esc(d.label || `카메라 ${i + 1}`)}</button>`).join('') : '<p class="sc-note">카메라 목록을 볼 수 없어요.</p>';
   $('#scEq').value = scEq(); $('#scEqOut').textContent = scFmtF(scEq()); }
-$('#scDevs').addEventListener('click', e => { const b = e.target.closest('[data-dev]'); if (b && b.dataset.dev !== sc.dev) scStart(b.dataset.dev).then(scDevList); });
+$('#scDevs').addEventListener('click', e => { const b = e.target.closest('[data-dev]'); if (!b) return;
+  if (b.dataset.dev === 'auto') { sc.opt.lens = 'auto'; scKeep(); sc.L = null; scDevList(); return; }
+  sc.opt.lens = 'manual'; scKeep(); (b.dataset.dev !== sc.dev ? scStart(b.dataset.dev) : Promise.resolve()).then(scDevList); });
+// like a director's viewfinder app: the phone lens changes by itself to the narrowest one that still sees the whole frame
+const scVirt = lab => /dual|triple|듀얼|트리플|이중/i.test(lab || '');
+function scAuto(nx, ny) { if (sc.opt.lens === 'manual' || sc.rec || sc.switching || !sc.on) return;
+  const c = sc.devs.filter(d => d.label && !scVirt(d.label)).map(d => ({ id: d.deviceId, t: 34.62 / 2 / (sc.eqs[d.deviceId] || devEq(d.label)) })); if (c.length < 2) return;
+  const ok = c.filter(x => x.t >= nx * 0.995 && x.t * 0.75 >= ny * 0.995), pick = ok.length ? ok.reduce((a, b) => b.t < a.t ? b : a) : c.reduce((a, b) => b.t > a.t ? b : a);
+  if (pick.id === sc.dev) return; sc.switching = true; scStart(pick.id).finally(() => { sc.switching = false; sc.L = null; }); }
 $('#scEq').oninput = e => { sc.eqs[sc.dev || 'main'] = +e.target.value; $('#scEqOut').textContent = scFmtF(+e.target.value); scKeep(); sc.L = null; };
 // the compass is often a few degrees off (and points at magnetic north): aiming the frame centre at the real sun and tapping fixes it
 $('#scSunFix').onclick = () => { const lk = scLook(); if (!lk || !sc.abs) return toast('나침반 신호가 없어요');
@@ -10744,27 +10793,30 @@ function scSaveFile(b, name) { sc.lastBlob = b; const file = new File([b], name,
 const scName = ext => { const d = new Date(); return `previo-${scDateVal(d.getTime())}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}.${ext}`; };
 function scPhoto() { const L = sc.L, v = $('#scVid'); if (!L || !v.videoWidth) return toast('카메라 화면이 아직 없어요');
   const w = scOutW(4096), h = Math.round(w * L.fh / L.fw / 2) * 2, bar = Math.round(w / 36), cv = document.createElement('canvas'); cv.width = w; cv.height = h + bar; const c = cv.getContext('2d');
-  scGrab(c, w, h); scStamp(c, w, h, bar);
+  const o = sc.gl && glFrame(false, true) ? scGLAt(w, h, L.tH * L.z, L.tV * L.z) : null; if (o) { c.drawImage(o, 0, 0, w, h); } else scGrab(c, w, h); scStamp(c, w, h, bar);
   const fl = $('#scView'); fl.animate && fl.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 180 });
   cv.toBlob(b => b && scSaveFile(b, scName('jpg')), 'image/jpeg', 0.92); }
 function scStamp(c, w, h, bar) { c.fillStyle = '#000'; c.fillRect(0, h, w, bar); c.fillStyle = '#fff'; c.font = `500 ${Math.round(bar * 0.45)}px sans-serif`; c.textBaseline = 'middle';
   const lk = scLook(); c.fillText(`${scS().name} ${scS().mode} · ${scK().name} ${scFmtF(sc.f)} · ${sc.aspK} · ${scDateVal(Date.now())} ${hhmm((Date.now() - new Date(new Date().toDateString()).getTime()) / 36e5)}${lk && sc.abs ? ` · ${compass(lk.yaw)} ${Math.round(lk.yaw)}°` : ''}${sc.geo ? ` · ${sc.lat.toFixed(4)}, ${sc.lon.toFixed(4)}` : ''}`, bar * 0.4, h + bar / 2); }
-/* a photo from the phone's own camera app (full sensor quality, its own processing): cut to this frame and given the exposure and look.
-   The camera app shoots with its 1× lens; its width stands for the main lens's angle of view (calibrated in 폰 렌즈, else 26mm). */
+/* a photo from the phone's own camera app (full sensor quality, its own processing): cut to this frame through the same lens model.
+   Which of its lenses took it comes from the photo's EXIF (35mm-equivalent focal length), else the main lens. */
+function exifEq(b) { try { const d = new DataView(b); if (d.getUint16(0) !== 0xFFD8) return 0; let o = 2;
+  while (o + 10 < d.byteLength) { const m = d.getUint16(o), n = d.getUint16(o + 2);
+    if (m === 0xFFE1 && d.getUint32(o + 4) === 0x45786966) { const t = o + 10, le = d.getUint16(t) === 0x4949, u16 = x => d.getUint16(x, le), u32 = x => d.getUint32(x, le);
+      const tag = (p, want) => { const c = u16(t + p); for (let i = 0; i < c; i++) { const e = t + p + 2 + i * 12; if (u16(e) === want) return e; } return 0; };
+      const ex = tag(u32(t + 4), 0x8769); if (!ex) return 0; const e = tag(u32(ex + 8), 0xA405); return e ? u16(e + 8) : 0; }
+    if ((m & 0xFF00) !== 0xFF00 || m === 0xFFDA) break; o += 2 + n; } } catch (e) {} return 0; }
 async function scNative(file) { const L = sc.L; if (!L) return;
   let img; try { img = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { try { img = await createImageBitmap(file); } catch (x) { return toast('사진을 읽을 수 없어요'); } }
-  const iw = img.width, ih = img.height, eq = sc.eqs.main || sc.eqs[(sc.devs[0] || {}).deviceId] || 26, hmm = iw >= ih ? 34.62 : 34.62 * iw / ih;
-  const hfP = 2 * Math.atan(hmm / (2 * eq)), k = Math.tan(L.hfT / 2) / Math.tan(hfP / 2), cw = iw * k, ch = cw * L.fh / L.fw; // the frame, in the photo's pixels
-  const w = Math.round(Math.min(cw, 6000) / 2) * 2, h = Math.round(w * L.fh / L.fw / 2) * 2, bar = Math.round(w / 36), s = w / cw;
+  let eq = 0; try { eq = exifEq(await file.slice(0, 262144).arrayBuffer()); } catch (e) {}
+  const iw = img.width, ih = img.height, [tH, tV] = scPhoneTan(eq || sc.eqs.main || sc.eqs[(sc.devs[0] || {}).deviceId] || 26, iw, ih), z = Math.max(1, L.nx / tH, L.ny / tV);
+  const w = Math.round(Math.min(iw * L.nx / (tH * z), 6000) / 2) * 2, h = Math.round(w * L.fh / L.fw / 2) * 2, bar = Math.round(w / 36);
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h + bar; const c = cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
-  let src = img; const G = sc.gl;
-  if (G) { const gl = G.gl, g = $('#scGL'), ow = g.width, oh = g.height, mx = gl.getParameter(gl.MAX_TEXTURE_SIZE), f = Math.min(1, mx / iw, mx / ih);
-    g.width = Math.round(iw * f); g.height = Math.round(ih * f); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.vt);
-    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); gl.viewport(0, 0, g.width, g.height); gl.uniform1f(G.u.n, G.n || 2); gl.uniform1f(G.u.mixL, G.n ? sc.opt.mix : 0); gl.uniform1f(G.u.fc, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      const o = document.createElement('canvas'); o.width = g.width; o.height = g.height; o.getContext('2d').drawImage(g, 0, 0); src = o; } catch (e) {}
-    g.width = ow; g.height = oh; }
-  c.drawImage(src, 0, 0, src.width, src.height, (w - iw * s) / 2, (h - ih * s) / 2, iw * s, ih * s); scStamp(c, w, h, bar);
-  cv.toBlob(b => b && scSaveFile(b, scName('jpg')), 'image/jpeg', 0.92); if (k > 1.01) toast('폰 사진보다 넓은 화각이라 가장자리는 검게 남아요'); }
+  let o = null; const G = sc.gl;
+  if (G) { const gl = G.gl; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.vt); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); o = scGLAt(w, h, tH * z, tV * z); } catch (e) {} }
+  if (o) c.drawImage(o, 0, 0, w, h);
+  else { const cw = iw * L.nx / (tH * z), s = w / cw; c.drawImage(img, (w - iw * s) / 2, (h - ih * s) / 2, iw * s, ih * s); }
+  scStamp(c, w, h, bar); cv.toBlob(b => b && scSaveFile(b, scName('jpg')), 'image/jpeg', 0.92); if (z > 1.01) toast('사진 화각이 좁아요 · 0.5×로 찍어 주세요'); }
 $('#scView').addEventListener('pointerdown', () => { if (sc.needTap) { sc.needTap = false; $('#scVid').play().catch(() => {}); } });
 $('#scNatIn').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) scNative(f); };
 async function scRecStart() { const L = sc.L, v = $('#scVid'); if (!L || !v.videoWidth) return toast('카메라 화면이 아직 없어요');
@@ -10804,7 +10856,7 @@ async function scOpen() {
   try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
   if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { if (!sc.on) return; sc.lat = p.coords.latitude; sc.lon = p.coords.longitude; sc.geo = true; scDayTxt(); scWeather().catch(() => {}); scDrawTrack(); },
     () => { if (sc.on) toast('위치를 못 받아 서울 기준으로 계산해요'); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 600000 });
-  scDraw(); await scStart(); }
+  scDraw(); await scStart(); await scDevList(); sc.L = null; }
 function scClose() { if (!sc.on) return; scRecStop(); sc.on = false; cancelAnimationFrame(sc.raf); removeEventListener(scOriEv(), scOri);
   if (sc.stream) sc.stream.getTracks().forEach(t => t.stop()); sc.stream = null; $('#scVid').srcObject = null; $('#scout').hidden = true; $('#scRig').hidden = true; $('#scRigBtn').setAttribute('aria-expanded', 'false');
   document.documentElement.classList.remove('scouting');
