@@ -2278,7 +2278,7 @@ html.scouting .rothint{display:none!important}
 <body>
 <div class="app" id="app">
   <header class="bar">
-    <button class="btn icon" id="appMenuBtn" aria-label="앱 메뉴" title="메뉴: 간편/프로 · 튜토리얼 · 포커스 연습 · 계산기 · 조작키" aria-haspopup="menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="btn icon" id="appMenuBtn" aria-label="앱 메뉴" title="메뉴" aria-haspopup="menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="brand" id="homeBtn" title="시작 화면으로"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.8"/></svg></div><b>PREVIO<small>프리비즈 스튜디오</small></b></button>
     <div class="vsep"></div>
     <div class="scene">
@@ -2289,9 +2289,9 @@ html.scouting .rothint{display:none!important}
       <button class="btn icon phtop" id="topShot" type="button" aria-label="샷" title="샷" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M3.5 9l2-5 15 1.5-1.2 3.5M8.5 4.5l-1.5 4.5M13.5 5l-1.5 4"/></svg></button>
       <button class="btn icon phtop" id="topBoard" type="button" aria-label="스토리보드" title="스토리보드" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4" width="7.5" height="7" rx="1.5"/><rect x="13" y="4" width="7.5" height="7" rx="1.5"/><rect x="3.5" y="13" width="7.5" height="7" rx="1.5"/><rect x="13" y="13" width="7.5" height="7" rx="1.5"/></svg></button>
       <div class="hist"><button class="btn icon" id="undoBtn" title="실행 취소 (⌘Z)" aria-label="실행 취소" disabled><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="btn icon" id="redoBtn" title="다시 실행 (⌘⇧Z)" aria-label="다시 실행" disabled><svg class="i" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button></div>
-      <button class="btn infobtn" id="infoBtn" type="button" aria-haspopup="dialog" aria-expanded="false" title="샷 정보: 메모 · 촬영 순서 · 테크비즈 · 카메라"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg>샷 정보</button>
-      <button class="btn cmdbtn" id="cmdBtn" type="button" title="도구 검색: 도구 · 패널 · 내보내기 · 설정을 이름으로 찾아 실행"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>검색<kbd id="cmdKey">Ctrl K</kbd></button>
-      <div class="vtoggle vplay" id="vpLay" role="group" aria-label="화면 배치"><button data-vp="1" aria-pressed="false" title="화면 하나: 3D · 모니터 · 탑을 바꿔 가며"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14"/></svg><span class="lab">1</span></button><button data-vp="2" hidden aria-pressed="false" title="화면 둘: 모니터와 3D(또는 탑)를 나란히"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14"/><path d="M13 5v14"/></svg><span class="lab">2</span></button><button data-vp="3" aria-pressed="false" title="화면 셋: 3D · 탑 · 카메라를 한꺼번에"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14"/><path d="M13 5v14M13 12h7.5"/></svg><span class="lab">3</span></button></div>
+      <button class="btn infobtn" id="infoBtn" type="button" aria-haspopup="dialog" aria-expanded="false" title="샷 정보"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg>샷 정보</button>
+      <button class="btn cmdbtn" id="cmdBtn" type="button" title="도구 검색"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>검색<kbd id="cmdKey">Ctrl K</kbd></button>
+      <div class="vtoggle vplay" id="vpLay" role="group" aria-label="화면 배치"><button data-vp="1" aria-pressed="false" title="화면 하나"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14"/></svg><span class="lab">1</span></button><button data-vp="2" hidden aria-pressed="false" title="화면 둘"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14"/><path d="M13 5v14"/></svg><span class="lab">2</span></button><button data-vp="3" aria-pressed="false" title="화면 셋"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14"/><path d="M13 5v14M13 12h7.5"/></svg><span class="lab">3</span></button></div>
       <button class="btn primary" id="exportBtn" title="내보내기 · 공유" aria-haspopup="menu" aria-expanded="false"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg><span class="lab">내보내기</span></button>
     </div>
   </header>
@@ -2316,7 +2316,7 @@ html.scouting .rothint{display:none!important}
     <button data-pane="shot" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M3.5 9l2-5 15 1.5-1.2 3.5M8.5 4.5l-1.5 4.5M13.5 5l-1.5 4"/></svg>샷<kbd>H</kbd></button>
     <button class="navx" id="navBoard" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="7.5" height="7" rx="1.5"/><rect x="13" y="4" width="7.5" height="7" rx="1.5"/><rect x="3.5" y="13" width="7.5" height="7" rx="1.5"/><rect x="13" y="13" width="7.5" height="7" rx="1.5"/></svg>스토리보드</button>
     <button class="navx" id="navMore" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>더보기</button>
-    <button class="questb" id="questBtn" aria-haspopup="dialog" aria-expanded="false" title="튜토리얼: 기능을 하나씩 따라 해 봐요"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" class="qr-bg"/><circle cx="12" cy="12" r="9" class="qr" pathLength="100"/><path d="M8 9.5l4-2 4 2-4 2zM9.5 10.5v3c0 .9 1.1 1.6 2.5 1.6s2.5-.7 2.5-1.6v-3"/></svg>튜토리얼<b id="questN"></b></button>
+    <button class="questb" id="questBtn" aria-haspopup="dialog" aria-expanded="false" title="튜토리얼"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" class="qr-bg"/><circle cx="12" cy="12" r="9" class="qr" pathLength="100"/><path d="M8 9.5l4-2 4 2-4 2zM9.5 10.5v3c0 .9 1.1 1.6 2.5 1.6s2.5-.7 2.5-1.6v-3"/></svg>튜토리얼<b id="questN"></b></button>
   </nav>
 
   <nav class="palette" id="palette" aria-label="도구"></nav>
@@ -2336,7 +2336,7 @@ html.scouting .rothint{display:none!important}
         <div class="hud t" id="hudTop"></div>
         <img class="refov" id="refOverlay" alt="" aria-hidden="true" hidden><canvas id="view" aria-label="카메라에 찍히는 화면. 드래그하면 팬과 틸트, 두 손가락 위아래나 휠은 달리, 더블클릭은 초점 대상 조준."></canvas>
         <div class="hud b"><span class="rec" id="hudL"></span><span id="monInfo"></span><span id="hudB"></span></div>
-        <div class="vf-tools"><button id="gThirds" aria-pressed="true" aria-haspopup="menu" aria-expanded="false" title="구도 가이드 (3분할 · 황금비 · 대각선 · 황금나선 …)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg><span class="gl">3분할</span></button><button id="gVcam" aria-pressed="false" title="가상 카메라: 폰을 돌리면 카메라가 따라 돌아요"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9a9 9 0 0 0 0 6M21 9a9 9 0 0 1 0 6"/></svg>가상캠</button><button id="gFC" data-pro aria-pressed="false" title="폴스컬러 노출 표시 켜기/끄기"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 8h16M4 12h16M4 16h16"/></svg>폴스</button></div>
+        <div class="vf-tools"><button id="gThirds" aria-pressed="true" aria-haspopup="menu" aria-expanded="false" title="구도 가이드"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg><span class="gl">3분할</span></button><button id="gVcam" aria-pressed="false" title="가상 카메라"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9a9 9 0 0 0 0 6M21 9a9 9 0 0 1 0 6"/></svg>가상캠</button><button id="gFC" data-pro aria-pressed="false" title="폴스컬러 노출 표시 켜기/끄기"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 8h16M4 12h16M4 16h16"/></svg>폴스</button></div>
       </div>
     </div>
     <div class="animhud glass" id="animHud" role="status" hidden><span class="rec" aria-hidden="true"></span><b id="animT"></b><button class="btn sm" id="animStop">■ 정지</button></div>
@@ -2352,13 +2352,13 @@ html.scouting .rothint{display:none!important}
       <button class="fab" id="playBtn" aria-label="미리보기 재생"><svg class="i" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg></button>
       <span class="kfhud" id="kfHud" aria-live="polite"></span></div></div>
     <div class="ov ov-bl" id="camBar"><div class="toolbar glass">
-      <button class="fab" id="moveModeBtn" aria-pressed="true" title="카메라 이동 방식: 끌어서 자유롭게 ↔ 축 화살표 (J)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span class="lab" id="moveModeT">끌기</span></button>
+      <button class="fab" id="moveModeBtn" aria-pressed="true" title="이동 방식 (J)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span class="lab" id="moveModeT">끌기</span></button>
       <button class="fab" id="levelBtn" title="롤을 0°로"><svg class="i" viewBox="0 0 24 24"><path d="M3 12h18M7 8.5L3 12l4 3.5M17 8.5l4 3.5-4 3.5"/></svg><span class="lab">수평</span></button>
       <button class="fab" id="aimA" title="카메라가 A 인물을 바라보게"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/></svg>A<span class="lab"> 바라보기</span></button>
       <button class="fab" id="aimB" title="카메라가 B 인물을 바라보게"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/></svg>B<span class="lab"> 바라보기</span></button>
       <span class="tsep"></span>
-      <button class="fab" id="tapeBtn" aria-pressed="false" hidden title="줄자: 탑뷰에서 두 점 사이 거리 재기"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v2"/></svg><span class="lab">줄자</span></button>
-      <button class="fab" id="buildBtn" aria-pressed="false" title="짓기: 바닥을 눌러 벽 · 바닥 · 블록을 직접 그려요 (B)"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l7-5 7 5v10"/><path d="M10 20v-5h4v5"/></svg><span class="lab">짓기</span></button>
+      <button class="fab" id="tapeBtn" aria-pressed="false" hidden title="줄자"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v2"/></svg><span class="lab">줄자</span></button>
+      <button class="fab" id="buildBtn" aria-pressed="false" title="짓기 (B)"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18M5 20V10l7-5 7 5v10"/><path d="M10 20v-5h4v5"/></svg><span class="lab">짓기</span></button>
       <button class="fab" id="fitBtn" title="카메라와 인물이 다 보이게"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lab">맞춤</span></button>
     </div></div>
     <div class="ov ov-bc" id="buildBar" hidden><div class="toolbar glass">
@@ -2432,7 +2432,7 @@ html.scouting .rothint{display:none!important}
         <div class="ptab" data-tab="expo">
           <div class="lh"><span class="mini">조리개</span><input type="range" id="nRange" min="0" max="10" step="1" aria-label="조리개"><output id="nOut"></output></div>
           <div class="ruler" id="nRuler" role="group" aria-label="조리개 눈금"></div>
-          <div class="lh stoprow"><span class="mini" id="nAlt"></span><div class="seg" id="stopSeg" role="group" aria-label="조리개 표기"><button data-stop="T" title="시네 렌즈: T값 (실제로 통과하는 빛)">T값</button><button data-stop="f" title="사진 렌즈: f값 (초점거리 ÷ 구경)">f값</button></div></div>
+          <div class="lh stoprow"><span class="mini" id="nAlt"></span><div class="seg" id="stopSeg" role="group" aria-label="조리개 표기"><button data-stop="T" title="T값">T값</button><button data-stop="f" title="f값">f값</button></div></div>
           <div class="lh"><span class="mini" id="shLab">셔터</span><div class="seg" id="shSeg"></div></div>
           <div class="lh"><span class="mini" id="isoLab">ISO</span><div class="seg" id="isoSeg"></div></div>
           <div class="lh"><span class="mini">ND</span><div class="seg" id="ndSeg"></div></div>
@@ -2547,7 +2547,7 @@ html.scouting .rothint{display:none!important}
       <span class="tlf tldur"><span>길이</span><button type="button" class="tlb" id="tlDurM" aria-label="길이 1초 줄이기">−</button><output id="tlDur"></output><button type="button" class="tlb" id="tlDurP" aria-label="길이 1초 늘리기">+</button></span>
       <label class="tlf tlnote"><span>메모</span><input id="tlNote" type="text" autocomplete="off" placeholder="연출 메모" aria-label="연출 메모"></label></div>
     <div class="strip" id="strip"></div>
-    <div class="stools"><button class="btn sm seqb" id="seqBtn" aria-pressed="false" title="모든 샷을 이어서 재생 (애니매틱 · P)"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM14 5l7 7-7 7"/></svg><span class="lab">전체 재생</span></button><button class="btn sm primary addb" id="addBtn" title="새 샷 추가">＋ 샷</button><button class="btn sm" id="dupBtn" title="현재 샷 복제"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg><span class="lab">복제</span></button><button class="btn sm" id="delBtn" title="현재 샷 삭제"><svg class="i" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></svg><span class="lab">삭제</span></button></div>
+    <div class="stools"><button class="btn sm seqb" id="seqBtn" aria-pressed="false" title="전체 재생 (P)"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l9 7-9 7zM14 5l7 7-7 7"/></svg><span class="lab">전체 재생</span></button><button class="btn sm primary addb" id="addBtn" title="새 샷 추가">＋ 샷</button><button class="btn sm" id="dupBtn" title="현재 샷 복제"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg><span class="lab">복제</span></button><button class="btn sm" id="delBtn" title="현재 샷 삭제"><svg class="i" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></svg><span class="lab">삭제</span></button></div>
     <div class="vtoggle tlview" role="group" aria-label="화면"><button id="editBtn" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span class="lab">편집</span></button><button id="boardBtn" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4" width="7.5" height="7" rx="1.5"/><rect x="13" y="4" width="7.5" height="7" rx="1.5"/><rect x="3.5" y="13" width="7.5" height="7" rx="1.5"/><rect x="13" y="13" width="7.5" height="7" rx="1.5"/></svg><span class="lab">보드</span></button></div>
   </footer>
 
@@ -2558,7 +2558,7 @@ html.scouting .rothint{display:none!important}
 </div>
 
 <div class="rothint" id="rotHint" role="note" aria-labelledby="rotT"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="6" width="18" height="32" rx="3"/><path d="M8 30a16 16 0 0 0 14 12M40 18A16 16 0 0 0 26 6"/><path d="M22 42l-3-3M22 42l-3 3M26 6l3-3M26 6l3 3"/></svg>
-  <span class="rottxt"><b id="rotT">휴대폰을 세로로 돌려 주세요</b><p>휴대폰에서는 세로 화면으로만 써요.</p></span></div>
+  <span class="rottxt"><b id="rotT">휴대폰을 세로로 돌려 주세요</b></span></div>
 <div class="scout" id="scout" hidden role="dialog" aria-modal="true" aria-label="현장 카메라" data-ax-skip>
   <aside class="sc-side" id="scSide">
     <nav class="sc-menu" id="scMenu" aria-label="현장 카메라 도구">
@@ -2629,7 +2629,7 @@ html.scouting .rothint{display:none!important}
       <div class="fp-hud"><span class="fp-chip" id="fpRead">초점 <b id="fpFocusM">∞</b></span><span class="fp-chip" id="fpRng">거리계 <b id="fpTgtM">—</b></span></div>
       <div class="fp-meter" id="fpMeter"><i id="fpMeterFill"></i><span id="fpMeterT"></span></div><div class="fp-dir" id="fpDir" hidden></div>
       <div class="fp-list glass" id="fpList" hidden></div><div class="fp-res glass" id="fpRes" hidden></div></div>
-    <aside class="fp-side"><canvas class="fp-wheel" id="fpWheel" aria-label="팔로우 포커스 휠: 돌려서 초점을 옮겨요. 키보드 위·아래 화살표, 휠도 돼요."></canvas>
+    <aside class="fp-side"><canvas class="fp-wheel" id="fpWheel" aria-label="포커스 휠"></canvas>
       <div class="fp-go" id="fpGo" hidden><button class="btn primary" id="fpShoot">촬영 시작</button><button class="btn" id="fpReroll">새 위치</button></div>
       <canvas class="fp-map" id="fpMap" aria-label="위에서 본 초점면과 심도"></canvas><p class="fp-lens" id="fpLens"></p></aside>
   </div>
@@ -2741,7 +2741,7 @@ html.scouting .rothint{display:none!important}
   </div>
 </div></div>
 <div class="keyhelp" id="keyHelp" role="dialog" aria-modal="true" aria-labelledby="keyHelpT" hidden><div class="kh-box glass">
-  <div class="kh-head"><h3 id="keyHelpT">조작 가이드</h3><span>키보드 · 게임패드 · 터치. 언제든 <kbd>?</kbd> 로 열어요.</span></div>
+  <div class="kh-head"><h3 id="keyHelpT">조작 가이드</h3><span><kbd>?</kbd></span></div>
   <div class="kh-cols">
     <section><h4>이동 (게임처럼)</h4>
       <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 앞 · 왼쪽 · 뒤 · 오른쪽</p><p><kbd>Q</kbd><kbd>E</kbd> 아래 · 위 (붐)</p>
@@ -2765,7 +2765,7 @@ html.scouting .rothint{display:none!important}
   </div>
   <div class="kh-foot"><button class="btn sm" id="keyHelpPrint">인쇄 · PDF</button><button class="btn sm primary" id="keyHelpClose">닫기</button></div>
 </div></div>
-<div class="questcard glass" id="questCard" role="dialog" aria-labelledby="questT" hidden><div class="qc-head"><b id="questT">튜토리얼 · 씬 만들기</b><span id="questSum"></span><button class="btn sm ghost" id="questClose" aria-label="닫기">✕</button></div><label class="qc-sw"><input type="checkbox" id="tutSwitch" role="switch"><span>튜토리얼 안내</span><em aria-hidden="true"></em></label><p class="qc-note">빈 방에서 시작해 샷 5개짜리 씬을 미션으로 만들어요. 장마다 다시 할 수 있어요.</p><ol id="questList"></ol><button class="btn sm primary qc-go" id="tutRestart">튜토리얼 씬에서 처음부터</button></div>
+<div class="questcard glass" id="questCard" role="dialog" aria-labelledby="questT" hidden><div class="qc-head"><b id="questT">튜토리얼 · 씬 만들기</b><span id="questSum"></span><button class="btn sm ghost" id="questClose" aria-label="닫기">✕</button></div><label class="qc-sw"><input type="checkbox" id="tutSwitch" role="switch"><span>튜토리얼 안내</span><em aria-hidden="true"></em></label><ol id="questList"></ol><button class="btn sm primary qc-go" id="tutRestart">튜토리얼 씬에서 처음부터</button></div>
 <div class="toast" id="toast" role="status"></div>
 <input type="file" id="photoIn" accept="image/*" hidden>
 <div class="modal photomark" id="photoMark" role="dialog" aria-modal="true" aria-labelledby="pmT" hidden><div class="pmbox">
@@ -7928,10 +7928,10 @@ function syncSet() {
   { const t = todOf(set), sn = set.sun; document.querySelectorAll('#todSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tod === t));
     document.querySelectorAll('#wxSeg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.wx === (sn.wx || 'clear')); b.disabled = !sn.on; });
     document.querySelectorAll('#seasonSeg button').forEach(b => b.setAttribute('aria-pressed', SEASONS.find(x => x[2] === +b.dataset.m)[2] === SEASONS.reduce((m, x) => Math.abs(x[2] - sn.month) < Math.abs(m - sn.month) ? x[2] : m, 99)));
-    $('#todSum').textContent = sn.on ? `해 ${hhmm(sn.hour)} · 고도 ${fmt(sunPos(sn.month, sn.hour).el, 0)}° — 3D, 노출, AI 프롬프트가 모두 이 시간대를 따라요` : t === 'night' ? '밤: 도심 야간 환경광만 있어요. 조명을 배치하세요' : '자연광 없이 배치한 조명만으로 비춰요'; }
+    $('#todSum').textContent = sn.on ? `해 ${hhmm(sn.hour)} · 고도 ${fmt(sunPos(sn.month, sn.hour).el, 0)}°` : t === 'night' ? '밤' : '자연광 없음'; }
   const L = lightCtx(s);
   const sn = set.sun, se = sn.on ? sunEnv(sn) : null;
-  $('#lightList').innerHTML = (sn.on ? `<button data-id="SUN" aria-pressed="${!!selObj && selObj.id === 'SUN'}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${kelvinCss(se.sunK)}"></i>햇빛</span><span>${sn.month}월 ${hhmm(sn.hour)} · 고도 ${fmt(se.el, 0)}° · ${se.el > 0 ? se.sunK + 'K' : '해 짐'}</span></button>` : '') + L.grips.map(g => `<button data-id="${g.id}" aria-pressed="${!!selObj && selObj.id === g.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${{ silk: '#e8e8e4', net: '#555', flag: '#111' }[GRIPS[g.fx].kind]}"></i>${GRIPS[g.fx].name}</span><span>그립 · 높이 ${fmt(g.y, 1)}m</span></button>`).join('') + L.lights.map(li => `<button data-id="${li.l.id}" aria-pressed="${!!selObj && selObj.id === li.l.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${FIX(li.l.fx).rgb && li.l.cmode === 'rgb' || GELS[li.l.gel] && GELS[li.l.gel].t ? lightCss(li.col) : kelvinCss(li.K)}"></i>${lightLabel(li.l)}</span><span>${Math.round((li.l.dim ?? 1) * 100)}% · ${FIX(li.l.fx).rgb && li.l.cmode === 'rgb' ? 'RGB ' + Math.round(li.l.hue ?? 0) + '°' : GELS[li.l.gel] && GELS[li.l.gel].t ? GELS[li.l.gel].name : li.K + 'K'} · ${(modOf(li.l) || { name: fixKind(li.l.fx) === 'leko' ? '패턴 ' + GOBOS[li.l.gobo || 'win'] : '맨 전구' }).name}</span></button>`).join('') || (sn.on ? '' : '<div class="empty"><b>아직 조명이 없어요</b><span>주 조명 하나로 시작해 보세요. 인물 쪽을 향해 놓이고 그 뒤로는 고정돼요.</span><button class="btn sm" data-goadd="light">조명 추가</button></div>');
+  $('#lightList').innerHTML = (sn.on ? `<button data-id="SUN" aria-pressed="${!!selObj && selObj.id === 'SUN'}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${kelvinCss(se.sunK)}"></i>햇빛</span><span>${sn.month}월 ${hhmm(sn.hour)} · 고도 ${fmt(se.el, 0)}° · ${se.el > 0 ? se.sunK + 'K' : '해 짐'}</span></button>` : '') + L.grips.map(g => `<button data-id="${g.id}" aria-pressed="${!!selObj && selObj.id === g.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${{ silk: '#e8e8e4', net: '#555', flag: '#111' }[GRIPS[g.fx].kind]}"></i>${GRIPS[g.fx].name}</span><span>그립 · 높이 ${fmt(g.y, 1)}m</span></button>`).join('') + L.lights.map(li => `<button data-id="${li.l.id}" aria-pressed="${!!selObj && selObj.id === li.l.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${FIX(li.l.fx).rgb && li.l.cmode === 'rgb' || GELS[li.l.gel] && GELS[li.l.gel].t ? lightCss(li.col) : kelvinCss(li.K)}"></i>${lightLabel(li.l)}</span><span>${Math.round((li.l.dim ?? 1) * 100)}% · ${FIX(li.l.fx).rgb && li.l.cmode === 'rgb' ? 'RGB ' + Math.round(li.l.hue ?? 0) + '°' : GELS[li.l.gel] && GELS[li.l.gel].t ? GELS[li.l.gel].name : li.K + 'K'} · ${(modOf(li.l) || { name: fixKind(li.l.fx) === 'leko' ? '패턴 ' + GOBOS[li.l.gobo || 'win'] : '맨 전구' }).name}</span></button>`).join('') || (sn.on ? '' : '<div class="empty"><b>아직 조명이 없어요</b><button class="btn sm" data-goadd="light">조명 추가</button></div>');
 
   const sl = selObj && selObj.kind === 'light' && shotLights(s).find(l => l.id === selObj.id);
   if (editLock === '#lightEdit') {} else if (selObj && selObj.id === 'SUN' && sn.on) { const p = se.pos, L0 = lux(irr(L, { x: s.A.x, y: 0, z: s.A.z }, UP, null));
@@ -7946,8 +7946,8 @@ function syncSet() {
       ${rangeRow('y', '높이', 0.3, 6, 0.05, sl.y, fmt(sl.y, 2) + 'm')}
       <div class="xrow"><label>팬</label><input type="range" data-k="pan" min="-180" max="180" step="1" value="${sl.pan || 0}" aria-label="팬"><output>${Math.round(sl.pan || 0)}°</output></div><div class="xrow"><label>틸트</label><input type="range" data-k="tilt" min="-90" max="90" step="1" value="${sl.tilt || 0}" aria-label="틸트"><output>${Math.round(sl.tilt || 0)}°</output></div>
       <div class="row"><button class="btn sm" data-gripfit="1">조명과 인물 사이로</button></div>
-      <p class="sum">${G.kind === 'flag' ? '빛을 가려 그림자를 만들어요 (그림자 계산 조명 기준)' : !li ? '아직 지나가는 조명이 없어요 — 조명과 인물 사이에 두세요'
-        : `${fixName(li.l.fx).replace(/ \(.*\)/, '')} 빛을 ${G.kind === 'silk' ? '1스톱 줄이고 부드럽게 퍼뜨려요' : G.t < 0.6 ? '1스톱 줄여요 (빛의 질은 그대로)' : '½스톱 줄여요 (빛의 질은 그대로)'}`}</p></div>`; }
+      <p class="sum">${G.kind === 'flag' ? '빛 가림' : !li ? '지나가는 조명 없음'
+        : `${fixName(li.l.fx).replace(/ \(.*\)/, '')} 빛을 ${G.kind === 'silk' ? '−1스톱 · 확산' : G.t < 0.6 ? '−1스톱' : '−½스톱'}`}</p></div>`; }
   else if (sl) { const fx = FIX(sl.fx), li = L.lights.find(x => x.l === sl), sb = s[afKey(s)], md = modOf(sl, fx), bm = beamOf(sl, fx);
     const dS = Math.hypot(sl.x - sb.x, sl.y - headY(s, sb), sl.z - sb.z), Eon = li.I0 / (dS * dS);
     $('#lightEdit').innerHTML = `<div class="edit"><h4><button class="btn sm ghost" data-back>← 목록</button>${isPro() ? fx.name : lightLabel(sl)}<button class="btn sm warn hdel" data-del="1">삭제</button></h4>
@@ -7974,7 +7974,7 @@ function syncSet() {
     $('#roomInfo').innerHTML = `${rm.py}평 · ${fmt(rm.side, 2)} × ${fmt(rm.side, 2)}m · 천장 ${rm.h}m · 창 ${L.nWin || 0}개` +
       (camIn ? '' : '<br><span class="warn-t">카메라가 방 밖에 있어요</span>') + (outL ? `<br><span class="warn-t">방 밖 조명 ${outL}개는 벽에 막혀요</span>` : ''); }
   else $('#roomInfo').innerHTML = '야외';
-  $('#propList').innerHTML = set.props.map(o => `<button data-id="${o.id}" aria-pressed="${!!selObj && selObj.id === o.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px">${PROPS[o.type].name}</span><span>${fmt(o.x, 1)}, ${fmt(o.z, 1)} · ${o.yaw || 0}°</span></button>`).join('') || '<div class="empty"><b>아직 가구가 없어요</b><span>"가구 추가" 탭에서 골라 바닥에 놓거나, 카탈로그 그림을 3D 화면으로 끌어다 놓으세요.</span><button class="btn sm" data-goadd="set">가구 추가</button></div>';
+  $('#propList').innerHTML = set.props.map(o => `<button data-id="${o.id}" aria-pressed="${!!selObj && selObj.id === o.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px">${PROPS[o.type].name}</span><span>${fmt(o.x, 1)}, ${fmt(o.z, 1)} · ${o.yaw || 0}°</span></button>`).join('') || '<div class="empty"><b>아직 가구가 없어요</b><button class="btn sm" data-goadd="set">가구 추가</button></div>';
   const sp = selObj && selObj.kind === 'prop' && set.props.find(o => o.id === selObj.id);
   if (editLock === '#propEdit') {} else if (sp) { const d = PROPS[sp.type], dm = propDims(sp), M = v => fmt(v, 2) + 'm', P = k => Math.round((sp[k] ?? 1) * 100);
     const MR = (k, lab, min, max, v) => rangeRow(k, lab, min, max, 0.05, v, M(v));
@@ -8022,7 +8022,7 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
   const kt = KIT(), recD = Math.hypot(o.iw / (state.squeeze || 1), o.ih), ls = $('#lensSum'), vig = kt.id !== 'free' && recD > kt.circle;
   if (act !== $('#kitSel')) syncKitSel();
   const km = keepMsg && keepMsg.s === s ? keepMsg : null;
-  ls.textContent = vig ? `이미지 서클(${kt.circle}mm)보다 센서가 커서 코너가 어두워져요` : km ? km.t : state.keepSize === true ? '렌즈를 바꾸면 카메라가 앞뒤로 움직여 인물 크기를 지켜요' : '렌즈를 바꿔도 카메라는 그대로예요'; ls.classList.toggle('warn-t', vig || !!(km && km.warn));
+  ls.textContent = vig ? `비네팅 (이미지 서클 ${kt.circle}mm)` : km ? km.t : state.keepSize === true ? '' : ''; ls.classList.toggle('warn-t', vig || !!(km && km.warn));
   document.querySelectorAll('#focusSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.fo === (s.focus === 'M' ? 'M' : 'AF')));
   $('#afRow').hidden = s.focus === 'M';
   const afKeys = ['auto', ...subjKeys(s)]; if ($('#afSeg').dataset.keys !== afKeys.join()) { $('#afSeg').dataset.keys = afKeys.join(); $('#afSeg').innerHTML = afKeys.map(k => `<button data-af="${k}">${k === 'auto' ? '가운데' : k}</button>`).join(''); }
@@ -8130,7 +8130,7 @@ function syncAxis(s = cur()) {
   keys.forEach((a, i) => keys.slice(i + 1).forEach(b => pairs.push([a, b])));
   $('#axPair').innerHTML = pairs.slice(0, 6).map(([a, b]) => `<button data-a="${a}" data-b="${b}" aria-pressed="${ax.a === a && ax.b === b}">${a}–${b}</button>`).join('') || '<span class="mini">인물이 둘 이상 필요해요</span>';
   $('#axMaster').innerHTML = state.shots.slice(0, 12).map((x, i) => `<button data-id="${x.id}" aria-pressed="${(ax.master || state.shots[0].id) === x.id}">S${String(i + 1).padStart(2, '0')}</button>`).join('');
-  const c = axisCheck(s), msg = { ok: '✓ 기준 샷과 같은 쪽이에요', cross: '⚠ 가상선을 넘었어요 — 카메라를 선 반대편(초록 쪽)으로 옮기거나, 의도라면 아래를 체크하세요', intent: '의도적으로 넘긴 샷이에요', online: '카메라가 선 위에 있어요 (어느 쪽도 아님)', none: '기준 인물 둘이 이 샷이나 기준 샷에 다 있지 않아 판단하지 않아요' }[c.state];
+  const c = axisCheck(s), msg = { ok: '✓ 같은 쪽', cross: '⚠ 가상선을 넘었어요', intent: '의도적으로 넘김', online: '선 위', none: '판단 안 함' }[c.state];
   $('#axStat').textContent = c.master && c.state === 'ok' ? '이 샷이 기준 샷이에요 — 이 카메라 쪽이 허용 쪽이 돼요' : msg; $('#axStat').className = 'axstat ' + c.state;
   $('#axCross').checked = !!s.cross; $('#axCross').disabled = c.state !== 'cross' && c.state !== 'intent'; $('#axShow').checked = ax.show;
 }
@@ -8528,8 +8528,7 @@ function syncAi() {
   document.querySelectorAll('#aiLang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === aiLang));
   $('#aiShots').innerHTML = state.shots.map((s, i) => `<button data-i="${i}" aria-pressed="${i === aiSel}">S${String(i + 1).padStart(2, '0')}</button>`).join('');
   $('#aiText').value = (aiKind === 'img' ? promptImage : promptVideo)(state.shots[aiSel], aiSel);
-  $('#aiTip').textContent = aiKind === 'img' ? 'ChatGPT에 "참고 프레임"을 같이 올리고 프롬프트를 붙여넣으면 구도가 그대로 나와요. 인물 설명은 모든 샷에 똑같이 들어가 있어요.'
-    : 'Higgsfield에서 프롬프트 첫 줄의 카메라 무브 프리셋을 고르고, 참고 프레임(또는 ChatGPT로 만든 이미지)을 시작 이미지로 넣으세요.';
+  $('#aiTip').textContent = aiKind === 'img' ? '참고 프레임과 함께 쓰세요' : '참고 프레임을 시작 이미지로';
 }
 const aiCopy = text => { try { navigator.clipboard.writeText(text).then(() => toast('프롬프트를 복사했어요'), () => { $('#aiText').select(); toast('자동 복사가 막혔어요 — 글을 길게 눌러 복사하세요'); }); } catch (e) { $('#aiText').select(); } };
 // the planned frame as a PNG: the composition reference to attach next to the prompt
@@ -8585,7 +8584,7 @@ function syncOrder() {
   const { groups, of } = canon(() => setupGroups()), rows = state.shots.map((s, i) => ({ s, i })).sort((a, b) => (a.s.order || 0) - (b.s.order || 0));
   box.innerHTML = rows.map(({ s, i }, r) => { const col = SETUP_COL[of[s.id] % SETUP_COL.length], o = optics(s);
     return `<div class="orow${s.id === cur().id ? ' on' : ''}" data-id="${s.id}"><span class="ogrip" aria-hidden="true">⋮⋮</span><b class="onum">${r + 1}</b><span>S${String(i + 1).padStart(2, '0')}</span><span class="omuted">${autoSize(s, o) || '—'} · ${fmt(s.f, s.f < 20 ? 1 : 0)}mm</span><i class="otag" style="--c:${col}">${setupName(of[s.id])}</i></div>`; }).join('');
-  $('#orderSum').textContent = `${groups.length}개 셋업 · 같은 방향(±${SETUP_DEG}°) 샷끼리 묶으면 조명을 다시 치지 않고 이어 찍을 수 있어요`;
+  $('#orderSum').textContent = `${groups.length}개 셋업`;
   if (window.Sortable && !orderSortable) orderSortable = Sortable.create(box, { animation: 150, handle: '.ogrip', onEnd() {
     [...box.querySelectorAll('.orow')].forEach((el, n) => { state.shots.find(s => s.id === el.dataset.id).order = n + 1; }); changed(true, true); } });
 }
@@ -9921,7 +9920,7 @@ function fpPick(id) { const lv = fpLevel(id); if (!lv) return; fpStop(); fp.lv =
   setMode('mon'); vsz = null; $('#fpList').hidden = true; $('#fpRes').hidden = true; $('#fpGo').hidden = !!fpChal;
   if (lv.speed) fpSync(fp.lens.throw * RND(0, 1)); else fpSync(fp.ring); fpPose(0, true); fpDraw(true); fpLensLine(); }
 function fpLensLine() { const L = fp.lens, k = KIT(), b = (LENS_DATA[k.id] || {}).breath === 'none';
-  $('#fpLens').innerHTML = `<b>${fp.lv.t}</b> · ${fp.v.info}<br><b>${k.name.replace(/ \(.*\)/, '')} ${L.f}mm ${stopTxt(cur().N)}</b> · ${SENSOR().name}<br>최소 초점 ${L.mod.toFixed(2)}m <small>(${esc(L.modSrc)})</small> · 포커스 링 ${Math.round(L.throw)}° <small>(${L.throwSrc})</small> · 눈금 곡선 <small>(${L.cSrc})</small> · ${L.input === 'fbw' ? '전자식 링 <small>(돌리는 속도에 따라 반응 · 가상 모델)</small>' : '기계식 링 <small>(돌린 각도만큼)</small>'} · ${b ? '브리딩 없음 <small>(Goodsell 외 2022)</small>' : '브리딩 있음 <small>(전체 이동 초점 모델)</small>'}`; }
+  $('#fpLens').innerHTML = `<b>${fp.lv.t}</b> · ${fp.v.info}<br><b>${k.name.replace(/ \(.*\)/, '')} ${L.f}mm ${stopTxt(cur().N)}</b> · ${SENSOR().name}<br>최소 초점 ${L.mod.toFixed(2)}m · 포커스 링 ${Math.round(L.throw)}° · ${L.input === 'fbw' ? '전자식 링' : '기계식 링'} · ${b ? '브리딩 없음' : '브리딩 있음'}`; }
 // the operator pans to keep the subject in frame: both people when they fit the lens, otherwise whoever must be sharp
 function fpPose(t, snap) { const s = cur(), p = fp.v.at(t), w = fp.tanH * 0.55, fit = q => ({ x: clamp(q.x, -w * q.z, w * q.z), z: q.z }); // sideways spread kept inside the frame for this lens
   p.A = fit(p.A); if (p.B) p.B = fit(p.B); Object.assign(s.A, { x: p.A.x, z: p.A.z }); if (p.B) Object.assign(s.B, { on: true, x: p.B.x, z: p.B.z });
@@ -9984,12 +9983,11 @@ function fpEnd() { const R = fp.run; fpStop(); if (!R) return; const J = fpJudge
   if (fpChal) { fpChal.rows.push({ t: fp.lv.t, info: fp.v.info, lens: `${fp.lens.f}mm ${stopTxt(cur().N)}`, ...J }); fpFlash(`${J.grade} · ${J.score}`); fpDraw(true); setTimeout(fpChalNext, 1500); return; }
   fpFlash('컷!'); const key = fp.lv.id + ':' + fpDiff, best = fpBest[key] || 0; if (J.score > best) { fpBest[key] = J.score; fpStore('previo.fpbest', fpBest); }
   const tips = [];
-  if (J.speed) tips.push(J.acq == null ? '시간 안에 초점을 잡지 못했어요. 먼저 크게 돌려 흐림이 줄어드는 쪽을 찾아요.' : `초점까지 ${J.acq.toFixed(2)}초. 0.9초 안이면 S예요.`);
-  else { if (J.seen.length) tips.push(`관객이 알아챌 흐림 ${J.seen.length}번 (가장 긴 것 ${J.longest.toFixed(2)}초). 짧은 흔들림보다 오래 머무는 흐림이 더 잘 보여요.`);
-    if (Math.abs(J.bias) > 0.03 && J.err > 0.03) tips.push(J.bias > 0 ? '초점이 피사체 뒤에 머문 시간이 많아요 — 다가오는 사람은 한 박자 먼저 당겨 주세요.' : '초점이 피사체 앞에 머문 시간이 많아요 — 너무 일찍 당기고 있어요.');
+  if (J.speed) tips.push(J.acq == null ? '초점 못 잡음' : `초점까지 ${J.acq.toFixed(2)}초`);
+  else { if (J.seen.length) tips.push(`보이는 흐림 ${J.seen.length}번 · 최장 ${J.longest.toFixed(2)}초`);
+    if (Math.abs(J.bias) > 0.03 && J.err > 0.03) tips.push(J.bias > 0 ? '초점이 늦어요' : '초점이 빨라요');
     if (fpPart === 'face') { const T = (R.trace || []).filter(p => isFinite(p[4])), dmin = T.length ? Math.min(...T.map(p => p[4] - p[3])) : Infinity;
-      if (dmin < 0.12) tips.push(`허용 심도가 가장 얕을 때 ${Math.round(dmin * 100)}cm — 얼굴 깊이(약 12cm)보다 얕아서 그 순간엔 얼굴 전체를 선명하게 둘 수 없어요. 실제 현장이라면 조리개를 조이거나 눈에 맞춰요.`); }
-    if (!tips.length) tips.push(J.pct >= 0.95 ? '깔끔해요. 난이도를 올려 보세요.' : '흐림이 줄어드는 방향을 먼저 찾고, 사람의 걸음 리듬에 맞춰 돌려요.'); }
+      if (dmin < 0.12) tips.push(`최소 심도 ${Math.round(dmin * 100)}cm`); } }
   const main = J.speed ? `<p><b>${J.acq == null ? '—' : J.acq.toFixed(2) + '초'}</b> 만에 초점</p>` : `<p><b>${Math.round(J.pct * 100)}%</b> 초점 유지</p><p>평균 오차 <b>${Math.round(J.err * 100)}cm</b> · 가장 큰 흐림 <b>${J.peak.toFixed(1)}′</b> (관객 기준 1′)</p>`;
   $('#fpRes').innerHTML = `<div class="fp-grade g${J.grade}">${J.grade}</div><div class="fp-stats">${main}<p><b>${J.score}</b>점 ${J.score > best ? '<em>최고 기록!</em>' : `· 최고 ${best}`}</p></div><ul class="fp-tips">${tips.map(x => `<li>${x}</li>`).join('')}</ul>
     ${fpReport(J)}
@@ -10057,13 +10055,9 @@ function fpList() { fpChal = null; fpStop(); const kits = FP_KITS(), k = fpLens 
     <div class="seg kr fp-diff" role="group" aria-label="난이도">${Object.entries(FP_DIFF).map(([d, v]) => `<button data-fpd="${d}" aria-pressed="${d === fpDiff}">${v.name}<small>${FP_VIEWS[v.view].name}</small></button>`).join('')}</div>
     <div class="fp-lenspick"><span>렌즈</span><select id="fpKit" aria-label="렌즈 키트"><option value="">샷마다 정해진 렌즈</option>${LENS_BRANDS.map(b => kits.filter(x => lensBrandOf(x) === b)).filter(g => g.length).map(g => `<optgroup label="${esc(lensBrandOf(g[0]))}">${g.map(x => `<option value="${x.id}"${k && k.id === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select>
       ${k ? `<select id="fpF" aria-label="초점거리">${fs.map(x => `<option value="${x}"${x === f ? ' selected' : ''}>${x}mm</option>`).join('')}</select><select id="fpN" aria-label="조리개">${st.map(x => `<option value="${x}"${x === fpLens.N ? ' selected' : ''}>${stopTxt(x, k)}</option>`).join('')}</select>` : ''}</div>
-    <p class="fp-note fp-dnote">${FP_DIFF[fpDiff].note}</p>
-    <div class="seg kr fp-diff fp-part" role="group" aria-label="선명해야 할 부위"><span>선명해야 할 곳</span>${Object.entries(FP_PARTS).map(([k, p]) => `<button data-fpp="${k}" aria-pressed="${k === fpPart}">${p.name}<small>${p.s}</small></button>`).join('')}</div>
-    <button class="fp-chal" id="fpChalBtn"><b>점수 도전</b><small>샷 5개를 무작위로 이어서 · 최고 ${fpBest['chal:' + fpDiff] || 0}점</small></button>
-    <ol class="fp-levels">${FP_LEVELS.map((l, i) => { const b = fpBest[l.id + ':' + fpDiff]; return `<li><button data-fpl="${l.id}"><span class="n">${i + 1}</span><span><b>${l.t}</b><small>${l.d}</small><small class="lens">${k ? '선택한 렌즈' : `${(KITS.find(x => x.id === l.kit) || {}).name || ''} ${l.f}mm T${l.N}`}</small></span>${b ? `<em>${b}</em>` : ''}</button></li>`; }).join('')}</ol>
-    <details class="fp-how"><summary>어떻게 계산하나요?</summary><p>흐림 지름 c = (f/N)·f/(1−f/g)·|1/g − 1/Z| (Herrmann 외, CVPR 2020 식 4), 얇은 렌즈 근사. 포커스 링은 ∞ 스톱에서 최소 초점 스톱까지, 렌즈 이동량 f²/(u−f)에 비례해 돌아가는 모델이에요 (실제 렌즈의 캠 곡선은 공개되지 않아요).
-    관객 기준 1′과 짧은 흐림이 덜 보이는 경향은 Petrella 외(i-Perception 2017), Master Prime의 브리딩 없음은 Goodsell·Blahnik·Rolland(Optics Express 2022). T값을 f값처럼 계산하고, 수차 · 보케 모양 · 화면 위치별 PSF는 넣지 않았어요.</p>
-    <p>판정 부위: 눈은 머리 중심보다 8cm 앞 한 점, 얼굴 전체는 코끝(−10cm)부터 귀(+2cm)까지 둘 다 허용 착란원 안이어야 해요. 점수 = 초점 유지 70% + 반응(신호 뒤 초점 도달 시간) 15% + 안정(오버슈트) 15% − 관객이 알아챈 흐림마다 60점. 난이도의 속도 배율은 같은 동선을 빠르게 재생해요.</p></details>`;
+    <div class="seg kr fp-diff fp-part" role="group" aria-label="선명해야 할 부위"><span>선명해야 할 곳</span>${Object.entries(FP_PARTS).map(([k, p]) => `<button data-fpp="${k}" aria-pressed="${k === fpPart}">${p.name}</button>`).join('')}</div>
+    <button class="fp-chal" id="fpChalBtn"><b>점수 도전</b><small>최고 ${fpBest['chal:' + fpDiff] || 0}점</small></button>
+    <ol class="fp-levels">${FP_LEVELS.map((l, i) => { const b = fpBest[l.id + ':' + fpDiff]; return `<li><button data-fpl="${l.id}"><span class="n">${i + 1}</span><span><b>${l.t}</b><small class="lens">${k ? '선택한 렌즈' : `${(KITS.find(x => x.id === l.kit) || {}).name || ''} ${l.f}mm T${l.N}`}</small></span>${b ? `<em>${b}</em>` : ''}</button></li>`; }).join('')}</ol>`;
   $('#fpList').hidden = false; $('#fpGo').hidden = true; $('#fpRes').hidden = true; }
 $('#fp').addEventListener('change', e => { const t = e.target; if (!fp) return;
   if (t.id === 'fpKit') { const k = KITS.find(x => x.id === t.value); fpLens = k ? { kit: k.id, f: kitF(50, k), N: maxT(k, kitF(50, k)) } : null; }
