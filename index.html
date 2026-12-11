@@ -2431,6 +2431,24 @@ html.scouting .rothint{display:none!important}
   #startScreen .mc-main.home.v2{max-height:calc(100% - 16px);overflow:auto}
   .mc-main.home.v2 .hm-top{height:72px}
 }
+
+/* field camera gallery: photos stay in the app; a download adds the info bar under the picture */
+.sc-galbtn{position:relative;overflow:hidden;padding:0;flex:none}
+.sc-galbtn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.sc-gal{position:absolute;z-index:5;inset:0;display:flex;flex-direction:column;background:var(--paper);padding:0 var(--sr) var(--sb) var(--sl)}
+.sc-gal[hidden]{display:none}
+.sc-gal > header{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px 0 4px;border-bottom:1px solid var(--line);flex:none}
+.sc-gal > header b{font:500 14px var(--f-body);color:var(--ink)} .sc-gal > header span{margin-left:auto;font:500 12px var(--f-num);color:var(--ink2)}
+.sc-galgrid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:2px;padding:2px;align-content:start}
+.sc-galgrid button{aspect-ratio:1;border:0;padding:0;background:var(--raise);overflow:hidden}
+.sc-galgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.sc-galgrid p{grid-column:1/-1;margin:40px 16px;text-align:center;color:var(--ink2);font-size:13px}
+.sc-galone{flex:1;min-height:0;display:flex;flex-direction:column}
+.sc-galone[hidden]{display:none}
+.sc-galone img{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+.sc-galone footer{display:flex;justify-content:flex-end;gap:8px;padding:8px 12px;border-top:1px solid var(--line);flex:none}
+.sc-galone .sc-b{min-width:96px} .sc-bp{background:var(--accent);border-color:var(--accent);color:#fff}
+html.simple .mc-main.home.v2 .hm-actions .hm-act[data-pro]{display:none!important}
 }
 </style>
 </head>
@@ -2771,6 +2789,7 @@ html.scouting .rothint{display:none!important}
     <label class="sc-round sc-nat" id="scNat" aria-label="폰 카메라 앱으로 사진 찍기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="9" r="2.6"/><path d="M10 17.5h4"/></svg><input type="file" id="scNatIn" accept="image/*" capture="environment" hidden></label>
     <div class="sc-modes" role="radiogroup" aria-label="찍기 방식"><button type="button" role="radio" data-m="photo" aria-checked="true" aria-label="사진"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button type="button" role="radio" data-m="video" aria-checked="false" aria-label="동영상"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="12.5" height="10" rx="1.5"/><path d="M15.5 10.5L21 7.5v9l-5.5-3"/></svg></button></div>
+    <button type="button" class="sc-round sc-galbtn" id="scGalBtn" aria-label="갤러리" aria-expanded="false" aria-controls="scGal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 16l5-5 4 4 3-3 5 5"/></svg><img id="scGalTh" alt="" hidden></button>
     <button type="button" class="sc-shutter" id="scShot" aria-label="사진 찍기"><i></i></button>
   </footer>
   <div class="sc-rigpop" id="scRig" hidden role="group" aria-label="카메라 · 렌즈 · 화면비">
@@ -2779,6 +2798,12 @@ html.scouting .rothint{display:none!important}
     <div class="sc-rsel" hidden><select id="scCam"></select><select id="scMode"></select><select id="scKit"></select><select id="scAsp"></select></div>
     <div class="sc-rfoot"><p class="sc-note" id="scRigInfo"></p><button type="button" class="sc-b" id="scUseCam">지금 샷에 쓰기</button></div>
   </div>
+  <section class="sc-gal" id="scGal" hidden aria-label="갤러리">
+    <header><button type="button" class="sc-back" id="scGalBack" aria-label="닫기">‹</button><b id="scGalT">갤러리</b><span id="scGalN"></span></header>
+    <div class="sc-galgrid" id="scGalGrid"></div>
+    <div class="sc-galone" id="scGalOne" hidden><img id="scGalImg" alt="정보 바를 붙인 사진">
+      <footer><button type="button" class="sc-b" id="scGalDel">삭제</button><button type="button" class="sc-b sc-bp" id="scGalSave">내려받기</button></footer></div>
+  </section>
   <div class="sc-turn" id="scTurn"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="15" width="32" height="18" rx="3"/><path d="M42 20a16 16 0 0 0-10-12M32 8l1-4M32 8l4 1"/></svg>
     <b>가로로 돌려 주세요</b><button type="button" class="sc-b" id="scTurnX">닫기</button></div>
 </div>
@@ -10986,17 +11011,74 @@ function scSaveFile(b, name) { sc.lastBlob = b; const file = new File([b], name,
   if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(x => { if (!x || x.name !== 'AbortError') dl(); }); else dl(); }
 const scName = ext => { const d = new Date(); return `previo-${scDateVal(d.getTime())}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}.${ext}`; };
 function scPhoto() { const L = sc.L, v = $('#scVid'); if (!L || !v.videoWidth) return toast('카메라 화면이 아직 없어요');
-  const w = scOutW(4096), h = Math.round(w * L.fh / L.fw / 2) * 2, bar = Math.round(w / 36), cv = document.createElement('canvas'); cv.width = w; cv.height = h + bar; const c = cv.getContext('2d');
-  const o = sc.gl && glFrame(false, true) ? scGLAt(w, h, L.tH * L.z, L.tV * L.z) : null; if (o) { c.drawImage(o, 0, 0, w, h); } else scGrab(c, w, h); scStamp(c, w, h, bar);
+  const w = scOutW(4096), h = Math.round(w * L.fh / L.fw / 2) * 2, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d');
+  const o = sc.gl && glFrame(false, true) ? scGLAt(w, h, L.tH * L.z, L.tV * L.z) : null; if (o) { c.drawImage(o, 0, 0, w, h); } else scGrab(c, w, h);
   const fl = $('#scView'); fl.animate && fl.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 180 });
-  scToShot(cv, w, h); cv.toBlob(b => b && scSaveFile(b, scName('jpg')), 'image/jpeg', 0.92); }
+  scToShot(cv, w, h); galAdd(cv); }
 // the picture also goes on the shot that is open, as its location photo, with what took it and where
 function scToShot(src, w, h) { if (!projId || !state || !state.shots) return; const s = cur(), i = state.shots.indexOf(s); if (!s) return;
   const k = Math.min(1, 960 / w), t = document.createElement('canvas'); t.width = Math.round(w * k); t.height = Math.round(h * k); t.getContext('2d').drawImage(src, 0, 0, w, h, 0, 0, t.width, t.height);
   const lk = scLook(); s.ref = { img: t.toDataURL('image/jpeg', 0.8), t: Date.now(), cam: scS().name, lens: `${scK().name} ${scFmtF(sc.f)}`, asp: sc.aspK, ...(sc.geo ? { lat: +sc.lat.toFixed(5), lon: +sc.lon.toFixed(5) } : {}), ...(lk && sc.abs ? { dir: Math.round(lk.yaw) } : {}) };
   changed(true); toast(`S${String(i + 1).padStart(2, '0')}에 저장`); }
-function scStamp(c, w, h, bar) { c.fillStyle = '#000'; c.fillRect(0, h, w, bar); c.fillStyle = '#fff'; c.font = `500 ${Math.round(bar * 0.45)}px sans-serif`; c.textBaseline = 'middle';
-  const lk = scLook(); c.fillText(`${scS().name} ${scS().mode} · ${scK().name} ${scFmtF(sc.f)} · ${sc.aspK} · ${scDateVal(Date.now())} ${hhmm((Date.now() - new Date(new Date().toDateString()).getTime()) / 36e5)}${lk && sc.abs ? ` · ${compass(lk.yaw)} ${Math.round(lk.yaw)}°` : ''}${sc.geo ? ` · ${sc.lat.toFixed(4)}, ${sc.lon.toFixed(4)}` : ''}`, bar * 0.4, h + bar / 2); }
+// what took the picture, kept with it: camera, format, frame, lens and its angles of view, tilt and heading, place
+function scMeta() { const S = scS(), k = scK(), Ln = scLens(), lk = scLook(), f = sc.f, deg = x => +(2 * Math.atan(x / 2 / f) / DEG).toFixed(1);
+  const fl = k.type === 'zoom' ? k.range : k.f && k.f.length > 1 ? [Math.min(...k.f), Math.max(...k.f)] : null;
+  return { cam: S.name, mode: S.mode, asp: sc.aspK, lens: k.id === 'free' ? '' : k.name, range: fl ? `${fl[0]} - ${fl[1]}mm` : '', f: scFmtF(f),
+    h: deg(Ln.ia.iw), v: deg(Ln.ia.ih), d: deg(Math.hypot(Ln.ia.iw, Ln.ia.ih)), ...(lk ? { tilt: Math.round(lk.pitch) } : {}), ...(lk && sc.abs ? { dir: Math.round(lk.yaw) } : {}),
+    ...(sc.geo ? { lat: +sc.lat.toFixed(5), lon: +sc.lon.toFixed(5) } : {}) }; }
+const galDB = () => new Promise((ok, no) => { const r = indexedDB.open('previo-gallery', 1); r.onupgradeneeded = () => r.result.createObjectStore('shots', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const galTx = (mode, fn) => galDB().then(db => new Promise((ok, no) => { const t = db.transaction('shots', mode), q = fn(t.objectStore('shots')); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }));
+const gal = { list: [], cur: null };
+function galAdd(cv) { const meta = scMeta(), t = Date.now(), k = Math.min(1, 320 / cv.width), th = document.createElement('canvas'); th.width = Math.round(cv.width * k); th.height = Math.round(cv.height * k);
+  th.getContext('2d').drawImage(cv, 0, 0, th.width, th.height); const thumb = th.toDataURL('image/jpeg', 0.7);
+  cv.toBlob(async b => { if (!b) return; sc.lastBlob = b; const r = { id: 'p' + t, t, blob: b, thumb, meta };
+    try { await galTx('readwrite', s => s.put(r)); } catch (e) { return toast('갤러리에 저장하지 못했어요'); }
+    gal.list.unshift(r); galThumb(); if (!$('#scGal').hidden) galGrid(); toast('갤러리에 저장'); }, 'image/jpeg', 0.92); }
+async function galLoad() { try { gal.list = ((await galTx('readonly', s => s.getAll())) || []).sort((a, b) => b.t - a.t); } catch (e) { gal.list = []; } galThumb(); }
+function galThumb() { const im = $('#scGalTh'), r = gal.list[0]; im.hidden = !r; if (r) im.src = r.thumb; }
+function galGrid() { $('#scGalN').textContent = gal.list.length ? `${gal.list.length}장` : '';
+  $('#scGalGrid').innerHTML = gal.list.length ? gal.list.map(r => `<button type="button" data-gid="${r.id}" aria-label="${new Date(r.t).toLocaleString('ko-KR')} 사진"><img src="${r.thumb}" alt=""></button>`).join('') : '<p>찍은 사진이 여기에 모여요</p>'; }
+function galOpen(on) { const p = $('#scGal'); p.hidden = !on; $('#scGalBtn').setAttribute('aria-expanded', on); if (on) { galShow(null); galGrid(); $('#scGalBack').focus(); } else $('#scGalBtn').focus(); }
+async function galShow(r) { gal.cur = r; $('#scGalOne').hidden = !r; $('#scGalGrid').hidden = !!r; $('#scGalT').textContent = r ? new Date(r.t).toLocaleString('ko-KR') : '갤러리';
+  const im = $('#scGalImg'); if (im.src.startsWith('blob:')) URL.revokeObjectURL(im.src); im.removeAttribute('src');
+  if (r) { const b = await galExport(r); if (gal.cur === r) im.src = URL.createObjectURL(b); } }
+/* the downloaded picture: the photo over a white bar — app and time | camera, format, frame / lens, range, angles of view | focal length | tilt, heading, compass */
+async function galExport(r) { const im = await createImageBitmap(r.blob), w = im.width, h = im.height, m = r.meta, u = w / 2000, bh = Math.round(170 * u);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h + bh; const c = cv.getContext('2d'); c.drawImage(im, 0, 0);
+  c.fillStyle = '#fff'; c.fillRect(0, h, w, bh); c.textBaseline = 'alphabetic';
+  const F = (wt, px, fam) => `${wt} ${Math.round(px * u)}px ${fam === 'n' ? '"Archivo Narrow","SUIT Variable",sans-serif' : '"SUIT Variable",sans-serif'}`;
+  const d = new Date(r.t), when = d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' at ' + d.toLocaleTimeString('en-US');
+  const l1 = [m.cam, m.mode, m.asp].filter(Boolean).join('  |  '), l2 = [m.lens, m.range, `H: ${m.h}°  V: ${m.v}°  D: ${m.d}°`].filter(Boolean).join('  |  ');
+  const y1 = h + 86 * u, y2 = h + 128 * u, pad = 34 * u, hasT = m.tilt != null, hasD = m.dir != null, R = 56 * u;
+  // right to left: compass, heading, tilt, focal length, then the camera block (shrunk if it would run into the name)
+  let x = w - pad; const cx = x - R; if (hasD) x -= 2 * R + 40 * u;
+  const col = (top, bot) => { c.font = F(600, 26); const tw = Math.max(c.measureText(top).width, (c.font = F(400, 26), c.measureText(bot).width)); const mx = x - tw / 2;
+    c.textAlign = 'center'; c.fillStyle = '#111'; c.font = F(600, 26); c.fillText(top, mx, y1 - 10 * u); c.font = F(400, 26); c.fillText(bot, mx, y2 - 6 * u); x -= tw + 60 * u; };
+  if (hasD) { const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], cy = h + bh / 2;
+    c.lineWidth = 3 * u; c.strokeStyle = '#9a9a9a'; c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.stroke();
+    // the needle: red to north as seen from the way the camera faces (up = the camera's heading)
+    const a = -m.dir * Math.PI / 180, nx = Math.sin(a), ny = -Math.cos(a), px = -ny, py = nx, L = R * 0.72, Wd = R * 0.13;
+    c.fillStyle = '#d32f2f'; c.beginPath(); c.moveTo(cx + nx * L, cy + ny * L); c.lineTo(cx + px * Wd, cy + py * Wd); c.lineTo(cx - px * Wd, cy - py * Wd); c.fill();
+    c.fillStyle = '#9a9a9a'; c.beginPath(); c.moveTo(cx - nx * L, cy - ny * L); c.lineTo(cx + px * Wd, cy + py * Wd); c.lineTo(cx - px * Wd, cy - py * Wd); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(cx, cy, 4 * u, 0, Math.PI * 2); c.fill();
+    x -= 20 * u; col(dirs[Math.round(((m.dir % 360) + 360) % 360 / 45) % 8], `${m.dir}°`); }
+  if (hasT) col('TILT', `${m.tilt}°`);
+  c.textAlign = 'right'; c.fillStyle = '#111'; c.font = F(700, 82, 'n'); c.fillText(m.f, x + 10 * u, h + 113 * u); x -= c.measureText(m.f).width + 40 * u;
+  c.font = F(700, 38); const nameW = c.measureText('PREVIO').width; c.font = F(400, 24); const left = pad + Math.max(nameW, c.measureText(when).width) + 48 * u;
+  c.font = F(500, 38); const w1 = c.measureText(l1).width; c.font = F(400, 26); const w2 = c.measureText(l2).width, k = Math.min(1, (x - left) / Math.max(w1, w2, 1));
+  c.font = F(500, 38 * k); c.fillText(l1, x, y1 - 4 * u); c.fillStyle = '#333'; c.font = F(400, 26 * k); c.fillText(l2, x, y2);
+  c.textAlign = 'left'; c.fillStyle = '#111'; c.font = F(700, 38); c.fillText('PREVIO', pad, y1 - 4 * u); c.fillStyle = '#333'; c.font = F(400, 24); c.fillText(when, pad, y2);
+  if (m.lat != null) { c.fillStyle = '#888'; c.font = F(400, 18, 'n'); c.fillText(`${m.lat.toFixed(4)}, ${m.lon.toFixed(4)}`, pad, y2 + 30 * u); }
+  return new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.92)); }
+$('#scGalBtn').onclick = () => galOpen($('#scGal').hidden);
+$('#scGalBack').onclick = () => gal.cur ? galShow(null) : galOpen(false);
+$('#scGalGrid').addEventListener('click', e => { const b = e.target.closest('[data-gid]'); if (b) galShow(gal.list.find(r => r.id === b.dataset.gid)); });
+$('#scGalSave').onclick = async () => { const r = gal.cur; if (!r) return; const b = await galExport(r), d = new Date(r.t);
+  scSaveFile(b, `previo-${scDateVal(r.t)}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}.jpg`); };
+$('#scGalDel').onclick = async () => { const r = gal.cur; if (!r) return; const btn = $('#scGalDel');
+  if (!btn.dataset.sure) { btn.dataset.sure = 1; btn.textContent = '한 번 더 누르면 삭제'; setTimeout(() => { delete btn.dataset.sure; btn.textContent = '삭제'; }, 3000); return; }
+  delete btn.dataset.sure; btn.textContent = '삭제'; try { await galTx('readwrite', s => s.delete(r.id)); } catch (e) {}
+  gal.list = gal.list.filter(x => x !== r); galThumb(); galShow(null); galGrid(); }
 /* a photo from the phone's own camera app (full sensor quality, its own processing): cut to this frame through the same lens model.
    Which of its lenses took it comes from the photo's EXIF (35mm-equivalent focal length), else the main lens. */
 function exifEq(b) { try { const d = new DataView(b); if (d.getUint16(0) !== 0xFFD8) return 0; let o = 2;
@@ -11009,13 +11091,13 @@ async function scNative(file) { const L = sc.L; if (!L) return;
   let img; try { img = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { try { img = await createImageBitmap(file); } catch (x) { return toast('사진을 읽을 수 없어요'); } }
   let eq = 0; try { eq = exifEq(await file.slice(0, 262144).arrayBuffer()); } catch (e) {}
   const iw = img.width, ih = img.height, [tH, tV] = scPhoneTan(eq || sc.eqs.main || sc.eqs[(sc.devs[0] || {}).deviceId] || 26, iw, ih), z = Math.max(1, L.nx / tH, L.ny / tV);
-  const w = Math.round(Math.min(iw * L.nx / (tH * z), 6000) / 2) * 2, h = Math.round(w * L.fh / L.fw / 2) * 2, bar = Math.round(w / 36);
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = h + bar; const c = cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
+  const w = Math.round(Math.min(iw * L.nx / (tH * z), 6000) / 2) * 2, h = Math.round(w * L.fh / L.fw / 2) * 2;
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
   let o = null; const G = sc.gl;
   if (G) { const gl = G.gl; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.vt); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); o = scGLAt(w, h, tH * z, tV * z); } catch (e) {} }
   if (o) c.drawImage(o, 0, 0, w, h);
   else { const cw = iw * L.nx / (tH * z), s = w / cw; c.drawImage(img, (w - iw * s) / 2, (h - ih * s) / 2, iw * s, ih * s); }
-  scStamp(c, w, h, bar); scToShot(cv, w, h); cv.toBlob(b => b && scSaveFile(b, scName('jpg')), 'image/jpeg', 0.92); if (z > 1.01) toast('사진 화각이 좁아요 · 0.5×로 찍어 주세요'); }
+  scToShot(cv, w, h); galAdd(cv); if (z > 1.01) toast('사진 화각이 좁아요 · 0.5×로 찍어 주세요'); }
 $('#scView').addEventListener('pointerdown', () => { if (sc.needTap) { sc.needTap = false; $('#scVid').play().catch(() => {}); } });
 $('#scView').addEventListener('click', e => { if (!sc.marks || !sc.marks.length) return; const r = $('#scView').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   const m = sc.marks.find(q => x >= q.x - 8 && x <= q.x + q.w + 8 && y >= q.y - 8 && y <= q.y + q.h + 8); if (m) { scSetF(m.f); scLayout(); } });
@@ -11052,7 +11134,7 @@ async function scOpen() {
   sc.cam = SENSOR().id; sc.kit = KIT().id; sc.f = cur().f; sc.aspK = state.aspect; sc.asp = aspectV(); sc.R = null; sc.L = null; sc.iosOff = null; sc.acc = null;
   document.documentElement.classList.add('scouting'); $('#scout').hidden = false; sc.on = true;
   if (!sc.gl) sc.gl = glInit(); $('#scout').classList.toggle('gl', !!sc.gl);
-  scTool(null); scMenuDots(); scLooks(); scNow(); addEventListener(scOriEv(), scOri); $('#scout').classList.toggle('sideoff', sc.opt.side === false);
+  scTool(null); scMenuDots(); scLooks(); galLoad(); $('#scGal').hidden = true; scNow(); addEventListener(scOriEv(), scOri); $('#scout').classList.toggle('sideoff', sc.opt.side === false);
   try { const d = document; if (d.documentElement.requestFullscreen && !d.fullscreenElement && matchMedia('(pointer:coarse)').matches && !navigator.webdriver) { sc.fs = true; d.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => { sc.fs = false; }); } } catch (e) {}
   try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
   if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { if (!sc.on) return; sc.lat = p.coords.latitude; sc.lon = p.coords.longitude; sc.geo = true; scDayTxt(); scWeather().catch(() => {}); scDrawTrack(); },

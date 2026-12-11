@@ -151,6 +151,16 @@ test('현장 카메라: guides, false colour, an imported look, photo and video'
   const ph = await p.evaluate(async () => { const b = sc.lastBlob, im = await createImageBitmap(b), c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
     return { type: b.type, w: im.width, h: im.height, mid: [...x.getImageData(im.width >> 1, im.height >> 2, 1, 1).data.slice(0, 3)], asp: sc.asp }; });
   assert.equal(ph.type, 'image/jpeg'); assert.ok(ph.mid.every(v => v > 220), JSON.stringify(ph));
+  // the photo stays in the app's gallery; opening it shows the picture with the info bar under it, and that is what a download saves
+  await p.waitForFunction(() => gal.list.length >= 1 && !$('#scGalTh').hidden, null, { timeout: 8000 });
+  await p.click('#scGalBtn'); await p.waitForTimeout(200); await p.click('#scGalGrid [data-gid]'); await p.waitForFunction(() => $('#scGalImg').complete && $('#scGalImg').naturalWidth > 0, null, { timeout: 8000 });
+  const ex = await p.evaluate(async () => { const b = await galExport(gal.list[0]), im = await createImageBitmap(b), c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+    const o = await createImageBitmap(gal.list[0].blob); return { w: im.width, h: im.height, ow: o.width, oh: o.height, bar: [...x.getImageData(4, im.height - 4, 1, 1).data.slice(0, 3)], f: gal.list[0].meta.f }; });
+  assert.ok(ex.w === ex.ow && ex.h > ex.oh && ex.bar.every(v => v > 240) && /mm$/.test(ex.f), JSON.stringify(ex));
+  await p.screenshot({ path: path.join(OUT, 'scout-gallery.png') });
+  await p.evaluate(() => { sc.lastBlob = null; }); await p.click('#scGalSave'); await p.waitForFunction(() => !!sc.lastBlob, null, { timeout: 8000 });
+  assert.equal(await p.evaluate(async () => (await createImageBitmap(sc.lastBlob)).height > (await createImageBitmap(gal.list[0].blob)).height), true);
+  await p.click('#scGalBack'); await p.click('#scGalBack'); assert.equal(await p.evaluate(() => $('#scGal').hidden), true);
   // ... and onto the open shot, with the lens; the storyboard shows it and can drop it; a share link leaves it out
   const ref = await p.evaluate(() => { const r = cur().ref; return r && [r.img.slice(0, 15), r.lens, r.asp === sc.aspK]; });
   assert.ok(ref && ref[0] === 'data:image/jpeg' && ref[2], JSON.stringify(ref));
