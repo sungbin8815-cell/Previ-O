@@ -7866,10 +7866,10 @@ $('#kitSel').addEventListener('change', e => { if (!KITS.some(k => k.id === e.ta
   state.shots.forEach(s => { s.f = roundF(kitF(s.f, k)); s.N = Math.max(s.N, maxT(k, s.f)); });
   buildTicks(); vsz = null; changed(true, true);
   toast(k.id === 'free' ? '키트 없이 초점거리를 자유롭게 고릅니다' : `${k.name} — 모든 샷을 가장 가까운 초점거리로 맞췄어요${k.sq ? ` · 아나모픽 ${k.sq}x 스퀴즈 적용` : ''}`); });
-// ---------- dials: every 0–100 % setting (a slider whose reading ends in %) is turned like a lens ring / a knob on a light ----------
+// ---------- dials: a light's 0–100 % settings (a slider in the light editor whose reading ends in %) are turned like a knob on a light ----------
 // The range input stays (keyboard, screen readers, the existing handlers); a knob is drawn over it. Turn it by circling round it:
 // clockwise raises the value, counter-clockwise lowers it, by the angle swept (270° = the whole range); the wheel turns it in steps. Turning fires the input's own input / change events.
-function dialize(root) { root.querySelectorAll('input[type=range]').forEach(r => { if (r.dataset.dial || r.closest(".scout")) return; const o = r.nextElementSibling;
+function dialize(root) { root.querySelectorAll('input[type=range]').forEach(r => { if (r.dataset.dial || !r.closest('#lightEdit')) return; const o = r.nextElementSibling;
     if (!(o && o.tagName === 'OUTPUT' && /%$/.test(o.textContent.trim()))) return; r.dataset.dial = 1;
     const k = document.createElement('span'); k.className = 'dial'; k.setAttribute('aria-hidden', 'true'); k.innerHTML = '<i class="dk"><i class="dx"></i></i>'; r.before(k); r.classList.add('dialin');
     const span = () => { const a = +r.min, b = +r.max; return (+r.value - a) / ((b - a) || 1); };

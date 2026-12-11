@@ -39,3 +39,14 @@ test('dim dial follows a clockwise and counter-clockwise turn', { timeout: 180_0
   await p.mouse.up(); log.push(['ccw end', await dim()]);
   assert.deepEqual(log, [[-135, 0.05], [-90, 0.21], [-45, 0.37], [0, 0.53], [45, 0.68], [90, 0.84], [135, 1], ['cw end', 1], ['ccw end', 0.05]]); assert.deepEqual(errs, []);
 });
+
+test('furniture has plain sliders: no light knob, no lens ring; the rings stay on focal length, focus and aperture', { timeout: 180_000 }, async () => {
+  const { b, p, errs } = await open(); after(() => b.close()); await blank(p, true);
+  await p.evaluate(() => { $('#coach') && ($('#coach').hidden = true); startPlace('chair'); movePlace({ x: 0, z: 1 }); confirmPlace(); const o = state.set.props[state.set.props.length - 1]; selObj = { id: o.id, kind: 'prop' }; openPane('set'); syncSet(); syncBars(); });
+  await p.waitForTimeout(800);
+  const r = await p.evaluate(() => [document.querySelectorAll('#propEdit input[type=range]').length, document.querySelectorAll('#propEdit .dial, #propEdit .ax-ring').length]);
+  assert.ok(r[0] > 0 && r[1] === 0, JSON.stringify(r));
+  await p.evaluate(() => { selObj = null; syncSet(); openPane('cam'); paneTab('cam', 'expo'); }); await p.waitForTimeout(800);
+  assert.ok(await p.evaluate(() => document.querySelectorAll('.drawer .ax-ring').length) >= 1);
+  assert.deepEqual(errs, []);
+});
