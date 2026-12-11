@@ -4183,7 +4183,7 @@ function rigReach(J, pose, rig, limb, sd, T) { const arm = limb === 'a', root = 
 function setPose(o, p) { o.pose = p; if (o.rig) { const { aL, aR, lL, lR, ...r } = o.rig; if (Object.keys(r).length) o.rig = r; else delete o.rig; } }
 /* ---------- cast: who A, B, C … are (shared by every shot) and the body each one gets ---------- */
 // heights are typical Korean averages by age group (man, woman); a child's head is large for its body, a senior stoops a little
-const CAST0 = { A: { who: 'f', age: 'adult' }, B: { who: 'm', age: 'adult' }, C: { who: 'dog', age: 'adult', size: 'm', outfit: 0, skin: 0 } };
+const CAST0 = { A: { who: 'f', age: 'adult' }, B: { who: 'm', age: 'adult' }, C: { who: 'm', age: 'adult' } }; // everyone starts as a person; 종류 turns any of them into a dog
 const HUMAN_H = { child: [1.22, 1.2], teen: [1.7, 1.6], adult: [1.75, 1.62], mid: [1.75, 1.62], senior: [1.68, 1.55] };
 const AGES = { child: '아이', teen: '청소년', adult: '성인', mid: '중년', senior: '노인' }, WHO = { m: '남성', f: '여성', dog: '강아지' }, DOG_SIZES = { s: '소형견', m: '중형견', l: '대형견' };
 const FURS = [[0.55, 0.35, 0.15], [0.86, 0.8, 0.7], [0.05, 0.045, 0.045], [0.3, 0.18, 0.1]], FUR_NAMES = ['골든', '크림', '블랙', '초코'];
