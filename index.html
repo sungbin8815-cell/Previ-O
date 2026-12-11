@@ -2334,6 +2334,103 @@ html.scouting .rothint{display:none!important}
   .hm-actions .hm-act svg{width:22px!important;height:22px!important}
   .hm-actions .hm-act:active{background:var(--raise)!important}
 }
+
+/* start screen as a splash window (2026-12): the set turns behind, one window holds new / recent / the rest */
+#startScreen #pano{display:block!important;filter:saturate(.9) brightness(.62)}
+#startScreen .mc-shade{display:block!important;background:radial-gradient(ellipse at 50% 55%,transparent 0,rgba(8,8,9,.6) 75%)}
+#startScreen .mc-main.home.v2,#startScreen .mc-panel{position:fixed!important;left:50%;top:50%;transform:translate(-50%,-50%);margin:0!important;z-index:2;background:var(--sheet)!important;border:1px solid var(--line-strong)!important;border-radius:6px!important;box-shadow:0 30px 80px rgba(0,0,0,.6)!important}
+#startScreen .mc-main.home.v2{width:min(760px,calc(100% - 32px))!important;max-height:calc(100% - 48px);height:auto!important;min-height:0!important;align-content:start;display:grid!important;grid-template-columns:1fr 1fr;grid-template-areas:"top top" "tpl rec" "act act" "lnk lnk";gap:0!important;padding:0!important;overflow:visible;background:transparent!important}
+#startScreen .mc-main.home.v2[hidden]{display:none!important}
+#startScreen .mc-panel{width:min(560px,calc(100% - 32px))!important;max-height:calc(100% - 48px);overflow:auto;padding:20px 24px!important}
+#startScreen .mc-panel.wide{width:min(760px,calc(100% - 32px))!important}
+#startScreen .mc-panel[hidden]{display:none!important}
+#startScreen #pano{animation:panoDrift 48s ease-in-out infinite alternate;transform-origin:50% 60%}
+@keyframes panoDrift{from{transform:scale(1.1) translateX(-2%)}to{transform:scale(1.1) translateX(2%)}}
+@media (prefers-reduced-motion:reduce){ #startScreen #pano{animation:none} }
+.mc-main.home.v2 > .hm-side,.mc-main.home.v2 > .hm-body{display:contents!important}
+.mc-main.home.v2 .hm-top{grid-area:top;position:relative;display:flex;align-items:flex-end;justify-content:space-between;height:180px;padding:16px 20px!important;margin:0!important;border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;background:linear-gradient(transparent 55%,rgba(0,0,0,.35))}
+.mc-main.home.v2 .hm-top .hm-id b{font-size:16px}
+.mc-main.home.v2 #hmTplS{grid-area:tpl;background:var(--sheet);padding:16px 20px 14px;margin:0;gap:6px}
+.mc-main.home.v2 #mcRecentS{grid-area:rec;background:var(--sheet);padding:16px 20px 14px;margin:0;border-left:1px solid var(--line);gap:6px;min-width:0}
+.mc-main.home.v2:has(#mcRecentS[hidden]) #hmTplS{grid-column:1/-1}
+.mc-main.home.v2 .hm-sec-h{padding:0!important;margin:0 0 4px!important;border:0!important;display:flex;align-items:center;justify-content:space-between}
+.mc-main.home.v2 .hm-more{font-size:11px;color:var(--muted);background:none;border:0;padding:0;min-height:0}
+.mc-main.home.v2 #hmTpls{display:flex!important;flex-direction:column;gap:0}
+.mc-main.home.v2 #hmTpls .hm-tchip{display:flex;align-items:center;gap:10px;height:32px!important;min-height:32px;padding:0!important;border:0!important;background:transparent!important;font-size:13px!important;color:var(--ink);text-align:left;justify-content:flex-start}
+.mc-main.home.v2 #hmTpls .hm-tchip svg{width:15px;height:15px;color:var(--ink2);stroke:currentColor;fill:none;stroke-width:1.7}
+.mc-main.home.v2 #hmTpls .hm-tchip:first-child{color:var(--accent)} .mc-main.home.v2 #hmTpls .hm-tchip:first-child svg{color:var(--accent)}
+.mc-main.home.v2 #hmTpls .hm-tchip:hover{color:var(--accent)}
+.mc-main.home.v2 #hmTpls .hm-tchip.more{color:var(--ink2)} .mc-main.home.v2 #hmTpls .hm-tchip.more::after{content:"›";margin-left:auto;padding:0}
+.mc-main.home.v2 #mcRecent{display:flex!important;flex-direction:column!important;gap:0!important;overflow:visible!important}
+.mc-main.home.v2 #mcRecent .hm-prow{flex:none!important;position:relative;min-width:0}
+.mc-main.home.v2 #mcRecent .hm-popen{display:flex!important;align-items:center;width:100%;height:32px;padding:0 28px 0 0!important;border:0!important;background:transparent!important;text-align:left}
+.mc-main.home.v2 #mcRecent .hm-popen > img,.mc-main.home.v2 #mcRecent .hm-noth{display:none!important}
+.mc-main.home.v2 #mcRecent .hm-pt{display:flex!important;align-items:baseline;gap:8px;width:100%;min-width:0;padding:0!important}
+.mc-main.home.v2 #mcRecent .hm-pt b{font:500 13px var(--f-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mc-main.home.v2 #mcRecent .hm-pt small{margin-left:auto;flex:none;font:11px var(--f-num);color:var(--muted)}
+.mc-main.home.v2 #mcRecent .hm-popen:hover b{color:var(--accent)}
+.mc-main.home.v2 .hm-resume{font-size:12px;padding:4px 0;min-height:0;background:none;border:0;color:var(--ink2);text-align:left}
+.mc-main.home.v2 .hm-actions{grid-area:act;display:flex!important;gap:0!important;margin:0!important;padding:0!important;border-top:1px solid var(--line);border-bottom:0!important;background:var(--sheet)}
+.mc-main.home.v2 .hm-actions .hm-act{flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:8px!important;height:44px!important;min-height:44px!important;padding:0 8px!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important;font-size:13px}
+.mc-main.home.v2 .hm-actions .hm-act + .hm-act{box-shadow:inset 1px 0 0 var(--line)!important}
+.mc-main.home.v2 .hm-actions .hm-act b{font-weight:500;font-size:13px;color:inherit}
+.mc-main.home.v2 .hm-actions .hm-act small{display:none!important}
+.mc-main.home.v2 .hm-actions .hm-act svg{width:16px!important;height:16px!important}
+.mc-main.home.v2 .hm-actions .hm-act.primary{color:var(--accent)!important}
+.mc-main.home.v2 .hm-actions .hm-act:hover{background:var(--raise)!important}
+.mc-main.home.v2 .hm-linksec{grid-area:lnk;margin:0!important;padding:0 12px!important;border-top:1px solid var(--line);background:var(--sheet);border-radius:0 0 6px 6px;display:flex;align-items:center}
+.mc-main.home.v2 .hm-linksec .hm-navh{display:none}
+.mc-main.home.v2 .hm-links{display:flex!important;flex-direction:row!important;gap:0!important;width:100%}
+.mc-main.home.v2 .hm-links .hm-row{flex:none;display:flex;align-items:center;gap:6px;height:40px;min-height:40px;padding:0 8px!important;border:0!important;background:transparent!important;color:var(--ink2);font-size:12px}
+.mc-main.home.v2 .hm-links .hm-row svg{width:14px;height:14px}
+.mc-main.home.v2 .hm-links .hm-row i{display:none}
+.mc-main.home.v2 .hm-links .hm-row:hover{color:var(--ink)}
+.mc-main.home.v2 .hm-actions{flex-direction:row!important}
+.mc-main.home.v2 #mcRecent .hm-popen,.mc-main.home.v2 #mcRecent .hm-pt{flex-direction:row!important;flex-wrap:nowrap!important}
+.mc-main.home.v2 #mcRecent .hm-pt b{flex:1 1 auto;display:block}
+.mc-main.home.v2 #mcRecent .hm-dots{position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:28px;height:28px;min-height:0;padding:0;border:0;background:transparent;color:var(--muted);opacity:.7;display:grid;place-items:center}
+.mc-main.home.v2 #mcRecent .hm-dots svg{width:14px;height:14px;fill:currentColor}
+.mc-main.home.v2 #mcRecent .hm-rmenu{position:static!important;display:flex!important;gap:6px;min-width:0!important;margin:0 0 6px;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+.mc-main.home.v2 #mcRecent .hm-rmenu button{flex:1;min-height:36px;padding:0 10px;border:1px solid var(--line-strong);border-radius:4px;background:transparent;color:var(--ink);font-size:12px}
+.mc-main.home.v2 #mcRecent .hm-rmenu button.warn{color:#E5483A;border-color:color-mix(in srgb,#E5483A 50%,transparent)}
+@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+  #startScreen .mc-main.home.v2,#startScreen .mc-panel{left:12px;right:12px;top:50%;bottom:auto;transform:translateY(-50%);width:auto!important;max-height:calc(100% - 32px);border-radius:8px!important;overflow:auto}
+  #startScreen .mc-main.home.v2{grid-template-columns:1fr;grid-template-areas:"top" "tpl" "rec" "act" "lnk";padding-bottom:0!important;background:transparent!important}
+  .mc-main.home.v2 .hm-linksec{border-radius:0 0 8px 8px}
+  /* the set fills the top of the screen; the brand sits on it, the window holds only what is tapped */
+  #startScreen #pano{filter:saturate(.95) brightness(.62)}
+  #startScreen .mc-shade{background:radial-gradient(ellipse at 50% 50%,rgba(8,8,9,.25),rgba(8,8,9,.65) 80%)}
+  .mc-main.home.v2 .hm-top{height:120px;padding:12px 16px!important;border-radius:8px 8px 0 0}
+  .mc-main.home.v2 .hm-top .hm-pop{top:100%;right:12px}
+  #startScreen .mc-main.home.v2{overscroll-behavior:contain}
+  .mc-main.home.v2 #hmTplS{padding:14px 12px 10px}
+  .mc-main.home.v2 #hmTplS .hm-sec-h{padding:0 4px!important}
+  .mc-main.home.v2 #hmTpls{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:0!important}
+  .mc-main.home.v2 #hmTpls .hm-tchip{flex-direction:column;justify-content:center!important;align-items:center;gap:6px!important;height:68px!important;min-height:68px;font-size:12px!important;text-align:center;border-radius:6px!important;line-height:1.2}
+  .mc-main.home.v2 #hmTpls .hm-tchip svg{width:20px;height:20px}
+  .mc-main.home.v2 #hmTpls .hm-tchip:active{background:var(--raise)!important}
+  .mc-main.home.v2 #hmTpls .hm-tchip.more{font-size:0!important;color:var(--ink)}
+  .mc-main.home.v2 #hmTpls .hm-tchip.more::before{content:"⌂";font-size:19px;line-height:20px;color:var(--ink2)}
+  .mc-main.home.v2 #hmTpls .hm-tchip.more::after{content:"세트 프리셋";display:block;margin:0;padding:0;font-size:12px}
+  .mc-main.home.v2 #mcRecentS{padding:12px 16px 6px}
+  .mc-main.home.v2 #mcRecent .hm-prow:nth-child(n+4){display:none}
+  .mc-main.home.v2 #mcRecent .hm-pt b{font-size:14px}
+  .mc-main.home.v2 .hm-actions .hm-act{height:56px!important;font-size:12px}
+  .mc-main.home.v2 .hm-actions .hm-act b{font-size:12px}
+  .mc-main.home.v2 .hm-links .hm-row{font-size:11px;padding:0 4px!important;gap:4px}
+  #startScreen .mc-foot{display:none}
+  .mc-main.home.v2 #mcRecentS{border-left:0;border-top:1px solid var(--line)}
+  .mc-main.home.v2 #hmTpls .hm-tchip,.mc-main.home.v2 #mcRecent .hm-popen{height:44px!important;min-height:44px}
+  .mc-main.home.v2 #mcRecent .hm-dots{width:44px;height:44px;right:-12px}
+  .mc-main.home.v2 #mcRecent .hm-popen{padding-right:36px!important}
+  .mc-main.home.v2 .hm-actions .hm-act{flex-direction:column!important;height:64px!important;gap:4px!important}
+  .mc-main.home.v2 .hm-links{justify-content:space-between}
+  .mc-main.home.v2 .hm-links .hm-row{height:44px}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:520px){
+  #startScreen .mc-main.home.v2{max-height:calc(100% - 16px);overflow:auto}
+  .mc-main.home.v2 .hm-top{height:72px}
+}
 }
 </style>
 </head>
@@ -9762,12 +9859,11 @@ function presetThumb(pr) { if (presetThumbs[pr.k]) return presetThumbs[pr.k]; co
 /* ---------- Home: the 3D set turning slowly behind the brand, templates and recent projects ---------- */
 let panoRaf = 0, panoA = 0, panoT = 0;
 function panoFrame(now) {
-  if ($('#startScreen').hidden || !$('#pano').offsetParent) return; panoRaf = requestAnimationFrame(panoFrame);
-  if (now - panoT < 33) return; panoT = now; // about 30 fps is plenty for a backdrop
+  if ($('#startScreen').hidden || !$('#pano').getClientRects().length) return; // one still frame; the slow drift is a CSS move (drawing the set every frame made Home sluggish)
   const cv = $('#pano'), W = Math.ceil(innerWidth / 2), H = Math.ceil(innerHeight / 2); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } // half resolution: it sits blurred under the Home screen
   const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (!gl) { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1b2a44'); g.addColorStop(1, '#0b0f16'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); return; }
-  const s = cur(); panoA += 0.08;
+  const s = cur(); panoA = 0;
   const T = { x: s.A.x, y: 1.1, z: s.A.z }, el = 12 * DEG, az = (s.cam.pan + 200 + panoA) * DEG, dist = 6.5;
   const P = { x: T.x + dist * Math.cos(el) * Math.sin(az), y: T.y + dist * Math.sin(el), z: T.z + dist * Math.cos(el) * Math.cos(az) };
   const la = lookAngles(P, T), V = Object.assign(basis(P, la.pan, la.tilt, 0), { W, H }); V.fp = Math.max(W, H * 0.8) / 2 / Math.tan(34 * DEG);

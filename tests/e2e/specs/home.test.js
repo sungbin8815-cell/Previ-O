@@ -10,21 +10,20 @@ const home = async (n = 2, opts = BIG) => { const r = await open(opts); after(()
   await r.p.waitForTimeout(500); await r.p.evaluate(() => { const c = $('#coach'); if (c) c.hidden = true; $('#homeBtn').click(); }); await r.p.waitForTimeout(900); return r; };
 const top = (p, s) => p.evaluate(s => { const e = document.querySelector(s); if (!e || !e.getBoundingClientRect().height) return null; return Math.round(e.getBoundingClientRect().top); }, s);
 
-test('computers: a sidebar (start, learn) beside the projects (recent, then templates)', { timeout: 180_000 }, async () => {
+test('computers: one window in the middle, new on the left, recent on the right, actions under them', { timeout: 180_000 }, async () => {
   const { p, errs } = await home(2);
-  const box = s => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right) }; }, s);
-  const side = await box('.hm-side'), nw = await box('#mcNew'), tut = await box('#mcTut'), foc = await box('#mcFocus'), rec = await box('#mcRecent'), tpl = await box('#hmTpls');
-  assert.ok(nw.r <= side.r && tut.r <= side.r, 'start and learn sit in the sidebar');
-  assert.ok(rec.l >= side.r && tpl.l >= side.r, 'projects sit beside it');
-  assert.ok(nw.t < foc.t && foc.t < tut.t, 'learn links stack under the start buttons');
-  assert.ok(rec.t < tpl.t, 'recent first, templates under it');
+  const box = s => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; }, s);
+  const win = await box('#mcMain'), nw = await box('#mcNew'), tut = await box('#mcTut'), rec = await box('#mcRecentS'), tpl = await box('#hmTplS');
+  assert.ok(Math.abs((win.l + win.r) / 2 - 720) <= 2 && Math.abs((win.t + win.b) / 2 - 450) <= 2, 'the window sits in the middle ' + JSON.stringify(win));
+  assert.ok(tpl.r <= rec.l + 1 && tpl.t === rec.t, 'templates beside recent');
+  assert.ok(nw.t >= rec.b - 1 && tut.t > nw.t, 'start buttons, then learn links, under them');
   await p.screenshot({ path: path.join(OUT, 'home-desk.png') }); assert.deepEqual(errs, []);
 });
 
-test('recent is a grid of small tiles', { timeout: 180_000 }, async () => {
+test('recent is a list of rows', { timeout: 180_000 }, async () => {
   const { p } = await home(3);
   const tiles = await p.evaluate(() => [...document.querySelectorAll('#mcRecent .hm-prow')].map(e => { const r = e.getBoundingClientRect(); return { t: Math.round(r.top), w: Math.round(r.width), img: !!e.querySelector('img,.hm-noth'), name: e.querySelector('.hm-pt b').textContent }; }));
-  assert.equal(tiles.length, 3); assert.equal(tiles[0].t, tiles[1].t, 'tiles sit side by side'); assert.ok(tiles.every(x => x.w <= 260 && x.img));
+  assert.equal(tiles.length, 3); assert.ok(tiles[1].t > tiles[0].t && tiles[2].t > tiles[1].t, 'rows stack'); assert.ok(tiles.every(x => x.w === tiles[0].w));
   await p.click('#mcRecent .hm-prow:nth-child(2) [data-open]'); await p.waitForTimeout(900);
   assert.equal(await p.evaluate(() => $('#startScreen').hidden), true);
 });
@@ -41,7 +40,7 @@ test('no projects shows templates right away', { timeout: 180_000 }, async () =>
   const { b, p } = await open(BIG); after(() => b.close());
   await p.getByText('프로', { exact: true }).click(); await p.waitForTimeout(600);
   assert.equal(await p.evaluate(() => $('#mcRecentS').hidden), true);
-  assert.ok(await top(p, '#hmTpls') !== null && await top(p, '#hmTpls') < 400);
+  assert.ok(await top(p, '#hmTpls') !== null && await top(p, '#hmTpls') < 500);
 });
 
 test('long names are cut, not widened', { timeout: 180_000 }, async () => {
@@ -87,6 +86,6 @@ test('the tile menu stays inside the recent row on phones', { timeout: 180_000 }
 test('phone home has no sideways scroll', { timeout: 180_000 }, async () => {
   const { p } = await home(3, { device: 'iPhone 13' });
   assert.ok(await p.evaluate(() => { const m = $('#startScreen'); return m.scrollWidth <= m.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1; }));
-  assert.ok(await p.evaluate(() => document.querySelector('#mcRecent .hm-prow').getBoundingClientRect().width <= 160), 'phone tiles stay small');
+  assert.ok(await p.evaluate(() => { const r = $('#mcMain').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }), 'the window fits on the screen');
   await p.screenshot({ path: path.join(OUT, 'home-phone.png') });
 });
