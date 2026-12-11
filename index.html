@@ -2307,6 +2307,33 @@ html.scouting .rothint{display:none!important}
   #stageInfo .chipi b{font-size:12px}
   .fab.fsbtn{width:40px!important;height:40px!important;min-height:40px!important;border-radius:4px!important;box-shadow:none!important;border:0!important;background:color-mix(in srgb,var(--sheet) 80%,transparent)!important}
 }
+
+/* start screen, pro pass: no boxed logo, no big filled cards; rows, hairlines, small labels, the accent only on the main action */
+.hm-id .hm-mark,.mc-brand .hm-mark{background:transparent!important;border:0!important;width:auto!important;height:auto!important}
+.hm-id .hm-mark svg,.mc-brand .hm-mark svg{width:22px;height:22px}
+.hm-id b{letter-spacing:.14em;font-size:15px}
+.hm-navh,.hm-sec-h h2,.mc-mode h2{font:600 11px var(--f-body)!important;letter-spacing:.08em;color:var(--muted)!important;text-transform:uppercase}
+.mc-mode h2{margin:28px 0 8px}
+.mc-mode .hm-ver,.mc .mc-ver{font-family:var(--f-mono)}
+.mc .mc-pick b{font-size:15px;font-weight:600} .mc .mc-pick span{font-size:12px;color:var(--ink2)}
+.hm-side .hm-act{height:36px!important;min-height:36px!important;border:0!important;background:transparent!important;border-radius:4px!important;padding:0 10px!important;font-size:13px}
+.hm-side .hm-act:hover{background:var(--raise)!important}
+.hm-side .hm-act.primary{background:var(--accent)!important;color:var(--accent-ink)!important;margin-bottom:6px}
+.hm-side .hm-act.primary:hover{background:color-mix(in srgb,var(--accent) 88%,#fff)!important}
+#hmTpls .hm-tchip{height:44px;font-size:13px}
+#hmTpls .hm-tchip svg{color:var(--ink2)}
+@media (max-width:999px),(max-height:559px){
+  .hm-actions{display:flex!important;gap:0!important;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .hm-actions .hm-act{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-height:76px!important;height:auto!important;padding:10px 4px!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--ink)!important;font-size:13px}
+  .hm-actions .hm-act{flex:1 1 0!important;min-width:0!important;grid-column:auto!important;box-shadow:none!important;outline:0;margin:0!important;border-width:0!important}
+  .hm-actions .hm-act + .hm-act{box-shadow:inset 1px 0 0 var(--line)!important}
+  .hm-actions .hm-act b{font-weight:500;font-size:13px}
+  .hm-actions .hm-act small{display:none!important}
+  .hm-actions .hm-act.primary{background:transparent!important;color:var(--accent)!important}
+  .hm-actions .hm-act.primary b{color:var(--ink)}
+  .hm-actions .hm-act svg{width:22px!important;height:22px!important}
+  .hm-actions .hm-act:active{background:var(--raise)!important}
+}
 }
 </style>
 </head>
