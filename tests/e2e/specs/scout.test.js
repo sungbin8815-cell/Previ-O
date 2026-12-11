@@ -76,7 +76,18 @@ test('현장 카메라: camera, codec, lens and aspect; the frame against the ph
   assert.ok(pick.n > 1);
   await p.waitForTimeout(200);
   const bar = await p.evaluate(() => [$('#scRig1').textContent, $('#scRig2').textContent, sc.f]);
-  assert.match(bar[0], /\| {2}2\.39:1$/); assert.ok(bar[2] >= pick.range[0] && bar[2] <= pick.range[1], 'focal kept inside the zoom ' + bar[2]);
+  assert.match(bar[0], / · 2\.39:1$/); assert.ok(bar[2] >= pick.range[0] && bar[2] <= pick.range[1], 'focal kept inside the zoom ' + bar[2]);
+  // the picker by taps: a brand, then its camera; the lens tab, a brand and a set; the aspect tab
+  await p.click('#scRig [data-rt="cam"]'); await p.click('#scRig [data-rb="ARRI"]');
+  const arri = await p.evaluate(() => $('#scRig [data-rc]').dataset.rc); await p.click(`#scRig [data-rc="${arri}"]`);
+  assert.equal(await p.evaluate(() => scS().b), 'ARRI');
+  await p.screenshot({ path: path.join(OUT, 'scout-picker-cam.png') });
+  assert.ok(await p.evaluate(() => $('#scRBody .brands').children.length < 40 && $('#scRBody .sc-rcol:not(.brands)').children.length < 60), 'short lists');
+  await p.click('#scRig [data-rt="lens"]'); await p.click('#scRig [data-rlb="Cooke"]'); const ck = await p.evaluate(() => $('#scRig [data-rk]').dataset.rk); await p.click(`#scRig [data-rk="${ck}"]`);
+  await p.click('#scRig [data-rt="asp"]'); await p.click('#scRig [data-ra="1.85:1"]');
+  assert.deepEqual(await p.evaluate(() => [sc.kit, sc.aspK, $('#scRtAsp').textContent]), [ck, '1.85:1', '1.85:1']);
+  await p.screenshot({ path: path.join(OUT, 'scout-picker.png') });
+  await p.evaluate(() => { $('#scKit').value = KITS.find(k => k.type === 'zoom').id; $('#scKit').dispatchEvent(new Event('change')); $('#scAsp').value = '2.39:1'; $('#scAsp').dispatchEvent(new Event('change')); });
   // ‹ › and dragging the number: a zoom moves anywhere in its range
   const f0 = await p.evaluate(() => sc.f); await p.click('#scFp'); const f1 = await p.evaluate(() => sc.f); assert.ok(f1 > f0 || f0 === pick.range[1]);
   const fb = await p.evaluate(() => { const r = $('#scF').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
@@ -140,6 +151,19 @@ test('현장 카메라: guides, false colour, an imported look, photo and video'
   const ph = await p.evaluate(async () => { const b = sc.lastBlob, im = await createImageBitmap(b), c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
     return { type: b.type, w: im.width, h: im.height, mid: [...x.getImageData(im.width >> 1, im.height >> 2, 1, 1).data.slice(0, 3)], asp: sc.asp }; });
   assert.equal(ph.type, 'image/jpeg'); assert.ok(ph.mid.every(v => v > 220), JSON.stringify(ph));
+  // ... and onto the open shot, with the lens; the storyboard shows it and can drop it; a share link leaves it out
+  const ref = await p.evaluate(() => { const r = cur().ref; return r && [r.img.slice(0, 15), r.lens, r.asp === sc.aspK]; });
+  assert.ok(ref && ref[0] === 'data:image/jpeg' && ref[2], JSON.stringify(ref));
+  assert.equal(await p.evaluate(() => { const h = boardRow(cur(), state.sel); return /class="bref"/.test(h); }), true);
+  // other lenses of the set as frames; a tap on one's number switches to it
+  await p.evaluate(() => { sc.kit = KITS.find(k => k.type === 'prime' && k.f.includes(35) && k.f.includes(50) && k.f.includes(25)).id; sc.f = 35; sc.L = null; sc.opt.g.lenses = true; scTool(null); }); await p.waitForTimeout(300);
+  const mk = await p.evaluate(() => sc.marks.map(m => [m.f, Math.round(m.x + 4), Math.round(m.y + 10)]));
+  assert.ok(mk.length >= 2 && mk.some(m => m[0] === 50) && mk.some(m => m[0] < 35), JSON.stringify(mk));
+  const m50 = mk.find(m => m[0] === 50), vr = await p.evaluate(() => { const r = $('#scView').getBoundingClientRect(); return [r.left, r.top]; });
+  await p.mouse.click(vr[0] + m50[1] + 6, vr[1] + m50[2]); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => sc.f), 50);
+  await p.screenshot({ path: path.join(OUT, 'scout-lenses.png') });
+  await p.evaluate(() => { sc.opt.g.lenses = false; scTool('look'); });
   // video: record, then stop
   await p.click('#scout [data-m="video"]'); await p.evaluate(() => { sc.lastBlob = null; }); await p.click('#scShot'); await p.waitForTimeout(1800);
   assert.equal(await p.evaluate(() => !$('#scRec').hidden && !!sc.rec), true);
