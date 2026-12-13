@@ -2449,6 +2449,8 @@ html.scouting .rothint{display:none!important}
 .sc-galone footer{display:flex;justify-content:flex-end;gap:8px;padding:8px 12px;border-top:1px solid var(--line);flex:none}
 .sc-galone .sc-b{min-width:96px} .sc-bp{background:var(--accent);border-color:var(--accent);color:#fff}
 html.simple .mc-main.home.v2 .hm-actions .hm-act[data-pro]{display:none!important}
+/* home: 새 프로젝트 and 불러오기 moved into 새로 시작; the bar keeps 현장 카메라 and 포커스 연습 */
+.hm-actions #mcNew,.hm-actions #mcLoad{display:none!important}
 }
 </style>
 </head>
@@ -2850,10 +2852,10 @@ html.simple .mc-main.home.v2 .hm-actions .hm-act[data-pro]{display:none!importan
         <button class="hm-act primary" id="mcNew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>새 프로젝트</b><small id="mcNewT">템플릿 · 세트 프리셋</small></button>
         <button class="hm-act" id="mcLoad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>불러오기</b><small id="mcLoadT">저장한 프로젝트</small></button>
         <button class="hm-act hm-scout" id="msScout" data-pro><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>현장 카메라</b></button>
+        <button class="hm-act" id="mcFocus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M20.5 12h-3"/></svg><b>포커스 연습</b></button>
       </section>
       <section class="hm-sec hm-linksec" aria-label="배우기"><h2 class="hm-navh">배우기</h2>
         <div class="hm-list hm-links">
-          <button class="hm-row" id="mcFocus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M20.5 12h-3"/></svg><span>포커스 연습</span><i aria-hidden="true">›</i></button>
           <button class="hm-row" id="mcTut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5l9-4.5 9 4.5-9 4.5zM6.5 11.2v4.3c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5v-4.3"/></svg><span>튜토리얼</span><i aria-hidden="true">›</i></button>
           <button class="hm-row" id="mcHelp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 16.8v.2"/></svg><span>도움말 · 조작 가이드</span><i aria-hidden="true">›</i></button>
         </div>
@@ -9900,8 +9902,12 @@ const TPL_ICON = { blank: '<path d="M12 5v14M5 12h14"/>', film: '<rect x="3" y="
 $('#mcTpls').innerHTML = Object.entries(TEMPLATES).map(([k, t]) => `<button class="hm-tpl" data-tpl="${k}"><i aria-hidden="true"><svg viewBox="0 0 24 24">${TPL_ICON[k]}</svg></i><b>${t.name}</b><small>${t.desc}</small></button>`).join('');
 $('#mcTpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (b) newProject(null, b.dataset.tpl); });
 // the home's template line: the same templates in one row, starting a project the same way; the last chip opens the full 새 프로젝트 panel
-$('#hmTpls').innerHTML = Object.entries(TEMPLATES).map(([k, t]) => `<button class="hm-tchip" data-tpl="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${TPL_ICON[k] || TPL_ICON.blank || ''}</svg>${t.name}</button>`).join('') + '<button class="hm-tchip more" data-tmore>세트 프리셋 · 더 보기</button>';
-$('#hmTpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (b) return newProject(null, b.dataset.tpl); if (e.target.closest('[data-tmore]')) $('#mcNew').click(); });
+// 새로 시작: blank project, set presets, load. Ad and MV templates stay in the 새 프로젝트 panel.
+const HM_ICO = { sets: '<path d="M3 10.5L12 4l9 6.5V20H3z"/><path d="M9 20v-6h6v6"/>', load: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>' };
+$('#hmTpls').innerHTML = `<button class="hm-tchip" data-tpl="blank"><svg viewBox="0 0 24 24" aria-hidden="true">${TPL_ICON.blank || ''}</svg>${TEMPLATES.blank.name}</button>`
+  + `<button class="hm-tchip" data-tsets><svg viewBox="0 0 24 24" aria-hidden="true">${HM_ICO.sets}</svg>세트 프리셋</button>`
+  + `<button class="hm-tchip" data-tload><svg viewBox="0 0 24 24" aria-hidden="true">${HM_ICO.load}</svg>불러오기</button>`;
+$('#hmTpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (b) return newProject(null, b.dataset.tpl); if (e.target.closest('[data-tsets]')) return $('#mcSetsBtn').click(); if (e.target.closest('[data-tload]')) $('#mcLoad').click(); });
 // tutorial on / off from the home's settings menu (the same switch as the tutorial card's)
 function mcTutSync() { const b = $('#mcTutOff'); if (b) b.textContent = tutOff ? '튜토리얼 켜기' : '튜토리얼 끄기'; } // a function: setTut may run before this line
 $('#mcTutOff').addEventListener('click', () => { setTut(tutOff); mcTutSync(); mcMenu(false); }); mcTutSync();

@@ -13,7 +13,7 @@ const top = (p, s) => p.evaluate(s => { const e = document.querySelector(s); if 
 test('computers: one window in the middle, new on the left, recent on the right, actions under them', { timeout: 180_000 }, async () => {
   const { p, errs } = await home(2);
   const box = s => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; }, s);
-  const win = await box('#mcMain'), nw = await box('#mcNew'), tut = await box('#mcTut'), rec = await box('#mcRecentS'), tpl = await box('#hmTplS');
+  const win = await box('#mcMain'), nw = await box('#mcFocus'), tut = await box('#mcTut'), rec = await box('#mcRecentS'), tpl = await box('#hmTplS');
   assert.ok(Math.abs((win.l + win.r) / 2 - 720) <= 2 && Math.abs((win.t + win.b) / 2 - 450) <= 2, 'the window sits in the middle ' + JSON.stringify(win));
   assert.ok(tpl.r <= rec.l + 1 && tpl.t === rec.t, 'templates beside recent');
   assert.ok(nw.t >= rec.b - 1 && tut.t > nw.t, 'start buttons, then learn links, under them');
@@ -31,7 +31,10 @@ test('recent is a list of rows', { timeout: 180_000 }, async () => {
 test('a template on the home starts a project', { timeout: 180_000 }, async () => {
   const { p } = await home(1);
   const n0 = await p.evaluate(() => projects().length), k = await p.evaluate(() => document.querySelector('#hmTpls [data-tpl]').dataset.tpl);
-  assert.equal(await p.evaluate(() => document.querySelectorAll('#hmTpls [data-tpl]').length), await p.evaluate(() => Object.keys(TEMPLATES).length));
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#hmTpls .hm-tchip')].map(b => b.textContent.trim())), ['빈 프로젝트', '세트 프리셋', '불러오기']);
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.hm-actions .hm-act')].filter(b => b.getBoundingClientRect().width).map(b => b.textContent.trim())), ['현장 카메라', '포커스 연습']);
+  await p.click('#hmTpls [data-tsets]'); assert.equal(await p.evaluate(() => $('#mcSetP').hidden), false); await p.evaluate(() => mcShow('mcMain'));
+  await p.click('#hmTpls [data-tload]'); assert.equal(await p.evaluate(() => $('#mcLoadP').hidden), false); await p.evaluate(() => mcShow('mcMain'));
   await p.click(`#hmTpls [data-tpl="${k}"]`); await p.waitForTimeout(1200);
   assert.equal(await p.evaluate(() => $('#startScreen').hidden), true); assert.equal(await p.evaluate(() => projects().length), n0 + 1);
 });
