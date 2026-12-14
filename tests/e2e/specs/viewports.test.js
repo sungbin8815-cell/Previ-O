@@ -8,14 +8,14 @@ const hideCoach = p => p.evaluate(() => { $('#coach').hidden = true; });
 const rect = (p, sel) => p.evaluate(s => { const e = document.querySelector(s); if (!e || e.hidden || !e.offsetParent && getComputedStyle(e).position !== 'fixed') return null; const r = e.getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; }, sel);
 const inside = (a, b) => a && b && a.l >= b.l - 1 && a.t >= b.t - 1 && a.l + a.w <= b.l + b.w + 1 && a.t + a.h <= b.t + b.h + 1;
 
-test('three views: 3D left and largest, top right, camera bottom right', { timeout: 180_000 }, async () => {
+test('three views: 3D left at full height, top right, camera bottom right', { timeout: 180_000 }, async () => {
   const { b, p, errs } = await open(BIG); after(() => b.close());
   await blank(p, true); await hideCoach(p); await p.waitForTimeout(400);
   const r = {};
   r.start = await p.evaluate(() => ({ vp: vpLay, vp3: $('#app').classList.contains('vp3') }));
   const st = await rect(p, '#stage'), f0 = await rect(p, '.vpframe[data-vpi="0"]'), f1 = await rect(p, '.vpframe[data-vpi="1"]'), f2 = await rect(p, '.vpframe[data-vpi="2"]');
   assert.equal(r.start.vp, '3'); assert.equal(r.start.vp3, true);
-  assert.ok(f0.w > f1.w, 'the 3D pane is the largest'); assert.equal(f0.l, st.l);
+  assert.ok(f0.h > f1.h && f2.w > f0.w, '3D runs full height; the top and camera column is wider (the camera is looked at most)'); assert.equal(f0.l, st.l);
   assert.ok(f1.t < f2.t); assert.equal(f1.l, f2.l);
   assert.ok(inside(await rect(p, '#worldwrap'), f0), '3D in pane 0');
   assert.ok(inside(await rect(p, '#world2wrap'), f1), 'top in pane 1');

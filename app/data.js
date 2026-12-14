@@ -841,7 +841,7 @@ const propEnv = {};
 /* ---------- 3D set view ---------- */
 const viewer = { tx: 0, ty: 1, tz: -1.5, az: 235, el: 28, dist: 9, fov: 30 };
 const vpRoom = () => !phone.matches && !shortH.matches && innerWidth >= 1000 && innerHeight >= 560;
-const VP = { panes: [{ view: '3d', v: {}, grid: true }, { view: 'top', v: {}, grid: true }, { view: 'cam', v: {}, grid: true }], act: 0, hot: 0, split: { x: 0.56, y: 0.56 }, max: null };
+const VP = { panes: [{ view: '3d', v: {}, grid: true }, { view: 'top', v: {}, grid: true }, { view: 'cam', v: {}, grid: true }], act: 0, hot: 0, split: { x: 0.45, y: 0.5 }, max: null };
 const VP_HEAD = 28, VP_GAP = 4, vpClamp = (v, a, b, d) => Math.max(a, Math.min(b, isFinite(+v) && v !== null ? +v : d));
 const vpCamPane = () => VP.panes.findIndex(q => q.view === 'cam');
 const small = () => phone.matches || shortH.matches;

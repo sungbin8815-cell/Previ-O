@@ -171,8 +171,25 @@ test('a tap on a light or a person turns the open panel to it; a new light far o
   const ap = await at('subj', 'A'); assert.ok(ap, 'person handle found'); await p.mouse.click(ap.x, ap.y); await p.waitForTimeout(400);
   assert.equal(await p.evaluate(() => pane), 'person', 'tapping a person opens the person panel');
   const r = await p.evaluate(() => { const d0 = viewer.dist; const l = { id: 'Lfar', fx: shotLights()[0].fx, x: 9, y: 2, z: 7, track: null, dim: 50, pan: 0, tilt: -20 }; shotLights().push(l); topShow(l); return { d0 }; });
-  await p.waitForTimeout(1500); // the view flies out; frames are slow in a headless browser
+  // the view flies out; frames are slow in a headless browser, so wait for it to land
+  await p.waitForFunction(() => { const sz = wsz || sizeWorld(), k = Math.min(sz.W, sz.H) / Math.max(sz.W, sz.H * 0.8) * Math.tan(viewer.fov * DEG); return Math.max(Math.abs(9 - viewer.tx), Math.abs(7 - viewer.tz)) < viewer.dist * k; }, null, { timeout: 8000 }).catch(() => {});
   const after = await p.evaluate(() => { const sz = wsz || sizeWorld(), k = Math.min(sz.W, sz.H) / Math.max(sz.W, sz.H * 0.8) * Math.tan(viewer.fov * DEG); return { d: viewer.dist, inside: Math.max(Math.abs(9 - viewer.tx), Math.abs(7 - viewer.tz)) < viewer.dist * k }; });
-  assert.ok(after.d > r.d0, 'the top view widens'); assert.equal(after.inside, true, 'the new light is in view ');
+  assert.ok(after.d > r.d0, 'the top view widens'); assert.equal(after.inside, true, 'the new light is in view');
+  assert.deepEqual(errs, []);
+});
+
+test('the quick shot row under the camera picture: who, size, lens, angle in one row, never on the picture', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(true);
+  await p.evaluate(() => { const s = cur(); s.B.on = true; s.B.x = 1; s.B.z = 0.5; changed(true, true); }); await p.waitForTimeout(800);
+  const box = () => p.evaluate(() => { const b = $('#quickBar').getBoundingClientRect(), v = $('#view').getBoundingClientRect(), f = $('#vf').getBoundingClientRect(); return { shown: !$('#quickBar').hidden && b.height > 0, h: b.height, below: b.top >= v.bottom - 1, inside: b.left >= f.left && b.right <= f.right && b.bottom <= f.bottom }; });
+  let b = await box(); assert.equal(b.shown, true); assert.ok(b.h < 40, 'one row: ' + b.h); assert.equal(b.below, true, 'under the picture'); assert.equal(b.inside, true);
+  await p.click('#quickBar [data-qaim="B"]'); await p.waitForTimeout(700); assert.equal(await p.evaluate(() => cur().afT), 'B', 'B is aimed at and in focus');
+  await p.click('#quickBar [data-qsize="CU"]'); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => { const s = cur(); return autoSize(s, optics(s)); }), 'CU');
+  await p.click('#quickBar [data-qangle="LOW"]'); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => autoAngle(cur()).k), 'LOW');
+  await p.click('#quickBar [data-qf="50"]'); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => cur().f), 50);
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#quickBar [aria-pressed="true"]')].map(x => x.textContent)).then(a => a.includes('B') && a.includes('로우')), true, 'the row shows the shot');
+  await p.click('#vpLay [data-vp="1"]'); await p.waitForTimeout(400); await p.evaluate(() => setMode('mon')); await p.waitForTimeout(800);
+  b = await box(); assert.equal(b.shown, true, 'one view: the monitor has it too'); assert.equal(b.below, true);
+  await p.evaluate(() => setMode('3d')); await p.waitForTimeout(500); assert.equal((await box()).shown, false, 'not over the 3D view');
   assert.deepEqual(errs, []);
 });

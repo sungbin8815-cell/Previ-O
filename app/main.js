@@ -776,10 +776,24 @@ function shotPickHtml(pro) { const sizes = SIZE_ORDER; // every size in both mod
     <div class="sprow" role="group" aria-label="앵글">${SHOT_ANGLES.map(([k, n]) => `<button type="button" data-sangle="${k}" aria-pressed="false">${n}</button>`).join('')}<button type="button" data-sdutch aria-pressed="false">더치</button></div>
     <div class="sprow"><button type="button" data-sphoto><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>사진으로 구도</button><button type="button" data-sref aria-pressed="false" hidden>사진 겹치기</button></div></div>`; }
 function syncShotPick() { const s = cur(); if (!s) return; let sz = null, an = null; try { sz = autoSize(s, optics(s)); an = autoAngle(s); } catch (e) {}
+  syncQuick(s, sz, an);
   document.querySelectorAll('[data-ssize]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ssize === sz));
   document.querySelectorAll('[data-sangle]').forEach(b => b.setAttribute('aria-pressed', !!an && b.dataset.sangle === an.k));
   document.querySelectorAll('[data-sdutch]').forEach(b => b.setAttribute('aria-pressed', !!an && an.dutch)); }
 
+/* the shot in one row under the camera picture: who (aims and focuses), how big, which lens, what angle. The right panel holds the
+   same choices with more; this row is for making shot after shot without crossing the screen. Computers only. */
+const QB_F = [24, 35, 50, 85], QB_ANG = ['EYE', 'HIGH', 'LOW'], QB_SIZE = ['WS', 'FS', 'MLS', 'MS', 'MCU', 'CU']; // the usual few; the panel has every lens and angle
+function quickLenses() { const out = []; for (const f of QB_F) { const g = roundF(kitF(f)); if (!out.some(x => Math.abs(Math.log(x / g)) < 0.08)) out.push(g); } return out; }
+function syncQuick(s, sz, an) { const el = $('#quickBar'); if (!el) return; const show = !small() && !$('#vf').hidden && view === 'edit'; if (el.hidden === show) { el.hidden = !show; vsz = null; requestAnimationFrame(() => renderAll()); } if (!show) return;
+  const who = subjKeys(s), lens = quickLenses(), sig = who.join() + '|' + lens.join();
+  if (el.dataset.sig !== sig) { el.dataset.sig = sig; vsz = null; const g = (n, h) => `<span class="qg" role="group" aria-label="${n}">${h}</span>`;
+    el.innerHTML = g('인물', who.map(k => `<button type="button" data-qaim="${k}" aria-pressed="false" title="${esc(castOf(k).name || k)} 바라보고 초점 맞추기">${k}</button>`).join(''))
+      + g('샷 크기', QB_SIZE.map(k => `<button type="button" data-qsize="${k}" aria-pressed="false" title="${SIZES[k].ko}">${k}</button>`).join(''))
+      + g('렌즈', lens.map(f => `<button type="button" data-qf="${f}" aria-pressed="false" title="${fmt(f, f < 10 ? 1 : 0)}mm">${fmt(f, f < 10 ? 1 : 0)}</button>`).join(''))
+      + g('앵글', SHOT_ANGLES.filter(([k]) => QB_ANG.includes(k)).map(([k, n]) => `<button type="button" data-qangle="${k}" aria-pressed="false" title="${n}">${n.replace('아이 레벨', '아이')}</button>`).join('')); }
+  const ak = afKey(s); el.querySelectorAll('button').forEach(b => { const d = b.dataset;
+    b.setAttribute('aria-pressed', d.qaim ? d.qaim === ak : d.qsize ? d.qsize === sz : d.qf ? Math.abs(+d.qf - s.f) < 0.05 : !!an && d.qangle === an.k); }); }
 function labOf(r, g, b) { const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }, R = lin(r), G = lin(g), Bb = lin(b);
   const X = (0.4124 * R + 0.3576 * G + 0.1805 * Bb) / 0.95047, Y = 0.2126 * R + 0.7152 * G + 0.0722 * Bb, Z = (0.0193 * R + 0.1192 * G + 0.9505 * Bb) / 1.08883, f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
   return [116 * f(Y) - 16, 500 * (f(X) - f(Y)), 200 * (f(Y) - f(Z))]; }
@@ -2809,7 +2823,7 @@ let vpLay = (() => { try { const v = localStorage.getItem('previo.vp'); if (v ==
 const multi = () => vpLay === '3' && vpRoom(), vp3 = multi;
 function vpLoad() { try { const o = JSON.parse(localStorage.getItem('previo.vpstate') || 'null'); if (!o) return;
     if (Array.isArray(o.panes) && o.panes.length === 3) o.panes.forEach((q, i) => { VP.panes[i].grid = q.grid !== false; }); // the views themselves are fixed: 3D, top, camera
-    if (o.split) { VP.split.x = vpClamp(o.split.x, 0.3, 0.8, 0.56); VP.split.y = vpClamp(o.split.y, 0.2, 0.8, 0.56); } } catch (e) {}
+    if (o.split) { VP.split.x = vpClamp(o.split.x, 0.3, 0.8, 0.45); VP.split.y = vpClamp(o.split.y, 0.2, 0.8, 0.5); } } catch (e) {}
   VP.act = VP.hot = Math.max(0, VP.panes.findIndex(q => q.view !== 'cam')); }
 function vpSave() { try { localStorage.setItem('previo.vpstate', JSON.stringify({ panes: VP.panes.map(q => ({ view: q.view, grid: q.grid })), split: VP.split })); } catch (e) {} }
 vpLoad();
@@ -3746,7 +3760,9 @@ function sizeView() {
   // the frame is as large as the stage allows at the shot's aspect ratio; the controls float over the edges
   // the readouts (shot, lens, focus, depth of field…) run in a strip above and one below the picture, never on it: keep room for both
   const hudH = 25 + 19; // status line above + readout line below
-  const maxW = side ? (dock ? st.clientWidth - dw - 12 : st.clientWidth) : st.clientWidth - (phone.matches ? 0 : 16), maxH = (side ? st.clientHeight : dock ? st.clientHeight - dh - 12 : st.clientHeight - (phone.matches ? 150 : 16)) - hudH;
+  // the quick shot row sits under the picture, never on it: the picture gives up the room it takes
+  const qb = $('#quickBar'), qbH = qb && !qb.hidden ? qb.offsetHeight + 10 : 0; st.style.paddingBottom = qbH ? qbH + 'px' : '';
+  const maxW = side ? (dock ? st.clientWidth - dw - 12 : st.clientWidth) : st.clientWidth - (phone.matches ? 0 : 16), maxH = (side ? st.clientHeight : dock ? st.clientHeight - dh - 12 : st.clientHeight - (phone.matches ? 150 : 16)) - hudH - qbH;
   // with false colour on, keep a gutter on each side wide enough for its key, so the key never sits on the picture
   const fcPad = showFC && !phone.matches && !dock ? 2 * 84 : 0;
   let W = Math.min(maxW, st.clientWidth - fcPad), H = W / asp; if (H > maxH) { H = maxH; W = H * asp; }
@@ -5330,7 +5346,7 @@ let vpEmptyDown = false; wcv.addEventListener('pointerdown', () => { vpEmptyDown
 wcv.addEventListener('dblclick', () => { if (multi() && vpEmptyDown) vpMax(VP.act); });
 // splitters between the panes: drag (or arrow keys) within 0.3–0.8 across and 0.2–0.8 down, kept on the device
 document.querySelectorAll('.vpsplit').forEach(sp => { const ax = sp.dataset.axis; let on = false, raf = 0;
-  const set = v => { VP.split[ax] = +(ax === 'x' ? vpClamp(v, 0.3, 0.8, 0.56) : vpClamp(v, 0.2, 0.8, 0.56)).toFixed(3); if (!raf) raf = requestAnimationFrame(() => { raf = 0; vpLayout(); wsz = null; vsz = null; renderAll(); }); };
+  const set = v => { VP.split[ax] = +(ax === 'x' ? vpClamp(v, 0.3, 0.8, 0.45) : vpClamp(v, 0.2, 0.8, 0.5)).toFixed(3); if (!raf) raf = requestAnimationFrame(() => { raf = 0; vpLayout(); wsz = null; vsz = null; renderAll(); }); };
   sp.addEventListener('pointerdown', e => { on = true; sp.classList.add('on'); sp.setPointerCapture(e.pointerId); e.preventDefault(); });
   sp.addEventListener('pointermove', e => { if (!on) return; const r = $('#stage').getBoundingClientRect(); set(ax === 'x' ? (e.clientX - r.left - VP_GAP / 2) / (r.width - VP_GAP) : (e.clientY - r.top - VP_GAP / 2) / (r.height - VP_GAP)); });
   const end = () => { if (!on) return; on = false; sp.classList.remove('on'); vpSave(); }; sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end);
@@ -6490,6 +6506,8 @@ $('#pmApply').onclick = () => { if (pm.pts.length >= 2) markApply({ top: pm.pts[
 $('#photoIn').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; const rd = new FileReader(); rd.onload = () => photoUse(rd.result).catch(er => { console.warn(er); toast('사진을 읽지 못했어요'); }); rd.readAsDataURL(f); });
 $('#drawer').addEventListener('click', e => { const b = e.target.closest('[data-ssize],[data-sangle],[data-sdutch]'); if (!b) return;
   if (b.dataset.ssize) shotPlace({ size: b.dataset.ssize }); else if (b.dataset.sangle) shotPlace({ angle: b.dataset.sangle }); else shotPlace({ dutch: b.getAttribute('aria-pressed') !== 'true' }); syncShotPick(); });
+$('#quickBar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.qaim) aimAt(d.qaim); else if (d.qsize) shotPlace({ size: d.qsize }); else if (d.qangle) shotPlace({ angle: d.qangle }); else if (d.qf) { setF(+d.qf); keepDone(); changed(true); } syncShotPick(); });
 $('#drawer').addEventListener('click', e => { if (e.target.closest('[data-sphoto]')) $('#photoIn').click(); else if (e.target.closest('[data-sref]')) refShow($('#refOverlay').hidden); });
 // the camera sheet's tool row presses the camera tools themselves (phone)
 $('#drawer').addEventListener('click', e => { const b = e.target.closest('.ctools [data-proxy]'); if (!b) return; const t = $(b.dataset.proxy); if (t) t.click(); syncCtools(); });

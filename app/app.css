@@ -2199,3 +2199,11 @@ html.simple .mc-main.home.v2 .hm-actions .hm-act[data-pro]{display:none!importan
 .hm-actions #mcNew,.hm-actions #mcLoad{display:none!important}
 .mc-subh{margin:4px 0 0;font:600 11px var(--f-body);letter-spacing:.08em;color:var(--muted)}
 }
+/* the shot in one row under the camera picture (who · size · lens · angle) */
+#quickBar{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:4;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 4px;width:max-content;max-width:calc(100% - 10px);padding:3px;border-radius:10px;background:rgba(17,17,18,.78);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px)}
+#quickBar[hidden]{display:none}
+#quickBar .qg{display:flex;gap:1px} #quickBar .qg + .qg{border-left:1px solid rgba(255,255,255,.14);padding-left:4px}
+#quickBar button{min-width:22px;height:26px;padding:0 3px;border:0;border-radius:6px;background:transparent;color:var(--vf-dim);font-family:var(--f-body);font-size:var(--fs-1);font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer}
+#quickBar button:hover{background:rgba(255,255,255,.08);color:#fff}
+#quickBar button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+#quickBar button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
