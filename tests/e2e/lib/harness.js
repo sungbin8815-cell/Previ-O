@@ -40,7 +40,9 @@ async function start(b, at, opts) {
     let f; try { f = cdnFile(u); } catch (e) { return r.abort().catch(() => {}); } if (!f) return r.fulfill({ body: '', contentType: 'text/css' });
     return r.fulfill({ path: f, contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' } }); });
   p.on('pageerror', e => errs.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errs.push('console: ' + m.text().slice(0, 200)); });
-  await p.goto(`http://localhost:${at}/index.html` + (opts.q || ''), { waitUntil: 'load' }); await p.waitForTimeout(1500);
+  await p.goto(`http://localhost:${at}/index.html` + (opts.q || ''), { waitUntil: 'load' });
+  // ready when the Astryx controls are drawn and the fonts are in (was a flat 1.5 s); a short settle for the first frames
+  await p.waitForFunction(() => !!window.PREVIO_UI && document.fonts.status === 'loaded', null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(400);
   // a click aimed at the app's hidden control lands on the Astryx component drawn in its place
   const axTarget = sel => p.evaluateHandle(sel => { const el = document.querySelector(sel); if (!el || !window.PREVIO_UI) return el;
     const reg = PREVIO_UI.reg; if (reg.has(el)) return reg.get(el).host.querySelector('button, [role=slider], input') || el;
