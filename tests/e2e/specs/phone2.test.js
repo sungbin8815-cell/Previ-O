@@ -23,3 +23,16 @@ test('휴대폰 세로: 패널이 작은 모니터를 가리지 않고, 렌즈 "
     const hit = y => bt.contains(document.elementFromPoint(r.left + r.width / 2, y)); return [hit(r.top - 4), hit(r.bottom + 4)]; }), [true, true], 'arrows take taps just outside their edge');
   assert.deepEqual(errs, []);
 });
+
+test('휴대폰 모니터 모드: 아래 메뉴로 패널을 열어도 화면이 깨지지 않고 모니터가 패널 위에 보인다', { timeout: 180_000 }, async () => {
+  const r = await open({ device: 'iPhone 13' }); after(() => r.b.close()); const p = r.p; await blank(p, true);
+  await p.evaluate(() => setMode('mon')); await p.waitForTimeout(600);
+  for (const k of ['cam', 'light', 'person']) {
+    await p.click(`#rail [data-pane="${k}"]`); await p.waitForTimeout(700);
+    const g = await p.evaluate(() => { const a = $('#app').getBoundingClientRect(), d = $('#drawer').getBoundingClientRect(), v = $('#view').getBoundingClientRect(), n = $('#rail').getBoundingClientRect();
+      return { app: [Math.round(a.top), Math.round(a.height)], inner: innerHeight, view: v.height, above: v.bottom <= d.top + 1, navLow: n.top >= d.bottom - 1, pos: getComputedStyle($('#app')).position }; });
+    assert.equal(g.pos !== 'fixed' || g.app[1] >= g.inner - 2, true, k + ': the app keeps the whole screen');
+    assert.ok(g.view > 120, k + ': the monitor stays visible (' + g.view + ')'); assert.equal(g.above, true, k + ': the monitor sits above the panel'); assert.equal(g.navLow, true, k + ': the menu stays at the bottom');
+    await p.evaluate(() => openPane(null)); await p.waitForTimeout(300); }
+  assert.deepEqual(r.errs, []);
+});

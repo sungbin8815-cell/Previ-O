@@ -3760,7 +3760,7 @@ function sizeView() {
   // sideways phone: the monitor takes the whole stage like the 3D and top views. Upright: full width, with room for the move pad underneath.
   // with a panel open on a phone, the monitor moves into the space the panel leaves, so lens and exposure changes show at once
   const side = shortH.matches, dr = $('#drawer'), dock = (phone.matches || side) && !dr.hidden, dw = 0, dh = 0; // the panel no longer covers the stage on phones: it has its own space
-  $('#app').classList.toggle('dock', dock);
+  $('#app').classList.toggle('mondock', dock); // not 'dock': that is the floating window's class (.dock is position:fixed)
   // the frame is as large as the stage allows at the shot's aspect ratio; the controls float over the edges
   // the readouts (shot, lens, focus, depth of field…) run in a strip above and one below the picture, never on it: keep room for both
   const hudH = 25 + 19; // status line above + readout line below
