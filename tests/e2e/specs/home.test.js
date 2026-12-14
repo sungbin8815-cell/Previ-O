@@ -102,3 +102,21 @@ test('the version follows the published date and saving asks the browser to keep
   await blank(p, true); await p.evaluate(() => save()); await p.waitForTimeout(800);
   assert.equal(await p.evaluate(() => window.__persist), 1);
 });
+
+test('a full backup brings back every project and photo, and only safe pictures', { timeout: 240_000 }, async () => {
+  const { p } = await home(2);
+  await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 64; c.height = 48; c.getContext('2d').fillRect(0, 0, 64, 48);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg')); await galTx('readwrite', s => s.put({ id: 'p1', t: 1, blob, thumb: c.toDataURL('image/jpeg'), meta: { f: '35mm' } })); });
+  await p.click('#mcAll'); assert.equal(await p.evaluate(() => !!$('#mcBackup') && !$('#mcLoadP').hidden), true);
+  const text = await p.evaluate(async () => (await packBackup()).text), o = JSON.parse(text);
+  assert.equal(o.format, 'previo-backup'); assert.equal(o.projects.length, 2); assert.equal(o.photos.length, 1);
+  o.projects[0].row.thumb = 'x" onerror="window.__bad=1'; o.projects.push({ row: { id: 'a"b' }, state: o.projects[1].state });
+  await p.evaluate(async () => { for (const r of projects()) await store.del(r.id); await galTx('readwrite', s => s.clear()); }); assert.equal(await p.evaluate(() => projects().length), 0);
+  await p.setInputFiles('#fileIn', { name: 'b.previo', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(o)) }); await p.waitForTimeout(1500);
+  assert.equal(await p.evaluate(() => projects().length), 2, 'the two good projects come back, the bad id does not');
+  assert.equal(await p.evaluate(() => gal.list.length), 1);
+  assert.equal(await p.evaluate(() => projects().some(r => r.thumb && !r.thumb.startsWith('data:image/'))), false);
+  await p.evaluate(() => showStart()); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => window.__bad), undefined);
+  await p.setInputFiles('#fileIn', { name: 'b.previo', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(o)) }); await p.waitForTimeout(1500);
+  assert.equal(await p.evaluate(() => projects().length), 2, 'restoring twice adds nothing');
+});

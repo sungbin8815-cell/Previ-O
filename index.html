@@ -2899,7 +2899,7 @@ html.simple .mc-main.home.v2 .hm-actions .hm-act[data-pro]{display:none!importan
   <div class="mc-panel" id="mcLoadP" hidden>
     <h2><span class="si"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="17" r="1.6"/><circle cx="7" cy="12" r="1.6"/><circle cx="17" cy="12" r="1.6"/></svg></span>프로젝트 불러오기</h2>
     <div class="mc-list" id="mcList"></div>
-    <div class="mc-row"><button class="sbtn center" id="mcImport"><b>파일에서 가져오기</b></button></div>
+    <div class="mc-row"><button class="sbtn center" id="mcImport"><b>파일에서 가져오기</b></button><button class="sbtn center" id="mcBackup"><b>전체 백업 받기</b></button></div>
     <div class="mc-row"><button class="sbtn center" id="mcDel" disabled><b>삭제</b></button><button class="sbtn primary center" id="mcOpen" disabled><b>열기</b></button></div>
     <div class="mc-row"><button class="sbtn center" data-back><b>돌아가기</b></button></div>
   </div>
@@ -9854,7 +9854,30 @@ async function shareFile() { const file = new File([packProject()], fileName(), 
   if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: state.title }); } catch (e) { if (e.name !== 'AbortError') exportFile(); } }
   else { exportFile(); toast('이 브라우저는 파일 공유를 지원하지 않아 다운로드로 저장했어요'); } }
 function readProjectFile(text) { const o = JSON.parse(text), p = o && (o.project || o); if (!p || !Array.isArray(p.shots) || !p.shots.length) throw new Error('not a project'); return p; }
-async function importFile(f) { let p; try { p = readProjectFile(await f.text()); } catch (e) { toast('PREVIO(프레임콘티) 프로젝트 파일이 아니에요'); return; }
+/* ---------- full backup: every project and every field-camera photo in one file, restored without touching what is already here ---------- */
+const blobURL = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(b); });
+async function packBackup() { const rows = projects(), out = [];
+  for (const row of rows) { const st = await store.get(row.id).catch(() => null); if (st) out.push({ row, state: st }); }
+  let photos = []; try { photos = (await galTx('readonly', s => s.getAll())) || []; } catch (e) {}
+  const pics = []; for (const r of photos) pics.push({ id: r.id, t: r.t, meta: r.meta, thumb: r.thumb, data: await blobURL(r.blob) });
+  return { text: JSON.stringify({ format: 'previo-backup', v: 1, exported: new Date().toISOString(), projects: out, photos: pics }), n: out.length, m: pics.length }; }
+async function exportBackup() { toast('백업 파일을 만드는 중…'); let b; try { b = await packBackup(); } catch (e) { return toast('백업 파일을 만들지 못했어요'); }
+  const d = new Date(), z = n => String(n).padStart(2, '0'), name = `PREVIO 백업 ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}.previo`;
+  downloadBlob(new Blob([b.text], { type: 'application/json' }), name); toast(`백업 저장 · 프로젝트 ${b.n}개 · 사진 ${b.m}장`); }
+async function restoreBackup(o) { let n = 0, m = 0;
+  // a backup can come from someone else: ids and pictures are checked and the list row is rebuilt from known fields only
+  const okPic = u => typeof u === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
+  for (const x of o.projects || []) { const row = (x && x.row) || {}, st = x && x.state, id = String(row.id || '');
+    if (!/^[\w-]{1,64}$/.test(id) || !st || typeof st !== 'object' || !Array.isArray(st.shots) || !st.shots.length || store.has(id)) continue;
+    const clean = { id, title: String(st.title || '제목 없는 씬').slice(0, 200), shots: st.shots.length, updated: +row.updated || Date.now(), sensor: '',
+      secs: st.shots.reduce((a, q) => a + (+(q && q.dur) || 3), 0), thumb: okPic(row.thumb) ? row.thumb : null };
+    try { await store.put(id, st, clean); n++; } catch (e) { store.fail(e); break; } }
+  let have = new Set(); try { have = new Set(((await galTx('readonly', s => s.getAllKeys())) || [])); } catch (e) {}
+  for (const r of o.photos || []) { if (!r || !/^[\w-]{1,64}$/.test(String(r.id || '')) || have.has(String(r.id)) || !okPic(r.data)) continue;
+    try { const blob = await (await fetch(r.data)).blob(); await galTx('readwrite', s => s.put({ id: String(r.id), t: +r.t || Date.now(), blob, thumb: okPic(r.thumb) ? r.thumb : r.data, meta: r.meta && typeof r.meta === 'object' ? r.meta : {} })); m++; } catch (e) {} }
+  await galLoad(); if (!$('#startScreen').hidden) showStart(); toast(`백업에서 프로젝트 ${n}개 · 사진 ${m}장을 가져왔어요`, { ms: 4000 }); }
+async function importFile(f) { let p; let text; try { text = await f.text(); const o = JSON.parse(text); if (o && o.format === 'previo-backup') return restoreBackup(o); } catch (e) {}
+  try { p = readProjectFile(text); } catch (e) { toast('PREVIO(프레임콘티) 프로젝트 파일이 아니에요'); return; }
   state = p; normalizeState(); projId = newId(); sharedView = false; await saveProject(); hideStart(); afterLoad(); setHash('#/p/' + projId); toast(`"${state.title}" 가져왔어요`); }
 $('#fileIn').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) importFile(f); });
 $('#expFileBtn').onclick = exportFile; $('#shareFileBtn').onclick = shareFile; $('#impFileBtn').onclick = $('#mcImport').onclick = () => $('#fileIn').click();
@@ -9969,6 +9992,7 @@ $('#mcNew').onclick = () => mcShow('mcNewP');
 $('#mcTut').onclick = () => startCourse();
 $('#mcSetsBtn').onclick = () => { mcShow('mcSetP'); fillSetThumbs(); };
 $('#mcImport2').onclick = () => $('#fileIn').click();
+$('#mcBackup').onclick = exportBackup;
 document.querySelectorAll('[data-uimode]').forEach(b => b.onclick = () => { setUiMode(b.dataset.uimode, true); mcSync(); mcShow('mcMain'); });
 $('#mcModeBtn').onclick = () => mcShow('mcModeP');
 function showStart() { setHash(''); sharedView = false; syncShared(); const st = $('#startScreen'); st.hidden = false; mcSync(); mcShow(uiMode ? 'mcMain' : 'mcModeP'); // first visit: pick a mode first
