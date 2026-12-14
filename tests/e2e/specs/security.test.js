@@ -37,3 +37,11 @@ test('보안: a link with fields of the wrong kind still opens, put back in shap
     ['ff', null, '16:9', 'adult', 'number', 'auto', 'static', 0]);
   assert.deepEqual(errs, []);
 });
+
+test('scripts from a CDN carry an integrity hash and still load', { timeout: 120_000 }, async () => {
+  const { open } = require('../lib/harness'); const { b, p } = await open(); try {
+    const r = await p.evaluate(() => [...document.querySelectorAll('script[src^="https://"]')].map(s => !!s.integrity && s.crossOrigin === 'anonymous'));
+    assert.ok(r.length >= 3 && r.every(Boolean), JSON.stringify(r));
+    assert.equal(await p.evaluate(() => !!window.Sortable && !!window.LZString), true);
+  } finally { await b.close(); }
+});
