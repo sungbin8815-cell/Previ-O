@@ -14,7 +14,7 @@ test('each tool on the index has its own sections, no 샷 | 씬 tabs', { timeout
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
   assert.equal(await shown(p, '#inspTabs'), false); assert.equal(await shown(p, '#dTabs'), false);
   assert.equal(await p.evaluate(() => [...document.querySelectorAll('#drawer .ptabs')].some(e => e.getBoundingClientRect().height > 0)), false, 'no tabs inside tabs');
-  assert.deepEqual(await secs(p), ['렌즈', '초점', '노출', '거리']);
+  assert.deepEqual(await secs(p), ['샷 크기 · 앵글', '렌즈', '초점', '노출', '무빙']);
   await p.screenshot({ path: path.join(OUT, 'insp2-shot.png') });
   await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['무빙']);
   await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['배치된 조명', '조명 추가', '시간 · 날씨']);
@@ -56,8 +56,8 @@ test('phones keep the tabbed sheet', { timeout: 180_000 }, async () => {
 
 test('paneTab opens and shows its section', { timeout: 180_000 }, async () => {
   const { p } = await start(true);
-  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'dist'); }); await p.waitForTimeout(400);
-  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#drawer .psh[aria-expanded="true"]')].filter(h => h.getBoundingClientRect().height > 0).map(h => h.dataset.sec)), ['cam:dist']);
+  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'expo'); }); await p.waitForTimeout(400);
+  assert.ok((await p.evaluate(() => [...document.querySelectorAll('#drawer .psh[aria-expanded="true"]')].filter(h => h.getBoundingClientRect().height > 0).map(h => h.dataset.sec))).includes('cam:expo'));
   await p.evaluate(() => { openPane('shot'); paneTab('shot', 'tech'); }); await p.waitForTimeout(400);
   assert.equal(await p.evaluate(() => !$('#infoPop').hidden && infoSel), 'shot:tech', 'a top-bar section opens its window');
 });
@@ -74,18 +74,17 @@ test('picking switches to the picked thing and back', { timeout: 180_000 }, asyn
   assert.deepEqual(await secs(p), ['배치된 조명', '조명 추가', '시간 · 날씨'], 'back to the whole 조명 panel');
 });
 
-test('one section open at a time, and the open one is remembered', { timeout: 180_000 }, async () => {
+test('sections open and close on their own, and what is open is remembered', { timeout: 180_000 }, async () => {
   const { p } = await start(true);
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(200);
-  const open = () => p.evaluate(() => [...document.querySelectorAll('#drawer .psh[aria-expanded="true"]')].filter(h => h.getBoundingClientRect().height > 0).map(h => h.dataset.sec));
-  assert.deepEqual(await open(), ['cam:lens'], 'the shot view opens on 렌즈 alone');
+  const open = () => p.evaluate(() => [...document.querySelectorAll('#drawer .psh[aria-expanded="true"]')].filter(h => h.getBoundingClientRect().height > 0).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map(h => h.dataset.sec));
+  assert.deepEqual(await open(), ['cam:dist', 'cam:lens'], 'shot size and lens start open, at the top');
   await p.click('#drawer .psh[data-sec="cam:expo"]'); await p.waitForTimeout(200);
-  assert.deepEqual(await open(), ['cam:expo'], 'opening 노출 closes 렌즈');
-  await p.click('#drawer .psh[data-sec="cam:expo"]'); await p.waitForTimeout(200);
-  assert.deepEqual(await open(), [], 'pressing the open one closes it');
-  await p.click('#drawer .psh[data-sec="cam:dist"]'); await p.waitForTimeout(200);
+  assert.deepEqual(await open(), ['cam:dist', 'cam:lens', 'cam:expo'], 'opening 노출 keeps the others open');
+  await p.click('#drawer .psh[data-sec="cam:lens"]'); await p.waitForTimeout(200);
+  assert.deepEqual(await open(), ['cam:dist', 'cam:expo'], 'pressing an open one closes only it');
   await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
-  assert.deepEqual(await open(), ['cam:dist']);
+  assert.deepEqual(await open(), ['cam:dist', 'cam:expo']);
 });
 
 // ---- review fixes ----
@@ -139,28 +138,24 @@ test('the shot picker belongs to the camera panel only', { timeout: 180_000 }, a
   assert.equal(await p.evaluate(() => $('#shotPickS').getBoundingClientRect().height), 0);
 });
 
-// ---- camera-menu look: a choice is one value with ‹ › and its list ----
-test('a choice is a value with arrows and a list, no boxes', { timeout: 180_000 }, async () => {
+// ---- camera-menu look: a short choice shows all its options; a long one is a value with ‹ › and its list ----
+test('a short choice is a row of chips, a long one a value with arrows and a list', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(true);
   await p.locator('.ax-host[data-for="infoBtn"] button').click(); await p.waitForTimeout(300);
   await p.locator('#infoTabs [data-info="cam:fmt"]').click(); await p.waitForTimeout(400);
-  const step = '.ax-host[data-for="aspectSeg"] .ax-step';
-  assert.equal(await shown(p, step), true);
-  assert.equal(await p.evaluate(s => document.querySelector(s).getAttribute('aria-label'), step), '화면비');
-  const a0 = await p.evaluate(() => state.aspect);
+  const chips = '.ax-host[data-for="aspectSeg"] .ax-chips';
+  assert.equal(await shown(p, chips), true, '화면비 shows every option');
+  await p.locator(`${chips} button`, { hasText: '4:3' }).click(); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => state.aspect), '4:3', 'one press picks it');
+  await p.keyboard.press('Escape'); await p.evaluate(() => { openPane('set'); paneTab('set', 'add'); }); await p.waitForTimeout(600);
+  const step = '#drawer .ax-step';
+  assert.equal(await shown(p, step), true, 'the long furniture list keeps ‹ value ›');
+  const name = await p.evaluate(s => document.querySelector(s).getAttribute('aria-label'), step), v0 = await p.locator(`${step} .astryx-selector button`).textContent();
   await p.locator(`${step} > button`).last().click(); await p.waitForTimeout(300);
-  const a1 = await p.evaluate(() => state.aspect); assert.notEqual(a1, a0, 'next moves to the next value');
-  assert.match(await p.locator(`${step} .astryx-selector button`).textContent(), new RegExp(a1.replace('.', '\\.')));
+  assert.notEqual(await p.locator(`${step} .astryx-selector button`).textContent(), v0, 'next moves to the next value');
   await p.locator(`${step} > button`).first().click(); await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(() => state.aspect), a0, 'previous goes back');
-  // the list: open it and pick an option by its name
-  await p.locator(`${step} .astryx-selector button`).click(); await p.waitForTimeout(300);
-  await p.getByRole('option', { name: '4:3' }).click(); await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(() => state.aspect), '4:3');
-  // the arrows are reachable by keyboard and named
-  assert.equal(await p.locator(`${step} > button`).first().getAttribute('aria-label'), '화면비: 이전');
-  // no filled or outlined chips left in the panel's choices
-  assert.equal(await p.evaluate(() => document.querySelectorAll('.app.inspx .drawer .ax-chips').length), 0);
+  assert.equal(await p.locator(`${step} .astryx-selector button`).textContent(), v0, 'previous goes back');
+  assert.equal(await p.locator(`${step} > button`).first().getAttribute('aria-label'), name + ': 이전');
   await p.screenshot({ path: path.join(OUT, 'inspector-camera-menu.png') });
   assert.deepEqual(errs, []);
 });

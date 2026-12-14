@@ -1611,7 +1611,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .vphead [data-vgrid]{font-size:11px}
 .app.vpm .ov-fs{top:calc(var(--aw-t) + 8px);right:auto;left:calc(var(--aw-l) + var(--aw-w) - 52px)}
 .app.vpm .ov-bl{left:calc(var(--aw-l) + 12px);bottom:auto;top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translateY(-100%)}
-.app.vpm .ov-bc{left:calc(var(--aw-l) + var(--aw-w) / 2);bottom:auto;top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translate(-50%,-100%);max-width:calc(var(--aw-w) - 24px)}
+.app.vpm .ov-bc{left:calc(var(--aw-l) + var(--aw-w) / 2);bottom:auto;top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translate(-50%,-100%);max-width:calc(var(--aw-w) - 24px)}.app.vpm #objBar.ov-bc{left:calc(var(--ob-l) + var(--ob-w) / 2);top:calc(var(--ob-t) + var(--ob-h) - 12px);max-width:calc(var(--ob-w) - 24px)}#objBar .toolbar{max-width:100%}
 .app.vpm .ov-tc{left:calc(var(--aw-l) + var(--aw-w) / 2);top:calc(var(--aw-t) + 12px);max-width:calc(var(--aw-w) - 24px)}
 .app.vpm .pip{right:auto;bottom:auto;left:calc(var(--aw-l) + var(--aw-w) - 12px);top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translate(-100%,-100%)}
 .app.vpm.vpcam .pip{display:none}

@@ -758,6 +758,7 @@ function shotPlace(want = {}) { const s = cur(), k = afKey(s), sb = s[k], o = op
   // a size only counts with the head whole in the picture and the eyes in its upper half (ECU: the eyes in the picture), and inside the room
   const room = roomInfo(), E = { x: sb.x, y: eye, z: sb.z };
   const framed = () => { if (room && (s.cam.x < room.x0 + 0.2 || s.cam.x > room.x1 - 0.2 || s.cam.z < room.z0 + 0.2 || s.cam.z > room.z1 - 0.2)) return false;
+    if (subjKeys(s).some(j => j !== k && Math.hypot(s.cam.x - s[j].x, s.cam.z - s[j].z) < 0.42 && s.cam.y < headY(s, s[j]) + 0.25)) return false; // never inside another person
     const B = shotBasis(s), q = sub3(E, B.P), z = dot(q, B.f); if (z <= 0.05) return false; const ey = 0.5 - dot(q, B.u) / z / o.tanV / 2, ex = 0.5 + dot(q, B.r) / z / o.tanH / 2;
     if (ex < 0.05 || ex > 0.95) return false; if (size === 'ECU') return ey > 0.1 && ey < 0.9; const v = bodyInFrame(s, k, o); return !!v && v.t1 >= SIZE_RULES.crown && ey > 0.06 && ey < 0.52; };
   // the run of distances that read right: a quarter of the way in from the near end keeps wide shots close to the set
@@ -1365,14 +1366,15 @@ function aimLight(l, s, k) { const sb = subjOf(s, k || afKey(s)); if (!sb) retur
 let kf = 'start', kfId = null, play = null;
 function kfSwap(s) { const e = s.end; if (!e) return;
   [s.cam, e.cam] = [e.cam, s.cam]; [s.f, e.f] = [e.f, s.f]; [s.afT, e.afT] = [e.afT, s.afT];
-  for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (!s[k]) continue; for (const p of ['x', 'z', 'face']) [s[k][p], a[p]] = [a[p], s[k][p]]; } }
+  // the end also holds each person's pose (walk in, then sit); an end saved before that starts with the start's pose
+  for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (!s[k]) continue; if (a.pose === undefined) a.pose = s[k].pose || 'stand'; for (const p of ['x', 'z', 'face', 'pose']) [s[k][p], a[p]] = [a[p], s[k][p]]; } }
 function canon(fn) { const s = kfShot(), p = play; if (s) kfSwap(s); if (p) state.shots[p.i] = p.orig;
   try { return fn(); } finally { if (p) state.shots[p.i] = p.view; if (s) kfSwap(s); } }
 function kfReset() { const s = kfShot(); if (s) kfSwap(s); kf = 'start'; kfId = null; }
 function setKf(which) { if (play) stopPlay(); const s = cur(); if (which === kf && (kf === 'start' || kfId === s.id)) return;
   kfReset(); if (which === 'end') { if (!s.end) s.end = endFrom(s); kfSwap(s); kf = 'end'; kfId = s.id; } }
 // an end that matches the start: the starting point for blocking a static shot, and what old shots migrate to
-function endFrom(s) { const actors = {}; for (const k of castKeys()) if (s[k]) actors[k] = { x: s[k].x, z: s[k].z, face: s[k].face };
+function endFrom(s) { const actors = {}; for (const k of castKeys()) if (s[k]) actors[k] = { x: s[k].x, z: s[k].z, face: s[k].face, pose: s[k].pose || 'stand' };
   return { cam: { ...s.cam }, f: s.f, afT: s.afT, actors }; }
 // the default end of each move (the work order's table): dolly ±1 m (never closer than 30 % of the way to the subject), arc 30° round
 // the subject, boom ±1.5 m re-aimed at the subject, zoom ×2 / ×0.5, rack focus to the other person, whip pan 90°, steadicam 2 m with the subject
@@ -1405,7 +1407,8 @@ function shotAt(s, t) {
   v.f = s.f * Math.pow((e.f || s.f) / s.f, t); v.afT = t < 0.5 ? s.afT : e.afT;
   for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (!s[k]) continue; const dist = Math.hypot(a.x - s[k].x, a.z - s[k].z);
     v[k] = { ...s[k], x: L(s[k].x, a.x), z: L(s[k].z, a.z), face: LA(s[k].face, a.face) };
-    if (dist > 0.3 && t > 0.02 && t < 0.98 && (s[k].pose || 'stand') === 'stand') v[k].pose = dist / (s.dur || 3) > 2.5 ? 'run' : 'walk'; }
+    if (dist > 0.3 && t > 0.02 && t < 0.98 && (s[k].pose || 'stand') === 'stand') v[k].pose = dist / (s.dur || 3) > 2.5 ? 'run' : 'walk';
+    if (t >= 0.98 && a.pose) v[k].pose = a.pose; }
   return v;
 }
 // which way a move really goes, read from its start and end (pan + = right, as everywhere): also while the end is being edited,
@@ -1428,7 +1431,7 @@ function moveName(s, lang = 'ko') { const m = MOVES.find(x => x.k === s.move) ||
 // Shots migrated from before keyframes carry an end equal to their start: they count as static.
 function endDiffers(s) { const e = s.end; if (!e) return false; const c = s.cam, d = e.cam;
   if (Math.hypot(d.x - c.x, d.y - c.y, d.z - c.z) > 0.01 || Math.abs(wrap180(d.pan - c.pan)) > 0.2 || Math.abs(d.tilt - c.tilt) > 0.2 || Math.abs((e.f || s.f) - s.f) > 0.1 || e.afT !== s.afT) return true;
-  return Object.keys(e.actors || {}).some(k => s[k] && (Math.hypot(e.actors[k].x - s[k].x, e.actors[k].z - s[k].z) > 0.01 || Math.abs(wrap180(e.actors[k].face - s[k].face)) > 1)); }
+  return Object.keys(e.actors || {}).some(k => s[k] && (Math.hypot(e.actors[k].x - s[k].x, e.actors[k].z - s[k].z) > 0.01 || Math.abs(wrap180(e.actors[k].face - s[k].face)) > 1 || (e.actors[k].pose && e.actors[k].pose !== (s[k].pose || 'stand')))); }
 /* ---------- techvis: the numbers the crew sets the shot up from (heights, distances, track, speeds, focus pulls), read from the shot ---------- */
 // rows of [label, value, note]; note flags what needs a decision (a fast dolly, a jib, a big focus pull)
 function techRows(s) {
@@ -2806,7 +2809,7 @@ let vpLay = (() => { try { const v = localStorage.getItem('previo.vp'); if (v ==
 const multi = () => vpLay === '3' && vpRoom(), vp3 = multi;
 function vpLoad() { try { const o = JSON.parse(localStorage.getItem('previo.vpstate') || 'null'); if (!o) return;
     if (Array.isArray(o.panes) && o.panes.length === 3) o.panes.forEach((q, i) => { VP.panes[i].grid = q.grid !== false; }); // the views themselves are fixed: 3D, top, camera
-    if (o.split) { VP.split.x = vpClamp(o.split.x, 0.3, 0.8, 0.62); VP.split.y = vpClamp(o.split.y, 0.2, 0.8, 0.5); } } catch (e) {}
+    if (o.split) { VP.split.x = vpClamp(o.split.x, 0.3, 0.8, 0.56); VP.split.y = vpClamp(o.split.y, 0.2, 0.8, 0.56); } } catch (e) {}
   VP.act = VP.hot = Math.max(0, VP.panes.findIndex(q => q.view !== 'cam')); }
 function vpSave() { try { localStorage.setItem('previo.vpstate', JSON.stringify({ panes: VP.panes.map(q => ({ view: q.view, grid: q.grid })), split: VP.split })); } catch (e) {} }
 vpLoad();
@@ -2838,6 +2841,10 @@ function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document
   const ra = R[VP.act]; if (!ra) ww.hidden = true;
   const a = ra || { l: 0, t: 0, w: st.clientWidth, h: st.clientHeight };
   st.style.setProperty('--aw-l', a.l + 'px'); st.style.setProperty('--aw-t', (a.t + VP_HEAD) + 'px'); st.style.setProperty('--aw-w', a.w + 'px'); st.style.setProperty('--aw-h', (a.h - VP_HEAD) + 'px');
+  // the picked thing's toolbar: a narrow active pane (the floor plan beside a big 3D view) would be half covered by it, so it sits on
+  // the biggest other picture instead, where it hides nothing being dragged; its close button stays inside the stage
+  const big = a.w < 480 ? R.map((r, i) => ({ r, i })).filter(o => o.r && o.i !== VP.act && VP.panes[o.i].view !== 'cam').sort((x, y) => y.r.w * y.r.h - x.r.w * x.r.h)[0] : null, b = big ? big.r : a;
+  st.style.setProperty('--ob-l', b.l + 'px'); st.style.setProperty('--ob-t', (b.t + VP_HEAD) + 'px'); st.style.setProperty('--ob-w', b.w + 'px'); st.style.setProperty('--ob-h', (b.h - VP_HEAD) + 'px');
   app.classList.toggle('vpcam', vpCamPane() >= 0 && !!R[vpCamPane()]);
   if (vpPending && !ww.hidden) { vpPending = false; requestAnimationFrame(vpLoadActive); }
   $('#pip').hidden = mode === 'mon' || app.classList.contains('vpcam'); }
@@ -3189,28 +3196,29 @@ function drawHandles(ctx, toC, scr, s, SB) {
   worldHandles = []; const k = pad();
   // lights: grab the head to move it on the floor plan (height in the light panel)
   shotLights(s).forEach(l => { const q = toC(l); if (q.z < 0.1) return; const p = scr(q), rr = Math.max(13, 0.3 * worldV.fp / q.z) * k;
-    worldHandles.push({ t: 'light', id: l.id, hit: m => Math.hypot(m.x - p.x, m.y - p.y) < rr ? 1 : 99 }); });
+    worldHandles.push({ t: 'light', id: l.id, hit: m => Math.hypot(m.x - p.x, m.y - p.y) < rr ? 1 : 99, near: m => Math.hypot(m.x - p.x, m.y - p.y) / rr }); });
   // furniture and flats: grab the top, the dot in front rotates the selected one
   state.set.props.forEach(o => { const d = propDims(o), q = toC({ x: o.x, y: d.h, z: o.z }); if (q.z < 0.1) return; const p = scr(q), sel = selObj && selObj.id === o.id;
     ctx.fillStyle = sel ? C.accent : C.sheet; ctx.strokeStyle = sel ? C.accent : C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, sel ? 6 : 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    worldHandles.push({ t: 'obj', id: o.id, hit: m => Math.hypot(m.x - p.x, m.y - p.y) < 14 * k ? 2 : 99 });
+    worldHandles.push({ t: 'obj', id: o.id, hit: m => Math.hypot(m.x - p.x, m.y - p.y) < 14 * k ? 2 : 99, near: m => Math.hypot(m.x - p.x, m.y - p.y) / (14 * k) });
     if (sel) { const th = (o.yaw || 0) * DEG, rq = toC({ x: o.x + Math.sin(th) * (d.d / 2 + 0.6), y: 0.02, z: o.z + Math.cos(th) * (d.d / 2 + 0.6) }), cq = toC({ x: o.x, y: 0.02, z: o.z });
       if (rq.z > 0.1 && cq.z > 0.1) { const rp = scr(rq), cp = scr(cq); ctx.strokeStyle = C.accent; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(cp.x, cp.y); ctx.lineTo(rp.x, rp.y); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = C.sheet; ctx.beginPath(); ctx.arc(rp.x, rp.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        worldHandles.push({ t: 'objrot', id: o.id, hit: m => Math.hypot(m.x - rp.x, m.y - rp.y) < 12 * k ? 0 : 99 }); } }
+        worldHandles.push({ t: 'objrot', id: o.id, hit: m => Math.hypot(m.x - rp.x, m.y - rp.y) < 12 * k ? 0 : 99, near: m => Math.hypot(m.x - rp.x, m.y - rp.y) / (12 * k) }); } }
   });
   // subjects: body + facing dot
   subjKeys(s).forEach(key => { const sb = s[key], skh = skeleton(key, sb);
     const bq = toC({ x: sb.x, y: skh.top * 0.55, z: sb.z }); if (bq.z < 0.2) return;
     const bp = scr(bq), rr = Math.max(14, (skh.dog ? 0.3 : 0.32 * skh.top / 1.7) * worldV.fp / bq.z);
-    worldHandles.push({ t: 'subj', k: key, hit: p => Math.hypot(p.x - bp.x, (p.y - bp.y) * 0.5) < rr ? 50 : 99 });
+    worldHandles.push({ t: 'subj', k: key, hit: p => Math.hypot(p.x - bp.x, (p.y - bp.y) * 0.5) < rr ? 50 : 99, near: p => Math.hypot(p.x - bp.x, (p.y - bp.y) * 0.5) / rr });
     const th = sb.face * DEG, fq = toC({ x: sb.x + Math.sin(th) * 0.8, y: 0.01, z: sb.z + Math.cos(th) * 0.8 }), gq = toC({ x: sb.x + Math.sin(th) * 0.28, y: 0.01, z: sb.z + Math.cos(th) * 0.28 }); // from the edge of the body, not through it
     if (fq.z > 0.1 && gq.z > 0.1) { const a = scr(gq), b = scr(fq);
       ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = C.sheet; ctx.beginPath(); ctx.arc(b.x, b.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      worldHandles.push({ t: 'face', k: key, hit: p => Math.hypot(p.x - b.x, p.y - b.y) < 13 * k ? 0 : 99 }); }
+      worldHandles.push({ t: 'face', k: key, hit: p => Math.hypot(p.x - b.x, p.y - b.y) < 13 * k ? 0 : 99, near: p => Math.hypot(p.x - b.x, p.y - b.y) / (13 * k) }); }
   });
-  if (pane === 'person' && view === 'edit') drawJointDots(ctx, toC, scr, s, k);
+  // the joints only while 동작 is open: otherwise a press on a person moves the person
+  if (pane === 'person' && view === 'edit' && (inspX ? inspSecShown('person', 'pose') : paneTabSel.person === 'pose')) drawJointDots(ctx, toC, scr, s, k);
   drawSunAndCompass(ctx, toC, scr);
   // crane: a tap on the arm takes it in hand; then the ring at the tip swings it, the arc booms it, the arrow runs a telescopic arm in and out
   const rev = shotRig(s), cg = isCrane(rev.r) && rev.geo && rev.geo.pivot ? rev.geo : null;
@@ -3226,7 +3234,7 @@ function drawHandles(ctx, toC, scr, s, SB) {
   gizmoSpot = { x: o0.x, y: o0.y, r: 96 };
   // the camera itself is a tap target: tapping it shows the move arrows and turn rings, tapping empty floor hides them again
   const free = camMove === 'free' && !crane, top = mode === 'top';
-  worldHandles.push({ t: 'cam', free, hit: p => Math.hypot(p.x - o0.x, p.y - o0.y) < (free && camSel ? 24 : 16) * k ? 2 : 99 });
+  worldHandles.push({ t: 'cam', free, hit: p => Math.hypot(p.x - o0.x, p.y - o0.y) < (free && camSel ? 24 : 16) * k ? 2 : 99, near: p => Math.hypot(p.x - o0.x, p.y - o0.y) / ((free && camSel ? 24 : 16) * k) });
   if (!camSel) { ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.globalAlpha = .9; ctx.beginPath(); ctx.arc(o0.x, o0.y, 11, 0, Math.PI * 2); ctx.stroke();
     ctx.globalAlpha = 1; ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(o0.x, o0.y, 3.5, 0, Math.PI * 2); ctx.fill(); return; }
   const axes = free ? [] : [{ id: 'x', v: SB.rh, lab: 'X 트럭' }, { id: 'y', v: UP, lab: 'Y 붐' }, { id: 'z', v: SB.fh, lab: 'Z 달리' }].filter(a => !top || a.id !== 'y');
@@ -3491,6 +3499,9 @@ wcv.addEventListener('pointerdown', e => {
   if (placing && e.button !== 2 && !e.shiftKey) { movePlace(groundHit(wLocal(e), worldV)); wDrag = { t: 'place', down: { x: e.clientX, y: e.clientY }, V: worldV }; return; }
   const p = wLocal(e), s = cur();
   let best = null, bd = 98; worldHandles.forEach(h => { const d = h.hit(p); if (d < bd) { bd = d; best = h; } });
+  // bodies, the camera, props, lights and the facing knobs: the one nearest the press wins (the old ranking only breaks a dead heat),
+  // so a knob lying over someone else's body no longer steals a press aimed at that body or at the camera
+  if (best && best.near) { let bn = 9; worldHandles.forEach(h => { if (!h.near || h.hit(p) >= 98) return; const n = h.near(p) + h.hit(p) * 0.002; if (n < bn) { bn = n; best = h; bd = h.hit(p); } }); }
   // top view: tapping another shot's numbered camera jumps to that shot (unless a handle of this shot is right there)
   if (mode === 'top' && (!best || bd > 12)) { const h = setupHits.find(q => Math.hypot(q.x - p.x, q.y - p.y) < 14 * pad()); if (h) { select(state.shots.findIndex(x => x.id === h.id)); return; } }
   const V = worldV, base = { x: e.clientX, y: e.clientY };
@@ -3505,7 +3516,10 @@ wcv.addEventListener('pointerdown', e => {
   else if (best && best.t === 'clen') { const sa = { x: best.tp.x - best.o0.x, y: best.tp.y - best.o0.y }, len = Math.hypot(sa.x, sa.y);
     if (len < 6) return; wDrag = { t: 'clen', id: 'len', base, unit: { x: sa.x / len, y: sa.y / len }, ppm: len / best.Lm, cr0: { ...s.crane } }; }
   else if (best && best.t === 'arm') wDrag = { t: 'arm', base, v0: { ...viewer }, V };
-  else if (best && best.t === 'cam' && best.free) { const h = planeHit(p, V, s.cam.y); wDrag = { t: 'camfree', base, V, y: s.cam.y, off: h ? { x: s.cam.x - h.x, z: s.cam.z - h.z } : { x: 0, z: 0 } }; }
+  else if (best && best.t === 'cam' && best.free) { const h = planeHit(p, V, s.cam.y);
+    // a camera that was looking at the person in focus keeps looking at them while it is carried (no second trip to 바라보기)
+    const ak = afKey(s), at = aimPoint(s, ak), la = at && lookAngles(s.cam, at), keepAim = la && Math.abs(wrap180(la.pan - s.cam.pan)) < 6 && Math.abs(la.tilt - s.cam.tilt) < 6 ? ak : null;
+    wDrag = { t: 'camfree', base, V, y: s.cam.y, keepAim, off: h ? { x: s.cam.x - h.x, z: s.cam.z - h.z } : { x: 0, z: 0 } }; }
   else if (best && best.t === 'cam') wDrag = { t: 'camtap', base, v0: { ...viewer }, V };
   else if (best && best.t === 'subj') { const g = groundHit(p, V), sb = s[best.k]; wDrag = { t: 'subj', k: best.k, V, off: g ? { x: sb.x - g.x, z: sb.z - g.z } : { x: 0, z: 0 } }; }
   else if (best && best.t === 'face') wDrag = { t: 'face', k: best.k, V };
@@ -3542,7 +3556,8 @@ wcv.addEventListener('pointermove', e => {
   if (wDrag.t === 'clen') { craneMove(s, { len: wDrag.cr0.len + (dx * wDrag.unit.x + dy * wDrag.unit.y) / wDrag.ppm }); changed(false); return; }
   if (wDrag.t === 'orbit') { viewer.az = wDrag.v0.az - dx * 0.4; viewer.el = clamp(wDrag.v0.el + dy * 0.3, -8, 89); renderWorld(); return; }
   if (wDrag.t === 'pan') { const V = wDrag.V, k = viewer.dist / V.fp; viewer.tx = wDrag.v0.tx - V.rh.x * dx * k + V.fh.x * dy * k; viewer.tz = wDrag.v0.tz - V.rh.z * dx * k + V.fh.z * dy * k; renderWorld(); return; }
-  if (wDrag.t === 'camfree') { const h = planeHit(p, wDrag.V, wDrag.y); if (h) { if (!camSel) { camSel = true; selObj = null; } s.cam.x = +(h.x + wDrag.off.x).toFixed(3); s.cam.z = +(h.z + wDrag.off.z).toFixed(3); } }
+  if (wDrag.t === 'camfree') { const h = planeHit(p, wDrag.V, wDrag.y); if (h) { if (!camSel) { camSel = true; selObj = null; } s.cam.x = +(h.x + wDrag.off.x).toFixed(3); s.cam.z = +(h.z + wDrag.off.z).toFixed(3);
+    if (wDrag.keepAim) { const at = aimPoint(s, wDrag.keepAim), la = at && lookAngles(s.cam, at); if (la && Math.hypot(at.x - s.cam.x, at.z - s.cam.z) > 0.3) { s.cam.pan = +la.pan.toFixed(2); s.cam.tilt = +la.tilt.toFixed(2); } } } }
   if (wDrag.t === 'axis') { const m = (dx * wDrag.unit.x + dy * wDrag.unit.y) / wDrag.ppm, c0 = wDrag.cam0;
     s.cam.x = +(c0.x + wDrag.v.x * m).toFixed(3); s.cam.y = +clamp(c0.y + wDrag.v.y * m, 0.05, 40).toFixed(3); s.cam.z = +(c0.z + wDrag.v.z * m).toFixed(3); }
   if (wDrag.t === 'ring') { const dth = (dx * wDrag.tg.x + dy * wDrag.tg.y) / wDrag.tl2 / DEG;
@@ -3867,7 +3882,9 @@ async function vcamToggle() { if (vcam.on) { vcam.on = false; removeEventListene
 $('#gVcam').onclick = vcamToggle;
 let showLensGrid = false;
 let aimT = 0;
-function aimAt(k) { const s = cur(); if (k === 'B' && !s.B.on) return; const sb = subjOf(s, k), la = lookAngles(s.cam, { x: sb.x, y: headY(s, sb) - (castOf(k).who === 'dog' ? 0 : 0.12), z: sb.z });
+function aimPoint(s, k) { if (!s[k] || (k !== 'A' && !s[k].on)) return null; const sb = subjOf(s, k); return { x: sb.x, y: headY(s, sb) - (castOf(k).who === 'dog' ? 0 : 0.12), z: sb.z }; }
+function aimAt(k) { const s = cur(); if (k === 'B' && !s.B.on) return; if (s.afT !== k) s.afT = k; // the person aimed at is the one in focus and the one 샷 크기 frames
+  const sb = subjOf(s, k), la = lookAngles(s.cam, { x: sb.x, y: headY(s, sb) - (castOf(k).who === 'dog' ? 0 : 0.12), z: sb.z });
   const p0 = s.cam.pan, t0 = s.cam.tilt, dp = wrap180(la.pan - p0), dt = la.tilt - t0, st = performance.now(), ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380;
   cancelAnimationFrame(aimT);
   const step = now => { const t = ms ? Math.min(1, (now - st) / ms) : 1, e = 1 - Math.pow(1 - t, 3);
@@ -4085,14 +4102,19 @@ $('#fxAdd').addEventListener('click', e => {
   // start as a 45° key from the camera's left, 2.5 m off the subject
   const a = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z) - 45 * DEG, fx = FIX(b.dataset.fx);
   const l = { id: 'L' + Date.now().toString(36), fx: fx.id, mod: modsFor(fx)[0], x: +(sb.x + Math.sin(a) * 2.5).toFixed(2), y: fixKind(fx.id) === 'bulb' ? 1.0 : 2.2, z: +(sb.z + Math.cos(a) * 2.5).toFixed(2), track: null, dim: 0.5, pan: 0, tilt: -20 }; if (fixKind(fx.id) !== 'bulb') aimLight(l, s, k);
-  shotLights().push(l); selObj = { id: l.id, kind: 'light' }; changed(true, true); toast(`${josa(fx.name, '을', '를')} 놓았어요. 3D 세트에서 끌어 옮기세요`); });
+  lightSpot(l, s, sb, k, fixKind(fx.id) !== 'bulb'); shotLights().push(l); selObj = { id: l.id, kind: 'light' }; changed(true, true); toast(`${josa(fx.name, '을', '를')} 놓았어요. 3D 세트에서 끌어 옮기세요`); });
 $('#fxSimple').innerHTML = `<div class="addgrid simple">${SIMPLE_LIGHTS.map(x => `<button data-lrole="${x.k}"><span><b>${x.name}</b><small>${x.desc}</small></span></button>`).join('')}</div>`;
 $('#fxSimple').addEventListener('click', e => { const b = e.target.closest('[data-lrole]'); if (!b) return; const x = SIMPLE_LIGHTS.find(v => v.k === b.dataset.lrole);
   if (x.k === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요. 시간 · 날씨 탭에서 바꿔 보세요'); return; }
   const s = cur(), k = afKey(s), sb = s[k], a = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z) + x.ang * DEG, fx = FIX(x.fx);
   const l = { id: 'L' + Date.now().toString(36), fx: fx.id, role: x.k, mod: x.mod || modsFor(fx)[0], x: +(sb.x + Math.sin(a) * x.dist).toFixed(2), y: x.y, z: +(sb.z + Math.cos(a) * x.dist).toFixed(2), track: null, dim: x.dim, pan: 0, tilt: -20 }; if (!x.free) aimLight(l, s, k);
   if (x.free) { const la = lookAngles(l, { x: sb.x, y: 1.2, z: sb.z }); l.pan = +la.pan.toFixed(1); l.tilt = +la.tilt.toFixed(1); if (x.k === 'bg') { l.pan = +wrap180(l.pan + 180).toFixed(1); l.tilt = 0; } }
-  shotLights().push(l); selObj = { id: l.id, kind: 'light' }; changed(true, true); toast(`${josa(x.name, '을', '를')} 놓았어요. 3D에서 끌어 옮기세요`); });
+  lightSpot(l, s, sb, k, x.k === 'bg' ? null : !x.free); shotLights().push(l); selObj = { id: l.id, kind: 'light' }; changed(true, true); toast(`${josa(x.name, '을', '를')} 놓았어요. 3D에서 끌어 옮기세요`); });
+// a new light never lands on one already there: it swings round the subject in 30° steps until it stands clear
+function lightSpot(l, s, sb, k, aim) { const taken = () => shotLights(s).some(o => Math.hypot(o.x - l.x, o.z - l.z) < 0.6); if (!taken()) return;
+  const r = Math.hypot(l.x - sb.x, l.z - sb.z) || 2.5, a0 = Math.atan2(l.x - sb.x, l.z - sb.z);
+  for (const d of [30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180]) { l.x = +(sb.x + Math.sin(a0 + d * DEG) * r).toFixed(2); l.z = +(sb.z + Math.cos(a0 + d * DEG) * r).toFixed(2); if (!taken()) break; }
+  if (aim) aimLight(l, s, k); else if (aim === false) { const la = lookAngles(l, { x: sb.x, y: 1.2, z: sb.z }); l.pan = +la.pan.toFixed(1); l.tilt = +la.tilt.toFixed(1); } }
 // a grip goes between a light and the subject it lights: the selected light, otherwise the brightest one; it faces that light
 function gripPlace(g, s = cur()) {
   const L = lightCtx(s), sel = selObj && L.lights.find(li => li.l.id === selObj.id), li = sel || L.lights.slice().sort((a, b) => b.I0 - a.I0)[0], G = GRIPS[g.fx];
@@ -4438,7 +4460,11 @@ function select(i) { if (play) stopPlay(); kfReset(); state.sel = clamp(i, 0, st
   document.querySelectorAll('.card[data-id]').forEach((el, j) => el.setAttribute('aria-current', j === state.sel)); renderAll(); if (view === 'edit') frameViewer();
   const el = document.querySelector('.card[aria-current="true"]'), st = $('#strip'); if (el) st.scrollLeft = el.offsetLeft - st.offsetLeft - st.clientWidth / 2 + el.clientWidth / 2; }
 // the new shot picks up where this one is shown: its end, when the end is being edited (the next shot continues the move)
-function addShot() { const s = JSON.parse(JSON.stringify(cur())); Object.assign(s, { id: mkId(), action: '', dialogue: '', note: '', move: 'static', takes: 1, order: nextOrder(), end: null, cross: false });
+// a new shot picks up where the last one ended: a shot that moves hands on its end (camera, lens, focus, where everyone stands and how)
+function addShot() { kfReset(); const s = JSON.parse(JSON.stringify(cur())), e = s.end;
+  if (e && endDiffers(s)) { if (e.cam) Object.assign(s.cam, e.cam); if (e.f) s.f = e.f; if (e.afT) s.afT = e.afT;
+    for (const k of Object.keys(e.actors || {})) if (s[k]) { const a = e.actors[k]; Object.assign(s[k], { x: a.x, z: a.z, face: a.face }); if (a.pose) s[k].pose = a.pose; } }
+  Object.assign(s, { id: mkId(), action: '', dialogue: '', note: '', move: 'static', takes: 1, order: nextOrder(), end: null, cross: false });
   state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast(`S${String(state.sel + 1).padStart(2, '0')} 추가됨 — 앞 샷의 카메라와 배치를 이어받았어요`); }
 $('#dupBtn').onclick = () => { kfReset(); const s = JSON.parse(JSON.stringify(cur())); s.id = mkId(); s.order = nextOrder(); state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('복제됨'); };
 $('#delBtn').onclick = () => { kfReset(); if (state.shots.length === 1) state.shots[0] = newShot({ f: cur().f }); else { state.shots.splice(state.sel, 1); state.sel = Math.min(state.sel, state.shots.length - 1); }
@@ -4979,8 +5005,8 @@ let pane = null;
 // ---- the computer's inspector: views made of the existing panel sections (nothing moves in the page; only what shows changes)
 const deskQ = matchMedia('(min-width: 1000px) and (min-height: 560px)'), inspOn = () => deskQ.matches && !phone.matches && !shortH.matches;
 let inspFocus = null, inspFocusSel = false, inspCol = new Set(); try { inspCol = new Set(JSON.parse(localStorage.getItem('previo.inspcol') || '[]')); } catch (e) {}
-// one section open at a time, like a camera menu: the rest of the view is a list of section names. Each view remembers its open one.
-let inspOpenK = { cam: 'cam:lens', rig: 'rig:*', light: 'light:placed', set: 'set:room', person: 'person:cast', shot: 'shot:move' }; try { inspOpenK = { ...inspOpenK, ...JSON.parse(localStorage.getItem('previo.inspopen2') || '{}') }; } catch (e) {}
+// sections open and close one by one; opening one leaves the others as they are. Each view remembers what is open.
+let inspOpenK = { cam: ['cam:dist', 'cam:lens'], rig: ['rig:*'], light: ['light:placed', 'light:add'], set: ['set:room'], person: ['person:cast'], shot: ['shot:move'] }; try { inspOpenK = { ...inspOpenK, ...JSON.parse(localStorage.getItem('previo.inspopen3') || '{}') }; } catch (e) {}
 // a folding header at the top of every section (and of the rig panel, which has no tabs)
 document.querySelectorAll('.pane[data-pane]').forEach(sec => { const p = sec.dataset.pane, tabs = [...sec.querySelectorAll('.ptabs button[data-tab]')];
   const mk = (key, label, host) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'psh'; h.dataset.sec = key; h.textContent = label; const c = inspCol.has(key); h.setAttribute('aria-expanded', !c); host.classList.toggle('pcollapsed', c); host.prepend(h); };
@@ -5027,8 +5053,8 @@ function inspRender() { const on = inspOn(); $('#app').classList.toggle('inspx',
   const sp = $('#shotPickS'); if (sp) { const li = list.indexOf('cam:lens'); sp.classList.toggle('insp-hide', li < 0); sp.style.order = li * 2; } // the shot picker belongs to the shot, just before 렌즈
   // the open section: the focused one alone, or the view's remembered one (the first section when that one is not in this view)
   const ok = list.filter(k => { const h = document.querySelector(`.psh[data-sec="${k}"]`); return h && h.parentElement.classList.contains('insp-on'); });
-  if (!inspFocus && inspOpenK[v] !== null && !ok.includes(inspOpenK[v])) inspOpenK[v] = ok[0] || null;
-  const open = inspFocus ? inspFocus : inspOpenK[v]; ok.forEach(k => inspFold(k, k === open, false));
+  const want = openList(inspOpenK[v]); if (!inspFocus && want.length && !want.some(k => ok.includes(k))) inspOpenK[v] = ok.slice(0, 1);
+  const open = inspFocus ? [inspFocus] : openList(inspOpenK[v]); ok.forEach(k => inspFold(k, open.includes(k), false));
   $('#drawerTitle').textContent = inspTitle(); syncInspTarget(); }
 function inspTitle() { const v = inspFocus ? 'focus' : inspBase(), sn = `S${String(state.sel + 1).padStart(2, '0')}`; return v !== 'focus' ? (['cam', 'rig', 'shot'].includes(v) ? `${PANES[v]} · ${sn}` : PANES[v]) : inspFocusSel ? inspTargetName() : (document.querySelector(`.psh[data-sec="${inspFocus}"]`) || {}).textContent || ''; }
 // a section asked for by name (palette, commander, tutorial): opened and scrolled to inside its view, or shown alone when it is in no view
@@ -5036,13 +5062,13 @@ function inspShow(p, t) { if (inspQuiet || !inspOn()) return; const key = `${p}:
   if (!pane) return; const base = INSP_PANE[pane] || [];
   paneTabSel[p] = t; // the tutorial and the 3D focus planes read the asked-for section from here too
   if (key === inspFocus) {} else if (base.includes(key)) { inspFocus = null; inspFocusSel = false; } else { inspFocus = key; inspFocusSel = false; } // an explicit ask beats the picked view
-  if (!inspFocus) inspOpenSet(inspBase(), key); inspRender(); inspFold(key, true, false); infoOpen(false); const h = document.querySelector(`.psh[data-sec="${key}"]`); if (h) requestAnimationFrame(() => { inspScrollTo(h); }); }
+  if (!inspFocus) inspOpenSet(inspBase(), key, true); inspRender(); inspFold(key, true, false); infoOpen(false); const h = document.querySelector(`.psh[data-sec="${key}"]`); if (h) requestAnimationFrame(() => { inspScrollTo(h); }); }
 // what is picked decides the view: a light, a person or an object shows just its section; nothing picked goes back to the shot
 function inspSelect() { if (!inspOn()) return; const k = selObj ? (selObj.kind === 'light' ? 'light:placed' : selObj.kind === 'subj' ? null : 'set:props') : null; if (selObj && selObj.kind === 'subj') { inspFocus = null; inspFocusSel = false; inspRender(); return; }
   if (k) { inspFocus = k; inspFocusSel = true; } else if (inspFocusSel) { inspFocus = null; inspFocusSel = false; } inspRender(); }
 $('#inspTabs').addEventListener('click', e => { const b = e.target.closest('[data-insp]'); if (!b) return; inspFocus = null; inspFocusSel = false; openPane(b.dataset.insp === 'scene' ? 'set' : 'cam'); inspRender(); requestAnimationFrame(() => { const db = $('#drawer .db'); if (db) db.scrollTop = 0; }); }); // a tab starts at its top
 $('#drawer').addEventListener('click', e => { const h = e.target.closest('.psh'); if (!h) return; const key = h.dataset.sec, wasOpen = h.getAttribute('aria-expanded') === 'true';
-  if (inspFocus) inspFold(key); else { inspOpenSet(inspBase(), wasOpen ? null : key); inspRender(); if (!wasOpen) requestAnimationFrame(() => inspScrollTo(h)); }
+  if (inspFocus) inspFold(key); else { inspOpenSet(inspBase(), key, !wasOpen); inspRender(); if (!wasOpen) requestAnimationFrame(() => inspScrollTo(h)); }
   const [p, t] = key.split(':'); if (t !== '*') paneTabSel[p] = t; if (h.dataset.sec === 'cam:focus') renderWorld(); });
 deskQ.addEventListener('change', () => inspRender());
 var inspReady = true; // var: paneTab runs at start-up, before this block
@@ -5140,7 +5166,7 @@ function palTools() {
 }
 function toolBtn(t) { return `<button class="ptool" type="button" data-tool="${t.id}" title="${t.name}${t.key ? ` (${t.key})` : ''}" aria-pressed="false"><span class="pic">${t.icon}</span><span class="plabel">${t.name}</span></button>`; }
 function buildPalette() {
-  const el = $('#palette'); if (!el) return; TOOLS = palTools(); palFavs = palGet('previo.favs', []).filter(id => TOOLS.some(t => t.id === id)); palFolded = palGet('previo.palgroups', []);
+  const el = $('#palette'); if (!el) return; TOOLS = palTools(); palFavs = palGet('previo.favs', []).filter(id => TOOLS.some(t => t.id === id)); palFolded = palGet('previo.palgroups', ['rotate', 'object']); // the least used groups start folded
   const narrow = false; $('#app').classList.remove('palnarrow'); // the palette always stays open (no narrowing)
   el.innerHTML = ``
     + PAL_GROUPS.map(([g, n]) => { const list = g === 'fav' ? palFavs.map(id => TOOLS.find(t => t.id === id)) : TOOLS.filter(t => t.group === g);
@@ -5292,7 +5318,7 @@ let vpEmptyDown = false; wcv.addEventListener('pointerdown', () => { vpEmptyDown
 wcv.addEventListener('dblclick', () => { if (multi() && vpEmptyDown) vpMax(VP.act); });
 // splitters between the panes: drag (or arrow keys) within 0.3–0.8 across and 0.2–0.8 down, kept on the device
 document.querySelectorAll('.vpsplit').forEach(sp => { const ax = sp.dataset.axis; let on = false, raf = 0;
-  const set = v => { VP.split[ax] = +(ax === 'x' ? vpClamp(v, 0.3, 0.8, 0.62) : vpClamp(v, 0.2, 0.8, 0.5)).toFixed(3); if (!raf) raf = requestAnimationFrame(() => { raf = 0; vpLayout(); wsz = null; vsz = null; renderAll(); }); };
+  const set = v => { VP.split[ax] = +(ax === 'x' ? vpClamp(v, 0.3, 0.8, 0.56) : vpClamp(v, 0.2, 0.8, 0.56)).toFixed(3); if (!raf) raf = requestAnimationFrame(() => { raf = 0; vpLayout(); wsz = null; vsz = null; renderAll(); }); };
   sp.addEventListener('pointerdown', e => { on = true; sp.classList.add('on'); sp.setPointerCapture(e.pointerId); e.preventDefault(); });
   sp.addEventListener('pointermove', e => { if (!on) return; const r = $('#stage').getBoundingClientRect(); set(ax === 'x' ? (e.clientX - r.left - VP_GAP / 2) / (r.width - VP_GAP) : (e.clientY - r.top - VP_GAP / 2) / (r.height - VP_GAP)); });
   const end = () => { if (!on) return; on = false; sp.classList.remove('on'); vpSave(); }; sp.addEventListener('pointerup', end); sp.addEventListener('pointercancel', end);

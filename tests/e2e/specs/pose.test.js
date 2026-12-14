@@ -77,3 +77,14 @@ test('upright phone: 샷 and 스토리보드 sit in the top bar, the bottom bar 
   await p.evaluate(() => $('#topBoard').click()); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => view), 'board');
   await p.screenshot({ path: path.join(OUT, 'phone-topbar.png') }); assert.deepEqual(errs, []);
 });
+
+test('a move ends in a pose, and ＋샷 picks up where the last shot ended', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start({ viewport: { width: 1280, height: 860 } });
+  await setup(p);
+  const r = await p.evaluate(() => { const s = cur(); s.A.pose = 'stand'; s.end = endFrom(s); Object.assign(s.end.actors.A, { x: 2, z: 1, face: 90, pose: 'sit' }); s.end.cam.x += 1; changed(true);
+    const mid = shotAt(s, 0.5).A.pose, last = shotAt(s, 1).A.pose, moves = endDiffers(s); addShot(); const n = cur();
+    return { mid, last, moves, a: [n.A.x, n.A.z, n.A.face, n.A.pose], cam: n.cam.x === s.end.cam.x, end: n.end, prev: state.shots[state.sel - 1].A.pose }; });
+  assert.equal(r.mid, 'walk', 'walks in between'); assert.equal(r.last, 'sit', 'ends sitting'); assert.equal(r.moves, true);
+  assert.deepEqual(r.a, [2, 1, 90, 'sit'], 'the new shot starts where A ended'); assert.equal(r.cam, true); assert.equal(r.end, null); assert.equal(r.prev, 'stand', 'the last shot keeps its start');
+  assert.deepEqual(errs, []);
+});

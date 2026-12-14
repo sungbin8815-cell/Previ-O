@@ -20,6 +20,8 @@ test('palette shows the tool groups in order', { timeout: 180_000 }, async () =>
 test('a palette tool runs the same action', { timeout: 180_000 }, async () => {
   const { p, errs } = await setup();
   await p.evaluate(() => { cur().cam.roll = 7; changed(true); });
+  assert.equal(await p.evaluate(() => document.querySelector('#palette [data-group="rotate"] [data-tool="level"]').offsetParent), null, 'rarely used groups start folded');
+  await p.click('#palette [data-group="rotate"] .phead'); await p.waitForTimeout(200);
   await p.click('#palette [data-group="rotate"] [data-tool="level"]'); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => cur().cam.roll), 0);
   await p.click('#palette [data-group="measure"] [data-tool="axis"]'); await p.waitForTimeout(300);
@@ -49,6 +51,7 @@ test('simple mode hides pro-only tools', { timeout: 180_000 }, async () => {
 
 test('favourite added by right-click appears and survives reload', { timeout: 180_000 }, async () => {
   const { p } = await setup();
+  await p.click('#palette [data-group="rotate"] .phead'); await p.waitForTimeout(200);
   await p.click('#palette [data-group="rotate"] [data-tool="level"]', { button: 'right' }); await p.waitForTimeout(300);
   const favs = () => p.evaluate(() => [...document.querySelectorAll('#palette [data-group="fav"]:not([hidden]) [data-tool]')].map(b => b.dataset.tool));
   assert.deepEqual(await favs(), ['level']);

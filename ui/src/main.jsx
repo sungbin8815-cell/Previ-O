@@ -98,6 +98,10 @@ function LegacySeg({ el }) {
   const many = !!el.closest('.drawer, .dock') && !el.matches('.ptabs, [role=tablist]') && !items.some(b => iconOf(b)) && (items.length > 5 || items.reduce((n, b) => n + (labelOf(b) || '').length, 0) > 22);
   const row = el.closest('.lh, .xrow'), rowName = row && row.querySelector('.mini, label, span'), groupName = el.getAttribute('aria-label') || (rowName && rowName.textContent.trim()) || '선택';
   // the computer's inspector reads like a camera menu: one value with ‹ › beside its name, the full list behind the value
+  // a short list shows every option as a chip (one press, nothing hidden); only a long one becomes ‹ value › with its list behind
+  const fits = items.length <= 8 && items.reduce((n, b) => n + (labelOf(b) || '').length, 0) <= 34;
+  if (stepMode(el) && marks.length === items.length && on.length <= 1 && !items.some(b => iconOf(b)) && fits && !el.matches('[data-step]'))
+    return <span className="ax-chips" role="group" aria-label={groupName}>{showNameChip(row, rowName, groupName)}{items.map((b, i) => <ToggleButton key={i} label={labelOf(b) || String(i + 1)} size="sm" isDisabled={b.disabled} isPressed={pressed(b)} onPressedChange={() => { if (!pressed(b)) b.click(); }}>{labelOf(b) || String(i + 1)}</ToggleButton>)}</span>;
   if (stepMode(el) && marks.length === items.length && on.length <= 1 && !items.some(b => iconOf(b)))
     return <ValueStep items={items} name={groupName} showName={!(row && rowName)} />;
   if (many && marks.length === items.length && on.length <= 1)
@@ -110,6 +114,7 @@ function LegacySeg({ el }) {
   }
   return <span className="ax-row">{items.map((b, i) => <LegacyButton key={i} el={b} />)}</span>;
 }
+const showNameChip = (row, rowName, name) => row && rowName ? null : <span className="ax-step-name" aria-hidden="true">{name}</span>;
 const stepMode = el => !!el.closest(".drawer, .dock") && !el.matches('.ptabs, .dtabs, [role=tablist]');
 const CHEV = d => <span className="ax-ic" dangerouslySetInnerHTML={{ __html: `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>` }} />;
 function ValueStep({ items, name, showName }) {
