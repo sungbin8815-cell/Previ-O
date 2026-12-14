@@ -787,7 +787,9 @@ function syncShotPick() { const s = cur(); if (!s) return; let sz = null, an = n
    same choices with more; this row is for making shot after shot without crossing the screen. Computers only. */
 const QB_F = [24, 35, 50, 85], QB_ANG = ['EYE', 'HIGH', 'LOW'], QB_SIZE = ['WS', 'FS', 'MLS', 'MS', 'MCU', 'CU']; // the usual few; the panel has every lens and angle
 function quickLenses() { const out = []; for (const f of QB_F) { const g = roundF(kitF(f)); if (!out.some(x => Math.abs(Math.log(x / g)) < 0.08)) out.push(g); } return out; }
-function syncQuick(s, sz, an) { const el = $('#quickBar'); if (!el) return; const show = !small() && !$('#vf').hidden && view === 'edit'; if (el.hidden === show) { el.hidden = !show; vsz = null; requestAnimationFrame(() => renderAll()); } if (!show) return;
+// the camera pane's title bar names the rig the shot is on; pressing it opens 장비 beside it (no trip to the far rail)
+function syncRigTag() { const b = document.querySelector('.vpopt [data-vrig]'); if (!b) return; let n = ''; try { const s = cur(), ev = shotRig(s); n = ev.r.name + (!s.rig || s.rig === 'auto' ? ' · 자동' : ''); } catch (e) {} const t = '장비 · ' + n; if (b.textContent !== t) b.textContent = t; b.setAttribute('aria-pressed', pane === 'rig'); }
+function syncQuick(s, sz, an) { syncRigTag(); const el = $('#quickBar'); if (!el) return; const show = !small() && !$('#vf').hidden && view === 'edit'; if (el.hidden === show) { el.hidden = !show; vsz = null; requestAnimationFrame(() => renderAll()); } if (!show) return;
   const who = subjKeys(s), lens = quickLenses(), sig = who.join() + '|' + lens.join();
   if (el.dataset.sig !== sig) { el.dataset.sig = sig; vsz = null; const g = (n, h) => `<span class="qg" role="group" aria-label="${n}">${h}</span>`;
     el.innerHTML = g('인물', who.map(k => `<button type="button" data-qaim="${k}" aria-pressed="false" title="${esc(castOf(k).name || k)} 바라보고 초점 맞추기">${k}</button>`).join(''))
@@ -2847,7 +2849,7 @@ function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document
     sp[0].setAttribute('aria-valuenow', Math.round(VP.split.x * 100)); sp[1].setAttribute('aria-valuenow', Math.round(VP.split.y * 100)); }
   VP.panes.forEach((q, i) => { const f = fr[i], r = R[i]; f.hidden = !r; f.classList.toggle('act', i === VP.hot); f.dataset.view = q.view;
     f.querySelectorAll('[data-vview]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vview === q.view));
-    const o = f.querySelector('.vpopt'); if (o.dataset.view !== q.view) { o.dataset.view = q.view; o.innerHTML = q.view === 'cam' ? '' : '<button data-vgrid aria-pressed="true" title="바닥 그리드 보이기">그리드</button>'; }
+    const o = f.querySelector('.vpopt'); if (o.dataset.view !== q.view) { o.dataset.view = q.view; o.innerHTML = q.view === 'cam' ? '<button data-vrig title="카메라 장비 바꾸기 (장비 패널)"></button>' : '<button data-vgrid aria-pressed="true" title="바닥 그리드 보이기">그리드</button>'; syncRigTag(); }
     const g = o.querySelector('[data-vgrid]'); if (g) g.setAttribute('aria-pressed', q.grid);
     const el = q.view === 'cam' ? vf : i === VP.act ? ww : pw[k++]; q.el = el;
     if (r) vpPlace(f, r);
@@ -2857,9 +2859,9 @@ function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document
   const ra = R[VP.act]; if (!ra) ww.hidden = true;
   const a = ra || { l: 0, t: 0, w: st.clientWidth, h: st.clientHeight };
   st.style.setProperty('--aw-l', a.l + 'px'); st.style.setProperty('--aw-t', (a.t + VP_HEAD) + 'px'); st.style.setProperty('--aw-w', a.w + 'px'); st.style.setProperty('--aw-h', (a.h - VP_HEAD) + 'px');
-  // the picked thing's toolbar: a narrow active pane (the floor plan beside a big 3D view) would be half covered by it, so it sits on
-  // the biggest other picture instead, where it hides nothing being dragged; its close button stays inside the stage
-  const big = a.w < 480 ? R.map((r, i) => ({ r, i })).filter(o => o.r && o.i !== VP.act && VP.panes[o.i].view !== 'cam').sort((x, y) => y.r.w * y.r.h - x.r.w * x.r.h)[0] : null, b = big ? big.r : a;
+  // the picked thing's toolbar (and the pose bar on it): on the floor plan, a short pane, it would cover what is being dragged, so it
+  // sits on the biggest world picture (the full-height 3D view) instead; its close button stays inside the stage
+  const big = ra ? R.map((r, i) => ({ r, i })).filter(o => o.r && VP.panes[o.i].view !== 'cam').sort((x, y) => y.r.w * y.r.h - x.r.w * x.r.h)[0] : null, b = big ? big.r : a;
   st.style.setProperty('--ob-l', b.l + 'px'); st.style.setProperty('--ob-t', (b.t + VP_HEAD) + 'px'); st.style.setProperty('--ob-w', b.w + 'px'); st.style.setProperty('--ob-h', (b.h - VP_HEAD) + 'px');
   app.classList.toggle('vpcam', vpCamPane() >= 0 && !!R[vpCamPane()]);
   if (vpPending && !ww.hidden) { vpPending = false; requestAnimationFrame(vpLoadActive); }
@@ -3441,7 +3443,7 @@ function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget(
       $('#poseBar').innerHTML = Object.entries(POSES).filter(([p]) => !dog || p === 'stand' || p === 'sit').map(([p, v]) => `<button data-pose="${p}" aria-pressed="${(o.pose || 'stand') === p}">${v.name}</button>`).join('') + (rigCan(o) ? `<button data-rig>관절${rigOf(o) ? ' •' : ''}</button>` : '')
         + (dog ? '' : '<i class="psep" aria-hidden="true"></i>' + Object.entries(EXPRS).map(([x, n]) => `<button data-expr="${x}" aria-pressed="${(o.expr || 'smile') === x}" title="표정">${n}</button>`).join('')); }
     $('#oEdit .lab').textContent = isP ? '크기' : '설정'; $('#oDel .lab').textContent = sun ? '끄기' : isS ? '빼기' : '삭제'; $('#oDel').hidden = isS && selObj.k === 'A';
-    $('#oRotL').disabled = $('#oRotR').disabled = !!(isP && WALLED[o.type] && roomInfo()); ob.style.bottom = (cb.offsetHeight + 22) + 'px'; }
+    $('#oRotL').disabled = $('#oRotR').disabled = !!(isP && WALLED[o.type] && roomInfo()); ob.style.bottom = $('#app').classList.contains('vpm') ? '' : (cb.offsetHeight + 22) + 'px'; } // three views place it by the pane (app.css)
   $('#pip').classList.toggle('dim', !pb.hidden || build.on || (small() && !ob.hidden)); }
 $('#pRotL').onclick = () => rotPlace(-90); $('#pRotR').onclick = () => rotPlace(90); $('#pOk').onclick = confirmPlace; $('#pCancel').onclick = cancelPlace;
 $('#oRotL').onclick = () => rotObj(-90); $('#oRotR').onclick = () => rotObj(90);
@@ -5341,6 +5343,7 @@ $('#worldwrap').addEventListener('pointerdown', () => { if (multi() && VP.hot !=
 document.querySelectorAll('.vpframe').forEach((f, i) => { const h = f.querySelector('.vphead');
   h.addEventListener('click', e => { if (e.target.closest('[data-vview]')) return; // the pane's name, not a switch: the three views are fixed
     if (e.target.closest('.vpmax')) return vpMax(i);
+    if (e.target.closest('[data-vrig]')) { openPane('rig'); return; }
     if (e.target.closest('[data-vgrid]')) { const q = VP.panes[i]; q.grid = !q.grid; vpSave(); if (i === VP.act) showGrid = q.grid; vpLayout(); renderAll(); } });
   h.addEventListener('dblclick', e => { if (!e.target.closest('button')) vpMax(i); }); });
 // a double-click on an empty spot of the interactive canvas (a press that only turned or slid the view) maximizes its pane

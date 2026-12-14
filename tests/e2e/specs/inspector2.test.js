@@ -139,7 +139,7 @@ test('the shot picker belongs to the camera panel only', { timeout: 180_000 }, a
 });
 
 // ---- camera-menu look: a short choice shows all its options; a long one is a value with ‹ › and its list ----
-test('a short choice is a row of chips, a long one a value with arrows and a list', { timeout: 180_000 }, async () => {
+test('a short choice and a catalogue\'s groups are chips, a long list a value with arrows', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(true);
   await p.locator('.ax-host[data-for="infoBtn"] button').click(); await p.waitForTimeout(300);
   await p.locator('#infoTabs [data-info="cam:fmt"]').click(); await p.waitForTimeout(400);
@@ -148,8 +148,15 @@ test('a short choice is a row of chips, a long one a value with arrows and a lis
   await p.locator(`${chips} button`, { hasText: '4:3' }).click(); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => state.aspect), '4:3', 'one press picks it');
   await p.keyboard.press('Escape'); await p.evaluate(() => { openPane('set'); paneTab('set', 'add'); }); await p.waitForTimeout(600);
+  // a catalogue's groups are chips however many there are: one press shows that group
+  const gch = '#propAdd .ax-chips'; assert.equal(await shown(p, gch), true, '가구 분류 shows every group');
+  await p.locator(`${gch} button`, { hasText: '카페 · 주방' }).click(); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => $('#propAdd').dataset.g), '카페 · 주방');
+  // any other long list keeps ‹ value ›
+  await p.evaluate(() => { const d = document.createElement('div'); d.className = 'seg'; d.setAttribute('aria-label', '긴 목록'); d.innerHTML = Array.from({ length: 12 }, (_, i) => `<button aria-pressed="${i === 0}">아주 긴 선택지 ${i + 1}</button>`).join('');
+    d.addEventListener('click', e => { const b = e.target.closest('button'); if (b) d.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }); $('#propAdd').prepend(d); }); await p.waitForTimeout(800);
   const step = '#drawer .ax-step';
-  assert.equal(await shown(p, step), true, 'the long furniture list keeps ‹ value ›');
+  assert.equal(await shown(p, step), true, 'a long list keeps ‹ value ›');
   const name = await p.evaluate(s => document.querySelector(s).getAttribute('aria-label'), step), v0 = await p.locator(`${step} .astryx-selector button`).textContent();
   await p.locator(`${step} > button`).last().click(); await p.waitForTimeout(300);
   assert.notEqual(await p.locator(`${step} .astryx-selector button`).textContent(), v0, 'next moves to the next value');
@@ -191,5 +198,22 @@ test('the quick shot row under the camera picture: who, size, lens, angle in one
   await p.click('#vpLay [data-vp="1"]'); await p.waitForTimeout(400); await p.evaluate(() => setMode('mon')); await p.waitForTimeout(800);
   b = await box(); assert.equal(b.shown, true, 'one view: the monitor has it too'); assert.equal(b.below, true);
   await p.evaluate(() => setMode('3d')); await p.waitForTimeout(500); assert.equal((await box()).shown, false, 'not over the 3D view');
+  assert.deepEqual(errs, []);
+});
+
+test('in three views the picked thing\'s bar sits on the tall 3D view, not on the short floor plan being worked in', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(true);
+  await p.evaluate(() => { setMode('top'); startPlace('chair'); movePlace({ x: 1, z: 1 }); confirmPlace(); renderAll(); }); await p.waitForTimeout(800);
+  const r = await p.evaluate(() => { const b = $('#objBar').getBoundingClientRect(), f = i => document.querySelector(`.vpframe[data-vpi="${i}"]`).getBoundingClientRect(), in_ = (b, f) => b.left >= f.left && b.right <= f.right && b.top >= f.top && b.bottom <= f.bottom;
+    return { shown: !$('#objBar').hidden && b.height > 0, on3d: in_(b, f(0)), onTop: in_(b, f(1)), act: VP.panes[VP.act].view }; });
+  assert.equal(r.act, 'top'); assert.equal(r.shown, true); assert.equal(r.on3d, true, 'on the 3D view'); assert.equal(r.onTop, false);
+  assert.deepEqual(errs, []);
+});
+
+test('the camera pane names the rig and opens 장비 beside it', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(true);
+  const tag = '.vpframe .vpopt [data-vrig]'; await p.waitForTimeout(500);
+  assert.equal(await shown(p, tag), true); assert.match(await p.locator(tag).textContent(), /^장비 · /);
+  await p.click(tag); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => pane), 'rig');
   assert.deepEqual(errs, []);
 });

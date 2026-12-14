@@ -99,7 +99,8 @@ function LegacySeg({ el }) {
   const row = el.closest('.lh, .xrow'), rowName = row && row.querySelector('.mini, label, span'), groupName = el.getAttribute('aria-label') || (rowName && rowName.textContent.trim()) || '선택';
   // the computer's inspector reads like a camera menu: one value with ‹ › beside its name, the full list behind the value
   // a short list shows every option as a chip (one press, nothing hidden); only a long one becomes ‹ value › with its list behind
-  const fits = items.length <= 8 && items.reduce((n, b) => n + (labelOf(b) || '').length, 0) <= 34;
+  // a catalogue's group tabs (가구 분류, 장비 분류) stay chips even when there are many: they wrap, and a group is picked at a glance
+  const fits = (items.length <= 8 && items.reduce((n, b) => n + (labelOf(b) || '').length, 0) <= 34) || (el.matches('.gtabs') && items.length <= 14);
   if (stepMode(el) && marks.length === items.length && on.length <= 1 && !items.some(b => iconOf(b)) && fits && !el.matches('[data-step]'))
     return <span className="ax-chips" role="group" aria-label={groupName}>{showNameChip(row, rowName, groupName)}{items.map((b, i) => <ToggleButton key={i} label={labelOf(b) || String(i + 1)} size="sm" isDisabled={b.disabled} isPressed={pressed(b)} onPressedChange={() => { if (!pressed(b)) b.click(); }}>{labelOf(b) || String(i + 1)}</ToggleButton>)}</span>;
   if (stepMode(el) && marks.length === items.length && on.length <= 1 && !items.some(b => iconOf(b)))
