@@ -81,7 +81,7 @@ test('5. focus: target, manual ring, and the distance in the panel', { timeout: 
 test('6. lights: add one from the palette, dim it, change the time of day', { timeout: 240_000 }, async () => {
   const { p, errs } = await start();
   const n0 = (await shot(p)).lights.length;
-  await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300); await p.click('#drawer .psh[data-sec="light:add"]'); await p.waitForTimeout(400);
+  await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300); if (await p.evaluate(() => $('#drawer .psh[data-sec="light:add"]').getAttribute('aria-expanded') !== 'true')) await p.click('#drawer .psh[data-sec="light:add"]'); await p.waitForTimeout(400); // 조명 추가 starts open
   // the add list goes category → family → fixture; pressing a fixture puts the light in the shot, aimed at the person
   for (let i = 0; i < 4; i++) { const sel = await p.evaluate(() => ['button[data-fx]:not([data-fx="SUN"])', '[data-fam]', '[data-cat]'].map(q => '#fxAdd ' + q).find(q => document.querySelector(q)));
     await p.click(sel); await p.waitForTimeout(400); if (sel.includes('data-fx')) break; }
