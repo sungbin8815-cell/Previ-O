@@ -2405,7 +2405,7 @@ html.scouting .rothint{display:none!important}
   #startScreen .mc-main.home.v2{overscroll-behavior:contain}
   .mc-main.home.v2 #hmTplS{padding:14px 12px 10px}
   .mc-main.home.v2 #hmTplS .hm-sec-h{padding:0 4px!important}
-  .mc-main.home.v2 #hmTpls{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:0!important}
+  .mc-main.home.v2 #hmTpls{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0!important}
   .mc-main.home.v2 #hmTpls .hm-tchip{flex-direction:column;justify-content:center!important;align-items:center;gap:6px!important;height:68px!important;min-height:68px;font-size:12px!important;text-align:center;border-radius:6px!important;line-height:1.2}
   .mc-main.home.v2 #hmTpls .hm-tchip svg{width:20px;height:20px}
   .mc-main.home.v2 #hmTpls .hm-tchip:active{background:var(--raise)!important}
@@ -2451,6 +2451,7 @@ html.scouting .rothint{display:none!important}
 html.simple .mc-main.home.v2 .hm-actions .hm-act[data-pro]{display:none!important}
 /* home: 새 프로젝트 and 불러오기 moved into 새로 시작; the bar keeps 현장 카메라 and 포커스 연습 */
 .hm-actions #mcNew,.hm-actions #mcLoad{display:none!important}
+.mc-subh{margin:4px 0 0;font:600 11px var(--f-body);letter-spacing:.08em;color:var(--muted)}
 }
 </style>
 </head>
@@ -2889,6 +2890,9 @@ html.simple .mc-main.home.v2 .hm-actions .hm-act[data-pro]{display:none!importan
   </div>
   <div class="mc-panel wide" id="mcSetP" hidden>
     <h2>세트 프리셋</h2>
+    <h3 class="mc-subh">템플릿</h3>
+    <div class="hm-tpls" id="mcSetTpls"></div>
+    <h3 class="mc-subh">공간</h3>
     <div class="hm-recent hm-sets" id="mcSets"></div>
     <div class="mc-row"><button class="sbtn center" data-back><b>돌아가기</b></button></div>
   </div>
@@ -9911,6 +9915,9 @@ $('#hmTpls').addEventListener('click', e => { const b = e.target.closest('[data-
 // tutorial on / off from the home's settings menu (the same switch as the tutorial card's)
 function mcTutSync() { const b = $('#mcTutOff'); if (b) b.textContent = tutOff ? '튜토리얼 켜기' : '튜토리얼 끄기'; } // a function: setTut may run before this line
 $('#mcTutOff').addEventListener('click', () => { setTut(tutOff); mcTutSync(); mcMenu(false); }); mcTutSync();
+// templates other than the blank project live with the set presets
+$('#mcSetTpls').innerHTML = Object.entries(TEMPLATES).filter(([k]) => k !== 'blank').map(([k, t]) => `<button class="hm-tpl" data-tpl="${k}"><i aria-hidden="true"><svg viewBox="0 0 24 24">${TPL_ICON[k] || ''}</svg></i><b>${t.name}</b><small>${t.desc}</small></button>`).join('');
+$('#mcSetTpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (b) newProject(null, b.dataset.tpl); });
 $('#mcSets').innerHTML = SET_PRESETS.map(pr => `<button class="hm-card" data-set="${pr.k}"><span class="hm-noimg" data-pthumb="${pr.k}" aria-hidden="true"></span><b>${pr.name}</b><small>${pr.desc}</small></button>`).join('');
 $('#mcSets').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (b) newProject(null, 'set:' + b.dataset.set); });
 // preset pictures: kept on the device after the first visit; the missing ones are drawn one per frame while Home is open

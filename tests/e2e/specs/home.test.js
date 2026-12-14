@@ -33,7 +33,8 @@ test('a template on the home starts a project', { timeout: 180_000 }, async () =
   const n0 = await p.evaluate(() => projects().length), k = await p.evaluate(() => document.querySelector('#hmTpls [data-tpl]').dataset.tpl);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#hmTpls .hm-tchip')].map(b => b.textContent.trim())), ['빈 프로젝트', '세트 프리셋', '불러오기']);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.hm-actions .hm-act')].filter(b => b.getBoundingClientRect().width).map(b => b.textContent.trim())), ['현장 카메라', '포커스 연습']);
-  await p.click('#hmTpls [data-tsets]'); assert.equal(await p.evaluate(() => $('#mcSetP').hidden), false); await p.evaluate(() => mcShow('mcMain'));
+  await p.click('#hmTpls [data-tsets]'); assert.equal(await p.evaluate(() => $('#mcSetP').hidden), false);
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#mcSetTpls [data-tpl]')].map(b => b.dataset.tpl)), Object.keys(await p.evaluate(() => TEMPLATES)).filter(k => k !== 'blank'), 'the other templates sit in 세트 프리셋'); await p.evaluate(() => mcShow('mcMain'));
   await p.click('#hmTpls [data-tload]'); assert.equal(await p.evaluate(() => $('#mcLoadP').hidden), false); await p.evaluate(() => mcShow('mcMain'));
   await p.click(`#hmTpls [data-tpl="${k}"]`); await p.waitForTimeout(1200);
   assert.equal(await p.evaluate(() => $('#startScreen').hidden), true); assert.equal(await p.evaluate(() => projects().length), n0 + 1);
