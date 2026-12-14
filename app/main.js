@@ -738,9 +738,11 @@ function autoSize(s, o, k = afKey(s)) {
 }
 // high / low are judged against the eye height of the person in focus (a tall actor's eye level is higher)
 function autoAngle(s, k = afKey(s)) {
-  const t = s.cam.tilt, h = s.cam.y - (headY(s, s[k]) - 1.6);
-  let a = t <= -60 ? { k: 'BIRD', ko: '버즈아이' } : (t >= 35 && h < 0.8) ? { k: 'WORM', ko: '웜즈아이' } :
-    (h > 2.0 && t < -4) ? { k: 'HIGH', ko: '하이 (부감)' } : (h < 1.25 && t > 3) ? { k: 'LOW', ko: '로우 (앙각)' } : { k: 'EYE', ko: '아이 레벨' };
+  const sb = s[k], t = s.cam.tilt, eye = headY(s, sb), h = s.cam.y - (eye - 1.6);
+  // up close the height difference is small but the angle to the eyes is steep: 25 cm under the eyes from 40 cm away is a low angle
+  const el = Math.atan2(s.cam.y - eye, Math.max(0.01, Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z))) / DEG;
+  let a = t <= -60 ? { k: 'BIRD', ko: '버즈아이' } : (t >= 35 && (h < 0.8 || el <= -40)) ? { k: 'WORM', ko: '웜즈아이' } :
+    ((h > 2.0 || el >= 15) && t < -4) ? { k: 'HIGH', ko: '하이 (부감)' } : ((h < 1.25 || el <= -15) && t > 3) ? { k: 'LOW', ko: '로우 (앙각)' } : { k: 'EYE', ko: '아이 레벨' };
   return { ...a, dutch: Math.abs(s.cam.roll) >= 4 };
 }
 

@@ -296,7 +296,7 @@ const sub3 = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
 const UP = { x: 0, y: 1, z: 0 };
 const shotBasis = s => basis({ x: s.cam.x, y: s.cam.y, z: s.cam.z }, s.cam.pan, s.cam.tilt, s.cam.roll);
 const subjOf = (s, k) => k !== 'A' && s[k] && s[k].on ? s[k] : s.A;
-const ANG_PHI = { EYE: [0], HIGH: [30, 42, 55], LOW: [-20, -12, -30], BIRD: [82, 75], WORM: [-58, -70, -45] }, SIZE_AIM = { EWS: .5, WS: .5, FS: .55, MLS: .72, MS: .82, MCU: .9, CU: .95, ECU: .99 };
+const ANG_PHI = { EYE: [0], HIGH: [30, 42, 55, 20], LOW: [-20, -12, -30], BIRD: [82, 75], WORM: [-58, -70, -45] }, SIZE_AIM = { EWS: .5, WS: .5, FS: .55, MLS: .72, MS: .82, MCU: .9, CU: .95, ECU: .99 };
 const SHOT_ANGLES = [['EYE', '아이 레벨'], ['HIGH', '하이'], ['LOW', '로우'], ['BIRD', '버즈아이'], ['WORM', '웜즈아이']];
 /* ---------- colour names for prompts: an albedo (linear) shown as the UI swatch shows it (×1.25, sRGB), nearest named colour in Lab ---------- */
 const COLOR_NAMES = [['#1f2a44', 'navy', '네이비'], ['#2b4c7e', 'dark blue', '진청색'], ['#4f7cac', 'steel blue', '스틸 블루'], ['#8db4e2', 'light blue', '하늘색'],

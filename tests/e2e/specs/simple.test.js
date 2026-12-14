@@ -175,3 +175,10 @@ test('the overlay belongs to its shot', { timeout: 180_000 }, async () => {
   await p.evaluate(() => $('#addBtn').click()); await p.waitForTimeout(400);
   assert.equal(await p.evaluate(() => $('#refOverlay').hidden), true);
 });
+
+test('low, high and worm angles work up close too (a close-up on a long lens, an extreme close-up)', { timeout: 180_000 }, async () => {
+  const r = await open({ viewport: { width: 1440, height: 900 } }); after(() => r.b.close()); await blank(r.p, true);
+  const res = await r.p.evaluate(() => { const out = []; for (const [f, sz, a] of [[50, 'ECU', 'LOW'], [50, 'ECU', 'HIGH'], [85, 'ECU', 'LOW'], [35, 'CU', 'HIGH'], [24, 'ECU', 'WORM']]) {
+    const s = cur(); s.f = f; shotPlace({ size: sz, commit: false }); shotPlace({ size: sz, angle: a, commit: false }); out.push(`${f} ${autoSize(s, optics(s))} ${autoAngle(s).k}`); } return out; });
+  assert.deepEqual(res, ['50 ECU LOW', '50 ECU HIGH', '85 ECU LOW', '35 CU HIGH', '24 ECU WORM']);
+});
