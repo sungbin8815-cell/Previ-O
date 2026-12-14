@@ -3581,6 +3581,8 @@ function jointDrag(s, d, p, e) { const sb = s[d.k]; if (!sb) return; const part 
   const t = dot(sub3(d.w0, V.P), V.f) / den; if (!(t > 0)) return; const w = add(V.P, ray, t), th = sb.face * DEG, fw = { x: Math.sin(th), z: Math.cos(th) }, rg = { x: Math.cos(th), z: -Math.sin(th) };
   const ex = w.x - sb.x, ez = w.z - sb.z, T = [ex * rg.x + ez * rg.z, w.y, ex * fw.x + ez * fw.z], sk = skeleton(d.k, sb);
   const v = rigReach(sk.J, sb.pose || 'stand', sb.rig || {}, part[0], part[1], T); v.forEach((x, i) => put(i, x)); }
+// a tap on a person, a light or a piece of furniture turns an open panel to it (the closed panel stays closed; a drag only moves)
+function followPane(p) { if (!pane || pane === p || small()) return; const t = { person: 'cast', light: 'placed', set: 'props' }[p]; openPane(p); if (t) paneTab(p, t); }
 wcv.addEventListener('pointerup', endW); wcv.addEventListener('pointercancel', endW);
 wcv.addEventListener('wheel', e => { e.preventDefault(); viewer.dist = clamp(viewer.dist * Math.exp(e.deltaY * 0.0012), 1.2, 160); renderWorld(); }, { passive: false });
 function framePts(s, withLights) {
@@ -3609,6 +3611,16 @@ function topViewer() {
   const s = cur(), { c, r } = framePts(s, true), st = wsz || sizeWorld(), fov = 18, k = Math.min(st.W, st.H) / Math.max(st.W, st.H * 0.8) * Math.tan(fov * DEG);
   tweenViewer({ tx: c.x, ty: 0, tz: c.z, el: 89.9, az: 180, fov, dist: (r + 1.4) / k }, 560);
 }
+// something new put down outside the top view (a light 2.5 m out, a chair): the top view widens to take it in, without moving otherwise
+function topShow(o) { if (!o || !Number.isFinite(o.x)) return; let v, i = -1, sz;
+  if (multi()) { i = VP.panes.findIndex(q => q.view === 'top'); if (i < 0) return; const r = vpRects()[i]; if (!r) return; const on = i === VP.act && mode === 'top'; sz = on ? wsz || sizeWorld() : { W: r.w, H: r.h }; v = on ? viewer : VP.panes[i].v.top; }
+  else if (mode === 'top') { v = viewer; sz = wsz || sizeWorld(); } else return;
+  if (!v || !sz.W) return; const k = Math.min(sz.W, sz.H) / Math.max(sz.W, sz.H * 0.8) * Math.tan((v.fov || 18) * DEG);
+  if (Math.max(Math.abs(o.x - v.tx), Math.abs(o.z - v.tz)) < v.dist * k - 0.5) return;
+  // the box round what is shown now and the new thing, with a metre to spare
+  const h0 = v.dist * k, x0 = Math.min(v.tx - h0, o.x), x1 = Math.max(v.tx + h0, o.x), z0 = Math.min(v.tz - h0, o.z), z1 = Math.max(v.tz + h0, o.z), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  const to = { ...v, tx: cx, tz: cz, dist: (Math.max(x1 - x0, z1 - z0) / 2 + 0.6) / k };
+  if (v === viewer) tweenViewer(to, 400); else { VP.panes[i].v.top = to; drawPassive(true); } }
 // a new shot or project: passive panes drop their saved viewpoints and frame it again on their next draw
 function vpForget() { VP.panes.forEach((q, i) => { if (i !== VP.act) q.v = {}; }); }
 function setMode(m) {
@@ -4102,14 +4114,14 @@ $('#fxAdd').addEventListener('click', e => {
   // start as a 45° key from the camera's left, 2.5 m off the subject
   const a = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z) - 45 * DEG, fx = FIX(b.dataset.fx);
   const l = { id: 'L' + Date.now().toString(36), fx: fx.id, mod: modsFor(fx)[0], x: +(sb.x + Math.sin(a) * 2.5).toFixed(2), y: fixKind(fx.id) === 'bulb' ? 1.0 : 2.2, z: +(sb.z + Math.cos(a) * 2.5).toFixed(2), track: null, dim: 0.5, pan: 0, tilt: -20 }; if (fixKind(fx.id) !== 'bulb') aimLight(l, s, k);
-  lightSpot(l, s, sb, k, fixKind(fx.id) !== 'bulb'); shotLights().push(l); selObj = { id: l.id, kind: 'light' }; changed(true, true); toast(`${josa(fx.name, '을', '를')} 놓았어요. 3D 세트에서 끌어 옮기세요`); });
+  lightSpot(l, s, sb, k, fixKind(fx.id) !== 'bulb'); shotLights().push(l); selObj = { id: l.id, kind: 'light' }; changed(true, true); topShow(l); toast(`${josa(fx.name, '을', '를')} 놓았어요. 3D 세트에서 끌어 옮기세요`); });
 $('#fxSimple').innerHTML = `<div class="addgrid simple">${SIMPLE_LIGHTS.map(x => `<button data-lrole="${x.k}"><span><b>${x.name}</b><small>${x.desc}</small></span></button>`).join('')}</div>`;
 $('#fxSimple').addEventListener('click', e => { const b = e.target.closest('[data-lrole]'); if (!b) return; const x = SIMPLE_LIGHTS.find(v => v.k === b.dataset.lrole);
   if (x.k === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요. 시간 · 날씨 탭에서 바꿔 보세요'); return; }
   const s = cur(), k = afKey(s), sb = s[k], a = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z) + x.ang * DEG, fx = FIX(x.fx);
   const l = { id: 'L' + Date.now().toString(36), fx: fx.id, role: x.k, mod: x.mod || modsFor(fx)[0], x: +(sb.x + Math.sin(a) * x.dist).toFixed(2), y: x.y, z: +(sb.z + Math.cos(a) * x.dist).toFixed(2), track: null, dim: x.dim, pan: 0, tilt: -20 }; if (!x.free) aimLight(l, s, k);
   if (x.free) { const la = lookAngles(l, { x: sb.x, y: 1.2, z: sb.z }); l.pan = +la.pan.toFixed(1); l.tilt = +la.tilt.toFixed(1); if (x.k === 'bg') { l.pan = +wrap180(l.pan + 180).toFixed(1); l.tilt = 0; } }
-  lightSpot(l, s, sb, k, x.k === 'bg' ? null : !x.free); shotLights().push(l); selObj = { id: l.id, kind: 'light' }; changed(true, true); toast(`${josa(x.name, '을', '를')} 놓았어요. 3D에서 끌어 옮기세요`); });
+  lightSpot(l, s, sb, k, x.k === 'bg' ? null : !x.free); shotLights().push(l); selObj = { id: l.id, kind: 'light' }; changed(true, true); topShow(l); toast(`${josa(x.name, '을', '를')} 놓았어요. 3D에서 끌어 옮기세요`); });
 // a new light never lands on one already there: it swings round the subject in 30° steps until it stands clear
 function lightSpot(l, s, sb, k, aim) { const taken = () => shotLights(s).some(o => Math.hypot(o.x - l.x, o.z - l.z) < 0.6); if (!taken()) return;
   const r = Math.hypot(l.x - sb.x, l.z - sb.z) || 2.5, a0 = Math.atan2(l.x - sb.x, l.z - sb.z);
@@ -4124,7 +4136,7 @@ function gripPlace(g, s = cur()) {
   const la = lookAngles({ x: g.x, y: g.y, z: g.z }, P); g.pan = +la.pan.toFixed(1); g.tilt = +la.tilt.toFixed(1);
   if (G.kind === 'flag') g.y = +(g.y + G.h * 0.3).toFixed(2); // set a little high, so it cuts the top of the beam (the usual first cut) rather than the face
 }
-function addGrip(id) { const g = { id: 'G' + Date.now().toString(36), fx: id }; gripPlace(g); shotLights().push(g); selObj = { id: g.id, kind: 'light' }; changed(true, true);
+function addGrip(id) { const g = { id: 'G' + Date.now().toString(36), fx: id }; gripPlace(g); shotLights().push(g); selObj = { id: g.id, kind: 'light' }; changed(true, true); topShow(g);
   toast(`${josa(GRIPS[id].name, '을', '를')} 세웠어요. 3D에서 끌어 옮기세요`); }
 // empty lists offer the way to add something
 document.addEventListener('click', e => { const g = e.target.closest('[data-goadd]'); if (g) paneTab(g.dataset.goadd, 'add'); });

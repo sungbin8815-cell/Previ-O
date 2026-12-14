@@ -159,3 +159,20 @@ test('a short choice is a row of chips, a long one a value with arrows and a lis
   await p.screenshot({ path: path.join(OUT, 'inspector-camera-menu.png') });
   assert.deepEqual(errs, []);
 });
+
+test('a tap on a light or a person turns the open panel to it; a new light far out widens the top view', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(true);
+  await p.evaluate(() => { const s = cur(); s.A.x = 0; s.A.z = 0; shotLights().push({ id: 'Ltest', fx: shotLights()[0] ? shotLights()[0].fx : FIXTURES[0].id, x: 1.2, y: 2, z: 0.6, track: null, dim: 50, pan: 0, tilt: -20 }); setMode('top'); changed(true, true); openPane('cam'); });
+  await p.waitForTimeout(900);
+  const at = (t, id) => p.evaluate(([t, id]) => { const r = $('#world').getBoundingClientRect(); const hs = worldHandles.filter(h => h.t === t && (h.id === id || h.k === id));
+    for (let y = 4; y < r.height; y += 4) for (let x = 4; x < r.width; x += 4) if (hs.some(h => h.hit({ x, y }) < 98) && !worldHandles.some(h => h.t !== t && h.hit({ x, y }) < 98)) return { x: x + r.left, y: y + r.top }; return null; }, [t, id]);
+  const lp = await at('light', 'Ltest'); assert.ok(lp, 'light handle found'); await p.mouse.click(lp.x, lp.y); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => pane), 'light', 'tapping a light opens the light panel');
+  const ap = await at('subj', 'A'); assert.ok(ap, 'person handle found'); await p.mouse.click(ap.x, ap.y); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => pane), 'person', 'tapping a person opens the person panel');
+  const r = await p.evaluate(() => { const d0 = viewer.dist; const l = { id: 'Lfar', fx: shotLights()[0].fx, x: 9, y: 2, z: 7, track: null, dim: 50, pan: 0, tilt: -20 }; shotLights().push(l); topShow(l); return { d0 }; });
+  await p.waitForTimeout(1500); // the view flies out; frames are slow in a headless browser
+  const after = await p.evaluate(() => { const sz = wsz || sizeWorld(), k = Math.min(sz.W, sz.H) / Math.max(sz.W, sz.H * 0.8) * Math.tan(viewer.fov * DEG); return { d: viewer.dist, inside: Math.max(Math.abs(9 - viewer.tx), Math.abs(7 - viewer.tz)) < viewer.dist * k }; });
+  assert.ok(after.d > r.d0, 'the top view widens'); assert.equal(after.inside, true, 'the new light is in view ');
+  assert.deepEqual(errs, []);
+});

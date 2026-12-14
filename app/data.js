@@ -895,6 +895,7 @@ const endW = e => { ptrs.delete(e.pointerId); if (!wDrag) return; const d = wDra
   if ((d.t === 'camtap' || d.t === 'camfree') && !d.moved) { camSel = !camSel; selObj = null; syncSet(); syncBars(); renderWorld(); return; }
   if (d.t === 'orbit' && !d.moved && (camSel || selObj)) { camSel = false; selObj = null; syncSet(); syncBars(); }
   if (d.t === 'subj' && !d.moved) { selObj = { id: 'SUBJ_' + d.k, kind: 'subj', k: d.k }; if (pane === 'person') poseK = d.k; syncSet(); }
+  if (!d.moved && (d.t === 'subj' || d.t === 'objmove')) followPane(d.t === 'subj' ? 'person' : selObj && selObj.kind === 'light' ? 'light' : 'set');
   if (d.t === 'objmove' && d.why && d.moved) toast(`${d.why} · 마지막으로 놓을 수 있던 자리에 두었어요`);
   syncBars();
   if (d.t === 'two') { if (d.lock === 'dolly') changed(true); else renderWorld(); return; }
