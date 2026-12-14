@@ -47,7 +47,7 @@
   </div>
   <div class="xmenu glass" id="xMenu" role="menu" hidden>
     <button id="aiBtn" role="menuitem">AI 프롬프트 (ChatGPT · Higgsfield)</button><hr>
-    <button id="copyBtn" role="menuitem">샷 리스트 복사</button><button id="csvBtn" role="menuitem">CSV 저장</button><button id="printBtn" role="menuitem">콘티 인쇄 · PDF</button><button id="techMenuBtn" role="menuitem" data-pro>테크비즈 시트 (현장용) · PDF</button>
+    <button id="copyBtn" role="menuitem">샷 리스트 복사</button><button id="csvBtn" role="menuitem">CSV 저장</button><button id="printBtn" role="menuitem">콘티 인쇄 · PDF</button><button id="techMenuBtn" role="menuitem" data-pro>테크비즈 시트 (현장용) · PDF</button><button id="callBtn" role="menuitem">콜시트 · PDF</button><button id="scriptBtn" role="menuitem">대본으로 컷 만들기</button>
     <hr><button id="shareLinkBtn" role="menuitem">링크로 공유</button><button id="expFileBtn" role="menuitem">프로젝트 파일 저장</button><button id="shareFileBtn" role="menuitem">파일 공유</button><button id="impFileBtn" role="menuitem">파일 가져오기</button>
     <hr><button id="resetBtn" role="menuitem">처음부터 새로 시작</button>
     <hr><button id="updBtn" role="menuitem">최신 버전 확인</button><p class="ver">버전 2026.11.14 01:36</p>
@@ -392,6 +392,25 @@
 </div>
 <div id="mapPrint" aria-hidden="true"></div>
 <div id="techPrint" aria-hidden="true"></div>
+<div id="callSheet" aria-hidden="true"></div>
+<div class="modal" id="callModal" hidden role="dialog" aria-labelledby="callT"><div class="msheet aisheet callsheet">
+  <div class="aihead"><h2 id="callT">콜시트</h2><button class="xbtn" id="callClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="cform">
+    <label>촬영일<input type="date" id="cDate"></label><label>집합 시간<input type="time" id="cTime"></label>
+    <label class="w2">장소<input id="cPlace" maxlength="80" placeholder="예: 성수동 카페 2층"></label>
+    <label class="w2">연락 담당<input id="cContact" maxlength="80" placeholder="예: 조연출 김OO 010-0000-0000"></label>
+    <label>셋업 바꿀 때 (분)<input type="number" id="cPrep" min="0" max="240" step="5"></label><label>샷마다 (분)<input type="number" id="cPer" min="1" max="120" step="1"></label>
+    <label class="w4">메모<textarea id="cNote" rows="2" maxlength="400" placeholder="예: 주차는 건물 뒤편, 점심 12:30"></textarea></label>
+  </div>
+  <div class="cprev" id="callPrev"></div>
+  <div class="airow"><p class="mini">예상 시각은 셋업 바꾸는 시간과 샷마다 걸리는 시간으로 계산해요. 입력한 내용은 프로젝트에 저장돼요.</p><button class="btn sm primary" id="callPrintBtn">콜시트 인쇄 · PDF</button></div>
+</div></div>
+<div class="modal" id="scriptModal" hidden role="dialog" aria-labelledby="scriptT"><div class="msheet aisheet scriptsheet">
+  <div class="aihead"><h2 id="scriptT">대본으로 컷 만들기</h2><button class="xbtn" id="scriptClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="mini">씬 제목(S#1. …), 지문, 「이름: 대사」를 줄마다 붙여 넣으면 한 줄이 한 컷이 돼요. 씬 첫 컷은 풀샷, 대사는 말하는 사람 쪽으로 잡아요.</p>
+  <textarea id="scriptText" spellcheck="false" aria-label="대본" placeholder="S#1. 카페 - 낮&#10;지수가 창가에 앉아 커피를 마신다.&#10;지수: 늦었네.&#10;민호: (숨을 고르며) 미안, 길이 막혔어."></textarea>
+  <div class="airow"><p class="mini" id="scriptInfo"></p><label class="chk"><input type="checkbox" id="scriptReplace"> 기존 컷 지우고 새로</label><button class="btn sm primary" id="scriptGo" disabled>컷 만들기</button></div>
+</div></div>
 <div class="modal" id="aiModal" hidden role="dialog" aria-labelledby="aiT"><div class="msheet aisheet">
   <div class="aihead"><h2 id="aiT">AI 프롬프트</h2><div class="seg kr" id="aiKind"><button data-k="img">이미지 · ChatGPT</button><button data-k="vid">영상 · Higgsfield</button></div><div class="seg" id="aiLang"><button data-l="en">EN</button><button data-l="ko">한국어</button></div><button class="xbtn" id="aiClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="seg aishots" id="aiShots"></div>

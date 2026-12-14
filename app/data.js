@@ -1103,7 +1103,7 @@ const SCHEMA = 10;
 // scene heading, an older project's own camera name and mode) keep every character and are escaped wherever they are shown; every
 // other string (ids, kinds, numbers stored as text) loses the characters that could start HTML, keys must be plain words, and
 // numbers must be finite — so nothing in a project can turn into markup when the app draws it.
-const FREE_TEXT = new Set(['title', 'action', 'dialogue', 'note', 'name', 'sceneNo', 'location', 'mode']);
+const FREE_TEXT = new Set(['title', 'action', 'dialogue', 'note', 'name', 'sceneNo', 'location', 'mode', 'contact']);
 // the shape a project must have to be drawn: a field of the wrong kind (a word where a position belongs, a list where a light belongs)
 // takes the value a new shot / project has; a number field that came as text takes its number
 const plainObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
