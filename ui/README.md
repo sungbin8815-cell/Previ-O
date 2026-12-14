@@ -2,7 +2,7 @@
 
 The app's controls are drawn with real [Astryx](https://www.npmjs.com/package/@astryxdesign/core) components.
 
-PREVIO itself (`../index.html`) is plain JavaScript and stays that way: it owns the state and wires every control by id,
+PREVIO itself (`../index.html` with `../app/`) is plain JavaScript and stays that way: it owns the state and wires every control by id,
 class and data attribute. `src/main.jsx` is a bridge that draws an Astryx component in place of each app control and
 keeps the app's control in the page, hidden, as the source of truth:
 
@@ -30,5 +30,5 @@ editor from the first design meeting's values (secondary text, borders `#686B70`
     npm install
     npm run build      # writes dist/previo-ui.js and dist/previo-ui.css; commit dist/
 
-`index.html` loads both files. Its own stylesheet sits in the `app` cascade layer, above Astryx's page reset and below
+`index.html` loads both files. The app's own stylesheet (`app/app.css`) sits in the `app` cascade layer, above Astryx's page reset and below
 Astryx's component styles (`@layer reset, app, astryx-base, astryx-theme`).
