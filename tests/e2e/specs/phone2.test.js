@@ -15,7 +15,8 @@ test('휴대폰 세로: 패널이 작은 모니터를 가리지 않고, 렌즈 "
   await p.evaluate(() => document.querySelector('#lensPanel [data-b="일반"]').click()); await p.waitForTimeout(300);
   assert.ok(await p.evaluate(() => $('#lensPanel').querySelectorAll('[data-id]').length > 0), 'the 일반 shelf lists its sets');
   await p.evaluate(() => document.querySelector('#lensPanel [data-id]').click()); await p.waitForTimeout(300);
-  await pane(p, 'set', 'add'); // the one long list left as ‹ value › (short ones are chips now)
+  await pane(p, 'set', 'add'); // panel choices are chips now; a long list (made here) still shows ‹ value ›
+  await p.evaluate(() => { const d = document.createElement('div'); d.className = 'seg'; d.setAttribute('aria-label', '긴 목록'); d.innerHTML = Array.from({ length: 12 }, (_, i) => `<button aria-pressed="${i === 0}">아주 긴 선택지 ${i + 1}</button>`).join(''); $('#propAdd').append(d); });
   // the bridge redraws on the next frame; with software 3D a frame right after a panel switch can take most of a second
   await p.waitForFunction(() => [...document.querySelectorAll('#drawer .ax-step > button')].some(e => e.getBoundingClientRect().width), null, { timeout: 8000 });
   assert.deepEqual(await p.evaluate(() => { const bt = [...document.querySelectorAll('#drawer .ax-step > button')].find(e => e.getBoundingClientRect().width); bt.scrollIntoView({ block: 'center' }); const r = bt.getBoundingClientRect();
