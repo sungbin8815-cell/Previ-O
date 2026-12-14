@@ -93,3 +93,12 @@ test('phone home has no sideways scroll', { timeout: 180_000 }, async () => {
   assert.ok(await p.evaluate(() => { const r = $('#mcMain').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }), 'the window fits on the screen');
   await p.screenshot({ path: path.join(OUT, 'home-phone.png') });
 });
+
+test('the version follows the published date and saving asks the browser to keep the data', { timeout: 180_000 }, async () => {
+  const { b, p } = await open(BIG); after(() => b.close());
+  await p.evaluate(() => { window.__persist = 0; if (navigator.storage) navigator.storage.persist = () => { window.__persist++; return Promise.resolve(true); }; });
+  const v = await p.evaluate(() => [...document.querySelectorAll('.ver, .hm-ver')].map(e => e.textContent));
+  assert.ok(v.length >= 2 && v.every(t => /^버전 \d{4}\.\d\d\.\d\d \d\d:\d\d$/.test(t) && t === v[0]), JSON.stringify(v));
+  await blank(p, true); await p.evaluate(() => save()); await p.waitForTimeout(800);
+  assert.equal(await p.evaluate(() => window.__persist), 1);
+});

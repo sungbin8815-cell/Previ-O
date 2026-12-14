@@ -9596,7 +9596,19 @@ async function fillThumbs() { const keep = state, keepId = projId;
 function projectThumb() { const now = Date.now(); if (thumbId === projId && thumbURL && now - thumbT < 20000) return thumbURL;
   try { const cv = document.createElement('canvas'); cv.width = 240; cv.height = 135; renderShot(cv.getContext('2d'), 240, 135, canon(() => state.shots[0]), { labels: false, lit: state.lit !== false, slot: 'thumb' });
     thumbURL = cv.toDataURL('image/jpeg', 0.62); thumbT = now; thumbId = projId; } catch (e) {} return thumbURL; }
+// The version shown in the menus is the date this page was published (the server's Last-Modified), so it moves with every deploy.
+{ const d = new Date(document.lastModified); if (!isNaN(d)) { const z = n => String(n).padStart(2, '0'), v = `버전 ${d.getFullYear()}.${z(d.getMonth() + 1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;
+  document.querySelectorAll('.ver, .hm-ver').forEach(e => { e.textContent = v; }); } }
+// Ask the browser to keep our data. Safari may wipe a site's storage after 7 days without a visit unless it is on the home screen,
+// so on an iPhone or iPad opened in the browser we say so once.
+let keepAsked = false;
+function keepData() { if (keepAsked) return; keepAsked = true;
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (ios && !home && !lsGet('previo-keep-told')) { lsSet('previo-keep-told', 1); setTimeout(() => toast('공유 → 홈 화면에 추가를 하면 작업이 지워지지 않아요', { ms: 6000 }), 2500); } }
 function saveProject() { if (!projId) return; state.schema = SCHEMA;
+  keepData();
   const row = { id: projId, title: state.title || '제목 없는 씬', shots: state.shots.length, updated: Date.now(), sensor: SENSOR().name.split(' (')[0],
     secs: state.shots.reduce((a, x) => a + (x.dur || 3), 0), thumb: projectThumb() };
   return store.put(projId, state, row).catch(e => store.fail(e)); }
@@ -11046,7 +11058,7 @@ function galAdd(cv) { const meta = scMeta(), t = Date.now(), k = Math.min(1, 320
   th.getContext('2d').drawImage(cv, 0, 0, th.width, th.height); const thumb = th.toDataURL('image/jpeg', 0.7);
   cv.toBlob(async b => { if (!b) return; sc.lastBlob = b; const r = { id: 'p' + t, t, blob: b, thumb, meta };
     try { await galTx('readwrite', s => s.put(r)); } catch (e) { return toast('갤러리에 저장하지 못했어요'); }
-    gal.list.unshift(r); galThumb(); if (!$('#scGal').hidden) galGrid(); toast('갤러리에 저장'); }, 'image/jpeg', 0.92); }
+    keepData(); gal.list.unshift(r); galThumb(); if (!$('#scGal').hidden) galGrid(); toast('갤러리에 저장'); }, 'image/jpeg', 0.92); }
 async function galLoad() { try { gal.list = ((await galTx('readonly', s => s.getAll())) || []).sort((a, b) => b.t - a.t); } catch (e) { gal.list = []; } galThumb(); }
 function galThumb() { const im = $('#scGalTh'), r = gal.list[0]; im.hidden = !r; if (r) im.src = r.thumb; }
 function galGrid() { $('#scGalN').textContent = gal.list.length ? `${gal.list.length}장` : '';

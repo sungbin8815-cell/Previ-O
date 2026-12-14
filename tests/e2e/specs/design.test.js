@@ -52,7 +52,8 @@ test('floating panels are solid', { timeout: 180_000 }, async () => {
 test('focus ring is 2px ink', { timeout: 180_000 }, async () => {
   const { b, p } = await open(); after(() => b.close());
   await blank(p, true); await p.evaluate(() => { const c = document.getElementById('coach'); if (c) c.hidden = true; document.body.focus(); });
-  await p.keyboard.press('Tab'); await p.waitForTimeout(200);
+  // newer Chromium can spend the first Tab outside the page, so press until a control has focus
+  for (let i = 0; i < 3; i++) { await p.keyboard.press('Tab'); await p.waitForTimeout(200); if (await p.evaluate(() => document.activeElement !== document.body)) break; }
   const f = await p.evaluate(() => { const s = getComputedStyle(document.activeElement); return { w: s.outlineWidth, c: s.outlineColor }; });
   assert.equal(f.w, '2px'); assert.equal(f.c, 'rgb(236, 237, 238)');
 });
