@@ -4,7 +4,7 @@ const path = require('path');
 const { open, OUT } = require('../lib/harness');
 const { blank } = require('../lib/start');
 const BIG = { viewport: { width: 1440, height: 900 } };
-const start = async (opts = BIG) => { const r = await open(opts); after(() => r.b.close()); await blank(r.p, false); await r.p.evaluate(() => { const c = $('#coach'); if (c) c.hidden = true; }); return r; };
+const start = async (opts = BIG, pro = false) => { const r = await open(opts); after(() => r.b.close()); await blank(r.p, pro); await r.p.evaluate(() => { const c = $('#coach'); if (c) c.hidden = true; }); return r; };
 const SCRIPT = 'S#1. 카페 - 낮\n지수가 창가에 앉아 커피를 마신다.\n지수: 늦었네.\n민호: (숨을 고르며) 미안, 길이 막혔어. 오는 길에 사고가 나서 한참을 서 있었거든, 정말이야.\n지수: 괜찮아.\n\nS#2. 거리 - 밤\n민호가 혼자 걷는다.';
 
 test('script turns into shots: wide first, dialogue on the speaker, undo restores', { timeout: 240_000 }, async () => {
@@ -49,5 +49,24 @@ test('call sheet: fields save, times follow setups, prints', { timeout: 240_000 
   await p.screenshot({ path: path.join(OUT, 'callsheet.png') });
   await p.evaluate(() => { window.print = () => { window.__printed = document.body.classList.contains('print-call') && $('#callSheet').textContent.includes('콜시트'); }; });
   await p.click('#callPrintBtn'); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => window.__printed), true);
+  assert.deepEqual(errs, []);
+});
+
+test('light and rig lists show a picture for each item', { timeout: 240_000 }, async () => {
+  const { p, errs } = await start(BIG, true);
+  await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300);
+  if (await p.evaluate(() => $('#drawer .psh[data-sec="light:add"]').getAttribute('aria-expanded') !== 'true')) await p.click('#drawer .psh[data-sec="light:add"]'); await p.waitForTimeout(400);
+  const pics = sel => p.evaluate(sel => [...document.querySelectorAll(sel)].map(e => /^url\("?data:image\/png/.test(e.style.backgroundImage)), sel);
+  const scrollAll = sel => p.evaluate(sel => document.querySelectorAll(sel).forEach(e => e.scrollIntoView()), sel);
+  await scrollAll('#fxAdd [data-lpic]'); await p.waitForTimeout(600);
+  let r = await pics('#fxAdd [data-lpic]'); assert.ok(r.length >= 3 && r.every(Boolean), JSON.stringify(r));
+  for (const c of ['HMI', 'LED', '소프트', '실용등', '그립']) { await p.evaluate(c => { fxCat = c; fxFam = null; renderFxAdd(); }, c); await scrollAll('#fxAdd [data-lpic]'); await p.waitForTimeout(500);
+    r = await pics('#fxAdd [data-lpic]'); assert.ok(r.length && r.every(Boolean), c + JSON.stringify(r)); }
+  await p.evaluate(() => openPane('rig')); await p.waitForTimeout(400);
+  for (let i = 0; i < 4; i++) { await p.evaluate(i => document.querySelectorAll('#rigList .gtabs button')[i].click(), i); await scrollAll('#rigList .riglist:not([hidden]) [data-rpic]'); await p.waitForTimeout(500); }
+  r = await p.evaluate(() => RIG_GROUPS.flatMap(([, ids]) => ids).map(id => !!rigPic(id)));
+  assert.ok(r.every(Boolean), JSON.stringify(r));
+  await p.evaluate(() => document.querySelector('#rigList [data-rig="dolly"]').click()); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => cur().rig), 'dolly');
   assert.deepEqual(errs, []);
 });

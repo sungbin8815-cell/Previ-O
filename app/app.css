@@ -2185,3 +2185,15 @@ html.simple .mc-main.home.v2 .hm-actions .hm-act[data-pro]{display:none!importan
   #callSheet table{width:100%;border-collapse:collapse;font-size:8.5pt} #callSheet th,#callSheet td{border:1px solid #bbb;padding:1mm 2mm;text-align:left;vertical-align:top}
   #callSheet th{background:#f2f2f2;font-weight:600} #callSheet .cfacts th{width:24mm} #callSheet tr{break-inside:avoid} #callSheet .cnote{font-size:9pt;white-space:pre-wrap}
 }
+
+/* lights and camera rigs show a picture like the furniture catalogue: a grid of cards, also inside the docked inspector */
+#fxAdd .addgrid.thumbs,#fxSimple .addgrid.thumbs,#rigList .riglist.thumbs,:is(.app.inspx,.app.docked) .drawer #fxAdd .addgrid.thumbs,:is(.app.inspx,.app.docked) .drawer #fxSimple .addgrid.thumbs,:is(.app.inspx,.app.docked) .drawer #rigList .riglist.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+#fxAdd .addgrid.thumbs button,#fxSimple .addgrid.thumbs button,#rigList .riglist.thumbs button,:is(.app.inspx,.app.docked) .drawer #fxAdd .addgrid.thumbs button,:is(.app.inspx,.app.docked) .drawer #fxSimple .addgrid.thumbs button,:is(.app.inspx,.app.docked) .drawer .riglist.thumbs button{position:relative;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:4px;min-height:0;padding:6px;text-align:left;border:0!important;border-radius:var(--r-3)!important;background:transparent!important}
+:is(#fxAdd .addgrid.thumbs,#fxSimple .addgrid.thumbs,#rigList .riglist.thumbs) button:hover{background:var(--sheet)!important}
+:is(#fxAdd .addgrid.thumbs,#fxSimple .addgrid.thumbs,#rigList .riglist.thumbs) button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--accent)!important;padding-left:6px}
+:is(#fxAdd .addgrid.thumbs,#fxSimple .addgrid.thumbs,#rigList .riglist.thumbs) button span{flex-direction:column!important;align-items:flex-start!important;gap:1px!important}
+:is(#fxAdd .addgrid.thumbs,#fxSimple .addgrid.thumbs,#rigList .riglist.thumbs) button span{width:100%;min-width:0} :is(#fxAdd .addgrid.thumbs,#fxSimple .addgrid.thumbs,#rigList .riglist.thumbs) button small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(#fxAdd,#fxSimple,#rigList) .pthumb{background-color:#34373c} .pthumb.sunpic{display:grid;place-items:center;font-size:30px;font-style:normal;color:#F2B544}
+#fxAdd .addgrid.thumbs .go{position:absolute;top:10px;right:10px}
+#fxSimple .addgrid.thumbs button small{font-family:var(--f-body)}
+.pthumb.nopic{display:none}

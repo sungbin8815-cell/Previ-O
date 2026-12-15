@@ -4108,6 +4108,10 @@ function groupTabs(box, prefer) {
   bar.onclick = e => { const b = e.target.closest('button'); if (b) { box.dataset.g = b.dataset.g; show(); } };
   show();
 }
+// light and rig pictures, drawn once each (see lightPic, rigPic)
+const picCache = new Map();
+const picIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; picIO.unobserve(e.target);
+  requestAnimationFrame(() => paintPic(e.target)); }), { rootMargin: '120px' }) : null;
 // adding a light works like folders: a category row, the families in it, then the sizes of the family you open
 const FX_CATS = ['햇빛', ...new Set(FAMILIES.map(f => f[0]))];
 let fxCat = '텅스텐', fxFam = null;
@@ -4116,11 +4120,11 @@ function renderFxAdd() {
   let body;
   if (fxCat === '햇빛') body = `<div class="addgrid"><button data-fx="SUN" class="sunbtn"><span><b>햇빛 (태양)</b><small>계절 · 시간 · 날씨 · 방위</small></span></button></div>`;
   else if (fxFam) { const f = FAMILIES.find(x => x[1] === fxFam && x[0] === fxCat), grip = fxCat === '그립';
-    body = `<div class="fxpath"><button class="btn sm ghost" data-up="1">← ${fxCat}</button><b>${f[1]}</b></div><div class="addgrid sizes">${f[2].map(id => { const g = GRIPS[id], x = !g && FIX(id);
-      return `<button data-fx="${id}"><span><b>${fixTag(id)}</b><small>${g ? `${fmt(g.w, 1)}×${fmt(g.h, 1)}m` : `${lmTxt(x.lm)}${x.rgb ? ' · RGB' : ''}`}</small></span></button>`; }).join('')}</div>`; }
-  else body = `<div class="addgrid">${FAMILIES.filter(f => f[0] === fxCat).map(f => { const ids = f[2];
-    return `<button data-fam="${f[1]}"><span><b>${f[1]}</b><small>${ids.length > 1 ? fixTag(ids[0]) + ' – ' + fixTag(ids[ids.length - 1]) : fixTag(ids[0])} · ${ids.length}종</small></span><i class="go">›</i></button>`; }).join('')}</div>`;
-  $('#fxAdd').innerHTML = bar + body;
+    body = `<div class="fxpath"><button class="btn sm ghost" data-up="1">← ${fxCat}</button><b>${f[1]}</b></div><div class="addgrid sizes thumbs">${f[2].map(id => { const g = GRIPS[id], x = !g && FIX(id);
+      return `<button data-fx="${id}"><i class="pthumb" data-lpic="${id}" aria-hidden="true"></i><span><b>${fixTag(id)}</b><small>${g ? `${fmt(g.w, 1)}×${fmt(g.h, 1)}m` : `${lmTxt(x.lm)}${x.rgb ? ' · RGB' : ''}`}</small></span></button>`; }).join('')}</div>`; }
+  else body = `<div class="addgrid thumbs">${FAMILIES.filter(f => f[0] === fxCat).map(f => { const ids = f[2];
+    return `<button data-fam="${f[1]}"><i class="pthumb" data-lpic="${ids[ids.length >> 1]}" aria-hidden="true"></i><span><b>${f[1]}</b><small>${ids.length > 1 ? fixTag(ids[0]) + ' – ' + fixTag(ids[ids.length - 1]) : fixTag(ids[0])} · ${ids.length}종</small></span><i class="go">›</i></button>`; }).join('')}</div>`;
+  $('#fxAdd').innerHTML = bar + body; paintPics($('#fxAdd'));
 }
 renderFxAdd();
 $('#fxAdd').addEventListener('click', e => {
@@ -4135,7 +4139,8 @@ $('#fxAdd').addEventListener('click', e => {
   const a = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z) - 45 * DEG, fx = FIX(b.dataset.fx);
   const l = { id: 'L' + Date.now().toString(36), fx: fx.id, mod: modsFor(fx)[0], x: +(sb.x + Math.sin(a) * 2.5).toFixed(2), y: fixKind(fx.id) === 'bulb' ? 1.0 : 2.2, z: +(sb.z + Math.cos(a) * 2.5).toFixed(2), track: null, dim: 0.5, pan: 0, tilt: -20 }; if (fixKind(fx.id) !== 'bulb') aimLight(l, s, k);
   lightSpot(l, s, sb, k, fixKind(fx.id) !== 'bulb'); shotLights().push(l); selObj = { id: l.id, kind: 'light' }; changed(true, true); topShow(l); toast(`${josa(fx.name, '을', '를')} 놓았어요. 3D 세트에서 끌어 옮기세요`); });
-$('#fxSimple').innerHTML = `<div class="addgrid simple">${SIMPLE_LIGHTS.map(x => `<button data-lrole="${x.k}"><span><b>${x.name}</b><small>${x.desc}</small></span></button>`).join('')}</div>`;
+$('#fxSimple').innerHTML = `<div class="addgrid simple thumbs">${SIMPLE_LIGHTS.map(x => `<button data-lrole="${x.k}">${x.fx ? `<i class="pthumb" data-lpic="${x.fx}" data-lmod="${x.mod || ''}" aria-hidden="true"></i>` : '<i class="pthumb sunpic" aria-hidden="true">☀</i>'}<span><b>${x.name}</b><small>${x.desc}</small></span></button>`).join('')}</div>`;
+paintPics($('#fxSimple'));
 $('#fxSimple').addEventListener('click', e => { const b = e.target.closest('[data-lrole]'); if (!b) return; const x = SIMPLE_LIGHTS.find(v => v.k === b.dataset.lrole);
   if (x.k === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요. 시간 · 날씨 탭에서 바꿔 보세요'); return; }
   const s = cur(), k = afKey(s), sb = s[k], a = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z) + x.ang * DEG, fx = FIX(x.fx);
@@ -4171,18 +4176,36 @@ $('#bgSeg').addEventListener('click', e => { const b = e.target.closest('button'
 $('#ceilSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && state.set.room) { state.set.room.h = +b.dataset.h; changed(true, true); } });
 $('#finSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && state.set.room) { state.set.room.fin = b.dataset.fin; changed(true, true); } });
 // the catalogue shows each piece as a little 3D picture, like a building game's catalogue: drawn once, from its own model, when first seen
-function propThumb(type) { const cv = document.createElement('canvas'), W = 120, H = 84, dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr;
-  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); let faces = []; try { faces = propFaces({ id: 'thumb_' + type, type, x: 0, z: 0, yaw: 0, fin: 'white' }); } catch (e) { return ''; }
-  const az = 35 * DEG, el = 28 * DEG, d = { x: Math.sin(az) * Math.cos(el), y: Math.sin(el), z: Math.cos(az) * Math.cos(el) }, r = { x: Math.cos(az), y: 0, z: -Math.sin(az) };
+function propThumb(type) { let faces = []; try { faces = propFaces({ id: 'thumb_' + type, type, x: 0, z: 0, yaw: 0, fin: 'white' }); } catch (e) { return ''; } return facesPic(faces); }
+// a small picture of a list of faces seen from above at an angle, lit from the upper left; glowing faces are drawn warm white
+function facesPic(faces, az = 35, el = 28) { const cv = document.createElement('canvas'), W = 120, H = 84, dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr); az *= DEG; el *= DEG; const d = { x: Math.sin(az) * Math.cos(el), y: Math.sin(el), z: Math.cos(az) * Math.cos(el) }, r = { x: Math.cos(az), y: 0, z: -Math.sin(az) };
   const u = { x: d.y * r.z - d.z * r.y, y: d.z * r.x - d.x * r.z, z: d.x * r.y - d.y * r.x }, Lt = norm({ x: d.x + 0.4, y: d.y + 0.8, z: d.z - 0.2 }), D = p => p.x * d.x + p.y * d.y + p.z * d.z;
   const pr = p => ({ x: p.x * r.x + p.z * r.z, y: -(p.x * u.x + p.y * u.y + p.z * u.z) }), vis = faces.filter(f => f.m.two || (f.n.x * d.x + f.n.y * d.y + f.n.z * d.z) > 0);
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; vis.forEach(f => f.p.forEach(p => { const q = pr(p); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }));
   if (!isFinite(x0)) return ''; const k = Math.min((W - 14) / (x1 - x0 || 1), (H - 12) / (y1 - y0 || 1)), ox = W / 2 - (x0 + x1) / 2 * k, oy = H / 2 - (y0 + y1) / 2 * k;
   vis.map(f => ({ f, z: f.p.reduce((a, p) => a + D(p), 0) / f.p.length })).sort((a, b) => a.z - b.z).forEach(({ f }) => {
-    const sh = 0.42 + 0.58 * Math.max(0, f.n.x * Lt.x + f.n.y * Lt.y + f.n.z * Lt.z), c = f.m.rgb ? `rgb(${f.m.rgb.map(v => enc(Math.min(1, v * 1.25 * sh))).join(',')})` : f.m.css || '#888';
+    const sh = 0.42 + 0.58 * Math.max(0, f.n.x * Lt.x + f.n.y * Lt.y + f.n.z * Lt.z), c = f.m.emit !== undefined ? `rgba(255,236,196,${f.m.dim ? 0.55 + f.m.dim * 0.4 : 1})` : f.m.rgb ? `rgb(${f.m.rgb.map(v => enc(Math.min(1, v * 1.25 * sh))).join(',')})` : f.m.css || '#888';
     ctx.beginPath(); f.p.forEach((p, i) => { const q = pr(p); i ? ctx.lineTo(ox + q.x * k, oy + q.y * k) : ctx.moveTo(ox + q.x * k, oy + q.y * k); }); ctx.closePath();
     ctx.globalAlpha = f.m.alpha ? Math.max(0.35, f.m.alpha) : 1; ctx.fillStyle = c; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = c; ctx.lineWidth = 0.6; ctx.stroke(); });
   return cv.toDataURL('image/png'); }
+// lights and grips: the fixture on its stand, turned three-quarters toward the viewer
+function lightPic(id, mod = '') { const key = 'l:' + id + ':' + mod; if (picCache.has(key)) return picCache.get(key); let src = '';
+  try { let faces; if (GRIPS[id]) faces = gripFaces({ fx: id, x: 0, y: GRIPS[id].h / 2 + 0.45, z: 0, pan: 0, tilt: 0 });
+    else { const fx = FIX(id), y = fixKind(id) === 'bulb' ? 0.6 : 0.75, D = norm({ x: Math.sin(5 * DEG), y: -0.2, z: Math.cos(5 * DEG) });
+      faces = fixtureFaces({ l: { id: 'thumb', fx: id, x: 0, y, z: 0, pan: 0, tilt: 0, ...(mod ? { mod } : {}) }, P: { x: 0, y, z: 0 }, D, K: Array.isArray(fx.K) ? 5600 : fx.K, col: [1, 1, 1] });
+      if (!/^(bulb|tube|china|balloon)$/.test(fixKind(id))) faces = faces.filter(f => f.p.every(q => q.y > y - 0.3)); } // the head and yoke, not the stand
+    src = facesPic(faces, 40, 18); } catch (e) { src = ''; }
+  picCache.set(key, src); return src; }
+// camera rigs: the rig with the camera on it, at a lens height it can reach
+function rigPic(id) { const key = 'r:' + id; if (picCache.has(key)) return picCache.get(key); let src = '';
+  try { const r = RIG(id), rg = rigRange(r), y = clamp(1.4, rg.min, Math.min(rg.max, 4)), s = newShot({ rig: id, cam: { x: 0, y, z: -3, pan: 0, tilt: 0, roll: 0 } });
+    src = facesPic(rigFaces(s).concat(camFaces(s)), 55, 18); } catch (e) { src = ''; }
+  picCache.set(key, src); return src; }
+// pictures are drawn as their buttons come into view (a few per frame), so a list opens at once
+function paintPic(el) { const src = el.dataset.lpic ? lightPic(el.dataset.lpic, el.dataset.lmod || '') : rigPic(el.dataset.rpic); if (src) el.style.backgroundImage = `url(${src})`; else el.classList.add('nopic'); }
+function paintPics(root) { root.querySelectorAll('[data-lpic],[data-rpic]').forEach(el => { if (el.style.backgroundImage) return; const k = el.dataset.lpic ? 'l:' + el.dataset.lpic + ':' + (el.dataset.lmod || '') : 'r:' + el.dataset.rpic;
+  if (picCache.has(k) || !picIO) paintPic(el); else picIO.observe(el); }); }
 $('#propAdd').innerHTML = PROP_GROUPS.map(([t, ids]) => `<div class="cat">${t}</div><div class="addgrid thumbs">${ids.map(k => { const v = PROPS[k];
   return `<button data-prop="${k}"><i class="pthumb" data-thumb="${k}" aria-hidden="true"></i><span><b>${v.name}</b><small>${+v.w.toFixed(2)}×${+v.d.toFixed(2)}×${+v.h.toFixed(2)}m</small></span></button>`; }).join('')}</div>`).join('');
 // thumbnails are drawn as their buttons come into view (a few per frame), so opening the catalogue stays instant
@@ -4234,9 +4257,9 @@ function syncSet() {
     (ev.ok ? '' : `<span class="warn-t">${ev.why.join(' · ')}</span>`) + `</div><div class="row">` +
     (isCrane(ev.r) ? `<button class="btn sm primary" id="rigCrane" aria-pressed="${craneOn}">${craneOn ? '크레인 조작 끝' : '크레인 움직이기'}</button>` : '') +
     (ev.ok ? '' : `<button class="btn sm" id="rigFit">높이 맞추기</button>`) + (auto ? '' : `<button class="btn sm" id="rigAuto">자동</button>`) + `</div>`;
-  const rigBtn = r => { const e = rigEval(r, s); return `<button data-rig="${r.id}" class="${e.ok ? 'ok' : 'no'}" aria-pressed="${!auto && s.rig === r.id}" title="${esc(r.name)}${e.ok ? '' : ' — ' + esc(e.why.join(' · '))}"><b>${r.name.replace('텔레스코픽 크레인 ', '텔레크레인 ').replace(/ \(.*\)$/, '')}</b><small>${fmt(e.rg.min, 2)}–${fmt(e.rg.max, r.kind === 'drone' || r.kind === 'cable' ? 0 : 2)}m</small></button>`; };
-  $('#rigList').innerHTML = RIG_GROUPS.map(([t, ids]) => `<div class="cat">${t}</div><div class="riglist">${ids.map(id => rigBtn(RIG(id))).join('')}</div>`).join('');
-  groupTabs($('#rigList'), (RIG_GROUPS.find(([, ids]) => ids.includes(ev.r.id)) || [])[0]);
+  const rigBtn = r => { const e = rigEval(r, s); return `<button data-rig="${r.id}" class="${e.ok ? 'ok' : 'no'}" aria-pressed="${!auto && s.rig === r.id}" title="${esc(r.name)}${e.ok ? '' : ' — ' + esc(e.why.join(' · '))}"><i class="pthumb" data-rpic="${r.id}" aria-hidden="true"></i><b>${r.name.replace('텔레스코픽 크레인 ', '텔레크레인 ').replace(/ \(.*\)$/, '')}</b><small>${fmt(e.rg.min, 2)}–${fmt(e.rg.max, r.kind === 'drone' || r.kind === 'cable' ? 0 : 2)}m</small></button>`; };
+  $('#rigList').innerHTML = RIG_GROUPS.map(([t, ids]) => `<div class="cat">${t}</div><div class="riglist thumbs">${ids.map(id => rigBtn(RIG(id))).join('')}</div>`).join('');
+  paintPics($('#rigList')); groupTabs($('#rigList'), (RIG_GROUPS.find(([, ids]) => ids.includes(ev.r.id)) || [])[0]);
   // lights
   { const t = todOf(set), sn = set.sun; document.querySelectorAll('#todSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tod === t));
     document.querySelectorAll('#wxSeg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.wx === (sn.wx || 'clear')); b.disabled = !sn.on; });
