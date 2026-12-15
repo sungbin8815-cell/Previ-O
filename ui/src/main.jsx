@@ -32,7 +32,7 @@ const SPECS = [
 ];
 
 const reg = new Map();   // legacy element -> { host, kind }
-// One theme for every control: lens (matte black, lime accent, SUIT), dark only.
+// One theme for every control: lens (matte black, lime accent, Pretendard), dark only.
 const themeFor = () => 'lens';
 function adopt(el, kind) {
   const host = document.createElement('span'); host.className = 'ax-host ax-' + kind; host.dataset.astryxTheme = themeFor(el); host.dataset.theme = 'dark'; if (el.id) host.dataset.for = el.id;

@@ -2,7 +2,7 @@
 @layer app {
 /* PREVIO design system. One full-height workspace: header, tool rail, stage (3D / monitor / top), a drawer that opens beside the stage
    (a bottom sheet on phones) and the shot strip. Surfaces: paper (app) < sheet (chrome) < raise (cards inside panels). */
-:root{--paper:#0D0E0F;--sheet:#151618;--raise:#1C1D20;--soft:#18191B;--line:#2A2C30;--line2:#212225;--line-strong:#686B70;--ink:#ECEDEE;--ink2:#B6B8BC;--muted:#8B8E94;--silver:#AEB3BA;--accent:#C9DD4F;--accent-ink:#121309;--accent-soft:rgba(201,221,79,.09);--accent2:#C9DD4F;--pencil:#CFD1D4;--tally:#C9DD4F;--ok:#9CCB5A;--caution:#E3B341;--rec:#E5483A;--warn:#E0745E;--danger-ink:#E5675C;--figA:#2F3A40;--figB:#40382E;--col:#2A2D30;--cam:#A9ACB1;--wall:#2B2C2E;--prop:#555046;--sky:#101113;--ground:#0B0C0D;--grid:rgba(201,221,79,.09);--shadow:rgba(0,0,0,.55);--vf:#050505;--vf-ink:#ECEDEE;--vf-dim:#8A8D92;--sh-1:none;--sh-2:0 0 0 1px var(--line);color-scheme:dark;--fs-1:12px;--fs-2:13px;--fs-3:15px;--fs-4:20px;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--hit:44px;--f-num:"Archivo Narrow","SUIT Variable",sans-serif;--f-display:"SUIT Variable","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-logo:"Archivo","SUIT Variable",sans-serif;--f-body:"SUIT Variable","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-mono:"Archivo Narrow","SUIT Variable",sans-serif;}
+:root{--paper:#0D0E0F;--sheet:#151618;--raise:#1C1D20;--soft:#18191B;--line:#2A2C30;--line2:#212225;--line-strong:#686B70;--ink:#ECEDEE;--ink2:#B6B8BC;--muted:#8B8E94;--silver:#AEB3BA;--accent:#C9DD4F;--accent-ink:#121309;--accent-soft:rgba(201,221,79,.09);--accent2:#C9DD4F;--pencil:#CFD1D4;--tally:#C9DD4F;--ok:#9CCB5A;--caution:#E3B341;--rec:#E5483A;--warn:#E0745E;--danger-ink:#E5675C;--figA:#2F3A40;--figB:#40382E;--col:#2A2D30;--cam:#A9ACB1;--wall:#2B2C2E;--prop:#555046;--sky:#101113;--ground:#0B0C0D;--grid:rgba(201,221,79,.09);--shadow:rgba(0,0,0,.55);--vf:#050505;--vf-ink:#ECEDEE;--vf-dim:#8A8D92;--sh-1:none;--sh-2:0 0 0 1px var(--line);color-scheme:dark;--fs-1:12px;--fs-2:13px;--fs-3:15px;--fs-4:20px;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--hit:44px;--f-num:"JetBrains Mono","Pretendard Variable",ui-monospace,monospace;--f-display:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-logo:"Archivo","Pretendard Variable",sans-serif;--f-body:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-mono:"JetBrains Mono","Pretendard Variable",ui-monospace,monospace;}
 *{box-sizing:border-box}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;touch-action:manipulation}
 body{margin:0;color:var(--ink);font-family:var(--f-body);font-size:var(--fs-3);line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;}
@@ -50,7 +50,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .surround{position:absolute;pointer-events:none;filter:brightness(.38) saturate(.7)}
 .vfbox canvas#view{box-shadow:0 0 0 1px rgba(255,255,255,.55)}
 .vfbox canvas{touch-action:none;cursor:crosshair;border-radius:var(--r-1);box-shadow:0 0 0 1px rgba(255,255,255,.06)}
-.hud{font-size:11px;color:var(--vf-ink);display:flex;justify-content:space-between;gap:8px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;pointer-events:none}
+.hud{font-size:11px;color:var(--vf-ink);word-spacing:-.3em;display:flex;justify-content:space-between;gap:8px;letter-spacing:.03em;white-space:nowrap;overflow:hidden;pointer-events:none}
 .hud.b{color:var(--vf-dim)}
 /* readouts outside the picture, the way a camera monitor shows them: the exposure status line above (FPS, shutter, iris, EI, ND, WB and the
    shot), framing and focus below. sizeView keeps the room; placeHud steps them clear of the view switch and the keys. */
@@ -563,6 +563,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
   .vfbox .vf-tools{position:static;flex-direction:row;justify-content:flex-end;gap:8px;order:9}
   .vfbox .vf-tools button{width:auto;min-width:58px;min-height:40px;flex-direction:row;gap:4px;padding:0 12px}
   .vfbox .vf-tools button::after{top:4px;right:4px}
+  .vfbox .hud.b{position:static;order:8;margin-top:-4px} /* the readouts sit right under the picture, above the guide buttons and clear of the keys */
   .movepad{bottom:10px}
 }
 .edit h4 .hdel{margin-left:auto}

@@ -36,7 +36,7 @@ async function start(b, at, opts) {
   const ctx = await b.newContext({ ...(opts.device ? devices[opts.device] : { viewport: opts.viewport || { width: 1280, height: 800 } }), serviceWorkers: 'block' });
   const p = await ctx.newPage(), errs = [];
   await p.route(/cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/, r => { const u = r.request().url();
-    if (/fonts\.(googleapis|gstatic)\.com|SUIT/.test(u)) return r.continue().catch(() => r.abort().catch(() => {}));
+    if (/fonts\.(googleapis|gstatic)\.com|SUIT|pretendard/.test(u)) return r.continue().catch(() => r.abort().catch(() => {}));
     let f; try { f = cdnFile(u); } catch (e) { return r.abort().catch(() => {}); } if (!f) return r.fulfill({ body: '', contentType: 'text/css' });
     return r.fulfill({ path: f, contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' } }); });
   p.on('pageerror', e => errs.push('pageerror: ' + e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) errs.push('console: ' + m.text().slice(0, 200)); });

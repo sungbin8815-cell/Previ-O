@@ -36,3 +36,19 @@ test('휴대폰 모니터 모드: 아래 메뉴로 패널을 열어도 화면이
     await p.evaluate(() => openPane(null)); await p.waitForTimeout(300); }
   assert.deepEqual(r.errs, []);
 });
+
+// the readouts never sit under the move keys or the view switch and full-screen buttons
+test('휴대폰 모니터 모드: 정보 글자가 이동 키 · 보기 전환 · 전체 화면 버튼과 겹치지 않는다', { timeout: 240_000 }, async () => {
+  const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  for (const device of ['iPhone 13', 'iPhone 13 landscape']) {
+    const { b, p, errs } = await open({ device }); after(() => b.close()); await p.waitForTimeout(600);
+    await p.evaluate(() => { const h = document.getElementById('rotHint'); if (h) h.style.pointerEvents = 'none'; }); await blank(p, false);
+    await p.evaluate(() => { const c = $('#coach'); if (c) c.hidden = true; setMode('mon'); }); await p.waitForTimeout(800);
+    const r = await p.evaluate(() => { const box = e => { const b = e.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom }; };
+      const text = [...document.querySelectorAll('.vfbox .hud span, .vfbox .hud .mf')].filter(e => e.textContent.trim() && e.getBoundingClientRect().width).map(box);
+      const keys = [...document.querySelectorAll('#movePad button, .ov-tl button, #fsBtn')].filter(e => e.offsetParent && e.getBoundingClientRect().width).map(box);
+      return { text, keys }; });
+    assert.ok(r.text.length > 3 && r.keys.length > 3, device);
+    for (const t of r.text) for (const k of r.keys) assert.ok(!hit(t, k), `${device}: ${JSON.stringify(t)} over ${JSON.stringify(k)}`);
+    assert.deepEqual(errs, []); }
+});

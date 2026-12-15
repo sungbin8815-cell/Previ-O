@@ -17,7 +17,7 @@ test('app surfaces and text use the lens tokens', { timeout: 180_000 }, async ()
   const { b, p, errs } = await open(); after(() => b.close());
   await blank(p, true);
   const s = await p.evaluate(() => { const bs = getComputedStyle(document.body); return { bg: bs.backgroundColor, ink: bs.color, font: bs.fontFamily, bar: getComputedStyle(document.querySelector('.bar')).backgroundColor }; });
-  assert.equal(s.bg, 'rgb(13, 14, 15)'); assert.equal(s.bar, 'rgb(21, 22, 24)'); assert.equal(s.ink, 'rgb(236, 237, 238)'); assert.match(s.font, /^"?SUIT/);
+  assert.equal(s.bg, 'rgb(13, 14, 15)'); assert.equal(s.bar, 'rgb(21, 22, 24)'); assert.equal(s.ink, 'rgb(236, 237, 238)'); assert.match(s.font, /^"?Pretendard/);
   assert.deepEqual(errs, []);
 });
 
