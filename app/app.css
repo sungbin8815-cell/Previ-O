@@ -2197,3 +2197,8 @@ html.simple .mc-main.home.v2 .hm-actions .hm-act[data-pro]{display:none!importan
 #fxAdd .addgrid.thumbs .go{position:absolute;top:10px;right:10px}
 #fxSimple .addgrid.thumbs button small{font-family:var(--f-body)}
 .pthumb.nopic{display:none}
+/* phone and short landscape: the simple camera pane opens on 렌즈 (focal length and 화각 buttons) with the shot sizes below it
+   as one sideways-scrolling row, so choosing a lens no longer needs a scroll past three rows of shot buttons */
+.app.docked #shotPickS{order:1}
+.app.docked #shotPickS .sprow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.app.docked #shotPickS .sprow button{flex:none;white-space:nowrap}
