@@ -2202,3 +2202,5 @@ html.simple .mc-main.home.v2 .hm-actions .hm-act[data-pro]{display:none!importan
 .app.docked #shotPickS{order:1}
 .app.docked #shotPickS .sprow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .app.docked #shotPickS .sprow button{flex:none;white-space:nowrap}
+/* moving chips: Korean names in the body face (the mono face spaces them wide), and a long one like 스테디캠·짐벌 wraps instead of spilling */
+#moves .chip small{font-family:var(--f-body);white-space:normal;overflow-wrap:anywhere;word-break:keep-all;line-height:1.15}
