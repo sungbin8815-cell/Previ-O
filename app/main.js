@@ -7156,3 +7156,14 @@ new MutationObserver(syncModeOpen).observe($('#modeSeg'), { subtree: true, attri
 new MutationObserver(syncLite).observe($('#coach'), { attributes: true, attributeFilter: ['hidden'] });
 phone.addEventListener('change', syncLite); shortH.addEventListener('change', syncLite);
 syncLite();
+
+/* ---------- 간편 on a phone: the shot strip keeps ＋ 샷 and one ⋯ menu (전체 재생 · 복제 · 스토리보드 · 삭제); the top bar keeps the
+   menu, the title, undo (redo only once there is something to redo) and export. The hidden buttons stay; the menu presses them. ---------- */
+function shotMenu(o) { const m = $('#shotMenu'), b = $('#shotMore'); m.hidden = !o; b.setAttribute('aria-expanded', String(o)); if (!o) return;
+  const r = (b.previousElementSibling && b.previousElementSibling.classList.contains('ax-host') ? b.previousElementSibling.firstElementChild : b) || b, br = r.getBoundingClientRect();
+  m.style.right = Math.max(8, innerWidth - br.right) + 'px'; m.style.bottom = Math.max(8, innerHeight - br.top + 8) + 'px'; const f = m.querySelector('button'); if (f) f.focus(); }
+$('#shotMore').addEventListener('click', () => shotMenu($('#shotMenu').hidden));
+$('#shotMenu').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; shotMenu(false); const t = $(b.dataset.go); if (t) t.click(); });
+$('#shotMenu').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); shotMenu(false); $('#shotMore').focus(); } });
+document.addEventListener('pointerdown', e => { if (!$('#shotMenu').hidden && !e.target.closest('#shotMenu, #shotMore, [data-for="shotMore"]')) shotMenu(false); }, true);
+

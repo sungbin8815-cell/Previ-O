@@ -2213,7 +2213,7 @@ html.lite .modeopen svg{width:16px;height:16px;stroke:currentColor;fill:none;str
 html.lite .modeopen .mo-i{display:inline-flex;color:var(--accent)}
 html.lite .modeopen .mo-c{color:var(--ink2);transition:transform .15s}
 html.lite .ov-tl.open .modeopen .mo-c{transform:rotate(180deg)}
-html.lite .ov-tl{display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:45}
+html.lite .ov-tl{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 html.lite #modeSeg,html.lite #modeSeg + .ax-host{display:none}
 .modemenu{display:none}
 html.lite .ov-tl.open .modemenu{display:flex;flex-direction:column;min-width:196px;padding:4px;border-radius:var(--r-2);background:var(--sheet);box-shadow:var(--sh-float)}
@@ -2241,4 +2241,15 @@ html.lite #objBar .toolbar{width:100%;justify-content:space-around;gap:0;padding
 html.lite #objBar #objName,html.lite #objBar .tsep,html.lite #oRotL,html.lite #pRotL{display:none}
 html.lite #objBar .lab{display:inline}
 html.lite #objBar .ax-host > *,html.lite #placeBar .ax-host > *{flex-direction:column;gap:2px;min-width:52px;min-height:52px;height:auto;padding:4px 6px;font-size:var(--fs-1)}
+/* 간편 on a phone: a shorter top bar and shot strip (the rest is in the shot ⋯ menu, 더보기 and the app menu) */
+.shotmore{display:none}
+html.lite .shotmore{display:inline-flex}
+html.lite :is(#topShot,#topBoard,#seqBtn,#dupBtn,#delBtn,#redoBtn:disabled){display:none}
+html.lite .app.boarding #topBoard{display:inline-flex} /* on the storyboard it is the way back to 3D */
+.shotmenu{position:fixed;z-index:60;display:flex;flex-direction:column;min-width:200px;padding:4px;border-radius:var(--r-2);background:var(--sheet);box-shadow:var(--sh-float)}
+.shotmenu[hidden]{display:none}
+.shotmenu button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:500 var(--fs-2) var(--f-body);text-align:left;cursor:pointer}
+.shotmenu button:hover,.shotmenu button:focus-visible{background:var(--surface2)}
+.shotmenu button svg{flex:none;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--ink2)}
+.shotmenu button.danger,.shotmenu button.danger svg{color:#E5675C}
 

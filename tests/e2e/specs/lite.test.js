@@ -31,6 +31,7 @@ test('휴대폰 간편 모드: 3D 화면 위에는 보기 전환 · 전체 화�
 
 test('휴대폰 프로 모드와 PC 간편 모드는 그대로', { timeout: 120_000 }, async () => {
   for (const [o, pro] of [[{ device: 'iPhone 13' }, true], [{}, false]]) { const { b, p, errs } = await open(o); await blank(p, pro);
+    assert.ok(await p.evaluate(() => !$('#shotMore').offsetParent && getComputedStyle($('#dupBtn')).display !== 'none'), 'shot strip as before');
     assert.deepEqual(await p.evaluate(() => [document.documentElement.classList.contains('lite'), getComputedStyle($('#modeOpen')).display, getComputedStyle($('.ov-tl .astryx-segmented-control') || $('#modeSeg')).display !== 'none']), [false, 'none', true]);
     if (pro) assert.notEqual(await p.evaluate(() => getComputedStyle($('#stageInfo')).display), 'none', 'the phone in 프로 keeps its shot chips');
     assert.deepEqual(errs, []); await b.close(); }
@@ -65,5 +66,24 @@ test('휴대폰 프로 모드: 인물 조이스틱이 자세 줄 · 도구 줄�
   await pickA(p); await p.waitForTimeout(400);
   assert.deepEqual(await p.evaluate(() => [$('#poseBar').hidden, $('#movePad').hidden]), [false, false]);
   assert.equal(await overlap(p, '#joy', '#poseBar'), false); assert.equal(await overlap(p, '#joy', '#objBar .toolbar'), false);
+  assert.deepEqual(errs, []);
+});
+
+test('휴대폰 간편 모드: 위쪽 줄과 샷 줄이 짧아지고, 숨긴 기능은 샷 메뉴에서 쓴다', { timeout: 180_000 }, async () => {
+  const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, false);
+  const vis = n => p.getByRole('button', { name: n, exact: true }).isVisible();
+  for (const n of ['샷', '스토리보드', '다시 실행', '전체 재생 (P)', '현재 샷 복제', '현재 샷 삭제']) assert.equal(await vis(n), false, n + ' is folded away');
+  for (const n of ['앱 메뉴', '실행 취소', '＋ 샷', '샷 메뉴']) assert.ok(await vis(n), n);
+  const menu = async item => { await p.getByRole('button', { name: '샷 메뉴' }).click(); await p.getByRole('menuitem', { name: item }).click(); await p.waitForTimeout(300); };
+  await menu('이 샷 복제'); assert.equal(await p.evaluate(() => state.shots.length), 2);
+  assert.equal(await p.evaluate(() => $('#shotMenu').hidden), true, 'the menu closes after a choice');
+  await menu('이 샷 삭제'); assert.equal(await p.evaluate(() => state.shots.length), 1);
+  await p.getByRole('button', { name: '실행 취소', exact: true }).click(); await p.waitForTimeout(300);
+  assert.ok(await vis('다시 실행'), 'redo shows once there is something to redo');
+  await menu('스토리보드로 보기'); assert.equal(await p.evaluate(() => view), 'board');
+  await p.getByRole('button', { name: '스토리보드', exact: true }).click(); await p.waitForTimeout(300); // and back
+  assert.equal(await p.evaluate(() => view), 'edit');
+  await p.getByRole('button', { name: '샷 메뉴' }).click(); await p.mouse.click(200, 300); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => $('#shotMenu').hidden), true, 'a tap elsewhere closes it');
   assert.deepEqual(errs, []);
 });
