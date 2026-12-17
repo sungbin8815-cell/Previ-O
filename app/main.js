@@ -3470,7 +3470,8 @@ function drawPlaceGrid(ctx, toC, scr, o, bad) {
 // the sun as a handle in the sky (drag sideways to change the time) and a compass
 function drawSunAndCompass(ctx, toC, scr) {
   const sn = state.set.sun, W = worldV.W, nDir = dirFrom(sn.north || 0, 0), T = { x: viewer.tx, y: 0, z: viewer.tz };
-  const q0 = toC(T), q1 = toC(add(T, nDir, 1)); if (q0.z > 0.05 && q1.z > 0.05) { const a = scr(q0), b = scr(q1), ang = Math.atan2(b.y - a.y, b.x - a.x), cx = 34, cy = mode === 'top' ? 82 : 82;
+  const q0 = toC(T), q1 = toC(add(T, nDir, 1)), quiet = document.documentElement.classList.contains('lite') && !sn.on; // 간편 on a phone: north matters only for the sun
+  if (!quiet && q0.z > 0.05 && q1.z > 0.05) { const a = scr(q0), b = scr(q1), ang = Math.atan2(b.y - a.y, b.x - a.x), cx = 34, cy = mode === 'top' ? 82 : 82;
     ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = 'rgba(17,21,27,.55)'; ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill(); ctx.rotate(ang + Math.PI / 2);
     ctx.fillStyle = '#E5483A'; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill();
     ctx.rotate(-(ang + Math.PI / 2)); ctx.fillStyle = '#fff'; ctx.font = '700 9px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -5555,7 +5556,7 @@ $('#seqBtn').onclick = () => playSeq(); $('#animStop').onclick = () => stopSeq()
 // switching mode: the class shows / hides what each mode has, open tabs fall back to ones the mode shows
 function setUiMode(m, quiet) { uiMode = m; try { localStorage.setItem('framecontis.uimode', m); } catch (e) {} document.documentElement.classList.toggle('simple', m === 'simple');
   if (m === 'simple') { if (showFC) $('#gFC').click(); if (pane === 'rig') openPane(null); }
-  inspQuiet = true; document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane)); inspQuiet = false; if (inspX && pane) inspRender(); syncUiMode(); vsz = null; renderAll(); if (typeof mcSync === 'function') mcSync();
+  inspQuiet = true; document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane)); inspQuiet = false; if (inspX && pane) inspRender(); syncUiMode(); vsz = null; renderAll(); if (typeof mcSync === 'function') mcSync(); syncLite();
   if (!quiet) toast(m === 'simple' ? '간편 모드: 앵글 · 위치 · 세트에 집중해요' : '프로 모드: 렌즈 키트 · 노출 · 조명 장비까지 모두 보여요'); }
 $('#uiModeBtn').onclick = () => { xMenu(false); setUiMode(isPro() ? 'simple' : 'pro'); };
 syncUiMode();
@@ -7127,3 +7128,24 @@ $('#scriptGo').onclick = () => { const b = parseScript($('#scriptText').value); 
   const r = scriptShots(b, $('#scriptReplace').checked); $('#scriptModal').hidden = true; if (view === 'board') updateBoardIfOpen();
   toast(`대본으로 컷 ${r.n}개를 만들었어요${r.people ? ` · 인물 ${r.people}명` : ''}`, { label: '되돌리기', action: undo }); };
 document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; for (const id of ['#callModal', '#scriptModal']) if (!$(id).hidden) { e.preventDefault(); e.stopImmediatePropagation(); $(id).hidden = true; } }, true);
+
+/* ---------- 간편 모드 on a phone: a quieter 3D view ----------
+   Only the view switch (folded to one button that opens to 3D · 모니터 · 탑), full screen and the camera preview stay on the
+   picture. Shot size and angle are already in the shot strip and the monitor readout; the camera tools live in the camera pane
+   (the same buttons, by proxy); the compass shows only with the sun on. A lesson shows everything again, since it points at them. */
+function liteOn() { return uiMode === 'simple' && small() && $('#coach').hidden; }
+function syncLite() { const on = liteOn(); document.documentElement.classList.toggle('lite', on); if (!on) $('.ov-tl').classList.remove('open'); syncModeOpen(); renderAll(); }
+// the folded switch opens a short list with names (the icons alone mean little to someone new); each item presses the real one
+const MODE_HINT = { '3d': '세트를 둘러봐요', mon: '카메라에 찍히는 화면', top: '위에서 본 배치도' };
+function syncModeOpen() { const b = $('#modeOpen'), on = $('#modeSeg button[aria-pressed="true"]'); if (!b || !on) return; const svg = on.querySelector('svg');
+  b.querySelector('.mo-i').innerHTML = svg ? svg.outerHTML : ''; b.querySelector('.mo-t').textContent = on.textContent.trim(); b.setAttribute('aria-expanded', String($('.ov-tl').classList.contains('open')));
+  $('#modeMenu').innerHTML = [...document.querySelectorAll('#modeSeg button')].map(x => `<button type="button" role="menuitemradio" data-ax-skip data-go="${x.dataset.mode}" aria-checked="${x.getAttribute('aria-pressed') === 'true'}">${x.querySelector('svg') ? x.querySelector('svg').outerHTML : ''}<span><b>${esc(x.textContent.trim())}</b><small>${MODE_HINT[x.dataset.mode] || ''}</small></span></button>`).join(''); }
+function modeOpen(o) { $('.ov-tl').classList.toggle('open', o); if (o) $('#toast').classList.remove('on'); syncModeOpen(); if (o) { const c = $('#modeMenu [aria-checked="true"]'); if (c) c.focus(); } }
+$('#modeOpen').addEventListener('click', () => modeOpen(!$('.ov-tl').classList.contains('open')));
+$('#modeMenu').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; modeOpen(false); const t = $(`#modeSeg [data-mode="${b.dataset.go}"]`); if (t) t.click(); $('#modeOpen').focus(); });
+$('#modeMenu').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); modeOpen(false); $('#modeOpen').focus(); } });
+document.addEventListener('pointerdown', e => { if ($('.ov-tl').classList.contains('open') && !e.target.closest('.ov-tl')) modeOpen(false); }, true);
+new MutationObserver(syncModeOpen).observe($('#modeSeg'), { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
+new MutationObserver(syncLite).observe($('#coach'), { attributes: true, attributeFilter: ['hidden'] });
+phone.addEventListener('change', syncLite); shortH.addEventListener('change', syncLite);
+syncLite();

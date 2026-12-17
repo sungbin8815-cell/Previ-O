@@ -2204,3 +2204,31 @@ html.simple .mc-main.home.v2 .hm-actions .hm-act[data-pro]{display:none!importan
 .app.docked #shotPickS .sprow button{flex:none;white-space:nowrap}
 /* moving chips: Korean names in the body face (the mono face spaces them wide), and a long one like 스테디캠·짐벌 wraps instead of spilling */
 #moves .chip small{font-family:var(--f-body);white-space:normal;overflow-wrap:anywhere;word-break:keep-all;line-height:1.15}
+/* 간편 모드 on a phone (html.lite, set by the app): the 3D view keeps only the view switch, folded to one button, full screen
+   and the camera preview. Shot chips and the floating camera tools step aside (the camera pane has the same tools);
+   the hint toast sits below the top buttons instead of over them. */
+.modeopen{display:none}
+html.lite .modeopen{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 8px 0 12px;border:0;border-radius:var(--r-2);background:color-mix(in srgb,var(--sheet) 94%,transparent);box-shadow:var(--sh-float);color:var(--ink);font:600 var(--fs-2) var(--f-body);cursor:pointer}
+html.lite .modeopen svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.lite .modeopen .mo-i{display:inline-flex;color:var(--accent)}
+html.lite .modeopen .mo-c{color:var(--ink2);transition:transform .15s}
+html.lite .ov-tl.open .modeopen .mo-c{transform:rotate(180deg)}
+html.lite .ov-tl{display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:45}
+html.lite #modeSeg,html.lite #modeSeg + .ax-host{display:none}
+.modemenu{display:none}
+html.lite .ov-tl.open .modemenu{display:flex;flex-direction:column;min-width:196px;padding:4px;border-radius:var(--r-2);background:var(--sheet);box-shadow:var(--sh-float)}
+.modemenu button{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.modemenu button svg{flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--ink2)}
+.modemenu button span{display:flex;flex-direction:column;gap:2px}
+.modemenu button b{font:600 var(--fs-2) var(--f-body)}
+.modemenu button small{font:400 var(--fs-1) var(--f-body);color:var(--muted)}
+.modemenu button[aria-checked="true"]{background:var(--surface2)}
+.modemenu button[aria-checked="true"] svg,.modemenu button[aria-checked="true"] b{color:var(--accent)}
+html.lite #stageInfo,html.lite #camBar{display:none}
+html.lite .ctools{display:flex}
+html.lite .ctools button svg{stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html.lite .app.docked .ctools button{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:3px;white-space:nowrap}
+html.lite .app.docked .ctools{padding-right:44px} /* the sheet's close button sits at the end of the first row */
+@media (max-width:719px) and (orientation:portrait),(max-width:519px),(orientation:landscape) and (max-height:520px) and (min-width:520px){
+  .toast{top:calc(104px + env(safe-area-inset-top,0px))}
+}
