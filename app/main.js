@@ -3806,6 +3806,8 @@ function drawMonitor() {
   if (axisOf().show) drawEyelines(ctx, vsz.W, vsz.H, s, o);
   { const af = `${s.focus === 'M' ? 'MF' : 'AF ' + afKey(s)} ${fmtM(o.fd)}`, dof = `${fmtM(o.near)}–${fmtM(o.far)}`, bad = `초점 불가 · 최소 ${fmtM(o.mod)}`;
     hudForms.I = o.tooClose ? [`초점 불가 · ${fmtM(o.want)} < 최소 ${fmtM(o.mod)}`, bad, bad] : [`${af} · 심도 ${dof}`, `${af} · ${dof}`, `심도 ${dof}`]; }
+  // phone 간편: the line under the picture keeps the shot and lens; focus range and angles are 프로 numbers
+  if (document.documentElement.classList.contains('lite')) { if (!o.tooClose) hudForms.I = ['', '', '']; hudForms.B = ['', '', '']; }
   $('#monInfo').classList.toggle('warn', o.tooClose);
   drawSurround(s, o); placeVfTools(); placeKfBar(); placeLegend(); placeHud();
 }
@@ -5629,8 +5631,12 @@ function keepData() { if (keepAsked) return; keepAsked = true;
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
   const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  if (ios && !home && !lsGet('previo-keep-told')) { lsSet('previo-keep-told', 1); setTimeout(() => toast('공유 → 홈 화면에 추가를 하면 작업이 지워지지 않아요', { ms: 6000 }), 2500); } }
-function saveProject() { if (!projId) return; state.schema = SCHEMA;
+  if (ios && !home && !lsGet('previo-keep-told')) keepWait = true; keepTell(); }
+// the hint waits until there is work worth keeping (a second shot), not the first seconds of a new project
+var keepWait = false;
+function keepTell() { if (!keepWait || !state || !state.shots || state.shots.length < 2) return; keepWait = false; lsSet('previo-keep-told', 1);
+  setTimeout(() => toast('공유 → 홈 화면에 추가를 하면 작업이 지워지지 않아요', { ms: 6000 }), 4000); }
+function saveProject() { keepTell(); if (!projId) return; state.schema = SCHEMA;
   keepData();
   const row = { id: projId, title: state.title || '제목 없는 씬', shots: state.shots.length, updated: Date.now(), sensor: SENSOR().name.split(' (')[0],
     secs: state.shots.reduce((a, x) => a + (x.dur || 3), 0), thumb: projectThumb() };
@@ -6547,7 +6553,7 @@ $('#quickBar').addEventListener('click', e => { const b = e.target.closest('butt
 $('#drawer').addEventListener('click', e => { if (e.target.closest('[data-sphoto]')) $('#photoIn').click(); else if (e.target.closest('[data-sref]')) refShow($('#refOverlay').hidden); });
 // the camera sheet's tool row presses the camera tools themselves (phone)
 $('#drawer').addEventListener('click', e => { const b = e.target.closest('.ctools [data-proxy]'); if (!b) return; const t = $(b.dataset.proxy); if (t) t.click(); syncCtools(); });
-function syncCtools() { document.querySelectorAll('.ctools [data-proxy]').forEach(b => { const t = $(b.dataset.proxy); b.hidden = !t || t.hidden; b.disabled = !!(t && t.disabled); const pr = t && t.getAttribute('aria-pressed'); if (pr) b.setAttribute('aria-pressed', pr); else b.removeAttribute('aria-pressed'); }); }
+function syncCtools() { document.querySelectorAll('.ctools [data-proxy]').forEach(b => { const t = $(b.dataset.proxy); b.disabled = !!(t && t.disabled); b.hidden = !t || t.hidden || (b.disabled && b.dataset.proxy === '#aimB' && document.documentElement.classList.contains('lite')); const pr = t && t.getAttribute('aria-pressed'); if (pr) b.setAttribute('aria-pressed', pr); else b.removeAttribute('aria-pressed'); }); }
 $('#moreSheet').addEventListener('click', e => { if (e.target.closest('[data-msclose]')) return moreOpen(false);
   const b = e.target.closest('[data-proxy]'); if (!b) return; const t = document.querySelector(b.dataset.proxy); moreOpen(false); if (t) setTimeout(() => t.click(), 0); }); // after this tap has finished, so menus that close on an outside tap stay open
 /* ---------- 현장 카메라 (phones, pro): the phone's camera seen through the chosen camera + lens frame, with the real sun ----------
@@ -7179,12 +7185,12 @@ function startLoad() { try { startSt = JSON.parse(localStorage.getItem(START_KEY
 function startSave() { try { localStorage.setItem(START_KEY, JSON.stringify(startSt)); } catch (e) {} }
 function startActive() { return !!startSt && !!startBase && !startSt.off && startSt.done.length < START.length && document.documentElement.classList.contains('lite') && view === 'edit' && $('#startScreen').hidden && !isTutScene() && !sharedView; }
 function startBaseline() { const s = cur(); startBase = s ? { a: [s.A.x, s.A.z], c: [s.cam.x, s.cam.z, s.cam.pan, s.cam.tilt], n: state.shots.length } : null; }
-function startRender() { const box = $('#startList'); if (!box) return; const on = startActive(); box.hidden = !on;
+function startRender() { const box = $('#startList'); if (!box) return; const on = startActive(); box.hidden = !on; document.documentElement.classList.toggle('startlist', on);
   if (!on) { clearInterval(startIv); startIv = 0; startOpen(false); return; } if (!startIv) startIv = setInterval(startCheck, 500);
   const d = startSt.done, now = (START.find(x => !d.includes(x.k)) || {}).k; $('#startN').textContent = `${d.length}/${START.length}`;
   $('#startItems').innerHTML = START.map(x => `<li class="${d.includes(x.k) ? 'ok' : x.k === now ? 'now' : ''}"><i aria-hidden="true"></i><span><b>${x.t}</b><small>${x.p}</small></span></li>`).join(''); }
 function startCheck() { if (!startActive()) return startRender(); const s = cur(); if (!s) return; const d = startSt.done;
-  const tick = k => { if (d.includes(k)) return; d.push(k); startSave(); const nx = START.find(x => !d.includes(x.k)); toast(nx ? `좋아요! 다음: ${nx.t}` : '준비 끝! 이제 자유롭게 샷을 만들어 보세요'); startRender(); };
+  const tick = k => { if (d.includes(k)) return; d.push(k); startSave(); const nx = START.find(x => !d.includes(x.k)); toast(nx ? `좋아요! 다음: ${nx.t}` : '준비 끝! 더 배우려면 더보기 → 튜토리얼'); startRender(); };
   if (Math.hypot(s.A.x - startBase.a[0], s.A.z - startBase.a[1]) > 0.2) tick('subj');
   if (Math.hypot(s.cam.x - startBase.c[0], s.cam.z - startBase.c[1]) > 0.2 || Math.abs(s.cam.pan - startBase.c[2]) > 3 || Math.abs(s.cam.tilt - startBase.c[3]) > 3) tick('cam');
   if (state.shots.length > startBase.n) tick('shot'); }
@@ -7201,3 +7207,8 @@ startLoad();
       setTimeout(() => { startBaseline(); startRender(); if (startActive() && !startSt.done.length) startOpen(true); }, 700); return; }
     return mt0.apply(this, arguments); }; }
 
+
+// 더보기 on a phone in 간편: wiping the scene asks twice, as it does in the 내보내기 menu
+{ let arm = null; const b = $('#msReset');
+  b.onclick = () => { if (!arm) { b.textContent = '모두 지울까요? 한 번 더'; b.classList.add('warn'); arm = setTimeout(() => { arm = null; b.textContent = '처음부터 새로 시작'; b.classList.remove('warn'); }, 3500); return; }
+    clearTimeout(arm); arm = null; b.textContent = '처음부터 새로 시작'; b.classList.remove('warn'); moreOpen(false); const r = $('#resetBtn'); r.click(); r.click(); }; }

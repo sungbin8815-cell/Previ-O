@@ -72,8 +72,8 @@ test('휴대폰 프로 모드: 인물 조이스틱이 자세 줄 · 도구 줄�
 test('휴대폰 간편 모드: 위쪽 줄과 샷 줄이 짧아지고, 숨긴 기능은 샷 메뉴에서 쓴다', { timeout: 180_000 }, async () => {
   const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, false);
   const vis = n => p.getByRole('button', { name: n, exact: true }).isVisible();
-  for (const n of ['샷', '스토리보드', '다시 실행', '전체 재생 (P)', '현재 샷 복제', '현재 샷 삭제']) assert.equal(await vis(n), false, n + ' is folded away');
-  for (const n of ['앱 메뉴', '실행 취소', '＋ 샷', '샷 메뉴']) assert.ok(await vis(n), n);
+  for (const n of ['앱 메뉴', '샷', '스토리보드', '다시 실행', '전체 재생 (P)', '현재 샷 복제', '현재 샷 삭제']) assert.equal(await vis(n), false, n + ' is folded away');
+  for (const n of ['실행 취소', '＋ 샷', '샷 메뉴']) assert.ok(await vis(n), n);
   const menu = async item => { await p.getByRole('button', { name: '샷 메뉴' }).click(); await p.getByRole('menuitem', { name: item }).click(); await p.waitForTimeout(300); };
   await menu('이 샷 복제'); assert.equal(await p.evaluate(() => state.shots.length), 2);
   assert.equal(await p.evaluate(() => $('#shotMenu').hidden), true, 'the menu closes after a choice');
@@ -109,4 +109,36 @@ test('「처음 할 일」은 닫을 수 있고, PC에서는 기존 안내 투�
   { const { b, p, errs } = await open({});
     await p.getByText('간편 모드', { exact: true }).click(); await p.waitForTimeout(600); await p.getByRole('button', { name: /^빈 프로젝트/ }).click();
     await p.waitForFunction(() => !$('#coach').hidden, null, { timeout: 8000 }); assert.equal(await p.evaluate(() => $('#startList').hidden), true); assert.deepEqual(errs, []); await b.close(); }
+});
+
+test('휴대폰 간편 모드 점검 반영: 큰 버튼, 렌즈 먼저, 메뉴 하나, 정리된 내보내기, 쉬운 말', { timeout: 180_000 }, async () => {
+  const { b, p, errs } = await open({ device: 'iPhone SE (3rd gen)' }); after(() => b.close()); await blank(p, false);
+  const size = id => p.evaluate(id => { const r = document.querySelector(`.ax-host[data-for="${id}"] .astryx-button`).getBoundingClientRect(); return Math.min(r.width, r.height) >= 44; }, id);
+  for (const id of ['undoBtn', 'exportBtn', 'addBtn', 'shotMore']) assert.ok(await size(id), id + ' is at least 44px');
+  assert.equal(await p.evaluate(() => !!$('.bar .ax-host[data-for="appMenuBtn"]') && $('.bar .ax-host[data-for="appMenuBtn"]').getBoundingClientRect().width), 0, 'no ☰: its items live in 더보기');
+  await p.evaluate(() => $('#navMore').click()); await p.waitForTimeout(300);
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#moreSheet button')].filter(x => x.getBoundingClientRect().width && !x.matches('[data-msclose]')).map(x => x.textContent.trim())),
+    ['샷 설정 (무빙 · 가상선 · 메모)', '조작 가이드', '파일 가져오기', '프로 모드로 바꾸기', '최신 버전 확인', '처음부터 새로 시작', '홈으로'], 'no tiles that repeat the tabs, no 포커스 연습, the tutorial waits for the start list');
+  await p.locator('#msReset').click(); assert.equal(await p.evaluate(() => $('#msReset').textContent), '모두 지울까요? 한 번 더', 'wiping asks twice');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  await p.evaluate(() => openPane('cam')); await p.waitForTimeout(500);
+  assert.ok(await p.evaluate(() => $('#fRange').getBoundingClientRect().top < $('.pane[data-pane=cam] .ctools').getBoundingClientRect().top), 'the lens comes before the tool row');
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.ctools button')].filter(x => x.getBoundingClientRect().width).map(x => x.innerText.replace(/\s+/g, ' ').trim())), ['이동 방식', '수평', 'A 보기', '맞춤', '벽 세우기'], 'plain words, no dead B 보기');
+  await p.evaluate(() => $('#drawerClose').click()); await p.evaluate(() => $('#modeSeg [data-mode=mon]').click()); await p.waitForTimeout(700);
+  assert.deepEqual(await p.evaluate(() => [$('#monInfo').textContent, $('#hudB').textContent, $('.mp-u').innerText.replace(/\s/g, ''), $('.mp-d').innerText.replace(/\s/g, '')]), ['', '', '↑위', '↓아래']);
+  await p.evaluate(() => $('#modeSeg [data-mode="3d"]').click()); await p.waitForTimeout(300);
+  await p.getByRole('button', { name: '내보내기 · 공유' }).click(); await p.waitForTimeout(300);
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#xMenu button')].filter(x => x.getBoundingClientRect().width).map(x => x.id)), ['aiBtn', 'copyBtn', 'csvBtn', 'printBtn', 'callBtn', 'shareLinkBtn', 'expFileBtn', 'shareFileBtn']);
+  await p.keyboard.press('Escape'); await p.mouse.click(200, 400); await p.waitForTimeout(200);
+  await p.getByRole('button', { name: '샷 메뉴' }).click(); await p.waitForTimeout(300);
+  assert.ok(await p.locator('#shotMenu').getByRole('menuitem', { name: '대본으로 컷 만들기' }).isVisible());
+  assert.deepEqual(errs, []);
+});
+
+test('휴대폰: 홈 화면에 추가 안내는 시작하자마자가 아니라 두 번째 샷을 만든 뒤에', { timeout: 180_000 }, async () => {
+  const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, false);
+  const said = () => p.evaluate(() => [...document.querySelectorAll('.toast')].some(t => t.textContent.includes('홈 화면에 추가')));
+  await p.waitForTimeout(4500); assert.equal(await said(), false, 'not in the first seconds');
+  await p.evaluate(() => addShot()); await p.waitForFunction(() => [...document.querySelectorAll('.toast')].some(t => t.textContent.includes('홈 화면에 추가')), null, { timeout: 8000 });
+  assert.deepEqual(errs, []);
 });
