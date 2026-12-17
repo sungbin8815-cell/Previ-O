@@ -2280,7 +2280,7 @@ html.startopen .toast{top:auto;bottom:calc(140px + env(safe-area-inset-bottom,0p
 @layer app {
   /* 1. what a finger presses is at least 44px: the top bar buttons, ＋ 샷 and the shot menu */
   @media (max-width:719px) and (orientation:portrait),(max-width:519px){
-    .bar .ax-host:is([data-for="appMenuBtn"],[data-for="undoBtn"],[data-for="redoBtn"],[data-for="exportBtn"]) .astryx-button{min-width:44px;min-height:44px}
+    .bar .ax-host:is([data-for="appMenuBtn"],[data-for="undoBtn"],[data-for="redoBtn"],[data-for="exportBtn"]) .astryx-button{min-width:44px;min-height:44px;margin-block:-3px}
     .shots .ax-host:is([data-for="addBtn"],[data-for="shotMore"]) .astryx-button{min-width:44px;min-height:44px}
   }
   /* 2. 간편 on a phone: the camera sheet opens on the lens; its tool row comes after */
