@@ -35,3 +35,35 @@ test('휴대폰 프로 모드와 PC 간편 모드는 그대로', { timeout: 120_
     if (pro) assert.notEqual(await p.evaluate(() => getComputedStyle($('#stageInfo')).display), 'none', 'the phone in 프로 keeps its shot chips');
     assert.deepEqual(errs, []); await b.close(); }
 });
+
+const pickA = p => p.evaluate(() => { selObj = { id: 'SUBJ_A', kind: 'subj', k: 'A' }; poseK = 'A'; syncBars(); renderAll(); });
+const overlap = (p, a, b) => p.evaluate(([a, b]) => { const r = $(a).getBoundingClientRect(), s = $(b).getBoundingClientRect(); return r.width > 0 && s.width > 0 && r.bottom > s.top && r.top < s.bottom && r.right > s.left && r.left < s.right; }, [a, b]);
+
+test('휴대폰 간편 모드: 고른 인물 · 가구는 이름 붙은 도구 줄 하나, 자세와 조이스틱은 눌렀을 때만', { timeout: 180_000 }, async () => {
+  const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, false);
+  await pickA(p); await p.waitForTimeout(400);
+  assert.deepEqual(await p.evaluate(() => [$('#poseBar').hidden, $('#movePad').hidden]), [true, true], 'only the bar at first');
+  const bar = p.locator('#objBar');
+  for (const n of ['자세', '움직이기', '돌리기', '닫기']) assert.ok(await bar.getByRole('button', { name: n }).isVisible(), n);
+  await bar.getByRole('button', { name: '자세' }).click(); await p.waitForTimeout(300);
+  await p.locator('#poseBar [data-pose=sit]').click(); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => findObj('SUBJ_A').pose), 'sit');
+  await bar.getByRole('button', { name: '움직이기' }).click(); await p.waitForTimeout(300);
+  assert.deepEqual(await p.evaluate(() => [$('#poseBar').hidden, $('#movePad').hidden]), [true, false], 'one at a time');
+  assert.equal(await overlap(p, '#joy', '#objBar .toolbar'), false, 'the joystick stays off the bar');
+  await bar.getByRole('button', { name: '닫기' }).click(); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => selObj), null);
+  await p.evaluate(() => { startPlace(Object.keys(PROPS).find(t => /sofa|chair|table/.test(t)) || Object.keys(PROPS)[0]); confirmPlace(); const o = state.set.props[state.set.props.length - 1]; selObj = { id: o.id, kind: 'prop' }; syncBars(); renderAll(); });
+  await p.waitForTimeout(400);
+  for (const n of ['돌리기', '옮기기', '크기', '복제', '삭제', '닫기']) assert.ok(await bar.getByRole('button', { name: n }).isVisible(), n);
+  assert.ok(await p.evaluate(() => { const t = $('#objBar .toolbar'); return t.scrollWidth <= t.clientWidth + 1 && t.getBoundingClientRect().height < 90; }), 'one row that fits');
+  assert.deepEqual(errs, []);
+});
+
+test('휴대폰 프로 모드: 인물 조이스틱이 자세 줄 · 도구 줄을 덮지 않는다', { timeout: 120_000 }, async () => {
+  const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, true);
+  await pickA(p); await p.waitForTimeout(400);
+  assert.deepEqual(await p.evaluate(() => [$('#poseBar').hidden, $('#movePad').hidden]), [false, false]);
+  assert.equal(await overlap(p, '#joy', '#poseBar'), false); assert.equal(await overlap(p, '#joy', '#objBar .toolbar'), false);
+  assert.deepEqual(errs, []);
+});

@@ -3431,19 +3431,23 @@ $('#poseBody').addEventListener('input', e => { const el = e.target.closest('inp
 $('#poseBody').addEventListener('change', e => { if (e.target.closest('input[data-jk]')) changed(true); });
 function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget(); syncCtools();
   const pb = $('#placeBar'), ob = $('#objBar'), cb = $('#camBar'), mk = mvSubj(); pb.hidden = !placing; if (build.on) { selObj = null; } cb.hidden = !!placing || build.on || craneOn || mode === 'mon' || !!mk;
-  $('#movePad').hidden = !(mode === 'mon' || mk) || view !== 'edit'; $('#movePad').classList.toggle('subj', !!mk);
+  // 간편 on a phone: a chosen person shows one bar; the poses and the joystick open from it (자세 / 움직이기), one at a time
+  const lite = document.documentElement.classList.contains('lite'), sid = selObj && selObj.id; if (sid !== liteSel) { liteSel = sid; litePose = liteWalk = false; }
+  $('#movePad').hidden = !(mode === 'mon' || (mk && (!lite || liteWalk))) || view !== 'edit'; $('#movePad').classList.toggle('subj', !!mk);
   if (placing) { $('#placeName').textContent = PROPS[placing.o.type].name; const st = $('#placeStat'); st.textContent = placing.why || '놓을 수 있어요'; st.className = 'pstat ' + (placing.why ? 'bad' : 'ok');
     $('#pOk').disabled = !!placing.why; $('#pRotL').disabled = $('#pRotR').disabled = !!(WALLED[placing.o.type] && roomInfo()); }
   const o = !placing && selObj && findObj(selObj.id), sun = selObj && selObj.id === 'SUN'; ob.hidden = !o || mode === 'mon' || (sun && !state.set.sun.on); 
   if (!ob.hidden) { const isP = selObj.kind === 'prop', isS = selObj.kind === 'subj';
     $('#objName').textContent = sun ? '햇빛' : isS ? castLabel(selObj.k) : isP ? PROPS[o.type].name : lightLabel(o);
     document.querySelectorAll('#objBar [data-p]').forEach(b => b.hidden = !isP && !(isS && (b.id === 'oRotL' || b.id === 'oRotR')));
-    document.querySelectorAll('#objBar [data-sj]').forEach(b => b.hidden = !isS); if (isS) { const dog = castOf(selObj.k).who === 'dog';
-      $('#poseBar').hidden = pane === 'person';
+    document.querySelectorAll('#objBar [data-sj]').forEach(b => b.hidden = !isS || (b.classList.contains('objlite') && !lite)); $('#oPose').setAttribute('aria-pressed', String(litePose)); $('#oWalk').setAttribute('aria-pressed', String(liteWalk)); if (isS) { const dog = castOf(selObj.k).who === 'dog';
+      $('#poseBar').hidden = pane === 'person' || (lite && !litePose);
       $('#poseBar').innerHTML = Object.entries(POSES).filter(([p]) => !dog || p === 'stand' || p === 'sit').map(([p, v]) => `<button data-pose="${p}" aria-pressed="${(o.pose || 'stand') === p}">${v.name}</button>`).join('') + (rigCan(o) ? `<button data-rig>관절${rigOf(o) ? ' •' : ''}</button>` : '')
         + (dog ? '' : '<i class="psep" aria-hidden="true"></i>' + Object.entries(EXPRS).map(([x, n]) => `<button data-expr="${x}" aria-pressed="${(o.expr || 'smile') === x}" title="표정">${n}</button>`).join('')); }
     $('#oEdit .lab').textContent = isP ? '크기' : '설정'; $('#oDel .lab').textContent = sun ? '끄기' : isS ? '빼기' : '삭제'; $('#oDel').hidden = isS && selObj.k === 'A';
     $('#oRotL').disabled = $('#oRotR').disabled = !!(isP && WALLED[o.type] && roomInfo()); ob.style.bottom = $('#app').classList.contains('vpm') ? '' : (cb.offsetHeight + 22) + 'px'; } // three views place it by the pane (app.css)
+  // on a phone the person's joystick sits just above the object bar (and its pose row), never on top of them
+  const mp = $('#movePad'); mp.style.bottom = small() && mk && !mp.hidden && !ob.hidden && !$('#app').classList.contains('vpm') ? (ob.offsetHeight + (parseFloat(ob.style.bottom) || 12) + 8) + 'px' : '';
   $('#pip').classList.toggle('dim', !pb.hidden || build.on || (small() && !ob.hidden)); }
 $('#pRotL').onclick = () => rotPlace(-90); $('#pRotR').onclick = () => rotPlace(90); $('#pOk').onclick = confirmPlace; $('#pCancel').onclick = cancelPlace;
 $('#oRotL').onclick = () => rotObj(-90); $('#oRotR').onclick = () => rotObj(90);
@@ -3455,6 +3459,9 @@ $('#poseBar').addEventListener('click', e => { const o = selObj && findObj(selOb
   const b = e.target.closest('[data-pose]'); if (!b) return; setPose(o, b.dataset.pose); changed(true, true); });
 $('#oDel').onclick = () => { if (selObj.kind === 'subj') { const k = selObj.k; selObj = null; toggleSub(k); syncBars(); return; } if (selObj.id === 'SUN') state.set.sun.on = false; else { const arr = selObj.kind === 'light' ? shotLights() : state.set.props, o = findObj(selObj.id); arr.splice(arr.indexOf(o), 1); }
   selObj = null; changed(true, true); syncBars(); };
+let liteSel = null, litePose = false, liteWalk = false;
+$('#oPose').onclick = () => { litePose = !litePose; if (litePose) liteWalk = false; syncBars(); };
+$('#oWalk').onclick = () => { liteWalk = !liteWalk; if (liteWalk) litePose = false; syncBars(); };
 $('#oClose').onclick = () => { selObj = null; syncSet(); syncBars(); renderWorld(); };
 // AC-style floor tiles and the footprint while placing or dragging a piece
 function drawPlaceGrid(ctx, toC, scr, o, bad) {

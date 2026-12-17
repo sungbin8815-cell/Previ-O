@@ -2232,3 +2232,13 @@ html.lite .app.docked .ctools{padding-right:44px} /* the sheet's close button si
 @media (max-width:719px) and (orientation:portrait),(max-width:519px),(orientation:landscape) and (max-height:520px) and (min-width:520px){
   .toast{top:calc(104px + env(safe-area-inset-top,0px))}
 }
+/* 간편 on a phone: what is chosen gets one bar across the bottom of the picture, every button named under its icon
+   (rotate one way only; the name is already on the 3D marker). A person's poses and joystick open from 자세 / 움직이기. */
+.lablite{display:none}
+html.lite .lablite{display:inline}
+html.lite #objBar.ov-bc{left:8px;right:8px;transform:none;max-width:none;align-items:center}
+html.lite #objBar .toolbar{width:100%;justify-content:space-around;gap:0;padding:2px}
+html.lite #objBar #objName,html.lite #objBar .tsep,html.lite #oRotL,html.lite #pRotL{display:none}
+html.lite #objBar .lab{display:inline}
+html.lite #objBar .ax-host > *,html.lite #placeBar .ax-host > *{flex-direction:column;gap:2px;min-width:52px;min-height:52px;height:auto;padding:4px 6px;font-size:var(--fs-1)}
+
