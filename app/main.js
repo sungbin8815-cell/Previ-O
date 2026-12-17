@@ -7141,7 +7141,7 @@ document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; for 
    picture. Shot size and angle are already in the shot strip and the monitor readout; the camera tools live in the camera pane
    (the same buttons, by proxy); the compass shows only with the sun on. A lesson shows everything again, since it points at them. */
 function liteOn() { return uiMode === 'simple' && small() && $('#coach').hidden; }
-function syncLite() { const on = liteOn(); document.documentElement.classList.toggle('lite', on); if (!on) $('.ov-tl').classList.remove('open'); syncModeOpen(); renderAll(); }
+function syncLite() { const on = liteOn(); document.documentElement.classList.toggle('lite', on); if (!on) $('.ov-tl').classList.remove('open'); syncModeOpen(); startRender(); renderAll(); }
 // the folded switch opens a short list with names (the icons alone mean little to someone new); each item presses the real one
 const MODE_HINT = { '3d': '세트를 둘러봐요', mon: '카메라에 찍히는 화면', top: '위에서 본 배치도' };
 function syncModeOpen() { const b = $('#modeOpen'), on = $('#modeSeg button[aria-pressed="true"]'); if (!b || !on) return; const svg = on.querySelector('svg');
@@ -7166,4 +7166,38 @@ $('#shotMore').addEventListener('click', () => shotMenu($('#shotMenu').hidden));
 $('#shotMenu').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; shotMenu(false); const t = $(b.dataset.go); if (t) t.click(); });
 $('#shotMenu').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); shotMenu(false); $('#shotMore').focus(); } });
 document.addEventListener('pointerdown', e => { if (!$('#shotMenu').hidden && !e.target.closest('#shotMenu, #shotMore, [data-for="shotMore"]')) shotMenu(false); }, true);
+
+/* ---------- 간편 on a phone, the first time: three things to do instead of the guided tour ----------
+   A small 「처음 할 일」 chip on the picture opens the list; each item ticks itself off when it is done, and a one-line toast
+   says what comes next. The desktop and 프로 keep the guide. (var: syncLite may ask before this block has run.) */
+var START_KEY = 'previo.start3', startSt = null, startBase = null, startIv = 0;
+var START = [
+  { k: 'subj', t: '인물 놓기', p: '3D에서 인물을 끌어 원하는 자리에 놓아요.' },
+  { k: 'cam', t: '카메라 각도 잡기', p: '카메라를 끌어 옮기고, 「3D ▾」 → 「모니터」로 찍히는 화면을 봐요.' },
+  { k: 'shot', t: '다음 컷 만들기', p: '마음에 들면 「＋ 샷」으로 다음 컷을 더해요.' } ];
+function startLoad() { try { startSt = JSON.parse(localStorage.getItem(START_KEY) || 'null'); } catch (e) {} if (!startSt || !Array.isArray(startSt.done)) startSt = { done: [], off: false }; }
+function startSave() { try { localStorage.setItem(START_KEY, JSON.stringify(startSt)); } catch (e) {} }
+function startActive() { return !!startSt && !!startBase && !startSt.off && startSt.done.length < START.length && document.documentElement.classList.contains('lite') && view === 'edit' && $('#startScreen').hidden && !isTutScene() && !sharedView; }
+function startBaseline() { const s = cur(); startBase = s ? { a: [s.A.x, s.A.z], c: [s.cam.x, s.cam.z, s.cam.pan, s.cam.tilt], n: state.shots.length } : null; }
+function startRender() { const box = $('#startList'); if (!box) return; const on = startActive(); box.hidden = !on;
+  if (!on) { clearInterval(startIv); startIv = 0; startOpen(false); return; } if (!startIv) startIv = setInterval(startCheck, 500);
+  const d = startSt.done, now = (START.find(x => !d.includes(x.k)) || {}).k; $('#startN').textContent = `${d.length}/${START.length}`;
+  $('#startItems').innerHTML = START.map(x => `<li class="${d.includes(x.k) ? 'ok' : x.k === now ? 'now' : ''}"><i aria-hidden="true"></i><span><b>${x.t}</b><small>${x.p}</small></span></li>`).join(''); }
+function startCheck() { if (!startActive()) return startRender(); const s = cur(); if (!s) return; const d = startSt.done;
+  const tick = k => { if (d.includes(k)) return; d.push(k); startSave(); const nx = START.find(x => !d.includes(x.k)); toast(nx ? `좋아요! 다음: ${nx.t}` : '준비 끝! 이제 자유롭게 샷을 만들어 보세요'); startRender(); };
+  if (Math.hypot(s.A.x - startBase.a[0], s.A.z - startBase.a[1]) > 0.2) tick('subj');
+  if (Math.hypot(s.cam.x - startBase.c[0], s.cam.z - startBase.c[1]) > 0.2 || Math.abs(s.cam.pan - startBase.c[2]) > 3 || Math.abs(s.cam.tilt - startBase.c[3]) > 3) tick('cam');
+  if (state.shots.length > startBase.n) tick('shot'); }
+function startOpen(o) { const c = $('#startCard'); if (!c) return; c.hidden = !o; $('#startChip').setAttribute('aria-expanded', String(o)); document.documentElement.classList.toggle('startopen', o); if (o) modeOpen(false); }
+$('#startChip').addEventListener('click', () => startOpen($('#startCard').hidden));
+$('#startOff').addEventListener('click', () => { startSt.off = true; startSave(); startRender(); toast('처음 할 일을 닫았어요. 튜토리얼은 메뉴에 있어요'); });
+$('#startCard').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); startOpen(false); $('#startChip').focus(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#startCard').hidden) { e.preventDefault(); e.stopImmediatePropagation(); startOpen(false); } }, true);
+document.addEventListener('pointerdown', e => { if (!$('#startCard').hidden && !e.target.closest('#startList')) startOpen(false); }, true);
+$('#modeOpen').addEventListener('click', () => startOpen(false));
+startLoad();
+{ const mt0 = maybeTour; maybeTour = function () { startLoad(); startBase = null; startRender();
+    if (document.documentElement.classList.contains('lite') && !startSt.off && startSt.done.length < START.length && !isTutScene() && !sharedView) {
+      setTimeout(() => { startBaseline(); startRender(); if (startActive() && !startSt.done.length) startOpen(true); }, 700); return; }
+    return mt0.apply(this, arguments); }; }
 

@@ -94,6 +94,8 @@
       <button data-mode="mon" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20.5h8"/></svg>모니터</button>
       <button data-mode="top" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg>탑</button></div></div>
     <div class="ov ov-tr" id="stageInfo" aria-live="polite"></div>
+    <div class="ov ov-start" id="startList" data-ax-skip hidden><button type="button" class="st-chip" id="startChip" aria-expanded="false" aria-controls="startCard">처음 할 일 <b id="startN"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg></button>
+      <div class="st-card glass" id="startCard" role="region" aria-label="처음 할 일" hidden><ol id="startItems"></ol><button type="button" class="st-off" id="startOff">다 알아요 · 닫기</button></div></div>
     <div class="ov ov-fs"><button class="fab fsbtn" id="fsBtn" aria-pressed="false" aria-label="뷰포트 전체 화면" title="전체 화면 (Shift+F)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     <div class="ov ov-tc" id="kfBar"><div class="toolbar glass">
       <div class="seg kr" id="kfSeg"><button data-kf="start">시작</button><button data-kf="end">끝</button></div>

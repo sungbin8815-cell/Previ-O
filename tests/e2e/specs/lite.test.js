@@ -87,3 +87,26 @@ test('휴대폰 간편 모드: 위쪽 줄과 샷 줄이 짧아지고, 숨긴 기
   assert.equal(await p.evaluate(() => $('#shotMenu').hidden), true, 'a tap elsewhere closes it');
   assert.deepEqual(errs, []);
 });
+
+test('휴대폰 간편 모드 첫 실행: 안내 투어 대신 「처음 할 일」 3가지, 하면 저절로 체크된다', { timeout: 180_000 }, async () => {
+  const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close());
+  await p.getByText('간편 모드', { exact: true }).click(); await p.waitForTimeout(600); await p.getByRole('button', { name: /^빈 프로젝트/ }).click();
+  await p.waitForFunction(() => !$('#startCard').hidden, null, { timeout: 8000 });
+  assert.deepEqual(await p.evaluate(() => [$('#coach').hidden, [...document.querySelectorAll('#startItems b')].map(e => e.textContent), $('#startN').textContent]), [true, ['인물 놓기', '카메라 각도 잡기', '다음 컷 만들기'], '0/3']);
+  await p.mouse.click(200, 380); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => $('#startCard').hidden), true, 'a tap on the picture folds it to the chip');
+  await p.evaluate(() => { cur().A.x += 1; changed(true, true); }); await p.waitForFunction(() => $('#startN').textContent === '1/3', null, { timeout: 4000 });
+  await p.evaluate(() => { cur().cam.pan += 15; changed(true, true); }); await p.waitForFunction(() => $('#startN').textContent === '2/3', null, { timeout: 4000 });
+  await p.getByRole('button', { name: '＋ 샷' }).click(); await p.waitForFunction(() => $('#startList').hidden, null, { timeout: 4000 });
+  assert.deepEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('previo.start3')).done), ['subj', 'cam', 'shot']);
+  assert.deepEqual(errs, []);
+});
+
+test('「처음 할 일」은 닫을 수 있고, PC에서는 기존 안내 투어가 나온다', { timeout: 180_000 }, async () => {
+  { const { b, p, errs } = await open({ device: 'iPhone 13' });
+    await p.getByText('간편 모드', { exact: true }).click(); await p.waitForTimeout(600); await p.getByRole('button', { name: /^빈 프로젝트/ }).click();
+    await p.waitForFunction(() => !$('#startCard').hidden, null, { timeout: 8000 }); await p.getByRole('button', { name: '다 알아요 · 닫기' }).click(); await p.waitForTimeout(200);
+    assert.deepEqual(await p.evaluate(() => [$('#startList').hidden, JSON.parse(localStorage.getItem('previo.start3')).off]), [true, true]); assert.deepEqual(errs, []); await b.close(); }
+  { const { b, p, errs } = await open({});
+    await p.getByText('간편 모드', { exact: true }).click(); await p.waitForTimeout(600); await p.getByRole('button', { name: /^빈 프로젝트/ }).click();
+    await p.waitForFunction(() => !$('#coach').hidden, null, { timeout: 8000 }); assert.equal(await p.evaluate(() => $('#startList').hidden), true); assert.deepEqual(errs, []); await b.close(); }
+});

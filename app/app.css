@@ -2252,4 +2252,26 @@ html.lite .app.boarding #topBoard{display:inline-flex} /* on the storyboard it i
 .shotmenu button:hover,.shotmenu button:focus-visible{background:var(--surface2)}
 .shotmenu button svg{flex:none;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--ink2)}
 .shotmenu button.danger,.shotmenu button.danger svg{color:#E5675C}
+/* 간편 on a phone, the first time: the 「처음 할 일」 chip (top middle of the picture) and its list */
+.ov-start{top:8px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.app.boarding .ov-start{display:none}
+.st-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px 0 14px;border:0;border-radius:999px;background:color-mix(in srgb,var(--sheet) 94%,transparent);box-shadow:var(--sh-float);color:var(--ink);font:500 var(--fs-2) var(--f-body);white-space:nowrap;cursor:pointer}
+.st-chip b{color:var(--accent);font:600 var(--fs-2) var(--f-num)}
+.st-chip svg{width:16px;height:16px;stroke:var(--ink2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.st-chip[aria-expanded="true"] svg{transform:rotate(180deg)}
+.st-card{width:min(300px,calc(100vw - 24px));padding:6px;border-radius:var(--r-2);background:var(--sheet);box-shadow:var(--sh-float)}
+.st-card[hidden]{display:none}
+.st-card ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.st-card li{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:8px}
+.st-card li.now{background:var(--surface2)}
+.st-card li i{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-strong)}
+.st-card li.now i{border-color:var(--accent)}
+.st-card li.ok i{border-color:var(--accent);background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/12px no-repeat}
+.st-card li span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.st-card li b{font:600 var(--fs-2) var(--f-body);color:var(--ink)}
+.st-card li.ok b{color:var(--muted);text-decoration:line-through}
+.st-card li small{font:400 var(--fs-1) var(--f-body);color:var(--ink2);line-height:1.4}
+.st-card li.ok small{display:none}
+.st-off{display:block;width:100%;min-height:40px;margin-top:2px;border:0;border-radius:8px;background:transparent;color:var(--muted);font:500 var(--fs-1) var(--f-body);cursor:pointer}
+html.startopen .toast{top:auto;bottom:calc(140px + env(safe-area-inset-bottom,0px))} /* a hint that comes while the list is open shows below it */
 
