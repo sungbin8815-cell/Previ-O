@@ -10,7 +10,7 @@ self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   if (/open-meteo\.com/.test(req.url)) return; // live weather: never from the cache
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => { const c = r.clone(); caches.open(CACHE).then(k => k.put('./index.html', c)); return r; }).catch(() => caches.match('./index.html')));
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => { if (r && r.ok) { const c = r.clone(); caches.open(CACHE).then(k => k.put('./index.html', c)); } return r; }).catch(() => caches.match('./index.html')));
     return; }
   // the app's own files change with every deploy: network first (like the page itself), the cached copy when offline
   if (new URL(req.url).origin === location.origin && /\/(app|ui\/dist)\//.test(new URL(req.url).pathname)) {
