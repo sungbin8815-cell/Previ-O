@@ -2316,6 +2316,7 @@ html:not(.simple) .app.docked .ctools{padding-right:44px}
 /* the per-lens distance table folds, so the lens section is not pushed down */
 .cmpfold>summary{cursor:pointer;padding:6px 0;color:var(--muted);font-size:var(--fs-1);list-style-position:inside}
 .cmpfold>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html.lite .shotmenu .smpro{display:none} /* 간편 has 샷 설정 in 더보기 */
 /* PC: 「+ 샷」 in the toolbar is the one way to add a shot */
 .card.add{display:none}
 @media (max-width:719px) and (orientation:portrait),(max-width:519px){

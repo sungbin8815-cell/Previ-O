@@ -66,10 +66,14 @@ test('인물 동작 on an upright phone: a tab in the bottom bar and the small p
   await p.screenshot({ path: path.join(OUT, 'pose-phone.png') }); assert.deepEqual(errs, []);
 });
 
-test('upright phone: 샷 and 스토리보드 sit in the top bar, the bottom bar keeps the tools', { timeout: 180_000 }, async () => {
+test('upright phone: 샷 and 스토리보드 sit in the shot menu, the bottom bar keeps the tools', { timeout: 180_000 }, async () => {
   const { p, errs } = await start({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   const vis = sel => p.evaluate(sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 ? Math.round(r.top) : null; }, sel);
-  for (const id of ['topShot', 'topBoard']) { const y = await vis(`.ax-host[data-for="${id}"]`) ?? await vis('#' + id); assert.ok(y !== null && y < 60, id + ' in the top bar: ' + y); }
+  // 프로 on a phone: 샷 and 스토리보드 moved from the top bar into the shot ⋯ menu
+  await p.evaluate(() => $('#shotMore').click()); await p.waitForTimeout(300);
+  for (const n of ['샷 설정', '스토리보드로 보기']) assert.ok(await p.getByRole('menuitem', { name: n }).isVisible(), n + ' in the shot menu');
+  await p.getByRole('menuitem', { name: '샷 설정' }).click(); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => pane), 'shot');
+  await p.evaluate(() => openPane(null)); await p.waitForTimeout(300);
   const bottom = await p.evaluate(() => [...document.querySelectorAll('#rail .ax-host, #rail > button')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.textContent.trim().replace(/\s+/g, '')));
   assert.ok(!bottom.some(t => t.startsWith('샷') || t.startsWith('스토리보드')), bottom.join());
   assert.ok(bottom.some(t => t.startsWith('인물')), bottom.join());
