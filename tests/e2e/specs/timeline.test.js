@@ -3,10 +3,10 @@ const assert = require('node:assert/strict');
 const { open } = require('../lib/harness');
 const { blank } = require('../lib/start');
 const W = { viewport: { width: 1440, height: 900 } };
-const setup = async () => { const r = await open(W); after(() => r.b.close()); await blank(r.p, true); await r.p.evaluate(() => { const c = document.getElementById('coach'); if (c) c.hidden = true; }); return r; };
+const setup = async (pro = true) => { const r = await open(W); after(() => r.b.close()); await blank(r.p, pro); await r.p.evaluate(() => { const c = document.getElementById('coach'); if (c) c.hidden = true; }); return r; };
 
-test('header edits move, length and memo of the picked shot', { timeout: 180_000 }, async () => {
-  const { p, errs } = await setup();
+test('header edits move, length and memo of the picked shot (간편)', { timeout: 180_000 }, async () => {
+  const { p, errs } = await setup(false);
   const mv = await p.evaluate(() => MOVES.find(m => m.k !== 'static').k);
   await p.selectOption('#tlMove', mv); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => cur().move), mv);
@@ -20,10 +20,20 @@ test('header edits move, length and memo of the picked shot', { timeout: 180_000
   assert.deepEqual(errs, []);
 });
 
-test('length stops at 1 second', { timeout: 180_000 }, async () => {
-  const { p } = await setup();
+test('length stops at 1 second (간편)', { timeout: 180_000 }, async () => {
+  const { p } = await setup(false);
   for (let i = 0; i < 5; i++) { await p.click('#tlDurM'); await p.waitForTimeout(100); }
   assert.equal(await p.evaluate(() => cur().dur), 1);
+});
+
+test('프로: move, length and memo live in the 샷 tab, not under the timeline', { timeout: 180_000 }, async () => {
+  const { p, errs } = await setup(true);
+  assert.equal(await p.evaluate(() => getComputedStyle($('#tlHead')).display), 'none');
+  await p.evaluate(() => openPane('shot')); await p.waitForTimeout(400);
+  await p.evaluate(() => { const b = $('#durP'); if (!b.offsetParent) { const h = b.closest('[data-tab]') && document.querySelector(`.psh[data-sec="shot:${b.closest('[data-tab]').dataset.tab}"]`); if (h) h.click(); } }); await p.waitForTimeout(300);
+  assert.ok(await p.evaluate(() => !!$('#durP').offsetParent && !!$('#moves').offsetParent), 'length and move in the 샷 tab');
+  await p.click('#durP'); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => cur().dur), 4);
+  assert.deepEqual(errs, []);
 });
 
 test('timeline height drags and is remembered', { timeout: 180_000 }, async () => {
@@ -36,8 +46,8 @@ test('timeline height drags and is remembered', { timeout: 180_000 }, async () =
   assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.app')).getPropertyValue('--tlh').trim()), h1 + 'px');
 });
 
-test('only export is a lime button; delete reads as danger', { timeout: 180_000 }, async () => {
-  const { p } = await setup();
+test('only export is a lime button; delete reads as danger (간편: 삭제 is on the bottom row)', { timeout: 180_000 }, async () => {
+  const { p } = await setup(false);
   const lime = await p.evaluate(() => [...document.querySelectorAll('.ax-host button')].filter(b => b.offsetParent && getComputedStyle(b).backgroundColor === 'rgb(201, 221, 79)').length);
   assert.equal(lime, 1);
   assert.equal(await p.evaluate(() => getComputedStyle(PREVIO_UI.reg.get(document.getElementById('delBtn')).host.querySelector('button')).color), 'rgb(229, 103, 92)');

@@ -126,9 +126,10 @@ test('8. shots: add, duplicate, delete with undo, reorder on the board, open fro
   const { p, errs } = await start();
   await p.click('#addBtn'); await p.waitForTimeout(300); await p.click('#addBtn'); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => state.shots.length), 3);
-  await p.click('#dupBtn'); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => state.shots.length), 4);
+  const menu = async item => { await p.getByRole('button', { name: '샷 메뉴' }).click(); await p.getByRole('menuitem', { name: item }).click(); }; // 프로: 복제 · 삭제 live in the shot ⋯ menu
+  await menu('이 샷 복제'); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => state.shots.length), 4);
   const ids = await p.evaluate(() => state.shots.map(s => s.id));
-  await p.click('#delBtn'); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => state.shots.length), 3);
+  await menu('이 샷 삭제'); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => state.shots.length), 3);
   await p.keyboard.press('Control+z'); await p.waitForTimeout(400); assert.deepEqual(await p.evaluate(() => state.shots.map(s => s.id)), ids);
   await p.click('#boardBtn'); await p.waitForTimeout(800);
   assert.equal(await p.evaluate(() => document.querySelectorAll('#board .brow').length), 4);

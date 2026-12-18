@@ -2327,3 +2327,30 @@ html.lite .shotmenu .smpro{display:none} /* 간편 has 샷 설정 in 더보기 *
   html:not(.simple) .app.boarding #topBoard{display:inline-flex}
   html:not(.simple) #objBar #objName{flex:0 1 auto;max-width:96px;overflow:hidden;text-overflow:ellipsis}
 }
+/* ---------- 프로 간편화 2 (2026-12): short shot picker, one bottom row, one 「표시」 ---------- */
+/* the shot size / angle picker in two rows: short names (the full name is the tooltip); the rare angles open from ⋯ */
+.shotpick.compact .spsize{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.shotpick.compact .spsize button{justify-content:center;min-width:0;padding:0 2px}
+.shotpick.compact .sprare[hidden]{display:none}
+.shotpick.compact .sprow:not(.spsize) button{padding:0 6px}
+.shotpick.compact .sprow:not(.spsize) [data-sphoto]{gap:4px;padding:0 8px}
+.shotpick.compact [data-smore]{min-width:32px;justify-content:center;font-weight:700}
+@media (pointer:coarse){ .shotpick.compact .sprow:not(.spsize) button{padding:0 10px} .shotpick.compact [data-smore]{min-width:44px} }
+.shotpick.compact [data-smore].on{border-color:var(--accent);color:var(--accent)}
+.shotpick.compact [data-sphoto]{margin-left:auto}
+.shotpick.compact [data-sphoto] svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* the bottom row: move, length and memo live in the 샷 tab; 복제 / 삭제 in the shot ⋯ menu (phones already do this) */
+html:not(.simple) .tlhead{display:none}
+@media (min-width:720px),(orientation:landscape) and (min-width:520px){
+  html:not(.simple) .shotmore{display:inline-flex}
+  html:not(.simple) :is(#dupBtn,#delBtn){display:none}
+  html:not(.simple) .shotmenu :is([data-go="#topShot"],[data-go="#seqBtn"],[data-go="#topBoard"]){display:none} /* on screen already */
+}
+/* the picture's 3분할 / 폴스 become one 「표시」 (the guide menu with 폴스컬러 in it); with the views' title bars it sits there */
+html:not(.simple) :is(#gThirds,#gFC){display:none}
+.app.vpm #gShow{display:none}
+.vphead [data-vshow]{font-size:11px}
+.guidemenu button[data-gfc]{grid-column:1/-1;border-top:1px solid var(--line);border-radius:0;margin-top:4px}
+.guidemenu.wide{grid-template-columns:repeat(4,1fr);width:360px;padding:6px}
+.guidemenu.wide button{min-height:36px;padding:0 8px}
+.guidemenu.wide .gm-row button{min-height:30px}
