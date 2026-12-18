@@ -188,6 +188,7 @@ test('a tap on a light or a person turns the open panel to it; a new light far o
 test('the quick shot row under the camera picture: who, size, lens, angle in one row, never on the picture', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(true);
   await p.evaluate(() => { const s = cur(); s.B.on = true; s.B.x = 1; s.B.z = 0.5; changed(true, true); }); await p.waitForTimeout(800);
+  if (await p.evaluate(() => pane === 'cam')) { assert.equal(await p.evaluate(() => $('#quickBar').hidden), true, 'with the camera panel open its full picker is the one shown'); await p.evaluate(() => openPane(null)); await p.waitForTimeout(500); }
   const box = () => p.evaluate(() => { const b = $('#quickBar').getBoundingClientRect(), v = $('#view').getBoundingClientRect(), f = $('#vf').getBoundingClientRect(); return { shown: !$('#quickBar').hidden && b.height > 0, h: b.height, below: b.top >= v.bottom - 1, inside: b.left >= f.left && b.right <= f.right && b.bottom <= f.bottom }; });
   let b = await box(); assert.equal(b.shown, true); assert.ok(b.h < 40, 'one row: ' + b.h); assert.equal(b.below, true, 'under the picture'); assert.equal(b.inside, true);
   await p.click('#quickBar [data-qaim="B"]'); await p.waitForTimeout(700); assert.equal(await p.evaluate(() => cur().afT), 'B', 'B is aimed at and in focus');

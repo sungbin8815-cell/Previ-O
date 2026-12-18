@@ -789,7 +789,7 @@ const QB_F = [24, 35, 50, 85], QB_ANG = ['EYE', 'HIGH', 'LOW'], QB_SIZE = ['WS',
 function quickLenses() { const out = []; for (const f of QB_F) { const g = roundF(kitF(f)); if (!out.some(x => Math.abs(Math.log(x / g)) < 0.08)) out.push(g); } return out; }
 // the camera pane's title bar names the rig the shot is on; pressing it opens 장비 beside it (no trip to the far rail)
 function syncRigTag() { const b = document.querySelector('.vpopt [data-vrig]'); if (!b) return; let n = ''; try { const s = cur(), ev = shotRig(s); n = ev.r.name + (!s.rig || s.rig === 'auto' ? ' · 자동' : ''); } catch (e) {} const t = '장비 · ' + n; if (b.textContent !== t) b.textContent = t; b.setAttribute('aria-pressed', pane === 'rig'); }
-function syncQuick(s, sz, an) { syncRigTag(); const el = $('#quickBar'); if (!el) return; const show = !small() && !$('#vf').hidden && view === 'edit'; if (el.hidden === show) { el.hidden = !show; vsz = null; requestAnimationFrame(() => renderAll()); } if (!show) return;
+function syncQuick(s, sz, an) { syncRigTag(); const el = $('#quickBar'); if (!el) return; const show = !small() && !$('#vf').hidden && view === 'edit' && !(isPro() && pane === 'cam') /* 프로: the camera panel has the full picker, one at a time */; if (el.hidden === show) { el.hidden = !show; vsz = null; requestAnimationFrame(() => renderAll()); } if (!show) return;
   const who = subjKeys(s), lens = quickLenses(), sig = who.join() + '|' + lens.join();
   if (el.dataset.sig !== sig) { el.dataset.sig = sig; vsz = null; const g = (n, h) => `<span class="qg" role="group" aria-label="${n}">${h}</span>`;
     el.innerHTML = g('인물', who.map(k => `<button type="button" data-qaim="${k}" aria-pressed="false" title="${esc(castOf(k).name || k)} 바라보고 초점 맞추기">${k}</button>`).join(''))
@@ -3430,9 +3430,9 @@ $('#poseBody').addEventListener('input', e => { const el = e.target.closest('inp
   poseSet(o, posePart, +el.dataset.jk, Math.round(+el.value)); el.nextElementSibling.textContent = `${Math.round(+el.value)}°`; changed(false); });
 $('#poseBody').addEventListener('change', e => { if (e.target.closest('input[data-jk]')) changed(true); });
 function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget(); syncCtools();
-  const pb = $('#placeBar'), ob = $('#objBar'), cb = $('#camBar'), mk = mvSubj(); pb.hidden = !placing; if (build.on) { selObj = null; } cb.hidden = !!placing || build.on || craneOn || mode === 'mon' || !!mk;
+  const pb = $('#placeBar'), ob = $('#objBar'), cb = $('#camBar'), mk = mvSubj(); pb.hidden = !placing; if (build.on) { selObj = null; } cb.hidden = !!placing || build.on || craneOn || mode === 'mon' || !!mk || (small() && isPro() && !camSel);
   // 간편 on a phone: a chosen person shows one bar; the poses and the joystick open from it (자세 / 움직이기), one at a time
-  const lite = document.documentElement.classList.contains('lite'), sid = selObj && selObj.id; if (sid !== liteSel) { liteSel = sid; litePose = liteWalk = false; }
+  const lite = document.documentElement.classList.contains('lite') || (small() && isPro()), sid = selObj && selObj.id; if (sid !== liteSel) { liteSel = sid; litePose = liteWalk = false; }
   $('#movePad').hidden = !(mode === 'mon' || (mk && (!lite || liteWalk))) || view !== 'edit'; $('#movePad').classList.toggle('subj', !!mk);
   if (placing) { $('#placeName').textContent = PROPS[placing.o.type].name; const st = $('#placeStat'); st.textContent = placing.why || '놓을 수 있어요'; st.className = 'pstat ' + (placing.why ? 'bad' : 'ok');
     $('#pOk').disabled = !!placing.why; $('#pRotL').disabled = $('#pRotR').disabled = !!(WALLED[placing.o.type] && roomInfo()); }
@@ -4515,7 +4515,8 @@ $('#tl').addEventListener('click', e => { const b = e.target.closest('.tl-seg');
 wide.addEventListener('change', () => syncTimeline());
 function updateSum() { syncStripCur(); syncTimeline(); const t = state.shots.reduce((a, s) => a + s.dur, 0), tt = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
   $('#sum').textContent = `${state.shots.length}컷 · ${tt}`;
-  $('#sceneMeta').textContent = [`${state.shots.length}컷 · 총 ${tt}`, todLabel(), `${fpsNow()}fps`, SENSOR().name.split(' (')[0], state.aspect, KIT().id === 'free' ? '자유 렌즈' : KIT().name].filter(Boolean).join(' · '); }
+  const sm = $('#sceneMeta'), full = [`${state.shots.length}컷 · 총 ${tt}`, todLabel(), `${fpsNow()}fps`, SENSOR().name.split(' (')[0], state.aspect, KIT().id === 'free' ? '자유 렌즈' : KIT().name].filter(Boolean).join(' · ');
+  sm.dataset.full = full; sm.title = full; sm.textContent = isPro() && !small() ? `${state.shots.length}컷 · 총 ${tt}` : full; } // 프로 PC: the long line lives in 샷 정보 and the tooltip
 $('#strip').addEventListener('click', e => { const c = e.target.closest('.card[data-id]'); if (c) select(state.shots.findIndex(s => s.id === c.dataset.id)); });
 $('#strip').addEventListener('keydown', e => { const c = e.target.closest('.card[data-id]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); } });
 if (window.Sortable) Sortable.create($('#strip'), { animation: 150, handle: '.grip', filter: '.add', draggable: '.card[data-id]', ghostClass: 'sortable-ghost',
@@ -4566,7 +4567,7 @@ function boardRow(s, i) { const sp = specList(s), n = `S${String(i + 1).padStart
 function buildBoard() {
   const a = document.activeElement, keep = a && a.closest && a.closest('#board textarea[data-bf]') ? { id: a.closest('.brow').dataset.id, f: a.dataset.bf, s: a.selectionStart, e: a.selectionEnd } : null;
   const ids = new Set(state.shots.map(x => x.id)); [...boardPics.keys()].forEach(k => { if (!ids.has(k)) boardPics.delete(k); });
-  const asp = aspectV(); boardW = $('#board').clientWidth; $('#boardTitle').textContent = state.title || '제목 없는 씬'; $('#boardMeta').textContent = $('#sceneMeta').textContent;
+  const asp = aspectV(); boardW = $('#board').clientWidth; $('#boardTitle').textContent = state.title || '제목 없는 씬'; $('#boardMeta').textContent = $('#sceneMeta').dataset.full;
   document.querySelectorAll('#bKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (aiKind === 'vid' ? 'vid' : 'img')));
   $('#board').innerHTML = state.shots.map((s, i) => boardRow(s, i)).join('') + '<button class="btn bnew" id="bAdd" type="button">＋ 샷 추가</button>';
   $('#board').querySelectorAll('textarea[data-bf]').forEach(boardFit);
@@ -4933,7 +4934,7 @@ function exportSetupMap() {
   const cv = document.createElement('canvas'); cv.width = 1500; cv.height = mh * 2; const mc = cv.getContext('2d'); mc.scale(2, 2); drawSetupMap(mc, 750, mh);
   const { of } = setupGroups(), rows = state.shots.map((s, i) => ({ s, i })).sort((a, b) => (a.s.order || 0) - (b.s.order || 0));
   const box = $('#mapPrint');
-  box.innerHTML = `<h1>${esc(state.title || 'PREVIO')} — 카메라 배치도</h1><p class="mp-meta">${esc($('#sceneMeta').textContent)}</p><img alt="카메라 배치도" src="${cv.toDataURL('image/png')}">
+  box.innerHTML = `<h1>${esc(state.title || 'PREVIO')} — 카메라 배치도</h1><p class="mp-meta">${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)}</p><img alt="카메라 배치도" src="${cv.toDataURL('image/png')}">
     <table><thead><tr><th>촬영 순서</th><th>샷</th><th>셋업</th><th>사이즈</th><th>렌즈</th><th>무빙</th><th>액션</th></tr></thead><tbody>${rows.map(({ s, i }, r) => `<tr><td>${r + 1}</td><td>S${String(i + 1).padStart(2, '0')}</td><td>${setupName(of[s.id])}</td><td>${autoSize(s, optics(s)) || '—'}</td><td>${fmt(s.f, s.f < 20 ? 1 : 0)}mm ${stopTxt(s.N)}</td><td>${(MOVES.find(m => m.k === s.move) || MOVES[0]).ko}</td><td>${esc(s.action || '')}</td></tr>`).join('')}</tbody></table>`;
   document.body.classList.add('print-map'); const done = () => { document.body.classList.remove('print-map'); removeEventListener('afterprint', done); };
   // back to the app after the print dialog; if a browser never reports it, the next touch brings the app back
@@ -4942,7 +4943,7 @@ function exportSetupMap() {
 
 function syncTech() { const t = $('#techTbl'); if (t) t.innerHTML = canon(() => techTable(cur())); }
 function exportTech() { kfReset(); if (play) stopPlay();
-  $('#techPrint').innerHTML = `<h1>${esc(state.title || 'PREVIO')} — 테크비즈 시트</h1><p class="mp-meta">${esc($('#sceneMeta').textContent)} · 거리와 높이는 미터, 높이는 바닥에서 렌즈 중심까지</p>`
+  $('#techPrint').innerHTML = `<h1>${esc(state.title || 'PREVIO')} — 테크비즈 시트</h1><p class="mp-meta">${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)} · 거리와 높이는 미터, 높이는 바닥에서 렌즈 중심까지</p>`
     + state.shots.map((s, i) => { const o = optics(s); return `<section><h2>S${String(i + 1).padStart(2, '0')} · ${autoSize(s, o) || '—'} · ${moveName(s)}${s.action ? ` — ${esc(s.action)}` : ''}</h2><table>${techTable(s)}</table></section>`; }).join('');
   document.body.classList.add('print-tech'); const done = () => { document.body.classList.remove('print-tech'); removeEventListener('afterprint', done); };
   addEventListener('afterprint', done); setTimeout(() => { window.print(); addEventListener('pointerdown', done, { once: true }); }, 200); }
@@ -5162,6 +5163,7 @@ function openPane(p) { const mini = false; if (p === 'person' && selObj && selOb
   // asking for a panel (C / L / T / H, a tab, the palette) beats the picked thing's view; autoInspect re-applies the picked view after this
   if (!p || (inspFocus && !inspFocus.startsWith(p + ':'))) { inspFocus = null; inspFocusSel = false; } inspRender();
   if (p && inspX && !inspFocus) { const first = inspList().find(k => k.startsWith(p + ':')), h = first && document.querySelector(`.psh[data-sec="${first}"]`); if (h) requestAnimationFrame(() => { inspScrollTo(h); }); }
+  try { if (state && state.shots && state.shots.length) syncShotPick(); } catch (e) {}
   if (mode === 'mon') { vsz = null; drawMonitor(); } else if (state && state.shots && state.shots.length && $('#startScreen').hidden) renderWorld(); }
 $('#rail').addEventListener('click', e => { const b = e.target.closest('button[data-pane]'); if (b) openPane(pane === b.dataset.pane ? null : b.dataset.pane); });
 $('#drawerClose').onclick = () => openPane(null);
@@ -7080,7 +7082,7 @@ function openCall() { if (play) stopPlay(); kfReset(); const c = callData(); for
 for (const [id, k] of Object.entries(CALL_IN)) { const el = $('#' + id);
   el.addEventListener('input', () => { const c = callData(); c[k] = el.type === 'number' ? clamp(+el.value || 0, 0, 240) : el.value; save(); $('#callPrev').innerHTML = callHtml(); });
   el.addEventListener('change', () => histCommit()); }
-function printCall() { const { c } = callPlan(); $('#callSheet').innerHTML = `<h1>${esc(state.title || 'PREVIO')} — 콜시트</h1><p class="mp-meta">${esc($('#sceneMeta').textContent)}</p>${callHtml()}`;
+function printCall() { const { c } = callPlan(); $('#callSheet').innerHTML = `<h1>${esc(state.title || 'PREVIO')} — 콜시트</h1><p class="mp-meta">${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)}</p>${callHtml()}`;
   document.body.classList.add('print-call'); const done = () => { document.body.classList.remove('print-call'); removeEventListener('afterprint', done); };
   addEventListener('afterprint', done); setTimeout(() => { window.print(); addEventListener('pointerdown', done, { once: true }); }, 200); }
 $('#callBtn').onclick = () => { xMenu(false); openCall(); };

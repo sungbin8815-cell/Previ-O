@@ -31,7 +31,7 @@ test('휴대폰 간편 모드: 3D 화면 위에는 보기 전환 · 전체 화�
 
 test('휴대폰 프로 모드와 PC 간편 모드는 그대로', { timeout: 120_000 }, async () => {
   for (const [o, pro] of [[{ device: 'iPhone 13' }, true], [{}, false]]) { const { b, p, errs } = await open(o); await blank(p, pro);
-    assert.ok(await p.evaluate(() => !$('#shotMore').offsetParent && getComputedStyle($('#dupBtn')).display !== 'none'), 'shot strip as before');
+    if (!pro) assert.ok(await p.evaluate(() => !$('#shotMore').offsetParent && getComputedStyle($('#dupBtn')).display !== 'none'), 'shot strip as before');
     assert.deepEqual(await p.evaluate(() => [document.documentElement.classList.contains('lite'), getComputedStyle($('#modeOpen')).display, getComputedStyle($('.ov-tl .astryx-segmented-control') || $('#modeSeg')).display !== 'none']), [false, 'none', true]);
     if (pro) assert.notEqual(await p.evaluate(() => getComputedStyle($('#stageInfo')).display), 'none', 'the phone in 프로 keeps its shot chips');
     assert.deepEqual(errs, []); await b.close(); }
@@ -61,11 +61,19 @@ test('휴대폰 간편 모드: 고른 인물 · 가구는 이름 붙은 도구 �
   assert.deepEqual(errs, []);
 });
 
-test('휴대폰 프로 모드: 인물 조이스틱이 자세 줄 · 도구 줄을 덮지 않는다', { timeout: 120_000 }, async () => {
+test('휴대폰 프로 모드: 자세 줄 · 조이스틱은 누를 때만 열리고, 서로 · 도구 줄을 덮지 않는다', { timeout: 120_000 }, async () => {
   const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, true);
   await pickA(p); await p.waitForTimeout(400);
-  assert.deepEqual(await p.evaluate(() => [$('#poseBar').hidden, $('#movePad').hidden]), [false, false]);
-  assert.equal(await overlap(p, '#joy', '#poseBar'), false); assert.equal(await overlap(p, '#joy', '#objBar .toolbar'), false);
+  assert.deepEqual(await p.evaluate(() => [$('#poseBar').hidden, $('#movePad').hidden, $('#camBar').hidden]), [true, true, true], 'a chosen person shows one bar');
+  await p.getByRole('button', { name: '자세', exact: true }).click(); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => $('#poseBar').hidden), false);
+  assert.equal(await overlap(p, '#poseBar', '#objBar .toolbar'), false);
+  await p.getByRole('button', { name: '움직이기', exact: true }).click(); await p.waitForTimeout(300);
+  assert.deepEqual(await p.evaluate(() => [$('#poseBar').hidden, $('#movePad').hidden]), [true, false]);
+  assert.equal(await overlap(p, '#joy', '#objBar .toolbar'), false);
+  // the same phone: monitor without the lens chip on the HUD line, the shot ⋯ menu instead of the top 샷 / 스토리보드
+  for (const n of ['샷', '스토리보드']) assert.equal(await p.getByRole('button', { name: n, exact: true }).isVisible(), false, n);
+  assert.ok(await p.getByRole('button', { name: '샷 메뉴' }).isVisible());
   assert.deepEqual(errs, []);
 });
 

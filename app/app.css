@@ -2304,3 +2304,25 @@ html.startopen .toast{top:auto;bottom:calc(140px + env(safe-area-inset-bottom,0p
   html.lite .app.docked:not([data-sheet="half"]):not([data-sheet="full"]) .drawer{height:min(284px,42%)}
   html.lite #fPresets :is(button,[role=radio]){min-height:44px}
 }
+
+/* ---------- 프로 정리 (2026-12): one place for each control (unlayered, like the 간편 rules above) ---------- */
+/* phone: the camera tools sit in the camera sheet; the bar over the set comes only with the camera chosen */
+html:not(.simple) .app.docked .ctools{display:flex}
+html:not(.simple) .app.docked .ctools button{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:3px;white-space:nowrap}
+html:not(.simple) .app.docked .ctools button svg{stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html:not(.simple) .app.docked .ctools{padding-right:44px}
+/* left tools: what cannot be used right now steps out instead of showing greyed */
+#palette [data-group]:not([data-group="fav"]) .ptool:disabled{display:none}
+/* the per-lens distance table folds, so the lens section is not pushed down */
+.cmpfold>summary{cursor:pointer;padding:6px 0;color:var(--muted);font-size:var(--fs-1);list-style-position:inside}
+.cmpfold>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* PC: 「+ 샷」 in the toolbar is the one way to add a shot */
+.card.add{display:none}
+@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+  /* phone monitor: the lens chip would cover the FPS / SHUTTER / IRIS line */
+  .stage[data-mode="mon"] #stageInfo{display:none}
+  html:not(.simple) .shotmore{display:inline-flex}
+  html:not(.simple) :is(#topShot,#topBoard,#seqBtn,#dupBtn,#delBtn){display:none}
+  html:not(.simple) .app.boarding #topBoard{display:inline-flex}
+  html:not(.simple) #objBar #objName{flex:0 1 auto;max-width:96px;overflow:hidden;text-overflow:ellipsis}
+}
