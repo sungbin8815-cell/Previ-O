@@ -2299,3 +2299,8 @@ html.startopen .toast{top:auto;bottom:calc(140px + env(safe-area-inset-bottom,0p
   /* 8. plain words in 간편 */
   html.lite .labpro{display:none}
 }
+@layer app {
+  /* 간편 on a phone: the camera sheet opens a little taller, so the lens shortcuts (18–135) clear the tabs; each is 44px tall */
+  html.lite .app.docked:not([data-sheet="half"]):not([data-sheet="full"]) .drawer{height:min(284px,42%)}
+  html.lite #fPresets :is(button,[role=radio]){min-height:44px}
+}

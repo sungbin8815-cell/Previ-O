@@ -123,6 +123,7 @@ test('휴대폰 간편 모드 점검 반영: 큰 버튼, 렌즈 먼저, 메뉴 �
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(500);
   assert.ok(await p.evaluate(() => $('#fRange').getBoundingClientRect().top < $('.pane[data-pane=cam] .ctools').getBoundingClientRect().top), 'the lens comes before the tool row');
+  assert.ok(await p.evaluate(() => { const bs = [...document.querySelectorAll('#fPresets :is(button,[role=radio])')].filter(x => x.getBoundingClientRect().width); return bs.length === 6 && bs.every(x => x.getBoundingClientRect().height >= 44 && x.getBoundingClientRect().bottom <= $('#rail').getBoundingClientRect().top); }), 'the lens shortcuts are 44px tall and clear of the tabs');
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.ctools button')].filter(x => x.getBoundingClientRect().width).map(x => x.innerText.replace(/\s+/g, ' ').trim())), ['이동 방식', '수평', 'A 보기', '맞춤', '벽 세우기'], 'plain words, no dead B 보기');
   await p.evaluate(() => $('#drawerClose').click()); await p.evaluate(() => $('#modeSeg [data-mode=mon]').click()); await p.waitForTimeout(700);
   assert.deepEqual(await p.evaluate(() => [$('#monInfo').textContent, $('#hudB').textContent, $('.mp-u').innerText.replace(/\s/g, ''), $('.mp-d').innerText.replace(/\s/g, '')]), ['', '', '↑위', '↓아래']);
