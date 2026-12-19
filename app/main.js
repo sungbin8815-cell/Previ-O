@@ -3460,13 +3460,13 @@ function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget(
   $('#pip').classList.toggle('dim', !pb.hidden || build.on || (small() && !ob.hidden)); }
 $('#pRotL').onclick = () => rotPlace(-90); $('#pRotR').onclick = () => rotPlace(90); $('#pOk').onclick = confirmPlace; $('#pCancel').onclick = cancelPlace;
 $('#oRotL').onclick = () => rotObj(-90); $('#oRotR').onclick = () => rotObj(90);
-$('#oMove').onclick = () => { const o = findObj(selObj.id); startPlace(o.type, o); };
-$('#oDup').onclick = () => { const o = findObj(selObj.id); startPlace(o.type, null, o); };
-$('#oEdit').onclick = () => openPane(selObj.kind === 'prop' ? 'set' : selObj.kind === 'subj' ? 'shot' : 'light');
+$('#oMove').onclick = () => { const o = selObj && findObj(selObj.id); if (o) startPlace(o.type, o); };
+$('#oDup').onclick = () => { const o = selObj && findObj(selObj.id); if (o) startPlace(o.type, null, o); };
+$('#oEdit').onclick = () => selObj && openPane(selObj.kind === 'prop' ? 'set' : selObj.kind === 'subj' ? 'shot' : 'light');
 $('#poseBar').addEventListener('click', e => { const o = selObj && findObj(selObj.id); if (!o) return; if (e.target.closest('[data-rig]')) { poseK = selObj.k; openPane('person'); paneTab('person', 'pose'); return; }
   const x = e.target.closest('[data-expr]'); if (x) { if (x.dataset.expr === 'smile') delete o.expr; else o.expr = x.dataset.expr; changed(true, true); return; }
   const b = e.target.closest('[data-pose]'); if (!b) return; setPose(o, b.dataset.pose); changed(true, true); });
-$('#oDel').onclick = () => { if (selObj.kind === 'subj') { const k = selObj.k; selObj = null; toggleSub(k); syncBars(); return; } if (selObj.id === 'SUN') state.set.sun.on = false; else { const arr = selObj.kind === 'light' ? shotLights() : state.set.props, o = findObj(selObj.id); arr.splice(arr.indexOf(o), 1); }
+$('#oDel').onclick = () => { if (!selObj) return; if (selObj.kind === 'subj') { const k = selObj.k; selObj = null; toggleSub(k); syncBars(); return; } if (selObj.id === 'SUN') state.set.sun.on = false; else { const arr = selObj.kind === 'light' ? shotLights() : state.set.props, o = findObj(selObj.id), i = o ? arr.indexOf(o) : -1; if (i >= 0) arr.splice(i, 1); }
   selObj = null; changed(true, true); syncBars(); };
 let liteSel = null, litePose = false, liteWalk = false;
 $('#oPose').onclick = () => { litePose = !litePose; if (litePose) liteWalk = false; syncBars(); };
@@ -4326,7 +4326,7 @@ function syncSet() {
       ${fx.gobo ? `<div class="lh" data-pro><span>패턴</span><div class="seg kr">${Object.entries(GOBOS).map(([k, v]) => `<button data-gobo="${k}" aria-pressed="${(sl.gobo || 'win') === k}">${v}</button>`).join('')}</div></div>` : ''}
       ${bm.beam < 360 ? `
       <div class="xrow"><label>팬</label><input type="range" data-k="pan" min="-180" max="180" step="1" value="${sl.pan || 0}" aria-label="팬"><output>${Math.round(sl.pan || 0)}°</output></div><div class="xrow"><label>틸트</label><input type="range" data-k="tilt" min="-90" max="30" step="1" value="${sl.tilt || 0}" aria-label="틸트"><output>${Math.round(sl.tilt || 0)}°</output></div>
-      <div class="row"><button class="btn sm" data-aim="1">${castName(afKey(s))} 쪽으로 다시 향하기</button></div>` : ''}
+      <div class="row"><button class="btn sm" data-aim="1">${esc(castName(afKey(s)))} 쪽으로 다시 향하기</button></div>` : ''}
 </div>`; }
   else $('#lightEdit').innerHTML = '';
   // room
@@ -4460,7 +4460,7 @@ function syncCast() { const s = cur(); const ae = document.activeElement; if (ae
   // one person at a time behind A / B / C buttons, so the tab fits
   if (!castKeys().includes(castK)) castK = 'A';
   const pick = `<div class="seg kr wide castpick">${castKeys().map(k => `<button data-ck="${k}" aria-pressed="${k === castK}" class="${k === 'A' || (s[k] && s[k].on) ? '' : 'out'}"><i style="background:${CAST_COL[k]}"></i>${k}</button>`).join('')}${castKeys().length < CAST_KEYS.length ? '<button data-addcast="1" aria-label="인물 추가">＋</button>' : ''}</div>`;
-  $('#castList').innerHTML = pick + [castK].map(k => { const c = castOf(k), sb = s[k], on = k === 'A' || sb.on, dog = c.who === 'dog', pal = FURS;
+  $('#castList').innerHTML = pick + [castK].map(k => { const c = castOf(k), sb = s[k], on = k === 'A' || !!(sb && sb.on), dog = c.who === 'dog', pal = FURS;
     return `<div class="castcard${on ? '' : ' off'}" data-k="${k}">
       <div class="ch"><span class="badge" style="background:${CAST_COL[k]}">${k}</span>${on ? `<input class="cname" maxlength="12" placeholder="${c.who === 'dog' ? '이름 (예: 콩이)' : '배역 이름 (예: 지수)'}" value="${esc(c.name || '')}" aria-label="${k} 이름">` : `<b>${castType(k)}</b>`}${k === 'A' ? '' : `<button class="btn sm" data-on="1">${on ? '이 샷에서 빼기' : '이 샷에 넣기'}</button>`}${CAST0[k] ? '' : `<button class="btn sm warn" data-rmcast="1" aria-label="${k} 삭제">삭제</button>`}</div>
       ${on ? `
@@ -5634,12 +5634,15 @@ const store = (() => {
 // a small picture of the first shot for the Home screen's project cards (redrawn at most every 20 s while working)
 let thumbT = 0, thumbURL = null, thumbId = null;
 // older projects saved before cards had pictures get one drawn in the background; only the list row changes, the scene itself is written back as it was
-async function fillThumbs() { const keep = state, keepId = projId;
+async function fillThumbs() {
+  // the scene is swapped only inside one synchronous step and put back to what was open just then (a project opened during an await stays open)
   try { for (const r of projects().slice(0, 12)) { if (r.thumb || thumbTried.has(r.id)) continue; thumbTried.add(r.id);
       let st = null; try { st = await store.get(r.id); } catch (e) {} if (!st || !Array.isArray(st.shots)) continue;
-      try { state = JSON.parse(JSON.stringify(st)); normalizeState(); projId = r.id; thumbId = null; thumbURL = null; const url = projectThumb();
-        state = keep; projId = keepId; if (url) await store.put(r.id, st, { ...r, thumb: url }); } catch (e) {} } }
-  finally { state = keep; projId = keepId; thumbId = null; thumbURL = null; }
+      const was = state, wasId = projId; let url = null;
+      try { state = JSON.parse(JSON.stringify(st)); normalizeState(); projId = r.id; thumbId = null; thumbURL = null; url = projectThumb(); } catch (e) {}
+      finally { state = was; projId = wasId; thumbId = null; thumbURL = null; }
+      try { if (url) await store.put(r.id, st, { ...r, thumb: url }); } catch (e) {} } }
+  finally { thumbId = null; thumbURL = null; }
   if (!$('#startScreen').hidden && !$('#mcLoadP').hidden) mcList(); }
 function projectThumb() { const now = Date.now(); if (thumbId === projId && thumbURL && now - thumbT < 20000) return thumbURL;
   try { const cv = document.createElement('canvas'); cv.width = 240; cv.height = 135; renderShot(cv.getContext('2d'), 240, 135, canon(() => state.shots[0]), { labels: false, lit: state.lit !== false, slot: 'thumb' });
@@ -5701,7 +5704,10 @@ function fixProject() { const st = state;
   // the shots
   if (!Array.isArray(st.shots)) st.shots = []; st.shots = st.shots.filter(plainObj);
   const ref = newShot({ order: 1 }), slot = { on: false, x: 0, z: 0, face: 0 }, ids = new Set();
-  st.shots.forEach(s => { fixShape(s, ref); if (typeof s.id !== 'string' || !s.id || ids.has(s.id)) s.id = mkId(); ids.add(s.id);
+  st.shots.forEach(s => { fixShape(s, ref);
+    // a location photo is only ever a picture kept inside the project, never a web address
+    if ('ref' in s && !(plainObj(s.ref) && typeof s.ref.img === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s.ref.img))) delete s.ref;
+    if (typeof s.id !== 'string' || !s.id || ids.has(s.id)) s.id = mkId(); ids.add(s.id);
     s.move = okOf(s.move, v => MOVES.some(m => m.k === v), 'static'); s.rig = okOf(s.rig, v => v === 'auto' || !!RIG(v), 'auto'); s.focus = okOf(s.focus, v => v === 'AF' || v === 'M' || v === 'A' || v === 'B', 'AF');
     CAST_KEYS.forEach(k => { if (s[k] === undefined) return; if (!plainObj(s[k])) delete s[k]; else fixShape(s[k], slot); });
     if (s.lights !== undefined) { if (!Array.isArray(s.lights)) s.lights = []; s.lights = s.lights.filter(l => plainObj(l) && typeof l.fx === 'string' && (FIXTURES.some(f => f.id === l.fx) || GRIPS[l.fx])); }
@@ -7133,12 +7139,12 @@ function parseScript(txt) { const lines = String(txt || '').replace(/\r/g, '').s
 function scriptCast(names) { const map = {}; state.cast = state.cast || {};
   for (const n of names) { const keys = castKeys(), taken = Object.values(map);
     let k = keys.find(k => (castOf(k).name || '').trim() === n) || keys.find(k => !(castOf(k).name || '').trim() && castOf(k).who !== 'dog' && !taken.includes(k));
-    if (!k) { k = CAST_KEYS.find(x => !keys.includes(x)); if (k) { const j = CAST_KEYS.indexOf(k); state.cast[k] = { who: j % 2 ? 'f' : 'm', age: 'adult', outfit: 0 }; } }
+    if (!k) { k = CAST_KEYS.find(x => !keys.includes(x)); if (k) { const j = CAST_KEYS.indexOf(k); state.cast[k] = { who: j % 2 ? 'f' : 'm', age: 'adult', outfit: 0 }; state.shots.forEach(sh => { if (!sh[k]) sh[k] = castSlot(sh, k); }); } }
     if (!k) continue; map[n] = k; if (!(castOf(k).name || '').trim()) (state.cast[k] = state.cast[k] || { ...CAST0[k] }).name = n; }
   return map; }
 function scriptShots(beats, replace) { if (play) stopPlay(); kfReset();
   const map = scriptCast([...new Set(beats.filter(b => b.who).map(b => b.who))]), used = [...new Set(Object.values(map))];
-  const base = JSON.parse(JSON.stringify(cur())); Object.assign(base, { end: null, cross: false, move: 'static', takes: 1, action: '', dialogue: '', note: '' });
+  const base = JSON.parse(JSON.stringify(cur())); delete base.ref; Object.assign(base, { end: null, cross: false, move: 'static', takes: 1, action: '', dialogue: '', note: '' });
   for (const k of used) if (k !== 'A' && !(base[k] && base[k].on)) base[k] = { ...castSlot(base, k), on: true };
   const at = replace ? state.shots.length : state.sel + 1; let idx = at, fresh = true, heading = '', prev = null, n = 0;
   for (const b of beats) { if (b.kind === 'scene') { fresh = true; heading = b.text; continue; } if (n >= SCRIPT_MAX) break;
