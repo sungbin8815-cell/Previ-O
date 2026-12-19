@@ -40,7 +40,7 @@ test('휴대폰 모니터 모드: 아래 메뉴로 패널을 열어도 화면이
 // the readouts never sit under the move keys or the view switch and full-screen buttons
 test('휴대폰 모니터 모드: 정보 글자가 이동 키 · 보기 전환 · 전체 화면 버튼과 겹치지 않는다', { timeout: 240_000 }, async () => {
   const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-  for (const device of ['iPhone 13', 'iPhone 13 landscape']) {
+  for (const device of ['iPhone 13']) { // phones are used upright only
     const { b, p, errs } = await open({ device }); after(() => b.close()); await p.waitForTimeout(600);
     await p.evaluate(() => { const h = document.getElementById('rotHint'); if (h) h.style.pointerEvents = 'none'; }); await blank(p, false);
     await p.evaluate(() => { const c = $('#coach'); if (c) c.hidden = true; setMode('mon'); }); await p.waitForTimeout(800);

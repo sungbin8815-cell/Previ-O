@@ -48,7 +48,7 @@ test('full screen on a computer gives the stage the whole window', { timeout: 18
 });
 
 test('lens rules reach phones too: the toast is solid with light text', { timeout: 180_000 }, async () => {
-  const { b, p } = await open({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }); after(() => b.close());
+  const { b, p } = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); after(() => b.close());
   await blank(p, true); await hideCoach(p);
   const c = await p.evaluate(() => { const t = document.getElementById('toast') || document.querySelector('.toast'); const cs = getComputedStyle(t); return { bg: cs.backgroundColor, ink: cs.color }; });
   assert.equal(c.bg, 'rgb(28, 29, 32)'); assert.equal(c.ink, 'rgb(236, 237, 238)');

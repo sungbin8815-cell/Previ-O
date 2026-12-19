@@ -169,8 +169,8 @@ test('the keyboard up on an upright phone keeps the phone layout (no wall, no de
   await p.evaluate(() => { const c = $('#coach'); if (c) c.hidden = true; openPane('cam'); paneTab('cam', 'lens'); }); await p.waitForTimeout(600);
   // the keyboard takes most of the height: wider than tall for a moment, but still a phone
   await p.setViewportSize({ width: 390, height: 360 }); await p.waitForTimeout(500);
-  const r = await p.evaluate(() => ({ phone: phone.matches, short: shortH.matches, docked: $('#app').classList.contains('docked'), wall: getComputedStyle($('#rotHint')).display, rail: Math.round($('#rail').getBoundingClientRect().bottom) }));
-  assert.deepEqual(r, { phone: true, short: false, docked: true, wall: 'none', rail: 360 });
+  const r = await p.evaluate(() => ({ phone: phone.matches, docked: $('#app').classList.contains('docked'), wall: getComputedStyle($('#rotHint')).display, rail: Math.round($('#rail').getBoundingClientRect().bottom) }));
+  assert.deepEqual(r, { phone: true, docked: true, wall: 'none', rail: 360 });
   await p.setViewportSize({ width: 390, height: 664 }); await p.waitForTimeout(400);
   assert.equal(await p.evaluate(() => $('#app').classList.contains('docked')), true);
   assert.deepEqual(errs, []);

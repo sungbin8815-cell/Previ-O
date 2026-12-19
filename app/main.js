@@ -2826,8 +2826,8 @@ function gearWith(fn, g, cast) {
 function gearBuild(s, g) { gearWith(() => rigFaces(s).concat(camFaces(s)), g, true); }
 let wsz = null, worldHandles = [], wDrag = null, worldV = null, view3d = null;
 const ptrs = new Map(), coarse = matchMedia('(pointer: coarse)'), pad = () => coarse.matches ? 1.8 : 1;
-// phone = upright phone layout; shortH = any phone held sideways (also narrow ones like the iPhone SE); small = either, for lighter rendering
-const phone = matchMedia('(max-width: 719px) and (orientation: portrait), (max-width: 519px)'), shortH = matchMedia('(orientation: landscape) and (max-height: 520px) and (min-width: 520px)');
+// phone = the phone layout (phones are used upright only; held sideways, a wall asks to turn back); small = the same, for lighter rendering
+const phone = matchMedia('(max-width: 719px) and (orientation: portrait), (max-width: 519px)');
 /* viewport layouts, as in a 3D package (C4D): on a computer the stage shows one view ('1', the old stage with its 3D · 모니터 · 탑 switch)
    or three panes ('3'): 3D on the left (largest), top view upper right, camera lower right. Each pane picks its own view and keeps its own
    viewpoint; the active 3D/top pane owns the interactive canvas (#world) and the global viewer, the others are drawn from their own
@@ -2920,7 +2920,6 @@ if (window.visualViewport) { visualViewport.addEventListener('resize', fitApp); 
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // two fingers anywhere (a key held + a drag on the picture) must never turn into a page zoom: that would cancel the drag
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
-shortH.addEventListener('change', () => { buildStrip(); placeDrawer(); });
 function viewerBasis(W, H) {
   const el = viewer.el * DEG, az = viewer.az * DEG, T = { x: viewer.tx, y: viewer.ty, z: viewer.tz };
   const P = { x: T.x + viewer.dist * Math.cos(el) * Math.sin(az), y: T.y + viewer.dist * Math.sin(el), z: T.z + viewer.dist * Math.cos(el) * Math.cos(az) };
@@ -3774,21 +3773,21 @@ $('#kfAdd').onclick = () => { const s = cur(); if (!s.end) s.end = autoEnd(s, s.
 /* ---------- monitor ---------- */
 function sizeView() {
   const st = $('#vf'), cv = $('#view'), asp = aspectV(), dpr = devicePixelRatio || 1;
-  // sideways phone: the monitor takes the whole stage like the 3D and top views. Upright: full width, with room for the move pad underneath.
+  // phone: full width, with room for the move pad underneath.
   // with a panel open on a phone, the monitor moves into the space the panel leaves, so lens and exposure changes show at once
-  const side = shortH.matches, dr = $('#drawer'), dock = (phone.matches || side) && !dr.hidden, dw = 0, dh = 0; // the panel no longer covers the stage on phones: it has its own space
+  const dr = $('#drawer'), dock = phone.matches && !dr.hidden, dh = 0; // the panel no longer covers the stage on phones: it has its own space
   $('#app').classList.toggle('mondock', dock); // not 'dock': that is the floating window's class (.dock is position:fixed)
   // the frame is as large as the stage allows at the shot's aspect ratio; the controls float over the edges
   // the readouts (shot, lens, focus, depth of field…) run in a strip above and one below the picture, never on it: keep room for both
   const hudH = 25 + 19; // status line above + readout line below
   // the quick shot row sits under the picture, never on it: the picture gives up the room it takes
   const qb = $('#quickBar'), qbH = qb && !qb.hidden ? qb.offsetHeight + 10 : 0; st.style.paddingBottom = qbH ? qbH + 'px' : '';
-  const maxW = side ? (dock ? st.clientWidth - dw - 12 : st.clientWidth) : st.clientWidth - (phone.matches ? 0 : 16), maxH = (side ? st.clientHeight : dock ? st.clientHeight - dh - 12 : st.clientHeight - (phone.matches ? 150 : 16)) - hudH - qbH;
+  const maxW = st.clientWidth - (phone.matches ? 0 : 16), maxH = (dock ? st.clientHeight - dh - 12 : st.clientHeight - (phone.matches ? 150 : 16)) - hudH - qbH;
   // with false colour on, keep a gutter on each side wide enough for its key, so the key never sits on the picture
   const fcPad = showFC && !phone.matches && !dock ? 2 * 84 : 0;
   let W = Math.min(maxW, st.clientWidth - fcPad), H = W / asp; if (H > maxH) { H = maxH; W = H * asp; }
   const lift = (19 - 25) / 2; // a taller line above than below: shift so the picture stays centred between them
-  const tf = dw ? `translate(${-dw / 2}px, ${-lift}px)` : `translateY(${-(dh / 2) - lift}px)`; $('#vfbox').style.transform = tf; $('#vfbox').dataset.t = tf;
+  const tf = `translateY(${-(dh / 2) - lift}px)`; $('#vfbox').style.transform = tf; $('#vfbox').dataset.t = tf;
   W = Math.floor(Math.max(80, W)); H = Math.floor(Math.max(50, H));
   cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; $('#vfbox').style.width = W + 'px';
   return { W, H, dpr };
@@ -4510,7 +4509,7 @@ function kfSummary(s) { const e = s.end; if (!e) return ''; const d = Math.hypot
   for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (s[k] && (k === 'A' || s[k].on)) { const m = Math.hypot(a.x - s[k].x, a.z - s[k].z); if (m > 0.05) parts.push(`${castName(k)} ${fmt(m, 1)}m`); } }
   const ev = frameEvents(s); return (parts.join(' · ') || '시작과 끝이 같아요') + (ev.length ? ' · ' + eventTxt(ev) : ''); }
 /* ---------- strip ---------- */
-function thumbSize() { const asp = aspectV(), H = shortH.matches ? 34 : phone.matches ? 40 : 54; return { W: Math.round(H * asp), H }; }
+function thumbSize() { const asp = aspectV(), H = phone.matches ? 40 : 54; return { W: Math.round(H * asp), H }; }
 function drawThumb(cv, s) { if (phone.matches) return; const { W, H } = thumbSize(), dpr = devicePixelRatio || 1; // upright phones show compact cards without a picture
   cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
   const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); renderShot(ctx, W, H, s, { labels: false, lit: state.lit !== false, slot: 'thumb' }); }
@@ -4702,7 +4701,7 @@ function stripFold(fold) {
   try { localStorage.setItem('framecontis.strip', fold ? '0' : '1'); } catch (e) {}
   syncStripCur(); wsz = null; vsz = null; requestAnimationFrame(() => { fitApp(); renderAll(); });
 }
-function syncStripCur() { requestAnimationFrame(() => { const c = document.querySelector('#strip .card[aria-current="true"]'); if (c && (shortH.matches || phone.matches)) try { c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }); $('#stripCur').textContent = `S${String(state.sel + 1).padStart(2, '0')} / ${state.shots.length}컷`;
+function syncStripCur() { requestAnimationFrame(() => { const c = document.querySelector('#strip .card[aria-current="true"]'); if (c && phone.matches) try { c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }); $('#stripCur').textContent = `S${String(state.sel + 1).padStart(2, '0')} / ${state.shots.length}컷`;
   document.querySelectorAll('#tl .tl-seg').forEach(b => b.setAttribute('aria-current', +b.dataset.i === state.sel)); } // the timeline marks the picked shot too
 $('#snav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(state.sel + +b.dataset.nav); });
 $('#stripToggle').onclick = () => stripFold(!$('.shots').classList.contains('folded'));
@@ -5090,7 +5089,7 @@ document.querySelectorAll('.ptabs').forEach(tb => tb.addEventListener('click', e
 document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane));
 let pane = null;
 // ---- the computer's inspector: views made of the existing panel sections (nothing moves in the page; only what shows changes)
-const deskQ = matchMedia('(min-width: 1000px) and (min-height: 560px)'), inspOn = () => deskQ.matches && !phone.matches && !shortH.matches;
+const deskQ = matchMedia('(min-width: 1000px) and (min-height: 560px)'), inspOn = () => deskQ.matches && !phone.matches;
 let inspFocus = null, inspFocusSel = false, inspCol = new Set(); try { inspCol = new Set(JSON.parse(localStorage.getItem('previo.inspcol') || '[]')); } catch (e) {}
 // sections open and close one by one; opening one leaves the others as they are. Each view remembers what is open.
 let inspOpenK = { cam: ['cam:dist', 'cam:lens'], rig: ['rig:*'], light: ['light:placed', 'light:add'], set: ['set:room'], person: ['person:cast'], shot: ['shot:move'] }; try { inspOpenK = { ...inspOpenK, ...JSON.parse(localStorage.getItem('previo.inspopen3') || '{}') }; } catch (e) {}
@@ -5169,14 +5168,14 @@ function sheetStage(st) { const app = $('#app'); if (!st) return app.dataset.she
   g.addEventListener('pointermove', e => { if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) d.moved = true; });
   g.addEventListener('pointerup', e => { if (!d) return; const moved = d.moved; d = null;
     if (!moved) { const ss = sheetSteps(); return sheetStage(ss[(ss.indexOf(sheetStage()) + 1) % ss.length]); }
-    const side = shortH.matches, a = $('#app').getBoundingClientRect(), size = side ? a.right - e.clientX : $('#rail').getBoundingClientRect().top - e.clientY, total = side ? a.width : a.height;
-    const want = side ? [300, total / 2, total] : phone.matches ? [Math.min(200, total * 0.3), total * 0.5] : [total * 0.34, total * 0.55, total * 0.92]; let bi = 0; want.forEach((w, i) => { if (Math.abs(w - size) < Math.abs(want[bi] - size)) bi = i; }); sheetStage(SHEET_STEPS[bi]); });
+    const a = $('#app').getBoundingClientRect(), size = $('#rail').getBoundingClientRect().top - e.clientY, total = a.height;
+    const want = phone.matches ? [Math.min(200, total * 0.3), total * 0.5] : [total * 0.34, total * 0.55, total * 0.92]; let bi = 0; want.forEach((w, i) => { if (Math.abs(w - size) < Math.abs(want[bi] - size)) bi = i; }); sheetStage(SHEET_STEPS[bi]); });
   g.addEventListener('pointercancel', () => { d = null; });
   // a tap that moves the sheet must not also click whatever slides under the finger
   g.addEventListener('touchend', e => e.preventDefault(), { passive: false });
   g.addEventListener('click', e => { if (e.detail === 0) { const ss = sheetSteps(); sheetStage(ss[(ss.indexOf(sheetStage()) + 1) % ss.length]); } }); } // Enter / Space
-function placeDrawer() { $('#drawer').style.bottom = ''; $('#app').classList.toggle('docked', !!pane && (phone.matches || shortH.matches)); }
-function openPane(p) { const mini = false; if (p === 'person' && selObj && selObj.kind === 'subj') poseK = castK = selObj.k; if (p === 'person') poseSig = ''; if (p && !pane && small()) { let st = 'peek'; if (!phone.matches) try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && (phone.matches || shortH.matches)); $('#app').classList.toggle('paneon', !!p && !mini); 
+function placeDrawer() { $('#drawer').style.bottom = ''; $('#app').classList.toggle('docked', !!pane && phone.matches); }
+function openPane(p) { const mini = false; if (p === 'person' && selObj && selObj.kind === 'subj') poseK = castK = selObj.k; if (p === 'person') poseSig = ''; if (p && !pane && small()) { let st = 'peek'; if (!phone.matches) try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && phone.matches); $('#app').classList.toggle('paneon', !!p && !mini); 
   document.querySelectorAll('.pane').forEach(x => x.hidden = x.dataset.pane !== p);
   if (p === 'person') syncPose();
   document.querySelectorAll('#rail button').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === p)); $('#topShot').setAttribute('aria-pressed', p === 'shot');
@@ -5188,7 +5187,7 @@ function openPane(p) { const mini = false; if (p === 'person' && selObj && selOb
   if (mode === 'mon') { vsz = null; drawMonitor(); } else if (state && state.shots && state.shots.length && $('#startScreen').hidden) renderWorld(); }
 $('#rail').addEventListener('click', e => { const b = e.target.closest('button[data-pane]'); if (b) openPane(pane === b.dataset.pane ? null : b.dataset.pane); });
 $('#drawerClose').onclick = () => openPane(null);
-phone.addEventListener('change', () => { if (pane) openPane(pane); placeDrawer(); buildStrip(); }); // turning the phone swaps the quick bar (upright) and the side panel (sideways)
+phone.addEventListener('change', () => { if (pane) openPane(pane); placeDrawer(); buildStrip(); }); // crossing the phone width swaps the quick bar and the phone panel
 let raf = 0, cardT = 0;
 function changed(commit, all) {
   if (play) stopPlay();
@@ -5555,9 +5554,7 @@ function tourPlace() {
   ring.hidden = !r; ring.classList.toggle('round', round);
   if (r) Object.assign(ring.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
   const sg = $('#stage').getBoundingClientRect();
-  if (shortH.matches) { const right = !r || r.x + r.w / 2 < sg.left + sg.width / 2;
-    Object.assign(co.style, { top: '8px', bottom: 'auto', left: right ? 'auto' : '10px', right: right ? '10px' : 'auto', transform: 'none' }); }
-  else { const ringTop = r && r.y + r.h / 2 < sg.top + sg.height / 2;
+  { const ringTop = r && r.y + r.h / 2 < sg.top + sg.height / 2;
     Object.assign(co.style, { top: ringTop ? 'auto' : '', bottom: ringTop ? '10px' : '', left: '', right: '', transform: '' }); }
   requestAnimationFrame(tourPlace); }
 let tourPoll = 0, tourNext = 0;
@@ -5999,8 +5996,7 @@ document.querySelectorAll('[data-uimode]').forEach(b => b.onclick = () => { setU
 $('#mcModeBtn').onclick = () => mcShow('mcModeP');
 function showStart() { setHash(''); sharedView = false; syncShared(); const st = $('#startScreen'); st.hidden = false; mcSync(); mcShow(uiMode ? 'mcMain' : 'mcModeP'); // first visit: pick a mode first
   cancelAnimationFrame(panoRaf); panoRaf = requestAnimationFrame(panoFrame); }
-function hideStart() { $('#startScreen').hidden = true; cancelAnimationFrame(panoRaf); if (/이 기기에 없는/.test($('#toast').textContent)) toastClear(); // a project opened fine: drop the missing-project notice
-  try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} } // only takes in fullscreen / installed app
+function hideStart() { $('#startScreen').hidden = true; cancelAnimationFrame(panoRaf); if (/이 기기에 없는/.test($('#toast').textContent)) toastClear(); } // a project opened fine: drop the missing-project notice
 function mcShow(id) { ['mcMain', 'mcModeP', 'mcNewP', 'mcSetP', 'mcLoadP', 'mcAskP'].forEach(k => $('#' + k).hidden = k !== id); const f = id !== 'mcMain' && $('#' + id).querySelector('input,.hm-big,.hm-tpl,.hm-card,.mc-item,.sbtn:not([disabled])'); if (f && !matchMedia('(pointer:coarse)').matches) setTimeout(() => f.focus({ preventScroll: true }), 30); $('#' + id).scrollTop = 0; }
 document.querySelectorAll('#startScreen [data-back]').forEach(b => b.onclick = () => { mcSync(); mcShow('mcMain'); });
 let mcPick = null, mcDelArm = 0;
@@ -6333,7 +6329,7 @@ function engRender() { requestAnimationFrame(engFitLabels); const t = eng.tab;
   $('#engBody').innerHTML = form + '<div id="engOut" class="eout"></div>'; engOut(); }
 function engOut() { const o = $('#engOut'); if (!o) return; o.innerHTML = ({ cam: engCamOut, lens: engLensOut, focus: engFocusOut, light: engLightOut })[eng.tab](); engFolds(o); engSave(); }
 // on phones the first result box stays open and the rest start folded; a tap on a box title opens or folds it
-function engFolds(o) { const small = phone.matches || shortH.matches;
+function engFolds(o) { const small = phone.matches;
   o.querySelectorAll('.ebox').forEach((b, i) => { const h = b.querySelector('h4'); if (!h) return; const key = eng.tab + ':' + h.textContent.trim().slice(0, 24);
     const open = key in engFold ? engFold[key] : !(small && (i > 0 || o.firstElementChild !== b));
     b.classList.add('fold'); b.classList.toggle('shut', !open); h.setAttribute('role', 'button'); h.tabIndex = 0; h.setAttribute('aria-expanded', open); h.dataset.fold = key; }); }
@@ -7209,7 +7205,7 @@ $('#modeMenu').addEventListener('keydown', e => { if (e.key === 'Escape') { e.st
 document.addEventListener('pointerdown', e => { if ($('.ov-tl').classList.contains('open') && !e.target.closest('.ov-tl')) modeOpen(false); }, true);
 new MutationObserver(syncModeOpen).observe($('#modeSeg'), { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
 new MutationObserver(syncLite).observe($('#coach'), { attributes: true, attributeFilter: ['hidden'] });
-phone.addEventListener('change', syncLite); shortH.addEventListener('change', syncLite);
+phone.addEventListener('change', syncLite);
 syncLite();
 
 /* ---------- 간편 on a phone: the shot strip keeps ＋ 샷 and one ⋯ menu (전체 재생 · 복제 · 스토리보드 · 삭제); the top bar keeps the

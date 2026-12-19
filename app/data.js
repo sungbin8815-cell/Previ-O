@@ -840,11 +840,11 @@ const propMetal = new Set();
 const propEnv = {};
 /* ---------- 3D set view ---------- */
 const viewer = { tx: 0, ty: 1, tz: -1.5, az: 235, el: 28, dist: 9, fov: 30 };
-const vpRoom = () => !phone.matches && !shortH.matches && innerWidth >= 1000 && innerHeight >= 560;
+const vpRoom = () => !phone.matches && innerWidth >= 1000 && innerHeight >= 560;
 const VP = { panes: [{ view: '3d', v: {}, grid: true }, { view: 'top', v: {}, grid: true }, { view: 'cam', v: {}, grid: true }], act: 0, hot: 0, split: { x: 0.45, y: 0.5 }, max: null };
 const VP_HEAD = 28, VP_GAP = 4, vpClamp = (v, a, b, d) => Math.max(a, Math.min(b, isFinite(+v) && v !== null ? +v : d));
 const vpCamPane = () => VP.panes.findIndex(q => q.view === 'cam');
-const small = () => phone.matches || shortH.matches;
+const small = () => phone.matches;
 /* ---------- measured floor grid: spacing follows the zoom, bold lines carry metre labels, world X (red) and Z (blue) axes ---------- */
 // [minor, major] pairs: the first whose minor spacing is at least 18 px on screen wins
 const GRID_STEPS = [[0.05, 0.5], [0.1, 1], [0.25, 1], [0.5, 2], [1, 5], [2, 10], [5, 25], [10, 50]];
@@ -967,7 +967,7 @@ const linCss = rgb => `rgb(${rgb.map(v => enc(Math.min(1, v * 1.25))).join(',')}
 // actor height in 1 cm steps; the number shows the default for age and sex until it is changed
 const heightCtl = k => { const c = castOf(k); return `<div class="hstep"><button data-hd="-1" aria-label="1cm 줄이기">−</button><output title="${c.height ? '' : '나이·성별 기본값'}">${castHeight(k)}cm</output><button data-hd="1" aria-label="1cm 늘리기">+</button></div>`; };
 const axisBadge = s => axisOf().show && axisCheck(s).state === 'cross' ? '<i class="axw" title="180° 가상선을 넘었어요">⚠ 180°</i>' : '';
-const cardMeta = s => `${axisBadge(s)}<b>${autoSize(s, optics(s)) || '—'}</b><span>${fmt(s.f, s.f < 20 ? 1 : 0)}mm${phone.matches || shortH.matches ? '' : ` · ${s.dur}s`}</span>`;
+const cardMeta = s => `${axisBadge(s)}<b>${autoSize(s, optics(s)) || '—'}</b><span>${fmt(s.f, s.f < 20 ? 1 : 0)}mm${phone.matches ? '' : ` · ${s.dur}s`}</span>`;
 const tlHead = f => { const tl = $('#tl'); if (tl) tl.style.setProperty('--ph', clamp(f, 0, 1)); };
 const nextOrder = () => Math.max(0, ...state.shots.map(x => x.order || 0)) + 1;
 /* ---------- board ---------- */
@@ -1052,12 +1052,12 @@ const inspTabBtn = (p, t) => document.querySelector(`.pane[data-pane="${p}"] .pt
 const inspOk = (p, t) => { const rb = $(`#rail button[data-pane="${p}"]`); if (rb && rb.hasAttribute('data-pro') && !isPro()) return false; if (t === '*') return true; const b = inspTabBtn(p, t); return !!b && !(b.hasAttribute('data-pro') && !isPro()); };
 const dockHome = new Map(); // var: inspRender can run before this line
 const secEl = key => { const [p, t] = key.split(':'); return document.querySelector(`.ptab[data-tab="${t}"][data-sec-home="${key}"]`) || document.querySelector(`.pane[data-pane="${p}"] .ptab[data-tab="${t}"]`); };
-// phones: an open panel takes its own part of the screen (beside the picture sideways, under it upright) instead of covering it,
+// phones: an open panel takes its own part of the screen (under the picture) instead of covering it,
 // so what a slider changes stays in view; computers keep the drawer docked on the right as before
 // the phone's settings sheet has three steps: 살짝 (a small part), 반 (half), 전체 (all); a tap on its grip goes to the next step and a
-// drag snaps to the nearest one. Sideways it comes from the right, upright from the bottom. The step is kept for this visit.
+// drag snaps to the nearest one. It comes up from the bottom. The step is kept for this visit.
 const SHEET_STEPS = ['peek', 'half', 'full'], SHEET_KO = { peek: '살짝', half: '반', full: '전체' };
-// upright phones: the panel opens low ('살짝') and the grip pulls it to half; sideways sheets keep three sizes
+// phones: the panel opens low ('살짝') and the grip pulls it to half; wider screens keep three sizes
 const sheetSteps = () => phone.matches ? ['peek', 'half'] : SHEET_STEPS;
 const reTheme = () => { readColors(); buildStrip(); renderAll(); updateBoardIfOpen(); };
 const palGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, palSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -1065,7 +1065,7 @@ const palGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d
 const PAL_GROUPS = [['fav', '즐겨찾기'], ['move', '선택·이동'], ['rotate', '회전'], ['camera', '카메라'], ['object', '오브젝트'], ['measure', '측정·표시']]; // adding lives on the right index (조명 · 세트)
 const CMD_GROUPS = [['tool', '도구'], ['view', '보기'], ['shot', '샷'], ['export', '내보내기'], ['settings', '설정']];
 const PANE_NAME = { cam: '카메라', rig: '장비', light: '조명', set: '세트', person: '인물', shot: '샷' };
-const cmdOk = () => !phone.matches && !shortH.matches && $('#startScreen').hidden && $('#keyHelp').hidden && !fp && !seq && !placing;
+const cmdOk = () => !phone.matches && $('#startScreen').hidden && $('#keyHelp').hidden && !fp && !seq && !placing;
 /* ---------- tutorial: short lessons, each a coached walk through one part of the app; "직접 해 보세요" steps wait until you have done it ---------- */
 const T3D = () => { openPane(null); if (mode !== '3d') setMode('3d'); }, TMON = () => { openPane(null); if (mode !== 'mon') setMode('mon'); };
 const TPANE = (p, tab) => () => { if (mode === 'mon') setMode('3d'); openPane(p); if (tab) paneTab(p, tab); };
@@ -1087,7 +1087,7 @@ const lensEl = () => isPro() ? '#fRange' : '#fPresets';
 const TUT_SET = { k: 'tut', name: '튜토리얼 씬', room: [10, 2.7, 'white'], tod: 'afternoon', ie: 'INT', props: [], lights: [], shot: { size: 'FS', ff: 35, A: { x: 0, z: 0.8, face: 180 } } };
 const tutHit = id => tutHits.has(id);
 const stepEl = st => { const q = st.elFn ? st.elFn() : st.el, all = q ? [...document.querySelectorAll(q)] : [], e = all.find(x => x.getBoundingClientRect().width > 0 && !x.closest('[hidden]')) || all[0]; if (!e || e.hidden || e.closest('[hidden]')) return null; // a list of targets: the first one on screen
-  // on a phone held sideways the camera tools are in the camera sheet: point at the copy there (and open that sheet)
+  // when the camera tools are in the camera sheet: point at the copy there (and open that sheet)
   if (!e.getBoundingClientRect().width && typeof q === 'string') { const px = document.querySelector(`.ctools [data-proxy="${q}"]`); if (px) { if (pane !== 'cam') openPane('cam'); return px; } }
   return e; };
 const syncUiMode = () => { $('#uiModeBtn').textContent = isPro() ? '간편 모드로 바꾸기' : '프로 모드로 바꾸기 (렌즈 · 노출 · 장비)'; };
@@ -1326,7 +1326,7 @@ const gal = { list: [], cur: null };
 /* ---------- missions only in the tutorial scene; everyone else gets a short "where things are" guide once ---------- */
 const isTutScene = () => !!(state && state.meta && state.meta.tut);
 const GUIDE_KEY = 'previo.guide1';
-const guideSteps = () => { const ph = phone.matches || shortH.matches;
+const guideSteps = () => { const ph = phone.matches;
   return [
     { t: '3D 세트', p: '빈 곳을 끌면 시점이 돌고, 두 손가락으로 확대 · 이동해요. 카메라와 인물은 끌어서 옮겨요.', el: '#world' },
     { t: '화면 바꾸기', p: '3D · 모니터(카메라에 찍히는 화면) · 탑(위에서 본 배치)을 오가요.', el: '#modeSeg' },

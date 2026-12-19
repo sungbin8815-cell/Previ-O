@@ -428,35 +428,18 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
   .bhead{padding:12px}
 }
 @media (pointer:coarse),(max-width:719px),(max-height:520px){ input,textarea,select{font-size:var(--fs-3) !important}  }
-/* phone held sideways: rail on the left, compact header, tools slide over the right side so the stage stays as big as possible */
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){
-  .app{
-    padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-  .bar{gap:12px} .brand b,.vsep,.tag,.vtoggle .lab,#exportBtn .lab,.meta {display:none}
-  .logo{width:24px;height:24px}  .vtoggle button{padding:4px 8px} #exportBtn{padding:4px 8px}
-  .drawer{position:absolute;right:0;top:0;bottom:0;width:min(440px,55vw);max-height:none;border-radius:var(--r-3) 0 0 var(--r-3);box-shadow:none} .stools .btn .lab{display:none}
-  .chipi .k,.fab .lab,.modeseg button svg{display:none} .ov-tl{top:8px} .ov-tr{top:8px;right:8px} .ov-bl{left:8px;bottom:8px}
-  .stage[data-mode="mon"] .ov-tr{display:none}
-  .vfbox .vf-tools{right:8px;top:28px;gap:4px} .vfbox .vf-tools button{width:46px;min-height:44px}
-  .fclegend{font-size:9px;padding:4px 8px;gap:1px;bottom:26px} .fclegend b{display:none} .fclegend i{width:10px;height:7px}
-}
-/* the app is laid out for a phone held sideways; held upright it asks once to turn, and can be waved off */
+/* phones are used upright only: held sideways, a wall asks to turn back */
 .rothint{display:none;position:fixed;inset:0;z-index:2147483000;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:var(--paper);}
 .rothint svg{width:72px;height:72px;fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:turn 2.4s ease-in-out infinite}
 .rothint b{font-size:var(--fs-3)} .rothint p{margin:0;color:var(--ink2);font-size:var(--fs-3);line-height:1.6}
 @keyframes turn{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
-/* phones are used upright only: held sideways, a wall asks to turn back (tablets and computers are not touched) */
+/* tablets and computers are not touched */
 @media (orientation:landscape) and (max-height:520px) and (min-width:520px) and (pointer:coarse){ .rothint{display:flex} }
 @keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.toast{transition:none} .drawer,.chipi.pop,.coach,.spot,.tring,.rothint svg{animation:none} .btn,.fab,.rail button,.card{transition:none}}
 /* start screen: a pixel camera viewfinder (see the start screen block further down). */
 .mc{position:fixed;inset:0;z-index:50;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;overflow-y:auto;color:#fff;font-family:var(--f-body);}
 #pano{position:fixed;inset:0;width:100%;height:100%;}
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){
-  .mc{padding:max(16px,env(safe-area-inset-top,0px)) max(28px,env(safe-area-inset-right,0px)) 40px max(28px,env(safe-area-inset-left,0px))}
-  .mc .mc-panel{width:min(560px,100%);max-height:calc(var(--app-h,100dvh) - 56px);overflow-y:auto}
-  .mc .mc-list{max-height:38vh} .mc .sbtn{min-height:54px}
-}
 .mc-panel{position:relative;z-index:2;display:flex;flex-direction:column;width:min(460px,100%);}
 /* actions */
 .sbtn{display:flex;align-items:center;gap:16px;width:100%;min-height:58px;padding:12px 16px;background:rgba(17,17,18,.62);
@@ -506,17 +489,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
 .ptab:has(.edit) .objlist{display:none}
 .edit h4{display:flex;align-items:center;gap:8px}
 .edit .xrow{min-height:28px}
-/* sideways phones: every pixel of height counts */
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){
-  .db{padding:8px 8px 8px} .pane{gap:8px} .ptab{padding:8px 12px;gap:8px} .ptabs button,.gtabs button{padding:8px 4px}
-  .gtabs{margin-bottom:4px} .edit{gap:4px;padding:8px 12px} .edit h4{font-size:var(--fs-2)} .edit .xrow{min-height:26px}
-  .rigstat{padding:8px 8px;gap:4px;font-size:var(--fs-2)} .rigstat b{font-size:var(--fs-2)}
-  .castcard{padding:8px 8px;gap:8px}
-  .ptab .lh > .seg button{padding:4px 4px} .ticks button{padding:4px 8px}
-  .riglist button small,.addgrid button small{font-size:var(--fs-1)}
-}
 #rigList .riglist button b,.ptab .addgrid button b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){ .castcard .sw button{width:22px;height:22px} .castpick{margin-bottom:4px} }
 #craneBar .crg{display:inline-flex;align-items:center;gap:1px}
 #craneBar .crg[hidden]{display:none}
 #craneBar .crg small{white-space:nowrap;font-size:var(--fs-1);color:var(--muted);margin:0 4px 0 8px}
@@ -546,7 +519,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
 .mp-joy::before{content:"";position:absolute;inset:14px;border-radius:50%;border:1px dashed rgba(255,255,255,.12)}
 .mp-thumb{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(240,244,250,.9);box-shadow:none;pointer-events:none;transition:transform .12s}
 .mp-joy.on .mp-thumb{background:var(--accent);transition:none}
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){ .mp-joy{width:108px;height:108px} }
 @media (prefers-reduced-motion:reduce){ .mp-thumb{transition:none} } .movepad svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .movepad[hidden]{display:none}
 .movepad.subj .mp-u,.movepad.subj .mp-d{display:none}
@@ -589,21 +561,19 @@ input[type=range].hue{background:linear-gradient(90deg,#f00,#ff0 17%,#0f0 33%,#0
 .aisheet .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 #aiText{flex:1;min-height:0;width:100%;resize:none;background:var(--raise);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-3);padding:12px;font-family:var(--f-mono);font-size:var(--fs-1);line-height:1.5}
 .airow{display:flex;align-items:center;gap:8px;flex:none} .airow .mini{flex:1;min-width:0;margin:0;font-size:var(--fs-1);color:var(--muted);line-height:1.35}
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){ .aisheet{max-height:none} #aiText{font-size:var(--fs-1);line-height:1.45;padding:8px} .modal{padding:8px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px))} }
 /* older browsers without color-mix(): solid panels instead of tinted glass */
 @supports not (background:color-mix(in srgb,red 50%,blue)){
   .glass,.bhead{background:var(--sheet)} .modal{background:rgba(5,7,10,.72)} .rigstat{background:var(--raise)}
   .btn.primary,.modeseg button[aria-pressed="true"]{box-shadow:none} .card[aria-current="true"]{box-shadow:0 0 0 2px var(--accent)} .dofbar .zone{background:var(--accent);opacity:.3}
 }
 .ptab.editing .objlist{display:none}
-/* sideways phones: placed lights and furniture in two compact columns, focal lengths tighter, so long lists still fit */
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px),(max-width:719px) and (orientation:portrait),(max-width:519px){
+/* phones: placed lights and furniture in two compact columns, focal lengths tighter, so long lists still fit */
+@media (max-width:719px) and (orientation:portrait),(max-width:519px){
   .ptab:not(.editing) .objlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
   .objlist button{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:4px 8px;min-height:0;min-width:0}
   .objlist button > span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs-1)!important;line-height:1.3}
   .objlist button > span + span{font-size:var(--fs-1)!important;color:var(--muted)}
 }
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px) and (max-width:720px){ .ticks{gap:4px} .ticks button{padding:4px 4px;font-size:var(--fs-1)} }
 /* upright phones: the prompt sheet stacks — title and close on top, the two switches below, the tip above the buttons */
 @media (max-width:719px) and (orientation:portrait),(max-width:519px){
   .aihead{flex-wrap:wrap;row-gap:8px} .aihead h2{flex:1 1 auto;order:0} .aihead .xbtn{order:1} .aihead .seg{order:2;margin-left:0} #aiKind{flex:1}
@@ -623,7 +593,6 @@ textarea#aiText{font-size:var(--fs-1)!important}
 #kfSeg button{padding:4px 12px} #kfSeg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)} #kfSeg button[data-kf="end"][aria-pressed="true"]{background:#E8A317;color:#1a1300}
 .kfhud{font-family:var(--f-mono);font-size:var(--fs-1);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
 .app.boarding #kfBar{display:none}
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){ .ov-tc{top:46px} .kfhud{max-width:150px} }
 /* 15 moves: a compact grid of Korean names everywhere the panel is short */
 #moves{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 #moves .chip{padding:4px 4px;min-width:0;text-align:center;justify-content:center}
@@ -664,7 +633,6 @@ textarea#aiText{font-size:var(--fs-1)!important}
 /* false-colour key: tight rows so it fits between the view switch and the direction keys */
 .vf > .fclegend{bottom:auto;font-size:9.5px;gap:1px;padding:4px 8px;line-height:1.15} .vf > .fclegend i{width:10px;height:8px}
 .vf > .fclegend.two{grid-template-columns:auto auto;column-gap:8px}
-@media (orientation:landscape) and (max-height:380px) and (min-width:520px){ .castcard{gap:4px} .castcard .ch{min-height:0} }
 /* narrow gutter: the key as coloured chips with the stop written inside */
 .vf > .fclegend.compact{grid-template-columns:auto auto;}
 .vf > .fclegend.compact span{background:var(--c);border-radius:var(--r-1);justify-content:center;}
@@ -712,7 +680,6 @@ textarea#aiText{font-size:var(--fs-1)!important}
 /* phones and short screens: templates and recent projects scroll sideways, the hero gets shorter */
 @media (max-width:820px),(max-height:520px){ .mc-main.home{gap:16px;padding-bottom:48px}  
   .hm-tpls,.hm-recent{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;margin:0 -4px} .hm-tpl{flex:0 0 168px;min-height:104px;scroll-snap-align:start} .hm-card{flex:0 0 190px;scroll-snap-align:start} }
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){ .mc-foot{display:none}   .mc-main.home{gap:12px;padding-top:12px} .hm-tpl{min-height:92px;padding:12px} .hm-tpl i{width:30px;height:30px} }
 @media (prefers-reduced-motion:reduce){ .hm-tpl,.hm-card,.hm-link{transition:none} }
 /* a static shot gets its start/end bar only once something moves: this makes an end for blocking alone */
 .blockadd{margin-top:8px;min-height:44px;width:100%}
@@ -739,7 +706,6 @@ html:not(.simple) [data-simple]{display:none!important}
 .mc-pick b{font:700 var(--fs-4)/1 var(--f-display);letter-spacing:.02em} .mc-pick span{font-size:var(--fs-2);line-height:1.55;color:rgba(255,255,255,.78)} .mc-pick small{font-size:var(--fs-1);color:rgba(255,255,255,.5)}
 .mc-pick:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)} .mc-pick:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (max-width:520px){ .mc-modes{grid-template-columns:1fr} }
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){ .mc-pick{padding:12px} .mc-pick span{font-size:var(--fs-2)} }
 /* key hints (only where there is a keyboard and a mouse) and the 조작키 sheet */
 .rail kbd{display:none}
 @media (hover:hover) and (pointer:fine){ .rail button{position:relative} .rail kbd{display:block;position:absolute;top:3px;right:4px;font:600 var(--fs-1)/1 var(--f-mono);color:var(--ink2);opacity:.7} }
@@ -800,7 +766,6 @@ html:not(.simple) [data-simple]{display:none!important}
 #questList li span{flex:1;min-width:0} #questList li b{display:block;font-size:var(--fs-2)} #questList li small{display:block;font-size:var(--fs-1);color:var(--ink2);line-height:1.4}
 #questList li .btn{flex:none;min-height:36px}
 @media (prefers-reduced-motion:reduce){ .questb.pop{animation:none} }
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){ .guidemenu{grid-template-columns:repeat(4,1fr);width:340px;padding:4px} .guidemenu button{min-height:40px;padding:0 8px;font-size:var(--fs-2)} .guidemenu .gm-row{padding-top:4px} .guidemenu .gm-row button{min-height:34px} }
 /* timeline (wide screens): shots as long as they last, a ruler, a playhead */
 .tl{display:none}
 @media (min-width:1024px) and (min-height:640px){
@@ -845,9 +810,6 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
 .mc-item img.ic{width:72px;height:42px;object-fit:cover;padding:0}
 @media (max-width:720px){  .hm-big{flex-direction:row;min-height:64px;padding:12px 16px;text-align:left;gap:16px} .hm-big i{width:40px;height:40px}
   .hm-big b{margin:0} .hm-big small{margin-left:auto} .hm-mark{width:52px;height:52px} .mc-panel.wide .hm-tpls{grid-template-columns:1fr 1fr} .mc-panel.wide .hm-sets{grid-template-columns:1fr 1fr} }
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){  .hm-mark{display:none}  
-   .hm-big{flex-direction:column;min-height:110px;padding:12px;text-align:center;gap:4px} .hm-big small{margin:0}
-  .mc-panel.wide .hm-tpls{grid-template-columns:repeat(4,1fr)} .mc-panel.wide .hm-sets{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))} }
 .mc-panel.wide .hm-tpls,.mc-panel.wide .hm-recent{display:grid;overflow:visible;margin:0}
 @media (prefers-reduced-motion:reduce){ .hm-big{transition:none} }
 /* tutorial: lesson list, the "do it" line in the coach, the Home entry */
@@ -915,7 +877,6 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
 .fp-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap} .fp-row .btn{min-height:44px}
 @media (max-width:719px){ .fp-main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto} .fp-mon{aspect-ratio:16/9;min-height:0} .fp-main{display:flex;flex-direction:column} .fp-side{display:grid;align-items:start;overflow:visible;}
   .fp-side{grid-template-columns:57% 1fr} .fp-wheel{grid-row:span 2;max-width:240px} .fp-map{height:110px} .fp-lens{grid-column:1/-1} .fp-list,.fp-res{position:fixed;inset:60px 8px 8px;z-index:2} }
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){ .fp-main{grid-template-columns:1fr 230px} .fp-map{display:none} .fp-wheel{max-width:200px} }
 .fp-lenspick{display:flex;align-items:center;gap:8px;flex-wrap:wrap} .fp-lenspick span{font-size:var(--fs-2);color:var(--muted);min-width:30px}
 .fp-lenspick select{flex:1 1 140px;min-height:44px;border-radius:var(--r-3);border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);padding:0 12px;font:500 var(--fs-2) var(--f-body)}
 .fp-chal{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:56px;padding:12px 16px;border-radius:var(--r-3);border:0;cursor:pointer;color:var(--accent-ink);background:var(--raise)}
@@ -943,7 +904,6 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
 .plist{display:flex;flex-direction:column;gap:8px} 
 .pname{flex:1;min-width:0;min-height:48px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line);border-radius:var(--r-3);background:var(--soft);color:inherit;padding:8px 12px}
 .pname b,.pname small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pname b{font-size:var(--fs-3)} .pname small{font-size:var(--fs-2);color:var(--muted)}
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){  .lookhead h2{font-size:var(--fs-3)} .lookhead .btn {min-height:34px} .looktabs button{min-height:36px}  .chips button{min-height:36px} }
 @media (pointer:coarse){ .chips button,.looktabs button,.lookhead .btn {min-height:44px} .lookhead .xbtn{width:44px;height:44px}    .looktabs{gap:0} .looktabs button{min-width:44px} }
 /* v66 audit: the skin / height row wraps instead of clipping, and phone touch targets are finger sized */
 @media (pointer:coarse) and (min-height:521px){
@@ -960,14 +920,7 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
   .hstep button{min-width:44px;min-height:44px}
   .bar .brand{position:relative} .bar .brand::after{content:"";position:absolute;inset:-8px}
 }
-@media (pointer:coarse) and (min-height:521px) and (max-width:400px){ .hist .btn.icon{min-width:38px} .vtoggle button{min-width:36px} }
-@media (pointer:coarse) and (max-height:520px){
-  .ptabs button,.gtabs button,.ptab .lh > .seg button,.castcard .seg button,.castcard .btn.sm,.castpick button{min-height:40px!important}
-  .castcard .seg button{flex:1}
-  .sw button{width:32px!important;height:32px!important} .castcard .lh:not(.hrow) .sw{flex:1 1 0;min-width:0;flex-wrap:wrap}
-  .hstep button{min-width:40px;min-height:40px}
-  .xbtn{min-width:40px;min-height:40px}
-}
+@media (pointer:coarse) and (max-width:400px){ .hist .btn.icon{min-width:38px} .vtoggle button{min-width:36px} }
 /* ---------- 촬영 계산기 (Cinematography Engine) ---------- */
 .engsheet{max-width:820px;height:min(92vh,900px);gap:12px;padding:16px}
 .lookhead h2 small{font:500 var(--fs-1) var(--f-mono);color:var(--muted);letter-spacing:.04em}
@@ -1021,7 +974,6 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
 .engback{display:none;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 4px;flex:none} .engback .i{width:20px;height:20px}
 @media (pointer:coarse){ .engopen{min-height:44px} }
 @media (max-width:560px){ .engsheet{height:100%;max-height:none;border-radius:0;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))} #engModal{padding:0} .engback{display:inline-flex} #engTitle small{display:none} .eform{grid-template-columns:1fr 1fr} .egrid{grid-template-columns:1fr 1fr} .er b{font-size:var(--fs-2)} }
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){ .engsheet{height:100%;max-height:none;padding:12px;gap:8px} .engback{display:inline-flex} }
 /* focus game: four difficulties, the part to keep sharp, the take analysis */
 .fp-diff{grid-template-columns:repeat(4,1fr)}
 .fp-part{grid-template-columns:auto repeat(3,1fr);align-items:center} .fp-part > span{font-size:var(--fs-1);color:var(--ink2);padding:0 8px}
@@ -1035,7 +987,7 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
 @media (max-width:560px){ .fp-diff button small{display:none} .fp-part{grid-template-columns:repeat(3,1fr)} .fp-part > span{grid-column:1/-1;padding:4px 4px} }
 /* ---------- layout pass (2026-11-13): the 3D set gets the room. One row of controls at the top of the stage, one at the
    bottom, nothing else floating; a shorter bottom area; 44 px shot buttons. Phones only — tablets and desktops unchanged. ---------- */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px),(orientation:landscape) and (max-height:520px) and (min-width:520px){
+@media (max-width:719px) and (orientation:portrait),(max-width:519px){
   /* top row of the stage: view switch on the left, shot size / eye line on the right, lens line tucked under them */
   .ov-tl{top:8px;left:8px} .ov-tr{top:8px;max-width:none;flex-wrap:nowrap;position:absolute}
   .modeseg{padding:4px} .modeseg button{min-height:40px;padding:0 12px;font-size:var(--fs-2)}
@@ -1063,10 +1015,6 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
   .bar{padding:8px 8px} .meta{font-size:var(--fs-1)}
   /* tab bar: same five tools, less height */
   .rail button{padding:4px 0 4px;gap:4px;min-height:48px} .rail button svg{width:20px;height:20px}
-}
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){
-  #stageInfo .chipi.mono{top:44px}
-  .stage[data-mode="mon"] #stageInfo{display:none}
 }
 /* ======================================================================================================================
    PREVIO design system v2 (2026-11-13). Minimal, precise, monitor-like. Near-black workspace, one dark-grey panel tone,
@@ -1178,7 +1126,6 @@ body{background:var(--paper)}
 .hm-row span{flex:1} .hm-row i{font-style:normal;color:var(--muted);font-size:var(--fs-3)}
 .mc-foot{background:transparent}
 @media (max-width:420px){ .hm-actions{grid-template-columns:1fr} .hm-act{min-height:60px}  }
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){ .mc-main.home.v2{gap:20px;padding-top:8px} .hm-actions .hm-act{min-height:56px} }
 /* the other Home pages (mode, new project, presets, load, contact) take the same surfaces */
 .mc-panel{background:var(--sheet)}
 .hm-tpl,.hm-card,.mc-item,.sbtn{border:0;background:var(--raise);box-shadow:none}
@@ -1232,9 +1179,8 @@ details.fold[open]{display:flex;flex-direction:column;gap:12px}
 .ms-list button{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 16px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font-size:var(--fs-3);text-align:left}
 .ms-list button:last-child{border-bottom:0} .ms-list button:hover{background:var(--raise2)}
 .ms-list b{font:500 var(--fs-2) var(--f-mono);color:var(--accent)}
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){ .moresheet{align-items:center} .ms-box{border-radius:var(--r-3);border-bottom:1px solid var(--line);max-height:calc(100% - 16px);overflow-y:auto;padding-bottom:16px} .ms-grid button{min-height:64px} .ms-list button{min-height:44px} }
 /* phones: three tabs — 카메라 · 스토리보드 · 더보기; the other tools open from 더보기 and from the inspector tabs */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px),(orientation:landscape) and (max-height:520px) and (min-width:520px){
+@media (max-width:719px) and (orientation:portrait),(max-width:519px){
   .rail button[data-pane]:not([data-pane="cam"]),.rail .questb{display:none!important}
   .vtoggle{display:none}
   .rail button svg,.rail .navx svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -1248,9 +1194,6 @@ details.fold[open]{display:flex;flex-direction:column;gap:12px}
   #sceneMeta,.tag{display:none}
   .bar{gap:4px} .actions{gap:4px}
 }
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){
-  .meta{display:flex} #sceneMeta,.tag{display:none}
-}
 /* tablets and computers: a wide viewport, the inspector on the right at the width you drag it to, the shot timeline below */
 @media (min-width:720px) and (min-height:521px){
   .drawer{width:var(--drawer-w,396px)}
@@ -1262,46 +1205,23 @@ details.fold[open]{display:flex;flex-direction:column;gap:12px}
 /* inspector tab panels sit flat on the panel surface (no card inside a card) */
 /* storyboard on phones keeps the tab bar, so 스토리보드 / 카메라 lead back to the set */
 @media (max-width:719px) and (orientation:portrait),(max-width:519px){ .app.boarding .rail{display:flex} .app.boarding .boardov{grid-column:1/-1;grid-row:2/3} }
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){ .app.boarding .rail{display:flex} }
 /* the phone tabs only exist on phones; tablets and computers keep every tool in the rail and 편집 / 보드 in the toolbar */
 .rail .navx{display:none}
-@media (max-width:719px) and (orientation:portrait),(max-width:519px),(orientation:landscape) and (max-height:520px) and (min-width:520px){ .rail .navx{display:flex} }
+@media (max-width:719px) and (orientation:portrait),(max-width:519px){ .rail .navx{display:flex} }
 /* tablets and small laptops: labels give way before controls wrap */
 @media (min-width:720px) and (max-width:1180px) and (min-height:521px){
   #camBar .fab .lab,.stools .btn .lab{display:none} #camBar .toolbar{flex-wrap:nowrap}
   .shots .sl{display:none}
 }
-/* phones held sideways: title and save status on one line, a slimmer toolbar */
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){
-  .bar{padding:4px 12px} .scene{flex-direction:row;align-items:center;gap:12px} .title-in{width:auto;flex:0 1 auto;min-width:60px}
-  .meta{flex:none}
-}
-/* ---------- 촬영 계산기: folding result boxes; phones held sideways put the results first and the inputs in a slim column ---------- */
+/* ---------- 촬영 계산기: folding result boxes ---------- */
 .ebox.fold > h4{cursor:pointer;min-height:32px;user-select:none;-webkit-user-select:none}
 .ebox.fold > h4::after{content:"";width:7px;height:7px;margin-left:auto;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-135deg);transition:transform .15s}
 .ebox.fold.shut > h4::after{transform:rotate(45deg)}
 .ebox.fold.shut{gap:0;padding-top:8px;padding-bottom:8px} .ebox.fold.shut > :not(h4){display:none!important}
 .ebox{background:var(--raise);border:0}
 .ef select,.efi{border:1px solid transparent;background:var(--raise)}
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){
-  .engsheet .lookhead{min-height:0} .engsheet .lookhead h2{font-size:var(--fs-3)}
-  #engTabs button{min-height:36px;padding:0 12px;font-size:var(--fs-2)}
-  .engbody{display:grid;grid-template-columns:minmax(150px,26%) minmax(0,1fr);gap:12px;overflow:hidden;padding-right:0}
-  .engbody > .eform{grid-template-columns:1fr;align-content:start;gap:4px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
-  .engbody > .eout{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding-right:4px}
-  .ef{gap:1px;font-size:var(--fs-1)}
-  .ef select,.efi{min-height:34px;border-radius:var(--r-3);font-size:var(--fs-2)!important}
-  .ef select{font-size:var(--fs-2)!important;padding:0 8px}
-  .efi{padding:0 8px} .efi input{height:32px;font-size:var(--fs-2)!important}
-  .ebox .eform{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:4px}
-  .egrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}
-  .er{padding:8px 8px} .er b{font-size:var(--fs-3)}
-  .ebox{padding:8px 12px;gap:8px}
-  .esvg{max-height:150px}
-  .eacts .btn{min-height:40px}
-}
 /* ---------- 3D workspace on phones: slimmer toolbar; the shot strip folds away to a single arrow ---------- */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px),(orientation:landscape) and (max-height:520px) and (min-width:520px){
+@media (max-width:719px) and (orientation:portrait),(max-width:519px){
   .bar{padding-top:4px;padding-bottom:4px;min-height:0}
   .title-in{padding-top:0;padding-bottom:0;line-height:1.25}
   .logo{width:28px;height:28px} .scene{gap:0}
@@ -1316,7 +1236,6 @@ details.fold[open]{display:flex;flex-direction:column;gap:12px}
 }
 /* first-run guide: skip and next side by side */
 .coach-btns{display:flex;justify-content:flex-end;gap:8px} .coach-btns [hidden]{display:none}
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){ .engbody > .eout > *{flex-shrink:0} #engTitle small{display:none} }
 /* ---------- design pass v3 (2026-11-18): restrained instrument look. Last in the sheet, so it settles what the passes above left:
    solid surfaces (no glass), 1 px lines, lightness for depth, neutral pressed states, the accent only for focus / active markers. ---------- */
 body{font-variant-numeric:tabular-nums;letter-spacing:0}
@@ -1501,43 +1420,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .tl-tick{border-left-color:var(--muted)} .tl-tick span{font-family:var(--f-num)}
   .tl-ph{background:var(--tally);box-shadow:none;border-radius:0} .tl-ph::before{border-top-color:var(--tally)}
 }
-/* ---------- phone held sideways (step 7): top bar, one full-width view, and along the bottom the shot numbers (left) and the
-   tabs (right). A tab opens its sheet on the right (see sheetStage); the camera tools are the first row of the camera sheet. ---------- */
+/* the camera tool row and the sheet grip are hidden unless a layout below shows them */
 .ctools{display:none} .sheetgrip{display:none}
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){
-  .app,.app.docked{grid-template-columns:auto minmax(0,1fr) var(--sheetw,0px);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"bar bar bar" "stage stage drawer" "shots rail rail"}
-  .app.docked{--sheetw:300px} .app.docked[data-sheet="half"]{--sheetw:50vw}
-  .app.docked[data-sheet="full"] .drawer{grid-column:1/-1;z-index:20}
-  .app.docked .drawer{position:relative;inset:auto;width:auto;border-radius:0;box-shadow:none;border-left:1px solid var(--line);animation:none;overflow:visible}
-  .sheetgrip{display:block;position:absolute;left:-22px;top:50%;transform:translateY(-50%);width:44px;height:72px;z-index:3;border:0;background:transparent;padding:0;cursor:ew-resize;touch-action:none}
-  .sheetgrip span{display:block;width:4px;height:40px;margin:0 auto;border-radius:2px;background:var(--line-strong)}
-  .app.boarding .bar{grid-column:1/-1} .app.boarding .boardov{grid-column:1/-1;grid-row:2/3}
-  .rail{grid-area:rail;flex-direction:row;align-items:stretch;justify-content:flex-end;gap:0;padding:0 4px;height:52px;border:0;border-top:1px solid var(--line);background:var(--sheet);overflow:hidden}
-  .rail button[data-pane]:not([data-pane="cam"]):not([data-pro]){display:flex!important} html:not(.simple) .rail button[data-pane][data-pro]{display:flex!important}
-  .rail .questb,.rail .rg,.rail kbd{display:none!important}
-  .rail button,.rail .navx{flex:0 1 72px;min-width:48px;min-height:48px;padding:2px 0 0!important;font-size:11px!important;gap:2px;flex-direction:column;justify-content:center}
-  .rail button svg,.rail .navx svg{width:20px!important;height:20px!important}
-  #rail .ax-rail{flex-direction:row;height:100%;gap:0} #rail .ax-host{display:flex;flex:0 1 72px;min-width:48px}
-  #rail .ax-rail button{min-height:48px;min-width:48px;width:100%;padding:2px 0 0;font-size:11px;gap:2px}
-  .rail .navx[aria-pressed="true"] svg{stroke:var(--accent)}
-  /* the shot strip becomes a row of number chips beside the tabs */
-  .shots{grid-area:shots;height:52px!important;max-width:40vw;padding:0 4px 0 8px;display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)!important;background:var(--sheet)!important;overflow:hidden}
-  .shots .stog,.shots .sl,.shots .tlhead,.shots .tlresize,.shots .stools > :not(#addBtn):not(.ax-host[data-for="addBtn"]),.shots .card canvas,.shots .card .m,.shots .card .grip,.shots .card.add,.shots .tlview{display:none!important}
-  .shots .strip{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0;padding:0;height:44px;align-items:center}
-  .shots .card{min-width:44px;width:auto;height:44px;display:grid;place-items:center;padding:0 8px!important;border-radius:6px!important;background:var(--raise)!important}
-  .shots .card .no{position:static;font:600 13px var(--f-num);text-shadow:none}
-  .shots .card[aria-current="true"]{background:color-mix(in srgb,var(--raise),var(--ink) 10%)!important} .shots .card[aria-current="true"]::after{top:auto;bottom:0;height:2px}
-  .shots .stools{margin-left:0}
-  /* one full-width view: no tool column at the left; the camera tools live in the camera sheet */
-  .stage{background:var(--vf)}
-  #camBar{display:none!important}
-  #worldwrap,#vf{left:0}
-  .ov-tl{left:8px}
-  .pip{right:8px;bottom:8px}
-  .ctools{display:flex;gap:4px;flex-wrap:wrap;padding:8px 12px 4px}
-  .ctools button{min-width:44px;min-height:44px;padding:0 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--raise);color:var(--ink);font:500 12px var(--f-body);display:inline-flex;align-items:center;gap:6px}
-  .ctools button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-}
 /* ---------- viewport layouts (computer): wells on the grey body, like monitors on a cart ---------- */
 :root{--body:var(--paper)}
 .vpane,#world2wrap,#world3wrap,.vpframe,.vplabel{display:none}
@@ -1752,13 +1636,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .app.docked .ctools button svg{width:20px;height:20px}
 .app.docked .ctools button[aria-pressed="true"]{color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
 .app.docked .ctools button:disabled{color:var(--muted)}
-/* phones held sideways: the tools are already in the bottom bar, so the sheet shows its name instead of a second row of tool tabs */
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){
-  .app.docked #dTabs,.app.docked .dh .ax-host:has(+ #dTabs){display:none!important}
-  .app.docked .dh{align-items:center;min-height:44px;padding:4px 4px 4px 16px}
-  .app.docked .dh .tt{position:static;width:auto;height:auto;overflow:visible;clip:auto;flex:1}
-  .app.docked .dh h3{font:600 15px var(--f-body)}
-}
 /* phones held upright: the panel is a small sheet over the bottom of the picture and the shot strip (the picture keeps its size).
    Everything of the panel is in it (tight tabs, then its own scroll); no half / full stages */
 @media (max-width:719px) and (orientation:portrait),(max-width:519px){
@@ -1972,7 +1849,6 @@ html.scouting .rothint{display:none!important}
   .hm-links .hm-row{height:48px;min-height:48px;padding:0 4px!important;border-bottom:1px solid var(--line)!important;color:var(--ink);font-size:14px}
   .hm-links .hm-row i{display:inline;margin-left:auto}
 }
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){ #hmTpls.hm-tline{display:grid;grid-template-columns:1fr 1fr;column-gap:24px} .hm-list.hm-links{display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:16px} }
 /* no boxes: templates, the mode choice and the new-project list are lines on the page, like a camera menu */
 .mc .mc-panel{background:transparent;border:0;box-shadow:none}
 .mc .mc-modes{grid-template-columns:1fr;gap:0;border-top:1px solid var(--line)}
@@ -1995,7 +1871,7 @@ html.scouting .rothint{display:none!important}
   .hm-side{background:var(--paper)}
 }
 /* phones follow the computer panels: flat sheet on the bar, hairlines, small type, the accent only as a thin mark */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px),(orientation:landscape) and (max-height:520px) and (min-width:520px){
+@media (max-width:719px) and (orientation:portrait),(max-width:519px){
   .app.docked .drawer,.drawer{border-radius:0!important;border-left:0!important;border-right:0!important;margin:0!important}
   .drawer .astryx-segmented-control-item{font-size:14px!important;font-weight:500!important;min-height:44px!important}
   .drawer .ptab{font-size:13px}
@@ -2126,10 +2002,6 @@ html.scouting .rothint{display:none!important}
   .mc-main.home.v2 .hm-links{justify-content:space-between}
   .mc-main.home.v2 .hm-links .hm-row{height:44px}
 }
-@media (orientation:landscape) and (max-height:520px) and (min-width:520px){
-  #startScreen .mc-main.home.v2{max-height:calc(100% - 16px);overflow:auto}
-  .mc-main.home.v2 .hm-top{height:72px}
-}
 /* field camera gallery: photos stay in the app; a download adds the info bar under the picture */
 .sc-galbtn{position:relative;overflow:hidden;padding:0;flex:none}
 .sc-galbtn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
@@ -2197,7 +2069,7 @@ html.simple .mc-main.home.v2 .hm-actions .hm-act[data-pro]{display:none!importan
 #fxAdd .addgrid.thumbs .go{position:absolute;top:10px;right:10px}
 #fxSimple .addgrid.thumbs button small{font-family:var(--f-body)}
 .pthumb.nopic{display:none}
-/* phone and short landscape: the simple camera pane opens on 렌즈 (focal length and 화각 buttons) with the shot sizes below it
+/* phone: the simple camera pane opens on 렌즈 (focal length and 화각 buttons) with the shot sizes below it
    as one sideways-scrolling row, so choosing a lens no longer needs a scroll past three rows of shot buttons */
 .app.docked #shotPickS{order:1}
 .app.docked #shotPickS .sprow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -2229,7 +2101,7 @@ html.lite .ctools{display:flex}
 html.lite .ctools button svg{stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 html.lite .app.docked .ctools button{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:3px;white-space:nowrap}
 html.lite .app.docked .ctools{padding-right:44px} /* the sheet's close button sits at the end of the first row */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px),(orientation:landscape) and (max-height:520px) and (min-width:520px){
+@media (max-width:719px) and (orientation:portrait),(max-width:519px){
   .toast{top:calc(104px + env(safe-area-inset-top,0px))}
 }
 /* 간편 on a phone: what is chosen gets one bar across the bottom of the picture, every button named under its icon
