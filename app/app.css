@@ -2226,3 +2226,136 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 .guidemenu.wide{grid-template-columns:repeat(4,1fr);width:360px;padding:6px}
 .guidemenu.wide button{min-height:36px;padding:0 8px}
 .guidemenu.wide .gm-row button{min-height:30px}
+
+/* ---------- 접근성 다듬기 (디자인 팀 2026-12-19): 라임 면 위 글자, 포커스 고리 한 벌, 누르는 영역 44px, 12px 하한, 토스트 층, 인쇄 잉크, 움직임 줄이기.
+   Astryx 스타일(previo-ui.css) 뒤, 레이어 밖에 있어야 이긴다. ---------- */
+/* 1. [감사-1·디자인-1·오라-1·취향-1·폰-3] 라임 면 위 글자 */
+.sc-bp{color:var(--accent-ink)}
+
+/* 2. [취향-1·오라-1, 취향 r3 값] 계산기 탭을 밑줄로 */
+.looktabs{background:transparent;box-shadow:none;border-radius:0;border-bottom:1px solid var(--line);padding:0;gap:0}
+.looktabs button{border-radius:0;background:transparent;box-shadow:none;color:var(--ink2);font-weight:600;font-size:var(--fs-1)}
+.looktabs button[aria-selected="true"]{background:transparent;color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
+.looktabs button:hover:not([aria-selected="true"]){color:var(--ink)}
+.looktabs button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+@media (forced-colors:active){.looktabs button[aria-selected="true"]{box-shadow:none;border-bottom:2px solid Highlight}}
+
+/* 3. [디자인-1·감사-1·취향-1·폰-3·오라-1] "점수 도전"을 보조 버튼으로 */
+.fp-chal{background:var(--raise);border:1px solid var(--line-strong);border-radius:6px;color:var(--ink)}
+.fp-chal b{font-size:var(--fs-3);font-weight:600}
+.fp-chal small{color:var(--ink2);opacity:1;font-family:var(--f-num)}
+
+  
+/* 4. [디자인-4·감사-1·취향-4·오라-3·폰-4] 토스트 */
+.toast{z-index:100}
+.toast.act button{color:var(--accent)}
+
+/* 5. [디자인-2·감사-2·폰-4, 감사 r3 표] 포커스 고리 한 벌 */
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+:focus:not(:focus-visible){outline:0}
+@media (forced-colors:active){:focus-visible{outline-color:CanvasText}}
+
+/* 기존 라임·흰·1px 고리 덮기 */
+.jdot:focus-visible,.hm-link:focus-visible,.hm-tpl:focus-visible,.hm-card:focus-visible,.mc-pick:focus-visible,.hm-big:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#quickBar button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.qc-sw input:focus-visible + span + em{outline:2px solid var(--ink);outline-offset:2px}
+.dialin:focus-visible + output{outline:2px solid var(--ink);outline-offset:2px}
+.cmpfold>summary:focus-visible{outline-color:var(--ink)}
+
+/* outline을 끄던 곳의 짝 */
+.vpsplit:focus-visible,.tlresize:focus-visible{outline:2px solid var(--ink);outline-offset:0}
+.hm-actions .hm-act:focus-visible,.shotmenu button:focus-visible,.dresize:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+#cmdInput:focus-visible{outline:0;border-bottom:2px solid var(--ink)}
+@media (forced-colors:active){#cmdInput:focus-visible{outline:2px solid CanvasText;outline-offset:-2px}}
+
+/* 사진·3D 위: 흰 고리 양쪽을 검은 띠로 받친다 */
+.scout :focus-visible,.vf-tools button:focus-visible,#quickBar button:focus-visible,.sc-track:focus-visible,.sc-f:focus-visible{outline:2px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px rgba(0,0,0,.6)}
+
+/* 6. [디자인 r3 (다)] 글 입력칸 포커스: 라임 → `--ink` */
+:is(.fld input,.cname,.kit select,select,.mc-in,textarea,.field textarea,.title-in,input[type=text],input[type=number],input[type=search]):focus{border-color:var(--line-strong);box-shadow:none;outline:2px solid var(--ink);outline-offset:-1px}
+.efi:focus-within{border-color:var(--line-strong);outline:2px solid var(--ink);outline-offset:-1px}
+.efi input:focus{outline:0}
+:is(.app.inspx,.app.docked) .drawer .cname:focus{border-bottom:2px solid var(--ink);outline:0}
+
+/* 7. [감사-3·폰-1·취향-3·오라-4·디자인-3, 폰 r3 값] 누름 영역 44: `@media (pointer:coarse){ … }` 한 블록 */
+@media (pointer:coarse){
+  /* (a) 기존 보정을 레이어 밖으로 */
+  .bar .ax-host:is([data-for="appMenuBtn"],[data-for="undoBtn"],[data-for="redoBtn"],[data-for="exportBtn"]) .astryx-button{min-width:44px;min-height:44px;margin-block:-3px}
+  .shots .ax-host:is([data-for="addBtn"],[data-for="shotMore"]) .astryx-button{min-width:44px;min-height:44px}
+
+  /* (b) 붙은 대상: 보이는 36 + 간격 8 + 누름 44 */
+  #quickBar,#quickBar .qg{gap:8px}
+  #quickBar button{min-width:36px;height:36px;position:relative}
+  #quickBar button::after{content:"";position:absolute;inset:-4px}
+  .drawer .ax-chips{gap:8px}
+  .drawer .ax-chips button{height:36px;min-height:36px;position:relative}
+  .drawer .ax-chips button::after{content:"";position:absolute;inset:-4px}
+  .drawer .astryx-segmented-control-item{min-height:36px;position:relative}
+  .drawer .astryx-segmented-control-item::after{content:"";position:absolute;inset:-4px 0}
+  .bside{gap:8px}
+  .bmv{width:36px;height:36px;position:relative}
+  .bmv::after{content:"";position:absolute;inset:-4px}
+  .ax-step{min-height:36px}
+  .ax-step > button{width:44px;min-width:44px;height:36px;position:relative}
+  .ax-step .astryx-selector{min-height:36px}
+  .ax-step > button::after,.ax-step .astryx-selector::after{content:"";position:absolute;inset:-5px 0} /* Astryx 원래 값(-5px)을 지킨다: 경계 밖 4px 누름도 받게 */
+
+  /* (c) 떨어진 대상: 가운데 맞춘 44 */
+  .scout .sc-b,.scout .sc-back,.scout .sc-galbtn{position:relative}
+  .scout .sc-galbtn{overflow:visible}
+  .scout .sc-galbtn img{border-radius:inherit}
+  .jdot::after,.bxref::after,.scout .sc-b::after,.scout .sc-back::after,.scout .sc-galbtn::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--hit));height:max(100%,var(--hit));transform:translate(-50%,-50%)}
+}
+
+/* 9. [폰-5] 포커스 연습 "나가기" */
+.fp-top .btn{min-height:44px;min-width:44px;padding:0 12px;background:var(--raise);border:1px solid var(--line-strong);border-radius:6px;color:var(--ink)}
+
+/* 10. [폰-6, r3 값] 서랍 끝 여백 */
+.drawer .db{padding-bottom:16px;scroll-padding-bottom:16px}
+
+/* 11. [감사-4] 움직임 */
+@media (prefers-reduced-motion:reduce){
+  .ms-box,.fp-flash.on,.coach{animation:none}
+  .coach{transition:none}
+  .fab,.modeseg button,.chip,.seg button,.ticks button,.addgrid button,.riglist button{transition:none}
+}
+@media (hover:none){.hm-tpl:hover,.hm-card:hover,.hm-big:hover{transform:none}}
+
+/* 12. [감사-5 r3 선택자·오라-5 r3·디자인-5 일부·취향-5 일부] 인쇄 */
+@media print{
+  html,body{position:static!important;inset:auto}
+  #palette,.vtoggle.tlview,.xmenu,.cmdk,.rothint{display:none!important}
+  .boardov{--ink:#111;--ink2:#444;--muted:#555;--line:#999;--line2:#999}
+  .bhead h2{color:#111} .bhead span{color:#555}
+  .bcard,.brow{break-inside:avoid;border:1px solid #999!important;box-shadow:none!important}
+  .bno{color:#111}
+  .bcard canvas,.bpic canvas,.bref img{border-radius:4px}
+  .bref figcaption{color:#444;font-size:var(--fs-1)}
+  .bprint .specs span{background:transparent;border:1px solid #999;color:#111;font-weight:500}
+  .bprint .specs span.mv{background:transparent;border:1px solid #111;color:#111;font-weight:600}
+  .specs .ver{opacity:1}
+  .bcard p.dl,.bcard p.hint{color:#444}
+}
+
+/* 8. 12px 미만 글자를 var(--fs-1) */
+.hud,.vfbox .hud.b,.hud .mf i,.hud.t.tight .mf i,.fclegend,.fclegend b,.vf > .fclegend,.vf > .fclegend.compact em,.bref figcaption,
+.vphead [data-vgrid],.vphead [data-vrig],.vphead [data-vshow],.cmdbtn kbd,
+:is(.app.inspx,.app.docked) .drawer .lh.stoprow > .mini,:is(.app.inspx,.app.docked) .drawer .bigval .eq,.app.docked .ctools button,
+.rail button,.rail .navx,#rail .ax-rail button,.ax-rail-b,
+.sc-mi,.sc-day,.sc-list button[aria-pressed]::after,.sc-mix,.sc-note,.sc-legend,.sc-sun,.sc-rig small,.sc-rtabs small,
+#startScreen .mc-foot,.mc-main.home.v2 .hm-more,.mc-main.home.v2 #mcRecent .hm-pt small,.mc-main.home.v2 .hm-links .hm-row,.mc-subh,.ax-ring-mark{font-size:var(--fs-1)}
+.vfbox .hud.b{height:auto}
+.hm-navh,.hm-sec-h h2,.mc-mode h2{font-size:var(--fs-1)!important}
+
+/* 검토 수정 (팀장 review/lead.md) */
+.fp-chal small{font-family:var(--f-body);line-height:1.4}
+.fp-chal{height:auto;min-height:56px;overflow:visible;flex:none} /* 목록이 스크롤 기둥이라 줄어들지 않게 */
+@media (pointer:coarse){
+  .ov-tl .astryx-segmented-control-item,.modeseg button{min-width:44px;min-height:44px}
+  .fab.fsbtn{width:44px;height:44px;min-height:44px}
+  .app.docked .drawer{overflow:visible} /* 서랍은 스스로 스크롤하지 않음(.db가 스크롤) */
+  .app.docked .sheetgrip{top:-29px;height:44px}
+  .app.docked .sheetgrip span{margin-top:37px}
+}
+/* 인쇄 맨 위 검은 띠 = 콘티 보기에서 남는 컷 띠(app.css:1462의 층 안 !important를 이기려고 같은 층에 둔다) */
+@layer app { @media print{ .app.boarding .shots{display:none!important} } }
