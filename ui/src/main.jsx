@@ -37,6 +37,8 @@ const themeFor = () => 'lens';
 function adopt(el, kind) {
   const host = document.createElement('span'); host.className = 'ax-host ax-' + kind; host.dataset.astryxTheme = themeFor(el); host.dataset.theme = 'dark'; if (el.id) host.dataset.for = el.id;
   el.before(host); el.classList.add('ax-legacy'); el.setAttribute('aria-hidden', 'true'); el.tabIndex = -1;
+  // a group (segments, tabs) is hidden as a whole: its own buttons must leave the Tab order too, or focus lands on them unseen
+  if (kind === 'seg' || kind === 'tabs') el.inert = true;
   // the component's own click (and the input / change of its inner fields) must not also reach the app's listeners on the
   // parent, or they would run twice: the action is handed to the legacy element instead, whose event bubbles as it always
   // did.
@@ -50,7 +52,7 @@ function adopt(el, kind) {
 }
 function scan() {
   let changed = false;
-  for (const [el, r] of reg) if (!el.isConnected || el.matches('.dialin')) { r.host.remove(); reg.delete(el); if (el.isConnected) { el.classList.remove('ax-legacy'); el.removeAttribute('aria-hidden'); el.removeAttribute('tabindex'); } changed = true; }
+  for (const [el, r] of reg) if (!el.isConnected || el.matches('.dialin')) { r.host.remove(); reg.delete(el); if (el.isConnected) { el.classList.remove('ax-legacy'); el.removeAttribute('aria-hidden'); el.removeAttribute('tabindex'); el.inert = false; } changed = true; }
   for (const { kind, sel } of SPECS) for (const el of document.querySelectorAll(sel)) {
     if (reg.has(el) || el.closest(SKIP)) continue;
     if (kind === 'button' && el.closest('.seg, .vtoggle, .modeseg, .dtabs, .ptabs')) continue;
@@ -164,9 +166,11 @@ function RingSlider({ el }) {
   const span = +el.dataset.span || 2.6, ppu = w * span / Math.max(1e-9, max - min);
   const clampV = v => Math.min(max, Math.max(min, v)), snap = v => clampV(min + Math.round((v - min) / step) * step);
   const put = (v, done) => { v = snap(v); if (Math.abs(v - +el.value) > 1e-9) { el.value = v; fire(el, 'input'); } if (done) fire(el, 'change'); };
+  // the wheel listener is attached once, so it reads the newest range and step through a ref (a lens swap changes them)
+  const live = useRef(null); live.current = { put, step };
   useEffect(() => { const n = box.current; if (!n) return; const ro = new ResizeObserver(e => setW(Math.max(80, e[0].contentRect.width))); ro.observe(n);
-    let wt = 0; const wheel = e => { e.preventDefault(); const k = e.shiftKey ? 10 : 1; put(+el.value + (e.deltaY > 0 || e.deltaX > 0 ? -1 : 1) * step * k); clearTimeout(wt); wt = setTimeout(() => fire(el, 'change'), 300); redraw(); };
-    n.addEventListener('wheel', wheel, { passive: false }); return () => { ro.disconnect(); n.removeEventListener('wheel', wheel); }; }, []);
+    let wt = 0; const wheel = e => { e.preventDefault(); const k = e.shiftKey ? 10 : 1; const L = live.current; L.put(+el.value + (e.deltaY > 0 || e.deltaX > 0 ? -1 : 1) * L.step * k); clearTimeout(wt); wt = setTimeout(() => fire(el, 'change'), 300); redraw(); };
+    n.addEventListener('wheel', wheel, { passive: false }); return () => { ro.disconnect(); n.removeEventListener('wheel', wheel); clearTimeout(wt); }; }, []);
   const v = drag.current ? drag.current.v : +el.value;
   const down = e => { if (el.disabled || e.button > 0) return; const mk = e.target.closest('[data-v]'); box.current.setPointerCapture(e.pointerId); box.current.focus({ preventScroll: true });
     drag.current = { x: e.clientX, v0: +el.value, v: +el.value, moved: false, mk: mk ? +mk.dataset.v : null }; redraw(); };
