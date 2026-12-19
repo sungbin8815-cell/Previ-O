@@ -2547,7 +2547,7 @@ function glCamera(B, tx, ty, near, far) {
 }
 let rtType = 0;
 function glRT(kind, w, h) { let rt = gl.rts[kind];
-  if (!rt || rt.width !== w || rt.height !== h) { if (rt) rt.dispose();
+  if (!rt || rt.width !== w || rt.height !== h) { if (rt) { if (rt.depthTexture) rt.depthTexture.dispose(); rt.dispose(); }
     rt = gl.rts[kind] = new THREE.WebGLRenderTarget(w, h, { type: rtType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthTexture: new THREE.DepthTexture(w, h) }); }
   return rt; }
 // render into an HDR target, then expose / tone / distort into the shared canvas; the caller copies the bottom-left ow×oh region
@@ -3896,6 +3896,7 @@ vcv.addEventListener('pointermove', e => { if (!vDrag) return; if (vptrs.has(e.p
     // pinch = zoom the lens, as a game's photo mode zooms its field of view (snaps to the kit's lenses; 간편 모드 and zooms run free)
     if (g.lock === 'pinch') { const want = clamp(vDrag.f0 * g.d / Math.max(10, vDrag.d0), 6, 600), nf = roundF(kitF(want)); if (Math.abs(nf - s.f) > 0.01) { setF(nf); vDrag.moved = vDrag.zoom = true; changed(false); } }
     return; }
+  if (!vsz) return;
   s.cam.pan = +wrap180(vDrag.pan + (e.clientX - vDrag.x) / vsz.W * o.hf / DEG).toFixed(2);
   s.cam.tilt = +clamp(vDrag.tilt - (e.clientY - vDrag.y) / vsz.H * o.vf / DEG, -90, 90).toFixed(2); changed(false); });
 vcv.addEventListener('pointerup', endV); vcv.addEventListener('pointercancel', endV);
@@ -5239,7 +5240,7 @@ function palTools() {
     { id: 'fit', group: 'camera', name: '맞춤', key: '0', icon: svgOf('#fitBtn'), run: press('#fitBtn'), on: () => mode !== 'mon' },
     { id: 'wider', group: 'camera', name: '렌즈 더 넓게', key: 'Z', icon: ic('<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>'), run: () => lensStep(-1) },
     { id: 'narrower', group: 'camera', name: '렌즈 더 좁게', key: 'X', icon: ic('<path d="M4 12h16M8 8l4 4-4 4M16 8l-4 4 4 4"/>'), run: () => lensStep(1) },
-    { id: 'cast', group: 'add', name: '인물', key: 'T', icon: ic('<circle cx="12" cy="7" r="3"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>'), run: panel('person', 'cast') },
+    { id: 'cast', group: 'add', name: '인물', key: 'Y', icon: ic('<circle cx="12" cy="7" r="3"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>'), run: panel('person', 'cast') },
     { id: 'lightAdd', group: 'add', name: '조명 추가', key: 'L', icon: svgOf('#rail [data-pane="light"]'), run: panel('light', 'add') },
     { id: 'propAdd', group: 'add', name: '가구 추가', icon: svgOf('#rail [data-pane="set"]'), run: panel('set', 'add') },
     { id: 'build', group: 'add', name: '짓기 (벽 · 바닥 · 블록)', icon: svgOf('#buildBtn'), run: press('#buildBtn'), on: () => mode !== 'mon', active: () => build.on },
@@ -5472,7 +5473,7 @@ function lessons() { const touch = coarse.matches, pro = isPro(), CLOSE = () => 
     { id: 'c5', t: '샷 3 · 로우 클로즈업', steps: [
       { t: '샷 추가', p: '「＋ 샷」으로 세 번째 컷을 만들어요.', el: '#addBtn', go: CLOSE, test: q => state.shots.length > q.shots },
       { t: '망원 렌즈', p: touch ? '모니터에서 두 손가락을 벌려 85mm 이상으로 좁혀요.' : 'X를 눌러 85mm 이상으로 좁혀요.', el: '#hudTop', go: TMON, test: () => eqNow() >= 70 },
-      { t: '카메라 낮추기', p: touch ? '붐 ↓ 키로 카메라를 허리 아래로 내려요.' : 'E 키로 카메라를 허리 아래로 내려요.', el: touch ? '#movePad' : '#vfbox', go: TMON, test: () => cur().cam.y < 1.15 },
+      { t: '카메라 낮추기', p: touch ? '붐 ↓ 키로 카메라를 허리 아래로 내려요.' : 'Q 키로 카메라를 허리 아래로 내려요.', el: touch ? '#movePad' : '#vfbox', go: TMON, test: () => cur().cam.y < 1.15 },
       { t: '올려다보기', p: touch ? '모니터를 아래로 끌어 위를 보게 해요. 앵글이 LOW가 되면 성공!' : '↑ 키로 위를 보게 해요. 앵글이 LOW가 되면 성공!', el: '#stageInfo', go: TMON, test: () => ['LOW', 'WORM'].includes(angNow()) },
       { t: '클로즈업', p: '얼굴이 크게 차도록(CU) 다가가요.', el: '#stageInfo', go: TMON, test: () => ['CU', 'MCU', 'ECU'].includes(sizeNow()) } ] },
     { id: 'c6', t: '조명', steps: [
@@ -5648,8 +5649,9 @@ function projectThumb() { const now = Date.now(); if (thumbId === projId && thum
   try { const cv = document.createElement('canvas'); cv.width = 240; cv.height = 135; renderShot(cv.getContext('2d'), 240, 135, canon(() => state.shots[0]), { labels: false, lit: state.lit !== false, slot: 'thumb' });
     thumbURL = cv.toDataURL('image/jpeg', 0.62); thumbT = now; thumbId = projId; } catch (e) {} return thumbURL; }
 // The version shown in the menus is the date this page was published (the server's Last-Modified), so it moves with every deploy.
+let appVer = '';
 { const d = new Date(document.lastModified); if (!isNaN(d)) { const z = n => String(n).padStart(2, '0'), v = `버전 ${d.getFullYear()}.${z(d.getMonth() + 1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;
-  document.querySelectorAll('.ver, .hm-ver').forEach(e => { e.textContent = v; }); } }
+  appVer = v.replace(/^버전 /, ''); document.querySelectorAll('.ver, .hm-ver').forEach(e => { e.textContent = v; }); } }
 // Ask the browser to keep our data. Safari may wipe a site's storage after 7 days without a visit unless it is on the home screen,
 // so on an iPhone or iPad opened in the browser we say so once.
 let keepAsked = false;
@@ -6043,7 +6045,7 @@ if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]
 }
 $('#updBtn').onclick = () => { xMenu(false);
   if (!swReg) { location.reload(); return; }
-  toast('최신 버전을 확인하는 중…'); swReg.update().then(() => { if (!swReg.installing && !swReg.waiting) toast('지금이 최신 버전이에요 · 2026.11.14 01:36'); }).catch(() => toast('인터넷 연결을 확인해 주세요')); };
+  toast('최신 버전을 확인하는 중…'); swReg.update().then(() => { if (!swReg.installing && !swReg.waiting) toast(appVer ? `지금이 최신 버전이에요 · ${appVer}` : '지금이 최신 버전이에요'); }).catch(() => toast('인터넷 연결을 확인해 주세요')); };
 readColors();
 // three.js is an ES module, so it lands after this script has run: start on the canvas renderer and switch when it arrives
 gl = initGL();
@@ -6325,7 +6327,7 @@ function engRender() { requestAnimationFrame(engFitLabels); const t = eng.tab;
   const form = {
     cam: `<div class="eform">${es('camA', '카메라 A', engSensOpts())}${es('camB', '카메라 B', engSensOpts(true))}${ef('f', '초점거리', 'mm', { min: 1 })}${es('asp', '화면비', ENG_ASP)}${eng.asp === 'c' ? ef('aspC', '화면비 (가로/세로)', ': 1', { min: 0.3 }) : ''}</div>`,
     lens: `<div class="eform">${es('kit', '렌즈 시리즈', LENS_BRANDS.flatMap(b => KITS.filter(x => x.id !== 'free' && lensBrandOf(x) === b).map(x => [x.id, x.name, b])))}${es('camA', '카메라', engSensOpts())}</div>`,
-    focus: `<div class="eform">${es('camA', '카메라', engSensOpts())}${ef('f', '초점거리', 'mm', { min: 1 })}${ef('N', '조리개 (f값)', '', { min: 0.7 })}${ef('fd', '초점 거리', 'm', { min: 0.05 })}${es('coc', '착란원 (CoC)', [['d1500', '센서 대각선 ÷ 1500 (앱 기본)'], ['d1730', '센서 대각선 ÷ 1730'], ['c', '직접 입력 (µm)']])}${eng.coc === 'c' ? ef('cocUm', '착란원', 'µm', { min: 1 }) : ''}${ef('lam', '파장 (회절)', 'nm', { min: 380, max: 780 })}</div>`,
+    focus: `<div class="eform">${es('camA', '카메라', engSensOpts())}${ef('f', '초점거리', 'mm', { min: 1 })}${ef('N', `조리개 (${stopKind() === 'f' ? 'f값' : 'T값'})`, '', { min: 0.7 })}${ef('fd', '초점 거리', 'm', { min: 0.05 })}${es('coc', '착란원 (CoC)', [['d1500', '센서 대각선 ÷ 1500 (앱 기본)'], ['d1730', '센서 대각선 ÷ 1730'], ['c', '직접 입력 (µm)']])}${eng.coc === 'c' ? ef('cocUm', '착란원', 'µm', { min: 1 }) : ''}${ef('lam', '파장 (회절)', 'nm', { min: 380, max: 780 })}</div>`,
     light: `<div class="eform">${es('fx', '조명', FIXTURES.map(x => [x.id, x.name]).concat([['user', '직접 입력 (측정값)']]))}${(() => { const fx = FIXTURES.find(x => x.id === eng.fx); return fx && fx.beam[0] < 360 && fx.beam[0] < fx.beam[1] && eng.src === 'model' ? ef('beam', `빔 각도 (${fx.beam[0]}–${fx.beam[1]}°)`, '°', { min: fx.beam[0], max: fx.beam[1] }) : ''; })()}${ef('E1', '기준 조도', 'lux')}${ef('d1', '기준 거리', 'm', { min: 0.05 })}${ef('out', '출력', '%', { min: 0, max: 100 })}${ef('d2', '바꾼 거리', 'm', { min: 0.05 })}</div>`,
   }[t];
   $('#engBody').innerHTML = form + '<div id="engOut" class="eout"></div>'; engOut(); }
@@ -6446,7 +6448,7 @@ $('#engModal').addEventListener('click', e => { const h = e.target.closest('h4[d
   if (d.etab) { eng.tab = d.etab; engRender(); $('#engBody').scrollTop = 0; return; }
   if (d.cmpf) { const f = +d.cmpf, i = eng.cmp.indexOf(f); if (i >= 0) { if (eng.cmp.length > 1) eng.cmp.splice(i, 1); } else { eng.cmp.push(f); if (eng.cmp.length > 3) eng.cmp.shift(); } eng.cmp.sort((a, b) => a - b); return engOut(); }
   const s = cur(), done = m => { toast(m, { label: '되돌리기', action: undo }); engLoad(); engRender(); };
-  ({ applyCam: () => { const sel = $('#sensorSel'); sel.value = eng.camA; sel.dispatchEvent(new Event('change')); engLoad(); engRender(); },
+  ({ applyCam: () => { const S = SENSORS.find(x => x.id === eng.camA); if (S) { setSel($('#camBrand'), S.b); setSel($('#sensorSel'), S.id); } engLoad(); engRender(); },
     applyF: () => { s.f = roundF(kitF(+eng.f)); s.N = Math.max(s.N, maxT(KIT(), s.f)); changed(true, true); done(`이 샷을 ${s.f}mm로 바꿨어요`); },
     applyAsp: () => { const a = ASPECTS.find(x => Math.abs(x.v - engAsp()) < 0.005); if (!a) return; state.aspect = a.k; vsz = null; changed(true, true); done(`화면비를 ${a.k}로 바꿨어요`); },
     applyPrep: () => { s.f = roundF(kitF(eng._prepF)); s.N = Math.max(s.N, maxT(KIT(), s.f)); changed(true, true); done(`이 샷을 ${s.f}mm로 바꿨어요`); },
@@ -6655,7 +6657,10 @@ function scLayout() { const v = $('#scView'), W = v.clientWidth, H = v.clientHei
   $('#scRigInfo').textContent = `${S.mode} · 화각 ${Math.round(hfT / DEG)}° · 환산 ${Math.round(sc.f * FF_DIAG / Math.hypot(S.w, S.h))}mm`; if (!$('#scRig').hidden) scRigList();
   scAuto(Ln.nx, Ln.ny); }
 
-function glInit() { const cv = $('#scGL'); let gl = null; try { gl = cv.getContext('webgl', { preserveDrawingBuffer: true, alpha: false, antialias: false }); } catch (e) {} if (!gl) return null;
+function glInit() { const cv = $('#scGL'); let gl = null;
+  if (!cv.dataset.lossWatch) { cv.dataset.lossWatch = '1';
+    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); sc.gl = null; $('#scout').classList.remove('gl'); });
+    cv.addEventListener('webglcontextrestored', () => { sc.gl = glInit(); $('#scout').classList.toggle('gl', !!sc.gl); if (sc.gl) glLut((sc.looks || []).find(l => l.id === sc.opt.look) || null); }); } try { gl = cv.getContext('webgl', { preserveDrawingBuffer: true, alpha: false, antialias: false }); } catch (e) {} if (!gl) return null;
   const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
   const vs = sh(gl.VERTEX_SHADER, SC_VS), fs = sh(gl.FRAGMENT_SHADER, SC_FS); if (!vs || !fs) return null;
   const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; gl.useProgram(pr);
@@ -6668,7 +6673,15 @@ function glInit() { const cv = $('#scGL'); let gl = null; try { gl = cv.getConte
   return { gl, vt, lt, n: 0, u: { n: u('n'), mixL: u('mixL'), fc: u('fc'), ar: u('ar'), lp: u('lp'), fi: u('fi'), tp: u('tp') } }; }
 // the lens for the shader; tH, tV: what the picture in the texture spans (tan of half its angle), already widened by z when it falls short
 function glLens(tH, tV) { const G = sc.gl, L = sc.L, n = L.lens, gl = G.gl; gl.uniform2f(G.u.ar, n.ia.iw / 2, n.ia.ih / 2); gl.uniform4f(G.u.lp, n.v, n.tD, n.k, n.rc); gl.uniform1f(G.u.fi, n.fish ? 1 : 0); gl.uniform2f(G.u.tp, tH, tV); }
-function glLut(o) { const G = sc.gl; if (!G) return; const gl = G.gl; gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.lt);
+// a 65-point LUT is 4225 texels wide, past many phones' 4096 limit: it is resampled to 33 points (trilinear) to fit
+function lutFit(o, max) { const n = o.n; if (n * n <= max) return o; const m = 33, d = new Uint8Array(m * m * m * 4), src = o.data, at = (r, g, b, k) => src[(g * n * n + b * n + r) * 4 + k];
+  for (let b = 0; b < m; b++) for (let g = 0; g < m; g++) for (let r = 0; r < m; r++) { const P = [r, g, b].map(i => i * (n - 1) / (m - 1)), I = P.map(Math.floor).map(i => Math.min(i, n - 2)), F = P.map((x, j) => x - I[j]);
+    for (let k = 0; k < 3; k++) { let v = 0; for (let c = 0; c < 8; c++) { const dr = c & 1, dg = (c >> 1) & 1, db = (c >> 2) & 1;
+        v += at(I[0] + dr, I[1] + dg, I[2] + db, k) * (dr ? F[0] : 1 - F[0]) * (dg ? F[1] : 1 - F[1]) * (db ? F[2] : 1 - F[2]); }
+      d[(g * m * m + b * m + r) * 4 + k] = Math.round(v); }
+    d[(g * m * m + b * m + r) * 4 + 3] = 255; }
+  return { n: m, data: d }; }
+function glLut(o) { const G = sc.gl; if (!G) return; const gl = G.gl; if (o) o = lutFit(o, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.lt);
   if (o) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, o.n * o.n, o.n, 0, gl.RGBA, gl.UNSIGNED_BYTE, o.data); G.n = o ? o.n : 0; gl.activeTexture(gl.TEXTURE0); }
 // one picture: the new video frame goes up once, then is drawn (fc = false colour on or off)
 function glFrame(fc, upload) { const G = sc.gl, v = $('#scVid'); if (!G || v.readyState < 2 || !v.videoWidth) return false; const gl = G.gl, cv = $('#scGL');
@@ -6792,6 +6805,7 @@ $('#scLooks').addEventListener('click', async e => { const d = e.target.closest(
   if (d) { await lookTx('readwrite', s => s.delete(d.dataset.lookdel)).catch(() => {}); if (sc.opt.look === d.dataset.lookdel) sc.opt.look = null; scKeep(); return scLooks(); }
   if (b) { sc.opt.look = b.dataset.look || null; scKeep(); scLookList(); glLut(sc.looks.find(l => l.id === sc.opt.look) || null); scMenuDots(); } });
 $('#scLookFile').onchange = async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (f.size > 20e6) return toast('룩 파일이 너무 커요 (20MB까지)');
   if (!sc.gl) return toast('이 폰에서는 룩을 화면에 입힐 수 없어요 (WebGL 없음)');
   try { const o = parseCube(await f.text()), id = 'look' + Date.now(); await lookTx('readwrite', s => s.put({ id, name: f.name.replace(/\.cube$/i, '').slice(0, 60), n: o.n, data: o.data }));
     sc.opt.look = id; scKeep(); await scLooks(); toast('룩을 가져왔어요'); }
@@ -6929,7 +6943,7 @@ async function galShow(r) { gal.cur = r; $('#scGalOne').hidden = !r; $('#scGalGr
   if (r) { const b = await galExport(r); if (gal.cur === r) im.src = URL.createObjectURL(b); } }
 /* the downloaded picture: the photo over a white bar — app and time | camera, format, frame / lens, range, angles of view | focal length | tilt, heading, compass */
 async function galExport(r) { const im = await createImageBitmap(r.blob), w = im.width, h = im.height, m = r.meta, u = w / 2000, bh = Math.round(170 * u);
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = h + bh; const c = cv.getContext('2d'); c.drawImage(im, 0, 0);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h + bh; const c = cv.getContext('2d'); c.drawImage(im, 0, 0); if (im.close) im.close();
   c.fillStyle = '#fff'; c.fillRect(0, h, w, bh); c.textBaseline = 'alphabetic';
   const F = (wt, px, fam) => `${wt} ${Math.round(px * u)}px ${fam === 'n' ? '"Pretendard Variable",sans-serif' : '"Pretendard Variable",sans-serif'}`;
   const d = new Date(r.t), when = d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' at ' + d.toLocaleTimeString('en-US');
@@ -6982,18 +6996,21 @@ async function scNative(file) { const L = sc.L; if (!L) return;
   if (G) { const gl = G.gl; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.vt); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); o = scGLAt(w, h, tH * z, tV * z); } catch (e) {} }
   if (o) c.drawImage(o, 0, 0, w, h);
   else { const cw = iw * L.nx / (tH * z), s = w / cw; c.drawImage(img, (w - iw * s) / 2, (h - ih * s) / 2, iw * s, ih * s); }
+  if (img.close) img.close();
   scToShot(cv, w, h); galAdd(cv); if (z > 1.01) toast('사진 화각이 좁아요 · 0.5×로 찍어 주세요'); }
 $('#scView').addEventListener('pointerdown', () => { if (sc.needTap) { sc.needTap = false; $('#scVid').play().catch(() => {}); } });
 $('#scView').addEventListener('click', e => { if (!sc.marks || !sc.marks.length) return; const r = $('#scView').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
   const m = sc.marks.find(q => x >= q.x - 8 && x <= q.x + q.w + 8 && y >= q.y - 8 && y <= q.y + q.h + 8); if (m) { scSetF(m.f); scLayout(); } });
 $('#scNatIn').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) scNative(f); };
-async function scRecStart() { const L = sc.L, v = $('#scVid'); if (!L || !v.videoWidth) return toast('카메라 화면이 아직 없어요');
+async function scRecStart() { if (sc.recBusy || sc.rec) return; const L = sc.L, v = $('#scVid'); if (!L || !v.videoWidth) return toast('카메라 화면이 아직 없어요');
   if (!window.MediaRecorder) return toast('이 브라우저는 동영상을 찍을 수 없어요');
   const w = scOutW(1920), h = Math.round(w * L.fh / L.fw / 2) * 2, c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d'); scGrab(ctx, w, h);
   const st = c.captureStream(30); let mic = null;
-  try { mic = await navigator.mediaDevices.getUserMedia({ audio: true }); mic.getAudioTracks().forEach(t => st.addTrack(t)); } catch (e) {}
+  sc.recBusy = true; try { mic = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) {} finally { sc.recBusy = false; }
+  if (!sc.on || sc.rec) { if (mic) mic.getTracks().forEach(t => t.stop()); st.getTracks().forEach(t => t.stop()); return; }
+  if (mic) mic.getAudioTracks().forEach(t => st.addTrack(t));
   const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
-  let mr; try { mr = new MediaRecorder(st, mime ? { mimeType: mime, videoBitsPerSecond: 12e6 } : undefined); } catch (e) { if (mic) mic.getTracks().forEach(t => t.stop()); return toast('동영상을 찍을 수 없어요'); }
+  let mr; try { mr = new MediaRecorder(st, mime ? { mimeType: mime, videoBitsPerSecond: 12e6 } : undefined); } catch (e) { if (mic) mic.getTracks().forEach(t => t.stop()); st.getTracks().forEach(t => t.stop()); return toast('동영상을 찍을 수 없어요'); }
   const parts = []; mr.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
   mr.onstop = () => { if (mic) mic.getTracks().forEach(t => t.stop()); st.getTracks().forEach(t => t.stop()); const type = mr.mimeType || mime || 'video/webm', b = new Blob(parts, { type });
     if (b.size) scSaveFile(b, scName(/mp4/.test(type) ? 'mp4' : 'webm')); };
@@ -7007,12 +7024,13 @@ $('#scout .sc-modes').addEventListener('click', e => { const b = e.target.closes
 /* open / close */
 async function scStart(id) { const msg = m => { $('#scMsg').hidden = !m; $('#scMsg').textContent = m || ''; };
   if (sc.stream) sc.stream.getTracks().forEach(t => t.stop()); sc.stream = null;
+  const gen = sc.camGen = (sc.camGen || 0) + 1;
   try { if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw 0;
     const st = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, width: { ideal: 1920 } } : { facingMode: { ideal: 'environment' }, aspectRatio: { ideal: 4 / 3 }, width: { ideal: 1920 } }, audio: false });
-    if (!sc.on) { st.getTracks().forEach(t => t.stop()); return; }
+    if (!sc.on || gen !== sc.camGen) { st.getTracks().forEach(t => t.stop()); return; }
     sc.stream = st; const tr = st.getVideoTracks()[0], s = tr && tr.getSettings ? tr.getSettings() : {}; sc.dev = s.deviceId || id || '';
     const v = $('#scVid'); v.srcObject = st; v.onloadedmetadata = () => { sc.L = null; }; await v.play().catch(() => {}); msg(''); }
-  catch (e) { msg('카메라를 켤 수 없어요. 브라우저 설정에서 카메라를 허용해 주세요. 해와 날씨는 그대로 볼 수 있어요.'); } }
+  catch (e) { if (gen !== sc.camGen) return; msg('카메라를 켤 수 없어요. 브라우저 설정에서 카메라를 허용해 주세요. 해와 날씨는 그대로 볼 수 있어요.'); } }
 async function scOpen() {
   // iPhone asks for the motion sensors on a tap
   try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch (e) {}
@@ -7033,6 +7051,7 @@ function scClose() { if (!sc.on) return; scRecStop(); sc.on = false; cancelAnima
   const n = sc.from && sc.from.isConnected ? sc.from : $('#navMore'); if (n) n.focus(); }
 $('#scClose').onclick = scClose; $('#scTurnX').onclick = scClose;
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !sc.on) return; e.stopImmediatePropagation();
+  if (!$('#scGal').hidden) { if (gal.cur) galShow(null); else galOpen(false); return; }
   if (!$('#scRig').hidden) { $('#scRig').hidden = true; $('#scRigBtn').setAttribute('aria-expanded', 'false'); $('#scRigBtn').focus(); } else if (sc.tool) scTool(null); else scClose(); }, true);
 addEventListener('resize', () => { sc.L = null; if (sc.on && sc.tool === 'sun') requestAnimationFrame(scDrawTrack); });
 $('#msScout').onclick = () => { sc.from = document.activeElement; scOpen(); };
@@ -7085,7 +7104,7 @@ maybeTour = function () { let seen = null; try { seen = localStorage.getItem(GUI
 const CALL0 = { date: '', time: '08:00', location: '', contact: '', note: '', prep: 20, per: 10 };
 function callData() { const c = state.call = Object.assign({}, CALL0, plainObj(state.call) ? state.call : {});
   if (!c.location && state.meta && state.meta.location) c.location = state.meta.location; return c; }
-const hm = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
+const hm = m => { const t = Math.round(m); return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(((t % 60) + 60) % 60).padStart(2, '0')}`; };
 const inShot = (s, k) => k === 'A' || !!(s[k] && s[k].on);
 // the first setup and every change of setup take `prep` minutes; each shot takes `per` minutes, or longer when its takes run longer
 function callPlan() { const c = callData(), { of } = setupGroups(), [h, m] = String(c.time || '08:00').split(':').map(Number);
@@ -7093,7 +7112,7 @@ function callPlan() { const c = callData(), { of } = setupGroups(), [h, m] = Str
   const rows = state.shots.map((s, i) => ({ s, i })).sort((a, b) => (a.s.order || 0) - (b.s.order || 0)).map(({ s, i }, r) => { const g = of[s.id];
     if (prev !== null && g !== prev) t += +c.prep || 0; prev = g; const at = t; t += Math.max(+c.per || 0, Math.ceil((s.dur || 3) * (s.takes || 1) / 60)); return { s, i, r, g, at }; });
   return { c, rows, end: t }; }
-function callDay(d) { if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return '미정'; const x = new Date(d + 'T00:00');
+function callDay(d) { if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return '미정'; const x = new Date(d + 'T00:00'); if (isNaN(x.getTime()) || x.getMonth() + 1 !== +d.slice(5, 7)) return '미정';
   return `${x.getFullYear()}년 ${x.getMonth() + 1}월 ${x.getDate()}일 (${'일월화수목금토'[x.getDay()]})`; }
 function callHtml() { const { c, rows, end } = callPlan(), sn = i => 'S' + String(i + 1).padStart(2, '0');
   const cast = castKeys().map(k => ({ k, rs: rows.filter(x => inShot(x.s, k)) })).filter(x => x.rs.length);
