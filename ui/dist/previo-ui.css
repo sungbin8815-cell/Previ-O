@@ -4108,3 +4108,4 @@
 .app.docked .drawer .ptab[data-tab="lens"] #fOut,.app.docked .drawer .ptab[data-tab="lens"] .bigval > .numedit{grid-row:1}
 .app.docked .drawer .ptab[data-tab="lens"] > .ax-c1-x > .ax-c1-rs{grid-row:1}
 .app.docked .drawer .ptab[data-tab="lens"] > .ax-c1-x > .ax-ring{grid-row:2}
+.app.docked .drawer .pane .ptab[data-tab="lens"]{row-gap:4px}
