@@ -1062,7 +1062,7 @@ const sheetSteps = () => phone.matches ? ['peek', 'half'] : SHEET_STEPS;
 const reTheme = () => { readColors(); buildStrip(); renderAll(); updateBoardIfOpen(); };
 const palGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, palSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 // the palette holds what the hand does in the views and what can be put in; properties live in the inspector on the right
-const PAL_GROUPS = [['fav', '즐겨찾기'], ['move', '선택·이동'], ['rotate', '회전'], ['camera', '카메라'], ['object', '오브젝트'], ['measure', '측정·표시']]; // adding lives on the right index (조명 · 세트)
+const PAL_GROUPS = [['fav', '즐겨찾기'], ['move', '선택·이동'], ['rotate', '회전'], ['camera', '카메라'], ['object', '오브젝트'], ['measure', '짓기·측정']]; // adding lives on the right index (조명 · 세트)
 const CMD_GROUPS = [['tool', '도구'], ['view', '보기'], ['shot', '샷'], ['export', '내보내기'], ['settings', '설정']];
 const PANE_NAME = { cam: '카메라', rig: '장비', light: '조명', set: '세트', person: '인물', shot: '샷' };
 const cmdOk = () => !phone.matches && $('#startScreen').hidden && $('#keyHelp').hidden && !fp && !seq && !placing;

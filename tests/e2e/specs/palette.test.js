@@ -4,15 +4,17 @@ const { open } = require('../lib/harness');
 const { blank } = require('../lib/start');
 const W = { viewport: { width: 1440, height: 900 } };
 const setup = async (pro = true) => { const r = await open(W); after(() => r.b.close()); await blank(r.p, pro); await r.p.evaluate(() => { const c = document.getElementById('coach'); if (c) c.hidden = true; }); return r; };
-const tool = (p, id) => p.evaluate(id => { const b = document.querySelector(`#palette [data-group]:not([data-group="fav"]) [data-tool="${id}"]`); return b ? { disabled: b.disabled, pressed: b.getAttribute('aria-pressed') } : null; }, id);
+const tool = (p, id) => p.evaluate(id => { const b = document.querySelector(`#palette [data-group]:not([data-group="fav"]) [data-tool="${id}"]`); return b ? { disabled: b.getAttribute('aria-disabled') === 'true', shown: !!b.offsetParent, pressed: b.getAttribute('aria-pressed') } : null; }, id);
 
 test('palette shows the tool groups in order', { timeout: 180_000 }, async () => {
   const { p, errs } = await setup();
   const g = await p.evaluate(() => [...document.querySelectorAll('#palette .pgroup')].filter(x => x.offsetParent).map(x => x.querySelector('.phead').textContent.trim()));
-  assert.deepEqual(g, ['선택·이동', '회전', '카메라', '오브젝트', '측정·표시']);
+  assert.deepEqual(g, ['선택·이동', '회전', '카메라', '오브젝트', '짓기·측정']);
   // adding lives on the right index (조명 · 세트); the palette holds the 180° line
   assert.equal(await p.evaluate(() => document.querySelectorAll('#palette [data-group="add"]').length), 0);
   assert.equal(await p.evaluate(() => !!document.querySelector('#palette [data-group="measure"] [data-tool="axis"]')), true);
+  // 짓기 (walls · floors · blocks) has its place on the palette again, first in its group
+  assert.equal(await p.evaluate(() => document.querySelector('#palette [data-group="measure"] .ptool').dataset.tool), 'build');
   assert.equal(await p.evaluate(() => document.getElementById('camBar').offsetParent), null);
   assert.deepEqual(errs, []);
 });
@@ -62,7 +64,7 @@ test('favourite added by right-click appears and survives reload', { timeout: 18
 test('favourites follow the tool state', { timeout: 180_000 }, async () => {
   const { p } = await setup();
   await p.evaluate(() => paletteFav('dup')); await p.waitForTimeout(200);
-  assert.equal(await p.evaluate(() => document.querySelector('#palette [data-group="fav"] [data-tool="dup"]').disabled), true);
+  assert.equal(await p.evaluate(() => document.querySelector('#palette [data-group="fav"] [data-tool="dup"]').getAttribute('aria-disabled')), 'true');
 });
 
 test('groups collapse; the palette itself always stays open', { timeout: 180_000 }, async () => {
@@ -71,4 +73,17 @@ test('groups collapse; the palette itself always stays open', { timeout: 180_000
   assert.equal(await p.evaluate(() => document.querySelector('#palette [data-group="camera"] [data-tool="fit"]').offsetParent), null);
   assert.equal(await p.evaluate(() => document.getElementById('paletteWidth')), null, 'no close / narrow button');
   assert.ok(await p.evaluate(() => document.getElementById('palette').getBoundingClientRect().width) > 120);
+});
+
+// a tool that can't be used now is not taken away: it stays greyed in its place and says why when pressed
+test('an unusable tool stays on the palette and tells why', { timeout: 180_000 }, async () => {
+  const { p, errs } = await setup();
+  const t = await tool(p, 'tape'); assert.equal(t.disabled, true); assert.equal(t.shown, true, 'still on the palette');
+  assert.match(await p.evaluate(() => document.querySelector('#palette [data-group="measure"] [data-tool="tape"]').title), /탑 화면에서 쓸 수 있어요/);
+  await p.click('#palette [data-group="measure"] [data-tool="tape"]', { force: true }); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => !!(tape && tape.on)), false, 'pressing it does nothing but explain');
+  assert.match(await p.evaluate(() => $('#toast').textContent), /탑 화면에서 쓸 수 있어요/);
+  await p.click('#palette [data-group="measure"] [data-tool="build"]'); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => build.on), true, '짓기 starts from the palette');
+  assert.deepEqual(errs, []);
 });
