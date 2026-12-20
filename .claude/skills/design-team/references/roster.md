@@ -23,6 +23,7 @@
 |---|---|---|---|---|---|
 | 취향 | 취향 | taste | taste-skill (Leonxlnx) | `design-taste-frontend` | |
 | 프런트 디자인 | 프런트 | frontend | `frontend-design` 플러그인 (Anthropic) | `frontend-design:frontend-design` | |
+| UI 프로 | 프로 | uipro | 저장소 스킬 `ui-ux-pro-max` (`.claude/skills/`) | `ui-ux-pro-max` | 프런트 디자인 자리가 비면(그 플러그인이 세션에 없으면) 이 자리가 취향의 맞수로 앉는다 |
 | 디자인 | 디자인 | design | `design` 플러그인 (Anthropic) | `design:design-critique`, `design:design-system`, `design:accessibility-review`, `design:ux-copy` | `design:design-handoff`: 개발 전달 명세 / `design:user-research`: 조사 계획·사용성 테스트 / `design:research-synthesis`: 조사 자료 종합 |
 | 감사 (2명, 대표 1명만 회의에 나온다) | 감사 | audit | `audit-suite` 플러그인 (Orbit) | 대표: `audit-suite:audit-as-design-eng`, `audit-suite:audit-as-ux-eng`, `audit-suite:audit-as-a11y-eng` / 보조: `audit-suite:emil-design-engineering`, `audit-suite:make-interfaces-feel-better`, `audit-suite:web-animation-design`, `audit-suite:web-design-guidelines` | |
 | 휴대폰 | 폰 | mobile | `mobile-app-design` 플러그인 (UXKIN) | `mobile-app-design:ios-screens`, `mobile-app-design:ios-review` | `mobile-app-design:ios-flows`: 여러 단계 흐름(첫 실행, 가입, 권한, 설정, 결제) |
