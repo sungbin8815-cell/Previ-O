@@ -15,8 +15,8 @@ test('보안: a shared link or project file cannot put markup into the page', { 
     location.hash = '#d=' + LZString.compressToEncodedURIComponent(JSON.stringify({ f: 'frameconti', v: SCHEMA, p: st })); }, PL);
   await p.waitForTimeout(2500);
   for (const [pn, tb] of [['cam', 'lens'], ['cam', 'fmt'], ['light'], ['set'], ['person'], ['shot']]) { await p.evaluate(([pn, tb]) => { openPane(pn); if (tb) paneTab(pn, tb); }, [pn, tb]); await p.waitForTimeout(300); }
-  for (const k of ['shot:memo', 'shot:order', 'shot:tech', 'cam:fmt']) { await p.evaluate(k => infoOpen(k), k); await p.waitForTimeout(300); }
-  await p.evaluate(() => { infoOpen(false); setView('board'); }); await p.waitForTimeout(1200); await p.evaluate(() => setView('edit')); await p.waitForTimeout(500);
+  for (const k of ['shot:memo', 'shot:order', 'shot:tech', 'shot:axis', 'cam:rig']) { await p.evaluate(k => { const [pn, tb] = k.split(':'); openPane(pn); paneTab(pn, tb); }, k); await p.waitForTimeout(300); }
+  await p.evaluate(() => setView('board')); await p.waitForTimeout(1200); await p.evaluate(() => setView('edit')); await p.waitForTimeout(500);
   assert.deepEqual(await p.evaluate(() => window.__hits), []);
   assert.equal(await p.evaluate(() => document.querySelectorAll('img[src="x"], svg[onload]').length), 0);
   // what people wrote is kept as written; the rest lost only the characters that make markup

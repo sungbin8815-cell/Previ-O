@@ -66,18 +66,18 @@ test('인물 동작 on an upright phone: a tab in the bottom bar and the small p
   await p.screenshot({ path: path.join(OUT, 'pose-phone.png') }); assert.deepEqual(errs, []);
 });
 
-test('upright phone: 샷 and 스토리보드 sit in the shot menu, the bottom bar keeps the tools', { timeout: 180_000 }, async () => {
+test('upright phone: the bottom bar is the five panels, 보드 is on the top bar, the shot menu keeps the shot actions', { timeout: 180_000 }, async () => {
   const { p, errs } = await start({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   const vis = sel => p.evaluate(sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 ? Math.round(r.top) : null; }, sel);
-  // 프로 on a phone: 샷 and 스토리보드 moved from the top bar into the shot ⋯ menu
+  // the shot ⋯ menu holds what is done to a shot (대본→컷 among them); 샷 settings are the bottom tab, 보드 the top bar
   await p.evaluate(() => $('#shotMore').click()); await p.waitForTimeout(300);
-  for (const n of ['샷 설정', '스토리보드로 보기']) assert.ok(await p.getByRole('menuitem', { name: n }).isVisible(), n + ' in the shot menu');
-  await p.getByRole('menuitem', { name: '샷 설정' }).click(); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => pane), 'shot');
-  await p.evaluate(() => openPane(null)); await p.waitForTimeout(300);
+  for (const n of ['전체 재생', '이 샷 복제', '대본으로 컷 만들기', '이 샷 삭제']) assert.ok(await p.getByRole('menuitem', { name: n }).isVisible(), n + ' in the shot menu');
+  await p.keyboard.press('Escape'); await p.evaluate(() => openPane(null)); await p.waitForTimeout(300);
   const bottom = await p.evaluate(() => [...document.querySelectorAll('#rail .ax-host, #rail > button')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.textContent.trim().replace(/\s+/g, '')));
-  assert.ok(!bottom.some(t => t.startsWith('샷') || t.startsWith('스토리보드')), bottom.join());
-  assert.ok(bottom.some(t => t.startsWith('인물')), bottom.join());
-  await p.evaluate(() => $('#topShot').click()); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => pane), 'shot');
+  const tabs = await p.evaluate(() => [...document.querySelectorAll('#rail .ax-host button')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.innerText.trim().replace(/\s*[A-Z]$/, '')));
+  assert.deepEqual(tabs, ['카메라', '조명', '세트', '인물', '샷'], bottom.join());
+  await p.locator('#rail .ax-host:has(+ [data-pane="shot"]) button').click(); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => pane), 'shot');
+  assert.ok(await vis('.ax-host[data-for="topBoard"] button') !== null, '보드 on the top bar');
   await p.evaluate(() => $('#topBoard').click()); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => view), 'board');
   await p.screenshot({ path: path.join(OUT, 'phone-topbar.png') }); assert.deepEqual(errs, []);
 });

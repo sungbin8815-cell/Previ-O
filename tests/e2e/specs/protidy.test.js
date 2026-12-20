@@ -28,7 +28,7 @@ test('프로 아래 줄: 타임라인 · 샷 · 「+ 샷」, 복제 · 삭제는
   const { p, errs } = await go(PC);
   for (const s of ['#tlHead', '#dupBtn', '#delBtn']) assert.equal(await p.evaluate(s => getComputedStyle(document.querySelector(s)).display, s), 'none', s);
   await p.getByRole('button', { name: '샷 메뉴' }).click(); await p.waitForTimeout(300);
-  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#shotMenu [role=menuitem]')].filter(b => b.offsetParent).map(b => b.textContent.trim())), ['이 샷 복제', '대본으로 컷 만들기', '이 샷 삭제']);
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#shotMenu [role=menuitem]')].filter(b => b.offsetParent).map(b => b.textContent.trim())), ['이 샷 복제', '이 샷 삭제']); // 대본→컷 is on the row itself
   assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('#shotMenu [data-go="#delBtn"]')).color), 'rgb(229, 103, 92)', 'delete still reads as danger');
   await p.getByRole('menuitem', { name: '이 샷 복제' }).click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => state.shots.length), 2);
   assert.deepEqual(errs, []);

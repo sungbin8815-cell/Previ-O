@@ -133,7 +133,8 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .jfoot{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 @media (max-width:520px){ .jgrid{grid-template-columns:84px minmax(0,1fr)} .bodymap{width:84px} }
 /* upright phones: 샷 and 스토리보드 live in the top bar; the bottom bar keeps the tools */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){ #rail :is(button[data-pane="shot"],#navBoard),#rail .ax-host:is(:has(+ button[data-pane="shot"]),[data-for="navBoard"]){display:none!important} }
+/* phones: five fixed tabs, the same as the computer's panels (카메라 · 조명 · 세트 · 인물 · 샷); the board is on the top bar, everything else in ☰ */
+@media (max-width:719px) and (orientation:portrait),(max-width:519px){ #rail #navBoard,#rail .ax-host[data-for="navBoard"]{display:none!important} }
 .posebar .psep{flex:none;width:1px;margin:6px 4px;background:var(--line)}
 .posebar button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .addgrid button.sunbtn::before{content:"☀";background:rgba(255,194,74,.2);color:#D9901A}
@@ -164,7 +165,7 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .xmenu{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 50px);right:12px;width:min(260px,calc(100vw - 24px));max-height:calc(var(--app-h,100dvh) - 70px);overflow-y:auto;border-radius:var(--r-3);padding:8px;display:flex;flex-direction:column}
 .xmenu[hidden]{display:none}
 .xmenu button{border:0;background:transparent;text-align:left;padding:8px 12px;font-size:var(--fs-2);color:var(--ink);}
-.xmenu button.warn{color:var(--warn)}
+.xmenu button.warn{color:var(--warn)} .xmenu button.danger{color:var(--danger-ink)}
 .xmenu .ver{margin:4px 12px 8px;font-family:var(--f-mono);font-size:var(--fs-1);color:var(--muted)}
 .specs .ver{border-color:transparent!important;opacity:.7}
 .xmenu hr{border:0;border-top:1px solid var(--line);margin:4px 8px}
@@ -1166,20 +1167,7 @@ details.fold[open] > summary::after{transform:rotate(-135deg)}
 details.fold[open]{display:flex;flex-direction:column;gap:12px}
 /* phone-only navigation entries */
 .navx{display:none}
-.moresheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
-.ms-back{position:absolute;inset:0;background:rgba(5,6,8,.6)}
-.ms-box{position:relative;width:min(520px,100%);background:var(--sheet);border:1px solid var(--line);border-bottom:0;border-radius:var(--r-3) var(--r-3) 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:16px;animation:slideUp .22s cubic-bezier(.2,.8,.2,1)}
-.ms-h{display:flex;align-items:center;justify-content:space-between;min-height:44px}
-.ms-h h3{margin:0;font-size:var(--fs-3);font-weight:600}
-.ms-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.ms-grid button{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:76px;justify-content:center;border:0;border-radius:var(--r-l);background:var(--raise);color:var(--ink);font-size:var(--fs-2);font-weight:500}
-.ms-grid button:hover{background:var(--raise2)}
-.ms-grid svg{width:22px;height:22px;stroke:var(--ink2);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.ms-list{display:flex;flex-direction:column;background:var(--raise);border-radius:var(--r-l);overflow:hidden}
-.ms-list button{display:flex;align-items:center;justify-content:space-between;min-height:50px;padding:0 16px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font-size:var(--fs-3);text-align:left}
-.ms-list button:last-child{border-bottom:0} .ms-list button:hover{background:var(--raise2)}
-.ms-list b{font:500 var(--fs-2) var(--f-mono);color:var(--accent)}
-/* phones: three tabs — 카메라 · 스토리보드 · 더보기; the other tools open from 더보기 and from the inspector tabs */
+/* phones: the rail is the five panel tabs along the bottom (drawn by the Astryx bridge); the questions ring sits in ☰ */
 @media (max-width:719px) and (orientation:portrait),(max-width:519px){
   .rail button[data-pane]:not([data-pane="cam"]),.rail .questb{display:none!important}
   .vtoggle{display:none}
@@ -1601,27 +1589,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .app.inspx .dh h3{font:600 13px var(--f-body);color:var(--ink)}
 .app.inspx .insptarget{display:none}
 .app.inspx #rail button[aria-pressed="true"],.app.inspx #rail .ax-host button[aria-pressed="true"]{box-shadow:inset 2px 0 0 var(--accent)}
-/* the windows for what is rarely touched (top bar 샷 정보) and the 180° line (beside the palette) */
-.infobtn{display:none}
-.dock{position:fixed;z-index:60;display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--line-strong);border-radius:6px;box-shadow:var(--sh-float);overflow:hidden}
-.dock[hidden]{display:none}
-.infopop{top:60px;right:12px;width:min(520px,calc(100vw - 24px));max-height:calc(var(--app-h,100dvh) - 84px)}
-.axispop{left:calc(var(--palw,168px) + 8px);width:320px;max-height:calc(var(--app-h,100dvh) - 100px)}
-.dockh{display:flex;align-items:stretch;justify-content:space-between;min-height:40px;padding:0 4px 0 8px;border-bottom:1px solid var(--line)}
-.dockh b{align-self:center;padding-left:4px;font:600 13px var(--f-body)}
-.dockh .xbtn{align-self:center}
-.infotabs{display:flex;gap:2px} .infotabs button{padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--ink2);font:600 12px var(--f-body);cursor:pointer}
-.infotabs button:hover{color:var(--ink)} .infotabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
-.dockb{overflow-y:auto;min-height:0}
-.dock .ptab.docked{display:flex;background:transparent;border:0;border-radius:0;box-shadow:none;padding:14px 16px 16px;gap:12px}
-.dock .ptab.docked[hidden]{display:none}
-.dock .ptab.docked > .psh{display:none}
-.dock .lh{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;column-gap:8px;min-height:36px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
-.dock .lh > .mini,.dock .lh > span:first-child{font:500 12px var(--f-body);color:var(--ink2)}
-.dock .lh:has(> label.axchk){display:flex;border-bottom:0} .dock .axchk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink)}
-.dock .field label{font:500 12px var(--f-body);color:var(--ink2)}
-.dock .sum{font:400 12px/1.5 var(--f-body);color:var(--muted)}
-@media (min-width:1000px) and (min-height:560px){ .infobtn{display:inline-flex} }
+
 /* rings take the whole row: the name and the value on one line, the ring under them */
 .drawer #nRuler,.drawer #ticks,.dock #nRuler,.dock #ticks{display:none}
 :is(.app.inspx,.app.docked) .drawer .ptab .lh:has(> input[type=range]),.dock .lh:has(> input[type=range]),:is(.app.inspx,.app.docked) .drawer .edit .xrow:has(> input[type=range]){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;row-gap:6px;padding:6px 0 8px}
@@ -2076,26 +2044,10 @@ html.simple .mc-main.home.v2 .hm-actions .hm-act[data-pro]{display:none!importan
 .app.docked #shotPickS .sprow button{flex:none;white-space:nowrap}
 /* moving chips: Korean names in the body face (the mono face spaces them wide), and a long one like 스테디캠·짐벌 wraps instead of spilling */
 #moves .chip small{font-family:var(--f-body);white-space:normal;overflow-wrap:anywhere;word-break:keep-all;line-height:1.15}
-/* 간편 모드 on a phone (html.lite, set by the app): the 3D view keeps only the view switch, folded to one button, full screen
+/* 간편 모드 on a phone (html.lite, set by the app): the 3D view keeps only the view switch (the same three-part switch as 프로), full screen
    and the camera preview. Shot chips and the floating camera tools step aside (the camera pane has the same tools);
    the hint toast sits below the top buttons instead of over them. */
-.modeopen{display:none}
-html.lite .modeopen{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 8px 0 12px;border:0;border-radius:var(--r-2);background:color-mix(in srgb,var(--sheet) 94%,transparent);box-shadow:var(--sh-float);color:var(--ink);font:600 var(--fs-2) var(--f-body);cursor:pointer}
-html.lite .modeopen svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-html.lite .modeopen .mo-i{display:inline-flex;color:var(--accent)}
-html.lite .modeopen .mo-c{color:var(--ink2);transition:transform .15s}
-html.lite .ov-tl.open .modeopen .mo-c{transform:rotate(180deg)}
 html.lite .ov-tl{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-html.lite #modeSeg,html.lite #modeSeg + .ax-host{display:none}
-.modemenu{display:none}
-html.lite .ov-tl.open .modemenu{display:flex;flex-direction:column;min-width:196px;padding:4px;border-radius:var(--r-2);background:var(--sheet);box-shadow:var(--sh-float)}
-.modemenu button{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
-.modemenu button svg{flex:none;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--ink2)}
-.modemenu button span{display:flex;flex-direction:column;gap:2px}
-.modemenu button b{font:600 var(--fs-2) var(--f-body)}
-.modemenu button small{font:400 var(--fs-1) var(--f-body);color:var(--muted)}
-.modemenu button[aria-checked="true"]{background:var(--surface2)}
-.modemenu button[aria-checked="true"] svg,.modemenu button[aria-checked="true"] b{color:var(--accent)}
 html.lite #stageInfo,html.lite #camBar{display:none}
 html.lite .ctools{display:flex}
 html.lite .ctools button svg{stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -2116,8 +2068,10 @@ html.lite #objBar .ax-host > *,html.lite #placeBar .ax-host > *{flex-direction:c
 /* 간편 on a phone: a shorter top bar and shot strip (the rest is in the shot ⋯ menu, 더보기 and the app menu) */
 .shotmore{display:none}
 html.lite .shotmore{display:inline-flex}
-html.lite :is(#topShot,#topBoard,#seqBtn,#dupBtn,#delBtn,#redoBtn:disabled){display:none}
-html.lite .app.boarding #topBoard{display:inline-flex} /* on the storyboard it is the way back to 3D */
+html.lite :is(#seqBtn,#dupBtn,#delBtn,#redoBtn:disabled){display:none} /* 보드 stays on the phone's top bar in both modes */
+/* 대본→컷 sits on the shot row of a wide screen; a phone has it in the shot menu (⌃) */
+.shotmenu [data-go="#scriptBtn"]{display:none}
+@media (max-width:719px) and (orientation:portrait),(max-width:519px){ #scriptBtn,.ax-host[data-for="scriptBtn"]{display:none!important} .shotmenu [data-go="#scriptBtn"]{display:flex} }
 .shotmenu{position:fixed;z-index:60;display:flex;flex-direction:column;min-width:200px;padding:4px;border-radius:var(--r-2);background:var(--sheet);box-shadow:var(--sh-float)}
 .shotmenu[hidden]{display:none}
 .shotmenu button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:500 var(--fs-2) var(--f-body);text-align:left;cursor:pointer}
@@ -2125,7 +2079,7 @@ html.lite .app.boarding #topBoard{display:inline-flex} /* on the storyboard it i
 .shotmenu button svg{flex:none;width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--ink2)}
 .shotmenu button.danger,.shotmenu button.danger svg{color:#E5675C}
 /* 간편 on a phone, the first time: the 「처음 할 일」 chip (top middle of the picture) and its list */
-.ov-start{top:8px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.ov-start{top:64px; /* under the view switch, which is the full three-part switch in 간편 too */ left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
 .app.boarding .ov-start{display:none}
 .st-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 10px 0 14px;border:0;border-radius:999px;background:color-mix(in srgb,var(--sheet) 94%,transparent);box-shadow:var(--sh-float);color:var(--ink);font:500 var(--fs-2) var(--f-body);white-space:nowrap;cursor:pointer}
 .st-chip b{color:var(--accent);font:600 var(--fs-2) var(--f-num)}
@@ -2152,20 +2106,14 @@ html.startopen .toast{top:auto;bottom:calc(140px + env(safe-area-inset-bottom,0p
 @layer app {
   /* 1. what a finger presses is at least 44px: the top bar buttons, ＋ 샷 and the shot menu */
   @media (max-width:719px) and (orientation:portrait),(max-width:519px){
-    .bar .ax-host:is([data-for="appMenuBtn"],[data-for="undoBtn"],[data-for="redoBtn"],[data-for="exportBtn"]) .astryx-button{min-width:44px;min-height:44px;margin-block:-3px}
+    .bar .ax-host:is([data-for="appMenuBtn"],[data-for="undoBtn"],[data-for="redoBtn"],[data-for="topBoard"],[data-for="exportBtn"]) .astryx-button{min-width:44px;min-height:44px;margin-block:-3px}
     .shots .ax-host:is([data-for="addBtn"],[data-for="shotMore"]) .astryx-button{min-width:44px;min-height:44px}
   }
   /* 2. 간편 on a phone: the camera sheet opens on the lens; its tool row comes after */
   html.lite .pane[data-pane="cam"] .ctools{order:2}
-  /* 3. one menu: ☰ folds into 더보기, which no longer repeats the bottom tabs */
-  html.lite .bar :is(#appMenuBtn,.ax-host[data-for="appMenuBtn"]){display:none!important}
-  html.lite .ms-grid{display:none}
-  .ms-list .liteonly{display:none} html.lite .ms-list .liteonly{display:flex}
-  .ms-list .danger{color:#E5675C} .ms-list .warn{color:#E5675C;font-weight:600}
   /* 4. no 프로 practice on the 간편 phone */
-  html.lite :is(.ms-list .litenot,#mcFocus){display:none!important}
+  html.lite :is(#appMenu .litenot,#mcFocus){display:none!important}
   /* 6. one way to learn at a time: the start list first, the tutorial after it */
-  html.lite #msQuest{display:none} html.lite.startlist .ms-list .msquest{display:none}
   /* 7. 내보내기 holds only export and share; the rest lives in 더보기 or the shot menu */
   html.lite #xMenu :is(#scriptBtn,#impFileBtn,#resetBtn,#updBtn,.ver,#resetBtn + hr,hr:has(+ #resetBtn),hr:has(+ #updBtn)){display:none}
   /* 8. plain words in 간편 */
@@ -2188,15 +2136,13 @@ html:not(.simple) .app.docked .ctools{padding-right:44px}
 /* the per-lens distance table folds, so the lens section is not pushed down */
 .cmpfold>summary{cursor:pointer;padding:6px 0;color:var(--muted);font-size:var(--fs-1);list-style-position:inside}
 .cmpfold>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-html.lite .shotmenu .smpro{display:none} /* 간편 has 샷 설정 in 더보기 */
 /* PC: 「+ 샷」 in the toolbar is the one way to add a shot */
 .card.add{display:none}
 @media (max-width:719px) and (orientation:portrait),(max-width:519px){
   /* phone monitor: the lens chip would cover the FPS / SHUTTER / IRIS line */
   .stage[data-mode="mon"] #stageInfo{display:none}
   html:not(.simple) .shotmore{display:inline-flex}
-  html:not(.simple) :is(#topShot,#topBoard,#seqBtn,#dupBtn,#delBtn){display:none}
-  html:not(.simple) .app.boarding #topBoard{display:inline-flex}
+  html:not(.simple) :is(#seqBtn,#dupBtn,#delBtn){display:none}
   html:not(.simple) #objBar #objName{flex:0 1 auto;max-width:96px;overflow:hidden;text-overflow:ellipsis}
 }
 /* ---------- 프로 간편화 2 (2026-12): short shot picker, one bottom row, one 「표시」 ---------- */
@@ -2216,15 +2162,15 @@ html:not(.simple) .tlhead{display:none}
 @media (min-width:720px),(orientation:landscape) and (min-width:520px){
   html:not(.simple) .shotmore{display:inline-flex}
   html:not(.simple) :is(#dupBtn,#delBtn){display:none}
-  html:not(.simple) .shotmenu :is([data-go="#topShot"],[data-go="#seqBtn"],[data-go="#topBoard"]){display:none} /* on screen already */
+  html:not(.simple) .shotmenu [data-go="#seqBtn"]{display:none} /* on screen already */
 }
 /* the picture's 3분할 / 폴스 become one 「표시」 (the guide menu with 폴스컬러 in it); with the views' title bars it sits there */
 html:not(.simple) :is(#gThirds,#gFC){display:none}
 .app.vpm #gShow{display:none}
 .vphead [data-vshow]{font-size:11px}
-.guidemenu button[data-gfc]{grid-column:1/-1;border-top:1px solid var(--line);border-radius:0;margin-top:4px}
+.guidemenu button:is([data-gfc],[data-glens]){grid-column:span 1;border-top:1px solid var(--line);border-radius:0;margin-top:4px} /* 폴스컬러 and 렌즈 격자 share one row */
 .guidemenu.wide{grid-template-columns:repeat(4,1fr);width:360px;padding:6px}
-.guidemenu.wide button{min-height:36px;padding:0 8px}
+.guidemenu.wide button{min-height:36px;padding:0 8px} .guidemenu.wide button:is([data-gfc],[data-glens]){grid-column:span 2}
 .guidemenu.wide .gm-row button{min-height:30px}
 
 /* ---------- 접근성 다듬기 (디자인 팀 2026-12-19): 라임 면 위 글자, 포커스 고리 한 벌, 누르는 영역 44px, 12px 하한, 토스트 층, 인쇄 잉크, 움직임 줄이기.
@@ -2280,7 +2226,7 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 /* 7. [감사-3·폰-1·취향-3·오라-4·디자인-3, 폰 r3 값] 누름 영역 44: `@media (pointer:coarse){ … }` 한 블록 */
 @media (pointer:coarse){
   /* (a) 기존 보정을 레이어 밖으로 */
-  .bar .ax-host:is([data-for="appMenuBtn"],[data-for="undoBtn"],[data-for="redoBtn"],[data-for="exportBtn"]) .astryx-button{min-width:44px;min-height:44px;margin-block:-3px}
+  .bar .ax-host:is([data-for="appMenuBtn"],[data-for="undoBtn"],[data-for="redoBtn"],[data-for="topBoard"],[data-for="exportBtn"]) .astryx-button{min-width:44px;min-height:44px;margin-block:-3px}
   .shots .ax-host:is([data-for="addBtn"],[data-for="shotMore"]) .astryx-button{min-width:44px;min-height:44px}
 
   /* (b) 붙은 대상: 보이는 36 + 간격 8 + 누름 44 */
@@ -2338,7 +2284,7 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 
 /* 11. [감사-4] 움직임 */
 @media (prefers-reduced-motion:reduce){
-  .ms-box,.fp-flash.on,.coach{animation:none}
+  .fp-flash.on,.coach{animation:none}
   .coach{transition:none}
   .fab,.modeseg button,.chip,.seg button,.ticks button,.addgrid button,.riglist button{transition:none}
 }

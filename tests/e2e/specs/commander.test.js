@@ -155,7 +155,7 @@ test('it does not open over the key guide, focus practice or playback', { timeou
 test('the reset item shows its confirm button', { timeout: 180_000 }, async () => {
   const { p } = await start();
   await p.keyboard.press('Control+k'); await p.keyboard.type('처음부터'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(() => !$('#xMenu').hidden && document.activeElement.id), 'resetBtn');
+  assert.equal(await p.evaluate(() => !$('#appMenu').hidden && document.activeElement.id), 'resetBtn');
   assert.equal(await p.evaluate(() => cmdItems().find(x => x.id === 'btn:resetBtn').name), '처음부터 새로 시작');
 });
 

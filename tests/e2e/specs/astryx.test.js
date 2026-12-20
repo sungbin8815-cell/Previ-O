@@ -22,7 +22,7 @@ test('shortcut, slider, kit, board and add shot through Astryx', { timeout: 180_
   await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.waitForTimeout(400);
   await p.click('#lensPick'); await p.click('#lensPanel .pkb[data-b="ARRI"]'); await p.click('#lensPanel .pki[data-id="sig"]'); await p.waitForTimeout(500);
   out.kit = await p.evaluate(() => $('#kitSel').value);
-  await p.evaluate(() => { infoOpen(false); openPane('cam'); paneTab('cam', 'lens'); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'lens'); }); await p.waitForTimeout(300);
   // board / edit switch and the export menu
   await p.getByRole('radio', { name: '보드' }).click(); await p.waitForTimeout(600); out.board = await p.evaluate(() => document.querySelector('#boardBtn').getAttribute('aria-pressed'));
   await p.getByRole('radio', { name: '편집' }).click(); await p.waitForTimeout(600);

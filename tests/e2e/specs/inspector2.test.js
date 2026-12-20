@@ -14,9 +14,9 @@ test('each tool on the index has its own sections, no 샷 | 씬 tabs', { timeout
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
   assert.equal(await shown(p, '#inspTabs'), false); assert.equal(await shown(p, '#dTabs'), false);
   assert.equal(await p.evaluate(() => [...document.querySelectorAll('#drawer .ptabs')].some(e => e.getBoundingClientRect().height > 0)), false, 'no tabs inside tabs');
-  assert.deepEqual(await secs(p), ['샷 크기 · 앵글', '렌즈', '초점', '노출', '무빙']);
+  assert.deepEqual(await secs(p), ['샷 크기 · 앵글', '렌즈', '초점', '노출', '카메라', '장비']);
   await p.screenshot({ path: path.join(OUT, 'insp2-shot.png') });
-  await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['무빙']);
+  await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['무빙', '가상선', '메모', '촬영 순서', '테크비즈']);
   await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['배치된 조명', '조명 추가', '시간 · 날씨']);
   await p.click('#rail [data-pane="set"]'); await p.waitForTimeout(300); const set = await secs(p);
   for (const n of ['공간', '배치된 가구', '가구 추가']) assert.ok(set.includes(n), set.join());
@@ -24,17 +24,14 @@ test('each tool on the index has its own sections, no 샷 | 씬 tabs', { timeout
   await p.screenshot({ path: path.join(OUT, 'insp2-scene.png') }); assert.deepEqual(errs, []);
 });
 
-test('rarely touched settings sit in the top bar window; the 180° line beside the palette', { timeout: 180_000 }, async () => {
+test('one address: memo, order, tech and the 180° line are sections of 샷, the camera body one of 카메라 (no windows)', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(true);
-  await p.locator('.ax-host[data-for="infoBtn"] button').click(); await p.waitForTimeout(300);
-  assert.equal(await shown(p, '#infoPop'), true);
-  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#infoTabs [data-info]')].map(b => b.textContent)), ['메모', '촬영 순서', '테크비즈', '카메라']);
-  await p.locator('#infoTabs [data-info="shot:memo"]').click(); await p.waitForTimeout(200);
-  await p.locator('#fAction').fill('창 안에서 쓴 액션'); await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(() => cur().action), '창 안에서 쓴 액션');
-  await p.keyboard.press('Escape'); await p.waitForTimeout(200); assert.equal(await shown(p, '#infoPop'), false);
-  await p.locator('#palette [data-tool="axis"]').click(); await p.waitForTimeout(300);
-  assert.equal(await shown(p, '#axisPop'), true); assert.equal(await shown(p, '#axShow'), true);
+  assert.equal(await p.evaluate(() => !!document.querySelector('#infoBtn, #infoPop, #axisPop')), false, 'no top-bar window');
+  await p.evaluate(() => { openPane('shot'); paneTab('shot', 'memo'); }); await p.waitForTimeout(400);
+  await p.locator('#fAction').fill('서랍에서 쓴 액션'); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => cur().action), '서랍에서 쓴 액션');
+  await p.evaluate(() => openPane(null)); await p.locator('#palette [data-tool="axis"]').click(); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => pane), 'shot'); assert.equal(await shown(p, '#axShow'), true);
   // phones: the same sections are back in their panels
   await p.setViewportSize({ width: 800, height: 400 }); await p.waitForTimeout(600);
   assert.equal(await p.evaluate(() => !!document.querySelector('.pane[data-pane="shot"] .ptab[data-tab="memo"]') && !!document.querySelector('.pane[data-pane="cam"] .ptab[data-tab="fmt"]')), true);
@@ -59,7 +56,7 @@ test('paneTab opens and shows its section', { timeout: 180_000 }, async () => {
   await p.evaluate(() => { openPane('cam'); paneTab('cam', 'expo'); }); await p.waitForTimeout(400);
   assert.ok((await p.evaluate(() => [...document.querySelectorAll('#drawer .psh[aria-expanded="true"]')].filter(h => h.getBoundingClientRect().height > 0).map(h => h.dataset.sec))).includes('cam:expo'));
   await p.evaluate(() => { openPane('shot'); paneTab('shot', 'tech'); }); await p.waitForTimeout(400);
-  assert.equal(await p.evaluate(() => !$('#infoPop').hidden && infoSel), 'shot:tech', 'a top-bar section opens its window');
+  assert.ok((await p.evaluate(() => [...document.querySelectorAll('#drawer .psh[aria-expanded="true"]')].filter(h => h.getBoundingClientRect().height > 0).map(h => h.dataset.sec))).includes('shot:tech'));
 });
 
 test('picking switches to the picked thing and back', { timeout: 180_000 }, async () => {
@@ -141,8 +138,7 @@ test('the shot picker belongs to the camera panel only', { timeout: 180_000 }, a
 // ---- camera-menu look: a short choice shows all its options; a long one is a value with ‹ › and its list ----
 test('a short choice and a catalogue\'s groups are chips, a long list a value with arrows', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(true);
-  await p.locator('.ax-host[data-for="infoBtn"] button').click(); await p.waitForTimeout(300);
-  await p.locator('#infoTabs [data-info="cam:fmt"]').click(); await p.waitForTimeout(400);
+  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.waitForTimeout(400);
   const chips = '.ax-host[data-for="aspectSeg"] .ax-chips';
   assert.equal(await shown(p, chips), true, '화면비 shows every option');
   await p.locator(`${chips} button`, { hasText: '4:3' }).click(); await p.waitForTimeout(300);
@@ -211,10 +207,10 @@ test('in three views the picked thing\'s bar sits on the tall 3D view, not on th
   assert.deepEqual(errs, []);
 });
 
-test('the camera pane names the rig and opens 장비 beside it', { timeout: 180_000 }, async () => {
+test('the camera view names the rig and opens 장비 in the camera panel', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(true);
   const tag = '.vpframe .vpopt [data-vrig]'; await p.waitForTimeout(500);
   assert.equal(await shown(p, tag), true); assert.match(await p.locator(tag).textContent(), /^장비 · /);
-  await p.click(tag); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => pane), 'rig');
+  await p.click(tag); await p.waitForTimeout(400); assert.deepEqual(await p.evaluate(() => [pane, paneTabSel.cam]), ['cam', 'rig']);
   assert.deepEqual(errs, []);
 });

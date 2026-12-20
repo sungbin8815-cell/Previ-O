@@ -1037,21 +1037,18 @@ const setSel = (sel, v) => { sel.value = v; sel.dispatchEvent(new Event('change'
 /* ---------- tool drawer: beside the stage on wide screens, a bottom sheet over it on phones ---------- */
 const PANES = { cam: '카메라', rig: '카메라 장비', light: '조명', set: '세트', person: '인물', shot: '샷' };
 // panes are split into tabs so each fits the screen without scrolling; each pane remembers its tab
-const paneTabSel = {};
-const INSP_SHOT = ['cam:lens', 'cam:focus', 'cam:expo', 'cam:dist', 'rig:*', 'person:pose', 'shot:move', 'shot:axis', 'shot:memo', 'shot:order', 'shot:tech'];
+const paneTabSel = { cam: 'lens' }; // the camera opens on the lens (its first tab, 샷 크기, is 프로 only)
+const INSP_SHOT = ['cam:lens', 'cam:focus', 'cam:expo', 'cam:dist', 'cam:rig', 'person:pose', 'shot:move', 'shot:axis', 'shot:memo', 'shot:order', 'shot:tech'];
 const INSP_SCENE = ['cam:fmt', 'light:sky', 'set:room', 'person:cast', 'light:placed', 'set:props'];
 // several sections can be open together; each view remembers which (a list, an old single key still reads)
 const openList = x => Array.isArray(x) ? x : x ? [x] : [];
 const inspOpenSet = (v, key, on = true) => { const l = openList(inspOpenK[v]).filter(k => k !== key); if (on && key) l.push(key); inspOpenK[v] = l; try { localStorage.setItem('previo.inspopen3', JSON.stringify(inspOpenK)); } catch (e) {} };
 // computers: the panel shows the sections of the tool picked on the right index (which stays on screen to switch at once);
-// what is rarely touched while working sits in the top bar's 샷 정보 window, the 180° line beside the palette
-const INSP_PANE = { cam: ['cam:dist', 'cam:lens', 'cam:focus', 'cam:expo', 'shot:move'], rig: ['rig:*'], light: ['light:placed', 'light:add', 'light:sky'], set: ['set:room', 'set:props', 'set:add'], person: ['person:cast', 'person:pose'], shot: ['shot:move'] };
-const INFO_SECS = ['shot:memo', 'shot:order', 'shot:tech', 'cam:fmt'], AXIS_SEC = 'shot:axis';
+// each section lives in one place, the same on a phone and a computer (no windows of their own)
+const INSP_PANE = { cam: ['cam:dist', 'cam:lens', 'cam:focus', 'cam:expo', 'cam:fmt', 'cam:rig'], light: ['light:placed', 'light:add', 'light:sky'], set: ['set:room', 'set:props', 'set:add'], person: ['person:cast', 'person:pose'], shot: ['shot:move', 'shot:axis', 'shot:memo', 'shot:order', 'shot:tech'] };
 const inspBase = () => pane || 'cam', inspList = () => inspFocus ? [inspFocus] : (INSP_PANE[pane] || []);
 const inspTabBtn = (p, t) => document.querySelector(`.pane[data-pane="${p}"] .ptabs button[data-tab="${t}"]`);
 const inspOk = (p, t) => { const rb = $(`#rail button[data-pane="${p}"]`); if (rb && rb.hasAttribute('data-pro') && !isPro()) return false; if (t === '*') return true; const b = inspTabBtn(p, t); return !!b && !(b.hasAttribute('data-pro') && !isPro()); };
-const dockHome = new Map(); // var: inspRender can run before this line
-const secEl = key => { const [p, t] = key.split(':'); return document.querySelector(`.ptab[data-tab="${t}"][data-sec-home="${key}"]`) || document.querySelector(`.pane[data-pane="${p}"] .ptab[data-tab="${t}"]`); };
 // phones: an open panel takes its own part of the screen (under the picture) instead of covering it,
 // so what a slider changes stays in view; computers keep the drawer docked on the right as before
 // the phone's settings sheet has three steps: 살짝 (a small part), 반 (half), 전체 (all); a tap on its grip goes to the next step and a
@@ -1078,8 +1075,7 @@ const lessonSnap = () => { const s = canon(() => cur()); return { xz: s.cam.x.to
 const vcamOK = () => coarse.matches && !!window.DeviceOrientationEvent;
 // helpers for the steps: rings on a panel's tool button or one of its tabs; checks that a panel / tab is open
 // on a computer the panel tabs are folding sections of the inspector: a step points at the section header (or, for a library, the palette tool)
-const TAB_LIB = { 'shot:axis': '#palette [data-tool="axis"]', 'shot:memo': '#infoBtn', 'shot:order': '#infoBtn', 'shot:tech': '#infoBtn', 'cam:fmt': '#infoBtn' };
-const RAIL = p => `#rail [data-pane="${p}"]`, TAB = (p, t) => `.pane[data-pane="${p}"] .ptabs [data-tab="${t}"], .app.inspx .psh[data-sec="${p}:${t}"]${TAB_LIB[p + ':' + t] ? ', ' + TAB_LIB[p + ':' + t] : ''}`;
+const RAIL = p => `#rail [data-pane="${p}"]`, TAB = (p, t) => `.pane[data-pane="${p}"] .ptabs [data-tab="${t}"], .app.inspx .psh[data-sec="${p}:${t}"]`;
 const onPane = p => () => pane === p, onTab = (p, t) => () => (pane === p || (inspX && inspSecShown(p, t))) && paneTabSel[p] === t;
 const eqNow = () => optics(cur()).eq, sizeNow = () => autoSize(cur(), optics(cur())), angNow = () => autoAngle(cur()).k;
 const lensEl = () => isPro() ? '#fRange' : '#fPresets';
@@ -1250,9 +1246,7 @@ const PHYS_LEN = { mf: '마운트면에서 렌즈 앞까지', all: '제조사 �
 const shellHM = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 const saveState = (t, cls = '') => { const el = $('#saveState'); if (!el) return; el.textContent = t; el.className = 'savest ' + cls; };
 // upright phones: 샷 and 스토리보드 sit in the top bar, so the bottom bar keeps only the tools
-const syncPhTop = () => { const on = phone.matches; $('#topShot').hidden = $('#topBoard').hidden = !on; };
-// 더보기: the tools that left the phone tab bar; each entry presses the original control
-const moreOpen = open => { $('#moreSheet').hidden = !open; $('#navMore').setAttribute('aria-expanded', open); if (open) { $('#msQuest').textContent = $('#questN') ? $('#questN').textContent : ''; } };
+const syncPhTop = () => { $('#topBoard').hidden = !phone.matches; $('#topShot').hidden = true; }; // phones: 보드 is always on the top bar; 샷 is a bottom tab now
 // two marked points (head top, lowest visible point) and what that point is → the same shape
 const PART_FRAC = { feet: 1, knee: 0.72, waist: 0.48, chest: 0.28, chin: 0.13 }, PART_SIZE = { knee: 'MLS', waist: 'MS', chest: 'MCU', chin: 'CU' };
 // the field camera's state: the chosen camera, lens and aspect (its own until "이 조합을 지금 샷에 쓰기"), the date and time, the place,
@@ -1332,7 +1326,7 @@ const guideSteps = () => { const ph = phone.matches;
     { t: '화면 바꾸기', p: '3D · 모니터(카메라에 찍히는 화면) · 탑(위에서 본 배치)을 오가요.', el: '#modeSeg' },
     { t: '카메라', p: '렌즈 · 초점 · 노출 · 거리 · 센서는 카메라 패널에 있어요.', el: '#rail button[data-pane="cam"]' },
     { t: '샷', p: '「＋ 샷」으로 컷을 더하고, 아래 줄에서 샷을 골라요. 화살표로 접을 수 있어요.', el: '#addBtn' },
-    ph ? { t: '더보기', p: '장비 · 조명 · 세트 · 샷 설정과 튜토리얼 · 촬영 계산기는 더보기에 있어요.', el: '#navMore' }
+    ph ? { t: '메뉴', p: '아래 탭은 카메라 · 조명 · 세트 · 인물 · 샷이에요. 홈 · 튜토리얼 · 촬영 계산기 · 현장 카메라는 ☰ 메뉴에 있어요.', el: '#appMenuBtn' }
        : inspOn() ? { t: '도구와 설정', p: '왼쪽 팔레트에서 도구를 고르고 인물 · 조명 · 가구를 더해요. 고른 것과 샷 · 씬의 설정은 오른쪽 패널에 있어요.', el: '#palette' }
-       : { t: '도구', p: '장비 · 조명 · 세트 · 샷 패널은 오른쪽 레일에 있어요.', el: '#rail' },
+       : { t: '도구', p: '카메라 · 조명 · 세트 · 인물 · 샷 패널은 오른쪽 레일에 있어요.', el: '#rail' },
     { t: '내보내기', p: '콘티 인쇄 · 링크 공유 · AI 프롬프트는 여기서 해요.', el: '#exportBtn' } ]; };

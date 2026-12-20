@@ -10,7 +10,7 @@ const SCRIPT = 'S#1. 카페 - 낮\n지수가 창가에 앉아 커피를 마신�
 test('script turns into shots: wide first, dialogue on the speaker, undo restores', { timeout: 240_000 }, async () => {
   const { p, errs } = await start();
   const n0 = await p.evaluate(() => state.shots.length);
-  await p.evaluate(() => xMenu(true)); await p.click('#scriptBtn'); await p.fill('#scriptText', SCRIPT); await p.waitForTimeout(200);
+  await p.locator('.ax-host[data-for="scriptBtn"] button').click(); await p.fill('#scriptText', SCRIPT); await p.waitForTimeout(200);
   const info = await p.textContent('#scriptInfo'); assert.match(info, /5컷 · 씬 2개 · 인물 지수, 민호/);
   await p.click('#scriptGo'); await p.waitForTimeout(500);
   const r = await p.evaluate(n0 => { const made = state.shots.slice(1, 6);
@@ -32,7 +32,7 @@ test('script parser: screenplay layout and replace', { timeout: 240_000 }, async
   const b = await p.evaluate(() => parseScript('INT. OFFICE - DAY\nJOHN\nWhere were you?\nMARY\n(quietly)\nOut.\n\nThe phone rings.'));
   assert.deepEqual(b.map(x => x.kind), ['scene', 'line', 'line', 'action']);
   assert.equal(b[2].who, 'MARY'); assert.equal(b[2].how, 'quietly'); assert.equal(b[2].say, 'Out.');
-  await p.evaluate(() => xMenu(true)); await p.click('#scriptBtn'); await p.fill('#scriptText', '지수: 안녕.\n민호: 응.'); await p.check('#scriptReplace'); await p.click('#scriptGo'); await p.waitForTimeout(400);
+  await p.evaluate(() => $('#scriptBtn').click()); await p.fill('#scriptText', '지수: 안녕.\n민호: 응.'); await p.check('#scriptReplace'); await p.click('#scriptGo'); await p.waitForTimeout(400);
   assert.deepEqual(await p.evaluate(() => state.shots.map(s => s.dialogue)), ['지수: 안녕.', '민호: 응.']);
   assert.deepEqual(errs, []);
 });

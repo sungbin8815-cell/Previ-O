@@ -3000,7 +3000,7 @@ function drawWorld() {
   if (showGrid && wDrag && wDrag.moved && !['orbit', 'pan', 'two'].includes(wDrag.t)) drawGridLabels(ctx, toC, scr, W, H);
   opts.after(ctx, toC, scr);
 }
-let showHeat = false, selObj = null, craneOn = false, camSel = false;
+let showHeat = false, showLensGrid = false, selObj = null, craneOn = false, camSel = false;
 let showGrid = true; let gridInfo = null, gizmoSpot = null;
 // how the camera is moved in the 3D and top views: 'free' = grab it and drag it over the floor (height kept), 'axis' = along the arrows
 let camMove = (() => { try { return localStorage.getItem('previo.cammove') || 'free'; } catch (e) { return 'free'; } })();
@@ -3716,7 +3716,7 @@ document.addEventListener('keydown', e => {
   if (k === '1' || k === '2' || k === '3') { setMode(['3d', 'mon', 'top'][+k - 1]); return; }
   if (k === 'v') { setMode(multi() ? (mode === '3d' ? 'top' : '3d') : { '3d': 'mon', mon: 'top', top: '3d' }[mode]); return; }
   if (k === 'b' && !monFocus()) { buildToggle(); return; }
-  if (PANE_KEY[k] && (isPro() || k !== 'r')) { openPane(pane === PANE_KEY[k] ? null : PANE_KEY[k]); return; }
+  if (PANE_KEY[k] && (isPro() || k !== 'r')) { const on = k === 'r' ? pane === 'cam' && paneTabSel.cam === 'rig' : pane === PANE_KEY[k]; openPane(on ? null : PANE_KEY[k]); return; }
   if (k === 'z' || k === 'x') { lensStep(k === 'x' ? 1 : -1); return; }
   if (k === 'g' && monFocus()) { guideMenu($('#guideMenu').hidden); return; }
   if (k === 'f' && monFocus() && isPro()) { $('#gFC').click(); return; }
@@ -3908,7 +3908,7 @@ function syncGuide() { if (!GUIDES.some(g => g[0] === showThirds)) showThirds = 
   const fc = $('#gFC').getAttribute('aria-pressed') === 'true';
   $('#guideMenu').innerHTML = GUIDES.map(([k, n]) => `<button role="menuitemradio" data-guide="${k}" aria-checked="${k === showThirds}">${n}</button>`).join('')
     + `<button data-gflip="1" ${showThirds === 'spiral' || showThirds === 'tri' ? '' : 'disabled'}>↻ 방향 돌리기</button>`
-    + (isPro() ? `<button role="menuitemcheckbox" data-gfc aria-checked="${fc}">폴스컬러 노출 표시</button>` : '')
+    + (isPro() ? `<button role="menuitemcheckbox" data-gfc aria-checked="${fc}">폴스컬러 노출 표시</button><button role="menuitemcheckbox" data-glens aria-checked="${showLensGrid}">렌즈 왜곡 격자</button>` : '')
     + `<div class="gm-row" role="group" aria-label="가이드 색">${GUIDE_COLS.map(([c, n]) => `<button data-gcol="${c}" aria-label="${n}" aria-pressed="${c === guideCol}" style="--c:${c}"></button>`).join('')}</div>`
     + `<div class="gm-row str" role="group" aria-label="선명도">${GUIDE_STR.map(([, , n], i) => `<button data-gstr="${i}" aria-pressed="${i === guideStr}">${n}</button>`).join('')}</div>`;
   try { localStorage.setItem('framecontis.guide', showThirds); localStorage.setItem('framecontis.guideflip', guideFlip); localStorage.setItem('framecontis.guidecol', guideCol); localStorage.setItem('framecontis.guidestr', guideStr); } catch (e) {} }
@@ -3927,7 +3927,7 @@ $('#gThirds').onclick = e => { e.stopPropagation(); guideMenu($('#guideMenu').hi
 $('#gShow').onclick = e => { e.stopPropagation(); guideMenu($('#guideMenu').hidden, e.currentTarget); };
 $('#guideMenu').addEventListener('click', e => { e.stopPropagation(); const g = e.target.closest('[data-guide]'), f = e.target.closest('[data-gflip]');
   const c = e.target.closest('[data-gcol]'), w = e.target.closest('[data-gstr]'); if (c) guideCol = c.dataset.gcol; if (w) guideStr = +w.dataset.gstr;
-  if (g) { showThirds = g.dataset.guide; guideMenu(false); } if (f) guideFlip = (guideFlip + 1) % 4; if (e.target.closest('[data-gfc]')) { $('#gFC').click(); guideMenu(false); } syncGuide(); drawMonitor(); });
+  if (g) { showThirds = g.dataset.guide; guideMenu(false); } if (f) guideFlip = (guideFlip + 1) % 4; if (e.target.closest('[data-gfc]')) { $('#gFC').click(); guideMenu(false); } if (e.target.closest('[data-glens]')) { showLensGrid = !showLensGrid; vsz = null; guideMenu(false); } syncGuide(); drawMonitor(); });
 document.addEventListener('click', () => { if (!$('#guideMenu').hidden) guideMenu(false); });
 syncGuide();
 function onPhoneTurn(e) { if (!vcam.on || e.alpha == null) return; const L = phoneLook(e), s = cur();
@@ -3942,7 +3942,9 @@ async function vcamToggle() { if (vcam.on) { vcam.on = false; removeEventListene
   toast('폰을 돌려 구도를 잡아 보세요. 다시 누르면 고정돼요');
   setTimeout(() => { if (vcam.on && !vcam.base) { vcamToggle(); toast('동작 센서 신호가 없어요 — 폰에서 다시 해 보세요'); } }, 1500); }
 $('#gVcam').onclick = vcamToggle;
-let showLensGrid = false;
+// 바닥 조도 히트맵 (프로): how much light reaches the floor, in the 3D and top views; switched in 조명 › 배치된 조명
+function syncHeatBtn() { const b = $('#heatBtn'); if (b) b.setAttribute('aria-pressed', showHeat); }
+$('#heatBtn').onclick = () => { showHeat = !showHeat; syncHeatBtn(); renderWorld(); renderAll(); };
 let aimT = 0;
 function aimPoint(s, k) { if (!s[k] || (k !== 'A' && !s[k].on)) return null; const sb = subjOf(s, k); return { x: sb.x, y: headY(s, sb) - (castOf(k).who === 'dog' ? 0 : 0.12), z: sb.z }; }
 function aimAt(k) { const s = cur(); if (k === 'B' && !s.B.on) return; if (s.afT !== k) s.afT = k; // the person aimed at is the one in focus and the one 샷 크기 frames
@@ -4536,7 +4538,7 @@ wide.addEventListener('change', () => syncTimeline());
 function updateSum() { syncStripCur(); syncTimeline(); const t = state.shots.reduce((a, s) => a + s.dur, 0), tt = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
   $('#sum').textContent = `${state.shots.length}컷 · ${tt}`;
   const sm = $('#sceneMeta'), full = [`${state.shots.length}컷 · 총 ${tt}`, todLabel(), `${fpsNow()}fps`, SENSOR().name.split(' (')[0], state.aspect, KIT().id === 'free' ? '자유 렌즈' : KIT().name].filter(Boolean).join(' · ');
-  sm.dataset.full = full; sm.title = full; sm.textContent = isPro() && !small() ? `${state.shots.length}컷 · 총 ${tt}` : full; } // 프로 PC: the long line lives in 샷 정보 and the tooltip
+  sm.dataset.full = full; sm.title = full; sm.textContent = isPro() && !small() ? `${state.shots.length}컷 · 총 ${tt}` : full; } // 프로 PC: the long line lives in the tooltip
 $('#strip').addEventListener('click', e => { const c = e.target.closest('.card[data-id]'); if (c) select(state.shots.findIndex(s => s.id === c.dataset.id)); });
 $('#strip').addEventListener('keydown', e => { const c = e.target.closest('.card[data-id]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); } });
 if (window.Sortable) Sortable.create($('#strip'), { animation: 150, handle: '.grip', filter: '.add', draggable: '.card[data-id]', ghostClass: 'sortable-ghost',
@@ -4646,7 +4648,8 @@ document.addEventListener('pointerdown', e => { if (!$('#xMenu').hidden && !e.ta
 // app menu: mode, tutorial, focus practice, calculators and key help (moved out of the export menu, which keeps only export)
 function appMenu(open = $('#appMenu').hidden) { $('#appMenu').hidden = !open; $('#appMenuBtn').setAttribute('aria-expanded', open); if (open) { xMenu(false); const r = $('#appMenuBtn').getBoundingClientRect(); Object.assign($('#appMenu').style, { left: Math.round(r.left) + 'px', right: 'auto' }); } }
 $('#appMenuBtn').onclick = () => appMenu();
-$('#appMenu').addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => appMenu(false), 0); });
+$('#appMenu').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.id !== 'resetBtn') setTimeout(() => appMenu(false), 0); });
+$('#appHome').onclick = () => $('#homeBtn').click(); $('#appScout').onclick = () => { appMenu(false); $('#scoutOpen').click(); };
 document.addEventListener('pointerdown', e => { if (!$('#appMenu').hidden && !e.target.closest('#appMenu,#appMenuBtn')) appMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#appMenu').hidden) { e.stopPropagation(); appMenu(false); $('#appMenuBtn').focus(); } }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#xMenu').hidden) { e.stopPropagation(); xMenu(false); $('#exportBtn').focus(); } }, true); // Esc closes the export menu before the panel
@@ -4709,7 +4712,7 @@ try { if (localStorage.getItem('framecontis.strip') === '0') { $('.shots').class
 let resetArm = null;
 $('#resetBtn').onclick = () => { const b = $('#resetBtn');
   if (!resetArm) { b.textContent = '모두 지울까요? 한 번 더'; b.classList.add('warn'); resetArm = setTimeout(() => { resetArm = null; b.textContent = '처음부터 새로 시작'; b.classList.remove('warn'); }, 3500); return; }
-  clearTimeout(resetArm); resetArm = null; b.textContent = '처음부터 새로 시작'; b.classList.remove('warn'); xMenu(false);
+  clearTimeout(resetArm); resetArm = null; b.textContent = '처음부터 새로 시작'; b.classList.remove('warn'); xMenu(false); appMenu(false);
   state.shots = [newShot({ f: roundF(35 * imageArea().iw / 36) })]; state.sel = 0; state.title = '새 씬';
   save(); buildStrip(); renderAll(); updateBoardIfOpen(); fitViewer('fit'); toast('빈 콘티로 시작합니다'); };
 
@@ -5092,7 +5095,7 @@ let pane = null;
 const deskQ = matchMedia('(min-width: 1000px) and (min-height: 560px)'), inspOn = () => deskQ.matches && !phone.matches;
 let inspFocus = null, inspFocusSel = false, inspCol = new Set(); try { inspCol = new Set(JSON.parse(localStorage.getItem('previo.inspcol') || '[]')); } catch (e) {}
 // sections open and close one by one; opening one leaves the others as they are. Each view remembers what is open.
-let inspOpenK = { cam: ['cam:dist', 'cam:lens'], rig: ['rig:*'], light: ['light:placed', 'light:add'], set: ['set:room'], person: ['person:cast'], shot: ['shot:move'] }; try { inspOpenK = { ...inspOpenK, ...JSON.parse(localStorage.getItem('previo.inspopen3') || '{}') }; } catch (e) {}
+let inspOpenK = { cam: ['cam:dist', 'cam:lens'], light: ['light:placed', 'light:add'], set: ['set:room'], person: ['person:cast'], shot: ['shot:move'] }; try { inspOpenK = { ...inspOpenK, ...JSON.parse(localStorage.getItem('previo.inspopen3') || '{}') }; } catch (e) {}
 // a folding header at the top of every section (and of the rig panel, which has no tabs)
 document.querySelectorAll('.pane[data-pane]').forEach(sec => { const p = sec.dataset.pane, tabs = [...sec.querySelectorAll('.ptabs button[data-tab]')];
   const mk = (key, label, host) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'psh'; h.dataset.sec = key; h.textContent = label; const c = inspCol.has(key); h.setAttribute('aria-expanded', !c); host.classList.toggle('pcollapsed', c); host.prepend(h); };
@@ -5100,32 +5103,12 @@ document.querySelectorAll('.pane[data-pane]').forEach(sec => { const p = sec.dat
   tabs.forEach(b => { const el = sec.querySelector(`.ptab[data-tab="${b.dataset.tab}"]`); if (el) mk(`${p}:${b.dataset.tab}`, cmdLabel(b), el); }); });
 // scroll the inspector itself (scrollIntoView would also move the page, which must never scroll)
 function inspScrollTo(h) { const db = $('#drawer .db'); if (!db || !h) return; db.scrollTop += h.getBoundingClientRect().top - db.getBoundingClientRect().top; if (scrollX || scrollY) scrollTo(0, 0); }
-function inspSecShown(p, t) { const key = `${p}:${t}`; if (docked) { if (INFO_SECS.includes(key)) return !$('#infoPop').hidden && infoSel === key; if (key === AXIS_SEC) return !$('#axisPop').hidden; }
+function inspSecShown(p, t) { const key = `${p}:${t}`;
   const h = document.querySelector(`.psh[data-sec="${p}:${t}"]`), host = h && h.parentElement; return !!host && host.classList.contains('insp-on') && !host.classList.contains('pcollapsed') && host.getBoundingClientRect().height > 0; }
 function inspFold(key, open, keep = true) { const h = document.querySelector(`.psh[data-sec="${key}"]`); if (!h) return; const host = h.parentElement, c = open === undefined ? !host.classList.contains('pcollapsed') : !open;
   host.classList.toggle('pcollapsed', c); h.setAttribute('aria-expanded', !c); if (!keep) return; if (c) inspCol.add(key); else inspCol.delete(key); try { localStorage.setItem('previo.inspcol', JSON.stringify([...inspCol])); } catch (e) {} }
 var inspWas = '', inspX = false, inspQuiet = false; // var: syncInspTarget can run first
-// the docked sections move into their windows on a computer and back into their panels on a phone (same nodes, same listeners)
-var docked = false, infoSel = 'shot:memo'; function dockSecs(on) { if (on === docked) return; docked = on;
-  [...INFO_SECS, AXIS_SEC].forEach(key => { const el = secEl(key); if (!el) return; el.dataset.secHome = key;
-    if (on) { if (!dockHome.has(key)) { const mark = document.createComment('dock ' + key); el.before(mark); dockHome.set(key, mark); } (key === AXIS_SEC ? $('#axisBody') : $('#infoBody')).append(el); el.classList.add('docked'); }
-    else { const mark = dockHome.get(key); if (mark) mark.after(el); el.classList.remove('docked'); el.hidden = true; } });
-  if (!on) { infoOpen(false); axisOpen(false); } }
-function infoTabsBuild() { $('#infoTabs').innerHTML = INFO_SECS.filter(k => { const [p, t] = k.split(':'); return inspOk(p, t); }).map(k => { const [p, t] = k.split(':'), b = inspTabBtn(p, t);
-  return `<button type="button" role="tab" data-info="${k}" aria-selected="${k === infoSel}">${b ? cmdLabel(b) : t}</button>`; }).join(''); }
-function infoOpen(key) { const pop = $('#infoPop'); if (key === false) { pop.hidden = true; $('#infoBtn').setAttribute('aria-expanded', 'false'); return; }
-  if (!docked) return; if (typeof key === 'string') infoSel = key; const ok = INFO_SECS.filter(k => { const [p, t] = k.split(':'); return inspOk(p, t); }); if (!ok.includes(infoSel)) infoSel = ok[0];
-  axisOpen(false); infoTabsBuild(); INFO_SECS.forEach(k => { const el = secEl(k); if (el) el.hidden = k !== infoSel; }); const [p, t] = infoSel.split(':'); paneTabSel[p] = t;
-  pop.hidden = false; $('#infoBtn').setAttribute('aria-expanded', 'true'); if (infoSel === 'shot:order') syncOrder(); if (infoSel === 'shot:tech') syncTech(); }
-function axisOpen(on) { const pop = $('#axisPop'); if (!on) { pop.hidden = true; return; } if (!docked) return; infoOpen(false); const el = secEl(AXIS_SEC); if (el) el.hidden = false; paneTabSel.shot = 'axis';
-  const b = document.querySelector('#palette [data-tool="axis"]'), r = b && b.getBoundingClientRect(); pop.style.top = Math.round(r ? Math.min(r.top, innerHeight - 320) : 120) + 'px'; pop.hidden = false; }
-$('#infoBtn').addEventListener('click', e => { e.stopPropagation(); $('#infoPop').hidden ? infoOpen(true) : infoOpen(false); });
-$('#infoTabs').addEventListener('click', e => { const b = e.target.closest('[data-info]'); if (b) infoOpen(b.dataset.info); });
-$('#infoClose').onclick = () => { infoOpen(false); $('#infoBtn').focus(); }; $('#axisClose').onclick = () => axisOpen(false);
-document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('#infoPop').hidden) { e.stopImmediatePropagation(); infoOpen(false); $('#infoBtn').focus(); } else if (!$('#axisPop').hidden) { e.stopImmediatePropagation(); axisOpen(false); } }, true);
-document.addEventListener('pointerdown', e => { if (!$('#infoPop').hidden && !e.target.closest('#infoPop, #infoBtn, .ax-host[data-for="infoBtn"], [role="listbox"], [role="option"]')) infoOpen(false);
-  if (!$('#axisPop').hidden && !e.target.closest('#axisPop, #palette, [role="listbox"], [role="option"]')) axisOpen(false); });
-function inspRender() { const on = inspOn(); $('#app').classList.toggle('inspx', on); dockSecs(on);
+function inspRender() { const on = inspOn(); $('#app').classList.toggle('inspx', on);
   if (!on && inspX) { inspX = false; document.querySelectorAll('.pane[data-pane]').forEach(x => { x.hidden = x.dataset.pane !== pane; if (x.querySelector('.ptabs')) paneTab(x.dataset.pane, paneTabSel[x.dataset.pane]); }); } // back to the tabbed sheet
   if (!on || !pane) return; inspX = true; const list = inspList(), v = inspFocus ? 'focus' : inspBase();
   document.querySelectorAll('#drawer .pane[data-pane]').forEach(sec => { const p = sec.dataset.pane, mine = list.filter(x => x.startsWith(p + ':') && inspOk(p, x.split(':')[1]));
@@ -5144,11 +5127,11 @@ function inspRender() { const on = inspOn(); $('#app').classList.toggle('inspx',
   $('#drawerTitle').textContent = inspTitle(); syncInspTarget(); }
 function inspTitle() { const v = inspFocus ? 'focus' : inspBase(), sn = `S${String(state.sel + 1).padStart(2, '0')}`; return v !== 'focus' ? (['cam', 'rig', 'shot'].includes(v) ? `${PANES[v]} · ${sn}` : PANES[v]) : inspFocusSel ? inspTargetName() : (document.querySelector(`.psh[data-sec="${inspFocus}"]`) || {}).textContent || ''; }
 // a section asked for by name (palette, commander, tutorial): opened and scrolled to inside its view, or shown alone when it is in no view
-function inspShow(p, t) { if (inspQuiet || !inspOn()) return; const key = `${p}:${t}`; if (INFO_SECS.includes(key)) { paneTabSel[p] = t; return infoOpen(key); } if (key === AXIS_SEC) { paneTabSel[p] = t; return axisOpen(true); }
+function inspShow(p, t) { if (inspQuiet || !inspOn()) return; const key = `${p}:${t}`;
   if (!pane) return; const base = INSP_PANE[pane] || [];
   paneTabSel[p] = t; // the tutorial and the 3D focus planes read the asked-for section from here too
   if (key === inspFocus) {} else if (base.includes(key)) { inspFocus = null; inspFocusSel = false; } else { inspFocus = key; inspFocusSel = false; } // an explicit ask beats the picked view
-  if (!inspFocus) inspOpenSet(inspBase(), key, true); inspRender(); inspFold(key, true, false); infoOpen(false); const h = document.querySelector(`.psh[data-sec="${key}"]`); if (h) requestAnimationFrame(() => { inspScrollTo(h); }); }
+  if (!inspFocus) inspOpenSet(inspBase(), key, true); inspRender(); inspFold(key, true, false); const h = document.querySelector(`.psh[data-sec="${key}"]`); if (h) requestAnimationFrame(() => { inspScrollTo(h); }); }
 // what is picked decides the view: a light, a person or an object shows just its section; nothing picked goes back to the shot
 function inspSelect() { if (!inspOn()) return; const k = selObj ? (selObj.kind === 'light' ? 'light:placed' : selObj.kind === 'subj' ? null : 'set:props') : null; if (selObj && selObj.kind === 'subj') { inspFocus = null; inspFocusSel = false; inspRender(); return; }
   if (k) { inspFocus = k; inspFocusSel = true; } else if (inspFocusSel) { inspFocus = null; inspFocusSel = false; } inspRender(); }
@@ -5175,7 +5158,8 @@ function sheetStage(st) { const app = $('#app'); if (!st) return app.dataset.she
   g.addEventListener('touchend', e => e.preventDefault(), { passive: false });
   g.addEventListener('click', e => { if (e.detail === 0) { const ss = sheetSteps(); sheetStage(ss[(ss.indexOf(sheetStage()) + 1) % ss.length]); } }); } // Enter / Space
 function placeDrawer() { $('#drawer').style.bottom = ''; $('#app').classList.toggle('docked', !!pane && phone.matches); }
-function openPane(p) { const mini = false; if (p === 'person' && selObj && selObj.kind === 'subj') poseK = castK = selObj.k; if (p === 'person') poseSig = ''; if (p && !pane && small()) { let st = 'peek'; if (!phone.matches) try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && phone.matches); $('#app').classList.toggle('paneon', !!p && !mini); 
+function openPane(p) { if (p === 'rig') { openPane('cam'); paneTab('cam', 'rig'); return; } // 장비 is a tab of the camera now (old callers and the R key still ask for it by name)
+  const mini = false; if (p === 'person' && selObj && selObj.kind === 'subj') poseK = castK = selObj.k; if (p === 'person') poseSig = ''; if (p && !pane && small()) { let st = 'peek'; if (!phone.matches) try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && phone.matches); $('#app').classList.toggle('paneon', !!p && !mini); 
   document.querySelectorAll('.pane').forEach(x => x.hidden = x.dataset.pane !== p);
   if (p === 'person') syncPose();
   document.querySelectorAll('#rail button').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === p)); $('#topShot').setAttribute('aria-pressed', p === 'shot');
@@ -5247,7 +5231,7 @@ function palTools() {
     { id: 'edit', group: 'object', name: '편집', icon: svgOf('#oEdit'), run: press('#oEdit'), on: () => objSel() && !$('#oEdit').hidden, why: '물체를 먼저 고르세요' },
     { id: 'build', group: 'measure', name: '짓기 (벽 · 바닥 · 블록)', icon: svgOf('#buildBtn'), run: press('#buildBtn'), on: () => mode !== 'mon', why: '모니터 화면에서는 쓸 수 없어요', active: () => build.on },
     { id: 'tape', group: 'measure', name: '줄자 (탑 화면)', icon: svgOf('#tapeBtn'), run: press('#tapeBtn'), on: () => mode === 'top', why: '탑 화면에서 쓸 수 있어요', active: () => !!(tape && tape.on) },
-    { id: 'axis', group: 'measure', name: '가상선', icon: ic('<path d="M3 17L21 7"/><circle cx="8" cy="9" r="2"/><circle cx="16" cy="15" r="2"/>'), run: () => { if (!docked) { openPane('shot'); paneTab('shot', 'axis'); return; } axisOpen($('#axisPop').hidden); }, active: () => !$('#axisPop').hidden },
+    { id: 'axis', group: 'measure', name: '가상선', icon: ic('<path d="M3 17L21 7"/><circle cx="8" cy="9" r="2"/><circle cx="16" cy="15" r="2"/>'), run: () => { openPane('shot'); paneTab('shot', 'axis'); }, active: () => pane === 'shot' && (inspOn() ? inspSecShown('shot', 'axis') : paneTabSel.shot === 'axis') },
     { id: 'path', group: 'measure', name: '인물 동선', icon: ic('<path d="M4 18c3-6 5 2 8-4s5-4 8-8"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="6" r="1.5"/>'), run: press('#kfAdd') },
   ];
 }
@@ -5317,8 +5301,8 @@ function cmdItems() { const out = [], add = it => { try { if (!it.on || it.on())
   const menu = (root, group) => root && root.querySelectorAll('button').forEach(b => { const id = b.id || (b.dataset.engtab ? 'calc' : ''); if (!id || id === 'uiModeBtn' || !cmdUsable(b, root)) return;
     const g = ['resetBtn', 'updBtn'].includes(id) ? 'settings' : group, k = id === 'keysBtn' ? '?' : undefined;
     const name = id === 'resetBtn' ? '처음부터 새로 시작' : cmdLabel(b).replace(/\s*\(\?\)$/, '');
-    // reset asks to be pressed twice and copy can fall back to a text box: both answer inside the export menu, so it opens first
-    const run = id === 'resetBtn' ? () => { xMenu(true); b.click(); b.focus(); } : id === 'copyBtn' ? () => { xMenu(true); b.click(); setTimeout(() => { if ($('#copyFallback').hidden) xMenu(false); }, 400); } : () => b.click();
+    // reset asks to be pressed twice (inside ☰) and copy can fall back to a text box (inside 내보내기): their menu opens first
+    const run = id === 'resetBtn' ? () => { appMenu(true); b.click(); b.focus(); } : id === 'copyBtn' ? () => { xMenu(true); b.click(); setTimeout(() => { if ($('#copyFallback').hidden) xMenu(false); }, 400); } : () => b.click();
     add({ id: 'btn:' + id, group: g, name, key: k, run }); });
   menu($('#xMenu'), 'export'); menu($('#appMenu'), 'settings');
   add({ id: 'btn:uiModeBtn', group: 'settings', name: pro ? '간편 모드로 바꾸기' : '프로 모드로 바꾸기', words: '간편 프로 모드', run: click('#uiModeBtn') });
@@ -5486,8 +5470,8 @@ function lessons() { const touch = coarse.matches, pro = isPro(), CLOSE = () => 
     { id: 'c7', t: '장비 · 달리 인', steps: [
       ...(pro ? [] : [{ t: '프로 모드', p: '장비 · 노출은 프로 모드 기능이에요. 「프로 모드로」를 눌러요.', act: { label: '프로 모드로', fn: () => setUiMode('pro') }, el: '#coachAct', test: () => isPro() }]),
       { t: '샷 추가', p: '「＋ 샷」으로 네 번째 컷을 만들어요.', el: '#addBtn', go: CLOSE, test: q => state.shots.length > q.shots },
-      { t: '장비 패널', p: '도구에서 「장비」를 눌러요.', el: RAIL('rig'), go: () => { if (mode === 'mon') setMode('3d'); }, test: onPane('rig') },
-      { t: '달리', p: '「이동」 묶음에서 달리를 골라요.', el: '#rigList', go: TPANE('rig'), test: () => /^dolly/.test(cur().rig || '') },
+      { t: '장비', p: '카메라에서 「장비」 탭을 눌러요.', el: TAB('cam', 'rig'), go: TPANE('cam'), test: onTab('cam', 'rig') },
+      { t: '달리', p: '「이동」 묶음에서 달리를 골라요.', el: '#rigList', go: TPANE('cam', 'rig'), test: () => /^dolly/.test(cur().rig || '') },
       { t: '샷 패널', p: '도구에서 「샷」을 눌러요.', el: RAIL('shot'), test: onPane('shot') },
       { t: '달리 인', p: '무빙에서 「달리 인」을 골라요.', el: '#moves', go: TPANE('shot', 'move'), test: () => cur().move === 'dollyin' },
       { t: '끝 고르기', p: '위의 「끝」을 눌러요.', el: '#kfSeg', go: () => { CLOSE(); if (mode !== '3d') setMode('3d'); }, test: () => kf === 'end' },
@@ -5498,7 +5482,7 @@ function lessons() { const touch = coarse.matches, pro = isPro(), CLOSE = () => 
     { id: 'c8', t: '크레인 업', steps: [
       { t: '샷 추가', p: '「＋ 샷」으로 다섯 번째 컷을 만들어요.', el: '#addBtn', go: CLOSE, test: q => state.shots.length > q.shots },
       { t: '크레인 무빙', p: '무빙에서 「크레인 업」을 골라요.', el: '#moves', go: TPANE('shot', 'move'), test: () => cur().move === 'crane' },
-      { t: '지미집', p: '장비에서 지미집이나 텔레크레인을 골라요.', el: '#rigList', go: TPANE('rig'), test: () => isCrane(RIG(cur().rig)) },
+      { t: '지미집', p: '장비에서 지미집이나 텔레크레인을 골라요.', el: '#rigList', go: TPANE('cam', 'rig'), test: () => isCrane(RIG(cur().rig)) },
       { t: '끝 고르기', p: '위의 「끝」을 눌러요. 크레인이 다 올라간 모습을 정할 거예요.', el: '#kfSeg', go: () => { CLOSE(); if (mode !== '3d') setMode('3d'); }, test: () => kf === 'end' },
       { t: '크레인 잡기', p: '3D에서 크레인 팔을 눌러요.', elFn: () => '#world', test: () => craneOn },
       { t: '붐 올리기', p: '붐 ▲를 눌러 팔을 올려요.', el: '#craneBar .toolbar', test: q => lessonSnap().cam !== q.cam } ] },
@@ -5587,7 +5571,7 @@ $('#addBtn').onclick = addShot;
 $('#seqBtn').onclick = () => playSeq(); $('#animStop').onclick = () => stopSeq();
 // switching mode: the class shows / hides what each mode has, open tabs fall back to ones the mode shows
 function setUiMode(m, quiet) { uiMode = m; try { localStorage.setItem('framecontis.uimode', m); } catch (e) {} document.documentElement.classList.toggle('simple', m === 'simple');
-  if (m === 'simple') { if (showFC) $('#gFC').click(); if (pane === 'rig') openPane(null); }
+  if (m === 'simple') { if (showFC) $('#gFC').click(); if (pane === 'cam' && paneTabSel.cam === 'rig') paneTab('cam'); }
   inspQuiet = true; document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane)); inspQuiet = false; if (inspX && pane) inspRender(); syncUiMode(); vsz = null; renderAll(); if (typeof mcSync === 'function') mcSync(); syncLite();
   if (!quiet) toast(m === 'simple' ? '간편 모드: 앵글 · 위치 · 세트에 집중해요' : '프로 모드: 렌즈 키트 · 노출 · 조명 장비까지 모두 보여요'); }
 $('#uiModeBtn').onclick = () => { xMenu(false); setUiMode(isPro() ? 'simple' : 'pro'); };
@@ -5751,7 +5735,7 @@ function normalizeState() { state = cleanData(state); if (!plainObj(state)) stat
   state.sel = clamp(state.sel | 0, 0, state.shots.length - 1); state.schema = SCHEMA;
 }
 function afterLoad() { vpForget();
-  selObj = null; placing = null; showHeat = false; if (gl) gl.keys = {}; cellCache = { key: '', cells: null };
+  selObj = null; placing = null; showHeat = false; syncHeatBtn(); if (gl) gl.keys = {}; cellCache = { key: '', cells: null };
   if (mode !== '3d') setMode('3d'); setView('edit'); openPane(vpRoom() ? 'cam' : null); // computers open the settings panel from the start (user decision); phones start closed
   buildTicks(); buildStrip(); wsz = sizeWorld(); vsz = null; fitViewer(true); renderAll(); histReset(); syncShared();
 }
@@ -6456,7 +6440,7 @@ $('#engModal').addEventListener('click', e => { const h = e.target.closest('h4[d
     clearMeas: () => { delete LIGHT_MEAS[eng.fx]; try { localStorage.setItem('previo.lightmeas', JSON.stringify(LIGHT_MEAS)); } catch (x) {} engFixRef(); engRender(); } })[d.eact]?.(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#engModal').hidden) { e.stopPropagation(); engClose(); } }, true);
 document.addEventListener('click', e => { const b = e.target.closest('[data-engtab]'); if (!b) return; if (b.closest('#xMenu')) xMenu(false); engOpen(b.dataset.engtab); });
-/* ---------- app shell (2026-11-13 redesign): save status, phone navigation (카메라 · 스토리보드 · 더보기), inspector tabs,
+/* ---------- app shell (2026-11-13 redesign): save status, phone navigation (five panel tabs; 보드 on the top bar), inspector tabs,
    full-screen viewport, resizable inspector. Everything here presses or wraps the app's existing controls; no feature
    logic lives here, so every route to a tool that existed before still works. ---------- */
 { const put = store.put.bind(store);
@@ -6476,8 +6460,6 @@ $('#topBoard').onclick = () => $('#navBoard').click();
 // a tool tab pressed while the storyboard is showing goes back to the set first
 $('#rail').addEventListener('click', e => { if (view === 'board' && e.target.closest('button[data-pane]')) setView('edit'); }, true);
 $('#dTabs').addEventListener('click', e => { const b = e.target.closest('[data-dpane]'); if (b && b.dataset.dpane !== pane) openPane(b.dataset.dpane); });
-document.querySelectorAll('#moreSheet [data-icon]').forEach(s => { const svg = $(`#rail button[data-pane="${s.dataset.icon}"] svg`); if (svg) s.innerHTML = svg.outerHTML; });
-$('#navMore').onclick = () => moreOpen($('#moreSheet').hidden);
 // numbers in the panels can be typed: tapping a slider's value (or the big lens value) puts a number field in its place.
 // Enter or leaving the field applies it through the slider itself (clamped to its range), Esc cancels, an empty field changes nothing.
 function numRange(out) { if (out.id === 'fOut') return $('#fRange'); const r = out.previousElementSibling; if (!r || !r.matches('input[type=range]')) return null;
@@ -6594,8 +6576,6 @@ $('#drawer').addEventListener('click', e => { if (e.target.closest('[data-sphoto
 // the camera sheet's tool row presses the camera tools themselves (phone)
 $('#drawer').addEventListener('click', e => { const b = e.target.closest('.ctools [data-proxy]'); if (!b) return; const t = $(b.dataset.proxy); if (t) t.click(); syncCtools(); });
 function syncCtools() { document.querySelectorAll('.ctools [data-proxy]').forEach(b => { const t = $(b.dataset.proxy); b.disabled = !!(t && t.disabled); b.hidden = !t || t.hidden || (b.disabled && b.dataset.proxy === '#aimB' && document.documentElement.classList.contains('lite')); const pr = t && t.getAttribute('aria-pressed'); if (pr) b.setAttribute('aria-pressed', pr); else b.removeAttribute('aria-pressed'); }); }
-$('#moreSheet').addEventListener('click', e => { if (e.target.closest('[data-msclose]')) return moreOpen(false);
-  const b = e.target.closest('[data-proxy]'); if (!b) return; const t = document.querySelector(b.dataset.proxy); moreOpen(false); if (t) setTimeout(() => t.click(), 0); }); // after this tap has finished, so menus that close on an outside tap stay open
 /* ---------- 현장 카메라 (phones, pro): the phone's camera seen through the chosen camera + lens frame, with the real sun ----------
    The frame is the chosen camera's image area at the project's aspect; the phone picture is scaled so both share one angle scale
    (pixels per unit of tan), so what lies inside the frame is what that camera and lens would see from here. Wider than the phone:
@@ -7056,14 +7036,14 @@ function scClose() { if (!sc.on) return; scRecStop(); sc.on = false; cancelAnima
   document.documentElement.classList.remove('scouting');
   try { if (sc.fs && document.fullscreenElement && !$('#app').classList.contains('fullscr')) document.exitFullscreen().catch(() => {}); } catch (e) {} sc.fs = false;
   try { if (screen.orientation && screen.orientation.lock && matchMedia('(display-mode: standalone)').matches) screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
-  const n = sc.from && sc.from.isConnected ? sc.from : $('#navMore'); if (n) n.focus(); }
+  const n = sc.from && sc.from.isConnected ? sc.from : $('#appMenuBtn'); if (n) n.focus(); }
 $('#scClose').onclick = scClose; $('#scTurnX').onclick = scClose;
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !sc.on) return; e.stopImmediatePropagation();
   if (!$('#scGal').hidden) { if (gal.cur) galShow(null); else galOpen(false); return; }
   if (!$('#scRig').hidden) { $('#scRig').hidden = true; $('#scRigBtn').setAttribute('aria-expanded', 'false'); $('#scRigBtn').focus(); } else if (sc.tool) scTool(null); else scClose(); }, true);
 addEventListener('resize', () => { sc.L = null; if (sc.on && sc.tool === 'sun') requestAnimationFrame(scDrawTrack); });
 $('#msScout').onclick = () => { sc.from = document.activeElement; scOpen(); };
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#moreSheet').hidden) { e.stopPropagation(); moreOpen(false); } }, true);
+$('#scoutOpen').onclick = () => { stopPlay(); kfReset(); sc.from = $('#scoutOpen'); scOpen(); }; // the scout from inside the editor too, not only from home
 // full-screen viewport: the chrome steps aside; on devices that allow it the browser goes full screen too
 function setFull(on) { $('#app').classList.toggle('fullscr', on); $('#fsBtn').setAttribute('aria-pressed', on); $('#fsBtn').setAttribute('aria-label', on ? '전체 화면 끝내기' : '뷰포트 전체 화면');
   const d = document, el = d.documentElement;
@@ -7204,18 +7184,9 @@ document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; for 
    picture. Shot size and angle are already in the shot strip and the monitor readout; the camera tools live in the camera pane
    (the same buttons, by proxy); the compass shows only with the sun on. A lesson shows everything again, since it points at them. */
 function liteOn() { return uiMode === 'simple' && small() && $('#coach').hidden; }
-function syncLite() { const on = liteOn(); document.documentElement.classList.toggle('lite', on); if (!on) $('.ov-tl').classList.remove('open'); syncModeOpen(); startRender(); renderAll(); }
+function syncLite() { const on = liteOn(); document.documentElement.classList.toggle('lite', on); startRender(); renderAll(); }
 // the folded switch opens a short list with names (the icons alone mean little to someone new); each item presses the real one
 const MODE_HINT = { '3d': '세트를 둘러봐요', mon: '카메라에 찍히는 화면', top: '위에서 본 배치도' };
-function syncModeOpen() { const b = $('#modeOpen'), on = $('#modeSeg button[aria-pressed="true"]'); if (!b || !on) return; const svg = on.querySelector('svg');
-  b.querySelector('.mo-i').innerHTML = svg ? svg.outerHTML : ''; b.querySelector('.mo-t').textContent = on.textContent.trim(); b.setAttribute('aria-expanded', String($('.ov-tl').classList.contains('open')));
-  $('#modeMenu').innerHTML = [...document.querySelectorAll('#modeSeg button')].map(x => `<button type="button" role="menuitemradio" data-ax-skip data-go="${x.dataset.mode}" aria-checked="${x.getAttribute('aria-pressed') === 'true'}">${x.querySelector('svg') ? x.querySelector('svg').outerHTML : ''}<span><b>${esc(x.textContent.trim())}</b><small>${MODE_HINT[x.dataset.mode] || ''}</small></span></button>`).join(''); }
-function modeOpen(o) { $('.ov-tl').classList.toggle('open', o); if (o) $('#toast').classList.remove('on'); syncModeOpen(); if (o) { const c = $('#modeMenu [aria-checked="true"]'); if (c) c.focus(); } }
-$('#modeOpen').addEventListener('click', () => modeOpen(!$('.ov-tl').classList.contains('open')));
-$('#modeMenu').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; modeOpen(false); const t = $(`#modeSeg [data-mode="${b.dataset.go}"]`); if (t) t.click(); $('#modeOpen').focus(); });
-$('#modeMenu').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); modeOpen(false); $('#modeOpen').focus(); } });
-document.addEventListener('pointerdown', e => { if ($('.ov-tl').classList.contains('open') && !e.target.closest('.ov-tl')) modeOpen(false); }, true);
-new MutationObserver(syncModeOpen).observe($('#modeSeg'), { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
 new MutationObserver(syncLite).observe($('#coach'), { attributes: true, attributeFilter: ['hidden'] });
 phone.addEventListener('change', syncLite);
 syncLite();
@@ -7236,7 +7207,7 @@ document.addEventListener('pointerdown', e => { if (!$('#shotMenu').hidden && !e
 var START_KEY = 'previo.start3', startSt = null, startBase = null, startIv = 0;
 var START = [
   { k: 'subj', t: '인물 놓기', p: '3D에서 인물을 끌어 원하는 자리에 놓아요.' },
-  { k: 'cam', t: '카메라 각도 잡기', p: '카메라를 끌어 옮기고, 「3D ▾」 → 「모니터」로 찍히는 화면을 봐요.' },
+  { k: 'cam', t: '카메라 각도 잡기', p: '카메라를 끌어 옮기고, 위의 「모니터」 단추로 찍히는 화면을 봐요.' },
   { k: 'shot', t: '다음 컷 만들기', p: '마음에 들면 「＋ 샷」으로 다음 컷을 더해요.' } ];
 function startLoad() { try { startSt = JSON.parse(localStorage.getItem(START_KEY) || 'null'); } catch (e) {} if (!startSt || !Array.isArray(startSt.done)) startSt = { done: [], off: false }; }
 function startSave() { try { localStorage.setItem(START_KEY, JSON.stringify(startSt)); } catch (e) {} }
@@ -7247,17 +7218,16 @@ function startRender() { const box = $('#startList'); if (!box) return; const on
   const d = startSt.done, now = (START.find(x => !d.includes(x.k)) || {}).k; $('#startN').textContent = `${d.length}/${START.length}`;
   $('#startItems').innerHTML = START.map(x => `<li class="${d.includes(x.k) ? 'ok' : x.k === now ? 'now' : ''}"><i aria-hidden="true"></i><span><b>${x.t}</b><small>${x.p}</small></span></li>`).join(''); }
 function startCheck() { if (!startActive()) return startRender(); const s = cur(); if (!s) return; const d = startSt.done;
-  const tick = k => { if (d.includes(k)) return; d.push(k); startSave(); const nx = START.find(x => !d.includes(x.k)); toast(nx ? `좋아요! 다음: ${nx.t}` : '준비 끝! 더 배우려면 더보기 → 튜토리얼'); startRender(); };
+  const tick = k => { if (d.includes(k)) return; d.push(k); startSave(); const nx = START.find(x => !d.includes(x.k)); toast(nx ? `좋아요! 다음: ${nx.t}` : '준비 끝! 더 배우려면 ☰ 메뉴 → 튜토리얼'); startRender(); };
   if (Math.hypot(s.A.x - startBase.a[0], s.A.z - startBase.a[1]) > 0.2) tick('subj');
   if (Math.hypot(s.cam.x - startBase.c[0], s.cam.z - startBase.c[1]) > 0.2 || Math.abs(s.cam.pan - startBase.c[2]) > 3 || Math.abs(s.cam.tilt - startBase.c[3]) > 3) tick('cam');
   if (state.shots.length > startBase.n) tick('shot'); }
-function startOpen(o) { const c = $('#startCard'); if (!c) return; c.hidden = !o; $('#startChip').setAttribute('aria-expanded', String(o)); document.documentElement.classList.toggle('startopen', o); if (o) modeOpen(false); }
+function startOpen(o) { const c = $('#startCard'); if (!c) return; c.hidden = !o; $('#startChip').setAttribute('aria-expanded', String(o)); document.documentElement.classList.toggle('startopen', o); }
 $('#startChip').addEventListener('click', () => startOpen($('#startCard').hidden));
 $('#startOff').addEventListener('click', () => { startSt.off = true; startSave(); startRender(); toast('처음 할 일을 닫았어요. 튜토리얼은 메뉴에 있어요'); });
 $('#startCard').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); startOpen(false); $('#startChip').focus(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#startCard').hidden) { e.preventDefault(); e.stopImmediatePropagation(); startOpen(false); } }, true);
 document.addEventListener('pointerdown', e => { if (!$('#startCard').hidden && !e.target.closest('#startList')) startOpen(false); }, true);
-$('#modeOpen').addEventListener('click', () => startOpen(false));
 startLoad();
 { const mt0 = maybeTour; maybeTour = function () { startLoad(); startBase = null; startRender();
     if (document.documentElement.classList.contains('lite') && !startSt.off && startSt.done.length < START.length && !isTutScene() && !sharedView) {
@@ -7265,7 +7235,3 @@ startLoad();
     return mt0.apply(this, arguments); }; }
 
 
-// 더보기 on a phone in 간편: wiping the scene asks twice, as it does in the 내보내기 menu
-{ let arm = null; const b = $('#msReset');
-  b.onclick = () => { if (!arm) { b.textContent = '모두 지울까요? 한 번 더'; b.classList.add('warn'); arm = setTimeout(() => { arm = null; b.textContent = '처음부터 새로 시작'; b.classList.remove('warn'); }, 3500); return; }
-    clearTimeout(arm); arm = null; b.textContent = '처음부터 새로 시작'; b.classList.remove('warn'); moreOpen(false); const r = $('#resetBtn'); r.click(); r.click(); }; }

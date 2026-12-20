@@ -99,11 +99,11 @@ test('only numbers that are the slider\'s own value can be typed; looking change
   assert.equal(await p.evaluate(q => +document.querySelector(q).value, found.q), want); assert.deepEqual(errs, []);
 });
 
-test('portrait: every tool is in the bottom bar and switches the panel in one press; 샷 sits in the top bar', { timeout: 180_000 }, async () => {
+test('portrait: the five panels are in the bottom bar and each opens in one press; 장비 is a camera tab', { timeout: 180_000 }, async () => {
   const { p } = await phoneStart(PORT);
   await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('cam'); }); await p.waitForTimeout(400);
-  for (const pn of ['rig', 'light', 'set', 'person']) { await p.click(`#rail [data-pane="${pn}"]`); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => pane), pn); }
-  await p.evaluate(() => $('#topShot').click()); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => pane), 'shot');
+  for (const pn of ['light', 'set', 'person', 'shot', 'cam']) { await p.click(`#rail [data-pane="${pn}"]`); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => pane), pn); }
+  await p.evaluate(() => openPane('rig')); await p.waitForTimeout(300); assert.deepEqual(await p.evaluate(() => [pane, paneTabSel.cam, !!$('#rigList').offsetParent]), ['cam', 'rig', true]);
   assert.ok((await rectOf(p, '#rail')).h >= 44);
 });
 
