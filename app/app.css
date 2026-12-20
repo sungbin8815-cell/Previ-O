@@ -428,7 +428,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
   .board{grid-template-columns:minmax(0,1fr);padding:12px}
   .bhead{padding:12px}
 }
-@media (pointer:coarse),(max-width:719px),(max-height:520px){ input,textarea,select{font-size:var(--fs-3) !important}  }
+@media (pointer:coarse),(max-width:719px),(max-height:520px){ input:not(.numedit),textarea,select{font-size:var(--fs-3) !important}  }
 /* phones are used upright only: held sideways, a wall asks to turn back */
 .rothint{display:none;position:fixed;inset:0;z-index:2147483000;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:var(--paper);}
 .rothint svg{width:72px;height:72px;fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:turn 2.4s ease-in-out infinite}
@@ -1359,16 +1359,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .fpresets button[aria-pressed="true"]::before,.ruler button[aria-pressed="true"]::before,.ticks button[aria-pressed="true"]::before{background:var(--accent);height:14px;top:-14px;width:2px;margin-left:-1px}
 .fpresets button:hover,.ruler button:hover,.ticks button:hover{color:var(--ink)}
 .ruler{margin-top:4px}
-/* dials: a knurled ring with a lime index line, turned by dragging */
-.dialin{position:absolute!important;opacity:0;width:1px!important;height:1px!important;pointer-events:none}
-.dialin:focus-visible + output{outline:1.5px solid var(--accent);outline-offset:2px}
-.dial{position:relative;width:44px;height:44px;flex:none;justify-self:start;cursor:grab;touch-action:none;border-radius:50%;
-  background:conic-gradient(from -135deg,var(--accent) calc(var(--p,0) * 270deg),var(--line) 0 270deg,transparent 0);padding:3px}
-.dial .dk{display:block;width:100%;height:100%;border-radius:50%;position:relative;
-  background:radial-gradient(circle at 50% 40%,#34373C 0 30%,#212327 54%,transparent 55%),repeating-conic-gradient(#4A4E55 0 4deg,#141518 4deg 8deg);box-shadow:inset 0 0 0 1px #000}
-.dial .dx{position:absolute;left:50%;top:3px;width:2px;height:11px;margin-left:-1px;background:var(--accent)}
-.dial.on .dk{filter:brightness(1.2)}
-.xrow .dial{align-self:center}
 /* setting lists (Astryx List / Item): rounded rows with no lines, a soft fill on hover, the chosen row on a lime-tinted fill */
 .objlist,.riglist{gap:2px}
 .objlist button,.riglist button{background:transparent!important;border:0!important;border-radius:var(--r-2)!important;box-shadow:none!important;text-align:left;padding:8px}
@@ -1505,7 +1495,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .cmdrow kbd{font:500 12px var(--f-num);color:var(--ink2)}
 .cmdnone{margin:0;padding:16px;color:var(--ink2);font:500 14px var(--f-body)}
 .drawer output{cursor:text} #fOut{cursor:text}
-.numedit{width:88px;height:32px;padding:0 8px;border:1px solid var(--accent);border-radius:6px;background:var(--raise);color:var(--ink);font:600 15px var(--f-num)}
+.numedit{width:88px;height:32px;padding:0 8px;border:1px solid var(--accent);border-radius:6px;background:var(--raise);color:var(--ink);font:600 16px var(--f-num)}
 #fOut + .numedit{width:120px;height:40px;font-size:22px}
 .shotpickbox{padding:8px 12px 4px} .shotpick{display:flex;flex-direction:column;gap:6px}
 .sprow{display:flex;flex-wrap:wrap;gap:4px}
@@ -1592,10 +1582,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
 /* rings take the whole row: the name and the value on one line, the ring under them */
 .drawer #nRuler,.drawer #ticks,.dock #nRuler,.dock #ticks{display:none}
-:is(.app.inspx,.app.docked) .drawer .ptab .lh:has(> input[type=range]),.dock .lh:has(> input[type=range]),:is(.app.inspx,.app.docked) .drawer .edit .xrow:has(> input[type=range]){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;row-gap:6px;padding:6px 0 8px}
-:is(.app.inspx,.app.docked) .drawer .ptab .lh:has(> input[type=range]) > .ax-host > *,.dock .lh:has(> input[type=range]) > .ax-host > *,:is(.app.inspx,.app.docked) .drawer .edit .xrow:has(> input[type=range]) > .ax-host > *{grid-column:1/-1;grid-row:2;margin:0!important}
-:is(.app.inspx,.app.docked) .drawer .edit .xrow:has(> input[type=range]) > output{grid-row:1;grid-column:2}
-:is(.app.inspx,.app.docked) .drawer .bigval + .ax-host > .ax-ring{margin-top:2px}
 /* phones (docked sheet): the same camera-menu look; the tab contents sit on the sheet instead of in a card */
 .app.docked .drawer .ptab{background:transparent;border:0;box-shadow:none;border-radius:0;padding:6px 16px 18px;gap:12px}
 /* phones: the camera tools are a strip of icons with a word under them, like the palette (no boxes) */
@@ -2194,7 +2180,36 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
   
 /* 4. [디자인-4·감사-1·취향-4·오라-3·폰-4] 토스트 */
 .toast{z-index:100}
-.toast.act button{color:var(--accent)}
+.toast.act button{color:var(--accent);min-height:44px;padding:0 12px}
+.toast{transform:translate(-50%,-8px);transition:opacity 200ms cubic-bezier(.23,1,.32,1),transform 200ms cubic-bezier(.23,1,.32,1)} .toast.on{transform:translate(-50%,0)}
+.toast.insheet{top:auto!important;bottom:var(--toast-b)}
+/* phone sheet: the scroll stays in the sheet, and the last row clears the bottom edge */
+@media (any-pointer:coarse){ .app.docked .drawer .db{overscroll-behavior-y:contain;padding-bottom:16px;scroll-padding-bottom:16px} }
+/* C2 steppers (shot length, actor height): − value + in one frame, ↺ beside it when changed */
+.dur,.hstep{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:transparent;gap:0}
+.dur button,.hstep button{position:relative;width:44px;min-width:44px;height:44px;min-height:44px;border:0;border-radius:0;background:transparent;color:var(--ink);font:500 18px var(--f-num);transition:background-color 100ms,transform 100ms}
+.dur button:active,.hstep button:active{background:var(--fill-press);transform:scale(.97)}
+@media (hover:hover){ .dur button:hover,.hstep button:hover{background:var(--fill-hover)} }
+.dur button[aria-disabled="true"],.hstep button[aria-disabled="true"]{opacity:.4}
+.dur output,.hstep output{display:flex;align-items:center;justify-content:center;min-width:72px;font:500 15px var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink)}
+.dur output.chg,.hstep output.chg{color:var(--accent)}
+.dur output::before,.dur output::after,.hstep output::before,.hstep output::after{content:"";width:1px;height:24px;background:var(--line);flex:none}
+.dur output::before,.hstep output::before{margin-right:auto} .dur output::after,.hstep output::after{margin-left:auto}
+.c2rs{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:8px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--ink2);align-self:center}
+.c2rs[hidden]{display:inline-grid!important;visibility:hidden}
+.c2rs svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (any-pointer:coarse){ .c2rs{width:44px;height:44px;margin-left:0} }
+/* C6 gel swatches: 44 px cells, a 24 px colour, the chosen one ringed and ticked */
+.drawer .sw.gels{display:grid;grid-template-columns:repeat(auto-fill,44px);gap:0;flex-wrap:wrap}
+.drawer .sw.gels button{position:relative;width:44px;height:44px;border:0;border-radius:0;background:transparent!important;box-shadow:none}
+.drawer .sw.gels button::before{content:"";position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--c,currentColor);box-shadow:0 0 0 1px var(--line)}
+.drawer .sw.gels button[aria-pressed="true"]::before{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+.drawer .sw.gels button[aria-pressed="true"]::after{content:"";position:absolute;left:16px;top:16px;width:12px;height:12px;background:var(--accent-ink);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.drawer .sw.gels button[aria-pressed="true"].dk::after{background:var(--ink)}
+#kfAdd svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media (prefers-reduced-motion:reduce){ .toast,.dur button,.hstep button,.c2rs{transition:none} .toast,.toast.on{transform:translate(-50%,0)} .dur button:active,.hstep button:active{transform:none} }
 
 /* 5. [디자인-2·감사-2·폰-4, 감사 r3 표] 포커스 고리 한 벌 */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -2205,7 +2220,6 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 .jdot:focus-visible,.hm-link:focus-visible,.hm-tpl:focus-visible,.hm-card:focus-visible,.mc-pick:focus-visible,.hm-big:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #quickBar button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .qc-sw input:focus-visible + span + em{outline:2px solid var(--ink);outline-offset:2px}
-.dialin:focus-visible + output{outline:2px solid var(--ink);outline-offset:2px}
 .cmpfold>summary:focus-visible{outline-color:var(--ink)}
 
 /* outline을 끄던 곳의 짝 */
@@ -2233,18 +2247,10 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
   #quickBar,#quickBar .qg{gap:8px}
   #quickBar button{min-width:36px;height:36px;position:relative}
   #quickBar button::after{content:"";position:absolute;inset:-4px}
-  .drawer .ax-chips{gap:8px}
-  .drawer .ax-chips button{height:36px;min-height:36px;position:relative}
-  .drawer .ax-chips button::after{content:"";position:absolute;inset:-4px}
-  .drawer .astryx-segmented-control-item{min-height:36px;position:relative}
-  .drawer .astryx-segmented-control-item::after{content:"";position:absolute;inset:-4px 0}
+  /* panel chips and segmented rows are 44 px themselves (bridge.css, 단계 2) */
   .bside{gap:8px}
   .bmv{width:36px;height:36px;position:relative}
   .bmv::after{content:"";position:absolute;inset:-4px}
-  .ax-step{min-height:36px}
-  .ax-step > button{width:44px;min-width:44px;height:36px;position:relative}
-  .ax-step .astryx-selector{min-height:36px}
-  .ax-step > button::after,.ax-step .astryx-selector::after{content:"";position:absolute;inset:-5px 0} /* Astryx 원래 값(-5px)을 지킨다: 경계 밖 4px 누름도 받게 */
 
   /* (c) 떨어진 대상: 가운데 맞춘 44 */
   .scout .sc-b,.scout .sc-back,.scout .sc-galbtn{position:relative}
@@ -2254,19 +2260,16 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 
   /* (d) 단계 0 (docs/ux-redesign-plan.md): 남은 44 미달. 휴대폰 세로에서 패널을 하나씩 열어 잰 목록 */
   .title-in{min-height:44px;margin-block:-12px} /* taller to touch, same room in the bar */
-  .xrow output[role=button]{justify-self:stretch;min-height:44px;display:flex;align-items:center;justify-content:flex-end} /* 값 칸(62px) 안에서만 넓힌다: 슬라이더와 겹치지 않게 */
+  .xrow:not(:has(> input[type=range])) output[role=button]{justify-self:stretch;min-height:44px;display:flex;align-items:center;justify-content:flex-end}
   #drawer output[role=button]:not(.xrow output){position:relative}
-  #drawer output[role=button]:not(.xrow output)::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--hit));height:max(100%,var(--hit));transform:translate(-50%,-50%)}
+  #drawer output[role=button]:not(.xrow output):not(:is(.lh,.ptab,.bigval) > output)::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--hit));height:max(100%,var(--hit));transform:translate(-50%,-50%)}
   .ax-ring{height:44px}
   details.fold > summary,.lcal > summary,.cmpfold > summary{min-height:44px;box-sizing:border-box}
   .lcal > summary,.cmpfold > summary{display:flex;align-items:center}
   .drawer .ptab :not(h4) > .ax-button:not(:has(+ .engopen)) > button:not([aria-pressed]),.drawer .ptab .ax-row > button:not([aria-pressed]),.drawer .ax-host > .astryx-button{min-height:44px} /* 서랍 안 명령 줄(bridge.css와 같은 선택자) */
   :is(#objBar,#placeBar) .astryx-button{min-width:44px;min-height:44px}
   .pkback,.pickpanel button.pkb,.pickpanel button.pki{min-height:44px}
-  .xrow output[role=button]{position:relative}
-  .xrow output[role=button]::after{content:"";position:absolute;left:0;top:0;bottom:0;width:max(100%,var(--hit))} /* 오른쪽(줄 끝)으로만 넓힌다 */
   .drawer .ax-host:has(+ .engopen) button{height:44px;min-height:44px}
-  .drawer .ax-chips button::after{inset:-5px -4px}
   .drawer .astryx-selector[data-variant="input"] button{min-height:44px}
   .sprow > button,.shotpick.compact .spsize button{min-width:44px}
   .shotpick.compact .spsize{gap:0} .shotpick.compact .spsize button{flex:1 1 0;padding:0 2px} /* 8칸이 줄 너비(357)를 나눠 각 44.6: 한 줄에 그대로 든다 */
@@ -2328,3 +2331,12 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 }
 /* 인쇄 맨 위 검은 띠 = 콘티 보기에서 남는 컷 띠(app.css:1462의 층 안 !important를 이기려고 같은 층에 둔다) */
 @layer app { @media print{ .app.boarding .shots{display:none!important} } }
+/* 단계 2: the aperture notation row reads name and help on top, the T / f switch under it */
+.drawer .ptab .lh.stoprow{display:flex!important;flex-direction:column;align-items:stretch!important;gap:4px!important}
+.drawer .lh.stoprow > .mini{font:500 12px var(--f-body)!important;color:var(--ink2)!important}
+.drawer .lh.stoprow > .mini small{display:block;margin-top:2px;font:400 12px var(--f-body);color:var(--ink2)}
+/* camera moves: the chosen one reads like a chosen chip */
+.drawer #moves .chip{border-radius:6px;min-height:32px}
+.drawer #moves .chip[aria-pressed="true"]{background:var(--sel);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent);font-weight:600}
+.drawer #moves .chip[aria-pressed="true"] small{color:var(--accent)}
+@media (any-pointer:coarse){ .drawer #moves .chip{min-height:44px} }

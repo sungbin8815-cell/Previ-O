@@ -136,7 +136,7 @@ test('the shot picker belongs to the camera panel only', { timeout: 180_000 }, a
 });
 
 // ---- camera-menu look: a short choice shows all its options; a long one is a value with ‹ › and its list ----
-test('a short choice and a catalogue\'s groups are chips, a long list a value with arrows', { timeout: 180_000 }, async () => {
+test('a short choice, a catalogue\'s groups and a long list are all chips', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(true);
   await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.waitForTimeout(400);
   const chips = '.ax-host[data-for="aspectSeg"] .ax-chips';
@@ -151,14 +151,13 @@ test('a short choice and a catalogue\'s groups are chips, a long list a value wi
   // any other long list keeps ‹ value ›
   await p.evaluate(() => { const d = document.createElement('div'); d.className = 'seg'; d.setAttribute('aria-label', '긴 목록'); d.innerHTML = Array.from({ length: 12 }, (_, i) => `<button aria-pressed="${i === 0}">아주 긴 선택지 ${i + 1}</button>`).join('');
     d.addEventListener('click', e => { const b = e.target.closest('button'); if (b) d.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }); $('#propAdd').prepend(d); }); await p.waitForTimeout(800);
-  const step = '#drawer .ax-step';
-  assert.equal(await shown(p, step), true, 'a long list keeps ‹ value ›');
-  const name = await p.evaluate(s => document.querySelector(s).getAttribute('aria-label'), step), v0 = await p.locator(`${step} .astryx-selector button`).textContent();
-  await p.locator(`${step} > button`).last().click(); await p.waitForTimeout(300);
-  assert.notEqual(await p.locator(`${step} .astryx-selector button`).textContent(), v0, 'next moves to the next value');
-  await p.locator(`${step} > button`).first().click(); await p.waitForTimeout(300);
-  assert.equal(await p.locator(`${step} .astryx-selector button`).textContent(), v0, 'previous goes back');
-  assert.equal(await p.locator(`${step} > button`).first().getAttribute('aria-label'), name + ': 이전');
+  // a long list is chips too (nothing folds behind ‹ ›): every option is on screen and one press picks it
+  const lc = '#propAdd .ax-host:has(+ .seg[aria-label="긴 목록"]) .ax-chips';
+  assert.equal(await shown(p, lc), true, 'a long list shows every option as chips');
+  assert.equal(await p.locator(`${lc} button`).count(), 12);
+  await p.locator(`${lc} button`, { hasText: '아주 긴 선택지 5' }).click(); await p.waitForTimeout(300);
+  assert.equal(await p.locator(`${lc} button[aria-pressed="true"]`).getAttribute('aria-label'), '아주 긴 선택지 5');
+  assert.equal(await p.evaluate(() => document.querySelectorAll('#drawer .ax-step').length), 0, 'no ‹ value › stepper is left');
   await p.screenshot({ path: path.join(OUT, 'inspector-camera-menu.png') });
   assert.deepEqual(errs, []);
 });

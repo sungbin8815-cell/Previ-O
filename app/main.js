@@ -3871,7 +3871,10 @@ function drawPip() {
 $('#pip').onclick = () => setMode('mon');
 $('#fpsSeg').innerHTML = FPS_LIST.map(v => `<button data-fps="${v}">${v}</button>`).join('');
 $('#fpsSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.fps = +b.dataset.fps; changed(true, true); } });
-function syncProduction() { document.querySelectorAll('#fpsSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.fps === fpsNow())); }
+// a frame rate from an old file or a shared link that is not in the list shows as one more chip at the end (the saved value is left as it is)
+function syncProduction() { const v = fpsNow(), seg = $('#fpsSeg'), x = seg.querySelector('[data-fpsx]'); if (FPS_LIST.includes(v)) { if (x) x.remove(); }
+  else if (!x || +x.dataset.fps !== v) { if (x) x.remove(); seg.insertAdjacentHTML('beforeend', `<button data-fps="${v}" data-fpsx title="목록에 없는 값 · 불러온 그대로">${v}</button>`); }
+  seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.fps === v)); }
 $('#stageInfo').addEventListener('click', e => { if (e.target.closest('[data-autoexp]')) { openPane('cam'); paneTab('cam', 'expo'); } });
 $('#pip').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMode('mon'); } });
 // shot size, angle and lens over the stage in every mode
@@ -4042,28 +4045,8 @@ $('#kitSel').addEventListener('change', e => { if (!KITS.some(k => k.id === e.ta
   state.shots.forEach(s => { s.f = roundF(kitF(s.f, k)); s.N = Math.max(s.N, maxT(k, s.f)); });
   buildTicks(); vsz = null; changed(true, true);
   toast(k.id === 'free' ? '키트 없이 초점거리를 자유롭게 고릅니다' : `${k.name} — 모든 샷을 가장 가까운 초점거리로 맞췄어요${k.sq ? ` · 아나모픽 ${k.sq}x 스퀴즈 적용` : ''}`); });
-// ---------- dials: a light's 0–100 % settings (a slider in the light editor whose reading ends in %) are turned like a knob on a light ----------
-// The range input stays (keyboard, screen readers, the existing handlers); a knob is drawn over it. Turn it by circling round it:
-// clockwise raises the value, counter-clockwise lowers it, by the angle swept (270° = the whole range); the wheel turns it in steps. Turning fires the input's own input / change events.
-function dialize(root) { root.querySelectorAll('input[type=range]').forEach(r => { if (r.dataset.dial || !r.closest('#lightEdit')) return; const o = r.nextElementSibling;
-    if (!(o && o.tagName === 'OUTPUT' && /%$/.test(o.textContent.trim()))) return; r.dataset.dial = 1;
-    const k = document.createElement('span'); k.className = 'dial'; k.setAttribute('aria-hidden', 'true'); k.innerHTML = '<i class="dk"><i class="dx"></i></i>'; r.before(k); r.classList.add('dialin');
-    const span = () => { const a = +r.min, b = +r.max; return (+r.value - a) / ((b - a) || 1); };
-    const draw = () => { k.firstChild.style.transform = `rotate(${-135 + 270 * span()}deg)`; k.style.setProperty('--p', span()); }; draw(); r.addEventListener('input', draw);
-    const set = v => { const a = +r.min, b = +r.max, st = +r.step || 1; v = Math.min(b, Math.max(a, Math.round((v - a) / st) * st + a)); if (+r.value === v) return; r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); };
-    // the pointer's angle round the knob's centre (0° = straight up, clockwise positive); each move adds the angle swept since the last one
-    const ang = e => { const q = k.getBoundingClientRect(), dx = e.clientX - (q.left + q.width / 2), dy = e.clientY - (q.top + q.height / 2); return { a: Math.atan2(dx, -dy) / DEG, r: Math.hypot(dx, dy) }; };
-    let d = null; k.addEventListener('pointerdown', e => { e.preventDefault(); k.setPointerCapture(e.pointerId); const g = ang(e); d = { a: g.a, v: +r.value }; k.classList.add('on'); });
-    k.addEventListener('pointermove', e => { if (!d) return; const g = ang(e); if (g.r < 6) return;   // too close to the centre to read a direction
-      let da = g.a - d.a; if (da > 180) da -= 360; if (da < -180) da += 360; d.a = g.a;
-      d.v = Math.min(+r.max, Math.max(+r.min, d.v + da / 270 * (+r.max - +r.min))); set(d.v); });
-    const end = () => { if (!d) return; d = null; k.classList.remove('on'); r.dispatchEvent(new Event('change', { bubbles: true })); };
-    k.addEventListener('pointerup', end); k.addEventListener('pointercancel', end);
-    k.addEventListener('wheel', e => { e.preventDefault(); set(+r.value + (e.deltaY < 0 ? 1 : -1) * Math.max(+r.step || 1, (+r.max - +r.min) / 40)); clearTimeout(k._t); k._t = setTimeout(() => r.dispatchEvent(new Event('change', { bubbles: true })), 300); }, { passive: false });
-  }); }
-new MutationObserver(() => dialize(document.body)).observe(document.body, { childList: true, subtree: true }); dialize(document.body);
 document.addEventListener('input', e => { if (e.target.type === 'range') rangeFill(e.target); }, true);
-setInterval(() => { for (const r of document.querySelectorAll('input[type=range]:not(.dialin)')) if (r.offsetParent) rangeFill(r); }, 300);
+rangeFill($('#scEq')); rangeFill($('#scLookMix')); // the two plain sliders outside the panels (the scout's) paint their fill on input; the panels' sliders are drawn by the bridge
 $('#nRuler').addEventListener('click', e => { const b = e.target.closest('[data-ni]'); if (!b) return; const s = cur(); s.N = stopsFor(s)[+b.dataset.ni]; changed(true); });
 $('#stopSeg').addEventListener('click', e => { const b = e.target.closest('[data-stop]'); if (!b) return; state.freeStop = b.dataset.stop; changed(true, true); });
 $('#nRange').addEventListener('input', e => { const s = cur(); s.N = nAtThird(stopsFor(s), +e.target.value); changed(false); });
@@ -4270,7 +4253,8 @@ let editLock = null; // the edit pane whose slider is being dragged is not rebui
     if (d.season) o.month = +d.season; if (d.wx) o.wx = d.wx;
     if (d.tod) setTod(state.set, { rise: 'dawn' }[d.tod] || d.tod);
     if (d.size) { o.sx = o.sd = o.sh = +d.size; }
-    if (d.del) { const arr = selObj.kind === 'light' ? shotLights() : state.set.props; arr.splice(arr.indexOf(o), 1); selObj = null; changed(true, true); return; }
+    if (d.del) { const lt = selObj.kind === 'light', arr = lt ? shotLights() : state.set.props; arr.splice(arr.indexOf(o), 1); selObj = null; changed(true, true);
+      if (lt) toast(isGrip(o) ? '그립을 삭제했어요' : '조명을 삭제했어요', { action: undo, label: '실행 취소' }); return; }
     if (d.diff) o.diff = d.diff; if (d.gobo) o.gobo = d.gobo; if (d.gel) o.gel = d.gel; if (d.gripfit) gripPlace(o); if (d.cmode) o.cmode = d.cmode; if (d.aim) aimLight(o, cur()); if (d.track !== undefined) { o.track = d.track || null; if (!o.track) { const L = lightCtx(cur()), li = L.lights.find(x => x.l === o); if (li) { o.pan = +(Math.atan2(li.D.x, li.D.z) / DEG).toFixed(1); o.tilt = +(Math.asin(li.D.y) / DEG).toFixed(1); } } }
     if (d.fin) o.fin = d.fin; if (d.mat) o.mat = d.mat; if (d.rot) o.yaw = ((o.yaw || 0) + 90) % 360;
     if (d.snap) snapPlace(o, { x: o.x, z: o.z });
@@ -4307,28 +4291,30 @@ function syncSet() {
       ${rangeRow('month', '월', 1, 12, 1, sn.month, sn.month + '월')}
       ${rangeRow('hour', '시각', 4, 21, 1 / 12, sn.hour, hhmm(sn.hour))}
       <div class="lh"><span>날씨</span><div class="seg kr">${Object.entries(WEATHER).map(([k, n]) => `<button data-wx="${k}" aria-pressed="${(sn.wx || 'clear') === k}">${n}</button>`).join('')}</div></div>
-      ${rangeRow('north', '북쪽', 0, 345, 15, sn.north || 0, (sn.north || 0) + '°')}
+      ${rangeRow('north', '북쪽', 0, 345, 15, sn.north || 0, (sn.north || 0) + '°', 0)}
       <div class="row"><button class="btn sm warn" data-del="1">햇빛 끄기</button></div></div>`; }
   else if (sl && isGrip(sl)) { const G = GRIPS[sl.fx], li = L.lights.find(x => x.cuts.includes(sl.id));
-    $('#lightEdit').innerHTML = `<div class="edit"><h4><button class="btn sm ghost" data-back>← 목록</button>${G.name}<button class="btn sm warn hdel" data-del="1">삭제</button></h4>
+    $('#lightEdit').innerHTML = `<div class="edit"><h4><button class="btn sm ghost" data-back>← 목록</button>${G.name}</h4>
       ${rangeRow('y', '높이', 0.3, 6, 0.05, sl.y, fmt(sl.y, 2) + 'm')}
       <div class="xrow"><label>팬</label><input type="range" data-k="pan" min="-180" max="180" step="1" value="${sl.pan || 0}" aria-label="팬"><output>${Math.round(sl.pan || 0)}°</output></div><div class="xrow"><label>틸트</label><input type="range" data-k="tilt" min="-90" max="90" step="1" value="${sl.tilt || 0}" aria-label="틸트"><output>${Math.round(sl.tilt || 0)}°</output></div>
       <div class="row"><button class="btn sm" data-gripfit="1">조명과 인물 사이로</button></div>
       <p class="sum">${G.kind === 'flag' ? '빛 가림' : !li ? '지나가는 조명 없음'
-        : `${fixName(li.l.fx).replace(/ \(.*\)/, '')} 빛을 ${G.kind === 'silk' ? '−1스톱 · 확산' : G.t < 0.6 ? '−1스톱' : '−½스톱'}`}</p></div>`; }
+        : `${fixName(li.l.fx).replace(/ \(.*\)/, '')} 빛을 ${G.kind === 'silk' ? '−1스톱 · 확산' : G.t < 0.6 ? '−1스톱' : '−½스톱'}`}</p>
+      <div class="row ldel"><button class="btn sm warn" data-del="1">삭제</button></div></div>`; }
   else if (sl) { const fx = FIX(sl.fx), li = L.lights.find(x => x.l === sl), sb = s[afKey(s)], md = modOf(sl, fx), bm = beamOf(sl, fx);
     const dS = Math.hypot(sl.x - sb.x, sl.y - headY(s, sb), sl.z - sb.z), Eon = li.I0 / (dS * dS);
-    $('#lightEdit').innerHTML = `<div class="edit"><h4><button class="btn sm ghost" data-back>← 목록</button>${isPro() ? fx.name : lightLabel(sl)}<button class="btn sm warn hdel" data-del="1">삭제</button></h4>
-      <div class="xrow"><label>밝기</label><input type="range" data-k="dim" min="5" max="100" step="1" value="${Math.round((sl.dim ?? 1) * 100)}" aria-label="밝기"><output>${Math.round((sl.dim ?? 1) * 100)}%</output></div><div class="xrow"><label>높이</label><input type="range" data-k="y" min="0.2" max="8" step="0.05" value="${sl.y}" aria-label="높이"><output>${fmt(sl.y, 1)}m</output></div>
+    $('#lightEdit').innerHTML = `<div class="edit"><h4><button class="btn sm ghost" data-back>← 목록</button>${isPro() ? fx.name : lightLabel(sl)}</h4>
+      <div class="xrow"><label>밝기</label><input type="range" data-k="dim" min="5" max="100" step="1" value="${Math.round((sl.dim ?? 1) * 100)}" data-def="100" aria-label="밝기"><output>${Math.round((sl.dim ?? 1) * 100)}%</output></div><div class="xrow"><label>높이</label><input type="range" data-k="y" min="0.2" max="8" step="0.05" value="${sl.y}" aria-label="높이"><output>${fmt(sl.y, 1)}m</output></div>
       ${md || fx.rgb ? `<div class="lh modrow" data-pro><span>${md && fx.rgb ? '앞 · 모드' : md ? '앞에 다는 것' : '모드'}</span>${md ? `<select class="modsel" data-mod="1" aria-label="모디파이어">${modsFor(fx).map(id => `<option value="${id}"${md.id === id ? ' selected' : ''}>${MODS[id].name}</option>`).join('')}</select>` : ''}${fx.rgb ? `<div class="seg kr">${[['cct', 'CCT'], ['rgb', 'HSI'], ['gel', '젤']].map(([k, n]) => `<button data-cmode="${k}" aria-pressed="${(sl.cmode || 'cct') === k}">${n}</button>`).join('')}</div>` : ''}</div>` : ''}
       ${bm.range ? '<div data-pro>' + rangeRow('beam', md && md.id === 'fresatt' ? '빔 각 (어태치)' : '스팟 ↔ 플러드', bm.range[0], bm.range[1], 1, bm.v, bm.v + '°') + '</div>' : ''}
-      ${fx.rgb && sl.cmode === 'rgb' ? `<div class="xrow"><label>색상</label><input type="range" class="hue" data-k="hue" min="0" max="359" step="1" value="${sl.hue ?? 0}" aria-label="색상"><output>${Math.round(sl.hue ?? 0)}°</output></div><div class="xrow"><label>채도</label><input type="range" data-k="sat" min="0" max="100" step="1" value="${sl.sat ?? 100}" aria-label="채도"><output>${Math.round(sl.sat ?? 100)}%</output></div>`
-        : Array.isArray(fx.K) && !(fx.rgb && sl.cmode === 'gel') ? '<div data-pro>' + rangeRow('K', '색온도', fx.K[0], fx.K[1], 100, sl.K ?? 5600, (sl.K ?? 5600) + 'K') + '</div>' : ''}
-      ${fx.rgb && sl.cmode !== 'gel' ? '' : `<div class="lh"><span>${isPro() ? '젤' : '색'}</span><div class="sw gels">${Object.entries(GELS).map(([k, v]) => `<button data-gel="${k}" aria-pressed="${(sl.gel || 'none') === k}" title="${v.name}" aria-label="컬러 ${v.name}" style="background:${v.t ? linCss(v.t) : kelvinCss(Array.isArray(fx.K) ? sl.K ?? 5600 : fx.K)}"></button>`).join('')}</div></div>`}
+      ${fx.rgb && sl.cmode === 'rgb' ? `<div class="xrow"><label>색상</label><input type="range" class="hue" data-k="hue" min="0" max="359" step="1" value="${sl.hue ?? 0}" data-def="0" aria-label="색상"><output>${Math.round(sl.hue ?? 0)}°</output></div><div class="xrow"><label>채도</label><input type="range" data-k="sat" min="0" max="100" step="1" value="${sl.sat ?? 100}" data-def="100" aria-label="채도"><output>${Math.round(sl.sat ?? 100)}%</output></div>`
+        : Array.isArray(fx.K) && !(fx.rgb && sl.cmode === 'gel') ? '<div data-pro>' + rangeRow('K', '색온도', fx.K[0], fx.K[1], 100, sl.K ?? 5600, (sl.K ?? 5600) + 'K', fx.K[0] <= 5600 && 5600 <= fx.K[1] ? 5600 : undefined) + '</div>' : ''}
+      ${fx.rgb && sl.cmode !== 'gel' ? '' : `<div class="lh"><span>${isPro() ? '젤' : '색'} · ${(GELS[sl.gel || 'none'] || GELS.none || { name: '' }).name}</span><div class="sw gels">${Object.entries(GELS).map(([k, v]) => `<button data-gel="${k}"${v.t && (0.2126 * v.t[0] + 0.7152 * v.t[1] + 0.0722 * v.t[2]) / Math.max(...v.t) < 0.3 ? ' class="dk"' : ''} aria-pressed="${(sl.gel || 'none') === k}" title="${v.name}" aria-label="컬러 ${v.name}" style="--c:${v.t ? linCss(v.t) : kelvinCss(Array.isArray(fx.K) ? sl.K ?? 5600 : fx.K)}"></button>`).join('')}</div></div>`}
       ${fx.gobo ? `<div class="lh" data-pro><span>패턴</span><div class="seg kr">${Object.entries(GOBOS).map(([k, v]) => `<button data-gobo="${k}" aria-pressed="${(sl.gobo || 'win') === k}">${v}</button>`).join('')}</div></div>` : ''}
       ${bm.beam < 360 ? `
       <div class="xrow"><label>팬</label><input type="range" data-k="pan" min="-180" max="180" step="1" value="${sl.pan || 0}" aria-label="팬"><output>${Math.round(sl.pan || 0)}°</output></div><div class="xrow"><label>틸트</label><input type="range" data-k="tilt" min="-90" max="30" step="1" value="${sl.tilt || 0}" aria-label="틸트"><output>${Math.round(sl.tilt || 0)}°</output></div>
-      <div class="row"><button class="btn sm" data-aim="1">${esc(castName(afKey(s)))} 쪽으로 다시 향하기</button></div>` : ''}
+      <div class="row"><button class="btn sm" data-aim="1" aria-label="조명을 ${esc(castName(afKey(s)))} 쪽으로 돌리기">${esc(castName(afKey(s)))} 쪽으로 돌리기</button></div>` : ''}
+      <div class="row ldel"><button class="btn sm warn" data-del="1">조명 삭제</button></div>
 </div>`; }
   else $('#lightEdit').innerHTML = '';
   // room
@@ -4351,7 +4337,7 @@ function syncSet() {
         + (sp.type === 'wall' ? '' : `<div class="lh"><span>재질</span><div class="seg kr wrap">${Object.entries(BMATS).map(([k, v]) => `<button data-mat="${k}" aria-pressed="${bmatOf(sp) === v}">${v.name}</button>`).join('')}</div></div>`)
       : sp.type === 'flatwin' ? rangeRow('ww', '창 너비', 0.5, 2.4, 0.05, dm.ww, M(dm.ww)) + rangeRow('wh', '창 높이', 0.4, 1.8, 0.05, dm.wh, M(dm.wh)) + rangeRow('sill', '창턱 높이', 0.1, 1.4, 0.05, dm.sill, M(dm.sill))
       : sp.type === 'flatdoor' ? rangeRow('dw', '문 너비', 0.7, 1.8, 0.05, dm.dw, M(dm.dw)) + rangeRow('dh', '문 높이', 1.9, 2.6, 0.05, dm.dh, M(dm.dh))
-      : rangeRow('sx', '폭', 50, 200, 5, P('sx'), P('sx') + '%') + rangeRow('sd', '깊이', 50, 200, 5, P('sd'), P('sd') + '%') + rangeRow('sh', '높이', 50, 200, 5, P('sh'), P('sh') + '%') +
+      : rangeRow('sx', '폭', 50, 200, 5, P('sx'), P('sx') + '%', 100) + rangeRow('sd', '깊이', 50, 200, 5, P('sd'), P('sd') + '%', 100) + rangeRow('sh', '높이', 50, 200, 5, P('sh'), P('sh') + '%', 100) +
         '';
     $('#propEdit').innerHTML = `<div class="edit"><h4><button class="btn sm ghost" data-back>← 목록</button>${d.name} <span class="hint">${fmt(dm.w, 2)}×${fmt(dm.d, 2)}×${fmt(dm.h, 2)}m</span></h4>
       ${size}
@@ -4385,7 +4371,7 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
   $('#nRange').dataset.marks = JSON.stringify(st.map((x, i) => [i * 3, String(x)])); $('#nRange').dataset.span = Math.max(1.2, st.length / 4);
   $('#nRuler').innerHTML = st.map((x, i) => `<button data-ni="${i}" aria-pressed="${nv === i * 3}" aria-label="${stopTxt(x)}"><b>${x}</b></button>`).join('');
   { const kf = KIT().id === 'free'; $('#stopSeg').hidden = !kf; document.querySelectorAll('#stopSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.stop === stopKind()));
-    $('#nAlt').textContent = stopKind() === 'f' ? `사진 렌즈 표기 · 노출은 ${stopAlt(s.N)} 상당` : `시네 렌즈 표기 · 심도는 ${stopAlt(s.N)} 상당`; }
+    $('#nAlt').innerHTML = `조리개 표기<small>${stopKind() === 'f' ? `사진 렌즈 · 노출은 ${stopAlt(s.N)} 상당` : `시네 렌즈 · 심도는 ${stopAlt(s.N)} 상당`}</small>`; }
   // only what needs saying: a lens kit that doesn't cover the sensor
   const kt = KIT(), recD = Math.hypot(o.iw / (state.squeeze || 1), o.ih), ls = $('#lensSum'), vig = kt.id !== 'free' && recD > kt.circle;
   if (act !== $('#kitSel')) syncKitSel();
@@ -4421,7 +4407,8 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
   document.querySelectorAll('[data-move]').forEach(b => b.setAttribute('aria-pressed', b.dataset.move === s.move));
   document.querySelectorAll('[data-aspect]').forEach(b => b.setAttribute('aria-pressed', b.dataset.aspect === state.aspect));
   for (const [id, k] of [['#fAction', 'action'], ['#fDialogue', 'dialogue'], ['#fNote', 'note']]) if (act !== $(id)) $(id).value = s[k];
-  $('#durOut').textContent = s.dur + '초';
+  $('#durOut').textContent = s.dur + '초'; $('#durOut').classList.toggle('chg', s.dur !== 3); $('#durRs').hidden = s.dur === 3;
+  for (const [id, end, w] of [['#durM', s.dur <= 1, '최소'], ['#durP', s.dur >= 120, '최대']]) { const b = $(id); b.setAttribute('aria-disabled', end); b.setAttribute('aria-label', `샷 길이 1초 ${id === '#durM' ? '줄이기' : '늘리기'}${end ? ', ' + w : ''}`); }
   { const c = canon(() => cur()); document.querySelectorAll('#easeSeg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.ease === (c.ease || 'ease')); b.disabled = !c.end; });
     const mv = kfShown(c); $('#easeRow').hidden = $('#kfSum').hidden = !mv; $('#kfSum').textContent = mv ? canon(() => kfSummary(cur())) : ''; } // speed and the start→end summary only for a shot that moves
   syncAxis(s); syncOrder(); syncTech();
@@ -4479,13 +4466,26 @@ $('#castList').addEventListener('click', e => { const b = e.target.closest('butt
   const k = card.dataset.k, s = cur(), d = b.dataset, c = state.cast[k] = state.cast[k] || { ...CAST0[k] };
   if (d.on) { toggleSub(k); return; }
   if (d.who) { if (c.who !== d.who) { c.outfit = 0; delete c.height; } c.who = d.who; } if (d.age) { c.age = d.age; delete c.height; } if (d.dsize) c.size = d.dsize;
-  if (d.hd) c.height = clamp(castHeight(k) + +d.hd, 90, 220); if (d.build) c.build = d.build;
+  if (d.hd) { if (b.getAttribute('aria-disabled') === 'true') return; c.height = clamp(castHeight(k) + +d.hd, 90, 220); } if (d.build) c.build = d.build;
+  if (d.hrs) { delete c.height; changed(true, true); toast(`키를 기본값 ${castHeight(k)}cm로 되돌렸어요`, { action: undo, label: '실행 취소', name: '키 되돌리기 취소' }); return; }
   if (d.outfit) c.outfit = +d.outfit; if (d.pose) setPose(s[k], d.pose);
   changed(true, true); });
 [['#fAction', 'action'], ['#fDialogue', 'dialogue'], ['#fNote', 'note']].forEach(([id, k]) => $(id).addEventListener('input', e => { cur()[k] = e.target.value; save(); updateBoardIfOpen(); }));
 $('#title').addEventListener('input', e => { state.title = e.target.value; save(); });
-$('#durM').onclick = () => { const s = cur(); s.dur = Math.max(1, s.dur - 1); changed(true); };
-$('#durP').onclick = () => { const s = cur(); s.dur = Math.min(120, s.dur + 1); changed(true); };
+$('#durM').onclick = () => { const s = cur(); if (s.dur <= 1) return; s.dur = Math.max(1, s.dur - 1); changed(true); };
+$('#durP').onclick = () => { const s = cur(); if (s.dur >= 120) return; s.dur = Math.min(120, s.dur + 1); changed(true); };
+$('#durRs').onclick = () => { const s = cur(); s.dur = 3; changed(true); toast('샷 길이를 기본값 3초로 되돌렸어요', { action: undo, label: '실행 취소', name: '샷 길이 되돌리기 취소' }); $('#durP').focus(); };
+// −/+ keys repeat while held: after 400 ms every 100 ms, after 1.5 s every 50 ms; a slide of more than 10 px (a scroll) or letting go stops it.
+// The click that ends a held press is swallowed, so a hold never adds one step more than it showed.
+{ let rep = null; const stop = () => { if (!rep) return; clearTimeout(rep.t); rep = null; };
+  document.addEventListener('pointerdown', e => { const b = e.target.closest('.dur button, .hstep button, #tlDurM, #tlDurP, #crIn, #crOut'); if (!b || e.button > 0) return; stop();
+    const r = rep = { b, x: e.clientX, y: e.clientY, t0: performance.now(), n: 0 };
+    const tick = () => { if (rep !== r) return; if (b.getAttribute('aria-disabled') === 'true' || !b.isConnected) return stop(); r.n++; b.click();
+      const live = r.b.isConnected ? r.b : null; if (!live) return stop(); r.t = setTimeout(tick, performance.now() - r.t0 > 1500 ? 50 : 100); };
+    r.t = setTimeout(tick, 400); }, true);
+  document.addEventListener('pointermove', e => { if (rep && Math.hypot(e.clientX - rep.x, e.clientY - rep.y) > 10) stop(); }, true);
+  for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => { if (rep && rep.n) { const n = rep; setTimeout(() => { if (n === held) held = null; }, 0); held = n; } stop(); }, true);
+  let held = null; document.addEventListener('click', e => { if (held && e.isTrusted && e.target.closest('button') === held.b) { e.stopImmediatePropagation(); e.preventDefault(); held = null; } }, true); }
 
 
 /* ---------- 180° line panel ---------- */
@@ -5069,11 +5069,20 @@ function syncPicks() { const S = SENSOR(), k = KIT();
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && pane) openPane(null); });
 
 /* ---------- glue ---------- */
-let tt; function toast(m, o = {}) { const t = $('#toast'); t.textContent = m; t.classList.toggle('act', !!o.action);
-  if (o.action) { const b = document.createElement('button'); b.textContent = o.label || '되돌리기'; b.onclick = () => { t.classList.remove('on'); o.action(); }; t.appendChild(b); }
-  t.classList.add('on'); clearTimeout(tt); tt = setTimeout(toastClear, o.ms || (o.action ? 5000 : 2400)); }
+// a toast with an action stays 8 s, and holds while the pointer is on it or the keyboard is in it (so its button can be reached)
+let tt, tEnd = 0, tLeft = 0, tHold = false; function toast(m, o = {}) { const t = $('#toast'); t.textContent = m; t.classList.toggle('act', !!o.action);
+  if (o.action) { const b = document.createElement('button'); b.type = 'button'; b.textContent = o.label || '되돌리기'; if (o.name) b.setAttribute('aria-label', o.name); b.onclick = () => { t.classList.remove('on'); o.action(); }; t.appendChild(b); }
+  toastPlace(t); t.classList.add('on'); clearTimeout(tt); const ms = o.ms || (o.action ? 8000 : 2400); tEnd = Date.now() + ms; tLeft = 0; if (!(o.action && tHold)) tt = setTimeout(toastClear, ms); else tLeft = ms; }
+// on a phone with the settings sheet up, the toast sits 8 px above the sheet (above the rail when the sheet fills the screen),
+// next to the control that made it, instead of at the top where the thumb cannot reach its button
+function toastPlace(t) { const d = $('#drawer'), app = $('.app'), on = app && app.classList.contains('docked') && matchMedia('(any-pointer:coarse)').matches && d && !d.hidden && d.getBoundingClientRect().height > 0;
+  t.classList.toggle('insheet', !!on); if (!on) return; let top = d.getBoundingClientRect().top; const rail = $('.rail');
+  if (top < 120 && rail) { const r = rail.getBoundingClientRect(); if (r.height) top = r.top; } t.style.setProperty('--toast-b', Math.max(8, innerHeight - top + 8) + 'px'); }
+{ const t = $('#toast'), hold = () => { if (!t.classList.contains('act') || !t.classList.contains('on') || tLeft) return; tHold = true; clearTimeout(tt); tLeft = Math.max(1200, tEnd - Date.now()); },
+    go = () => { tHold = t.matches(':hover') || t.contains(document.activeElement); if (tHold || !tLeft) return; tt = setTimeout(toastClear, tLeft); tEnd = Date.now() + tLeft; tLeft = 0; };
+  t.addEventListener('mouseenter', hold); t.addEventListener('focusin', hold); t.addEventListener('mouseleave', () => setTimeout(go)); t.addEventListener('focusout', () => setTimeout(go)); }
 // a toast that has gone leaves nothing behind in the page (screen readers would still find the old text)
-function toastClear() { const t = $('#toast'); clearTimeout(tt); t.classList.remove('on'); setTimeout(() => { if (!t.classList.contains('on')) t.replaceChildren(); }, 350); }
+function toastClear() { const t = $('#toast'); clearTimeout(tt); tLeft = 0; tHold = false; t.classList.remove('on'); setTimeout(() => { if (!t.classList.contains('on')) t.replaceChildren(); }, 350); }
 // the corner monitor is lit (slower), so while dragging it redraws at most every 120 ms
 let pipT = 0, pipTimer = 0;
 function pipSoon() { clearTimeout(pipTimer); const now = performance.now(); if (now - pipT > 120) { pipT = now; drawPip(); } else pipTimer = setTimeout(() => { pipT = performance.now(); drawPip(); }, 120); }
@@ -6462,26 +6471,33 @@ $('#rail').addEventListener('click', e => { if (view === 'board' && e.target.clo
 $('#dTabs').addEventListener('click', e => { const b = e.target.closest('[data-dpane]'); if (b && b.dataset.dpane !== pane) openPane(b.dataset.dpane); });
 // numbers in the panels can be typed: tapping a slider's value (or the big lens value) puts a number field in its place.
 // Enter or leaving the field applies it through the slider itself (clamped to its range), Esc cancels, an empty field changes nothing.
-function numRange(out) { if (out.id === 'fOut') return $('#fRange'); const r = out.previousElementSibling; if (!r || !r.matches('input[type=range]')) return null;
-  // only a number that IS the slider's value (maybe with a unit: 40%, 12°): focus rings, stops and clock times show something else
-  const t = (out.textContent || '').trim(); if (!/^-?\d+(\.\d+)?\s*[%°a-zA-Z]*$/.test(t)) return null; return Math.abs(parseFloat(t) - +r.value) <= Math.max(0.51, +r.step || 1) ? r : null; }
-function numEdit(out) { const r = numRange(out); if (!r || r.disabled || out.nextElementSibling && out.nextElementSibling.classList.contains('numedit')) return; const isF = out.id === 'fOut';
-  const v0 = isF ? cur().f : parseFloat((out.textContent || '').replace(/[^\d.\-]/g, '')), inp = document.createElement('input');
-  const neg = +r.min < 0 && !isF; // iPhone's decimal pad has no minus key
-  inp.type = neg ? 'text' : 'number'; inp.inputMode = neg ? 'text' : 'decimal'; if (neg) inp.pattern = '-?[0-9.]*'; inp.className = 'numedit'; inp.step = 'any'; if (isFinite(v0)) inp.value = String(+v0.toFixed(2)); const first = inp.value;
+// a typed or shown number: the true minus (U+2212) reads as '-', a stop's T / f in front is dropped
+const numTxt = t => String(t || '').trim().replace(/\u2212/g, '-').replace(/^[Tf]\s*/, '');
+function numRange(out) { if (out.id === 'fOut') return $('#fRange'); if (out.id === 'fdOut') return $('#fdRange'); if (out.id === 'nOut') return $('#nRange');
+  const r = out.previousElementSibling; if (!r || !r.matches('input[type=range]')) return null;
+  // only a number that IS the slider's value (maybe with a unit: 40%, 12°): stops and clock times show something else
+  const t = numTxt(out.textContent); if (!/^-?\d+(\.\d+)?\s*(mm|m|°|%|K|초|cm)?$/.test(t)) return null; return Math.abs(parseFloat(t) - +r.value) <= Math.max(0.51, +r.step || 1) ? r : null; }
+function numEdit(out) { const r = numRange(out); if (!r || r.disabled || out.nextElementSibling && out.nextElementSibling.classList.contains('numedit')) return; const isF = out.id === 'fOut', isD = out.id === 'fdOut', isN = out.id === 'nOut';
+  const v0 = isF ? cur().f : isD ? cur().fd : isN ? cur().N : parseFloat(numTxt(out.textContent).replace(/[^\d.\-]/g, '')), inp = document.createElement('input');
+  const neg = +r.min < 0 && !isF && !isD && !isN; // iPhone's decimal pad has no minus key
+  inp.type = neg || isD ? 'text' : 'number'; inp.inputMode = neg ? 'text' : 'decimal'; if (neg) inp.pattern = '-?[0-9.]*'; inp.className = 'numedit'; inp.step = 'any'; inp.enterKeyHint = 'done';
+  if (isD && v0 >= 999) inp.value = '∞'; else if (isFinite(v0)) inp.value = String(+v0.toFixed(2)); const first = inp.value;
   inp.setAttribute('aria-label', (r.getAttribute('aria-label') || '값') + ' 직접 입력'); out.style.display = 'none'; out.after(inp); inp.focus(); inp.select();
   const keep = () => { if (!inp.isConnected) { if (window.visualViewport) visualViewport.removeEventListener('resize', keep); return; } try { inp.scrollIntoView({ block: 'nearest' }); } catch (e) {} }; keep(); if (window.visualViewport) visualViewport.addEventListener('resize', keep);
   let done = false; const end = apply => { if (done) return; done = true; if (window.visualViewport) visualViewport.removeEventListener('resize', keep); const t = inp.value.trim(), v = parseFloat(t); inp.remove(); out.style.display = '';
-    if (!apply || t === '' || t === first || !isFinite(v)) return;
+    const inf = isD && /^(∞|inf)/i.test(t), w = inf ? 999 : parseFloat(numTxt(t)); if (!apply || t === '' || t === first || !isFinite(w)) return;
     if (isF) lensView(); // the lens slider switches the view first, which re-syncs the slider: do that before the new value goes in
-    r.value = isF ? f2r(clamp(v, r2f(+r.min), r2f(+r.max))) : clamp(v, +r.min, +r.max); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); };
+    if (isN) { const st = stopsFor(cur()); let bi = 0; for (let i = 0; i <= +r.max; i++) if (Math.abs(Math.log(nAtThird(st, i) / w)) < Math.abs(Math.log(nAtThird(st, bi) / w))) bi = i; r.value = bi; } // the nearest stop
+    else if (isD) { const P = curProf(); r.value = clamp(Math.round((1 - RING.angle(P, Math.max(0.01, w)) / P.throw) * 1000), 0, 1000); }
+    else r.value = isF ? f2r(clamp(w, r2f(+r.min), r2f(+r.max))) : clamp(w, +r.min, +r.max); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); };
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(false); } else return;
     if (out.isConnected && out.tabIndex === 0) out.focus(); }); // a keyboard user lands back on the value they typed
   inp.addEventListener('blur', () => end(true)); }
 $('#drawer').addEventListener('click', e => { const o = e.target.closest('output'); if (o && numRange(o)) numEdit(o); });
 // the same values are reached by keyboard: a value that can be typed is a focusable button-like output (Enter or Space opens the field).
 // The panels redraw their rows often, so the marks are put back after every change in the drawer (once per frame).
-{ let q = 0; const mark = () => { q = 0; document.querySelectorAll('#drawer output').forEach(o => { const ok = !!numRange(o);
+{ let q = 0; const mark = () => { q = 0; document.querySelectorAll('#drawer output').forEach(o => { // a shown minus is the true minus sign (U+2212), as in −45°
+      if (/^-\d/.test(o.textContent)) o.textContent = '\u2212' + o.textContent.slice(1); const ok = !!numRange(o);
       if (ok && o.tabIndex !== 0) { o.tabIndex = 0; o.setAttribute('role', 'button'); }
       if (ok) { const r = numRange(o), n = `${r.getAttribute('aria-label') || '값'} ${(o.textContent || '').trim()}, 눌러서 직접 입력`; if (o.getAttribute('aria-label') !== n) o.setAttribute('aria-label', n); }
       else if (o.hasAttribute('tabindex')) { o.removeAttribute('tabindex'); o.removeAttribute('role'); o.removeAttribute('aria-label'); } }); };
@@ -6820,7 +6836,7 @@ $('#scLegend').innerHTML = SC_FC.map(([c, r, n]) => `<li><i style="background:${
 async function scDevList() { try { const all = await navigator.mediaDevices.enumerateDevices(); sc.devs = all.filter(d => d.kind === 'videoinput' && !/front|전면|facetime|user/i.test(d.label)); } catch (e) { sc.devs = []; }
   const man = sc.opt.lens === 'manual';
   $('#scDevs').innerHTML = sc.devs.length ? `<button type="button" role="radio" data-dev="auto" aria-checked="${!man}">자동</button>` + sc.devs.map((d, i) => `<button type="button" role="radio" data-dev="${esc(d.deviceId)}" aria-checked="${man && d.deviceId === sc.dev}">${esc(d.label || `카메라 ${i + 1}`)}</button>`).join('') : '<p class="sc-note">카메라 목록을 볼 수 없어요.</p>';
-  $('#scEq').value = scEq(); $('#scEqOut').textContent = scFmtF(scEq()); }
+  $('#scEq').value = scEq(); $('#scEqOut').textContent = scFmtF(scEq()); rangeFill($('#scEq')); rangeFill($('#scLookMix')); }
 $('#scDevs').addEventListener('click', e => { const b = e.target.closest('[data-dev]'); if (!b) return;
   if (b.dataset.dev === 'auto') { sc.opt.lens = 'auto'; scKeep(); sc.L = null; scDevList(); return; }
   sc.opt.lens = 'manual'; scKeep(); (b.dataset.dev !== sc.dev ? scStart(b.dataset.dev) : Promise.resolve()).then(scDevList); });
