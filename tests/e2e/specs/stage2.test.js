@@ -111,3 +111,27 @@ test('phone: steppers are 44 px, stop at the ends, show ↺ when changed; the to
   await p.screenshot({ path: path.join(OUT, 'stage2-phone.png') });
   assert.deepEqual(errs, []);
 });
+
+test('steppers type their value too; a held + is one undo step', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(DESK, true);
+  await p.evaluate(() => { openPane('shot'); paneTab('shot', 'move'); cur().dur = 3; changed(true, true); }); await p.waitForTimeout(600);
+  assert.equal(await p.locator('#durOut').getAttribute('role'), 'button');
+  await p.locator('#durOut').click(); const box = p.locator('.dur .c2edit'); await box.fill('12'); await box.press('Enter'); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => cur().dur), 12);
+  // hold + for about a second: several steps, and one 실행 취소 takes them all back
+  const bb = await p.locator('#durP').boundingBox(); await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down();
+  // software 3D makes frames slow here, so wait for two repeats rather than a fixed time
+  await p.waitForFunction(() => cur().dur >= 14, null, { timeout: 15000 }); await p.mouse.up(); await p.waitForTimeout(600);
+  const held = await p.evaluate(() => cur().dur); assert.ok(held >= 14, String(held));
+  await p.evaluate(() => undo()); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => cur().dur), 12, 'one undo returns to before the hold');
+  assert.deepEqual(errs, []);
+});
+
+test('a touch screen on a computer gets the 44 px targets too (any pointer is coarse)', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start({ viewport: { width: 1440, height: 900 }, touch: true }, true); await addLight(p);
+  await p.evaluate(() => { shotLights().at(-1).dim = 0.5; changed(true, true); }); await p.waitForTimeout(700);
+  const r = await p.evaluate(() => { const h = q => { const e = [...document.querySelectorAll(q)].find(e => e.getBoundingClientRect().width); return e ? Math.round(e.getBoundingClientRect().height) : 0; };
+    return [matchMedia('(any-pointer:coarse)').matches, h('#lightEdit .ax-c1-reset'), h('#lightEdit .ax-host:has(+ [data-aim]) button'), h('#lightEdit .ax-host:has(+ [data-back]) button')]; });
+  assert.deepEqual(r, [true, 44, 44, 44]); assert.deepEqual(errs, []);
+});

@@ -3873,7 +3873,8 @@ $('#fpsSeg').innerHTML = FPS_LIST.map(v => `<button data-fps="${v}">${v}</button
 $('#fpsSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.fps = +b.dataset.fps; changed(true, true); } });
 // a frame rate from an old file or a shared link that is not in the list shows as one more chip at the end (the saved value is left as it is)
 function syncProduction() { const v = fpsNow(), seg = $('#fpsSeg'), x = seg.querySelector('[data-fpsx]'); if (FPS_LIST.includes(v)) { if (x) x.remove(); }
-  else if (!x || +x.dataset.fps !== v) { if (x) x.remove(); seg.insertAdjacentHTML('beforeend', `<button data-fps="${v}" data-fpsx title="목록에 없는 값 · 불러온 그대로">${v}</button>`); }
+  else if (!x || +x.dataset.fps !== v) { if (x) x.remove(); seg.insertAdjacentHTML('beforeend', `<button data-fps="${v}" data-fpsx aria-describedby="fpsNote">${v}</button>`); }
+  { let n = $('#fpsNote'); const off = !FPS_LIST.includes(v); if (off && !n) { seg.closest('.lh').insertAdjacentHTML('afterend', '<p class="mini fpsnote" id="fpsNote"></p>'); n = $('#fpsNote'); } if (n) { n.hidden = !off; n.textContent = off ? `${v} fps는 목록에 없는 값이에요. 불러온 그대로 둡니다.` : ''; } }
   seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.fps === v)); }
 $('#stageInfo').addEventListener('click', e => { if (e.target.closest('[data-autoexp]')) { openPane('cam'); paneTab('cam', 'expo'); } });
 $('#pip').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMode('mon'); } });
@@ -4309,7 +4310,7 @@ function syncSet() {
       ${bm.range ? '<div data-pro>' + rangeRow('beam', md && md.id === 'fresatt' ? '빔 각 (어태치)' : '스팟 ↔ 플러드', bm.range[0], bm.range[1], 1, bm.v, bm.v + '°') + '</div>' : ''}
       ${fx.rgb && sl.cmode === 'rgb' ? `<div class="xrow"><label>색상</label><input type="range" class="hue" data-k="hue" min="0" max="359" step="1" value="${sl.hue ?? 0}" data-def="0" aria-label="색상"><output>${Math.round(sl.hue ?? 0)}°</output></div><div class="xrow"><label>채도</label><input type="range" data-k="sat" min="0" max="100" step="1" value="${sl.sat ?? 100}" data-def="100" aria-label="채도"><output>${Math.round(sl.sat ?? 100)}%</output></div>`
         : Array.isArray(fx.K) && !(fx.rgb && sl.cmode === 'gel') ? '<div data-pro>' + rangeRow('K', '색온도', fx.K[0], fx.K[1], 100, sl.K ?? 5600, (sl.K ?? 5600) + 'K', fx.K[0] <= 5600 && 5600 <= fx.K[1] ? 5600 : undefined) + '</div>' : ''}
-      ${fx.rgb && sl.cmode !== 'gel' ? '' : `<div class="lh"><span>${isPro() ? '젤' : '색'} · ${(GELS[sl.gel || 'none'] || GELS.none || { name: '' }).name}</span><div class="sw gels">${Object.entries(GELS).map(([k, v]) => `<button data-gel="${k}"${v.t && (0.2126 * v.t[0] + 0.7152 * v.t[1] + 0.0722 * v.t[2]) / Math.max(...v.t) < 0.3 ? ' class="dk"' : ''} aria-pressed="${(sl.gel || 'none') === k}" title="${v.name}" aria-label="컬러 ${v.name}" style="--c:${v.t ? linCss(v.t) : kelvinCss(Array.isArray(fx.K) ? sl.K ?? 5600 : fx.K)}"></button>`).join('')}</div></div>`}
+      ${fx.rgb && sl.cmode !== 'gel' ? '' : `<div class="lh"><span>${isPro() ? '젤' : '색'} · ${(GELS[sl.gel || 'none'] || GELS.none || { name: '' }).name}</span><div class="sw gels">${Object.entries(GELS).map(([k, v]) => `<button data-gel="${k}"${!v.t ? ' class="none dk"' : (0.2126 * v.t[0] + 0.7152 * v.t[1] + 0.0722 * v.t[2]) / Math.max(...v.t) < 0.3 ? ' class="dk"' : ''} aria-pressed="${(sl.gel || 'none') === k}" title="${v.name}" aria-label="컬러 ${v.name}" style="--c:${v.t ? linCss(v.t) : kelvinCss(Array.isArray(fx.K) ? sl.K ?? 5600 : fx.K)}"></button>`).join('')}</div></div>`}
       ${fx.gobo ? `<div class="lh" data-pro><span>패턴</span><div class="seg kr">${Object.entries(GOBOS).map(([k, v]) => `<button data-gobo="${k}" aria-pressed="${(sl.gobo || 'win') === k}">${v}</button>`).join('')}</div></div>` : ''}
       ${bm.beam < 360 ? `
       <div class="xrow"><label>팬</label><input type="range" data-k="pan" min="-180" max="180" step="1" value="${sl.pan || 0}" aria-label="팬"><output>${Math.round(sl.pan || 0)}°</output></div><div class="xrow"><label>틸트</label><input type="range" data-k="tilt" min="-90" max="30" step="1" value="${sl.tilt || 0}" aria-label="틸트"><output>${Math.round(sl.tilt || 0)}°</output></div>
@@ -4477,15 +4478,18 @@ $('#durP').onclick = () => { const s = cur(); if (s.dur >= 120) return; s.dur = 
 $('#durRs').onclick = () => { const s = cur(); s.dur = 3; changed(true); toast('샷 길이를 기본값 3초로 되돌렸어요', { action: undo, label: '실행 취소', name: '샷 길이 되돌리기 취소' }); $('#durP').focus(); };
 // −/+ keys repeat while held: after 400 ms every 100 ms, after 1.5 s every 50 ms; a slide of more than 10 px (a scroll) or letting go stops it.
 // The click that ends a held press is swallowed, so a hold never adds one step more than it showed.
-{ let rep = null; const stop = () => { if (!rep) return; clearTimeout(rep.t); rep = null; };
-  document.addEventListener('pointerdown', e => { const b = e.target.closest('.dur button, .hstep button, #tlDurM, #tlDurP, #crIn, #crOut'); if (!b || e.button > 0) return; stop();
-    const r = rep = { b, x: e.clientX, y: e.clientY, t0: performance.now(), n: 0 };
-    const tick = () => { if (rep !== r) return; if (b.getAttribute('aria-disabled') === 'true' || !b.isConnected) return stop(); r.n++; b.click();
-      const live = r.b.isConnected ? r.b : null; if (!live) return stop(); r.t = setTimeout(tick, performance.now() - r.t0 > 1500 ? 50 : 100); };
+var holdHist = 0;
+{ let rep = null; const stop = () => { if (!rep) return; clearTimeout(rep.t); rep = null; if (holdHist === 2) { holdHist = 0; histCommit(); updateCurrentCard(); } holdHist = 0; };
+  // the panel may rebuild its row on each step (the actor card does): find the same button again by what it is
+  const selOf = b => b.id ? '#' + b.id : b.dataset.hd && b.closest('.castcard') ? `.castcard[data-k="${b.closest('.castcard').dataset.k}"] [data-hd="${b.dataset.hd}"]` : null;
+  document.addEventListener('pointerdown', e => { const b = e.target.closest('.dur button, .hstep button, #tlDurM, #tlDurP, #crIn, #crOut'); if (!b || e.button > 0 || b.classList.contains('c2rs')) return; stop();
+    const r = rep = { b, sel: selOf(b), x: e.clientX, y: e.clientY, t0: performance.now(), n: 0 };
+    const tick = () => { if (rep !== r) return; if (!r.b.isConnected) r.b = r.sel && document.querySelector(r.sel); if (!r.b || r.b.disabled || r.b.getAttribute('aria-disabled') === 'true') return stop();
+      holdHist = holdHist || 1; r.n++; r.b.click(); r.t = setTimeout(tick, performance.now() - r.t0 > 1500 ? 50 : 100); };
     r.t = setTimeout(tick, 400); }, true);
   document.addEventListener('pointermove', e => { if (rep && Math.hypot(e.clientX - rep.x, e.clientY - rep.y) > 10) stop(); }, true);
-  for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, () => { if (rep && rep.n) { const n = rep; setTimeout(() => { if (n === held) held = null; }, 0); held = n; } stop(); }, true);
-  let held = null; document.addEventListener('click', e => { if (held && e.isTrusted && e.target.closest('button') === held.b) { e.stopImmediatePropagation(); e.preventDefault(); held = null; } }, true); }
+  for (const ev of ['pointerup', 'pointercancel', 'blur']) addEventListener(ev, e => { if (ev === 'blur' && e.target !== window) return; if (rep && rep.n) { const n = rep; setTimeout(() => { if (n === held) held = null; }, 0); held = n; } stop(); }, true);
+  let held = null; document.addEventListener('click', e => { const t = e.target.closest('button'); if (held && e.isTrusted && t && (t === held.b || (held.sel && t.matches(held.sel)))) { e.stopImmediatePropagation(); e.preventDefault(); held = null; } }, true); }
 
 
 /* ---------- 180° line panel ---------- */
@@ -5841,7 +5845,7 @@ function newProject(title, kind) {
 /* ---------- undo / redo: snapshots of the scene (selection excluded), 50 deep; a drag is recorded once, on release ---------- */
 let undoS = [], redoS = [], lastSnap = null;
 function histReset() { undoS = []; redoS = []; lastSnap = snapOf(); syncUndo(); }
-function histCommit() { if (lastSnap === null) return; const now = snapOf(); if (now === lastSnap) return;
+function histCommit() { if (holdHist) { holdHist = 2; return; } /* a held −/+ is one undo step, written when it is let go */ if (lastSnap === null) return; const now = snapOf(); if (now === lastSnap) return;
   undoS.push(lastSnap); if (undoS.length > 50) undoS.shift(); redoS = []; lastSnap = now; syncUndo(); }
 function histRestore(snap) { const sel = state.sel; if (play) stopPlay(); kf = 'start'; kfId = null; state = JSON.parse(snap); normalizeState(); state.sel = clamp(sel, 0, state.shots.length - 1);
   selObj = null; placing = null; if (gl) gl.keys = {}; cellCache = { key: '', cells: null }; buildTicks(); buildStrip(); renderAll(); updateBoardIfOpen(); save(); lastSnap = snapOf(); syncUndo(); }
@@ -6493,16 +6497,30 @@ function numEdit(out) { const r = numRange(out); if (!r || r.disabled || out.nex
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); end(false); } else return;
     if (out.isConnected && out.tabIndex === 0) out.focus(); }); // a keyboard user lands back on the value they typed
   inp.addEventListener('blur', () => end(true)); }
-$('#drawer').addEventListener('click', e => { const o = e.target.closest('output'); if (o && numRange(o)) numEdit(o); });
+// C2 steppers (shot length, actor height) type their value too: the number between − and + opens a field
+function c2Of(o) { if (!o) return null;
+  if (o.id === 'durOut') return { name: '샷 길이', unit: '초', min: 1, max: 120, get: () => cur().dur, set: v => { cur().dur = v; changed(true); } };
+  const card = o.closest('.hstep') && o.closest('.castcard'); if (!card) return null; const k = card.dataset.k;
+  return { name: '키', unit: 'cm', min: 90, max: 220, get: () => castHeight(k), set: v => { (state.cast[k] = state.cast[k] || { ...CAST0[k] }).height = v; changed(true, true); } }; }
+function c2Edit(o) { const c = c2Of(o); if (!c || o.style.display === 'none') return; const inp = document.createElement('input');
+  inp.type = 'number'; inp.inputMode = 'numeric'; inp.className = 'numedit c2edit'; inp.min = c.min; inp.max = c.max; inp.step = 1; inp.value = c.get(); inp.enterKeyHint = 'done';
+  inp.setAttribute('aria-label', `${c.name} 직접 입력, ${c.min}~${c.max}${c.unit}`); o.style.display = 'none'; o.after(inp); inp.focus(); inp.select();
+  let done = false; const end = ok => { if (done) return; done = true; const v = Math.round(parseFloat(numTxt(inp.value)));
+    inp.remove(); o.style.display = ''; if (ok && Number.isFinite(v)) { const n = clamp(v, c.min, c.max); if (n !== v) toast(`${c.name}는 ${c.min}~${c.max}${c.unit} 사이예요`); if (n !== c.get()) c.set(n); }
+    const back = o.isConnected ? o : null; if (back) back.focus(); };
+  inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') { e.preventDefault(); end(false); } });
+  inp.addEventListener('blur', () => end(true)); }
+$('#drawer').addEventListener('click', e => { const o = e.target.closest('output'); if (o && numRange(o)) numEdit(o); else if (o && c2Of(o)) c2Edit(o); });
 // the same values are reached by keyboard: a value that can be typed is a focusable button-like output (Enter or Space opens the field).
 // The panels redraw their rows often, so the marks are put back after every change in the drawer (once per frame).
 { let q = 0; const mark = () => { q = 0; document.querySelectorAll('#drawer output').forEach(o => { // a shown minus is the true minus sign (U+2212), as in −45°
-      if (/^-\d/.test(o.textContent)) o.textContent = '\u2212' + o.textContent.slice(1); const ok = !!numRange(o);
+      if (/^-\d/.test(o.textContent)) o.textContent = '\u2212' + o.textContent.slice(1); const ok = !!numRange(o), c2 = !ok && c2Of(o);
+      if (c2) { if (o.tabIndex !== 0) { o.tabIndex = 0; o.setAttribute('role', 'button'); } const n = `${c2.name} ${(o.textContent || '').trim()}, 눌러서 직접 입력`; if (o.getAttribute('aria-label') !== n) o.setAttribute('aria-label', n); return; }
       if (ok && o.tabIndex !== 0) { o.tabIndex = 0; o.setAttribute('role', 'button'); }
       if (ok) { const r = numRange(o), n = `${r.getAttribute('aria-label') || '값'} ${(o.textContent || '').trim()}, 눌러서 직접 입력`; if (o.getAttribute('aria-label') !== n) o.setAttribute('aria-label', n); }
       else if (o.hasAttribute('tabindex')) { o.removeAttribute('tabindex'); o.removeAttribute('role'); o.removeAttribute('aria-label'); } }); };
   new MutationObserver(() => { if (!q) q = requestAnimationFrame(mark); }).observe($('#drawer'), { childList: true, subtree: true, characterData: true });
-  $('#drawer').addEventListener('keydown', e => { const o = e.target.closest && e.target.closest('output'); if (!o || (e.key !== 'Enter' && e.key !== ' ')) return; if (numRange(o)) { e.preventDefault(); numEdit(o); } });
+  $('#drawer').addEventListener('keydown', e => { const o = e.target.closest && e.target.closest('output'); if (!o || (e.key !== 'Enter' && e.key !== ' ')) return; if (numRange(o)) { e.preventDefault(); numEdit(o); } else if (c2Of(o)) { e.preventDefault(); c2Edit(o); } });
   mark(); }
 $('#shotPickS').innerHTML = shotPickHtml(false); $('#shotPickP').innerHTML = shotPickHtml(true);
 /* ---------- composition from a photo: MediaPipe pose landmarks (on the device, loaded on first use from vendor/mediapipe) give the size,

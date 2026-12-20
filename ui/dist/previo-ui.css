@@ -4077,18 +4077,22 @@
 .ax-ring-index::before{content:"";position:absolute;left:-4px;top:0;border:5px solid transparent;border-top-color:var(--accent)}
 .ax-ring-stop{display:none}
 
+/* the add-person button and the 인물 동선만 command: their own width, never the row's */
+.drawer .ax-host:has(+ .castpick) button:not([aria-pressed]){min-width:32px;height:32px;min-height:32px;padding:0 8px}
+.drawer .ax-host:has(+ #kfAdd) button{width:auto!important;align-self:flex-start;justify-self:start}
 /* ---- touch: 44 px everywhere a finger lands ---- */
 @media (any-pointer:coarse){
   .drawer .ax-chips,.dock .ax-chips{gap:8px}
   .drawer .ax-chips button,.dock .ax-chips button{height:44px;min-height:44px;min-width:44px}
   .drawer .astryx-segmented-control-item,.dock .astryx-segmented-control-item{min-height:44px}
   .drawer .ptab .ax-button > button:not([aria-pressed]):not(.astryx-button-primary),.drawer .edit .ax-button > button:not([aria-pressed]),.drawer .ax-button > button[aria-pressed]{height:44px;min-height:44px}
-  .drawer .ldel .ax-button > button,.drawer .ldel button{width:100%;justify-content:center}
+  .drawer .ldel .ax-host button{width:100%;justify-content:center}
   .drawer .ax-host:has(+ .back) button,.drawer .ax-host:has(+ [data-back]) button{min-height:44px}
   .drawer :is(.lh,.xrow):has(> input[type=range]):not([hidden]),.dock :is(.lh,.xrow):has(> input[type=range]):not([hidden]){grid-template-columns:minmax(0,1fr) auto 44px!important;grid-template-rows:44px 44px!important}
   .app .drawer .pane .ptab[data-tab="lens"]{grid-template-columns:minmax(0,1fr) auto 44px}
   .ax-c1-rs,.ax-c1-reset{width:44px;height:44px}
   .ax-c1-bar{--kr:10px}
+  .drawer .ax-host:has(+ .castpick) button:not([aria-pressed]){min-width:44px;height:44px;min-height:44px}
   .ax-c1-thumb{width:20px;height:20px;margin:-10px 0 0 -10px}
   .ax-c1-thumb::after{inset:-12px}
   .drawer output[role=button]{min-height:44px;display:inline-flex;align-items:center;justify-content:flex-end}

@@ -35,6 +35,8 @@ async function open(opts = {}) {
 async function start(b, at, opts) {
   const ctx = await b.newContext({ ...(opts.device ? devices[opts.device] : { viewport: opts.viewport || { width: 1280, height: 800 } }), serviceWorkers: 'block' });
   const p = await ctx.newPage(), errs = [];
+  // a computer with a touch screen: the mouse viewport, but (any-pointer:coarse) matches
+  if (opts.touch) await (await ctx.newCDPSession(p)).send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await p.route(/cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/, r => { const u = r.request().url();
     if (/fonts\.(googleapis|gstatic)\.com|SUIT|pretendard/.test(u)) return r.continue().catch(() => r.abort().catch(() => {}));
     let f; try { f = cdnFile(u); } catch (e) { return r.abort().catch(() => {}); } if (!f) return r.fulfill({ body: '', contentType: 'text/css' });

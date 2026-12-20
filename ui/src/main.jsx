@@ -66,7 +66,8 @@ const shown = el => !el.hidden && getComputedStyle(el).display !== 'none' && !el
 // the text a person sees: words the app's CSS hides (e.g. toolbar labels on a narrow stage) are left out, as they were
 const textIn = el => { let t = ''; for (const n of el.childNodes) { if (n.nodeType === 3) t += n.textContent; else if (n.nodeType === 1 && !/^(svg|kbd)$/i.test(n.tagName) && !n.classList.contains('ax-host') && getComputedStyle(n).display !== 'none') t += textIn(n); } return t; };
 const textOf = el => textIn(el).replace(/\s+/g, ' ').trim();
-const labelOf = el => textOf(el) || el.getAttribute('aria-label') || el.title || '';
+// a button whose text is only a sign (＋, ×) is named by its aria-label
+const labelOf = el => { const t = textOf(el), a = el.getAttribute('aria-label'); return (t && !(a && !/[\p{L}\p{N}]/u.test(t)) ? t : a) || t || el.title || ''; };
 const iconOf = el => { const s = el.querySelector(':scope > svg'); if (s) return <span className="ax-ic" dangerouslySetInnerHTML={{ __html: s.outerHTML }} />;
   // a colour mark (the cast's A / B / C dots, gel swatches) keeps the colour and shape the app's CSS gave it
   const d = el.querySelector(':scope > i, :scope > .dot'); if (!d) return undefined; const c = getComputedStyle(d);
