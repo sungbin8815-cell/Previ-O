@@ -5551,7 +5551,8 @@ function tourPlace() {
   let r = null, round = false;
   if (st.gizmo && gizmoSpot && mode === '3d') { const w = $('#world').getBoundingClientRect(); r = { x: w.left + gizmoSpot.x - gizmoSpot.r, y: w.top + gizmoSpot.y - gizmoSpot.r, w: gizmoSpot.r * 2, h: gizmoSpot.r * 2 }; round = true; }
   else { const e = stepEl(st), b = e && e.getBoundingClientRect(); if (b && b.width) r = { x: b.left - 5, y: b.top - 5, w: b.width + 10, h: b.height + 10 }; }
-  ring.hidden = !r; ring.classList.toggle('round', round);
+  ring.hidden = !r; ring.classList.toggle('round', round); // kept inside the screen, so a target at the very edge still shows the whole ring
+  if (r && !round) { const x2 = Math.min(r.x + r.w, innerWidth - 2), y2 = Math.min(r.y + r.h, innerHeight - 2); r.x = Math.max(2, r.x); r.y = Math.max(2, r.y); r.w = x2 - r.x; r.h = y2 - r.y; }
   if (r) Object.assign(ring.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
   const sg = $('#stage').getBoundingClientRect();
   { const ringTop = r && r.y + r.h / 2 < sg.top + sg.height / 2;
