@@ -4102,3 +4102,9 @@
   .ax-c1-bar[data-anim="reset"] .ax-c1-thumb,.ax-c1-bar[data-anim="reset"] .ax-c1-fill{transition:none!important}
   .ax-c1-bar.dragging .ax-c1-thumb,.drawer .ax-chips button:active,.drawer .ax-button > button:active{transform:none}
 }
+/* phone sheet: the 35 mm line sits under the name on the value's line, so the ring and the shortcuts fit the first height */
+.app.docked .drawer .ptab[data-tab="lens"] .bigval::before{grid-row:1;grid-column:1;align-self:start;margin-top:4px}
+.app.docked .drawer .ptab[data-tab="lens"] .bigval .eq{grid-row:1;grid-column:1;align-self:end;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app.docked .drawer .ptab[data-tab="lens"] #fOut,.app.docked .drawer .ptab[data-tab="lens"] .bigval > .numedit{grid-row:1}
+.app.docked .drawer .ptab[data-tab="lens"] > .ax-c1-x > .ax-c1-rs{grid-row:1}
+.app.docked .drawer .ptab[data-tab="lens"] > .ax-c1-x > .ax-ring{grid-row:2}

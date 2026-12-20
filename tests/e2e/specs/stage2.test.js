@@ -133,5 +133,7 @@ test('a touch screen on a computer gets the 44 px targets too (any pointer is co
   await p.evaluate(() => { shotLights().at(-1).dim = 0.5; changed(true, true); }); await p.waitForTimeout(700);
   const r = await p.evaluate(() => { const h = q => { const e = [...document.querySelectorAll(q)].find(e => e.getBoundingClientRect().width); return e ? Math.round(e.getBoundingClientRect().height) : 0; };
     return [matchMedia('(any-pointer:coarse)').matches, h('#lightEdit .ax-c1-reset'), h('#lightEdit .ax-host:has(+ [data-aim]) button'), h('#lightEdit .ax-host:has(+ [data-back]) button')]; });
-  assert.deepEqual(r, [true, 44, 44, 44]); assert.deepEqual(errs, []);
+  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'expo'); }); await p.waitForTimeout(600);
+  r.push(await p.evaluate(() => { const e = [...document.querySelectorAll('#drawer .ax-host:has(+ .engopen) button')].find(e => e.getBoundingClientRect().width); return e ? Math.round(e.getBoundingClientRect().height) : 0; }));
+  assert.deepEqual(r, [true, 44, 44, 44, 44]); assert.deepEqual(errs, []);
 });

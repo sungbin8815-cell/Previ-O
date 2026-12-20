@@ -905,7 +905,7 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
 .plist{display:flex;flex-direction:column;gap:8px} 
 .pname{flex:1;min-width:0;min-height:48px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line);border-radius:var(--r-3);background:var(--soft);color:inherit;padding:8px 12px}
 .pname b,.pname small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pname b{font-size:var(--fs-3)} .pname small{font-size:var(--fs-2);color:var(--muted)}
-@media (pointer:coarse){ .chips button,.looktabs button,.lookhead .btn {min-height:44px} .lookhead .xbtn{width:44px;height:44px}    .looktabs{gap:0} .looktabs button{min-width:44px} }
+@media (any-pointer:coarse){ .chips button,.looktabs button,.lookhead .btn {min-height:44px} .lookhead .xbtn{width:44px;height:44px}    .looktabs{gap:0} .looktabs button{min-width:44px} }
 /* v66 audit: the skin / height row wraps instead of clipping, and phone touch targets are finger sized */
 @media (any-pointer:coarse) and (min-height:521px){
   .hist .btn.icon,.xbtn{min-width:44px;min-height:44px}
@@ -973,7 +973,7 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
 .echips{display:flex;flex-wrap:wrap;gap:8px} .echips button{min-width:48px}
 .engopen{width:100%;min-height:40px;margin-top:4px}
 .engback{display:none;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 4px;flex:none} .engback .i{width:20px;height:20px}
-@media (pointer:coarse){ .engopen{min-height:44px} }
+@media (any-pointer:coarse){ .engopen{min-height:44px} }
 @media (max-width:560px){ .engsheet{height:100%;max-height:none;border-radius:0;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))} #engModal{padding:0} .engback{display:inline-flex} #engTitle small{display:none} .eform{grid-template-columns:1fr 1fr} .egrid{grid-template-columns:1fr 1fr} .er b{font-size:var(--fs-2)} }
 /* focus game: four difficulties, the part to keep sharp, the take analysis */
 .fp-diff{grid-template-columns:repeat(4,1fr)}
@@ -1502,7 +1502,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sprow button{min-height:36px;padding:0 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--raise);color:var(--ink);font:500 12px var(--f-body);display:inline-flex;align-items:center;gap:6px}
 .sprow button b{font:600 12px var(--f-num);color:var(--ink2)}
 .sprow button[aria-pressed="true"]{border-color:var(--accent);color:var(--ink)} .sprow button[aria-pressed="true"] b{color:var(--accent)}
-@media (pointer:coarse){ .sprow button{min-height:44px} }
+@media (any-pointer:coarse){ .sprow button{min-height:44px} }
 .vfbox{position:relative} .refov{position:absolute;pointer-events:none;opacity:.38;object-fit:cover;z-index:2}
 .photomark{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.55);display:grid;place-items:center;padding:16px} .photomark[hidden]{display:none}
 .pmbox{width:min(720px,100%);max-height:100%;overflow:auto;background:var(--raise);border:1px solid var(--line);border-radius:6px;box-shadow:var(--sh-float);padding:16px;display:flex;flex-direction:column;gap:10px}
@@ -2139,7 +2139,7 @@ html:not(.simple) .app.docked .ctools{padding-right:44px}
 .shotpick.compact .sprow:not(.spsize) button{padding:0 6px}
 .shotpick.compact .sprow:not(.spsize) [data-sphoto]{gap:4px;padding:0 8px}
 .shotpick.compact [data-smore]{min-width:32px;justify-content:center;font-weight:700}
-@media (pointer:coarse){ .shotpick.compact .sprow:not(.spsize) button{padding:0 10px} .shotpick.compact [data-smore]{min-width:44px} }
+@media (any-pointer:coarse){ .shotpick.compact .sprow:not(.spsize) button{padding:0 10px} .shotpick.compact [data-smore]{min-width:44px} }
 .shotpick.compact [data-smore].on{border-color:var(--accent);color:var(--accent)}
 .shotpick.compact [data-sphoto]{margin-left:auto}
 .shotpick.compact [data-sphoto] svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -2358,3 +2358,4 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 .drawer #moves .chip small{white-space:nowrap!important;overflow:visible;font-size:13px}
 @media (any-pointer:coarse){ .drawer #moves{gap:8px} }
 /* a lone command under a list (인물 동선만): as wide as its words */
+.drawer .lh > .dur{margin-left:auto;justify-self:end}
