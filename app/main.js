@@ -4204,8 +4204,8 @@ function renderFxAdd(keep) {
   const q = fxQ.trim(), opt = `role="option" tabindex="-1" aria-selected="false"`; let body, count, short;
   if (q) { const r = pkSearch(q, fxItems(), PK_ALIAS.fx), sh = r.slice(0, fxShow);
     body = r.length ? `<div class="addgrid thumbs" role="listbox" id="fxRes" aria-label="조명">${sh.map(({ it, via, txt }) => it.id === 'SUN'
-      ? `<button data-fx="SUN" class="sunbtn" ${opt}><i class="pthumb sunpic" aria-hidden="true">☀</i><span><b><span class="nm">${pkMark('햇빛 (태양)', txt)}</span></b><small>계절 · 시간 · 날씨${via ? ' · 다른 이름 <mark>' + esc(via) + '</mark>' : ''}</small></span></button>`
-      : `<button data-fx="${it.id}" ${opt}><i class="pthumb" data-lpic="${it.id}" aria-hidden="true"></i><span><b><span class="nm">${pkMark(fixName(it.id), txt)}</span></b><small>${esc(fxSub(it.id))}${via ? ' · 다른 이름 <mark>' + esc(via) + '</mark>' : ''}</small></span></button>`).join('')}</div>${pkMoreHtml(sh.length, r.length)}`
+      ? `<button data-fx="SUN" class="sunbtn" ${opt}><i class="pthumb sunpic" aria-hidden="true">☀</i><span><b><span class="nm">${pkMark('햇빛 (태양)', txt)}</span></b><small>${via ? '다른 이름 <mark>' + esc(via) + '</mark> · ' : ''}계절 · 시간 · 날씨</small></span></button>`
+      : `<button data-fx="${it.id}" ${opt}><i class="pthumb" data-lpic="${it.id}" aria-hidden="true"></i><span><b><span class="nm">${pkMark(fixName(it.id), txt)}</span></b><small>${via ? '다른 이름 <mark>' + esc(via) + '</mark> · ' : ''}${esc(fxSub(it.id))}</small></span></button>`).join('')}</div>${pkMoreHtml(sh.length, r.length)}`
       : pkEmptyHtml(PK_EMPTY.조명(q));
     count = pkSearchCount(q, '조명', r.length, sh.length); short = r.length + '개'; }
   else { const bar = `<div class="seg kr gtabs" aria-label="종류">${FX_CATS.map(c => `<button data-cat="${c}" aria-pressed="${c === fxCat}">${c}</button>`).join('')}</div>`;
@@ -4323,7 +4323,7 @@ const propNav = pkNav(propHead.querySelector('.pkq'), { box: $('#propAdd'), head
 function propFind(keep) { const box = $('#propAdd'), res = $('#propRes'), foot = box.querySelector('.pkresfoot'), q = propQ.trim(); box.classList.toggle('searching', !!q); res.hidden = !q;
   if (!q) { foot.innerHTML = ''; res.innerHTML = ''; const g = box.dataset.g, n = (PROP_GROUPS.find(x => x[0] === g) || [0, []])[1].length; pkCount(propHead, `${g} 가구 ${n}개`, ''); propNav.reset(); return; }
   const r = pkSearch(q, propItems, PK_ALIAS.prop), sh = r.slice(0, propShow), act = keep && propNav.act && propNav.act.dataset.prop;
-  res.innerHTML = sh.map(({ it, txt }) => `<button data-prop="${it.id}" role="option" tabindex="-1" aria-selected="false"><i class="pthumb" data-thumb="${it.id}" aria-hidden="true"></i><span><b><span class="nm">${pkMark(PROPS[it.id].name, txt)}</span></b><small>${esc(it.b)} · ${propSize(PROPS[it.id])}</small></span></button>`).join('');
+  res.innerHTML = sh.map(({ it, txt }) => `<button data-prop="${it.id}" role="option" tabindex="-1" aria-selected="false"><i class="pthumb" data-thumb="${it.id}" aria-hidden="true"></i><span><b><span class="nm">${pkMark(PROPS[it.id].name, txt)}</span></b><small>${propSize(PROPS[it.id])}</small></span></button>`).join('');
   foot.innerHTML = r.length ? pkMoreHtml(sh.length, r.length) : pkEmptyHtml(PK_EMPTY.가구(q)); paintThumbs(res);
   pkCount(propHead, pkSearchCount(q, '가구', r.length, sh.length), r.length + '개'); propNav.reset(act ? res.querySelector(`[data-prop="${act}"]`) : null); }
 const propBox = pkWire(propHead, { box: $('#propAdd'), query: v => { propQ = v; propShow = 80; propFind(); }, focus: () => { pickSheet(true); propNav.reset(propNav.act); },
@@ -5139,7 +5139,7 @@ function picker(btn, panel, o) { let brand = null, q = '', show = 80;
   res.className = 'pkres'; res.innerHTML = `<div class="pklist" role="listbox" id="${id}" aria-label="${o.title}"></div><div class="pkfoot"></div>`;
   panel.replaceChildren(head, res); const list = res.firstChild, foot = res.lastChild, input = head.querySelector('.pkq');
   const all = () => all.c || (all.c = o.brands().flatMap(b => o.items(b).map(x => ({ ...x, b, f: [x.t, b, x.g, ...(x.f || [])] }))));
-  const setTip = a => { const d = a && o.desc && !descOn() ? o.desc(a.dataset.id) : ''; tip.innerHTML = d; tip.hidden = !d; d ? input.setAttribute('aria-describedby', 'pkTip') : input.removeAttribute('aria-describedby'); };
+  const setTip = a => { const d = a && o.desc && !descOn() ? o.desc(a.dataset.id) : ''; tip.innerHTML = d ? `<span>${d}</span>` : ''; tip.hidden = !d; d ? input.setAttribute('aria-describedby', 'pkTip') : input.removeAttribute('aria-describedby'); };
   const nav = pkNav(input, { box: list, head: null, onActive: setTip, more: () => { const n = show; show += 80; draw(true); return list.querySelectorAll('[role=option]').length > n; } });
   const typing = () => panel.classList.toggle('pk-typing', !!q || (matchMedia('(any-pointer:coarse)').matches && document.activeElement === input));
   const drawChips = () => { const cb = o.brandOf(o.cur()), ranked = o.brands().filter(b => !PK_OTHER.test(b)).sort((a, b) => o.count(b) - o.count(a));
