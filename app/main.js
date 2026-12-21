@@ -2913,7 +2913,9 @@ function setVp(l) { vpLay = l; try { localStorage.setItem('previo.vp', l); } cat
   document.querySelectorAll('#vpLay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vp === vpLay)); }
 const wide = matchMedia('(min-width: 1024px) and (min-height: 640px)'); // tablets and computers: docked inspector, timeline
 // the app is exactly as tall as what is visible: follows the on-screen keyboard and browser bars, and never lets the page itself scroll
-function fitApp() { const vv = window.visualViewport, h = Math.round(vv ? vv.height : innerHeight); document.documentElement.style.setProperty('--app-h', h + 'px'); if (scrollX || scrollY) scrollTo(0, 0); }
+function fitApp() { const vv = window.visualViewport, h = Math.round(vv ? vv.height : innerHeight); document.documentElement.style.setProperty('--app-h', h + 'px');
+  // a phone keyboard is up (it takes more than 120 px of the window) while a search box has the focus: the picker folds its head
+  const app = $('#app'); if (app) app.classList.toggle('kb', app.classList.contains('picking') && innerHeight - h > 120 && !!document.activeElement && document.activeElement.matches('.pkq')); if (scrollX || scrollY) scrollTo(0, 0); }
 fitApp(); addEventListener('resize', fitApp); addEventListener('orientationchange', () => setTimeout(fitApp, 250));
 if (window.visualViewport) { visualViewport.addEventListener('resize', fitApp); visualViewport.addEventListener('scroll', () => { if (scrollY) scrollTo(0, 0); }); }
 // iOS pinch on the page and double-tap zoom would shift the whole app; the 3D view handles its own pinch
@@ -4128,26 +4130,107 @@ function groupTabs(box, prefer) {
 const picCache = new Map();
 const picIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; picIO.unobserve(e.target);
   requestAnimationFrame(() => paintPic(e.target)); }), { rootMargin: '120px' }) : null;
-// adding a light works like folders: a category row, the families in it, then the sizes of the family you open
+// ---- C5 찾기 목록: one search box, its filter chips and results, the same for cameras, lenses, lights and furniture ----
+// The box keeps the focus while the arrows move a pointer through the results (combobox + listbox); only the results are redrawn.
+let pkUid = 0;
+const pkFine = () => matchMedia('(hover:hover) and (pointer:fine)').matches;
+// the nearest scrolling box (the drawer body, or the picker's own result box)
+const pkScroller = el => { for (let p = el && el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p; } return null; };
+// bring el into view inside its scroller, below a sticky head; the page itself never moves (no scrollIntoView)
+function pkScrollTo(el, head) { const sc = pkScroller(el); if (!sc) return; const r = el.getBoundingClientRect(), s = sc.getBoundingClientRect();
+  const top = s.top + (head && sc.contains(head) && getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0) + 4;
+  if (r.top < top) sc.scrollTop -= top - r.top; else if (r.bottom > s.bottom - 4) sc.scrollTop += r.bottom - s.bottom + 4; }
+// phones: while picking, the sheet stands almost to the top so the box, the keyboard and five results fit (data-sheet is kept)
+function pickSheet(on) { const app = $('#app'); if (!app) return; app.classList.toggle('picking', !!on && phone.matches); if (!on) app.classList.remove('kb'); }
+function pkHead(o) { const h = document.createElement('div'); h.className = 'pkhead';
+  h.innerHTML = `<div class="pkfind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><input type="search" class="pkq" role="combobox" aria-expanded="true" aria-controls="${o.id}" aria-autocomplete="list" aria-activedescendant="" aria-label="${o.noun} 찾기" placeholder="${o.hint}" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="pkclear" aria-label="찾기 지우기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><span class="pkc-short" aria-hidden="true"></span><button type="button" class="pkclose">닫기</button></div><p class="pkcount" role="status"></p>`;
+  return h; }
+// the count line is read 300 ms after typing stops; the short form sits in the box while a phone keyboard is up
+function pkCount(head, text, short) { clearTimeout(head._ct); head._ct = setTimeout(() => { head.querySelector('.pkcount').textContent = text; head.querySelector('.pkc-short').textContent = short; }, 300); }
+const pkMoreHtml = (shown, total) => total > shown ? `<button type="button" class="pkmorebtn" data-more>${total - shown > 80 ? `80개 더 보기 · 남은 ${total - shown}개` : `남은 ${total - shown}개 보기`}</button>` : '';
+const pkEmptyHtml = msg => `<p class="pkempty">${msg}</p><button type="button" class="pkmorebtn" data-clearq>찾기 지우기</button>`;
+const PK_EMPTY = { 카메라: q => `'${esc(q)}'에 맞는 카메라가 없어요. 모델 이름 일부(ALEXA, FX)나 브랜드로 찾아 보세요.`, 렌즈: q => `'${esc(q)}'에 맞는 렌즈가 없어요. 라인 이름(Master, S4)이나 브랜드(쿡)로 찾아 보세요.`,
+  조명: q => `'${esc(q)}'에 맞는 조명이 없어요. 와트 수(600)나 종류(프레넬)로 찾아 보세요.`, 가구: q => `'${esc(q)}'에 맞는 가구가 없어요. 짧은 이름(의자)이나 영어 이름(chair)으로 찾아 보세요.` };
+const pkSearchCount = (q, noun, n, shown) => n ? `'${q}' ${noun} ${n > shown ? `${n}개 중 ${shown}개` : n + '개'}` : `맞는 ${noun} 없음`;
+// keys and pointer for one list: ↑↓ (a grid of pictures: ↑↓ by position, ←→ one by one), Home/End, Enter picks, the mouse points too
+function pkNav(input, o) { let act = null;
+  const list = () => [...o.box.querySelectorAll('[role="option"]')].filter(b => b.offsetParent !== null);
+  const show = (el, scroll) => { if (act && act !== el) act.classList.remove('is-active'); act = el || null;
+    if (act) { if (!act.id) act.id = 'pko' + (++pkUid); act.classList.add('is-active'); input.setAttribute('aria-activedescendant', act.id); if (scroll) pkScrollTo(act, o.head); }
+    else input.setAttribute('aria-activedescendant', '');
+    if (o.onActive) o.onActive(act); };
+  const step = key => { let l = list(); if (!l.length) return; const i = l.indexOf(act);
+    if (i < 0 || key === 'Home') return show(l[0], true); if (key === 'End') return show(l[l.length - 1], true);
+    const grid = o.grid && o.grid(), d = key === 'ArrowDown' || key === 'ArrowRight' ? 1 : -1;
+    if (!grid || key === 'ArrowLeft' || key === 'ArrowRight') { if (i + d >= l.length && d > 0 && o.more && o.more()) { l = list(); return show(l[i + 1] || l[i], true); }
+      return show(l[Math.max(0, Math.min(l.length - 1, i + d))], true); }
+    const r = act.getBoundingClientRect(), cx = r.left + r.width / 2;
+    const cand = l.map(b => ({ b, r: b.getBoundingClientRect() })).filter(x => d > 0 ? x.r.top > r.top + 2 : x.r.top < r.top - 2);
+    if (!cand.length) { if (d > 0 && o.more && o.more()) return step(key); return; }
+    const ty = d > 0 ? Math.min(...cand.map(x => x.r.top)) : Math.max(...cand.map(x => x.r.top));
+    const row = cand.filter(x => Math.abs(x.r.top - ty) < 3).sort((a, b) => Math.abs(a.r.left + a.r.width / 2 - cx) - Math.abs(b.r.left + b.r.width / 2 - cx) || a.r.left - b.r.left);
+    show(row[0].b, true); };
+  input.addEventListener('keydown', e => { if (e.isComposing || e.keyCode === 229) return; const grid = o.grid && o.grid();
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || (grid && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) || ((e.key === 'Home' || e.key === 'End') && act)) { e.preventDefault(); step(e.key); }
+    else if (e.key === 'Enter' && act && act.isConnected) { e.preventDefault(); act.click(); } });
+  o.box.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('[role="option"]'); if (b && b !== act && o.box.contains(b)) show(b, false); });
+  return { reset: el => { const l = list(); show(el && l.includes(el) ? el : l[0] || null, true); }, get act() { return act; } }; }
+// the box itself: typing (80 ms), ✕ and Esc clear, 닫기 and a drag of the results put a phone keyboard away
+function pkWire(head, o) { const input = head.querySelector('.pkq'), clr = head.querySelector('.pkclear'); let t = 0, drag = false;
+  const set = v => { input.value = v; clr.hidden = !v; o.query(v); };
+  input.addEventListener('input', () => { clr.hidden = !input.value; clearTimeout(t); t = setTimeout(() => o.query(input.value), 80); });
+  clr.addEventListener('click', () => { set(''); if (pkFine()) input.focus(); });
+  head.querySelector('.pkclose').addEventListener('click', () => { input.blur(); if (o.close) o.close(); });
+  input.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.isComposing) return; e.stopPropagation(); if (input.value) { e.preventDefault(); set(''); } else if (o.close) { e.preventDefault(); o.close(); } }, true);
+  input.addEventListener('focus', () => { if (o.focus) o.focus(); });
+  input.addEventListener('blur', () => { if (o.blur) o.blur(); });
+  o.box.addEventListener('touchstart', () => { drag = true; }, { passive: true }); o.box.addEventListener('touchend', () => { drag = false; }, { passive: true });
+  (o.scroller || o.box).addEventListener('scroll', () => { if (drag && document.activeElement === input) input.blur(); }, { passive: true });
+  o.box.addEventListener('click', e => { if (e.target.closest('[data-clearq]')) { set(''); if (pkFine()) input.focus(); } });
+  // a click on a chip or a result keeps the typing where it is (the pointer still goes through, for the furniture drag)
+  [o.box, ...(o.keep || [])].forEach(el => el.addEventListener('mousedown', e => { if (document.activeElement === input && !e.target.closest('input')) e.preventDefault(); }));
+  return { input, set }; }
+// adding a light works like folders: a category row, the families in it, then the sizes of the family you open. Typing in the box
+// above skips the folders: every size of every family that fits, at once.
 const FX_CATS = ['햇빛', ...new Set(FAMILIES.map(f => f[0]))];
-let fxCat = '텅스텐', fxFam = null;
-function renderFxAdd() {
-  const bar = `<div class="seg kr gtabs" aria-label="종류">${FX_CATS.map(c => `<button data-cat="${c}" aria-pressed="${c === fxCat}">${c}</button>`).join('')}</div>`;
-  let body;
-  if (fxCat === '햇빛') body = `<div class="addgrid"><button data-fx="SUN" class="sunbtn"><span><b>햇빛 (태양)</b><small>계절 · 시간 · 날씨 · 방위</small></span></button></div>`;
-  else if (fxFam) { const f = FAMILIES.find(x => x[1] === fxFam && x[0] === fxCat), grip = fxCat === '그립';
-    body = `<div class="fxpath"><button class="btn sm ghost" data-up="1">← ${fxCat}</button><b>${f[1]}</b></div><div class="addgrid sizes thumbs">${f[2].map(id => { const g = GRIPS[id], x = !g && FIX(id);
-      return `<button data-fx="${id}"><i class="pthumb" data-lpic="${id}" aria-hidden="true"></i><span><b>${fixTag(id)}</b><small>${g ? `${fmt(g.w, 1)}×${fmt(g.h, 1)}m` : `${lmTxt(x.lm)}${x.rgb ? ' · RGB' : ''}`}</small></span></button>`; }).join('')}</div>`; }
-  else body = `<div class="addgrid thumbs">${FAMILIES.filter(f => f[0] === fxCat).map(f => { const ids = f[2];
-    return `<button data-fam="${f[1]}"><i class="pthumb" data-lpic="${ids[ids.length >> 1]}" aria-hidden="true"></i><span><b>${f[1]}</b><small>${ids.length > 1 ? fixTag(ids[0]) + ' – ' + fixTag(ids[ids.length - 1]) : fixTag(ids[0])} · ${ids.length}종</small></span><i class="go">›</i></button>`; }).join('')}</div>`;
-  $('#fxAdd').innerHTML = bar + body; paintPics($('#fxAdd'));
+let fxCat = '텅스텐', fxFam = null, fxQ = '', fxShow = 80;
+const fxItems = () => fxItems.c || (fxItems.c = [{ id: 'SUN', f: ['햇빛 (태양)', 'sun', '햇빛'], cho: '햇빛 태양', b: '햇빛' }]
+  .concat(FAMILIES.flatMap(([cat, fam, ids]) => ids.map(id => ({ id, fam, b: cat, f: [fixName(id), fam, cat, fixTag(id)], cho: fixName(id) + ' ' + fam })))));
+const fxSub = id => { const g = GRIPS[id], x = !g && FIX(id); return g ? `${fmt(g.w, 1)}×${fmt(g.h, 1)}m` : `${lmTxt(x.lm)}${x.rgb ? ' · RGB' : ''}`; };
+const fxHead = pkHead({ id: 'fxRes', noun: '조명', hint: '조명 찾기 · 600d, 프레넬' }), fxBody = document.createElement('div'); fxBody.className = 'fxbody';
+$('#fxAdd').replaceChildren(fxHead, fxBody);
+const fxNav = pkNav(fxHead.querySelector('.pkq'), { box: fxBody, head: fxHead, grid: () => true, more: () => { if (!fxQ.trim()) return false; const n = fxShow; fxShow += 80; renderFxAdd(true); return fxShow > n; } });
+function renderFxAdd(keep) {
+  const q = fxQ.trim(), opt = `role="option" tabindex="-1" aria-selected="false"`; let body, count, short;
+  if (q) { const r = pkSearch(q, fxItems(), PK_ALIAS.fx), sh = r.slice(0, fxShow);
+    body = r.length ? `<div class="addgrid thumbs" role="listbox" id="fxRes" aria-label="조명">${sh.map(({ it, via, txt }) => it.id === 'SUN'
+      ? `<button data-fx="SUN" class="sunbtn" ${opt}><i class="pthumb sunpic" aria-hidden="true">☀</i><span><b><span class="nm">${pkMark('햇빛 (태양)', txt)}</span></b><small>${via ? '다른 이름 <mark>' + esc(via) + '</mark> · ' : ''}계절 · 시간 · 날씨</small></span></button>`
+      : `<button data-fx="${it.id}" ${opt}><i class="pthumb" data-lpic="${it.id}" aria-hidden="true"></i><span><b><span class="nm">${pkMark(fixName(it.id), txt)}</span></b><small>${via ? '다른 이름 <mark>' + esc(via) + '</mark> · ' : ''}${esc(fxSub(it.id))}</small></span></button>`).join('')}</div>${pkMoreHtml(sh.length, r.length)}`
+      : pkEmptyHtml(PK_EMPTY.조명(q));
+    count = pkSearchCount(q, '조명', r.length, sh.length); short = r.length + '개'; }
+  else { const bar = `<div class="seg kr gtabs" aria-label="종류">${FX_CATS.map(c => `<button data-cat="${c}" aria-pressed="${c === fxCat}">${c}</button>`).join('')}</div>`;
+    if (fxCat === '햇빛') { body = `<div class="addgrid thumbs" role="listbox" id="fxRes" aria-label="햇빛"><button data-fx="SUN" class="sunbtn" ${opt}><i class="pthumb sunpic" aria-hidden="true">☀</i><span><b><span class="nm">햇빛 (태양)</span></b><small>계절 · 시간 · 날씨 · 방위</small></span></button></div>`; count = '햇빛 1개'; }
+    else if (fxFam) { const f = FAMILIES.find(x => x[1] === fxFam && x[0] === fxCat);
+      body = `<div class="fxpath"><button type="button" class="pkmorebtn" data-up="1">‹ 종류</button><b>${f[1]}</b></div><div class="addgrid sizes thumbs" role="listbox" id="fxRes" aria-label="${f[1]}">${f[2].map(id => `<button data-fx="${id}" ${opt}><i class="pthumb" data-lpic="${id}" aria-hidden="true"></i><span><b><span class="nm">${fixTag(id)}</span></b><small>${esc(fxSub(id))}</small></span></button>`).join('')}</div>`;
+      count = `${f[1]} ${f[2].length}개`; }
+    else { const fs = FAMILIES.filter(f => f[0] === fxCat);
+      body = `<div class="addgrid thumbs" role="listbox" id="fxRes" aria-label="${fxCat}">${fs.map(f => { const ids = f[2];
+        return `<button data-fam="${f[1]}" ${opt}><i class="pthumb" data-lpic="${ids[ids.length >> 1]}" aria-hidden="true"></i><span><b><span class="nm">${f[1]}</span><i class="go" aria-hidden="true">›</i></b><small>${ids.length > 1 ? fixTag(ids[0]) + ' – ' + fixTag(ids[ids.length - 1]) : fixTag(ids[0])} · ${ids.length}종</small></span></button>`; }).join('')}</div>`;
+      count = `${fxCat} 계열 ${fs.length}개`; }
+    body = bar + body; short = ''; }
+  const act = keep && fxNav.act && fxNav.act.dataset.fx; fxBody.innerHTML = body; paintPics(fxBody); pkCount(fxHead, count, short);
+  fxNav.reset(act ? fxBody.querySelector(`[data-fx="${act}"]`) : null);
 }
 renderFxAdd();
+const fxBox = pkWire(fxHead, { box: fxBody, query: v => { fxQ = v; fxShow = 80; renderFxAdd(); }, focus: () => { pickSheet(true); fxNav.reset(fxNav.act); },
+  close: () => { fxBox.input.blur(); pickSheet(false); } });
+fxBody.addEventListener('click', e => { if (e.target.closest('[data-more]')) { fxShow += 80; renderFxAdd(true); } });
 $('#fxAdd').addEventListener('click', e => {
   const c = e.target.closest('[data-cat]'); if (c) { fxCat = c.dataset.cat; fxFam = null; renderFxAdd(); return; }
   const fm = e.target.closest('[data-fam]'); if (fm) { fxFam = fm.dataset.fam; renderFxAdd(); return; }
   if (e.target.closest('[data-up]')) { fxFam = null; renderFxAdd(); return; }
   const b = e.target.closest('button[data-fx]'); if (!b) return;
+  fxBox.input.blur(); pickSheet(false);
   if (b.dataset.fx === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요. 계절과 시각을 바꾸거나 3D에서 해를 끌어 보세요'); return; }
   if (GRIPS[b.dataset.fx]) return addGrip(b.dataset.fx);
   const s = cur(), k = afKey(s), sb = s[k];
@@ -4222,14 +4305,32 @@ function rigPic(id) { const key = 'r:' + id; if (picCache.has(key)) return picCa
 function paintPic(el) { const src = el.dataset.lpic ? lightPic(el.dataset.lpic, el.dataset.lmod || '') : rigPic(el.dataset.rpic); if (src) el.style.backgroundImage = `url(${src})`; else el.classList.add('nopic'); }
 function paintPics(root) { root.querySelectorAll('[data-lpic],[data-rpic]').forEach(el => { if (el.style.backgroundImage) return; const k = el.dataset.lpic ? 'l:' + el.dataset.lpic + ':' + (el.dataset.lmod || '') : 'r:' + el.dataset.rpic;
   if (picCache.has(k) || !picIO) paintPic(el); else picIO.observe(el); }); }
-$('#propAdd').innerHTML = PROP_GROUPS.map(([t, ids]) => `<div class="cat">${t}</div><div class="addgrid thumbs">${ids.map(k => { const v = PROPS[k];
-  return `<button data-prop="${k}"><i class="pthumb" data-thumb="${k}" aria-hidden="true"></i><span><b>${v.name}</b><small>${+v.w.toFixed(2)}×${+v.d.toFixed(2)}×${+v.h.toFixed(2)}m</small></span></button>`; }).join('')}</div>`).join('');
+const propSize = v => `${+v.w.toFixed(2)}×${+v.d.toFixed(2)}×${+v.h.toFixed(2)}m`;
+$('#propAdd').innerHTML = PROP_GROUPS.map(([t, ids]) => `<div class="cat">${t}</div><div class="addgrid thumbs" role="listbox" aria-label="${t}">${ids.map(k => { const v = PROPS[k];
+  return `<button data-prop="${k}" role="option" tabindex="-1" aria-selected="false"><i class="pthumb" data-thumb="${k}" aria-hidden="true"></i><span><b><span class="nm">${v.name}</span></b><small>${propSize(v)}</small></span></button>`; }).join('')}</div>`).join('')
+  + '<div class="addgrid thumbs pkresgrid" role="listbox" id="propRes" aria-label="찾은 가구" hidden></div><div class="pkresfoot"></div>';
 // thumbnails are drawn as their buttons come into view (a few per frame), so opening the catalogue stays instant
-{ const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target);
-    requestAnimationFrame(() => { const src = thumbSrc(e.target.dataset.thumb); if (src) e.target.style.backgroundImage = `url(${src})`; }); }), { rootMargin: '120px' }) : null;
-  document.querySelectorAll('#propAdd [data-thumb]').forEach(el => io ? io.observe(el) : (el.style.backgroundImage = `url(${thumbSrc(el.dataset.thumb)})`)); }
+const thumbIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; thumbIO.unobserve(e.target);
+  requestAnimationFrame(() => { const src = thumbSrc(e.target.dataset.thumb); if (src) e.target.style.backgroundImage = `url(${src})`; }); }), { rootMargin: '120px' }) : null;
+const paintThumbs = root => root.querySelectorAll('[data-thumb]').forEach(el => el.style.backgroundImage || (thumbIO ? thumbIO.observe(el) : (el.style.backgroundImage = `url(${thumbSrc(el.dataset.thumb)})`)));
+paintThumbs($('#propAdd'));
 groupTabs($('#propAdd'));
-$('#propAdd').addEventListener('click', e => { const b = e.target.closest('button[data-prop]'); if (b) startPlace(b.dataset.prop); });
+// the search box over the catalogue: typing lists every group's pieces that fit (Korean, initial sounds, the English names)
+const propItems = PROP_GROUPS.flatMap(([g, ids]) => ids.map(k => ({ id: k, b: g, f: [PROPS[k].name, (EN_PROP[k] || '').replace(/^(an?|the) /, ''), g, k], cho: PROPS[k].name })));
+const propHead = pkHead({ id: 'propRes', noun: '가구', hint: '가구 찾기 · 소파, desk' }); propHead.id = 'propFind'; $('#propAdd').before(propHead);
+let propQ = '', propShow = 80;
+const propNav = pkNav(propHead.querySelector('.pkq'), { box: $('#propAdd'), head: propHead, grid: () => true, more: () => { if (!propQ.trim()) return false; const n = propShow; propShow += 80; propFind(true); return propShow > n; } });
+function propFind(keep) { const box = $('#propAdd'), res = $('#propRes'), foot = box.querySelector('.pkresfoot'), q = propQ.trim(); box.classList.toggle('searching', !!q); res.hidden = !q;
+  if (!q) { foot.innerHTML = ''; res.innerHTML = ''; const g = box.dataset.g, n = (PROP_GROUPS.find(x => x[0] === g) || [0, []])[1].length; pkCount(propHead, `${g} 가구 ${n}개`, ''); propNav.reset(); return; }
+  const r = pkSearch(q, propItems, PK_ALIAS.prop), sh = r.slice(0, propShow), act = keep && propNav.act && propNav.act.dataset.prop;
+  res.innerHTML = sh.map(({ it, txt }) => `<button data-prop="${it.id}" role="option" tabindex="-1" aria-selected="false"><i class="pthumb" data-thumb="${it.id}" aria-hidden="true"></i><span><b><span class="nm">${pkMark(PROPS[it.id].name, txt)}</span></b><small>${propSize(PROPS[it.id])}</small></span></button>`).join('');
+  foot.innerHTML = r.length ? pkMoreHtml(sh.length, r.length) : pkEmptyHtml(PK_EMPTY.가구(q)); paintThumbs(res);
+  pkCount(propHead, pkSearchCount(q, '가구', r.length, sh.length), r.length + '개'); propNav.reset(act ? res.querySelector(`[data-prop="${act}"]`) : null); }
+const propBox = pkWire(propHead, { box: $('#propAdd'), query: v => { propQ = v; propShow = 80; propFind(); }, focus: () => { pickSheet(true); propNav.reset(propNav.act); },
+  close: () => { propBox.input.blur(); pickSheet(false); } });
+$('#propAdd').addEventListener('click', e => { if (e.target.closest('[data-more]')) { propShow += 80; propFind(true); } else if (e.target.closest('.gtabs [data-g], .ax-host')) setTimeout(() => propFind(), 0); });
+propFind();
+$('#propAdd').addEventListener('click', e => { const b = e.target.closest('button[data-prop]'); if (!b) return; propBox.input.blur(); pickSheet(false); startPlace(b.dataset.prop); });
 // building-game drag (mouse · pen): press a picture in the catalogue and drag it onto the 3D stage — the piece follows the pointer over the
 // floor and lands where you let go (released anywhere else, it is put back). A plain click still starts placing as before.
 let dragProp = null;
@@ -4419,7 +4520,9 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
 }
 
 /* ---------- moves / fields ---------- */
-$('#moves').innerHTML = MOVES.map(m => `<button class="chip" data-move="${m.k}"><b>${m.en}</b><small>${m.ko}</small></button>`).join('');
+// the 15 moves in five groups by what moves: the chips and their wiring stay as they were, only drawn under a heading each
+const MOVE_GRPS = [['고정·회전', ['static', 'pan', 'tilt', 'whip']], ['이동', ['dollyin', 'dollyout', 'track', 'arc']], ['높이', ['crane', 'craned']], ['렌즈', ['zoom', 'zoomout', 'rack']], ['손', ['steadi', 'hand']]];
+$('#moves').innerHTML = MOVE_GRPS.map(([t, ks], i) => `<div class="mvgrp" role="group" aria-labelledby="mvg${i}"><span class="mvhd" id="mvg${i}">${t}</span>${ks.map(k => MOVES.find(m => m.k === k)).map(m => `<button class="chip" data-move="${m.k}"><b>${m.en}</b><small>${m.ko}</small></button>`).join('')}</div>`).join('');
 // picking a move gives the shot that move's default end (people keep their blocking); static / handheld keep only the blocking
 $('#moves').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; kfReset(); const s = cur(), m = b.dataset.move, keep = s.end && s.end.actors;
   s.move = m; const auto = autoEnd(s, m);
@@ -5024,30 +5127,63 @@ function syncSensorSel() { const S = SENSOR(), sel = $('#sensorSel'), bs = $('#c
   if (sel.dataset.b !== b + '|' + S.id) fillCamSel(b);
   if (document.activeElement !== sel) sel.value = sel.querySelector(`option[value="${CSS.escape(S.id)}"]`) ? S.id : '';
   syncPicks(); $('#sensorSum').textContent = `센서 ${fmt(S.w, 2)}×${fmt(S.h, 2)}mm · 크롭 ${fmt(FF_DIAG / Math.hypot(S.w, S.h), 2)}x · ${S.mode}${S.approx ? ' · 이 모드의 실제 영역이 공개되지 않아 형식 크기로 근사' : ''}`; }
-// the picker: brand first, then that brand's models; picking one sets the hidden select and fires its change, as the old lists did
-function picker(btn, panel, o) { let brand = null;
-  const close = () => { panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
-  const draw = () => { const cur = o.cur(), cb = o.brandOf(cur);
-    const dOn = o.desc && descOn(), tg = o.desc ? `<button type="button" class="pkback pktog" data-tog aria-pressed="${dOn}">특징 ${dOn ? '숨기기' : '보기'}</button>` : '';
-    if (!brand) panel.innerHTML = `<div class="pkhead">${o.title} 브랜드${tg}</div><div class="pkbrands">${o.brands().map(b => `<button type="button" class="pkb" data-b="${esc(b)}"${b === cb ? ' aria-current="true"' : ''}>${esc(b)}<small>${o.count(b)}</small></button>`).join('')}</div>`;
-    else { const its = o.items(brand), gs = [...new Set(its.map(x => x.g))];
-      panel.innerHTML = `<div class="pkhead"><button type="button" class="pkback" data-back>‹ 브랜드</button>${esc(brand)}${tg}</div>`
-        + gs.map(g => (gs.length > 1 && g ? `<div class="pkgrp">${esc(g)}</div>` : '') + its.filter(x => x.g === g).map(x => `<button type="button" class="pki${dOn ? ' withd' : ''}" data-id="${esc(x.id)}"${x.id === cur ? ' aria-current="true"' : ''}><span class="pkt">${esc(x.t)}<small>${esc(x.s || '')}</small></span>${dOn && x.d ? `<span class="pkd">${esc(x.d)}</span>` : ''}</button>`).join('')).join(''); }
-    panel.scrollTop = 0; const a = panel.querySelector('[aria-current="true"]'); a && a.scrollIntoView({ block: 'nearest' }); };
-  btn.addEventListener('click', () => { if (!panel.hidden) return close(); brand = null; draw(); panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); });
-  panel.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.tog != null) { descSet(!descOn()); draw(); panel.querySelector('[data-tog]')?.focus(); return; }
-    if (t.dataset.back != null) { brand = null; draw(); panel.querySelector('.pkb')?.focus(); }
-    else if (t.dataset.b != null) { brand = t.dataset.b; draw(); (panel.querySelector('.pki[aria-current="true"]') || panel.querySelector('.pki'))?.focus(); }
-    else if (t.dataset.id != null) { o.pick(brand, t.dataset.id); close(); btn.focus(); } });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { e.stopImmediatePropagation(); close(); btn.focus(); } }, true); // Esc closes the panel before the drawer
-  // a computer's mouse: resting on a lens shows what it is like beside the panel
-  if (o.desc) { const tip = $('#pkTip'), hide = () => { tip.hidden = true; };
-    panel.addEventListener('pointerover', e => { const t = e.target.closest('.pki'); if (!t || e.pointerType !== 'mouse' || !matchMedia('(hover: hover)').matches) return;
-      const d = o.desc(t.dataset.id); if (!d) return hide(); tip.innerHTML = d; tip.hidden = false;
-      const r = t.getBoundingClientRect(), w = tip.offsetWidth, hh = tip.offsetHeight, x = r.left - w - 10 >= 8 ? r.left - w - 10 : Math.min(innerWidth - w - 8, r.right + 10);
-      tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, Math.min(innerHeight - hh - 8, r.top)) + 'px'; });
-    panel.addEventListener('pointerleave', hide); panel.addEventListener('click', hide); btn.addEventListener('click', hide); }
+// the camera and lens picker (C5): a search box, brand chips (전체 · this one · the three biggest · +N) and the models of the brand.
+// Picking one sets the hidden selects and fires their change, as the old lists did.
+const PK_OTHER = /^(기타|일반|일반 규격)$/;
+function picker(btn, panel, o) { let brand = null, q = '', show = 80;
+  const id = panel.id + 'Res', head = pkHead({ id, noun: o.title, hint: o.hint }), chips = document.createElement('div'), res = document.createElement('div'), tip = $('#pkTip');
+  chips.className = 'pkchips'; chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', o.title + ' 브랜드'); chips.id = panel.id + 'Chips';
+  // the brands run in one straight row that slides sideways; the 특징 switch stays at its end, outside the row
+  const row = document.createElement('div'), tog = o.desc ? document.createElement('button') : null; row.className = 'pkrow'; row.append(chips);
+  if (tog) { tog.type = 'button'; tog.className = 'pktog'; tog.dataset.tog = ''; row.append(tog); } head.append(row);
+  res.className = 'pkres'; res.innerHTML = `<div class="pklist" role="listbox" id="${id}" aria-label="${o.title}"></div><div class="pkfoot"></div>`;
+  panel.replaceChildren(head, res); const list = res.firstChild, foot = res.lastChild, input = head.querySelector('.pkq');
+  const all = () => all.c || (all.c = o.brands().flatMap(b => o.items(b).map(x => ({ ...x, b, f: [x.t, b, x.g, ...(x.f || [])] }))));
+  const setTip = a => { const d = a && o.desc && !descOn() ? o.desc(a.dataset.id) : ''; tip.innerHTML = d ? `<span>${d}</span>` : ''; tip.hidden = !d; d ? input.setAttribute('aria-describedby', 'pkTip') : input.removeAttribute('aria-describedby'); };
+  const nav = pkNav(input, { box: list, head: null, onActive: setTip, more: () => { const n = show; show += 80; draw(true); return list.querySelectorAll('[role=option]').length > n; } });
+  const typing = () => panel.classList.toggle('pk-typing', !!q || (matchMedia('(any-pointer:coarse)').matches && document.activeElement === input));
+  const drawChips = () => { const cb = o.brandOf(o.cur()), ranked = o.brands().filter(b => !PK_OTHER.test(b)).sort((a, b) => o.count(b) - o.count(a));
+    const lead = cb ? [cb] : [], /* the row's order holds still: 전체, the current brand, then the biggest; a pressed chip slides into sight */ rest = ranked.filter(b => !lead.includes(b)).concat(o.brands().filter(b => PK_OTHER.test(b) && !lead.includes(b)));
+    const chip = b => `<button type="button" class="pkb" data-b="${esc(b)}" aria-pressed="${b === brand}">${esc(b)}<small>${o.count(b)}</small></button>`;
+    const dOn = o.desc && descOn();
+    chips.innerHTML = `<button type="button" class="pkb" data-back aria-pressed="${!brand}">전체<small>${all().length}</small></button>` + lead.map(chip).join('') + rest.map(chip).join('');
+    if (tog) { tog.setAttribute('aria-pressed', dOn); tog.textContent = `특징 ${dOn ? '숨기기' : '보기'}`; }
+    // the pressed chip slides into sight without moving the page
+    const on = chips.querySelector('[aria-pressed="true"]'); if (on) { const l = on.offsetLeft - chips.offsetLeft, r = l + on.offsetWidth; if (l < chips.scrollLeft) chips.scrollLeft = l - 8; else if (r > chips.scrollLeft + chips.clientWidth) chips.scrollLeft = r - chips.clientWidth + 8; } edge(); };
+  // the row fades out on the right only while there is more to slide to
+  const edge = () => chips.classList.toggle('pkend', chips.scrollLeft + chips.clientWidth >= chips.scrollWidth - 2);
+  const draw = keep => { const cur = o.cur(), dOn = o.desc && descOn(), act = keep && nav.act && nav.act.dataset.id; let rows, n, count, short = '';
+    const opt = (x, i) => `<button type="button" role="option" tabindex="-1" class="pki${dOn ? ' withd' : ''}" data-id="${esc(x.id)}" aria-selected="${x.id === cur}" aria-setsize="${n}" aria-posinset="${i + 1}"><span class="pkt">${q ? pkMark(x.t, x.txt) : esc(x.t)}</span><small>${esc(q ? [x.b, x.s].filter(Boolean).join(' · ') : x.s || '')}${x.via ? ` · 다른 이름 <mark>${esc(x.via)}</mark>` : ''}</small><svg class="pkok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>${dOn && x.d ? `<span class="pkd">${esc(x.d)}</span>` : ''}</button>`;
+    if (q) { const r = pkSearch(q, all(), o.alias, o.brandOf(cur)); rows = r.map(x => ({ ...x.it, via: x.via, txt: x.txt })); n = rows.length;
+      const sh = rows.slice(0, show); list.innerHTML = sh.map(opt).join(''); list.classList.add('searching');
+      count = pkSearchCount(q, o.title, n, sh.length); short = n + '개'; foot.innerHTML = n ? pkMoreHtml(sh.length, n) : pkEmptyHtml(PK_EMPTY[o.title](q)); }
+    else { rows = brand ? all().filter(x => x.b === brand) : all(); n = rows.length; const sh = rows.slice(0, show), key = x => brand ? x.g : x.b, gs = [...new Set(sh.map(key))];
+      list.classList.remove('searching'); let k = 0;
+      list.innerHTML = gs.map((g, gi) => { const its = sh.filter(x => key(x) === g), lab = gs.length > 1 && g ? `<div class="pkgrp" id="${id}g${gi}">${esc(g)}</div>` : '';
+        return lab ? `<div role="group" aria-labelledby="${id}g${gi}">${lab}${its.map(x => opt(x, k++)).join('')}</div>` : its.map(x => opt(x, k++)).join(''); }).join('');
+      count = brand ? `${brand} ${o.title} ${n}개` : `${o.title} ${n}개`; foot.innerHTML = pkMoreHtml(sh.length, n); }
+    pkCount(head, count, short); typing();
+    nav.reset(list.querySelector(act ? `[data-id="${CSS.escape(act)}"]` : '[aria-selected="true"]')); };
+  const close = () => { if (panel.hidden) return; panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); tip.hidden = true; pickSheet(false); };
+  // the drawer scrolls so that the button and the opened panel show; the page never moves
+  const reveal = () => { const sc = pkScroller(btn); if (!sc) return; const s = sc.getBoundingClientRect(), b = btn.getBoundingClientRect(), p = panel.getBoundingClientRect();
+    if (p.bottom > s.bottom) sc.scrollTop += Math.min(p.bottom - s.bottom + 8, b.top - s.top - 8); else if (b.top < s.top) sc.scrollTop -= s.top - b.top + 8; };
+  btn.addEventListener('click', () => { if (!panel.hidden) return close(); const cur = o.cur();
+    brand = o.brandOf(cur); q = ''; show = 80; input.value = ''; head.querySelector('.pkclear').hidden = true;
+    panel.append(tip); panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); pickSheet(true); draw(); reveal(); drawChips();
+    if (pkFine()) input.focus({ preventScroll: true }); });
+  pkWire(head, { box: res, scroller: res, keep: [row], query: v => { q = v.trim(); show = 80; draw(); },
+    focus: typing, blur: () => setTimeout(typing, 0), close: () => { close(); btn.focus(); } });
+  chips.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return;
+    brand = t.dataset.back != null ? null : t.dataset.b; show = 80; drawChips(); draw(); res.scrollTop = 0;
+    chips.querySelector(brand ? `[data-b="${CSS.escape(brand)}"]` : '[data-back]')?.focus({ preventScroll: true }); });
+  if (tog) tog.addEventListener('click', () => { descSet(!descOn()); drawChips(); draw(true); });
+  // a mouse wheel slides the row sideways (a touch screen and a trackpad already do)
+  chips.addEventListener('wheel', e => { if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || chips.scrollWidth <= chips.clientWidth) return; e.preventDefault(); chips.scrollLeft += e.deltaY; }, { passive: false });
+  chips.addEventListener('scroll', edge, { passive: true });
+  res.addEventListener('click', e => { if (e.target.closest('[data-more]')) { show += 80; draw(true); return; }
+    const t = e.target.closest('[data-id]'); if (!t) return; const x = all().find(y => y.id === t.dataset.id); o.pick(x ? x.b : brand, t.dataset.id); close(); btn.focus(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { e.stopImmediatePropagation(); if (q) { input.value = ''; q = ''; head.querySelector('.pkclear').hidden = true; draw(); } else { close(); btn.focus(); } } }, true); // Esc empties, then closes, before the drawer
   return { close }; }
 // what a camera is, facts only: from its entry (sensor area of the mode, line), the maker's resolution and ISO tables where entered
 function camInfo(x) { const fs = [], res = SENSOR_RES[x.id], iso = CAMERA_ISO[x.id] || CAMERA_ISO[x.iso];
@@ -5058,14 +5194,14 @@ function camInfo(x) { const fs = [], res = SENSOR_RES[x.id], iso = CAMERA_ISO[x.
   if (iso) fs.push(`${iso.ei ? 'EI' : 'ISO'} ${iso.list[0]}–${iso.list[iso.list.length - 1]}${iso.native && iso.native.length ? ` · 기준 ${iso.native.join(' / ')}` : ''}`);
   if (x.l) fs.push(`${x.b} · ${x.l}`);
   return fs; }
-picker($('#camPick'), $('#camPanel'), { title: '카메라', cur: () => SENSOR().id, brandOf: id => camBrandOf({ id }), brands: () => CAM_BRANDS, count: b => SENSORS.filter(x => x.b === b).length,
-  items: b => SENSORS.filter(x => x.b === b).map(x => ({ id: x.id, g: x.l || '', t: `${camShort(x)} · ${x.mode}`, s: `${fmt(x.w, 2)}×${fmt(x.h, 2)}${x.approx ? ' 근사' : ''}`, d: camInfo(x).join(' · ') })),
-  desc: id => { const x = SENSORS.find(c => c.id === id); return x ? `<b>${esc(x.name)}</b><ul>${camInfo(x).map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''; },
+picker($('#camPick'), $('#camPanel'), { title: '카메라', hint: '카메라 찾기 · 알렉사, FX3', alias: PK_ALIAS.cam, cur: () => SENSOR().id, brandOf: id => camBrandOf({ id }), brands: () => CAM_BRANDS, count: b => SENSORS.filter(x => x.b === b).length,
+  items: b => SENSORS.filter(x => x.b === b).map(x => ({ id: x.id, g: x.l || '', t: `${camShort(x)} · ${x.mode}`, s: `${fmt(x.w, 2)}×${fmt(x.h, 2)}${x.approx ? ' 근사' : ''}`, d: camInfo(x).join(' · '), f: [x.name, x.mode] })),
+  desc: id => { const x = SENSORS.find(c => c.id === id); return x ? `<b>${esc(x.name)}</b> ${camInfo(x).map(esc).join(' · ')}` : ''; },
   pick: (b, id) => { setSel($('#camBrand'), b); setSel($('#sensorSel'), id); } });
-picker($('#lensPick'), $('#lensPanel'), { title: '렌즈', cur: () => KIT().id, brandOf: id => lensBrandOf({ id }), brands: () => LENS_BRANDS, count: b => KITS.filter(k => lensBrandOf(k) === b).length,
+picker($('#lensPick'), $('#lensPanel'), { title: '렌즈', hint: '렌즈 찾기 · 쿡, Master', alias: PK_ALIAS.lens, cur: () => KIT().id, brandOf: id => lensBrandOf({ id }), brands: () => LENS_BRANDS, count: b => KITS.filter(k => lensBrandOf(k) === b).length,
   items: b => KIT_GRPS.flatMap(g => KITS.filter(k => lensBrandOf(k) === b && KIT_GRP(k) === g).map(k => ({ id: k.id, g, t: k.name,
     s: [k.type === 'zoom' ? `${k.range[0]}-${k.range[1]}mm` : k.f && k.f.length > 1 ? `${k.f.length}개` : '', k.sq ? `${k.sq}x` : '', k.cover, k.T ? stopTxt(k.T.d, k) : ''].filter(Boolean).join(' · '), d: lensInfoTxt(k) }))),
-  desc: id => { const k = KITS.find(x => x.id === id); if (!k) return ''; const i = lensInfo(k); return `<b>${esc(k.name)}</b><ul>${i.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul>`; },
+  desc: id => { const k = KITS.find(x => x.id === id); if (!k) return ''; const i = lensInfo(k); return `<b>${esc(k.name)}</b> ${i.facts.map(esc).join(' · ')}`; },
   pick: (b, id) => { setSel($('#lensBrand'), b); setSel($('#kitSel'), id); } });
 function syncPicks() { const S = SENSOR(), k = KIT();
   $('#camPick b').textContent = S.name; $('#camPick small').textContent = `${camBrandOf(S)} · ${S.mode}`;
@@ -5092,7 +5228,7 @@ let pipT = 0, pipTimer = 0;
 function pipSoon() { clearTimeout(pipTimer); const now = performance.now(); if (now - pipT > 120) { pipT = now; drawPip(); } else pipTimer = setTimeout(() => { pipT = performance.now(); drawPip(); }, 120); }
 function renderAll() { boardGen++; syncTlHead(); if (refURL) refPlace(); if (kf === 'end' && kfId !== cur().id) kfReset(); syncKfBar(); syncPanels(); syncHud(); syncBars(); if (view === 'edit') { flushWorld(); drawPassive(true); drawMonitor(); pipSoon(); } }
 
-function paneTab(p, t) {
+function paneTab(p, t) { pickSheet(false);
   const sec = document.querySelector(`.pane[data-pane="${p}"]`); if (!sec || !sec.querySelector('.ptabs')) return;
   const ok = b => b && !(b.hasAttribute('data-pro') && !isPro()), first = [...sec.querySelectorAll('.ptabs button')].find(ok);
   t = t || paneTabSel[p]; if (!ok(sec.querySelector(`.ptabs button[data-tab="${t}"]`))) t = first.dataset.tab; paneTabSel[p] = t; // a pro-only tab never stays open in 간편 모드
@@ -5171,7 +5307,7 @@ function sheetStage(st) { const app = $('#app'); if (!st) return app.dataset.she
   g.addEventListener('touchend', e => e.preventDefault(), { passive: false });
   g.addEventListener('click', e => { if (e.detail === 0) { const ss = sheetSteps(); sheetStage(ss[(ss.indexOf(sheetStage()) + 1) % ss.length]); } }); } // Enter / Space
 function placeDrawer() { $('#drawer').style.bottom = ''; $('#app').classList.toggle('docked', !!pane && phone.matches); }
-function openPane(p) { if (p === 'rig') { openPane('cam'); paneTab('cam', 'rig'); return; } // 장비 is a tab of the camera now (old callers and the R key still ask for it by name)
+function openPane(p) { pickSheet(false); if (p === 'rig') { openPane('cam'); paneTab('cam', 'rig'); return; } // 장비 is a tab of the camera now (old callers and the R key still ask for it by name)
   const mini = false; if (p === 'person' && selObj && selObj.kind === 'subj') poseK = castK = selObj.k; if (p === 'person') poseSig = ''; if (p && !pane && small()) { let st = 'peek'; if (!phone.matches) try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && phone.matches); $('#app').classList.toggle('paneon', !!p && !mini); 
   document.querySelectorAll('.pane').forEach(x => x.hidden = x.dataset.pane !== p);
   if (p === 'person') syncPose();

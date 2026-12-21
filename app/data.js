@@ -973,6 +973,50 @@ const tlHead = f => { const tl = $('#tl'); if (tl) tl.style.setProperty('--ph', 
 const nextOrder = () => Math.max(0, ...state.shots.map(x => x.order || 0)) + 1;
 /* ---------- board ---------- */
 const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// C5 찾기 목록: what a search box also understands. text: another name for a piece of a name (it is searched for instead);
+// ids: a market name that points at entries. Names on screen stay the catalogue's own; these are only for finding.
+const PK_ALIAS = {
+  cam: { text: [['알렉사', 'ALEXA'], ['아미라', 'AMIRA'], ['베니스', 'VENICE'], ['부라노', 'BURANO'], ['코모도', 'KOMODO'], ['랩터', 'V-RAPTOR'], ['몬스트로', 'MONSTRO'],
+    ['우르사', 'URSA'], ['어사', 'URSA'], ['픽시스', 'PYXIS'], ['바리캠', 'VariCam'], ['루믹스', 'LUMIX'], ['밀레니엄', 'DXL'], ['디엑스엘', 'DXL'], ['아리', 'ARRI'],
+    ['블랙매직', 'Blackmagic'], ['레드', 'RED'], ['소니', 'Sony'], ['캐논', 'Canon'], ['니콘', 'Nikon'], ['후지', 'Fujifilm'], ['파나소닉', 'Panasonic'], ['파나비전', 'Panavision']], ids: [] },
+  lens: { text: [['쿡', 'Cooke'], ['자이스', 'ZEISS'], ['짜이스', 'ZEISS'], ['마스터 프라임', 'Master Prime'], ['마스터', 'Master'], ['울트라 프라임', 'Ultra Prime'], ['슈프림', 'Supreme'],
+    ['시그니처', 'Signature'], ['옵티모', 'Optimo'], ['앙제니외', 'Angénieux'], ['앙지뉴', 'Angénieux'], ['프리모', 'Primo'], ['판크로', 'Panchro'], ['주미룩스', 'Summilux'],
+    ['주미크론', 'Summicron'], ['라오와', 'Laowa'], ['아나모픽', 'Anamorphic'], ['아나', 'Anamorphic'], ['호크', 'Hawk'], ['로모', 'LOMO'], ['지마스터', 'G Master'],
+    ['라이카', 'Leica'], ['라이츠', 'Leitz'], ['후지논', 'Fujinon']], ids: [] },
+  fx: { text: [], ids: [['60d', ['cob60']], ['120d', ['cob120']], ['200d', ['cob200']], ['300d', ['cob300']], ['600d', ['cob600']], ['1200d', ['cob1200']],
+    ['60c', ['cob60c']], ['150c', ['cob150c']], ['300c', ['cob300c']], ['600c', ['cob600c']], ['스카이패널', ['skypanel']], ['skypanel', ['skypanel']], ['s60', ['skypanel']],
+    ['s30', ['s30']], ['s120', ['s120']], ['s360', ['s360']], ['파보', ['pavo2', 'pavo4', 'pavo8']], ['파보튜브', ['pavo2', 'pavo4', 'pavo8']], ['pavotube', ['pavo2', 'pavo4', 'pavo8']],
+    ['15x', ['pavo2']], ['30x', ['pavo4']], ['키노', ['kino2', 'kino']], ['kino', ['kino2', 'kino']], ['블론드', ['blonde2k']], ['레드헤드', ['red800']], ['데도', ['dedo100', 'dedo']],
+    ['레코', ['leko575', 'leko']], ['소스포', ['leko575', 'leko']], ['leko', ['leko575', 'leko']], ['태양', ['SUN']], ['해', ['SUN']], ['sun', ['SUN']]] },
+  prop: { text: [], ids: [] },
+};
+// search text: lower case, no accents, no spaces or joining marks (Hangul stays whole syllables)
+const fnorm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[\s\-·/()_.,'"]+/g, '');
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const choOf = s => fnorm(s).replace(/[가-힣]/g, c => CHO[Math.floor((c.charCodeAt(0) - 0xAC00) / 588)]);
+// how well q (normalized) fits one field: 3 = the field starts with it, 2 = a word in it does, 1 = somewhere inside (not for one Latin letter)
+const pkFit = (q, f) => { if (!q || !f) return 0; const n = fnorm(f); if (n.startsWith(q)) return 3;
+  const w = String(f).split(/[\s\-·/()_.,]+/).filter(Boolean); for (let i = 1; i < w.length; i++) if (fnorm(w.slice(i).join('')).startsWith(q)) return 2;
+  return n.includes(q) && (q.length > 1 || /[^a-z0-9]/.test(q)) ? 1 : 0; };
+// what to look for: the words as typed, and what an alias they start or complete stands for
+function pkQueries(raw, al) { const q = fnorm(raw), out = [{ q, via: null, txt: raw }]; if (!q || !al) return out; const han = /[가-힣ㄱ-ㅎ]/.test(q);
+  al.text.forEach(([a, t]) => { const na = fnorm(a); if (q.length > na.length && q.startsWith(na)) out.push({ q: fnorm(t) + q.slice(na.length), via: a, txt: t });
+    else if (na.startsWith(q) && (han || q.length > 1)) out.push({ q: fnorm(t), via: a, txt: t }); });
+  return out; }
+// the entries that fit, best first: it = [{ id, f: [fields to search], b (brand, for ties), cho: Korean name for initial-sound search }]
+function pkSearch(raw, items, al, curB) { const qs = pkQueries(raw, al), q = qs[0].q; if (!q) return [];
+  const choQ = /^[ㄱ-ㅎ]+$/.test(q) ? q : null, ids = new Map();
+  if (al) al.ids.forEach(([a, l]) => { const na = fnorm(a); if (na.startsWith(q) && (q.length > 1 || /[^a-z0-9]/.test(q))) l.forEach(id => ids.has(id) || ids.set(id, a)); });
+  const out = []; items.forEach(it => { let best = 0, via = null, txt = qs[0].txt;
+    qs.forEach(x => it.f.forEach(f => { const k = pkFit(x.q, f), s = k ? k * 2 + (x.via ? 0 : 1) : 0; if (s > best) { best = s; via = x.via; txt = x.txt; } }));
+    if (choQ && it.cho && choOf(it.cho).includes(choQ)) { const s = (choOf(it.cho).startsWith(choQ) ? 3 : 1) * 2; if (s > best) { best = s; via = null; txt = ''; } }
+    if (ids.has(it.id) && best < 6) { best = 6; via = ids.get(it.id); txt = ''; }
+    if (best) out.push({ it, s: best, via, txt }); });
+  return out.sort((a, b) => b.s - a.s || (b.it.b === curB) - (a.it.b === curB)); }
+// the matched letters, underlined: the typed text may skip spaces and joining marks of the name
+const pkMark = (text, q) => { const n = fnorm(q); if (!n) return esc(text);
+  const re = new RegExp([...n].map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s\\-·/()_.,]*'), 'i'), m = String(text).match(re);
+  return m ? esc(text.slice(0, m.index)) + '<mark>' + esc(m[0]) + '</mark>' + esc(text.slice(m.index + m[0].length)) : esc(text); };
 // the storyboard workspace: one row per shot, top to bottom. Picture and shot number open that shot in 3D; the info is the
 // automatic reading (size, angle, lens, move, length); action, dialogue and memo are the shot's own fields; the prompt is the
 // AI prompt (image or video) with a copy button. Print keeps the two-column board: the editing parts are hidden there.

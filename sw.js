@@ -1,4 +1,4 @@
-const CACHE = 'frameconti-safe17'; // bumped: stage 1 (one address per feature: five panels, ☰ for the app, 보드 on the phone's top bar)
+const CACHE = 'frameconti-safe18'; // bumped: stage 1 (one address per feature: five panels, ☰ for the app, 보드 on the phone's top bar)
 const CORE = ['./', './index.html', './app/app.css', './app/data.js', './app/main.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.4.4/lz-string.min.js', 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
   './ui/dist/previo-ui.js', './ui/dist/previo-ui.css', 'https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js',
