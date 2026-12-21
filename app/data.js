@@ -913,7 +913,7 @@ const joySet = e => { const r = $('#joy').getBoundingClientRect(), R = r.width /
 // game-style keys (desktop, both modes): WASD + QE move what the move keys move, the arrow keys look around, Shift runs / Alt creeps,
 // number keys switch views, letters open the tools, Z / X change the lens, ? shows the whole guide
 const MV_KEY = { w: 'f', s: 'b', a: 'l', d: 'r', e: 'u', q: 'd', ArrowLeft: 'll', ArrowRight: 'lr', ArrowUp: 'lu', ArrowDown: 'ld' }, PANE_KEY = { c: 'cam', r: 'rig', l: 'light', t: 'set', y: 'person', h: 'shot' };
-const keysOff = e => e.metaKey || e.ctrlKey || !$('#startScreen').hidden || (e.target instanceof Element && !!e.target.closest('input,textarea,select,[contenteditable]'));
+const keysOff = e => e.metaKey || e.ctrlKey || !$('#startScreen').hidden || (e.target instanceof Element && !!e.target.closest('input,textarea,select,[contenteditable],[role=radio]'));
 const moveKey = (k, on) => { const m = MV_KEY[k]; if (!m) return false; if (on) mvKeys.add(m); else mvKeys.delete(m); document.querySelector(`#movePad [data-mv="${m}"]`)?.classList.toggle('on', on); return true; };
 // game controller (standard mapping): left stick moves, right stick looks, triggers boom, bumpers change shots, face buttons act.
 // Polled only while a pad is connected; sticks feed the same keys the keyboard uses, so speed and limits stay the same.
@@ -987,7 +987,10 @@ const PK_ALIAS = {
     ['60c', ['cob60c']], ['150c', ['cob150c']], ['300c', ['cob300c']], ['600c', ['cob600c']], ['스카이패널', ['skypanel']], ['skypanel', ['skypanel']], ['s60', ['skypanel']],
     ['s30', ['s30']], ['s120', ['s120']], ['s360', ['s360']], ['파보', ['pavo2', 'pavo4', 'pavo8']], ['파보튜브', ['pavo2', 'pavo4', 'pavo8']], ['pavotube', ['pavo2', 'pavo4', 'pavo8']],
     ['15x', ['pavo2']], ['30x', ['pavo4']], ['키노', ['kino2', 'kino']], ['kino', ['kino2', 'kino']], ['블론드', ['blonde2k']], ['레드헤드', ['red800']], ['데도', ['dedo100', 'dedo']],
-    ['레코', ['leko575', 'leko']], ['소스포', ['leko575', 'leko']], ['leko', ['leko575', 'leko']], ['태양', ['SUN']], ['해', ['SUN']], ['sun', ['SUN']]] },
+    ['레코', ['leko575', 'leko']], ['소스포', ['leko575', 'leko']], ['leko', ['leko575', 'leko']], ['태양', ['SUN']], ['해', ['SUN']], ['sun', ['SUN']],
+    // bi-colour names go to the daylight COB of the same output; the brand name finds every COB; ARRI's M18 is a 1.8K HMI
+    ['60x', ['cob60']], ['200x', ['cob200']], ['300x', ['cob300']], ['600x', ['cob600']], ['1200x', ['cob1200']],
+    ['아퓨처', ['cob60', 'cob120', 'cob200', 'cob300', 'cob600', 'cob1200', 'cob60c', 'cob150c', 'cob300c', 'cob600c']], ['어퓨처', ['cob60', 'cob120', 'cob200', 'cob300', 'cob600', 'cob1200', 'cob60c', 'cob150c', 'cob300c', 'cob600c']], ['aputure', ['cob60', 'cob120', 'cob200', 'cob300', 'cob600', 'cob1200', 'cob60c', 'cob150c', 'cob300c', 'cob600c']], ['m18', ['hmi18']]] },
   prop: { text: [], ids: [] },
 };
 // search text: lower case, no accents, no spaces or joining marks (Hangul stays whole syllables)

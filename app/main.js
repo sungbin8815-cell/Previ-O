@@ -778,11 +778,11 @@ function shotPickHtml(pro) { const sizes = SIZE_ORDER; // every size in both mod
   const photo = `<button type="button" data-sphoto><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>사진으로 구도</button><button type="button" data-sref aria-pressed="false" hidden>사진 겹치기</button>`;
   if (pro) { // 프로: short names in two rows; the full name is the tooltip and the spoken name
     const rare = ['BIRD', 'WORM'], ang = ([k, n]) => k === 'EYE' ? `<button type="button" data-sangle="${k}" aria-pressed="false" title="${n}" aria-label="${n}">아이</button>` : `<button type="button" data-sangle="${k}" aria-pressed="false">${n}</button>`;
-    return `<div class="shotpick compact" role="group" aria-label="샷 크기와 앵글"><div class="sprow spsize" role="group" aria-label="샷 크기">${sizes.map(k => `<button type="button" data-ssize="${k}" aria-pressed="false" title="${SIZES[k].ko}" aria-label="${k} ${SIZES[k].ko}"><b>${k}</b></button>`).join('')}</div>
+    return `<div class="shotpick compact" role="group" aria-label="샷 크기와 앵글"><div class="sprow spsize" data-radio="[data-ssize]" aria-label="샷 크기">${sizes.map(k => `<button type="button" data-ssize="${k}" aria-pressed="false" title="${SIZES[k].ko}" aria-label="${k} ${SIZES[k].ko}"><b>${k}</b></button>`).join('')}</div>
     <div class="sprow" role="group" aria-label="앵글">${SHOT_ANGLES.filter(([k]) => !rare.includes(k)).map(ang).join('')}<button type="button" class="spmore" data-smore aria-expanded="false" title="다른 앵글" aria-label="다른 앵글: 버즈아이 · 웜즈아이 · 더치">⋯</button>${photo}</div>
     <div class="sprow sprare" role="group" aria-label="다른 앵글" hidden>${SHOT_ANGLES.filter(([k]) => rare.includes(k)).map(ang).join('')}<button type="button" data-sdutch aria-pressed="false">더치</button></div></div>`; }
-  return `<div class="shotpick" role="group" aria-label="샷 크기와 앵글"><div class="sprow" role="group" aria-label="샷 크기">${sizes.map(k => `<button type="button" data-ssize="${k}" aria-pressed="false" title="${SIZES[k].ko}"><b>${k}</b>${SIZES[k].ko}</button>`).join('')}</div>
-    <div class="sprow" role="group" aria-label="앵글">${SHOT_ANGLES.map(([k, n]) => `<button type="button" data-sangle="${k}" aria-pressed="false">${n}</button>`).join('')}<button type="button" data-sdutch aria-pressed="false">더치</button></div>
+  return `<div class="shotpick" role="group" aria-label="샷 크기와 앵글"><div class="sprow" data-radio="[data-ssize]" aria-label="샷 크기">${sizes.map(k => `<button type="button" data-ssize="${k}" aria-pressed="false" title="${SIZES[k].ko}"><b>${k}</b>${SIZES[k].ko}</button>`).join('')}</div>
+    <div class="sprow" data-radio="[data-sangle]" aria-label="앵글">${SHOT_ANGLES.map(([k, n]) => `<button type="button" data-sangle="${k}" aria-pressed="false">${n}</button>`).join('')}<button type="button" data-sdutch aria-pressed="false">더치</button></div>
     <div class="sprow">${photo}</div></div>`; }
 function syncShotPick() { const s = cur(); if (!s) return; let sz = null, an = null; try { sz = autoSize(s, optics(s)); an = autoAngle(s); } catch (e) {}
   syncQuick(s, sz, an);
@@ -800,7 +800,7 @@ function quickLenses() { const out = []; for (const f of QB_F) { const g = round
 function syncRigTag() { const b = document.querySelector('.vpopt [data-vrig]'); if (!b) return; let n = ''; try { const s = cur(), ev = shotRig(s); n = ev.r.name + (!s.rig || s.rig === 'auto' ? ' · 자동' : ''); } catch (e) {} const t = '장비 · ' + n; if (b.textContent !== t) b.textContent = t; b.setAttribute('aria-pressed', pane === 'rig'); }
 function syncQuick(s, sz, an) { syncRigTag(); const el = $('#quickBar'); if (!el) return; const show = !small() && !$('#vf').hidden && view === 'edit' && !(isPro() && pane === 'cam') /* 프로: the camera panel has the full picker, one at a time */; if (el.hidden === show) { el.hidden = !show; vsz = null; requestAnimationFrame(() => renderAll()); } if (!show) return;
   const who = subjKeys(s), lens = quickLenses(), sig = who.join() + '|' + lens.join();
-  if (el.dataset.sig !== sig) { el.dataset.sig = sig; vsz = null; const g = (n, h) => `<span class="qg" role="group" aria-label="${n}">${h}</span>`;
+  if (el.dataset.sig !== sig) { el.dataset.sig = sig; vsz = null; const g = (n, h) => `<span class="qg" data-radio="button" aria-label="${n}">${h}</span>`;
     el.innerHTML = g('인물', who.map(k => `<button type="button" data-qaim="${k}" aria-pressed="false" title="${esc(castOf(k).name || k)} 바라보고 초점 맞추기">${k}</button>`).join(''))
       + g('샷 크기', QB_SIZE.map(k => `<button type="button" data-qsize="${k}" aria-pressed="false" title="${SIZES[k].ko}">${k}</button>`).join(''))
       + g('렌즈', lens.map(f => `<button type="button" data-qf="${f}" aria-pressed="false" title="${fmt(f, f < 10 ? 1 : 0)}mm">${fmt(f, f < 10 ? 1 : 0)}</button>`).join(''))
@@ -4141,6 +4141,20 @@ function pkScrollTo(el, head) { const sc = pkScroller(el); if (!sc) return; cons
   const top = s.top + (head && sc.contains(head) && getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0) + 4;
   if (r.top < top) sc.scrollTop -= top - r.top; else if (r.bottom > s.bottom - 4) sc.scrollTop += r.bottom - s.bottom + 4; }
 // phones: while picking, the sheet stands almost to the top so the box, the keyboard and five results fit (data-sheet is kept)
+// single-choice chips read as one radio group: a box marked data-radio="<chip selector>" is a radiogroup, each chip a radio that is
+// checked while the app marks it pressed; the group is one Tab stop and the arrow keys (and Home / End) move to a chip and pick it
+const radioItems = g => [...g.querySelectorAll(g.dataset.radio)].filter(b => !b.hidden && !b.disabled && b.getClientRects().length);
+function radioSync() { document.querySelectorAll('[data-radio]').forEach(g => { if (g.getAttribute('role') !== 'radiogroup') g.setAttribute('role', 'radiogroup');
+  const all = [...g.querySelectorAll(g.dataset.radio)], it = radioItems(g), on = it.find(b => b.getAttribute('aria-pressed') === 'true') || it[0];
+  all.forEach(b => { const c = String(b.getAttribute('aria-pressed') === 'true'); if (b.getAttribute('role') !== 'radio') b.setAttribute('role', 'radio');
+    if (b.getAttribute('aria-checked') !== c) b.setAttribute('aria-checked', c); const t = b === on ? 0 : -1; if (b.tabIndex !== t) b.tabIndex = t; }); }); }
+new MutationObserver(radioSync).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed', 'hidden'] });
+addEventListener('keydown', e => { const b = e.target instanceof Element && e.target.closest('[role=radio]'), g = b && b.closest('[data-radio]'); if (!g || e.altKey || e.metaKey || e.ctrlKey) return;
+  const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: 'first', End: 'last' }[e.key]; if (!d) return;
+  const it = radioItems(g), i = it.indexOf(b); if (!it.length) return; e.preventDefault(); e.stopPropagation();
+  const n = d === 'first' ? it[0] : d === 'last' ? it[it.length - 1] : it[(Math.max(i, 0) + d + it.length) % it.length]; n.focus(); if (n.getAttribute('aria-checked') !== 'true') n.click();
+  // a group that draws its chips anew puts the keys back on the chip that is now checked
+  requestAnimationFrame(() => { if (!g.isConnected || g.contains(document.activeElement)) return; const c = radioItems(g).find(x => x.getAttribute('aria-pressed') === 'true'); if (c) c.focus({ preventScroll: true }); }); }, true);
 function pickSheet(on) { const app = $('#app'); if (!app) return; app.classList.toggle('picking', !!on && phone.matches); if (!on) app.classList.remove('kb'); }
 function pkHead(o) { const h = document.createElement('div'); h.className = 'pkhead';
   h.innerHTML = `<div class="pkfind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><input type="search" class="pkq" role="combobox" aria-expanded="true" aria-controls="${o.id}" aria-autocomplete="list" aria-activedescendant="" aria-label="${o.noun} 찾기" placeholder="${o.hint}" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="pkclear" aria-label="찾기 지우기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><span class="pkc-short" aria-hidden="true"></span><button type="button" class="pkclose">닫기</button></div><p class="pkcount" role="status"></p>`;
@@ -4522,6 +4536,7 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
 /* ---------- moves / fields ---------- */
 // the 15 moves in five groups by what moves: the chips and their wiring stay as they were, only drawn under a heading each
 const MOVE_GRPS = [['고정·회전', ['static', 'pan', 'tilt', 'whip']], ['이동', ['dollyin', 'dollyout', 'track', 'arc']], ['높이', ['crane', 'craned']], ['렌즈', ['zoom', 'zoomout', 'rack']], ['손', ['steadi', 'hand']]];
+$('#moves').dataset.radio = '[data-move]'; $('#moves').setAttribute('aria-label', '무빙');
 $('#moves').innerHTML = MOVE_GRPS.map(([t, ks], i) => `<div class="mvgrp" role="group" aria-labelledby="mvg${i}"><span class="mvhd" id="mvg${i}">${t}</span>${ks.map(k => MOVES.find(m => m.k === k)).map(m => `<button class="chip" data-move="${m.k}"><b>${m.en}</b><small>${m.ko}</small></button>`).join('')}</div>`).join('');
 // picking a move gives the shot that move's default end (people keep their blocking); static / handheld keep only the blocking
 $('#moves').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; kfReset(); const s = cur(), m = b.dataset.move, keep = s.end && s.end.actors;
@@ -5132,7 +5147,7 @@ function syncSensorSel() { const S = SENSOR(), sel = $('#sensorSel'), bs = $('#c
 const PK_OTHER = /^(기타|일반|일반 규격)$/;
 function picker(btn, panel, o) { let brand = null, q = '', show = 80;
   const id = panel.id + 'Res', head = pkHead({ id, noun: o.title, hint: o.hint }), chips = document.createElement('div'), res = document.createElement('div'), tip = $('#pkTip');
-  chips.className = 'pkchips'; chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', o.title + ' 브랜드'); chips.id = panel.id + 'Chips';
+  chips.className = 'pkchips'; chips.dataset.radio = '.pkb'; chips.setAttribute('aria-label', o.title + ' 브랜드'); chips.id = panel.id + 'Chips';
   // the brands run in one straight row that slides sideways; the 특징 switch stays at its end, outside the row
   const row = document.createElement('div'), tog = o.desc ? document.createElement('button') : null; row.className = 'pkrow'; row.append(chips);
   if (tog) { tog.type = 'button'; tog.className = 'pktog'; tog.dataset.tog = ''; row.append(tog); } head.append(row);

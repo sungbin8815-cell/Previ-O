@@ -109,7 +109,8 @@ function LegacySeg({ el }) {
   const single = marks.length === items.length && on.length <= 1, icons = items.some(b => iconOf(b));
   const row = el.closest('.lh, .xrow'), rowName = row && row.querySelector('.mini, label, span'), groupName = el.getAttribute('aria-label') || (rowName && rowName.textContent.trim()) || '선택';
   if (panelSeg(el) && single && !icons && (items.length >= 5 || items.length < 2 || el.matches('.gtabs')))
-    return <span className="ax-chips" role="group" aria-label={groupName}>{showNameChip(row, rowName, groupName)}{items.map((b, i) => <ToggleButton key={i} label={labelOf(b) || String(i + 1)} size="sm" isDisabled={b.disabled} isPressed={pressed(b)} onPressedChange={() => { if (!pressed(b)) b.click(); }} />)}</span>;
+    // one choice of many: a radio group (the app's data-radio keys give it one Tab stop and arrow keys)
+    return <span className="ax-chips" role="radiogroup" data-radio="[role=radio]" aria-label={groupName}>{showNameChip(row, rowName, groupName)}{items.map((b, i) => <ToggleButton key={i} role="radio" aria-checked={pressed(b)} label={labelOf(b) || String(i + 1)} size="sm" isDisabled={b.disabled} isPressed={pressed(b)} onPressedChange={() => { if (!pressed(b)) b.click(); }} />)}</span>;
   if (single) {
     const v = on.length ? String(items.indexOf(on[0])) : '';
     return <SegmentedControl label={groupName} aria-describedby={el.getAttribute('aria-describedby') || undefined} value={v} size={size(el)} layout={el.closest('.drawer') ? 'fill' : 'hug'} onChange={i => items[+i] && items[+i].click()}>

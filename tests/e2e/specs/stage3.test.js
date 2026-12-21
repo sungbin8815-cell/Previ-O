@@ -109,3 +109,40 @@ test('phone: the search box is 16 px, opening a list lifts the sheet and closing
   assert.equal(await p.evaluate(() => $('#app').classList.contains('picking')), false);
   assert.deepEqual(errs, []);
 });
+
+test('more other names: 600x → the 600 W COB, 아퓨처 → every COB, m18 → HMI 1.8K', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(DESK, true);
+  await p.evaluate(() => { openPane('light'); paneTab('light', 'add'); }); await p.waitForTimeout(400);
+  const find = async v => { await p.fill('#fxAdd .pkq', v); await p.waitForTimeout(400); return p.evaluate(() => [...document.querySelectorAll('#fxAdd [data-fx]')].map(b => b.dataset.fx)); };
+  assert.deepEqual(await find('600x'), ['cob600']);
+  assert.deepEqual(await find('m18'), ['hmi18']);
+  const cob = await find('아퓨처'); assert.ok(cob.length >= 10 && cob.every(id => /^cob/.test(id)), cob.join(','));
+  assert.deepEqual(errs, []);
+});
+
+test('single-choice chips are one radio group: one Tab stop, arrows move and pick', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(DESK, true);
+  await p.evaluate(() => { openPane('shot'); paneTab('shot', 'move'); }); await p.waitForTimeout(400);
+  const st = () => p.evaluate(() => { const r = [...document.querySelectorAll('#moves [role=radio]')]; return { group: $('#moves').getAttribute('role'), n: r.length, stops: r.filter(b => b.tabIndex === 0).map(b => b.dataset.move), checked: r.filter(b => b.getAttribute('aria-checked') === 'true').map(b => b.dataset.move), move: cur().move }; });
+  const a = await st(); assert.equal(a.group, 'radiogroup'); assert.equal(a.n, 15); assert.deepEqual(a.stops, a.checked); assert.equal(a.checked[0], a.move);
+  await p.focus(`#moves [data-move="${a.move}"]`); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(300);
+  const b = await st(); assert.notEqual(b.move, a.move); assert.deepEqual(b.checked, [b.move]); assert.deepEqual(b.stops, [b.move]);
+  assert.equal(await p.evaluate(() => document.activeElement.dataset.move), b.move);
+  // the picker's brand chips too
+  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.click('#lensPick'); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => $('#lensPanel .pkchips').getAttribute('role')), 'radiogroup');
+  assert.equal(await p.evaluate(() => [...document.querySelectorAll('#lensPanel .pkb')].filter(b => b.tabIndex === 0).length), 1);
+  // the Astryx chips (a catalogue's group tabs) are radios as well
+  await p.evaluate(() => { $('#lensPick').click(); openPane('set'); paneTab('set', 'add'); }); await p.waitForTimeout(500);
+  assert.ok(await p.evaluate(() => { const g = document.querySelector('#propAdd .ax-chips'); return !!g && g.getAttribute('role') === 'radiogroup' && g.querySelectorAll('[role=radio][aria-checked="true"]').length === 1; }));
+  assert.deepEqual(errs, []);
+});
+
+test('phone: every text box is 16 px so the page never zooms in', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(PHONE, true);
+  const seen = [];
+  for (const [a, t] of [['cam', 'fmt'], ['set', 'add'], ['shot', 'memo']]) { await p.evaluate(([a, t]) => { openPane(a); paneTab(a, t); }, [a, t]); await p.waitForTimeout(400);
+    seen.push(...await p.evaluate(() => [...document.querySelectorAll('input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea,select')].filter(e => e.getClientRects().length).map(e => getComputedStyle(e).fontSize))); }
+  assert.ok(seen.length > 2 && seen.every(v => v === '16px'), seen.join(','));
+  assert.deepEqual(errs, []);
+});
