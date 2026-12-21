@@ -2,7 +2,7 @@
 @layer app {
 /* PREVIO design system. One full-height workspace: header, tool rail, stage (3D / monitor / top), a drawer that opens beside the stage
    (a bottom sheet on phones) and the shot strip. Surfaces: paper (app) < sheet (chrome) < raise (cards inside panels). */
-:root{--paper:#0D0E0F;--sheet:#151618;--raise:#1C1D20;--soft:#18191B;--line:#2A2C30;--line2:#212225;--line-strong:#686B70;--ink:#ECEDEE;--ink2:#B6B8BC;--muted:#A3A6AB;--dim:#8B8E94;--silver:#AEB3BA;--accent:#C9DD4F;--accent-ink:#121309;--accent-soft:rgba(201,221,79,.09);--accent2:#C9DD4F;--pencil:#CFD1D4;--tally:#C9DD4F;--ok:#9CCB5A;--caution:#E3B341;--rec:#E5483A;--warn:#E0745E;--danger-ink:#E5675C;--figA:#2F3A40;--figB:#40382E;--col:#2A2D30;--cam:#A9ACB1;--wall:#2B2C2E;--prop:#555046;--sky:#101113;--ground:#0B0C0D;--grid:rgba(201,221,79,.09);--shadow:rgba(0,0,0,.55);--vf:#050505;--vf-ink:#ECEDEE;--vf-dim:#8A8D92;--sh-1:none;--sh-2:0 0 0 1px var(--line);color-scheme:dark;--fs-1:12px;--fs-2:13px;--fs-3:15px;--fs-4:20px;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--hit:44px;--f-num:"JetBrains Mono","Pretendard Variable",ui-monospace,monospace;--f-display:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-logo:"Archivo","Pretendard Variable",sans-serif;--f-body:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-mono:"JetBrains Mono","Pretendard Variable",ui-monospace,monospace;}
+:root{--paper:#0D0E0F;--sheet:#151618;--raise:#1C1D20;--soft:#18191B;--line:#2A2C30;--line2:#212225;--line-strong:#686B70;--ink:#ECEDEE;--ink2:#B6B8BC;--muted:#A3A6AB;--dim:#8B8E94;--silver:#AEB3BA;--accent:#C9DD4F;--accent-ink:#121309;--accent-soft:rgba(201,221,79,.09);--accent2:#C9DD4F;--pencil:#CFD1D4;--tally:#C9DD4F;--ok:#9CCB5A;--caution:#E3B341;--rec:#E5483A;--warn:#E0745E;--danger-ink:#E5675C;--figA:#2F3A40;--figB:#40382E;--col:#2A2D30;--cam:#A9ACB1;--wall:#2B2C2E;--prop:#555046;--sky:#101113;--ground:#0B0C0D;--grid:rgba(201,221,79,.09);--shadow:rgba(0,0,0,.55);--vf:#050505;--vf-ink:#ECEDEE;--vf-dim:#8A8D92;--sh-1:none;--sh-2:0 0 0 1px var(--line);color-scheme:dark;--fs-1:12px;--fs-2:13px;--fs-3:15px;--fs-4:20px;--fs-field:16px;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--hit:44px;--f-num:"JetBrains Mono","Pretendard Variable",ui-monospace,monospace;--f-display:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-logo:"Archivo","Pretendard Variable",sans-serif;--f-body:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-mono:"JetBrains Mono","Pretendard Variable",ui-monospace,monospace;}
 *{box-sizing:border-box}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;position:fixed;inset:0;touch-action:manipulation}
 body{margin:0;color:var(--ink);font-family:var(--f-body);font-size:var(--fs-3);line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;}
@@ -137,7 +137,6 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 @media (max-width:719px) and (orientation:portrait),(max-width:519px){ #rail #navBoard,#rail .ax-host[data-for="navBoard"]{display:none!important} }
 .posebar .psep{flex:none;width:1px;margin:6px 4px;background:var(--line)}
 .posebar button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-.addgrid button.sunbtn::before{content:"☀";background:rgba(255,194,74,.2);color:#D9901A}
 .sunedit{border-color:#FFC24A}
  .fld{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-2);color:var(--muted);font-weight:500;width:92px} .fld.grow{flex:1;width:auto}
 .fld input,.cname{border:1px solid var(--line);background:var(--raise);border-radius:var(--r-3);padding:8px 12px;font-size:var(--fs-3);color:var(--ink);min-width:0;width:100%}
@@ -179,9 +178,8 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .ptab .lh > #bgSeg button{flex:1 0 22%}
 .ptab .lh > input[type=range]{flex:1;min-width:0}
 .ptab .lh > output{font-family:var(--f-mono);font-size:var(--fs-2);color:var(--ink);min-width:44px;text-align:right}
-.ptab .addgrid,.ptab .riglist,#rigList .riglist{grid-template-columns:repeat(3,minmax(0,1fr))}
-.ptab .addgrid button,#rigList .riglist button{padding:8px 8px}
-.ptab .addgrid button::before{display:none}
+.ptab .riglist,#rigList .riglist{grid-template-columns:repeat(3,minmax(0,1fr))}
+#rigList .riglist button{padding:8px 8px}
 .ptab .field{gap:4px} .ptab .field textarea{min-height:0;height:44px;resize:none}
 .castpick{margin-bottom:8px}
 .castcard .ch .cname{flex:1;min-width:0}
@@ -282,31 +280,12 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 .pick{display:flex;flex-direction:column;gap:6px;margin:2px 0 10px}
 .pick>.mini{color:var(--muted)}
 .pickbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:6px 10px 6px 12px;text-align:left;background:var(--raise);border:1px solid var(--line);border-radius:var(--r-3);color:var(--ink);cursor:pointer}
-.pickbtn:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
 .pickbtn[aria-expanded="true"]{border-color:var(--accent)}
 .pickbtn>span{flex:1;min-width:0;display:flex;flex-direction:column}
 .pickbtn b{font:600 var(--fs-2) var(--f-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pickbtn small{font-size:var(--fs-1);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pickbtn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;transition:transform .15s}
+.pickbtn svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8}
 .pickbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
-.pickpanel{border:1px solid var(--line);border-radius:var(--r-3);background:var(--sheet);max-height:min(52vh,420px);overflow:auto;padding:6px}
-.pickpanel .pkhead{display:flex;align-items:center;gap:6px;position:sticky;top:-6px;margin:-6px -6px 6px;padding:6px;background:var(--sheet);border-bottom:1px solid var(--line);font:600 var(--fs-2) var(--f-body)}
-.pickpanel .pkback{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--raise);color:var(--ink);cursor:pointer;font-size:var(--fs-1)}
-.pickpanel .pkbrands{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:4px}
-.pickpanel button.pkb,.pickpanel button.pki{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:36px;padding:6px 10px;text-align:left;border:1px solid transparent;border-radius:var(--r-3);background:none;color:var(--ink);cursor:pointer;font-size:var(--fs-2)}
-.pickpanel button.pkb:hover,.pickpanel button.pki:hover{background:var(--raise)}
-.pickpanel button[aria-current="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
-.pickpanel button small{color:var(--muted);font-size:var(--fs-1);white-space:nowrap}
-.pickpanel .pktog{margin-left:auto}
-.pickpanel .pktog[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
-.pickpanel button.pki.withd{flex-direction:column;align-items:stretch;gap:2px}
-.pickpanel .pkt{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
-.pickpanel .pkd{font-size:var(--fs-1);color:var(--ink2);line-height:1.45;white-space:normal}
-.pktip{position:fixed;z-index:90;width:280px;padding:10px 12px;background:var(--raise);border:1px solid var(--line-strong);border-radius:var(--r-3);box-shadow:var(--sh-float);font-size:var(--fs-1);color:var(--ink2);line-height:1.5;pointer-events:none}
-.pktip b{display:block;color:var(--ink);font-size:var(--fs-2);margin-bottom:4px}
-.pktip p{margin:0 0 6px;color:var(--ink)}
-.pktip ul{margin:0;padding-left:16px}
-.pickpanel .pkgrp{margin:8px 4px 4px;font-size:var(--fs-1);color:var(--muted);font-weight:600}
 .warn-t {color:var(--warn)}
 .lh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:var(--fs-2);font-weight:500}
 .lh output{font-family:var(--f-mono);font-size:var(--fs-2);color:var(--ink)}
@@ -348,17 +327,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
 .dur button:hover{background:var(--soft)}
 .dur output{min-width:56px;text-align:center;font-size:var(--fs-2)}
 .hint{font-size:var(--fs-2);color:var(--muted);line-height:1.55}
-.riglist,.addgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.riglist button,.addgrid button{text-align:left;padding:8px 12px;display:flex;flex-direction:column;gap:1px;min-width:0;font-size:var(--fs-2)}
-.riglist button:hover,.addgrid button:hover{border-color:var(--accent)}
-.riglist button b,.addgrid button b{font-size:var(--fs-2);font-weight:600;line-height:1.3}
+.riglist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.riglist button{text-align:left;padding:8px 12px;display:flex;flex-direction:column;gap:1px;min-width:0;font-size:var(--fs-2)}
+.riglist button:hover:hover{border-color:var(--accent)}
+.riglist button b b{font-size:var(--fs-2);font-weight:600;line-height:1.3}
 .riglist button small,.addgrid button small{font-family:var(--f-mono);font-size:var(--fs-1);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .riglist button.ok small::after{content:" · 가능";color:var(--ok)}
 .riglist button.no{opacity:.55}
 .riglist button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);opacity:1}
-.addgrid button{flex-direction:row;align-items:center;gap:8px}
-.addgrid button::before{content:"+";flex:none;width:18px;height:18px;border-radius:var(--r-2);background:var(--accent-soft);color:var(--accent);font-weight:700;place-items:center;font-size:var(--fs-2);line-height:1;}
-.addgrid button span{min-width:0;display:flex;flex-direction:column}
 .rigstat{border-radius:var(--r-3);padding:8px 12px;background:color-mix(in srgb,var(--ok) 9%,var(--raise));border:1px solid color-mix(in srgb,var(--ok) 25%,transparent);font-size:var(--fs-2);display:flex;flex-direction:column;gap:4px}
 .rigstat b{font-size:var(--fs-3)}
 .rigstat.bad{background:color-mix(in srgb,var(--warn) 10%,var(--raise));border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
@@ -428,7 +404,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
   .board{grid-template-columns:minmax(0,1fr);padding:12px}
   .bhead{padding:12px}
 }
-@media (pointer:coarse),(max-width:719px),(max-height:520px){ input:not(.numedit),textarea,select{font-size:var(--fs-3) !important}  }
+@media (pointer:coarse),(max-width:719px),(max-height:520px){ input:not(.numedit):not(.pkq),textarea,select{font-size:var(--fs-3) !important} }
 /* phones are used upright only: held sideways, a wall asks to turn back */
 .rothint{display:none;position:fixed;inset:0;z-index:2147483000;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:var(--paper);}
 .rothint svg{width:72px;height:72px;fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;animation:turn 2.4s ease-in-out infinite}
@@ -542,11 +518,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
 .edit h4 .hdel{margin-left:auto}
 .xrow.two{grid-template-columns:84px minmax(0,1fr) 40px minmax(0,1fr) 40px;gap:8px}
 input[type=range].hue{background:linear-gradient(90deg,#f00,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00);border-radius:var(--r-2);height:8px}
-.addgrid button[data-fam]{flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
-.addgrid button[data-fam] > span{display:flex;flex-direction:column;gap:1px;min-width:0}
-.addgrid .go{font-style:normal;color:var(--muted);font-size:var(--fs-3);line-height:1}
-.fxpath{display:flex;align-items:center;gap:8px;margin:0 0 8px} .fxpath b{font-size:var(--fs-2)}
-.addgrid.sizes{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
 .modsel{flex:1;min-width:0;background:var(--raise);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-3);padding:4px 8px;font-size:var(--fs-2);font-family:var(--f-body)}
 /* toggles inside panels read as buttons: unpressed in ink with a hairline, the chosen one filled */
 .ptab .lh > .seg button,.edit .seg button{color:var(--ink);opacity:.82}
@@ -595,9 +566,6 @@ textarea#aiText{font-size:var(--fs-1)!important}
 .kfhud{font-family:var(--f-mono);font-size:var(--fs-1);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
 .app.boarding #kfBar{display:none}
 /* 15 moves: a compact grid of Korean names everywhere the panel is short */
-#moves{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-#moves .chip{padding:4px 4px;min-width:0;text-align:center;justify-content:center}
-#moves .chip b{display:none} #moves .chip small{font-size:var(--fs-1);opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:719px) and (orientation:portrait),(max-width:519px){ .stage:not([data-mode="mon"]) .ov-tc{top:88px} }
 /* monitor: the start/end bar stands in the right-hand gutter under the guide buttons, stacked, clear of the picture's readouts and the
    move pad; with a panel docked on the right it moves to the free left side */
@@ -748,10 +716,6 @@ html:not(.simple) [data-simple]{display:none!important}
 .guidemenu .gm-row.str button{flex:1;min-height:36px;text-align:center;padding:0 4px;font-size:var(--fs-2);border:1px solid var(--line)}
 .guidemenu .gm-row.str button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);font-weight:600}
 /* prop catalogue with pictures (building-game style) */
-#propAdd .addgrid.thumbs{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
-#propAdd .addgrid.thumbs button{flex-direction:column;align-items:stretch;gap:4px;padding:8px;text-align:left}
-.pthumb{display:block;height:64px;border-radius:var(--r-3);background:var(--soft) center/contain no-repeat}
-#propAdd .addgrid.thumbs button b{font-size:var(--fs-2)} #propAdd .addgrid.thumbs button small{font-size:var(--fs-1)}
 /* missions: a progress ring on the tool rail and a card of small goals (game-style quests) */
 .rail .questb{margin-top:auto;color:var(--ink2)} .rail .questb b{font:600 var(--fs-1) var(--f-mono);color:var(--accent)}
 .questb svg .qr-bg{stroke:var(--line);fill:none;stroke-width:2} .questb svg .qr{stroke:var(--accent);fill:none;stroke-width:2.4;stroke-dasharray:calc(var(--qp,0) * 1) 100;transform:rotate(-90deg);transform-origin:12px 12px}
@@ -913,7 +877,7 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
   .bar .actions .btn{min-height:44px;min-width:44px}
   .modeseg button{min-height:44px;min-width:44px}
   .toolbar .fab{min-height:44px}
-  .ptabs button,.gtabs button{min-height:44px}
+  .ptabs button,.gtabs button{min-height:44px} .gtabs button{min-width:44px}
   .ptab .lh > .seg button,.castcard .seg button{min-height:44px}
   .castcard .btn.sm{min-height:44px}
   .castcard .seg button{flex:1} .castpick button{min-height:44px}
@@ -1250,9 +1214,8 @@ h1,h2,h3,h4,.brand b,.mc-panel h2{font-family:var(--f-display);letter-spacing:0}
 /* tabs: underline */
 .ptabs button[aria-pressed="true"],.dtabs button[aria-pressed="true"],.looktabs button[aria-selected="true"]{color:var(--ink)}
 /* cards and lists */
-.card,.hm-card,.addgrid button,.riglist button{border-radius:var(--r-3);box-shadow:none}
+.card,.hm-card,.riglist button{border-radius:var(--r-3);box-shadow:none}
 .card[aria-current="true"]{border-color:var(--accent);}
-.addgrid button::before{display:none}
 /* sliders: a 2 px track, a plain light thumb */
 /* focus: a crisp 1.5 px ring, no halo */
 :is(.fld input,.cname,.kit select,select,.mc-in,textarea,.field textarea,.title-in):focus{box-shadow:inset 0 0 0 1px var(--accent);outline:none}
@@ -1365,9 +1328,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .objlist button:hover,.riglist button:hover{background:var(--fill)!important}
 .objlist button[aria-pressed="true"],.riglist button[aria-pressed="true"]{background:var(--sel)!important;color:var(--accent)}
 /* catalogue tiles (Astryx SelectableCard): rounded tiles on a surface, the chosen one ringed in lime */
-.addgrid button {border:0!important;border-radius:var(--r-3)!important;background:var(--surface)!important;box-shadow:none!important}
-.addgrid button:hover {background:var(--surface2)!important}
-.addgrid button[aria-pressed="true"] {box-shadow:var(--ring-sel)!important}
 /* computer, panel open: the panel's own tabs replace the rail, and the panel is narrower so two viewports still have room */
 @media (min-width:1000px) and (min-height:560px){ .app.paneon .rail{visibility:hidden;padding:0;border:0;overflow:hidden}
   .app.vpm .drawer{width:340px}
@@ -1552,14 +1512,11 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 :is(.app.inspx,.app.docked) .drawer .cname:focus{border-bottom-color:var(--accent);outline:0}
 /* lists in the panel (placed lights and props, light and rig catalogues): one line each, no boxes; the picked one marked in lime */
 :is(.app.inspx,.app.docked) .drawer .objlist,:is(.app.inspx,.app.docked) .drawer .ptab:not(.editing) .objlist{display:flex;flex-direction:column;gap:0}
-:is(.app.inspx,.app.docked) .drawer .objlist button,:is(.app.inspx,.app.docked) .drawer #fxAdd .addgrid button,:is(.app.inspx,.app.docked) .drawer #fxSimple .addgrid button,:is(.app.inspx,.app.docked) .drawer .riglist button{flex-direction:row;justify-content:space-between;align-items:center;gap:12px;min-height:40px;padding:0 6px;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:13px}
+:is(.app.inspx,.app.docked) .drawer .objlist button,:is(.app.inspx,.app.docked) .drawer .riglist button{flex-direction:row;justify-content:space-between;align-items:center;gap:12px;min-height:40px;padding:0 6px;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:13px}
 :is(.app.inspx,.app.docked) .drawer .objlist button > span,:is(.app.inspx,.app.docked) .drawer .riglist button small{display:inline;max-width:none;font:500 12px var(--f-num)!important;color:var(--muted)}
-:is(.app.inspx,.app.docked) .drawer .objlist button:hover,:is(.app.inspx,.app.docked) .drawer #fxAdd .addgrid button:hover,:is(.app.inspx,.app.docked) .drawer #fxSimple .addgrid button:hover,:is(.app.inspx,.app.docked) .drawer .riglist button:hover{background:var(--sheet)!important}
+:is(.app.inspx,.app.docked) .drawer .objlist button:hover,:is(.app.inspx,.app.docked) .drawer .riglist button:hover{background:var(--sheet)!important}
 :is(.app.inspx,.app.docked) .drawer .objlist button[aria-pressed="true"],:is(.app.inspx,.app.docked) .drawer .riglist button[aria-pressed="true"]{background:transparent!important;color:var(--accent);box-shadow:inset 2px 0 0 var(--accent)!important;padding-left:10px}
-:is(.app.inspx,.app.docked) .drawer #fxAdd .addgrid,:is(.app.inspx,.app.docked) .drawer #fxSimple .addgrid,:is(.app.inspx,.app.docked) .drawer .ptab .riglist,:is(.app.inspx,.app.docked) .drawer #rigList .riglist{display:flex;flex-direction:column;gap:0}
-:is(.app.inspx,.app.docked) .drawer #fxAdd .addgrid button span{flex-direction:row;align-items:baseline;gap:10px} :is(.app.inspx,.app.docked) .drawer #fxAdd .addgrid button small{font-family:var(--f-num)}
-:is(.app.inspx,.app.docked) .drawer #propAdd .addgrid.thumbs button{border:0!important;background:transparent!important;box-shadow:none!important;padding:4px}
-:is(.app.inspx,.app.docked) .drawer #propAdd .addgrid.thumbs button:hover{background:var(--sheet)!important}
+:is(.app.inspx,.app.docked) .drawer .ptab .riglist,:is(.app.inspx,.app.docked) .drawer #rigList .riglist{display:flex;flex-direction:column;gap:0}
 /* a light's settings sit on the panel itself, not in a box inside it */
 :is(.app.inspx,.app.docked) .drawer .edit{background:transparent;border:0;box-shadow:none;padding:0;gap:6px}
 :is(.app.inspx,.app.docked) .drawer .edit h4{min-height:36px;margin:0 0 4px;border-bottom:1px solid var(--line)}
@@ -2013,14 +1970,96 @@ html.simple .mc-main.home.v2 .hm-actions .hm-act[data-pro]{display:none!importan
 }
 
 /* lights and camera rigs show a picture like the furniture catalogue: a grid of cards, also inside the docked inspector */
-#fxAdd .addgrid.thumbs,#fxSimple .addgrid.thumbs,#rigList .riglist.thumbs,:is(.app.inspx,.app.docked) .drawer #fxAdd .addgrid.thumbs,:is(.app.inspx,.app.docked) .drawer #fxSimple .addgrid.thumbs,:is(.app.inspx,.app.docked) .drawer #rigList .riglist.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
-#fxAdd .addgrid.thumbs button,#fxSimple .addgrid.thumbs button,#rigList .riglist.thumbs button,:is(.app.inspx,.app.docked) .drawer #fxAdd .addgrid.thumbs button,:is(.app.inspx,.app.docked) .drawer #fxSimple .addgrid.thumbs button,:is(.app.inspx,.app.docked) .drawer .riglist.thumbs button{position:relative;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:4px;min-height:0;padding:6px;text-align:left;border:0!important;border-radius:var(--r-3)!important;background:transparent!important}
-:is(#fxAdd .addgrid.thumbs,#fxSimple .addgrid.thumbs,#rigList .riglist.thumbs) button:hover{background:var(--sheet)!important}
-:is(#fxAdd .addgrid.thumbs,#fxSimple .addgrid.thumbs,#rigList .riglist.thumbs) button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--accent)!important;padding-left:6px}
-:is(#fxAdd .addgrid.thumbs,#fxSimple .addgrid.thumbs,#rigList .riglist.thumbs) button span{flex-direction:column!important;align-items:flex-start!important;gap:1px!important}
-:is(#fxAdd .addgrid.thumbs,#fxSimple .addgrid.thumbs,#rigList .riglist.thumbs) button span{width:100%;min-width:0} :is(#fxAdd .addgrid.thumbs,#fxSimple .addgrid.thumbs,#rigList .riglist.thumbs) button small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-:is(#fxAdd,#fxSimple,#rigList) .pthumb{background-color:#34373c} .pthumb.sunpic{display:grid;place-items:center;font-size:30px;font-style:normal;color:#F2B544}
-#fxAdd .addgrid.thumbs .go{position:absolute;top:10px;right:10px}
+/* ---- C5 찾기 목록 (단계 3): the camera and lens picker, the light and furniture catalogues, one recipe ---- */
+.pickbtn svg{transition:transform 150ms ease-out}
+@media (hover:hover) and (pointer:fine){ .pickbtn:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))} }
+.pickpanel{display:flex;flex-direction:column;height:min(60vh,520px);padding:0;overflow:hidden;border:1px solid var(--line);border-radius:var(--r-2);background:var(--sheet)}
+.pkhead{flex:none;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-2);background:var(--sheet);border-bottom:1px solid var(--line)}
+#fxAdd > .pkhead,#propFind{position:sticky;top:0;z-index:3;margin:0 0 var(--sp-2);padding:var(--sp-2) 0;border-bottom:0;background:var(--raise)}
+.app.docked #fxAdd > .pkhead,.app.docked #propFind{background:var(--sheet)}
+.app.inspx #fxAdd > .pkhead,.app.inspx #propFind{top:var(--psh-h,38px)} /* under the sticky section head */
+.pkfind{position:relative;display:flex;gap:var(--sp-2);align-items:center}
+.pkfind > svg{position:absolute;left:var(--sp-3);top:50%;width:16px;height:16px;translate:0 -50%;stroke:var(--muted);fill:none;stroke-width:1.8;pointer-events:none}
+.pkfind input{flex:1;min-width:0;height:40px;padding:0 44px 0 36px;border:1px solid var(--line-strong);border-radius:var(--r-2);background:var(--raise);color:var(--ink);font:400 var(--fs-field) var(--f-body);-webkit-appearance:none;appearance:none}
+.pkfind input::placeholder{color:var(--muted)}
+.pkfind input::-webkit-search-cancel-button,.pkfind input::-webkit-search-decoration{display:none;-webkit-appearance:none}
+.pkfind input:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+.pkclear{position:absolute;right:0;top:0;display:grid;place-items:center;width:44px;height:40px;padding:0;border:0;background:none;color:var(--muted);cursor:pointer}
+.pkclear[hidden]{display:none}
+.pkclear svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
+.pkc-short,.pkclose{display:none}
+.pkcount{margin:0;font:500 var(--fs-1)/16px var(--f-body);color:var(--muted);min-height:16px;font-variant-numeric:tabular-nums}
+.pkres{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:var(--sp-2)}
+.pickpanel button.pki{display:grid;grid-template-columns:minmax(0,1fr) 16px;column-gap:var(--sp-2);row-gap:2px;align-items:center;width:100%;min-height:36px;padding:var(--sp-2) var(--sp-3);border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.pki .pkt{font:600 var(--fs-2)/1.35 var(--f-body);word-break:keep-all;overflow-wrap:break-word}
+.pki small{grid-row:2;font:500 var(--fs-1)/16px var(--f-num);font-variant-numeric:tabular-nums;color:var(--muted)}
+.pki .pkok{grid-row:1 / span 2;grid-column:2}
+.pki .pkok{width:16px;height:16px;stroke:var(--accent);fill:none;stroke-width:2;visibility:hidden}
+.pki[aria-selected="true"] .pkt{color:var(--accent)} .pki[aria-selected="true"] .pkok{visibility:visible}
+.pki mark,.addgrid.thumbs mark{background:none;color:var(--ink);text-decoration:underline 1px;text-underline-offset:2px}
+.pklist.searching .pkt,#propRes .nm,#fxAdd .fxbody > .addgrid .nm:has(mark){color:var(--ink2)}
+.pickpanel .pkgrp{padding:var(--sp-3) var(--sp-3) var(--sp-1);font:600 var(--fs-1)/16px var(--f-body);color:var(--muted)}
+.pki .pkd{grid-column:1 / -1;font:400 var(--fs-1)/1.5 var(--f-body);color:var(--ink2)}
+.pki.is-active,.addgrid.thumbs button.is-active{background:var(--surface2);box-shadow:inset 0 0 0 2px var(--ink)}
+#pkTip{flex:none;padding:var(--sp-2) var(--sp-3);border-top:1px solid var(--line);background:var(--sheet);font:400 var(--fs-1)/1.5 var(--f-body);color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#pkTip b{color:var(--ink);font-weight:600} #pkTip[hidden]{display:none}
+.pkmorebtn{display:inline-flex;align-items:center;min-height:36px;margin:var(--sp-2) var(--sp-3) 0 0;padding:0 var(--sp-2);border:0;background:none;color:var(--ink);font:500 var(--fs-2) var(--f-body);text-decoration:underline 1px;text-underline-offset:3px;cursor:pointer}
+.pkempty{margin:var(--sp-3) var(--sp-3) 0;font:400 var(--fs-2)/1.5 var(--f-body);color:var(--ink2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){ .pickbtn svg{transition:none} }
+@media (any-pointer:coarse){ .pickpanel button.pki{min-height:44px} .pkfind input{height:44px} .pkclear{height:44px} .pkmorebtn{min-height:44px} }
+/* the chips: brand chips look like every other C4 chip */
+.pkrow{display:flex;align-items:center;gap:var(--sp-2);min-width:0}
+.pkchips{flex:1;min-width:0;display:flex;flex-wrap:nowrap;gap:var(--sp-1);padding:3px;margin:-3px;scroll-padding-inline:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+.pkchips::-webkit-scrollbar{display:none} .pkchips.pkend{-webkit-mask-image:none;mask-image:none}
+.pk-typing .pkrow{display:none}
+.pkchips button,.pkrow .pktog{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:var(--sp-1);height:32px;min-width:40px;padding:0 var(--sp-3);border:0;border-radius:var(--r-2);background:var(--fill);color:var(--ink2);font:500 var(--fs-2) var(--f-body);font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color 120ms,transform 100ms}
+.pkchips button small{font:500 var(--fs-1) var(--f-num);color:var(--muted)}
+.pkchips button[aria-pressed="true"]{background:var(--sel);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent);font-weight:600}
+.pkchips button[aria-pressed="true"] small{color:var(--accent)}
+.pkchips button:active{transform:scale(.97)}
+.pkrow .pktog[aria-pressed="true"]{background:var(--sel);box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent);font-weight:600}
+@media (hover:hover){ .pkchips button:hover:not([aria-pressed="true"]){background:var(--fill-hover)} }
+@media (any-pointer:coarse){ .pkchips{gap:var(--sp-2)} .pkchips button,.pkrow .pktog{height:44px;min-width:44px} }
+@media (prefers-reduced-motion:reduce){ .pkchips button{transition:none} .pkchips button:active{transform:none} }
+/* picture cells: light families and sizes, furniture */
+.addgrid.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:var(--sp-2)}
+.addgrid.thumbs button{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:var(--sp-1);min-width:0;padding:var(--sp-1);border:0;border-radius:var(--r-2);background:none;box-shadow:none;color:var(--ink);text-align:left;cursor:pointer}
+.addgrid.thumbs button > span{display:flex;flex-direction:column;min-width:0;padding:0 var(--sp-1) var(--sp-1)}
+.addgrid.thumbs button b{display:flex;justify-content:space-between;gap:var(--sp-1);font:600 var(--fs-2)/1.35 var(--f-body)}
+.addgrid.thumbs button b .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addgrid.thumbs button small{font:500 var(--fs-1)/16px var(--f-num);font-variant-numeric:tabular-nums;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addgrid .go{flex:none;font-style:normal;color:var(--muted)}
+.pthumb{display:block;height:64px;border-radius:var(--r-1);background:var(--surface2) center/contain no-repeat}
+.pthumb.sunpic{display:grid;place-items:center;font-size:30px;font-style:normal;color:#F2B544}
+@media (hover:hover) and (pointer:fine){ .addgrid.thumbs button{transition:background-color 150ms ease-out} .addgrid.thumbs button:hover:not(.is-active){background:var(--fill-hover)} }
+#propAdd.searching > :not(.pkresgrid):not(.pkresfoot){display:none!important}
+.fxpath{display:flex;align-items:center;gap:var(--sp-2);margin:0 0 var(--sp-2)} .fxpath .pkmorebtn{margin:0}
+/* camera moves: five groups of chips under a heading each */
+.drawer #moves{display:flex;flex-direction:column;gap:var(--sp-3)}
+#moves .mvgrp{display:flex;flex-wrap:wrap;gap:var(--sp-1)}
+#moves .mvhd{flex:1 0 100%;font:500 var(--fs-1)/16px var(--f-body);color:var(--ink2)}
+@media (any-pointer:coarse){ #moves .mvgrp{gap:var(--sp-2)} }
+/* phones: picking lifts the sheet almost to the top; with the keyboard up the head folds to the box alone */
+@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+  .app.picking .drawer{position:fixed;left:0;right:0;bottom:0;align-self:stretch;justify-self:stretch;top:calc(env(safe-area-inset-top,0px) + 8px);height:auto;max-height:none;z-index:25;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+  .app.picking.kb .drawer{padding-bottom:0;bottom:auto;height:calc(var(--app-h) - env(safe-area-inset-top,0px) - 8px)}
+  .app.picking .pickpanel{height:max(320px,calc(var(--app-h) - 210px))}
+  .app.picking.kb .pickpanel{height:calc(var(--app-h) - 64px)}
+  .app.kb .pkrow,.app.kb #camPick,.app.kb #lensPick,.app.kb .sheetgrip,.app.kb .dh,.app.kb .ptabs,.app.kb .pick > .mini{display:none}
+  .app.kb .pkcount{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .app.kb .pkc-short{display:block;position:absolute;right:52px;font:500 var(--fs-1) var(--f-body);color:var(--muted);pointer-events:none}
+  .app.kb .pkfind input{padding-right:96px}
+  .app.kb .pkclose{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;height:44px;padding:0 var(--sp-2);border:0;background:none;color:var(--ink);font:500 var(--fs-2) var(--f-body)}
+  .app.kb .pkhead{gap:var(--sp-1)}
+}
+#rigList .riglist.thumbs,:is(.app.inspx,.app.docked) .drawer #rigList .riglist.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+#rigList .riglist.thumbs button,:is(.app.inspx,.app.docked) .drawer .riglist.thumbs button{position:relative;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:4px;min-height:0;padding:6px;text-align:left;border:0!important;border-radius:var(--r-3)!important;background:transparent!important}
+#rigList .riglist.thumbs button:hover{background:var(--sheet)!important}
+#rigList .riglist.thumbs button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--accent)!important;padding-left:6px}
+#rigList .riglist.thumbs button span{flex-direction:column!important;align-items:flex-start!important;gap:1px!important}
+#rigList .riglist.thumbs button span{width:100%;min-width:0} #rigList .riglist.thumbs button small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rigList .pthumb{background-color:#34373c}
 #fxSimple .addgrid.thumbs button small{font-family:var(--f-body)}
 .pthumb.nopic{display:none}
 /* phone: the simple camera pane opens on 렌즈 (focal length and 화각 buttons) with the shot sizes below it
@@ -2353,7 +2392,6 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 .drawer .sw.gels button.none::before{background:linear-gradient(135deg,transparent calc(50% - .75px),var(--ink2) calc(50% - .75px) calc(50% + .75px),transparent calc(50% + .75px));box-shadow:inset 0 0 0 1.5px var(--ink2)}
 .drawer .fpsnote{margin:-4px 0 0;font:400 12px var(--f-body);color:var(--ink2)}
 /* camera moves wrap as chips: every name on one line */
-.drawer #moves{display:flex!important;flex-wrap:wrap;gap:4px}
 .drawer #moves .chip{flex:none;padding:0 12px;white-space:nowrap}
 .drawer #moves .chip small{white-space:nowrap!important;overflow:visible;font-size:13px}
 @media (any-pointer:coarse){ .drawer #moves{gap:8px} }
