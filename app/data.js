@@ -1290,6 +1290,8 @@ const ef = (k, lab, unit = '', o = {}) => `<label class="ef"><span>${lab}</span>
 const es = (k, lab, opts) => { const o = ([v, t]) => `<option value="${v}"${String(eng[k]) === String(v) ? ' selected' : ''}>${t}</option>`; let h = '', g = null;
   for (const x of opts) { if (x[2] !== g) { if (g) h += '</optgroup>'; g = x[2]; if (g) h += `<optgroup label="${g}">`; } h += o(x); } if (g) h += '</optgroup>';
   return `<label class="ef"><span>${lab}</span><select data-ek="${k}">${h}</select></label>`; };
+// a camera, lens or light field: the hidden select keeps the value (and its change event), a C5 button and list stand in for it
+const epk = (k, lab, opts) => es(k, lab, opts).replace(/^<label class="ef"><span>/, '<div class="ef pkf"><span>').replace('<select ', '<select hidden aria-hidden="true" tabindex="-1" ').replace(/<\/label>$/, `<span data-pkb="${k}"></span></div><div class="pkslot" data-pkp="${k}"></div>`);
 const engSensOpts = (none) => (none ? [['', '비교 안 함']] : []).concat(CAM_BRANDS.flatMap(b => SENSORS.filter(x => x.b === b).map(x => [x.id, `${camShort(x)} · ${x.mode}`, b])));
 const er = (k, v, note = '') => `<div class="er"><span>${k}</span><b>${v}</b>${note ? `<small>${note}</small>` : ''}</div>`;
 const engAct = (id, t, primary) => `<button class="btn sm${primary ? ' primary' : ''}" data-eact="${id}">${t}</button>`;
@@ -1366,7 +1368,8 @@ const scSideShow = on => { sc.opt.side = on; scKeep(); $('#scout').classList.tog
 // like a director's viewfinder app: the phone lens changes by itself to the narrowest one that still sees the whole frame
 const scVirt = lab => /dual|triple|듀얼|트리플|이중/i.test(lab || '');
 // the picker: brand on the left, its cameras (or lens sets) on the right; formats as chips under the chosen camera
-const scRig = { tab: 'cam', cb: null, lb: null };
+const scRig = { tab: 'cam' };
+const CALL_C2 = { cPrepOut: { id: 'cPrep', name: '셋업 바꿀 때' }, cPerOut: { id: 'cPer', name: '샷마다' } }; // the call sheet's minutes: the shown value → its hidden number field
 /* focal length: ‹ ›, dragging the number sideways, or pinching the picture */
 const scStep = d => { const fl = scFocals(), i = fl.indexOf(scNear(fl, sc.f)); scSetF(fl[clamp(i + d, 0, fl.length - 1)]); };
 const scName = ext => { const d = new Date(); return `previo-${scDateVal(d.getTime())}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}.${ext}`; };

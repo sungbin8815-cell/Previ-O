@@ -349,13 +349,13 @@
     <section class="sc-tool" data-tool="look" hidden aria-label="룩">
       <header><button type="button" class="sc-back" data-back aria-label="도구 목록으로">‹</button><b>룩</b></header>
       <div class="sc-list" id="scLooks" role="radiogroup" aria-label="룩 고르기"></div>
-      <label class="sc-mix">세기 <input type="range" id="scLookMix" min="0" max="1" step="0.05" value="1"><output id="scLookMixOut">100%</output></label>
+      <div class="xrow sc-mix"><span class="mini">세기</span><input type="range" id="scLookMix" min="0" max="100" step="5" value="100" data-def="100" aria-label="룩 세기"><output id="scLookMixOut">100%</output></div>
       <label class="sc-b sc-file">.cube 파일 가져오기<input type="file" id="scLookFile" accept=".cube,.CUBE" hidden></label>
     </section>
     <section class="sc-tool" data-tool="phone" hidden aria-label="폰 렌즈">
       <header><button type="button" class="sc-back" data-back aria-label="도구 목록으로">‹</button><b>폰 렌즈</b></header>
       <div class="sc-list" id="scDevs" role="radiogroup" aria-label="폰 카메라"></div>
-      <label class="sc-mix">35mm 환산 <input type="range" id="scEq" min="10" max="130" step="0.5" value="26"><output id="scEqOut">26mm</output></label>
+      <div class="xrow sc-mix"><span class="mini">35mm 환산</span><input type="range" id="scEq" min="10" max="130" step="0.5" value="26" data-def="26" aria-label="폰 렌즈의 35mm 환산"><output id="scEqOut">26mm</output></div>
       <button type="button" class="sc-b" id="scSunFix">해를 가운데 두고 나침반 맞추기</button>
     </section>
   </aside>
@@ -365,7 +365,7 @@
   <footer class="sc-bar">
     <button type="button" class="sc-rig" id="scRigBtn" aria-expanded="false" aria-controls="scRig"><b id="scRig1"></b><small id="scRig2"></small></button>
     <div class="sc-zoom"><button type="button" class="sc-round" id="scFm" aria-label="더 넓게"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <output class="sc-f" id="scF" tabindex="0" role="slider" aria-label="초점거리 (좌우로 끌기)">35mm</output>
+      <output class="sc-f" id="scF" tabindex="0" role="slider" aria-label="초점거리 (좌우로 끌기, 눌러서 직접 입력)">35mm</output>
       <button type="button" class="sc-round" id="scFp" aria-label="더 좁게"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <label class="sc-round sc-nat" id="scNat" aria-label="폰 카메라 앱으로 사진 찍기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="9" r="2.6"/><path d="M10 17.5h4"/></svg><input type="file" id="scNatIn" accept="image/*" capture="environment" hidden></label>
     <div class="sc-modes" role="radiogroup" aria-label="찍기 방식"><button type="button" role="radio" data-m="photo" aria-checked="true" aria-label="사진"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
@@ -375,7 +375,7 @@
   </footer>
   <div class="sc-rigpop" id="scRig" hidden role="group" aria-label="카메라 · 렌즈 · 화면비">
     <div class="sc-rtabs" role="tablist"><button type="button" role="tab" data-rt="cam" aria-selected="true"><small>카메라</small><b id="scRtCam"></b></button><button type="button" role="tab" data-rt="lens" aria-selected="false"><small>렌즈</small><b id="scRtLens"></b></button><button type="button" role="tab" data-rt="asp" aria-selected="false"><small>화면비</small><b id="scRtAsp"></b></button></div>
-    <div class="sc-rbody" id="scRBody" role="tabpanel"></div>
+    <div class="sc-rbody" id="scRBody" role="tabpanel"><div class="pickpanel embed" id="scCamPk" hidden></div><div class="pickpanel embed" id="scLensPk" hidden></div><div class="sc-rasp" id="scAspPk" hidden></div></div>
     <div class="sc-rsel" hidden><select id="scCam"></select><select id="scMode"></select><select id="scKit"></select><select id="scAsp"></select></div>
     <div class="sc-rfoot"><p class="sc-note" id="scRigInfo"></p><button type="button" class="sc-b" id="scUseCam">지금 샷에 쓰기</button></div>
   </div>
@@ -395,7 +395,7 @@
       <div class="fp-hud"><span class="fp-chip" id="fpRead">초점 <b id="fpFocusM">∞</b></span><span class="fp-chip" id="fpRng">거리계 <b id="fpTgtM">—</b></span></div>
       <div class="fp-meter" id="fpMeter"><i id="fpMeterFill"></i><span id="fpMeterT"></span></div><div class="fp-dir" id="fpDir" hidden></div>
       <div class="fp-list glass" id="fpList" hidden></div><div class="fp-res glass" id="fpRes" hidden></div></div>
-    <aside class="fp-side"><canvas class="fp-wheel" id="fpWheel" aria-label="포커스 휠"></canvas>
+    <aside class="fp-side"><canvas class="fp-wheel" id="fpWheel" role="slider" tabindex="0" aria-label="포커스 휠" aria-valuemin="0" aria-valuemax="270" aria-valuenow="0"></canvas>
       <div class="fp-go" id="fpGo" hidden><button class="btn primary" id="fpShoot">촬영 시작</button><button class="btn" id="fpReroll">새 위치</button></div>
       <canvas class="fp-map" id="fpMap" aria-label="위에서 본 초점면과 심도"></canvas><p class="fp-lens" id="fpLens"></p></aside>
   </div>
@@ -409,7 +409,8 @@
     <label>촬영일<input type="date" id="cDate"></label><label>집합 시간<input type="time" id="cTime"></label>
     <label class="w2">장소<input id="cPlace" maxlength="80" placeholder="예: 성수동 카페 2층"></label>
     <label class="w2">연락 담당<input id="cContact" maxlength="80" placeholder="예: 조연출 김OO 010-0000-0000"></label>
-    <label>셋업 바꿀 때 (분)<input type="number" id="cPrep" min="0" max="240" step="5"></label><label>샷마다 (분)<input type="number" id="cPer" min="1" max="120" step="1"></label>
+    <div class="cfld w2"><span class="cfn">셋업 바꿀 때</span><span class="hstep"><button type="button" id="cPrepM" data-c2="cPrep" data-d="-5" aria-label="셋업 바꿀 때 5분 줄이기">−</button><output id="cPrepOut"></output><button type="button" id="cPrepP" data-c2="cPrep" data-d="5" aria-label="셋업 바꿀 때 5분 늘리기">+</button></span><button type="button" class="c2rs" data-c2rs="cPrep" aria-label="셋업 바꿀 때 기본값 20분으로 되돌리기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button><input type="number" id="cPrep" min="0" max="240" step="5" hidden></div>
+    <div class="cfld w2"><span class="cfn">샷마다</span><span class="hstep"><button type="button" id="cPerM" data-c2="cPer" data-d="-1" aria-label="샷마다 1분 줄이기">−</button><output id="cPerOut"></output><button type="button" id="cPerP" data-c2="cPer" data-d="1" aria-label="샷마다 1분 늘리기">+</button></span><button type="button" class="c2rs" data-c2rs="cPer" aria-label="샷마다 기본값 10분으로 되돌리기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button><input type="number" id="cPer" min="1" max="120" step="1" hidden></div>
     <label class="w4">메모<textarea id="cNote" rows="2" maxlength="400" placeholder="예: 주차는 건물 뒤편, 점심 12:30"></textarea></label>
   </div>
   <div class="cprev" id="callPrev"></div>

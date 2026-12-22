@@ -4049,7 +4049,6 @@ $('#kitSel').addEventListener('change', e => { if (!KITS.some(k => k.id === e.ta
   buildTicks(); vsz = null; changed(true, true);
   toast(k.id === 'free' ? '키트 없이 초점거리를 자유롭게 고릅니다' : `${k.name} — 모든 샷을 가장 가까운 초점거리로 맞췄어요${k.sq ? ` · 아나모픽 ${k.sq}x 스퀴즈 적용` : ''}`); });
 document.addEventListener('input', e => { if (e.target.type === 'range') rangeFill(e.target); }, true);
-rangeFill($('#scEq')); rangeFill($('#scLookMix')); // the two plain sliders outside the panels (the scout's) paint their fill on input; the panels' sliders are drawn by the bridge
 $('#nRuler').addEventListener('click', e => { const b = e.target.closest('[data-ni]'); if (!b) return; const s = cur(); s.N = stopsFor(s)[+b.dataset.ni]; changed(true); });
 $('#stopSeg').addEventListener('click', e => { const b = e.target.closest('[data-stop]'); if (!b) return; state.freeStop = b.dataset.stop; changed(true, true); });
 $('#nRange').addEventListener('input', e => { const s = cur(); s.N = nAtThird(stopsFor(s), +e.target.value); changed(false); });
@@ -4600,7 +4599,7 @@ var holdHist = 0;
 { let rep = null; const stop = () => { if (!rep) return; clearTimeout(rep.t); rep = null; if (holdHist === 2) { holdHist = 0; histCommit(); updateCurrentCard(); } holdHist = 0; };
   // the panel may rebuild its row on each step (the actor card does): find the same button again by what it is
   const selOf = b => b.id ? '#' + b.id : b.dataset.hd && b.closest('.castcard') ? `.castcard[data-k="${b.closest('.castcard').dataset.k}"] [data-hd="${b.dataset.hd}"]` : null;
-  document.addEventListener('pointerdown', e => { const b = e.target.closest('.dur button, .hstep button, #tlDurM, #tlDurP, #crIn, #crOut'); if (!b || e.button > 0 || b.classList.contains('c2rs')) return; stop();
+  document.addEventListener('pointerdown', e => { const b = e.target.closest('.dur button, .hstep button, #tlDurM, #tlDurP, #crIn, #crOut, #scFm, #scFp'); if (!b || e.button > 0 || b.classList.contains('c2rs')) return; stop();
     const r = rep = { b, sel: selOf(b), x: e.clientX, y: e.clientY, t0: performance.now(), n: 0 };
     const tick = () => { if (rep !== r) return; if (!r.b.isConnected) r.b = r.sel && document.querySelector(r.sel); if (!r.b || r.b.disabled || r.b.getAttribute('aria-disabled') === 'true') return stop();
       holdHist = holdHist || 1; r.n++; r.b.click(); r.t = setTimeout(tick, performance.now() - r.t0 > 1500 ? 50 : 100); };
@@ -5156,7 +5155,7 @@ function picker(btn, panel, o) { let brand = null, q = '', show = 80;
   res.className = 'pkres'; res.innerHTML = `<div class="pklist" role="listbox" id="${id}" aria-label="${o.title}"></div><div class="pkfoot"></div>`;
   panel.replaceChildren(head, res); const list = res.firstChild, foot = res.lastChild, input = head.querySelector('.pkq');
   const all = () => all.c || (all.c = o.brands().flatMap(b => o.items(b).map(x => ({ ...x, b, f: [x.t, b, x.g, ...(x.f || [])] }))));
-  const setTip = a => { const d = a && o.desc && !descOn() ? o.desc(a.dataset.id) : ''; tip.innerHTML = d ? `<span>${d}</span>` : ''; tip.hidden = !d; d ? input.setAttribute('aria-describedby', 'pkTip') : input.removeAttribute('aria-describedby'); };
+  const setTip = a => { if (!o.desc) return; const d = a && o.desc && !descOn() ? o.desc(a.dataset.id) : ''; tip.innerHTML = d ? `<span>${d}</span>` : ''; tip.hidden = !d; d ? input.setAttribute('aria-describedby', 'pkTip') : input.removeAttribute('aria-describedby'); };
   const nav = pkNav(input, { box: list, head: null, onActive: setTip, more: () => { const n = show; show += 80; draw(true); return list.querySelectorAll('[role=option]').length > n; } });
   const typing = () => panel.classList.toggle('pk-typing', !!q || (matchMedia('(any-pointer:coarse)').matches && document.activeElement === input));
   const drawChips = () => { const cb = o.brandOf(o.cur()), ranked = o.brands().filter(b => !PK_OTHER.test(b)).sort((a, b) => o.count(b) - o.count(a));
@@ -5170,27 +5169,30 @@ function picker(btn, panel, o) { let brand = null, q = '', show = 80;
   // the row fades out on the right only while there is more to slide to
   const edge = () => chips.classList.toggle('pkend', chips.scrollLeft + chips.clientWidth >= chips.scrollWidth - 2);
   const draw = keep => { const cur = o.cur(), dOn = o.desc && descOn(), act = keep && nav.act && nav.act.dataset.id; let rows, n, count, short = '';
+    const none = o.none && !q ? `<button type="button" role="option" tabindex="-1" class="pki" data-id="" aria-selected="${!cur}"><span class="pkt">${o.none}</span><small></small><svg class="pkok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>` : '';
     const opt = (x, i) => `<button type="button" role="option" tabindex="-1" class="pki${dOn ? ' withd' : ''}" data-id="${esc(x.id)}" aria-selected="${x.id === cur}" aria-setsize="${n}" aria-posinset="${i + 1}"><span class="pkt">${q ? pkMark(x.t, x.txt) : esc(x.t)}</span><small>${esc(q ? [x.b, x.s].filter(Boolean).join(' · ') : x.s || '')}${x.via ? ` · 다른 이름 <mark>${esc(x.via)}</mark>` : ''}</small><svg class="pkok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>${dOn && x.d ? `<span class="pkd">${esc(x.d)}</span>` : ''}</button>`;
     if (q) { const r = pkSearch(q, all(), o.alias, o.brandOf(cur)); rows = r.map(x => ({ ...x.it, via: x.via, txt: x.txt })); n = rows.length;
       const sh = rows.slice(0, show); list.innerHTML = sh.map(opt).join(''); list.classList.add('searching');
       count = pkSearchCount(q, o.title, n, sh.length); short = n + '개'; foot.innerHTML = n ? pkMoreHtml(sh.length, n) : pkEmptyHtml(PK_EMPTY[o.title](q)); }
     else { rows = brand ? all().filter(x => x.b === brand) : all(); n = rows.length; const sh = rows.slice(0, show), key = x => brand ? x.g : x.b, gs = [...new Set(sh.map(key))];
       list.classList.remove('searching'); let k = 0;
-      list.innerHTML = gs.map((g, gi) => { const its = sh.filter(x => key(x) === g), lab = gs.length > 1 && g ? `<div class="pkgrp" id="${id}g${gi}">${esc(g)}</div>` : '';
+      list.innerHTML = none + gs.map((g, gi) => { const its = sh.filter(x => key(x) === g), lab = gs.length > 1 && g ? `<div class="pkgrp" id="${id}g${gi}">${esc(g)}</div>` : '';
         return lab ? `<div role="group" aria-labelledby="${id}g${gi}">${lab}${its.map(x => opt(x, k++)).join('')}</div>` : its.map(x => opt(x, k++)).join(''); }).join('');
       count = brand ? `${brand} ${o.title} ${n}개` : `${o.title} ${n}개`; foot.innerHTML = pkMoreHtml(sh.length, n); }
     pkCount(head, count, short); typing();
     nav.reset(list.querySelector(act ? `[data-id="${CSS.escape(act)}"]` : '[aria-selected="true"]')); };
-  const close = () => { if (panel.hidden) return; panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); tip.hidden = true; pickSheet(false); };
+  const close = () => { if (panel.hidden || o.embed) return; panel.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (o.own) return; tip.hidden = true; pickSheet(false); };
+  const clearQ = () => { input.value = ''; q = ''; head.querySelector('.pkclear').hidden = true; draw(); };
   // the drawer scrolls so that the button and the opened panel show; the page never moves
   const reveal = () => { const sc = pkScroller(btn); if (!sc) return; const s = sc.getBoundingClientRect(), b = btn.getBoundingClientRect(), p = panel.getBoundingClientRect();
     if (p.bottom > s.bottom) sc.scrollTop += Math.min(p.bottom - s.bottom + 8, b.top - s.top - 8); else if (b.top < s.top) sc.scrollTop -= s.top - b.top + 8; };
-  btn.addEventListener('click', () => { if (!panel.hidden) return close(); const cur = o.cur();
-    brand = o.brandOf(cur); q = ''; show = 80; input.value = ''; head.querySelector('.pkclear').hidden = true;
-    panel.append(tip); panel.hidden = false; btn.setAttribute('aria-expanded', 'true'); pickSheet(true); draw(); reveal(); drawChips();
-    if (pkFine()) input.focus({ preventScroll: true }); });
+  const open = () => { const cur = o.cur();
+    brand = o.brandOf(cur) || null; q = ''; show = 80; input.value = ''; head.querySelector('.pkclear').hidden = true;
+    panel.hidden = false; if (!o.own) { panel.append(tip); pickSheet(true); } if (btn) btn.setAttribute('aria-expanded', 'true'); draw(); if (!o.embed) reveal(); drawChips();
+    if (pkFine() && !o.embed) input.focus({ preventScroll: true }); };
+  if (btn) btn.addEventListener('click', () => { if (!panel.hidden) return close(); open(); });
   pkWire(head, { box: res, scroller: res, keep: [row], query: v => { q = v.trim(); show = 80; draw(); },
-    focus: typing, blur: () => setTimeout(typing, 0), close: () => { close(); btn.focus(); } });
+    focus: typing, blur: () => setTimeout(typing, 0), close: o.embed ? null : () => { close(); btn.focus(); } });
   chips.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return;
     brand = t.dataset.back != null ? null : t.dataset.b; show = 80; drawChips(); draw(); res.scrollTop = 0;
     chips.querySelector(brand ? `[data-b="${CSS.escape(brand)}"]` : '[data-back]')?.focus({ preventScroll: true }); });
@@ -5199,9 +5201,9 @@ function picker(btn, panel, o) { let brand = null, q = '', show = 80;
   chips.addEventListener('wheel', e => { if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || chips.scrollWidth <= chips.clientWidth) return; e.preventDefault(); chips.scrollLeft += e.deltaY; }, { passive: false });
   chips.addEventListener('scroll', edge, { passive: true });
   res.addEventListener('click', e => { if (e.target.closest('[data-more]')) { show += 80; draw(true); return; }
-    const t = e.target.closest('[data-id]'); if (!t) return; const x = all().find(y => y.id === t.dataset.id); o.pick(x ? x.b : brand, t.dataset.id); close(); btn.focus(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { e.stopImmediatePropagation(); if (q) { input.value = ''; q = ''; head.querySelector('.pkclear').hidden = true; draw(); } else { close(); btn.focus(); } } }, true); // Esc empties, then closes, before the drawer
-  return { close }; }
+    const t = e.target.closest('[data-id]'); if (!t) return; const x = all().find(y => y.id === t.dataset.id); o.pick(x ? x.b : brand, t.dataset.id); if (o.embed) return; close(); btn.focus(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { if (!panel.isConnected || (o.embed && (!q || panel.closest('[hidden]')))) return; e.stopImmediatePropagation(); if (q) clearQ(); else { close(); btn.focus(); } } }, true); // Esc empties, then closes, before the drawer
+  return { close, open, redraw: () => { if (!panel.hidden) { drawChips(); draw(true); } } }; }
 // what a camera is, facts only: from its entry (sensor area of the mode, line), the maker's resolution and ISO tables where entered
 function camInfo(x) { const fs = [], res = SENSOR_RES[x.id], iso = CAMERA_ISO[x.id] || CAMERA_ISO[x.iso];
   fs.push(`센서 영역 ${fmt(x.w, 2)}×${fmt(x.h, 2)}mm${x.approx ? ' (이 모드의 실제 영역이 공개되지 않아 형식 크기로 근사)' : ''}`);
@@ -5211,15 +5213,33 @@ function camInfo(x) { const fs = [], res = SENSOR_RES[x.id], iso = CAMERA_ISO[x.
   if (iso) fs.push(`${iso.ei ? 'EI' : 'ISO'} ${iso.list[0]}–${iso.list[iso.list.length - 1]}${iso.native && iso.native.length ? ` · 기준 ${iso.native.join(' / ')}` : ''}`);
   if (x.l) fs.push(`${x.b} · ${x.l}`);
   return fs; }
-picker($('#camPick'), $('#camPanel'), { title: '카메라', hint: '카메라 찾기 · 알렉사, FX3', alias: PK_ALIAS.cam, cur: () => SENSOR().id, brandOf: id => camBrandOf({ id }), brands: () => CAM_BRANDS, count: b => SENSORS.filter(x => x.b === b).length,
-  items: b => SENSORS.filter(x => x.b === b).map(x => ({ id: x.id, g: x.l || '', t: `${camShort(x)} · ${x.mode}`, s: `${fmt(x.w, 2)}×${fmt(x.h, 2)}${x.approx ? ' 근사' : ''}`, d: camInfo(x).join(' · '), f: [x.name, x.mode] })),
+const PK_CAM = { title: '카메라', hint: '카메라 찾기 · 알렉사, FX3', alias: PK_ALIAS.cam, brandOf: id => id ? camBrandOf({ id }) : null, brands: () => CAM_BRANDS, count: b => SENSORS.filter(x => x.b === b).length,
+  items: b => SENSORS.filter(x => x.b === b).map(x => ({ id: x.id, g: x.l || '', t: `${camShort(x)} · ${x.mode}`, s: `${fmt(x.w, 2)}×${fmt(x.h, 2)}${x.approx ? ' 근사' : ''}`, d: camInfo(x).join(' · '), f: [x.name, x.mode] })) };
+picker($('#camPick'), $('#camPanel'), { ...PK_CAM, cur: () => SENSOR().id,
   desc: id => { const x = SENSORS.find(c => c.id === id); return x ? `<b>${esc(x.name)}</b> ${camInfo(x).map(esc).join(' · ')}` : ''; },
   pick: (b, id) => { setSel($('#camBrand'), b); setSel($('#sensorSel'), id); } });
-picker($('#lensPick'), $('#lensPanel'), { title: '렌즈', hint: '렌즈 찾기 · 쿡, Master', alias: PK_ALIAS.lens, cur: () => KIT().id, brandOf: id => lensBrandOf({ id }), brands: () => LENS_BRANDS, count: b => KITS.filter(k => lensBrandOf(k) === b).length,
+const PK_LENS = { title: '렌즈', hint: '렌즈 찾기 · 쿡, Master', alias: PK_ALIAS.lens, brandOf: id => lensBrandOf({ id }), brands: () => LENS_BRANDS, count: b => KITS.filter(k => lensBrandOf(k) === b).length,
   items: b => KIT_GRPS.flatMap(g => KITS.filter(k => lensBrandOf(k) === b && KIT_GRP(k) === g).map(k => ({ id: k.id, g, t: k.name,
-    s: [k.type === 'zoom' ? `${k.range[0]}-${k.range[1]}mm` : k.f && k.f.length > 1 ? `${k.f.length}개` : '', k.sq ? `${k.sq}x` : '', k.cover, k.T ? stopTxt(k.T.d, k) : ''].filter(Boolean).join(' · '), d: lensInfoTxt(k) }))),
+    s: [k.type === 'zoom' ? `${k.range[0]}-${k.range[1]}mm` : k.f && k.f.length > 1 ? `${k.f.length}개` : '', k.sq ? `${k.sq}x` : '', k.cover, k.T ? stopTxt(k.T.d, k) : ''].filter(Boolean).join(' · '), d: lensInfoTxt(k) }))) };
+picker($('#lensPick'), $('#lensPanel'), { ...PK_LENS, cur: () => KIT().id,
   desc: id => { const k = KITS.find(x => x.id === id); if (!k) return ''; const i = lensInfo(k); return `<b>${esc(k.name)}</b> ${i.facts.map(esc).join(' · ')}`; },
   pick: (b, id) => { setSel($('#lensBrand'), b); setSel($('#kitSel'), id); } });
+// the same list in the calculator and the focus practice, opened in place under its own button. Those screens write their forms
+// anew, so a list is made once and put back into the marks (data-pkb: the button, data-pkp: the panel) after each writing.
+const pkSub = (base, ok) => ({ ...base, brands: () => base.brands().filter(b => base.items(b).some(ok)), count: b => base.items(b).filter(ok).length, items: b => base.items(b).filter(ok) });
+const PK_FX = { title: '조명', hint: '조명 찾기 · 600, 프레넬', alias: PK_ALIAS.fx, brandOf: id => (FAMILIES.find(f => f[2].includes(id)) || [null])[0], brands: () => [...new Set(FAMILIES.map(f => f[0]))],
+  count: b => FAMILIES.filter(f => f[0] === b).reduce((n, f) => n + f[2].length, 0), items: b => FAMILIES.filter(f => f[0] === b).flatMap(([, g, ids]) => ids.map(id => ({ id, g, t: fixName(id), s: fxSub(id), f: [fixTag(id)] }))) };
+const pkFields = {};
+function pkField(key, lab, o, text) { let p = pkFields[key];
+  if (!p) { const btn = document.createElement('button'), panel = document.createElement('div'); btn.type = 'button'; btn.className = 'pickbtn'; panel.className = 'pickpanel'; panel.id = 'pkf-' + key; panel.hidden = true;
+    btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', panel.id);
+    btn.innerHTML = '<span><b></b><small></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg>';
+    // what is typed in the list stays there: the app's shortcuts behind the screen do not hear it
+    panel.addEventListener('keydown', e => e.stopPropagation()); p = pkFields[key] = { btn, panel, ...picker(btn, panel, { ...o, own: true }) }; }
+  p.close(); const [t, s] = text(); p.btn.querySelector('b').textContent = t; p.btn.querySelector('small').textContent = s; p.btn.setAttribute('aria-label', `${lab}: ${t}${s ? ' · ' + s : ''}`);
+  document.querySelector(`[data-pkb="${key}"]`).replaceWith(p.btn); document.querySelector(`[data-pkp="${key}"]`).replaceWith(p.panel); }
+const pkFieldOpen = () => Object.values(pkFields).some(p => p.panel.isConnected && !p.panel.hidden && !p.panel.closest('[hidden]'));
+const camText = x => [x.name, `${camBrandOf(x)} · ${x.mode}`], lensText = k => [k.name, `${lensBrandOf(k)}${k.type === 'zoom' ? ` · ${k.range[0]}-${k.range[1]}mm` : k.f && k.f.length > 1 ? ` · ${k.f.length}개` : ''}`];
 function syncPicks() { const S = SENSOR(), k = KIT();
   $('#camPick b').textContent = S.name; $('#camPick small').textContent = `${camBrandOf(S)} · ${S.mode}`;
   $('#lensPick b').textContent = k.name; $('#lensPick small').textContent = k.id === 'free' ? '키트 없이 초점거리를 자유롭게' : [lensBrandOf(k), k.type === 'zoom' ? `${k.range[0]}-${k.range[1]}mm 줌` : (k.f.length > 1 ? `${k.f[0]}–${k.f[k.f.length - 1]}mm · ${k.f.length}개` : `${k.f[0]}mm`), k.sq ? `아나모픽 ${k.sq}x` : ''].filter(Boolean).join(' · '); }
@@ -6345,6 +6365,7 @@ function fpDraw(force) { const now = performance.now(); if (!force && now - (fpD
   $('#fpMeter').hidden = !D.meter;
   if (D.meter) { const v = clamp(F.am / 3, 0, 1); $('#fpMeterFill').style.width = (v * 100) + '%'; $('#fpMeter').classList.toggle('ok', F.sharp); $('#fpMeterT').textContent = F.sharp ? '선명' : `흐림 ${F.am.toFixed(1)}′`; }
   $('#fpDir').hidden = !D.dir || F.sharp; if (D.dir && !F.sharp) $('#fpDir').textContent = F.fz < F.z ? '초점이 앞에 있어요 → 멀리 ↻' : '초점이 뒤에 있어요 → 가까이 ↺';
+  { const w = $('#fpWheel'); w.setAttribute('aria-valuemax', Math.round(fp.lens.throw)); w.setAttribute('aria-valuenow', Math.round(fp.ring)); w.setAttribute('aria-valuetext', `${Math.round(fp.ring)}°, ${isFinite(F.fz) && F.fz < 999 ? F.fz.toFixed(2) + 'm' : '무한대'}`); }
   fpWheel(); fpMap(F); }
 function fpWheel() { const cv = $('#fpWheel'), r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), S = Math.round(Math.min(r.width, r.height) * dpr); if (!S) return;
   if (cv.width !== S) { cv.width = cv.height = S; } const ctx = cv.getContext('2d'), c = S / 2, R0 = S * 0.46, L = fp.lens, rot = fp.ring;
@@ -6379,11 +6400,12 @@ function fpList() { fpChal = null; fpStop(); const kits = FP_KITS(), k = fpLens 
   const fs = k ? fpFocals(k) : [], f = k ? kitF(fpLens.f, k) : 0, st = k ? [maxT(k, f), ...STOPS.filter(x => x > maxT(k, f) + 0.05 && x <= 8)] : [];
   $('#fpList').innerHTML = `<h2>포커스 연습</h2>
     <div class="seg kr fp-diff" role="group" aria-label="난이도">${Object.entries(FP_DIFF).map(([d, v]) => `<button data-fpd="${d}" aria-pressed="${d === fpDiff}">${v.name}<small>${FP_VIEWS[v.view].name}</small></button>`).join('')}</div>
-    <div class="fp-lenspick"><span>렌즈</span><select id="fpKit" aria-label="렌즈 키트"><option value="">샷마다 정해진 렌즈</option>${LENS_BRANDS.map(b => kits.filter(x => lensBrandOf(x) === b)).filter(g => g.length).map(g => `<optgroup label="${esc(lensBrandOf(g[0]))}">${g.map(x => `<option value="${x.id}"${k && k.id === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select>
+    <div class="fp-lenspick"><span>렌즈</span><span data-pkb="fpKit"></span><div class="pkslot" data-pkp="fpKit"></div><select id="fpKit" hidden aria-hidden="true" tabindex="-1"><option value="">샷마다 정해진 렌즈</option>${LENS_BRANDS.map(b => kits.filter(x => lensBrandOf(x) === b)).filter(g => g.length).map(g => `<optgroup label="${esc(lensBrandOf(g[0]))}">${g.map(x => `<option value="${x.id}"${k && k.id === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select>
       ${k ? `<select id="fpF" aria-label="초점거리">${fs.map(x => `<option value="${x}"${x === f ? ' selected' : ''}>${x}mm</option>`).join('')}</select><select id="fpN" aria-label="조리개">${st.map(x => `<option value="${x}"${x === fpLens.N ? ' selected' : ''}>${stopTxt(x, k)}</option>`).join('')}</select>` : ''}</div>
     <div class="seg kr fp-diff fp-part" role="group" aria-label="선명해야 할 부위"><span>선명해야 할 곳</span>${Object.entries(FP_PARTS).map(([k, p]) => `<button data-fpp="${k}" aria-pressed="${k === fpPart}">${p.name}</button>`).join('')}</div>
     <button class="fp-chal" id="fpChalBtn"><b>점수 도전</b><small>${fpBest['chal:' + fpDiff] ? `최고 ${fpBest['chal:' + fpDiff]}점` : '아직 기록 없음'}</small></button>
     <ol class="fp-levels">${FP_LEVELS.map((l, i) => { const b = fpBest[l.id + ':' + fpDiff]; return `<li><button data-fpl="${l.id}"><span class="n">${i + 1}</span><span><b>${l.t}</b><small class="lens">${k ? '선택한 렌즈' : `${(KITS.find(x => x.id === l.kit) || {}).name || ''} ${l.f}mm T${l.N}`}</small></span>${b ? `<em>${b}</em>` : ''}</button></li>`; }).join('')}</ol>`;
+  pkField('fpKit', '렌즈', { ...pkSub(PK_LENS, x => FP_KITS().some(y => y.id === x.id)), none: '샷마다 정해진 렌즈', cur: () => fpLens ? fpLens.kit : '', pick: (b, id) => { const s = $('#fpKit'); s.value = id; s.dispatchEvent(new Event('change', { bubbles: true })); } }, () => k ? lensText(k) : ['샷마다 정해진 렌즈', '']);
   $('#fpList').hidden = false; $('#fpGo').hidden = true; $('#fpRes').hidden = true; }
 $('#fp').addEventListener('change', e => { const t = e.target; if (!fp) return;
   if (t.id === 'fpKit') { const k = KITS.find(x => x.id === t.value); fpLens = k ? { kit: k.id, f: kitF(50, k), N: maxT(k, kitF(50, k)) } : null; }
@@ -6404,11 +6426,13 @@ $('#fp').addEventListener('change', e => { const t = e.target; if (!fp) return;
     fpTurn(-(along / R) / DEG * k); }); // clockwise brings the farther marks to the index
   const up = () => { g = null; }; w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up); }
 $('#fp').addEventListener('wheel', e => { if (!fp || !fp.lv || e.target.closest('#fpList,#fpRes')) return; e.preventDefault(); fpTurn((e.deltaY > 0 ? 1 : -1) * Math.min(12, Math.abs(e.deltaY) * 0.08) * (e.shiftKey ? 0.25 : 1)); }, { passive: false });
-document.addEventListener('keydown', e => { if (!fp) return; const k = e.key; if (e.target.closest && e.target.closest('select')) return; e.stopImmediatePropagation();
+document.addEventListener('keydown', e => { if (!fp || pkFieldOpen()) return; const k = e.key; if (e.target.closest && e.target.closest('select')) return; e.stopImmediatePropagation();
   if (k === 'Escape') { if (fp.run || fpChal) { fpStop(); fpChal = null; fpList(); } else if (!$('#fpList').hidden || !fp.lv) fpClose(); else fpList(); return; }
   if (!fp.lv) return; const fine = e.shiftKey ? 0.25 : 1;
   if (k === 'ArrowUp' || k === 'ArrowRight' || k === 'w' || k === 'd') { e.preventDefault(); fpTurn(3 * fine); }
   else if (k === 'ArrowDown' || k === 'ArrowLeft' || k === 's' || k === 'a') { e.preventDefault(); fpTurn(-3 * fine); }
+  else if (k === 'PageUp' || k === 'PageDown') { e.preventDefault(); fpTurn((k === 'PageUp' ? 1 : -1) * fp.lens.throw / 10); }
+  else if (k === 'Home' || k === 'End') { e.preventDefault(); fpTurn((k === 'End' ? 1 : -1) * fp.lens.throw); }
   else if (k === ' ' || k === 'Enter') { e.preventDefault(); if (!fp.run && !fpChal && $('#fpList').hidden) { if (!$('#fpRes').hidden) fpPick(fp.lv.id); fpStart(); } } }, true);
 $('#fp').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !fp) return;
   if (b.dataset.fpd) { fpDiff = b.dataset.fpd; fpStore('previo.fpdiff', fpDiff); fpList(); return; }
@@ -6475,12 +6499,17 @@ function engRender() { requestAnimationFrame(engFitLabels); const t = eng.tab;
   $('#engTabs').innerHTML = Object.entries(ENG_TABS).map(([k, n]) => `<button role="tab" data-etab="${k}" aria-selected="${k === t}">${n}</button>`).join('');
   const kit = engKit();
   const form = {
-    cam: `<div class="eform">${es('camA', '카메라 A', engSensOpts())}${es('camB', '카메라 B', engSensOpts(true))}${ef('f', '초점거리', 'mm', { min: 1 })}${es('asp', '화면비', ENG_ASP)}${eng.asp === 'c' ? ef('aspC', '화면비 (가로/세로)', ': 1', { min: 0.3 }) : ''}</div>`,
-    lens: `<div class="eform">${es('kit', '렌즈 시리즈', LENS_BRANDS.flatMap(b => KITS.filter(x => x.id !== 'free' && lensBrandOf(x) === b).map(x => [x.id, x.name, b])))}${es('camA', '카메라', engSensOpts())}</div>`,
-    focus: `<div class="eform">${es('camA', '카메라', engSensOpts())}${ef('f', '초점거리', 'mm', { min: 1 })}${ef('N', `조리개 (${stopKind() === 'f' ? 'f값' : 'T값'})`, '', { min: 0.7 })}${ef('fd', '초점 거리', 'm', { min: 0.05 })}${es('coc', '착란원 (CoC)', [['d1500', '센서 대각선 ÷ 1500 (앱 기본)'], ['d1730', '센서 대각선 ÷ 1730'], ['c', '직접 입력 (µm)']])}${eng.coc === 'c' ? ef('cocUm', '착란원', 'µm', { min: 1 }) : ''}${ef('lam', '파장 (회절)', 'nm', { min: 380, max: 780 })}</div>`,
-    light: `<div class="eform">${es('fx', '조명', FIXTURES.map(x => [x.id, x.name]).concat([['user', '직접 입력 (측정값)']]))}${(() => { const fx = FIXTURES.find(x => x.id === eng.fx); return fx && fx.beam[0] < 360 && fx.beam[0] < fx.beam[1] && eng.src === 'model' ? ef('beam', `빔 각도 (${fx.beam[0]}–${fx.beam[1]}°)`, '°', { min: fx.beam[0], max: fx.beam[1] }) : ''; })()}${ef('E1', '기준 조도', 'lux')}${ef('d1', '기준 거리', 'm', { min: 0.05 })}${ef('out', '출력', '%', { min: 0, max: 100 })}${ef('d2', '바꾼 거리', 'm', { min: 0.05 })}</div>`,
+    cam: `<div class="eform">${epk('camA', '카메라 A', engSensOpts())}${epk('camB', '카메라 B', engSensOpts(true))}${ef('f', '초점거리', 'mm', { min: 1 })}${es('asp', '화면비', ENG_ASP)}${eng.asp === 'c' ? ef('aspC', '화면비 (가로/세로)', ': 1', { min: 0.3 }) : ''}</div>`,
+    lens: `<div class="eform">${epk('kit', '렌즈 시리즈', LENS_BRANDS.flatMap(b => KITS.filter(x => x.id !== 'free' && lensBrandOf(x) === b).map(x => [x.id, x.name, b])))}${epk('camA', '카메라', engSensOpts())}</div>`,
+    focus: `<div class="eform">${epk('camA', '카메라', engSensOpts())}${ef('f', '초점거리', 'mm', { min: 1 })}${ef('N', `조리개 (${stopKind() === 'f' ? 'f값' : 'T값'})`, '', { min: 0.7 })}${ef('fd', '초점 거리', 'm', { min: 0.05 })}${es('coc', '착란원 (CoC)', [['d1500', '센서 대각선 ÷ 1500 (앱 기본)'], ['d1730', '센서 대각선 ÷ 1730'], ['c', '직접 입력 (µm)']])}${eng.coc === 'c' ? ef('cocUm', '착란원', 'µm', { min: 1 }) : ''}${ef('lam', '파장 (회절)', 'nm', { min: 380, max: 780 })}</div>`,
+    light: `<div class="eform">${epk('fx', '조명', FIXTURES.map(x => [x.id, x.name]).concat([['user', '직접 입력 (측정값)']]))}${(() => { const fx = FIXTURES.find(x => x.id === eng.fx); return fx && fx.beam[0] < 360 && fx.beam[0] < fx.beam[1] && eng.src === 'model' ? ef('beam', `빔 각도 (${fx.beam[0]}–${fx.beam[1]}°)`, '°', { min: fx.beam[0], max: fx.beam[1] }) : ''; })()}${ef('E1', '기준 조도', 'lux')}${ef('d1', '기준 거리', 'm', { min: 0.05 })}${ef('out', '출력', '%', { min: 0, max: 100 })}${ef('d2', '바꾼 거리', 'm', { min: 0.05 })}</div>`,
   }[t];
-  $('#engBody').innerHTML = form + '<div id="engOut" class="eout"></div>'; engOut(); }
+  $('#engBody').innerHTML = form + '<div id="engOut" class="eout"></div>'; engPicks(); engOut(); }
+// the form's camera, lens and light lists: picking sets the hidden select and fires its change, as the old list did
+function engPicks() { document.querySelectorAll('#engBody [data-pkb]').forEach(m => { const k = m.dataset.pkb, pick = (b, id) => { const s = $(`#engBody select[data-ek="${k}"]`); s.value = id; s.dispatchEvent(new Event('change', { bubbles: true })); }, cur = () => eng[k], lab = m.parentNode.firstElementChild.textContent;
+  if (k === 'kit') return pkField(k, lab, { ...pkSub(PK_LENS, x => x.id !== 'free'), cur, pick }, () => lensText(engKit()));
+  if (k === 'fx') return pkField(k, lab, { ...PK_FX, cur: () => eng.fx === 'user' ? '' : eng.fx, none: '직접 입력 (측정값)', pick: (b, id) => pick(b, id || 'user') }, () => eng.fx === 'user' ? ['직접 입력', '측정값'] : [fixName(eng.fx), fxSub(eng.fx)]);
+  pkField(k, lab, { ...PK_CAM, cur, pick, none: k === 'camB' ? '비교 안 함' : '' }, () => eng[k] ? camText(engSensor(eng[k])) : ['비교 안 함', '']); }); }
 function engOut() { const o = $('#engOut'); if (!o) return; o.innerHTML = ({ cam: engCamOut, lens: engLensOut, focus: engFocusOut, light: engLightOut })[eng.tab](); engFolds(o); engSave(); }
 // on phones the first result box stays open and the rest start folded; a tap on a box title opens or folds it
 function engFolds(o) { const small = phone.matches;
@@ -6606,7 +6635,7 @@ $('#engModal').addEventListener('click', e => { const h = e.target.closest('h4[d
     fromShot: () => { engLoad(); engRender(); },
     saveMeas: () => { LIGHT_MEAS[eng.fx] = { E: +eng.E1, d: +eng.d1 }; try { localStorage.setItem('previo.lightmeas', JSON.stringify(LIGHT_MEAS)); } catch (x) {} eng.src = 'meas'; toast('이 조명의 측정값으로 저장했어요 (이 기기)'); engRender(); },
     clearMeas: () => { delete LIGHT_MEAS[eng.fx]; try { localStorage.setItem('previo.lightmeas', JSON.stringify(LIGHT_MEAS)); } catch (x) {} engFixRef(); engRender(); } })[d.eact]?.(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#engModal').hidden) { e.stopPropagation(); engClose(); } }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#engModal').hidden && !pkFieldOpen()) { e.stopPropagation(); engClose(); } }, true);
 document.addEventListener('click', e => { const b = e.target.closest('[data-engtab]'); if (!b) return; if (b.closest('#xMenu')) xMenu(false); engOpen(b.dataset.engtab); });
 /* ---------- app shell (2026-11-13 redesign): save status, phone navigation (five panel tabs; 보드 on the top bar), inspector tabs,
    full-screen viewport, resizable inspector. Everything here presses or wraps the app's existing controls; no feature
@@ -6655,27 +6684,31 @@ function numEdit(out) { const r = numRange(out); if (!r || r.disabled || out.nex
 // C2 steppers (shot length, actor height) type their value too: the number between − and + opens a field
 function c2Of(o) { if (!o) return null;
   if (o.id === 'durOut') return { name: '샷 길이', unit: '초', min: 1, max: 120, get: () => cur().dur, set: v => { cur().dur = v; changed(true); } };
+  if (CALL_C2[o.id]) { const c = CALL_C2[o.id], el = $('#' + c.id); return { name: c.name, unit: '분', min: +el.min, max: +el.max, get: () => +el.value, set: v => callSet(c.id, v) }; }
+  if (o.id === 'scF') { const fl = scFocals(); return { name: '초점거리', unit: 'mm', dec: 1, min: fl[0], max: fl[fl.length - 1], get: () => sc.f, set: v => { scSetF(v); if (Math.abs(sc.f - v) > 0.5) toast(`이 렌즈에서 가장 가까운 ${scFmtF(sc.f)}로 맞췄어요`); } }; }
   const card = o.closest('.hstep') && o.closest('.castcard'); if (!card) return null; const k = card.dataset.k;
   return { name: '키', unit: 'cm', min: 90, max: 220, get: () => castHeight(k), set: v => { (state.cast[k] = state.cast[k] || { ...CAST0[k] }).height = v; changed(true, true); } }; }
 function c2Edit(o) { const c = c2Of(o); if (!c || o.style.display === 'none') return; const inp = document.createElement('input');
-  inp.type = 'number'; inp.inputMode = 'numeric'; inp.className = 'numedit c2edit'; inp.min = c.min; inp.max = c.max; inp.step = 1; inp.value = c.get(); inp.enterKeyHint = 'done';
+  inp.type = 'number'; inp.inputMode = c.dec ? 'decimal' : 'numeric'; inp.className = 'numedit c2edit'; inp.min = c.min; inp.max = c.max; inp.step = c.dec ? 'any' : 1; inp.value = c.get(); inp.enterKeyHint = 'done';
   inp.setAttribute('aria-label', `${c.name} 직접 입력, ${c.min}~${c.max}${c.unit}`); o.style.display = 'none'; o.after(inp); inp.focus(); inp.select();
-  let done = false; const end = ok => { if (done) return; done = true; const v = Math.round(parseFloat(numTxt(inp.value)));
+  let done = false; const end = ok => { if (done) return; done = true; const v0 = parseFloat(numTxt(inp.value)), v = c.dec ? +v0.toFixed(c.dec) : Math.round(v0);
     inp.remove(); o.style.display = ''; if (ok && Number.isFinite(v)) { const n = clamp(v, c.min, c.max); if (n !== v) toast(`${c.name}는 ${c.min}~${c.max}${c.unit} 사이예요`); if (n !== c.get()) c.set(n); }
     const back = o.isConnected ? o : null; if (back) back.focus(); };
   inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') { e.preventDefault(); end(false); } });
   inp.addEventListener('blur', () => end(true)); }
-$('#drawer').addEventListener('click', e => { const o = e.target.closest('output'); if (o && numRange(o)) numEdit(o); else if (o && c2Of(o)) c2Edit(o); });
+// the panels, the scout's tools and the call sheet's form
+const VAL_ROOTS = '#drawer, .sc-tool, .cform';
+document.querySelectorAll(VAL_ROOTS).forEach(root => root.addEventListener('click', e => { const o = e.target.closest('output'); if (o && numRange(o)) numEdit(o); else if (o && c2Of(o)) c2Edit(o); }));
 // the same values are reached by keyboard: a value that can be typed is a focusable button-like output (Enter or Space opens the field).
 // The panels redraw their rows often, so the marks are put back after every change in the drawer (once per frame).
-{ let q = 0; const mark = () => { q = 0; document.querySelectorAll('#drawer output').forEach(o => { // a shown minus is the true minus sign (U+2212), as in −45°
+{ let q = 0; const mark = () => { q = 0; document.querySelectorAll('#drawer output, .sc-tool output, .cform output').forEach(o => { // a shown minus is the true minus sign (U+2212), as in −45°
       if (/^-\d/.test(o.textContent)) o.textContent = '\u2212' + o.textContent.slice(1); const ok = !!numRange(o), c2 = !ok && c2Of(o);
       if (c2) { if (o.tabIndex !== 0) { o.tabIndex = 0; o.setAttribute('role', 'button'); } const n = `${c2.name} ${(o.textContent || '').trim()}, 눌러서 직접 입력`; if (o.getAttribute('aria-label') !== n) o.setAttribute('aria-label', n); return; }
       if (ok && o.tabIndex !== 0) { o.tabIndex = 0; o.setAttribute('role', 'button'); }
       if (ok) { const r = numRange(o), n = `${r.getAttribute('aria-label') || '값'} ${(o.textContent || '').trim()}, 눌러서 직접 입력`; if (o.getAttribute('aria-label') !== n) o.setAttribute('aria-label', n); }
       else if (o.hasAttribute('tabindex')) { o.removeAttribute('tabindex'); o.removeAttribute('role'); o.removeAttribute('aria-label'); } }); };
-  new MutationObserver(() => { if (!q) q = requestAnimationFrame(mark); }).observe($('#drawer'), { childList: true, subtree: true, characterData: true });
-  $('#drawer').addEventListener('keydown', e => { const o = e.target.closest && e.target.closest('output'); if (!o || (e.key !== 'Enter' && e.key !== ' ')) return; if (numRange(o)) { e.preventDefault(); numEdit(o); } else if (c2Of(o)) { e.preventDefault(); c2Edit(o); } });
+  document.querySelectorAll(VAL_ROOTS).forEach(root => { new MutationObserver(() => { if (!q) q = requestAnimationFrame(mark); }).observe(root, { childList: true, subtree: true, characterData: true });
+  root.addEventListener('keydown', e => { const o = e.target.closest && e.target.closest('output'); if (!o || (e.key !== 'Enter' && e.key !== ' ')) return; if (numRange(o)) { e.preventDefault(); numEdit(o); } else if (c2Of(o)) { e.preventDefault(); c2Edit(o); } }); });
   mark(); }
 $('#shotPickS').innerHTML = shotPickHtml(false); $('#shotPickP').innerHTML = shotPickHtml(true);
 /* ---------- composition from a photo: MediaPipe pose landmarks (on the device, loaded on first use from vendor/mediapipe) give the size,
@@ -6827,8 +6860,8 @@ function scLayout() { const v = $('#scView'), W = v.clientWidth, H = v.clientHei
   const gw = Math.round(Math.min(fw * dpr, 2560)), gh = Math.round(gw * fh / fw); if (gc.width !== gw || gc.height !== gh) { gc.width = gw; gc.height = gh; }
   const hfT = 2 * Math.atan(Ln.nx);
   sc.L = { W, H, fw, fh, mm, cx: W / 2, cy: H / 2, dw, dh, hfT, tH, tV, z, lens: Ln, nx: Ln.nx, ny: Ln.ny, wide: z > 1.01 };
-  $('#scF').textContent = scFmtF(sc.f); $('#scF').setAttribute('aria-valuetext', scFmtF(sc.f));
-  const fl = scFocals(); $('#scFm').disabled = sc.f <= fl[0]; $('#scFp').disabled = sc.f >= fl[fl.length - 1];
+  $('#scF').textContent = scFmtF(sc.f); const fl = scFocals(); for (const [k, v] of [['valuetext', scFmtF(sc.f)], ['valuenow', sc.f], ['valuemin', fl[0]], ['valuemax', fl[fl.length - 1]]]) $('#scF').setAttribute('aria-' + k, v);
+  $('#scFm').disabled = sc.f <= fl[0]; $('#scFp').disabled = sc.f >= fl[fl.length - 1];
   $('#scRig1').textContent = `${S.name} · ${sc.aspK}`;
   $('#scRig2').textContent = `${k.name}${k.type === 'zoom' ? `  |  ${k.range[0]}–${k.range[1]}mm` : ''}`;
   $('#scRigInfo').textContent = `${S.mode} · 화각 ${Math.round(hfT / DEG)}° · 환산 ${Math.round(sc.f * FF_DIAG / Math.hypot(S.w, S.h))}mm`; if (!$('#scRig').hidden) scRigList();
@@ -6977,7 +7010,7 @@ async function scLooks() { try { sc.looks = (await lookTx('readonly', s => s.get
   if (sc.opt.look && !sc.looks.some(l => l.id === sc.opt.look)) sc.opt.look = null; scLookList(); glLut(sc.looks.find(l => l.id === sc.opt.look) || null); scMenuDots(); }
 function scLookList() { const cur = sc.opt.look, item = (id, name) => `<div class="sc-look"><button type="button" role="radio" data-look="${esc(id)}" aria-checked="${cur === id || (!cur && !id)}">${esc(name)}</button>${id ? `<button type="button" class="sc-del" data-lookdel="${esc(id)}" aria-label="${esc(name)} 지우기">✕</button>` : ''}</div>`;
   $('#scLooks').innerHTML = item('', '없음') + sc.looks.map(l => item(l.id, l.name)).join('') + (sc.looks.length ? '' : '<p class="sc-note">아직 가져온 룩이 없어요.</p>');
-  $('#scLookMix').disabled = !cur; }
+  $('#scLookMix').disabled = !cur; $('#scLookMix').value = Math.round(sc.opt.mix * 100); $('#scLookMixOut').textContent = Math.round(sc.opt.mix * 100) + '%'; }
 $('#scLooks').addEventListener('click', async e => { const d = e.target.closest('[data-lookdel]'), b = e.target.closest('[data-look]');
   if (d) { await lookTx('readwrite', s => s.delete(d.dataset.lookdel)).catch(() => {}); if (sc.opt.look === d.dataset.lookdel) sc.opt.look = null; scKeep(); return scLooks(); }
   if (b) { sc.opt.look = b.dataset.look || null; scKeep(); scLookList(); glLut(sc.looks.find(l => l.id === sc.opt.look) || null); scMenuDots(); } });
@@ -6987,7 +7020,7 @@ $('#scLookFile').onchange = async e => { const f = e.target.files && e.target.fi
   try { const o = parseCube(await f.text()), id = 'look' + Date.now(); await lookTx('readwrite', s => s.put({ id, name: f.name.replace(/\.cube$/i, '').slice(0, 60), n: o.n, data: o.data }));
     sc.opt.look = id; scKeep(); await scLooks(); toast('룩을 가져왔어요'); }
   catch (x) { toast(x && x.message === '1D' ? '1D LUT은 못 써요. 3D LUT(.cube)을 골라 주세요' : '읽을 수 없는 .cube 파일이에요'); } };
-$('#scLookMix').oninput = e => { sc.opt.mix = +e.target.value; $('#scLookMixOut').textContent = Math.round(sc.opt.mix * 100) + '%'; scKeep(); };
+$('#scLookMix').oninput = e => { sc.opt.mix = +e.target.value / 100; $('#scLookMixOut').textContent = Math.round(sc.opt.mix * 100) + '%'; scKeep(); };
 
 $('#scHide').onclick = () => { scSideShow(false); $('#scSideOpen').focus(); };
 $('#scSideOpen').onclick = () => { scSideShow(true); $('#scHide').focus(); };
@@ -7009,7 +7042,7 @@ $('#scLegend').innerHTML = SC_FC.map(([c, r, n]) => `<li><i style="background:${
 async function scDevList() { try { const all = await navigator.mediaDevices.enumerateDevices(); sc.devs = all.filter(d => d.kind === 'videoinput' && !/front|전면|facetime|user/i.test(d.label)); } catch (e) { sc.devs = []; }
   const man = sc.opt.lens === 'manual';
   $('#scDevs').innerHTML = sc.devs.length ? `<button type="button" role="radio" data-dev="auto" aria-checked="${!man}">자동</button>` + sc.devs.map((d, i) => `<button type="button" role="radio" data-dev="${esc(d.deviceId)}" aria-checked="${man && d.deviceId === sc.dev}">${esc(d.label || `카메라 ${i + 1}`)}</button>`).join('') : '<p class="sc-note">카메라 목록을 볼 수 없어요.</p>';
-  $('#scEq').value = scEq(); $('#scEqOut').textContent = scFmtF(scEq()); rangeFill($('#scEq')); rangeFill($('#scLookMix')); }
+  $('#scEq').dataset.def = devEq((sc.devs.find(d => d.deviceId === sc.dev) || {}).label); $('#scEq').value = scEq(); $('#scEqOut').textContent = scFmtF(scEq()); }
 $('#scDevs').addEventListener('click', e => { const b = e.target.closest('[data-dev]'); if (!b) return;
   if (b.dataset.dev === 'auto') { sc.opt.lens = 'auto'; scKeep(); sc.L = null; scDevList(); return; }
   sc.opt.lens = 'manual'; scKeep(); (b.dataset.dev !== sc.dev ? scStart(b.dataset.dev) : Promise.resolve()).then(scDevList); });
@@ -7031,28 +7064,24 @@ function scRigFill() { const S = scS(), same = x => x.b === S.b && x.name === S.
   $('#scKit').innerHTML = LENS_BRANDS.map(b => `<optgroup label="${esc(b)}">${KITS.filter(k => lensBrandOf(k) === b).map(k => `<option value="${esc(k.id)}">${esc(k.name)}</option>`).join('')}</optgroup>`).join(''); $('#scKit').value = sc.kit;
   $('#scAsp').innerHTML = ASPECTS.map(a => `<option value="${a.k}">${a.k}</option>`).join('') + `<option value="native">센서 그대로 (${fmt(S.w / S.h, 2)}:1)</option>`; $('#scAsp').value = sc.aspK === `${fmt(S.w / S.h, 2)}:1` ? 'native' : sc.aspK;
   scRigList(); }
-function scRigList() { const S = scS(), k = scK(), t = scRig.tab, body = $('#scRBody');
+// the camera and the lens are found in the same C5 list as in the drawer; the list stays open, so another one can be tried on the picture
+const scSet = (id, v) => { const el = $(id); el.value = v; el.dispatchEvent(new Event('change')); };
+const scPk = { cam: picker(null, $('#scCamPk'), { ...PK_CAM, hint: '카메라 찾기', own: true, embed: true, cur: () => sc.cam, pick: (b, id) => { const S = SENSORS.find(x => x.id === id); scSet('#scCam', SENSORS.find(x => x.b === S.b && x.name === S.name).id); scSet('#scMode', id); } }),
+  lens: picker(null, $('#scLensPk'), { ...PK_LENS, hint: '렌즈 찾기', own: true, embed: true, cur: () => sc.kit, pick: (b, id) => scSet('#scKit', id) }) };
+function scRigList() { const S = scS(), k = scK(), t = scRig.tab, nat = `${fmt(S.w / S.h, 2)}:1`, key = [t, sc.cam, sc.kit, sc.aspK].join('|');
   $('#scRtCam').textContent = S.name; $('#scRtLens').textContent = `${k.name.replace(/ \(.*\)$/, '')} ${scFmtF(sc.f)}`; $('#scRtAsp').textContent = sc.aspK;
+  if (key === scRig.key) return; const turned = !scRig.key || scRig.key.split('|')[0] !== t; scRig.key = key; // drawn again only when the tab or the choice changes: what is being typed stays
   document.querySelectorAll('#scRig [data-rt]').forEach(x => x.setAttribute('aria-selected', x.dataset.rt === t));
-  const btn = (attr, v, label, on) => `<button type="button" ${attr}="${esc(v)}" aria-pressed="${!!on}">${esc(label)}</button>`;
-  body.classList.toggle('one', t === 'asp');
-  if (t === 'cam') { const cb = scRig.cb || S.b, names = [...new Set(SENSORS.filter(x => x.b === cb).map(x => x.name))], modes = SENSORS.filter(x => x.b === S.b && x.name === S.name);
-    body.innerHTML = `<div class="sc-rcol brands">${CAM_BRANDS.filter(b => SENSORS.some(x => x.b === b)).map(b => btn('data-rb', b, b, b === cb)).join('')}</div>
-      <div class="sc-rcol">${cb === S.b && modes.length > 1 ? `<div class="sc-rmodes" role="group" aria-label="포맷">${modes.map(x => btn('data-rm', x.id, x.mode, x.id === S.id)).join('')}</div>` : ''}${names.map(n => btn('data-rc', SENSORS.find(x => x.b === cb && x.name === n).id, n, cb === S.b && n === S.name)).join('')}</div>`; }
-  else if (t === 'lens') { const lb = scRig.lb || lensBrandOf(k);
-    body.innerHTML = `<div class="sc-rcol brands">${LENS_BRANDS.map(b => btn('data-rlb', b, b, b === lb)).join('')}</div>
-      <div class="sc-rcol">${KITS.filter(x => lensBrandOf(x) === lb).map(x => btn('data-rk', x.id, x.name, x.id === k.id)).join('')}</div>`; }
-  else { const nat = `${fmt(S.w / S.h, 2)}:1`; body.innerHTML = `<div class="sc-rasp">${ASPECTS.map(a => btn('data-ra', a.k, a.k, a.k === sc.aspK)).join('')}${btn('data-ra', 'native', `센서 ${nat}`, sc.aspK === nat)}</div>`; }
-  const on = body.querySelector('.sc-rcol:not(.brands) [aria-pressed="true"]'), bon = body.querySelector('.brands [aria-pressed="true"]');
-  if (on) on.scrollIntoView({ block: 'nearest' }); if (bon) bon.scrollIntoView({ block: 'nearest' }); }
-$('#scRig').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset, set = (id, v) => { const el = $(id); el.value = v; el.dispatchEvent(new Event('change')); };
-  if (d.rt) { scRig.tab = d.rt; scRigList(); return; }
-  if (d.rb) { scRig.cb = d.rb; scRigList(); return; }
-  if (d.rlb) { scRig.lb = d.rlb; scRigList(); return; }
-  if (d.rc) set('#scCam', d.rc); else if (d.rm) set('#scMode', d.rm); else if (d.rk) set('#scKit', d.rk); else if (d.ra) set('#scAsp', d.ra); else return;
-  scRigList(); });
-$('#scRigBtn').onclick = () => { const p = $('#scRig'), open = p.hidden; p.hidden = !open; $('#scRigBtn').setAttribute('aria-expanded', open); if (open) { scRig.cb = scRig.lb = null; scRigFill(); const t = $(`#scRig [data-rt="${scRig.tab}"]`); if (t) t.focus(); } };
-$('#scCam').onchange = e => { sc.cam = e.target.value; scRig.cb = null; scRigFill(); sc.L = null; };
+  $('#scCamPk').hidden = t !== 'cam'; $('#scLensPk').hidden = t !== 'lens'; $('#scAspPk').hidden = t !== 'asp';
+  if (scPk[t]) return turned ? scPk[t].open() : scPk[t].redraw();
+  const btn = (v, label, on) => `<button type="button" data-ra="${esc(v)}" aria-pressed="${!!on}">${esc(label)}</button>`;
+  $('#scAspPk').innerHTML = ASPECTS.map(a => btn(a.k, a.k, a.k === sc.aspK)).join('') + btn('native', `센서 ${nat}`, sc.aspK === nat); }
+$('#scRig').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.rt) scRig.tab = d.rt; else if (d.ra) { const p = d.ra; scSet('#scAsp', p); scRigList(); const n = $(`#scAspPk [data-ra="${p}"]`); if (n) n.focus({ preventScroll: true }); return; } else return; scRigList(); });
+// a phone keyboard lifts the list above itself
+if (window.visualViewport) visualViewport.addEventListener('resize', () => { const k = innerHeight - visualViewport.height; $('#scRig').style.bottom = k > 80 ? k + 'px' : ''; });
+$('#scRigBtn').onclick = () => { const p = $('#scRig'), open = p.hidden; p.hidden = !open; $('#scRigBtn').setAttribute('aria-expanded', open); if (open) { scRig.key = null; scRigFill(); const t = $(`#scRig [data-rt="${scRig.tab}"]`); if (t) t.focus(); } };
+$('#scCam').onchange = e => { sc.cam = e.target.value; scRigFill(); sc.L = null; };
 $('#scMode').onchange = e => { sc.cam = e.target.value; scRigFill(); sc.L = null; };
 $('#scKit').onchange = e => { sc.kit = e.target.value; scSetF(sc.f); if (!$('#scRig').hidden) scRigList(); };
 $('#scAsp').onchange = e => { const S = scS(), v = e.target.value, a = ASPECTS.find(x => x.k === v); sc.asp = a ? a.v : S.w / S.h; sc.aspK = a ? a.k : `${fmt(S.w / S.h, 2)}:1`; sc.L = null; };
@@ -7066,11 +7095,15 @@ $('#scUseSun').onclick = () => { const d = new Date(sc.t0), sn = state.set.sun, 
   changed(true); toast(`세트의 해: ${sn.month}월 ${hhmm(sn.hour)}${x ? ` · ${WEATHER[sn.wx]}` : ''}${turned ? ' · 방향도 폰이 향한 쪽으로' : ''}${Math.abs(sc.lat - LAT) > 3 ? ' (세트의 해는 서울 위도로 계산해요)' : ''}`); };
 
 $('#scFm').onclick = () => scStep(-1); $('#scFp').onclick = () => scStep(1);
-$('#scF').addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); scStep(-1); } if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); scStep(1); } });
+// the same keys as every slider: arrows one lens, Shift 1 mm (where the lens can give it), PageUp / PageDown three lenses, Home / End; Enter types
+$('#scF').addEventListener('keydown', e => { const k = e.key, fl = scFocals(), d = k === 'ArrowLeft' || k === 'ArrowDown' ? -1 : k === 'ArrowRight' || k === 'ArrowUp' ? 1 : 0;
+  if (d) { if (e.shiftKey && (scK().type === 'zoom' || !(scK().f && scK().f.length))) scSetF(sc.f + d); else scStep(d); } else if (k === 'PageUp') scStep(3); else if (k === 'PageDown') scStep(-3);
+  else if (k === 'Home') scSetF(fl[0]); else if (k === 'End') scSetF(fl[fl.length - 1]); else if (k === 'Enter' || k === ' ') c2Edit(e.currentTarget); else return; e.preventDefault(); });
 { let d0 = null; const f = $('#scF');
-  f.addEventListener('pointerdown', e => { d0 = { x: e.clientX, f: sc.f }; f.setPointerCapture(e.pointerId); });
-  f.addEventListener('pointermove', e => { if (d0) scSetF(d0.f * Math.pow(2, (e.clientX - d0.x) / 90)); });
-  f.addEventListener('pointerup', () => { d0 = null; }); f.addEventListener('pointercancel', () => { d0 = null; }); }
+  f.addEventListener('pointerdown', e => { d0 = { x: e.clientX, f: sc.f, moved: false }; f.setPointerCapture(e.pointerId); });
+  // the scale is dragged, as on the lens ring of the main screen: the finger going right lowers the number; a press without a drag opens typing
+  f.addEventListener('pointermove', e => { if (!d0 || (!d0.moved && Math.abs(e.clientX - d0.x) <= 4)) return; d0.moved = true; scSetF(d0.f * Math.pow(2, (d0.x - e.clientX) / 90)); });
+  f.addEventListener('pointerup', () => { const t = d0 && !d0.moved; d0 = null; if (t) f.addEventListener('click', () => c2Edit(f), { once: true }); }); f.addEventListener('pointercancel', () => { d0 = null; }); }
 { const v = $('#scView'), P = sc.ptr; let pin = null; const dist = () => { const [a, b] = [...P.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
   v.addEventListener('pointerdown', e => { P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (P.size === 2) pin = { d: dist(), f: sc.f }; });
   v.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pin && P.size === 2) scSetF(pin.f * dist() / pin.d); });
@@ -7081,7 +7114,7 @@ $('#scF').addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key 
   t.addEventListener('pointerdown', e => { if (e.target.closest('#scNow')) return; drag = true; t.setPointerCapture(e.pointerId); scSetHour(Math.round(at(e) * 12) / 12); });
   t.addEventListener('pointermove', e => { if (drag) scSetHour(Math.round(at(e) * 12) / 12); });
   t.addEventListener('pointerup', () => { drag = false; }); t.addEventListener('pointercancel', () => { drag = false; });
-  t.addEventListener('keydown', e => { const d = { ArrowUp: -1 / 12, ArrowDown: 1 / 12, PageUp: -1, PageDown: 1, Home: -24, End: 24 }[e.key]; if (d != null) { e.preventDefault(); scSetHour(sc.hour + d); } }); }
+  t.addEventListener('keydown', e => { const s = e.shiftKey ? 1 / 60 : 1 / 12, d = { ArrowUp: s, ArrowRight: s, ArrowDown: -s, ArrowLeft: -s, PageUp: 1, PageDown: -1, Home: -24, End: 24 }[e.key]; if (d != null) { e.preventDefault(); scSetHour(sc.hour + d); } }); }
 $('#scNow').onclick = scNow;
 $('#scDate').onchange = e => { const [y, m, d] = (e.target.value || '').split('-').map(Number); if (y && m && d) scSetDate(new Date(y, m - 1, d).getTime()); };
 
@@ -7227,7 +7260,7 @@ function scClose() { if (!sc.on) return; scRecStop(); sc.on = false; cancelAnima
   try { if (screen.orientation && screen.orientation.lock && matchMedia('(display-mode: standalone)').matches) screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
   const n = sc.from && sc.from.isConnected ? sc.from : $('#appMenuBtn'); if (n) n.focus(); }
 $('#scClose').onclick = scClose; $('#scTurnX').onclick = scClose;
-document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !sc.on) return; e.stopImmediatePropagation();
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !sc.on || (e.target.matches && e.target.matches('.numedit'))) return; e.stopImmediatePropagation();
   if (!$('#scGal').hidden) { if (gal.cur) galShow(null); else galOpen(false); return; }
   if (!$('#scRig').hidden) { $('#scRig').hidden = true; $('#scRigBtn').setAttribute('aria-expanded', 'false'); $('#scRigBtn').focus(); } else if (sc.tool) scTool(null); else scClose(); }, true);
 addEventListener('resize', () => { sc.L = null; if (sc.on && sc.tool === 'sun') requestAnimationFrame(scDrawTrack); });
@@ -7287,9 +7320,16 @@ function callHtml() { const { c, rows, end } = callPlan(), sn = i => 'S' + Strin
     + rows.map(({ s, i, r, g, at }) => `<tr><td>${r + 1}</td><td>${hm(at)}</td><td>${setupName(g)}</td><td>${sn(i)}</td><td>${autoSize(s, optics(s)) || '—'} · ${fmt(s.f, s.f < 20 ? 1 : 0)}mm</td><td>${esc(moveName(s))}</td>`
       + `<td>${castKeys().filter(k => inShot(s, k)).map(k => esc(castName(k))).join(', ')}</td><td>${s.dur || 3}초${(s.takes || 1) > 1 ? ` × ${s.takes}` : ''}</td><td>${[s.action, s.dialogue].filter(Boolean).map(esc).join(' / ')}</td></tr>`).join('') + '</tbody></table>'; }
 const CALL_IN = { cDate: 'date', cTime: 'time', cPlace: 'location', cContact: 'contact', cNote: 'note', cPrep: 'prep', cPer: 'per' };
-function openCall() { if (play) stopPlay(); kfReset(); const c = callData(); for (const [id, k] of Object.entries(CALL_IN)) $('#' + id).value = c[k]; $('#callPrev').innerHTML = callHtml(); $('#callModal').hidden = false; }
+function openCall() { if (play) stopPlay(); kfReset(); const c = callData(); for (const [id, k] of Object.entries(CALL_IN)) $('#' + id).value = c[k]; callC2(); $('#callPrev').innerHTML = callHtml(); $('#callModal').hidden = false; }
+// the two minutes of the call sheet are C2 steppers over the hidden number fields: a step, a typed value and ↺ all go through the field
+function callC2() { for (const [o, { id }] of Object.entries(CALL_C2)) { const el = $('#' + id), v = +el.value, def = CALL0[CALL_IN[id]], out = $('#' + o); if (out.textContent !== v + '분') out.textContent = v + '분'; out.classList.toggle('chg', v !== def);
+  $(`#${id}M`).setAttribute('aria-disabled', v <= +el.min); $(`#${id}P`).setAttribute('aria-disabled', v >= +el.max); $(`[data-c2rs="${id}"]`).hidden = v === def; } }
+function callSet(id, v) { const el = $('#' + id); el.value = clamp(v, +el.min, +el.max); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
+$('.cform').addEventListener('click', e => { const b = e.target.closest('[data-c2]'), r = e.target.closest('[data-c2rs]');
+  if (b) { const el = $('#' + b.dataset.c2), d = +b.dataset.d, s = Math.abs(d), v = +el.value; if (b.getAttribute('aria-disabled') === 'true') return; callSet(b.dataset.c2, d > 0 ? (Math.floor(v / s) + 1) * s : (Math.ceil(v / s) - 1) * s); }
+  if (r) { const id = r.dataset.c2rs, was = +$('#' + id).value, c = CALL_C2[id + 'Out'], def = CALL0[CALL_IN[id]]; callSet(id, def); toast(`${c.name} 시간을 기본값 ${def}분으로 되돌렸어요`, { action: () => callSet(id, was), label: '실행 취소', name: `${c.name} 되돌리기 취소` }); $(`#${id}P`).focus(); } });
 for (const [id, k] of Object.entries(CALL_IN)) { const el = $('#' + id);
-  el.addEventListener('input', () => { const c = callData(); c[k] = el.type === 'number' ? clamp(+el.value || 0, 0, 240) : el.value; save(); $('#callPrev').innerHTML = callHtml(); });
+  el.addEventListener('input', () => { const c = callData(); c[k] = el.type === 'number' ? clamp(+el.value || 0, 0, 240) : el.value; save(); callC2(); $('#callPrev').innerHTML = callHtml(); });
   el.addEventListener('change', () => histCommit()); }
 function printCall() { const { c } = callPlan(); $('#callSheet').innerHTML = `<h1>${esc(state.title || 'PREVIO')} — 콜시트</h1><p class="mp-meta">${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)}</p>${callHtml()}`;
   document.body.classList.add('print-call'); const done = () => { document.body.classList.remove('print-call'); removeEventListener('afterprint', done); };
@@ -7351,7 +7391,7 @@ $('#scriptText').addEventListener('input', scriptInfo);
 $('#scriptGo').onclick = () => { const b = parseScript($('#scriptText').value); if (!b.some(x => x.kind !== 'scene')) return;
   const r = scriptShots(b, $('#scriptReplace').checked); $('#scriptModal').hidden = true; if (view === 'board') updateBoardIfOpen();
   toast(`대본으로 컷 ${r.n}개를 만들었어요${r.people ? ` · 인물 ${r.people}명` : ''}`, { label: '되돌리기', action: undo }); };
-document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; for (const id of ['#callModal', '#scriptModal']) if (!$(id).hidden) { e.preventDefault(); e.stopImmediatePropagation(); $(id).hidden = true; } }, true);
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || (e.target.matches && e.target.matches('.numedit'))) return; for (const id of ['#callModal', '#scriptModal']) if (!$(id).hidden) { e.preventDefault(); e.stopImmediatePropagation(); $(id).hidden = true; } }, true);
 
 /* ---------- 간편 모드 on a phone: a quieter 3D view ----------
    Only the view switch (folded to one button that opens to 3D · 모니터 · 탑), full screen and the camera preview stay on the
@@ -7403,7 +7443,7 @@ function startRender() { const box = $('#startList'); if (!box) return; const li
   $('#startCard').classList.toggle('fin', fin);
   $('#startItems').innerHTML = START.map(x => `<li class="${d.includes(x.k) ? 'ok' : x.k === now ? 'now' : ''}"><i aria-hidden="true"></i><span><b>${x.t}</b><small>${x.p()}</small></span></li>`).join('');
   $('#startFin').hidden = !fin; $('#startOff').textContent = fin ? '닫기' : '다 알아요 · 닫기'; }
-function startCheck() { if (!startOnNow()) return startRender();
+function startCheck() { if (fp) return; /* the focus practice puts a scene of its own in place: nothing in it counts */ if (!startOnNow()) return startRender();
   if ($('#startList').hidden !== (view !== 'edit')) { startRender(); if (startAll() && view === 'edit') startOpen(true); } // back from the board: the finish card opens here
   if (startAll()) return; const s = cur(); if (!s) return; const d = startSt.done;
   const tick = k => { if (d.includes(k)) return; d.push(k); startSave(); const nx = START.find(x => !d.includes(x.k));

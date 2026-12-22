@@ -78,12 +78,11 @@ test('현장 카메라: camera, codec, lens and aspect; the frame against the ph
   const bar = await p.evaluate(() => [$('#scRig1').textContent, $('#scRig2').textContent, sc.f]);
   assert.match(bar[0], / · 2\.39:1$/); assert.ok(bar[2] >= pick.range[0] && bar[2] <= pick.range[1], 'focal kept inside the zoom ' + bar[2]);
   // the picker by taps: a brand, then its camera; the lens tab, a brand and a set; the aspect tab
-  await p.click('#scRig [data-rt="cam"]'); await p.click('#scRig [data-rb="ARRI"]');
-  const arri = await p.evaluate(() => $('#scRig [data-rc]').dataset.rc); await p.click(`#scRig [data-rc="${arri}"]`);
-  assert.equal(await p.evaluate(() => scS().b), 'ARRI');
+  await p.click('#scRig [data-rt="cam"]'); await p.click('#scCamPk [data-b="ARRI"]');
+  const arri = await p.evaluate(() => $('#scCamPk [data-id]').dataset.id); await p.click(`#scCamPk [data-id="${arri}"]`);
+  assert.deepEqual(await p.evaluate(() => [scS().b, sc.cam]), ['ARRI', arri]);
   await p.screenshot({ path: path.join(OUT, 'scout-picker-cam.png') });
-  assert.ok(await p.evaluate(() => $('#scRBody .brands').children.length < 40 && $('#scRBody .sc-rcol:not(.brands)').children.length < 60), 'short lists');
-  await p.click('#scRig [data-rt="lens"]'); await p.click('#scRig [data-rlb="Cooke"]'); const ck = await p.evaluate(() => $('#scRig [data-rk]').dataset.rk); await p.click(`#scRig [data-rk="${ck}"]`);
+  await p.click('#scRig [data-rt="lens"]'); await p.click('#scLensPk [data-b="Cooke"]'); const ck = await p.evaluate(() => $('#scLensPk [data-id]').dataset.id); await p.click(`#scLensPk [data-id="${ck}"]`);
   await p.click('#scRig [data-rt="asp"]'); await p.click('#scRig [data-ra="1.85:1"]');
   assert.deepEqual(await p.evaluate(() => [sc.kit, sc.aspK, $('#scRtAsp').textContent]), [ck, '1.85:1', '1.85:1']);
   await p.screenshot({ path: path.join(OUT, 'scout-picker.png') });
@@ -92,7 +91,7 @@ test('현장 카메라: camera, codec, lens and aspect; the frame against the ph
   const f0 = await p.evaluate(() => sc.f); await p.click('#scFp'); const f1 = await p.evaluate(() => sc.f); assert.ok(f1 > f0 || f0 === pick.range[1]);
   const fb = await p.evaluate(() => { const r = $('#scF').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
   await p.evaluate(() => scSetF(KIT().type && 0 || sc.f)); const g0 = await p.evaluate(() => sc.f);
-  await p.mouse.move(fb[0], fb[1]); await p.mouse.down(); await p.mouse.move(fb[0] - 45, fb[1], { steps: 5 }); await p.mouse.up();
+  await p.mouse.move(fb[0], fb[1]); await p.mouse.down(); await p.mouse.move(fb[0] + 45, fb[1], { steps: 5 }); await p.mouse.up(); // the scale is dragged: right lowers
   const g1 = await p.evaluate(() => sc.f); assert.ok(g1 < g0 || g0 === pick.range[0], JSON.stringify([g0, g1]));
   // a narrower angle makes the phone picture larger behind the same frame
   await p.evaluate(() => scSetF(scFocals()[0])); await p.waitForTimeout(100); const w0 = await p.evaluate(() => { scLayout(); return sc.L.dw; });
