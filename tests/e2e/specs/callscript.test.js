@@ -41,7 +41,7 @@ test('call sheet: fields save, times follow setups, prints', { timeout: 240_000 
   const { p, errs } = await start();
   await p.evaluate(() => { addShot(); addShot(); state.shots[2].cam.pan += 90; state.shots[2].takes = 3; renderAll(); });
   await p.evaluate(() => xMenu(true)); await p.click('#callBtn'); await p.waitForTimeout(200);
-  await p.fill('#cDate', '2026-12-15'); await p.fill('#cTime', '07:30'); await p.fill('#cPlace', '성수동 카페'); await p.fill('#cPrep', '30'); await p.fill('#cPer', '10');
+  await p.fill('#cDate', '2026-12-15'); await p.fill('#cTime', '07:30'); await p.fill('#cPlace', '성수동 카페'); await p.click('#cPrepOut'); await p.keyboard.type('30'); await p.keyboard.press('Enter'); await p.click('#cPerOut'); await p.keyboard.type('10'); await p.keyboard.press('Enter');
   const r = await p.evaluate(() => ({ call: state.call, prev: $('#callPrev').textContent, plan: callPlan().rows.map(x => hm(x.at)) }));
   assert.equal(r.call.location, '성수동 카페'); assert.equal(r.call.time, '07:30'); assert.equal(r.call.prep, 30);
   assert.deepEqual(r.plan, ['08:00', '08:10', '08:50']);
