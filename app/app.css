@@ -2075,19 +2075,33 @@ html.lite .app.docked .ctools{padding-right:44px} /* the sheet's close button si
 @media (max-width:719px) and (orientation:portrait),(max-width:519px){
   .toast{top:calc(104px + env(safe-area-inset-top,0px))}
 }
-/* 간편 on a phone: what is chosen gets one bar across the bottom of the picture, every button named under its icon
-   (rotate one way only; the name is already on the 3D marker). A person's poses and joystick open from 자세 / 움직이기. */
-.lablite{display:none}
-html.lite .lablite{display:inline}
-html.lite #objBar.ov-bc{left:8px;right:8px;transform:none;max-width:none;align-items:center}
-html.lite #objBar .toolbar{width:100%;justify-content:space-around;gap:0;padding:2px}
-html.lite #objBar #objName,html.lite #objBar .tsep,html.lite #oRotL,html.lite #pRotL{display:none}
+/* 간편 on a phone: what is chosen gets a small sheet along the bottom of the picture: its name and what a drag does, a close
+   button, then only the things it can do, in words. A person's poses and faces open from 자세 / 표정. */
+.lablite{display:none} html:not(.lite) .liteonly{display:none!important}
+html.lite .lablite{display:inline} html.lite .labpro{display:none}
+html.lite .liteonly{display:flex} html.lite hr.liteonly{display:block}
+html.lite #objBar.ov-bc{left:0;right:0;bottom:0!important;transform:none;max-width:none;align-items:stretch;gap:0;background:var(--sheet)}
+html.lite #objBar .toolbar{width:100%;flex-wrap:wrap;gap:8px;padding:4px 12px 12px;border:0;background:transparent;box-shadow:none;border-radius:0;max-width:none}
+html.lite #objBar #objName{display:block;flex:1 1 calc(100% - 60px);order:-2;max-width:none;padding:0;border:0;background:transparent;box-shadow:none;font:600 var(--fs-3)/44px var(--f-body);color:var(--ink);white-space:nowrap}
+html.lite #objBar #objName::after{content:"끌면 자리를 옮겨요";margin-left:10px;font:400 var(--fs-2) var(--f-body);color:var(--ink2)}
+html.lite #objBar[data-sun] #objName::after{content:"좌우로 끌면 시간이 바뀌어요"}
+html.lite #objBar .tsep,html.lite #oRotL,html.lite #pRotL{display:none}
 html.lite #objBar .lab{display:inline}
-html.lite #objBar .ax-host > *,html.lite #placeBar .ax-host > *{flex-direction:column;gap:2px;min-width:52px;min-height:52px;height:auto;padding:4px 6px;font-size:var(--fs-1)}
+html.lite #objBar .ax-host > *{flex:1 1 0;min-width:44px;min-height:46px;height:auto;padding:4px 2px;font-size:var(--fs-3);background:var(--raise)}
+html.lite #objBar .ax-host > [aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+html.lite #objBar .ax-host[data-for="oClose"] > *{flex:none;order:-1;background:transparent;min-height:44px} html.lite #objBar .ax-host:not([data-for="oClose"]) :is(.ax-ic,span:has(> .ax-ic)){display:none}
+html.lite #objBar .posebar{border:0;border-radius:0;box-shadow:none;background:transparent;max-width:none;padding:8px 12px 0}
+html.lite #placeBar .ax-host > *{flex-direction:column;gap:2px;min-width:52px;min-height:52px;height:auto;padding:4px 6px;font-size:var(--fs-1)}
+/* its first screen: four tabs in the order of the work, the board and full screen in ☰, undo always on the top bar */
+html.lite .rail .ax-host:has(+ [data-pane="shot"]) > *{display:none!important}
+html.lite .rail .ax-host:has(+ [data-pane="person"]) > *{order:1} html.lite .rail .ax-host:has(+ [data-pane="set"]) > *{order:2} html.lite .rail .ax-host:has(+ [data-pane="light"]) > *{order:3}
+html.lite .app:not(.boarding) #topBoard,html.lite .app:not(.fullscr) .ov-fs{display:none}
+html.lite .shots.folded #shotMore{display:none}
+html.lite .app.boarding .scene{min-width:0;overflow:hidden;visibility:hidden} /* the board's own heading has the title */
 /* 간편 on a phone: a shorter top bar and shot strip (the rest is in the shot ⋯ menu, 더보기 and the app menu) */
 .shotmore{display:none}
 html.lite .shotmore{display:inline-flex}
-html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled),html.lite .shots:not(.folded) #seqBtn{display:none} /* 보드 stays on the phone's top bar in both modes */
+html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled),html.lite .shots:not(.folded) #seqBtn{display:none}
 /* 대본→컷 sits on the shot row of a wide screen; a phone has it in the shot menu (⌃) */
 .shotmenu [data-go="#scriptBtn"]{display:none}
 @media (max-width:719px) and (orientation:portrait),(max-width:519px){ #scriptBtn,.ax-host[data-for="scriptBtn"]{display:none!important} .shotmenu [data-go="#scriptBtn"]{display:flex} }
@@ -2140,7 +2154,6 @@ html.startopen .toast{top:auto;bottom:calc(140px + env(safe-area-inset-bottom,0p
   /* 7. 내보내기 holds only export and share; the rest lives in 더보기 or the shot menu */
   html.lite #xMenu :is(#scriptBtn,#impFileBtn,#resetBtn,#updBtn,.ver,#resetBtn + hr,hr:has(+ #resetBtn),hr:has(+ #updBtn)){display:none}
   /* 8. plain words in 간편 */
-  html.lite .labpro{display:none}
 }
 @layer app {
   /* 간편 on a phone: the camera sheet opens a little taller, so the lens shortcuts (18–135) clear the tabs; each is 44px tall */
