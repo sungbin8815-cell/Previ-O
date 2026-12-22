@@ -3444,18 +3444,20 @@ $('#poseBody').addEventListener('change', e => { if (e.target.closest('input[dat
 function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget(); syncCtools();
   const pb = $('#placeBar'), ob = $('#objBar'), cb = $('#camBar'), mk = mvSubj(); pb.hidden = !placing; if (build.on) { selObj = null; } cb.hidden = !!placing || build.on || craneOn || mode === 'mon' || !!mk || (small() && isPro() && !camSel);
   // 간편 on a phone: a chosen person shows one bar; the poses and the joystick open from it (자세 / 움직이기), one at a time
-  const lite = document.documentElement.classList.contains('lite') || (small() && isPro()), sid = selObj && selObj.id; if (sid !== liteSel) { liteSel = sid; litePose = liteWalk = false; }
+  const lite = document.documentElement.classList.contains('lite') || (small() && isPro()), sid = selObj && selObj.id; if (sid !== liteSel) { liteSel = sid; litePose = liteWalk = liteExpr = false; }
+  const lite1 = document.documentElement.classList.contains('lite'); // 간편 phone: 자세 and 표정 are two buttons, each with its own row
   $('#movePad').hidden = !(mode === 'mon' || (mk && (!lite || liteWalk))) || view !== 'edit'; $('#movePad').classList.toggle('subj', !!mk);
   if (placing) { $('#placeName').textContent = PROPS[placing.o.type].name; const st = $('#placeStat'); st.textContent = placing.why || '놓을 수 있어요'; st.className = 'pstat ' + (placing.why ? 'bad' : 'ok');
     $('#pOk').disabled = !!placing.why; $('#pRotL').disabled = $('#pRotR').disabled = !!(WALLED[placing.o.type] && roomInfo()); }
   const o = !placing && selObj && findObj(selObj.id), sun = selObj && selObj.id === 'SUN'; ob.hidden = !o || mode === 'mon' || (sun && !state.set.sun.on); 
+  ob.toggleAttribute('data-sun', !!sun);
   if (!ob.hidden) { const isP = selObj.kind === 'prop', isS = selObj.kind === 'subj';
     $('#objName').textContent = sun ? '햇빛' : isS ? castLabel(selObj.k) : isP ? PROPS[o.type].name : lightLabel(o);
     document.querySelectorAll('#objBar [data-p]').forEach(b => b.hidden = !isP && !(isS && (b.id === 'oRotL' || b.id === 'oRotR')));
-    document.querySelectorAll('#objBar [data-sj]').forEach(b => b.hidden = !isS || (b.classList.contains('objlite') && !lite)); $('#oPose').setAttribute('aria-pressed', String(litePose)); $('#oWalk').setAttribute('aria-pressed', String(liteWalk)); if (isS) { const dog = castOf(selObj.k).who === 'dog';
-      $('#poseBar').hidden = pane === 'person' || (lite && !litePose);
-      $('#poseBar').innerHTML = Object.entries(POSES).filter(([p]) => !dog || p === 'stand' || p === 'sit').map(([p, v]) => `<button data-pose="${p}" aria-pressed="${(o.pose || 'stand') === p}">${v.name}</button>`).join('') + (rigCan(o) ? `<button data-rig>관절${rigOf(o) ? ' •' : ''}</button>` : '')
-        + (dog ? '' : '<i class="psep" aria-hidden="true"></i>' + Object.entries(EXPRS).map(([x, n]) => `<button data-expr="${x}" aria-pressed="${(o.expr || 'smile') === x}" title="표정">${n}</button>`).join('')); }
+    document.querySelectorAll('#objBar [data-sj]').forEach(b => b.hidden = !isS || (b.classList.contains('objlite') && !lite)); $('#oPose').setAttribute('aria-pressed', String(litePose)); $('#oExpr').hidden = !isS || !lite1 || castOf(selObj.k).who === 'dog'; $('#oExpr').setAttribute('aria-pressed', String(liteExpr)); if (lite1) $('#oWalk').hidden = true; $('#oEdit').hidden = lite1 && isS; $('#oRotT').textContent = isS ? '방향' : '돌리기'; $('#oWalk').setAttribute('aria-pressed', String(liteWalk)); if (isS) { const dog = castOf(selObj.k).who === 'dog';
+      $('#poseBar').hidden = pane === 'person' || (lite && !litePose && !liteExpr);
+      $('#poseBar').innerHTML = (liteExpr ? '' : Object.entries(POSES).filter(([p]) => !dog || p === 'stand' || p === 'sit').map(([p, v]) => `<button data-pose="${p}" aria-pressed="${(o.pose || 'stand') === p}">${v.name}</button>`).join('') + (rigCan(o) ? `<button data-rig>관절${rigOf(o) ? ' •' : ''}</button>` : ''))
+        + (dog || (lite1 && !liteExpr) ? '' : (liteExpr ? '' : '<i class="psep" aria-hidden="true"></i>') + Object.entries(EXPRS).map(([x, n]) => `<button data-expr="${x}" aria-pressed="${(o.expr || 'smile') === x}" title="표정">${n}</button>`).join('')); }
     $('#oEdit .lab').textContent = isP ? '크기' : '설정'; $('#oDel .lab').textContent = sun ? '끄기' : isS ? '빼기' : '삭제'; $('#oDel').hidden = isS && selObj.k === 'A';
     $('#oRotL').disabled = $('#oRotR').disabled = !!(isP && WALLED[o.type] && roomInfo()); ob.style.bottom = $('#app').classList.contains('vpm') ? '' : (cb.offsetHeight + 22) + 'px'; } // three views place it by the pane (app.css)
   // on a phone the person's joystick sits just above the object bar (and its pose row), never on top of them
@@ -3471,8 +3473,9 @@ $('#poseBar').addEventListener('click', e => { const o = selObj && findObj(selOb
   const b = e.target.closest('[data-pose]'); if (!b) return; setPose(o, b.dataset.pose); changed(true, true); });
 $('#oDel').onclick = () => { if (!selObj) return; if (selObj.kind === 'subj') { const k = selObj.k; selObj = null; toggleSub(k); syncBars(); return; } if (selObj.id === 'SUN') state.set.sun.on = false; else { const arr = selObj.kind === 'light' ? shotLights() : state.set.props, o = findObj(selObj.id), i = o ? arr.indexOf(o) : -1; if (i >= 0) arr.splice(i, 1); }
   selObj = null; changed(true, true); syncBars(); };
-let liteSel = null, litePose = false, liteWalk = false;
-$('#oPose').onclick = () => { litePose = !litePose; if (litePose) liteWalk = false; syncBars(); };
+let liteSel = null, litePose = false, liteWalk = false, liteExpr = false;
+$('#oPose').onclick = () => { litePose = !litePose; if (litePose) liteWalk = liteExpr = false; syncBars(); };
+$('#oExpr').onclick = () => { liteExpr = !liteExpr; if (liteExpr) litePose = liteWalk = false; syncBars(); };
 $('#oWalk').onclick = () => { liteWalk = !liteWalk; if (liteWalk) litePose = false; syncBars(); };
 $('#oClose').onclick = () => { selObj = null; syncSet(); syncBars(); renderWorld(); };
 // AC-style floor tiles and the footprint while placing or dragging a piece
@@ -3867,12 +3870,13 @@ function drawPip() {
   const cv = $('#pip'); if (mode === 'mon') { $('#camBar').style.maxWidth = ''; return; }
   if (cv.hidden) return; // not on screen (a camera pane shows the picture)
   const st = multi() || !$('#vf').clientWidth ? $('#worldwrap') : $('#vf'), asp = aspectV(), dpr = devicePixelRatio || 1; // three views: sized on the pane it sits in
-  let W = clamp(st.clientWidth * 0.3, 110, 300), H = W / asp; const mh = st.clientHeight * 0.34; if (H > mh) { H = mh; W = H * asp; }
+  let W = clamp(st.clientWidth * (document.documentElement.classList.contains('lite') ? 0.38 : 0.3), 110, 300), H = W / asp; const mh = st.clientHeight * 0.34; if (H > mh) { H = mh; W = H * asp; }
   W = Math.round(W); H = Math.round(H);
   if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
   $('#camBar').style.maxWidth = Math.max(120, st.clientWidth - W - 34) + 'px';
   const ctx = cv.getContext('2d'), s = cur(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   renderShot(ctx, W, H, s, { labels: false, move: false, lit: state.lit !== false, blur: state.blur, slot: 'pip' });
+  if (document.documentElement.classList.contains('lite')) { ctx.fillStyle = 'rgba(13,14,15,.82)'; ctx.fillRect(0, H - 20, W, 20); ctx.fillStyle = '#ECEDEE'; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('찍히는 화면', 8, H - 9.5); }
   cv.classList.toggle('bad', optics(s).tooClose);
 }
 $('#pip').onclick = () => setMode('mon');
@@ -4832,7 +4836,7 @@ function stripFold(fold) {
   try { localStorage.setItem('framecontis.strip', fold ? '0' : '1'); } catch (e) {}
   syncStripCur(); wsz = null; vsz = null; requestAnimationFrame(() => { fitApp(); renderAll(); });
 }
-function syncStripCur() { requestAnimationFrame(() => { const c = document.querySelector('#strip .card[aria-current="true"]'); if (c && phone.matches) try { c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }); const s = cur(); if (s) $('#stripCur').textContent = `S${String(state.sel + 1).padStart(2, '0')} · ${autoSize(s, optics(s)) || '—'} · ${fmt(s.f, s.f < 20 ? 1 : 0)}mm`;
+function syncStripCur() { requestAnimationFrame(() => { const c = document.querySelector('#strip .card[aria-current="true"]'); if (c && phone.matches) try { c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }); const s = cur(); if (s) $('#stripCur').textContent = `S${String(state.sel + 1).padStart(2, '0')} · ${(z => z ? document.documentElement.classList.contains('lite') ? SIZES[z].ko : z : '—')(autoSize(s, optics(s)))} · ${fmt(s.f, s.f < 20 ? 1 : 0)}mm`;
   document.querySelectorAll('#tl .tl-seg').forEach(b => b.setAttribute('aria-current', +b.dataset.i === state.sel)); } // the timeline marks the picked shot too
 $('#snav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(state.sel + +b.dataset.nav); });
 $('#stripToggle').onclick = () => stripFold(!$('.shots').classList.contains('folded'));
@@ -7396,11 +7400,16 @@ $('#scriptGo').onclick = () => { const b = parseScript($('#scriptText').value); 
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || (e.target.matches && e.target.matches('.numedit'))) return; for (const id of ['#callModal', '#scriptModal']) if (!$(id).hidden) { e.preventDefault(); e.stopImmediatePropagation(); $(id).hidden = true; } }, true);
 
 /* ---------- 간편 모드 on a phone: a quieter 3D view ----------
-   Only the view switch (folded to one button that opens to 3D · 모니터 · 탑), full screen and the camera preview stay on the
-   picture. Shot size and angle are already in the shot strip and the monitor readout; the camera tools live in the camera pane
+   Only the view switch (three pictures: 3D · 모니터 · 탑) and the camera preview stay on the picture; full screen and the
+   storyboard are in ☰, undo stays on the top bar. data-lite on a button is the word it carries here (the bridge reads it). Shot size and angle are already in the shot strip and the monitor readout; the camera tools live in the camera pane
    (the same buttons, by proxy); the compass shows only with the sun on. A lesson shows everything again, since it points at them. */
 function liteOn() { return uiMode === 'simple' && small() && $('#coach').hidden; }
-function syncLite() { const on = liteOn(); document.documentElement.classList.toggle('lite', on); startRender(); renderAll(); }
+function syncLite() { const on = liteOn(); document.documentElement.classList.toggle('lite', on); liteFold(on); startRender(); renderAll(); }
+// the shot strip starts as its one line here, until the person opens or folds it themselves (then their choice stands)
+function liteFold(on) { let kept = null; try { kept = localStorage.getItem('framecontis.strip'); } catch (e) {} if (kept === null) { $('.shots').classList.toggle('folded', on); $('#stripToggle').setAttribute('aria-expanded', !on); wsz = null; vsz = null; } syncStripCur(); }
+$('#appBoard').onclick = () => { appMenu(false); setView('board'); };
+$('#appFull').onclick = () => { appMenu(false); if (view !== 'edit') setView('edit'); setFull(true); };
+$('#shotSet').onclick = () => { shotMenu(false); openPane('shot'); };
 // the folded switch opens a short list with names (the icons alone mean little to someone new); each item presses the real one
 const MODE_HINT = { '3d': '세트를 둘러봐요', mon: '카메라에 찍히는 화면', top: '위에서 본 배치도' };
 new MutationObserver(syncLite).observe($('#coach'), { attributes: true, attributeFilter: ['hidden'] });
@@ -7427,8 +7436,8 @@ const startMonPane = () => multi() && vpCamPane() >= 0; // the monitor is alread
 var START = [
   { k: 'subj', t: '인물 옮기기', p: () => '3D에서 인물을 끌어 원하는 자리에 놓아요.' },
   { k: 'mon', t: '모니터 보기', p: () => startMonPane() ? '모니터 칸이 카메라에 찍히는 화면이에요. 카메라를 끌어 구도를 바꿔 봐요.' : `위의 ${phone.matches ? '화면 모양 ' : ''}「모니터」 단추로 카메라에 찍히는 화면을 봐요.` },
-  { k: 'shot', t: '샷 추가', p: () => '마음에 들면 「＋ 샷」으로 다음 컷을 더해요.' },
-  { k: 'board', t: '보드 보기', p: () => `${phone.matches ? '맨 위의 네 칸 모양 ' : ''}「보드」에서 컷들을 콘티처럼 모아 봐요.` } ];
+  { k: 'shot', t: '샷 추가', p: () => `마음에 들면 「${liteOn() ? '＋ 다음 컷' : '＋ 샷'}」으로 다음 컷을 더해요.` },
+  { k: 'board', t: '보드 보기', p: () => liteOn() ? '왼쪽 위 ☰ 메뉴의 「스토리보드」에서 컷들을 모아 봐요.' : `${phone.matches ? '맨 위의 네 칸 모양 ' : ''}「보드」에서 컷들을 콘티처럼 모아 봐요.` } ];
 function startLoad() { let raw = null; try { raw = localStorage.getItem(START_KEY); startSt = JSON.parse(raw || 'null'); } catch (e) {}
   if (!startSt || !Array.isArray(startSt.done)) { let seen = false; try { seen = ['previo.guide1', 'previo.start3', 'framecontis.tour2'].some(k => localStorage.getItem(k) != null); } catch (e) {}
     startSt = { done: [], off: seen }; if (seen) startSave(); } }

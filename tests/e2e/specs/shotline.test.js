@@ -7,8 +7,8 @@ test('phone: the folded shot strip is a line with the shot, + shot and play', { 
   for (const lite of [false, true]) {
     await p.evaluate(l => { const on = document.documentElement.classList.contains('lite'); if (on !== l) setUiMode(l ? "simple" : "pro", true); if (!document.querySelector('.shots').classList.contains('folded')) stripFold(true); }, lite); await p.waitForTimeout(500);
     const r = await p.evaluate(() => { const box = id => { const h = document.querySelector(`.ax-host[data-for="${id}"] button`) || document.getElementById(id), q = h.getBoundingClientRect(); return { w: q.width, h: q.height, mid: q.top + q.height / 2, hit: h.contains(document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2)) }; };
-      return { t: document.getElementById('stripCur').textContent, b: ['stripToggle', 'seqBtn', 'addBtn', 'shotMore'].map(box), wide: document.documentElement.scrollWidth <= innerWidth }; });
-    assert.match(r.t, /^S02 · \S+ · 35mm$/); assert.ok(r.wide);
+      const more = !document.documentElement.classList.contains('lite'); return { t: document.getElementById('stripCur').textContent, b: ['stripToggle', 'seqBtn', 'addBtn', ...(more ? ['shotMore'] : [])].map(box), wide: document.documentElement.scrollWidth <= innerWidth }; });
+    assert.match(r.t, lite ? /^S02 · 풀 샷 · 35mm$/ : /^S02 · \S+ · 35mm$/); assert.ok(r.wide);
     for (const x of r.b) { assert.ok(x.w >= 43.5 && x.h >= 43.5 && x.hit, JSON.stringify(r.b)); assert.ok(Math.abs(x.mid - r.b[0].mid) < 2, 'one line ' + JSON.stringify(r.b)); }
   }
   await p.evaluate(() => { cur().f = 50; renderAll(); updateCurrentCard(); }); assert.match(await p.textContent('#stripCur'), /50mm$/, 'follows the lens');

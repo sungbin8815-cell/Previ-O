@@ -9,12 +9,12 @@ const onPicture = p => p.evaluate(() => { const a = $('#stage').getBoundingClien
     if (b.top < a.top || b.bottom > a.bottom || b.left < a.left || b.right > a.right) return false;
     const t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return t && (e.contains(t) || t.contains(e)); }).map(e => e.id || e.getAttribute('aria-label') || e.textContent.trim().slice(0, 12)); });
 
-test('휴대폰 간편 모드: 3D 화면 위에는 보기 전환 · 전체 화면 · 미리보기만, 보기 전환은 프로와 같은 세 칸 단추', { timeout: 180_000 }, async () => {
+test('휴대폰 간편 모드: 3D 화면 위에는 보기 전환 · 미리보기만, 보기 전환은 프로와 같은 세 칸 단추', { timeout: 180_000 }, async () => {
   const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, false);
   await p.evaluate(() => { document.querySelectorAll('.toast').forEach(t => t.classList.remove('on')); }); await p.waitForTimeout(300);
   assert.ok(await p.evaluate(() => document.documentElement.classList.contains('lite')));
   const on = await onPicture(p), views = ['3D', '모니터', '탑']; // the view switch counts as one control
-  assert.ok(views.every(v => on.includes(v)) && on.filter(x => !views.includes(x)).length <= 3, 'few buttons on the picture: ' + on.join(', '));
+  assert.ok(views.every(v => on.includes(v)) && on.filter(x => !views.includes(x)).length <= 2, 'few buttons on the picture: ' + on.join(', '));
   assert.ok(await p.evaluate(() => !$('#stageInfo').offsetParent && !$('#camBar').offsetParent), 'shot chips and floating camera tools step aside');
   assert.deepEqual(await p.evaluate(() => [!!$('#modeOpen'), !!$('.ov-tl .astryx-segmented-control') && !!$('.ov-tl .astryx-segmented-control').offsetParent]), [false, true], 'one switch for both modes');
   const seg = await p.evaluate(() => [...document.querySelectorAll('.ov-tl .astryx-segmented-control-item')].map(e => e.getBoundingClientRect().height));
@@ -46,19 +46,22 @@ test('휴대폰 간편 모드: 고른 인물 · 가구는 이름 붙은 도구 �
   await pickA(p); await p.waitForTimeout(400);
   assert.deepEqual(await p.evaluate(() => [$('#poseBar').hidden, $('#movePad').hidden]), [true, true], 'only the bar at first');
   const bar = p.locator('#objBar');
-  for (const n of ['자세', '움직이기', '돌리기', '닫기']) assert.ok(await bar.getByRole('button', { name: n }).isVisible(), n);
+  for (const n of ['자세', '방향', '표정', '닫기']) assert.ok(await bar.getByRole('button', { name: n }).isVisible(), n);
+  assert.equal(await bar.getByRole('button').count(), 4, 'only what a person can do (A stays in the scene)');
   await bar.getByRole('button', { name: '자세' }).click(); await p.waitForTimeout(300);
   await p.locator('#poseBar [data-pose=sit]').click(); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => findObj('SUBJ_A').pose), 'sit');
-  await bar.getByRole('button', { name: '움직이기' }).click(); await p.waitForTimeout(300);
-  assert.deepEqual(await p.evaluate(() => [$('#poseBar').hidden, $('#movePad').hidden]), [true, false], 'one at a time');
-  assert.equal(await overlap(p, '#joy', '#objBar .toolbar'), false, 'the joystick stays off the bar');
+  assert.equal(await p.locator('#poseBar [data-expr]').count(), 0, 'faces have their own button');
+  await bar.getByRole('button', { name: '표정' }).click(); await p.waitForTimeout(300);
+  assert.deepEqual(await p.evaluate(() => [$('#poseBar').hidden, document.querySelectorAll('#poseBar [data-pose]').length]), [false, 0], 'one at a time');
+  await p.locator('#poseBar [data-expr=sad], #poseBar [data-expr]:nth-child(3)').first().click(); await p.waitForTimeout(200); assert.ok(await p.evaluate(() => findObj('SUBJ_A').expr));
+  const f0 = await p.evaluate(() => findObj('SUBJ_A').face); await bar.getByRole('button', { name: '방향' }).click(); await p.waitForTimeout(200); assert.notEqual(await p.evaluate(() => findObj('SUBJ_A').face), f0);
   await bar.getByRole('button', { name: '닫기' }).click(); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => selObj), null);
   await p.evaluate(() => { startPlace(Object.keys(PROPS).find(t => /sofa|chair|table/.test(t)) || Object.keys(PROPS)[0]); confirmPlace(); const o = state.set.props[state.set.props.length - 1]; selObj = { id: o.id, kind: 'prop' }; syncBars(); renderAll(); });
   await p.waitForTimeout(400);
   for (const n of ['돌리기', '옮기기', '크기', '복제', '삭제', '닫기']) assert.ok(await bar.getByRole('button', { name: n }).isVisible(), n);
-  assert.ok(await p.evaluate(() => { const t = $('#objBar .toolbar'); return t.scrollWidth <= t.clientWidth + 1 && t.getBoundingClientRect().height < 90; }), 'one row that fits');
+  assert.ok(await p.evaluate(() => { const t = $('#objBar .toolbar'); return t.scrollWidth <= t.clientWidth + 1 && t.getBoundingClientRect().height < 125; }), 'a name and one row that fits');
   assert.deepEqual(errs, []);
 });
 
@@ -78,20 +81,26 @@ test('휴대폰 프로 모드: 자세 줄 · 조이스틱은 누를 때만 열�
   assert.deepEqual(errs, []);
 });
 
-test('휴대폰 간편 모드: 위쪽 줄과 샷 줄이 짧아지고, 숨긴 기능은 샷 메뉴에서 쓴다', { timeout: 180_000 }, async () => {
+test('휴대폰 간편 모드: 위쪽 줄과 샷 줄이 짧아지고, 숨긴 기능은 ☰와 샷 메뉴에서 쓴다', { timeout: 180_000 }, async () => {
   const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, false);
   const vis = n => p.getByRole('button', { name: n, exact: true }).isVisible();
-  for (const n of ['다시 실행', '전체 재생 (P)', '현재 샷 복제', '현재 샷 삭제']) assert.equal(await vis(n), false, n + ' is folded away');
-  for (const n of ['앱 메뉴', '스토리보드', '실행 취소', '＋ 샷', '샷 메뉴']) assert.ok(await vis(n), n);
+  for (const n of ['다시 실행', '스토리보드', '샷 메뉴', '샷', '현재 샷 복제', '현재 샷 삭제']) assert.equal(await vis(n), false, n + ' is folded away');
+  for (const n of ['앱 메뉴', '실행 취소', '내보내기', '＋ 다음 컷', '카메라', '인물', '장소', '빛']) assert.ok(await vis(n), n);
+  const tabs = await p.evaluate(() => [...document.querySelectorAll('#rail .ax-rail button')].filter(x => x.offsetParent).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(x => x.querySelector('.ax-rail-t').textContent.trim())); assert.deepEqual(tabs, ['카메라', '인물', '장소', '빛']);
+  await p.click('#stripToggle'); await p.waitForTimeout(300); // the line opens to the shots and their menu
   const menu = async item => { await p.getByRole('button', { name: '샷 메뉴' }).click(); await p.getByRole('menuitem', { name: item }).click(); await p.waitForTimeout(300); };
   await menu('이 샷 복제'); assert.equal(await p.evaluate(() => state.shots.length), 2);
   assert.equal(await p.evaluate(() => $('#shotMenu').hidden), true, 'the menu closes after a choice');
   await menu('이 샷 삭제'); assert.equal(await p.evaluate(() => state.shots.length), 1);
   await p.getByRole('button', { name: '실행 취소', exact: true }).click(); await p.waitForTimeout(300);
   assert.ok(await vis('다시 실행'), 'redo shows once there is something to redo');
-  await p.getByRole('button', { name: '스토리보드', exact: true }).click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => view), 'board');
-  await p.getByRole('button', { name: '스토리보드', exact: true }).click(); await p.waitForTimeout(300); // and back
-  assert.equal(await p.evaluate(() => view), 'edit');
+  const app = async item => { await p.getByRole('button', { name: '앱 메뉴' }).click(); await p.getByRole('menuitem', { name: item, exact: true }).click(); await p.waitForTimeout(400); };
+  await app('스토리보드'); assert.equal(await p.evaluate(() => view), 'board');
+  assert.ok(await p.evaluate(() => { const e = document.querySelector('.ax-host[data-for="exportBtn"] button').getBoundingClientRect(); return e.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; }), 'the bar still fits');
+  await p.getByRole('button', { name: '편집', exact: true }).click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => view), 'edit');
+  await app('전체 화면'); assert.equal(await p.evaluate(() => $('#app').classList.contains('fullscr')), true);
+  await p.getByRole('button', { name: '전체 화면 끝내기' }).click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => $('#app').classList.contains('fullscr')), false);
+  await menu(/샷 설정/); assert.equal(await p.evaluate(() => pane), 'shot'); await p.evaluate(() => openPane(null));
   await p.getByRole('button', { name: '샷 메뉴' }).click(); await p.mouse.click(200, 300); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => $('#shotMenu').hidden), true, 'a tap elsewhere closes it');
   assert.deepEqual(errs, []);
@@ -109,11 +118,11 @@ test('「처음 시작하기」는 닫을 수 있고, 닫은 기록이 남는다
 test('휴대폰 간편 모드 점검 반영: 큰 버튼, 렌즈 먼저, 메뉴 하나(☰), 정리된 내보내기, 쉬운 말', { timeout: 180_000 }, async () => {
   const { b, p, errs } = await open({ device: 'iPhone SE (3rd gen)' }); after(() => b.close()); await blank(p, false);
   const size = id => p.evaluate(id => { const r = document.querySelector(`.ax-host[data-for="${id}"] .astryx-button`).getBoundingClientRect(); return Math.min(r.width, r.height) >= 44; }, id);
-  for (const id of ['appMenuBtn', 'undoBtn', 'topBoard', 'exportBtn', 'addBtn', 'shotMore']) assert.ok(await size(id), id + ' is at least 44px');
+  for (const id of ['appMenuBtn', 'undoBtn', 'exportBtn', 'seqBtn', 'addBtn']) assert.ok(await size(id), id + ' is at least 44px');
   assert.equal(await p.evaluate(() => !!document.querySelector('#navMore, #moreSheet')), false, 'no 더보기: the app tools are in ☰');
   await p.locator('.bar .ax-host[data-for="appMenuBtn"] button').click(); await p.waitForTimeout(300);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#appMenu button')].filter(x => x.getBoundingClientRect().width).map(x => x.textContent.trim())),
-    ['기능 검색', '홈으로', '프로 모드로 바꾸기 (렌즈 · 노출 · 장비)', '파일 가져오기', '튜토리얼', '조작키 보기 (?)', '처음부터 새로 시작', '최신 버전 확인'], 'no 포커스 연습 in 간편; no 프로 tools');
+    ['기능 검색', '스토리보드', '전체 화면', '홈으로', '프로 모드로 바꾸기 (렌즈 · 노출 · 장비)', '파일 가져오기', '튜토리얼', '조작키 보기 (?)', '처음부터 새로 시작', '최신 버전 확인'], 'no 포커스 연습 in 간편; no 프로 tools');
   await p.locator('#resetBtn').click(); await p.waitForTimeout(100);
   assert.deepEqual(await p.evaluate(() => [$('#resetBtn').textContent, !$('#appMenu').hidden]), ['모두 지울까요? 한 번 더', true], 'wiping asks twice, in the menu');
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
@@ -124,10 +133,10 @@ test('휴대폰 간편 모드 점검 반영: 큰 버튼, 렌즈 먼저, 메뉴 �
   await p.evaluate(() => $('#drawerClose').click()); await p.evaluate(() => $('#modeSeg [data-mode=mon]').click()); await p.waitForTimeout(700);
   assert.deepEqual(await p.evaluate(() => [$('#monInfo').textContent, $('#hudB').textContent, $('.mp-u').innerText.replace(/\s/g, ''), $('.mp-d').innerText.replace(/\s/g, '')]), ['', '', '↑위', '↓아래']);
   await p.evaluate(() => $('#modeSeg [data-mode="3d"]').click()); await p.waitForTimeout(300);
-  await p.getByRole('button', { name: '내보내기 · 공유' }).click(); await p.waitForTimeout(300);
+  await p.getByRole('button', { name: '내보내기', exact: true }).click(); await p.waitForTimeout(300);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#xMenu button')].filter(x => x.getBoundingClientRect().width).map(x => x.id)), ['aiBtn', 'copyBtn', 'csvBtn', 'printBtn', 'callBtn', 'shareLinkBtn', 'expFileBtn', 'shareFileBtn']);
   await p.keyboard.press('Escape'); await p.mouse.click(200, 400); await p.waitForTimeout(200);
-  await p.getByRole('button', { name: '샷 메뉴' }).click(); await p.waitForTimeout(300);
+  await p.click('#stripToggle'); await p.waitForTimeout(300); assert.ok(await size('shotMore')); await p.getByRole('button', { name: '샷 메뉴' }).click(); await p.waitForTimeout(300);
   assert.ok(await p.locator('#shotMenu').getByRole('menuitem', { name: '대본으로 컷 만들기' }).isVisible());
   assert.deepEqual(errs, []);
 });
