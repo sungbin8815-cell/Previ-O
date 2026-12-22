@@ -4649,7 +4649,7 @@ function buildStrip() {
 function updateCurrentCard() { const el = $(`.card[data-id="${cur().id}"]`); if (!el) return buildStrip();
   drawThumb(el.querySelector('canvas'), cur()); el.querySelector('.m').innerHTML = cardMeta(cur());
   // the 180° verdict of every shot can change with this one (the reference shot, or the people), so refresh all the badges
-  state.shots.forEach(s => { const c = $(`.card[data-id="${s.id}"] .m`); if (c && s !== cur()) c.innerHTML = cardMeta(s); }); updateSum(); }
+  state.shots.forEach(s => { const c = $(`.card[data-id="${s.id}"] .m`); if (c && s !== cur()) c.innerHTML = cardMeta(s); }); updateSum(); syncStripCur(); }
 // wide screens: a timeline over the shot list — each shot as long as it lasts, a ruler in seconds, and a playhead (moves while playing)
 function syncTimeline() { const tl = $('#tl'); if (!tl || !wide.matches) return; const total = state.shots.reduce((a, s) => a + Math.max(1, s.dur || 3), 0) || 1;
   const step = total > 120 ? 30 : total > 40 ? 10 : 5, ticks = []; for (let t = step; t < total; t += step) ticks.push(`<i class="tl-tick" style="left:${t / total * 100}%"><span>${mmss(t)}</span></i>`);
@@ -4827,7 +4827,7 @@ function stripFold(fold) {
   try { localStorage.setItem('framecontis.strip', fold ? '0' : '1'); } catch (e) {}
   syncStripCur(); wsz = null; vsz = null; requestAnimationFrame(() => { fitApp(); renderAll(); });
 }
-function syncStripCur() { requestAnimationFrame(() => { const c = document.querySelector('#strip .card[aria-current="true"]'); if (c && phone.matches) try { c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }); $('#stripCur').textContent = `S${String(state.sel + 1).padStart(2, '0')} / ${state.shots.length}컷`;
+function syncStripCur() { requestAnimationFrame(() => { const c = document.querySelector('#strip .card[aria-current="true"]'); if (c && phone.matches) try { c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }); const s = cur(); if (s) $('#stripCur').textContent = `S${String(state.sel + 1).padStart(2, '0')} · ${autoSize(s, optics(s)) || '—'} · ${fmt(s.f, s.f < 20 ? 1 : 0)}mm`;
   document.querySelectorAll('#tl .tl-seg').forEach(b => b.setAttribute('aria-current', +b.dataset.i === state.sel)); } // the timeline marks the picked shot too
 $('#snav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(state.sel + +b.dataset.nav); });
 $('#stripToggle').onclick = () => stripFold(!$('.shots').classList.contains('folded'));

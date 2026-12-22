@@ -477,7 +477,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
 .stog svg{transition:transform .2s} .shots:not(.folded) .stog svg{transform:rotate(180deg)}
 .stog span{display:none} .shots.folded .stog span{display:inline}
 .shots.folded{padding-top:4px;padding-bottom:4px}
-.shots.folded .strip,.shots.folded .sl,.shots.folded .stools > :not(#addBtn){display:none}
+.shots.folded .strip,.shots.folded .sl,.shots.folded .stools > :not(#addBtn,#seqBtn){display:none}
 .shots.folded .stools{margin-left:auto}
 .snav{display:none;gap:4px} .shots.folded .snav{display:inline-flex}
 .snav button{width:36px;height:32px;font-size:var(--fs-3);color:var(--ink2)}
@@ -1173,7 +1173,7 @@ details.fold[open]{display:flex;flex-direction:column;gap:12px}
 .ebox.fold.shut{gap:0;padding-top:8px;padding-bottom:8px} .ebox.fold.shut > :not(h4){display:none!important}
 .ebox{background:var(--raise);border:0}
 .ef select,.efi{border:1px solid transparent;background:var(--raise)}
-/* ---------- 3D workspace on phones: slimmer toolbar; the shot strip folds away to a single arrow ---------- */
+/* ---------- 3D workspace on phones: slimmer toolbar; the shot strip folds down to one line ---------- */
 @media (max-width:719px) and (orientation:portrait),(max-width:519px){
   .bar{padding-top:4px;padding-bottom:4px;min-height:0}
   .title-in{padding-top:0;padding-bottom:0;line-height:1.25}
@@ -1181,11 +1181,10 @@ details.fold[open]{display:flex;flex-direction:column;gap:12px}
   .hist .btn.icon,#exportBtn{min-height:40px;min-width:40px}
   .shots{min-height:52px;padding-top:4px;padding-bottom:4px}
   .card{height:44px}
-  .shots.folded{min-height:0;height:24px;padding:0;gap:0;border-top:1px solid var(--line);justify-content:center}
-  .shots.folded > :not(.stog){display:none!important}
-  .shots.folded .stog{width:100%;height:24px;min-height:0;border-radius:0;background:transparent;justify-content:center;padding:0;color:var(--ink2)}
-  .shots.folded .stog span{display:none}
-  .shots.folded .stog svg{width:18px;height:18px}
+  /* folded: one 44px line that still says which shot this is, adds one, plays and opens the shot menu */
+  .shots.folded{border-top:1px solid var(--line)} .shots.folded .snav{display:none}
+  .shots.folded .stog{flex:1;min-width:0;min-height:44px;justify-content:flex-start;background:transparent;padding:0 8px;color:var(--ink)}
+  .shots.folded .stog svg{flex:none;width:18px;height:18px} .shots.folded .stog span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 /* first-run guide: skip and next side by side */
 .coach-btns{display:flex;justify-content:flex-end;gap:8px} .coach-btns [hidden]{display:none}
@@ -1395,13 +1394,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .vplay{display:none}
 @media (min-width:1000px) and (min-height:560px){ .vplay{display:inline-flex} }
 /* ---------- desktop workspace (step 3) ---------- */
-.shots .tlview{margin-left:auto;flex:none}
-/* storyboard view on anything but a phone (phones have their own board tab): the timeline bar stays, holding only the edit / storyboard switch, so there is always a way back */
-@media (min-width:720px),(orientation:landscape) and (min-width:520px){ @media (min-height:521px),(orientation:portrait),(max-width:519px){
-  .app.boarding .shots{display:flex!important;grid-column:1/-1;grid-row:3/4} .app.boarding .shots > :not(.tlview):not(.ax-host){display:none!important}
-  .app.boarding .shots > .ax-host:not(:has(+ .tlview)){display:none!important}
-  .app.boarding .boardov{grid-row:2/3}
-} }
+.tlview{flex:none}
 /* tool palette: computer only; phones keep their own layout */
 .palette{display:none} .tlhead,.tlresize,.insptarget{display:none}
 @media (min-width:1000px) and (min-height:560px){
@@ -2096,7 +2089,7 @@ html.lite #objBar .ax-host > *,html.lite #placeBar .ax-host > *{flex-direction:c
 /* 간편 on a phone: a shorter top bar and shot strip (the rest is in the shot ⋯ menu, 더보기 and the app menu) */
 .shotmore{display:none}
 html.lite .shotmore{display:inline-flex}
-html.lite :is(#seqBtn,#dupBtn,#delBtn,#redoBtn:disabled){display:none} /* 보드 stays on the phone's top bar in both modes */
+html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled),html.lite .shots:not(.folded) #seqBtn{display:none} /* 보드 stays on the phone's top bar in both modes */
 /* 대본→컷 sits on the shot row of a wide screen; a phone has it in the shot menu (⌃) */
 .shotmenu [data-go="#scriptBtn"]{display:none}
 @media (max-width:719px) and (orientation:portrait),(max-width:519px){ #scriptBtn,.ax-host[data-for="scriptBtn"]{display:none!important} .shotmenu [data-go="#scriptBtn"]{display:flex} }
@@ -2139,7 +2132,7 @@ html.startopen .toast{top:auto;bottom:calc(140px + env(safe-area-inset-bottom,0p
   /* 1. what a finger presses is at least 44px: the top bar buttons, ＋ 샷 and the shot menu */
   @media (max-width:719px) and (orientation:portrait),(max-width:519px){
     .bar .ax-host:is([data-for="appMenuBtn"],[data-for="undoBtn"],[data-for="redoBtn"],[data-for="topBoard"],[data-for="exportBtn"]) .astryx-button{min-width:44px;min-height:44px;margin-block:-3px}
-    .shots .ax-host:is([data-for="addBtn"],[data-for="shotMore"]) .astryx-button{min-width:44px;min-height:44px}
+    .shots .ax-host:is([data-for="seqBtn"],[data-for="addBtn"],[data-for="shotMore"]) .astryx-button{min-width:44px;min-height:44px}
   }
   /* 2. 간편 on a phone: the camera sheet opens on the lens; its tool row comes after */
   html.lite .pane[data-pane="cam"] .ctools{order:2}
@@ -2174,7 +2167,7 @@ html:not(.simple) .app.docked .ctools{padding-right:44px}
   /* phone monitor: the lens chip would cover the FPS / SHUTTER / IRIS line */
   .stage[data-mode="mon"] #stageInfo{display:none}
   html:not(.simple) .shotmore{display:inline-flex}
-  html:not(.simple) :is(#seqBtn,#dupBtn,#delBtn){display:none}
+  html:not(.simple) :is(#dupBtn,#delBtn,.shots:not(.folded) #seqBtn){display:none}
   html:not(.simple) #objBar #objName{flex:0 1 auto;max-width:96px;overflow:hidden;text-overflow:ellipsis}
 }
 /* ---------- 프로 간편화 2 (2026-12): short shot picker, one bottom row, one 「표시」 ---------- */
@@ -2296,7 +2289,7 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 @media (any-pointer:coarse){
   /* (a) 기존 보정을 레이어 밖으로 */
   .bar .ax-host:is([data-for="appMenuBtn"],[data-for="undoBtn"],[data-for="redoBtn"],[data-for="topBoard"],[data-for="exportBtn"]) .astryx-button{min-width:44px;min-height:44px;margin-block:-3px}
-  .shots .ax-host:is([data-for="addBtn"],[data-for="shotMore"]) .astryx-button{min-width:44px;min-height:44px}
+  .shots .ax-host:is([data-for="seqBtn"],[data-for="addBtn"],[data-for="shotMore"]) .astryx-button{min-width:44px;min-height:44px}
 
   /* (b) 붙은 대상: 보이는 36 + 간격 8 + 누름 44 */
   #quickBar,#quickBar .qg{gap:8px}
@@ -2331,7 +2324,6 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
   .sunbtn,.cname{min-height:44px}
   .dur button{width:44px;height:44px}
   .axchk{min-height:44px}
-  .shots.folded .stog{min-height:44px}
 }
 
 /* 9. [폰-5] 포커스 연습 "나가기" */
