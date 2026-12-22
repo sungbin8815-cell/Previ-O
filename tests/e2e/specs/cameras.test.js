@@ -15,7 +15,7 @@ test('카메라: brands first, then the model and mode; browsing a brand keeps t
   assert.equal(await p.evaluate(() => new Set(SENSORS.map(x => x.id)).size === SENSORS.length), true, 'ids are unique');
   assert.equal(await p.evaluate(() => SENSORS[0].id), 'ff', 'a new project starts on 36×24');
   // the tab is called 카메라 now
-  assert.equal(await p.evaluate(() => document.querySelector('.pane[data-pane="cam"] .ptabs [data-tab="fmt"] [data-pro]').textContent), '카메라');
+  assert.equal(await p.evaluate(() => document.querySelector('.pane[data-pane="cam"] .ptabs [data-tab="shoot"] [data-pro]').textContent), '촬영');
   // browsing Sony shows its shelves and does not change the camera
   await p.evaluate(() => { const s = $('#camBrand'); s.value = 'Sony'; s.dispatchEvent(new Event('change')); }); await p.waitForTimeout(400);
   assert.deepEqual(await p.evaluate(() => [SENSOR().id, $('#sensorSel').value, [...$('#sensorSel').querySelectorAll('optgroup')].map(g => g.label)]), ['ff', '', ['시네마 라인', '알파 풀프레임', '알파 APS-C']]);

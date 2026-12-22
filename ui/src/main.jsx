@@ -284,7 +284,7 @@ function App() {
     const mo = new MutationObserver(recs => { let now = false;
       for (const r of recs) {
         const t = r.target.nodeType === 1 ? r.target : r.target.parentElement; if (!t || t.closest('.ax-host, #ax-root, .ax-c1-x')) continue;
-        if (r.type === 'attributes' && (t === document.body || t === document.documentElement || t.matches('.drawer, .ptab, .app, #rail, .bar, .stage, .shots, .ov, .toolbar, [data-pane]'))) { all = true; kick(); continue; }
+        if (r.type === 'attributes' && (t === document.body || t === document.documentElement || t.matches('.drawer, .ptab, .csub, .app, #rail, .bar, .stage, .shots, .ov, .toolbar, [data-pane]'))) { all = true; kick(); continue; }
         const o = owner(t); if (o) { dirty.add(o); kick(); continue; }
         if (r.type === 'childList' && ([...r.addedNodes].some(touches) || [...r.removedNodes].some(n => n.nodeType === 1 && (reg.has(n) || touches(n))))) { now = true; continue; }
         if (r.type === 'attributes' && r.attributeName === 'hidden' && touches(t)) { all = true; kick(); }

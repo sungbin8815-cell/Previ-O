@@ -27,8 +27,8 @@ test('unavailable things are left out', { timeout: 180_000 }, async () => {
   assert.ok(!all.includes('shot:prev'), 'first shot: no previous');
   assert.ok(!all.some(id => id.startsWith('tab:rig:')), 'simple mode: no rig panel');
   assert.ok(!all.includes('tab:cam:focus'), 'simple mode: no pro-only tab');
-  assert.ok(all.includes('tab:cam:fmt'));
-  assert.equal(await p.evaluate(() => cmdItems().find(x => x.id === 'tab:cam:fmt').name), '카메라 › 화면비');
+  assert.ok(all.includes('tab:cam:shoot'));
+  assert.equal(await p.evaluate(() => cmdItems().find(x => x.id === 'tab:cam:shoot').name), '카메라 › 렌즈 · 화면비');
 });
 
 test('recent keeps the last five, newest first', { timeout: 180_000 }, async () => {
@@ -54,7 +54,7 @@ test('ctrl+K opens it, typing filters, enter runs the first match', { timeout: 1
   await p.keyboard.press('Enter'); await p.waitForTimeout(400);
   assert.equal(await shown(p), false);
   assert.equal(await p.evaluate(() => pane), 'cam');
-  assert.equal(await p.evaluate(() => document.querySelector('.pane[data-pane="cam"] .ptabs button[data-tab="focus"]').getAttribute('aria-pressed')), 'true');
+  assert.equal(await p.evaluate(() => document.querySelector('.pane[data-pane="cam"]  #camVals [data-cv="focus"]').getAttribute('aria-pressed')), 'true');
   assert.deepEqual(errs, []);
 });
 

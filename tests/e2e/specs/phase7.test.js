@@ -66,8 +66,7 @@ test('4. the lens changes from the panel and the picture follows', { timeout: 24
 
 test('5. focus: target, manual ring, and the distance in the panel', { timeout: 240_000 }, async () => {
   const { p, errs } = await start();
-  await p.click('#drawer .psh[data-sec="cam:focus"]').catch(() => {}); await p.waitForTimeout(300);
-  await p.evaluate(() => { const h = document.querySelector('#drawer .psh[data-sec="cam:focus"]'); if (h && h.getAttribute('aria-expanded') === 'false') h.click(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'shoot'); }); await p.click('#camVals [data-cv="focus"]'); await p.waitForTimeout(300);
   await p.click('#focusSeg [data-fo="M"]'); await p.waitForTimeout(300);
   assert.equal((await shot(p)).focus, 'M');
   const d0 = await p.evaluate(() => focusDist(cur())); await nudge(p, '#fdRange', 'PageUp', 3);

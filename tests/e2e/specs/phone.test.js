@@ -35,7 +35,8 @@ test('portrait panel floats low over the picture, just above the bottom bar', { 
   const { p } = await phoneStart(PORT);
   await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('cam'); }); await p.waitForTimeout(500);
   const d = await rectOf(p, '#drawer'), rail = await rectOf(p, '#rail');
-  assert.ok(rail.t - d.b >= 0 && rail.t - d.b <= 8, JSON.stringify([d, rail])); assert.ok(d.h <= 210, 'a low panel ' + d.h);
+  assert.ok(rail.t - d.b >= 0 && rail.t - d.b <= 8, JSON.stringify([d, rail])); assert.ok(d.h <= 290, 'a low panel ' + d.h); // the camera's: its values and one dial
+  await p.evaluate(() => openPane('light')); await p.waitForTimeout(400); assert.ok((await rectOf(p, '#drawer')).h <= 210, 'the others stay lower');
   assert.equal(await p.evaluate(() => $('#app').dataset.sheet), 'peek');
   await p.screenshot({ path: path.join(OUT, 'ph7-port-sheet.png') });
 });
@@ -127,12 +128,12 @@ test('upright, a panel floats small over the picture and keeps its size; all of 
     await p.evaluate(pn => openPane(pn), pn); await p.waitForTimeout(400);
     const st = await box('#stage'), d = await box('#drawer');
     assert.deepEqual([st.t, st.h], [s0.t, s0.h], pn + ': the picture keeps its size');
-    const rail = await box('#rail'); assert.ok(d.h <= 260 && d.b <= rail.t && d.t > st.t, pn + ': the panel sits small over the picture ' + JSON.stringify(d));
+    const rail = await box('#rail'); assert.ok(d.h <= (pn === 'cam' ? 290 : 260) && d.b <= rail.t && d.t > st.t, pn + ': the panel sits small over the picture ' + JSON.stringify(d));
   }
   // the whole panel is reachable: every sub-tab of the camera shows its controls inside the small sheet
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
   for (const t of ['lens', 'focus', 'expo', 'dist', 'fmt']) { await p.evaluate(t => paneTab('cam', t), t); await p.waitForTimeout(200);
-    assert.ok(await p.evaluate(t => { const e = document.querySelector(`.pane[data-pane="cam"] .ptab[data-tab="${t}"]`); return !e.hidden; }, t), t); }
+    assert.ok(await p.evaluate(t => { const e = document.querySelector(`.pane[data-pane="cam"] [data-tab="${t}"]:is(.ptab,.csub)`); return !e.hidden; }, t), t); }
   assert.equal(await p.evaluate(() => !!document.getElementById('mbFull') || !!document.getElementById('dhMini')), false, 'no 전체 / 작게');
   assert.deepEqual(r.errs, []);
 });

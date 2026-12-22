@@ -3785,7 +3785,7 @@ function sizeView() {
   const st = $('#vf'), cv = $('#view'), asp = aspectV(), dpr = devicePixelRatio || 1;
   // phone: full width, with room for the move pad underneath.
   // with a panel open on a phone, the monitor moves into the space the panel leaves, so lens and exposure changes show at once
-  const dr = $('#drawer'), dock = phone.matches && !dr.hidden, dh = 0; // the panel no longer covers the stage on phones: it has its own space
+  const dr = $('#drawer'), dock = phone.matches && !dr.hidden, dh = dock ? Math.max(0, st.getBoundingClientRect().bottom - dr.getBoundingClientRect().top) : 0; // what the sheet covers
   $('#app').classList.toggle('mondock', dock); // not 'dock': that is the floating window's class (.dock is position:fixed)
   // the frame is as large as the stage allows at the shot's aspect ratio; the controls float over the edges
   // the readouts (shot, lens, focus, depth of field…) run in a strip above and one below the picture, never on it: keep room for both
@@ -3797,9 +3797,12 @@ function sizeView() {
   const fcPad = showFC && !phone.matches && !dock ? 2 * 84 : 0;
   let W = Math.min(maxW, st.clientWidth - fcPad), H = W / asp; if (H > maxH) { H = maxH; W = H * asp; }
   const lift = (19 - 25) / 2; // a taller line above than below: shift so the picture stays centred between them
-  const tf = `translateY(${-(dh / 2) - lift}px)`; $('#vfbox').style.transform = tf; $('#vfbox').dataset.t = tf;
-  W = Math.floor(Math.max(80, W)); H = Math.floor(Math.max(50, H));
+    W = Math.floor(Math.max(80, W)); H = Math.floor(Math.max(50, H));
   cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; $('#vfbox').style.width = W + 'px';
+  // the picture stays where it is unless the sheet would cover its foot: then it goes up just that much
+  const box = $('#vfbox'); let tf = `translateY(${-lift}px)`; box.style.transform = tf;
+  if (dh) { const over = Math.ceil(cv.getBoundingClientRect().bottom - dr.getBoundingClientRect().top); if (over > 0) box.style.transform = tf = `translateY(${-lift - over}px)`; }
+  box.dataset.t = tf;
   return { W, H, dpr };
 }
 let vsz = null, hudForms = null;
@@ -4538,7 +4541,7 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
   syncAxis(s); syncOrder(); syncTech();
   if (act !== $('#title')) $('#title').value = state.title;
   syncSensorSel();
-  syncExposure(); syncSet();
+  syncExposure(); syncCamVals(); syncSet();
 }
 
 /* ---------- moves / fields ---------- */
@@ -5277,11 +5280,27 @@ function renderAll() { boardGen++; syncTlHead(); if (refURL) refPlace(); if (kf 
 function paneTab(p, t) { pickSheet(false);
   const sec = document.querySelector(`.pane[data-pane="${p}"]`); if (!sec || !sec.querySelector('.ptabs')) return;
   const ok = b => b && !(b.hasAttribute('data-pro') && !isPro()), first = [...sec.querySelectorAll('.ptabs button')].find(ok);
-  t = t || paneTabSel[p]; if (!ok(sec.querySelector(`.ptabs button[data-tab="${t}"]`))) t = first.dataset.tab; paneTabSel[p] = t; // a pro-only tab never stays open in 간편 모드
-  sec.querySelectorAll('.ptabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === t));
-  sec.querySelectorAll('.ptab').forEach(x => x.hidden = x.dataset.tab !== t);
+  t = t || paneTabSel[p]; if (!ok(sec.querySelector(`.ptabs button[data-tab="${secOf(p, t)}"]`))) t = first.dataset.tab;
+  if (p === 'cam') { if (t === 'shoot') t = camPartOf(camCv); if (CAM_PART[t]) { if (!isPro() && t !== 'fmt') t = 'lens'; if (camPartOf(camCv) !== t) camCv = CAM_PART[t]; camPart(); } }
+  const box = secOf(p, t); paneTabSel[p] = t; // a pro-only tab never stays open in 간편 모드
+  sec.querySelectorAll('.ptabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === box));
+  sec.querySelectorAll('.ptab').forEach(x => x.hidden = x.dataset.tab !== box);
   if (inspReady && pane) inspShow(p, t);
 }
+// 촬영: which value has the control (간편 shows the lens and the picture shape together, with no board)
+function camPart() { const pro = isPro(), part = camPartOf(camCv); if (camCv !== 'fmt') camCvLast = camCv;
+  document.querySelectorAll('.csub').forEach(x => x.hidden = pro ? x.dataset.tab !== part : !['lens', 'fmt'].includes(x.dataset.tab));
+  document.querySelectorAll('.csub [data-v]').forEach(x => x.hidden = part === 'expo' && !x.dataset.v.split(' ').includes(camCv));
+  $('#camVals').hidden = part === 'fmt'; document.querySelectorAll('#camVals [data-cv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cv === camCv));
+  $('#camSetup').setAttribute('aria-expanded', part === 'fmt'); $('#camSetup em').textContent = part === 'fmt' ? '접기' : '바꾸기'; }
+function camValue(v) { camCv = v; paneTabSel.cam = camPartOf(v); camPart(); renderAll(); } // the focus planes in 3D come and go with 초점
+$('#camVals').addEventListener('click', e => { const b = e.target.closest('[data-cv]'); if (b) camValue(b.dataset.cv); });
+$('#camSetup').onclick = () => { camValue(camCv === 'fmt' ? camCvLast : 'fmt'); if (inspX) inspScrollTo(document.querySelector('.psh[data-sec="cam:shoot"]')); else $('#drawer .db').scrollTop = 0; }; // what opens or comes back starts at its top
+function syncCamVals() { const s = cur(), set = (k, t) => { const b = $(`#camVals [data-cv="${k}"] b`); if (b.textContent !== t) b.textContent = t; };
+  set('lens', $('#fOut').textContent); set('iris', $('#nOut').textContent); set('focus', `${s.focus === 'AF' ? 'AF' : 'MF'} ${$('#fdOut').textContent.split(' · ')[0]}`);
+  set('sh', `1/${shutterSpeed(s.shutter ?? 180)}`); set('iso', String(s.iso ?? 800)); set('nd', s.nd ? (s.nd * 0.3).toFixed(1) : '없음'); set('wb', `${s.wb || 5600}K`);
+  $('#camVals [data-cv="iso"] small').textContent = $('#isoLab').textContent;
+  const t = [SENSOR().name.replace(/\s*\(.*\)$/, ''), KIT().id === 'free' ? '자유 렌즈' : KIT().name, state.aspect, `${fpsNow()}fps`].join(' · '), l = $('#camSetup span'); if (l.textContent !== t) l.textContent = t; }
 document.querySelectorAll('.ptabs').forEach(tb => tb.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const p = tb.closest('.pane').dataset.pane; paneTab(p, b.dataset.tab);
   if (p === 'cam' && mode !== 'mon') renderWorld(); })); // the focus planes in 3D show with the focus tab
 document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane));
@@ -5290,7 +5309,8 @@ let pane = null;
 const deskQ = matchMedia('(min-width: 1000px) and (min-height: 560px)'), inspOn = () => deskQ.matches && !phone.matches;
 let inspFocus = null, inspFocusSel = false, inspCol = new Set(); try { inspCol = new Set(JSON.parse(localStorage.getItem('previo.inspcol') || '[]')); } catch (e) {}
 // sections open and close one by one; opening one leaves the others as they are. Each view remembers what is open.
-let inspOpenK = { cam: ['cam:dist', 'cam:lens'], light: ['light:placed', 'light:add'], set: ['set:room'], person: ['person:cast'], shot: ['shot:move'] }; try { inspOpenK = { ...inspOpenK, ...JSON.parse(localStorage.getItem('previo.inspopen3') || '{}') }; } catch (e) {}
+let inspOpenK = { cam: ['cam:dist', 'cam:shoot'], light: ['light:placed', 'light:add'], set: ['set:room'], person: ['person:cast'], shot: ['shot:move'] }; try { inspOpenK = { ...inspOpenK, ...JSON.parse(localStorage.getItem('previo.inspopen3') || '{}') }; } catch (e) {}
+inspOpenK.cam = [...new Set(openList(inspOpenK.cam).map(k => 'cam:' + secOf('cam', k.slice(4))))]; // remembered before 렌즈 · 초점 · 노출 · 카메라 became one
 // a folding header at the top of every section (and of the rig panel, which has no tabs)
 document.querySelectorAll('.pane[data-pane]').forEach(sec => { const p = sec.dataset.pane, tabs = [...sec.querySelectorAll('.ptabs button[data-tab]')];
   const mk = (key, label, host) => { const h = document.createElement('button'); h.type = 'button'; h.className = 'psh'; h.dataset.sec = key; h.textContent = label; const c = inspCol.has(key); h.setAttribute('aria-expanded', !c); host.classList.toggle('pcollapsed', c); host.prepend(h); };
@@ -5298,8 +5318,8 @@ document.querySelectorAll('.pane[data-pane]').forEach(sec => { const p = sec.dat
   tabs.forEach(b => { const el = sec.querySelector(`.ptab[data-tab="${b.dataset.tab}"]`); if (el) mk(`${p}:${b.dataset.tab}`, cmdLabel(b), el); }); });
 // scroll the inspector itself (scrollIntoView would also move the page, which must never scroll)
 function inspScrollTo(h) { const db = $('#drawer .db'); if (!db || !h) return; db.scrollTop += h.getBoundingClientRect().top - db.getBoundingClientRect().top; if (scrollX || scrollY) scrollTo(0, 0); }
-function inspSecShown(p, t) { const key = `${p}:${t}`;
-  const h = document.querySelector(`.psh[data-sec="${p}:${t}"]`), host = h && h.parentElement; return !!host && host.classList.contains('insp-on') && !host.classList.contains('pcollapsed') && host.getBoundingClientRect().height > 0; }
+function inspSecShown(p, t) { const box = secOf(p, t); if (box !== t && camPartOf(camCv) !== t) return false;
+  const h = document.querySelector(`.psh[data-sec="${p}:${box}"]`), host = h && h.parentElement; return !!host && host.classList.contains('insp-on') && !host.classList.contains('pcollapsed') && host.getBoundingClientRect().height > 0; }
 function inspFold(key, open, keep = true) { const h = document.querySelector(`.psh[data-sec="${key}"]`); if (!h) return; const host = h.parentElement, c = open === undefined ? !host.classList.contains('pcollapsed') : !open;
   host.classList.toggle('pcollapsed', c); h.setAttribute('aria-expanded', !c); if (!keep) return; if (c) inspCol.add(key); else inspCol.delete(key); try { localStorage.setItem('previo.inspcol', JSON.stringify([...inspCol])); } catch (e) {} }
 var inspWas = '', inspX = false, inspQuiet = false; // var: syncInspTarget can run first
@@ -5314,7 +5334,7 @@ function inspRender() { const on = inspOn(); $('#app').classList.toggle('inspx',
   const vk = v + ':' + (inspFocus || ''); if (vk !== inspWas) { inspWas = vk; const db = $('#drawer .db'); if (db) db.scrollTop = 0; }
   // the list's order, across panels: panels flatten (display: contents) and each section takes its place in the list
   list.forEach((key, i) => { const h = document.querySelector(`.psh[data-sec="${key}"]`); if (!h) return; const host = h.parentElement; if (host.classList.contains('pane')) [...host.children].forEach(c => c.style.order = i * 2 + 1); else host.style.order = i * 2 + 1; });
-  const sp = $('#shotPickS'); if (sp) { const li = list.indexOf('cam:lens'); sp.classList.toggle('insp-hide', li < 0); sp.style.order = li * 2; } // the shot picker belongs to the shot, just before 렌즈
+  const sp = $('#shotPickS'); if (sp) { const li = list.indexOf('cam:shoot'); sp.classList.toggle('insp-hide', li < 0); sp.style.order = li * 2; } // the shot picker belongs to the shot, just before 촬영
   // the open section: the focused one alone, or the view's remembered one (the first section when that one is not in this view)
   const ok = list.filter(k => { const h = document.querySelector(`.psh[data-sec="${k}"]`); return h && h.parentElement.classList.contains('insp-on'); });
   const want = openList(inspOpenK[v]); if (!inspFocus && want.length && !want.some(k => ok.includes(k))) inspOpenK[v] = ok.slice(0, 1);
@@ -5322,7 +5342,7 @@ function inspRender() { const on = inspOn(); $('#app').classList.toggle('inspx',
   $('#drawerTitle').textContent = inspTitle(); syncInspTarget(); }
 function inspTitle() { const v = inspFocus ? 'focus' : inspBase(), sn = `S${String(state.sel + 1).padStart(2, '0')}`; return v !== 'focus' ? (['cam', 'rig', 'shot'].includes(v) ? `${PANES[v]} · ${sn}` : PANES[v]) : inspFocusSel ? inspTargetName() : (document.querySelector(`.psh[data-sec="${inspFocus}"]`) || {}).textContent || ''; }
 // a section asked for by name (palette, commander, tutorial): opened and scrolled to inside its view, or shown alone when it is in no view
-function inspShow(p, t) { if (inspQuiet || !inspOn()) return; const key = `${p}:${t}`;
+function inspShow(p, t) { if (inspQuiet || !inspOn()) return; const key = `${p}:${secOf(p, t)}`;
   if (!pane) return; const base = INSP_PANE[pane] || [];
   paneTabSel[p] = t; // the tutorial and the 3D focus planes read the asked-for section from here too
   if (key === inspFocus) {} else if (base.includes(key)) { inspFocus = null; inspFocusSel = false; } else { inspFocus = key; inspFocusSel = false; } // an explicit ask beats the picked view
@@ -5333,7 +5353,7 @@ function inspSelect() { if (!inspOn()) return; const k = selObj ? (selObj.kind =
 $('#inspTabs').addEventListener('click', e => { const b = e.target.closest('[data-insp]'); if (!b) return; inspFocus = null; inspFocusSel = false; openPane(b.dataset.insp === 'scene' ? 'set' : 'cam'); inspRender(); requestAnimationFrame(() => { const db = $('#drawer .db'); if (db) db.scrollTop = 0; }); }); // a tab starts at its top
 $('#drawer').addEventListener('click', e => { const h = e.target.closest('.psh'); if (!h) return; const key = h.dataset.sec, wasOpen = h.getAttribute('aria-expanded') === 'true';
   if (inspFocus) inspFold(key); else { inspOpenSet(inspBase(), key, !wasOpen); inspRender(); if (!wasOpen) requestAnimationFrame(() => inspScrollTo(h)); }
-  const [p, t] = key.split(':'); if (t !== '*') paneTabSel[p] = t; if (h.dataset.sec === 'cam:focus') renderWorld(); });
+  const [p, t] = key.split(':'); if (t !== '*') paneTabSel[p] = t === 'shoot' ? camPartOf(camCv) : t; if (t === 'shoot') renderWorld(); });
 deskQ.addEventListener('change', () => inspRender());
 var inspReady = true; // var: paneTab runs at start-up, before this block
 // installed on a phone: keep it upright (browsers that cannot lock just show the turn-back wall)
@@ -5472,6 +5492,9 @@ function cmdItems() { const out = [], add = it => { try { if (!it.on || it.on())
     const tabs = [...sec.querySelectorAll('.ptabs button[data-tab]')];
     if (!tabs.length) add({ id: 'tab:' + pn, group: 'tool', name: PANE_NAME[pn] + ' 패널', words: '패널', run: () => openPane(pn) });
     tabs.forEach(b => { if (!cmdUsable(b, sec) || SAME_TAB[pn + ':' + b.dataset.tab]) return; add({ id: `tab:${pn}:${b.dataset.tab}`, group: 'tool', name: `${PANE_NAME[pn]} › ${cmdLabel(b)}`, words: PANE_NAME[pn] + ' 패널', run: () => { openPane(pn); paneTab(pn, b.dataset.tab); } }); }); });
+  // the values of 촬영, each by its own name
+  if (edit && pro) [['focus', '초점', 'focus'], ['lens', '렌즈', 'lens'], ['expo', '노출', 'iris'], ['fmt', '카메라', 'fmt'], ['sh', '셔터', 'sh'], ['iso', 'ISO', 'iso'], ['nd', 'ND', 'nd'], ['wb', '색온도', 'wb']].forEach(([k, n, v]) =>
+    add({ id: 'tab:cam:' + k, group: 'tool', name: '카메라 › ' + n, words: '카메라 패널 촬영', run: () => { openPane('cam'); paneTab('cam', camPartOf(v)); camValue(v); } }));
   // views and layout
   add({ id: 'view:vp1', group: 'view', name: '한 화면', words: '1 화면 배치 레이아웃 뷰포트', on: () => vpRoom() && vpLay !== '1', run: () => setVp('1') });
   add({ id: 'view:vp3', group: 'view', name: '세 화면', words: '3 화면 배치 레이아웃 뷰포트 탑 카메라', on: () => vpRoom() && vpLay !== '3', run: () => setVp('3') });
@@ -5672,7 +5695,7 @@ function lessons() { const touch = coarse.matches, pro = isPro(), CLOSE = () => 
       { t: '끝 위치', p: '카메라를 인물 쪽으로 끌어요. 시작부터 여기까지 움직여요.', gizmo: true, go: () => { camSel = true; renderWorld(); }, test: q => lessonSnap().cam !== q.cam },
       { t: '미리 보기', p: '▶을 눌러 이 샷을 재생해요.', el: '#playBtn', test: () => !!play || tutHit('playBtn') },
       { t: '길이', p: '「＋」로 샷 길이를 늘려요.', el: '#durP', go: TPANE('shot', 'move'), test: q => cur().dur !== q.dur },
-      { t: '자동 노출', p: '카메라 패널 「노출」에서 「자동 노출」을 눌러요.', el: '#autoExpBtn', go: TPANE('cam', 'expo'), test: () => tutHit('autoExpBtn') } ] },
+      { t: '자동 노출', p: '카메라 패널에서 「조리개」를 누르고 「자동 노출」을 눌러요.', el: '#autoExpBtn', go: TPANE('cam', 'expo'), test: () => tutHit('autoExpBtn') } ] },
     { id: 'c8', t: '크레인 업', steps: [
       { t: '샷 추가', p: '「＋ 샷」으로 다섯 번째 컷을 만들어요.', el: '#addBtn', go: CLOSE, test: q => state.shots.length > q.shots },
       { t: '크레인 무빙', p: '무빙에서 「크레인 업」을 골라요.', el: '#moves', go: TPANE('shot', 'move'), test: () => cur().move === 'crane' },
