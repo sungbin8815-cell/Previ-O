@@ -3262,7 +3262,9 @@ function drawHandles(ctx, toC, scr, s, SB) {
   gizmoSpot = { x: o0.x, y: o0.y, r: 96 };
   // the camera itself is a tap target: tapping it shows the move arrows and turn rings, tapping empty floor hides them again
   const free = camMove === 'free' && !crane, top = mode === 'top';
-  worldHandles.push({ t: 'cam', free, hit: p => Math.hypot(p.x - o0.x, p.y - o0.y) < (free && camSel ? 24 : 16) * k ? 2 : 99, near: p => Math.hypot(p.x - o0.x, p.y - o0.y) / ((free && camSel ? 24 : 16) * k) });
+  // its mark (or grab handle) is `core`; round it the drawn body can be pressed as well, as large as it looks (up to 60 px)
+  const core = (free && camSel ? 24 : 16) * k, bodyR = Math.max(core, Math.min(60, 0.22 * ppm)), cd = p => Math.hypot(p.x - o0.x, p.y - o0.y);
+  worldHandles.push({ t: 'cam', free, core, dist: cd, hit: p => cd(p) < core ? 2 : cd(p) < bodyR ? 45 : 99, near: p => cd(p) / bodyR });
   if (!camSel) { ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.globalAlpha = .9; ctx.beginPath(); ctx.arc(o0.x, o0.y, 11, 0, Math.PI * 2); ctx.stroke();
     ctx.globalAlpha = 1; ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(o0.x, o0.y, 3.5, 0, Math.PI * 2); ctx.fill(); return; }
   const axes = free ? [] : [{ id: 'x', v: SB.rh, lab: 'X 트럭' }, { id: 'y', v: UP, lab: 'Y 붐' }, { id: 'z', v: SB.fh, lab: 'Z 달리' }].filter(a => !top || a.id !== 'y');
@@ -3538,6 +3540,9 @@ wcv.addEventListener('pointerdown', e => {
   // bodies, the camera, props, lights and the facing knobs: the one nearest the press wins (the old ranking only breaks a dead heat),
   // so a knob lying over someone else's body no longer steals a press aimed at that body or at the camera
   if (best && best.near) { let bn = 9; worldHandles.forEach(h => { if (!h.near || h.hit(p) >= 98) return; const n = h.near(p) + h.hit(p) * 0.002; if (n < bn) { bn = n; best = h; bd = h.hit(p); } }); }
+  // the camera's own mark, and its arrows and rings while it is picked, are drawn over everything: a person, a light or a knob behind them never takes the press
+  { const c = worldHandles.find(h => h.t === 'cam'), giz = camSel && worldHandles.filter(h => h.t === 'axis' || h.t === 'ring').map(h => ({ h, d: h.hit(p) })).filter(q => q.d < 98).sort((a, b) => a.d - b.d)[0];
+    if (best && (best.near || best.t === 'sun')) { if (c && c.dist(p) < c.core) { best = c; bd = 2; } else if (giz) { best = giz.h; bd = giz.d; } } }
   // top view: tapping another shot's numbered camera jumps to that shot (unless a handle of this shot is right there)
   if (mode === 'top' && (!best || bd > 12)) { const h = setupHits.find(q => Math.hypot(q.x - p.x, q.y - p.y) < 14 * pad()); if (h) { select(state.shots.findIndex(x => x.id === h.id)); return; } }
   const V = worldV, base = { x: e.clientX, y: e.clientY };
@@ -5399,32 +5404,31 @@ function palTools() {
   return [
     { id: 'select', group: 'move', name: '선택', key: 'Esc', icon: ic('<path d="M5 3l13 8-6 1.5L9.5 19z"/>'), active: () => !placing && !build.on && !(tape && tape.on),
       run: () => { if (placing) cancelPlace(); if (build.on) buildToggle(false); if (tape && tape.on) $('#tapeBtn').click(); selObj = null; camSel = false; syncSet(); syncBars(); renderWorld(); } },
-    { id: 'camMove', group: 'move', name: '카메라 끌기 / 축', key: 'J', icon: svgOf('#moveModeBtn'), run: press('#moveModeBtn'), on: () => mode !== 'mon', why: '모니터 화면에서는 쓸 수 없어요', active: () => camMove === 'free' },
-    { id: 'objMove', group: 'move', name: '물체 옮기기', icon: svgOf('#oMove'), run: press('#oMove'), on: objSel, why: '물체를 먼저 고르세요' },
-    { id: 'rotL', group: 'rotate', name: '왼쪽으로 90°', icon: svgOf('#oRotL'), run: press('#oRotL'), on: objSel, why: '물체를 먼저 고르세요' },
-    { id: 'rotR', group: 'rotate', name: '오른쪽으로 90°', icon: svgOf('#oRotR'), run: press('#oRotR'), on: objSel, why: '물체를 먼저 고르세요' },
-    { id: 'level', group: 'rotate', name: '수평 맞추기', key: 'O', icon: svgOf('#levelBtn'), run: press('#levelBtn') },
-    { id: 'aimA', group: 'camera', name: 'A 바라보기', key: 'U', icon: svgOf('#aimA'), run: press('#aimA') },
-    { id: 'aimB', group: 'camera', name: 'B 바라보기', icon: svgOf('#aimB'), run: press('#aimB'), on: () => !!(cur().B && cur().B.on), why: '인물 B가 이 샷에 나올 때 쓸 수 있어요' },
+    { id: 'camMove', group: 'move', name: '카메라 끌기 / 축', short: '끌기 / 축', key: 'J', icon: svgOf('#moveModeBtn'), run: press('#moveModeBtn'), on: () => mode !== 'mon', why: '모니터 화면에서는 쓸 수 없어요', active: () => camMove === 'free' },
+    { id: 'objMove', group: 'move', name: '물체 옮기기', short: '옮기기', icon: svgOf('#oMove'), run: press('#oMove'), on: objSel, why: '물체를 먼저 고르세요' },
+    { id: 'rotL', group: 'rotate', name: '왼쪽으로 90°', short: '왼쪽 90°', icon: svgOf('#oRotL'), run: press('#oRotL'), on: objSel, why: '물체를 먼저 고르세요' },
+    { id: 'rotR', group: 'rotate', name: '오른쪽으로 90°', short: '오른쪽 90°', icon: svgOf('#oRotR'), run: press('#oRotR'), on: objSel, why: '물체를 먼저 고르세요' },
+    { id: 'level', group: 'rotate', name: '수평 맞추기', short: '수평', key: 'O', icon: svgOf('#levelBtn'), run: press('#levelBtn') },
+    { id: 'aimA', group: 'camera', name: 'A 바라보기', short: 'A 보기', key: 'U', icon: svgOf('#aimA'), run: press('#aimA') },
+    { id: 'aimB', group: 'camera', name: 'B 바라보기', short: 'B 보기', icon: svgOf('#aimB'), run: press('#aimB'), on: () => !!(cur().B && cur().B.on), why: '인물 B가 이 샷에 나올 때 쓸 수 있어요' },
     { id: 'fit', group: 'camera', name: '맞춤', key: '0', icon: svgOf('#fitBtn'), run: press('#fitBtn'), on: () => mode !== 'mon', why: '모니터 화면에서는 쓸 수 없어요' },
-    { id: 'wider', group: 'camera', name: '렌즈 더 넓게', key: 'Z', icon: ic('<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>'), run: () => lensStep(-1) },
-    { id: 'narrower', group: 'camera', name: '렌즈 더 좁게', key: 'X', icon: ic('<path d="M4 12h16M8 8l4 4-4 4M16 8l-4 4 4 4"/>'), run: () => lensStep(1) },
+    { id: 'wider', group: 'camera', name: '렌즈 더 넓게', short: '렌즈 넓게', key: 'Z', icon: ic('<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>'), run: () => lensStep(-1) },
+    { id: 'narrower', group: 'camera', name: '렌즈 더 좁게', short: '렌즈 좁게', key: 'X', icon: ic('<path d="M4 12h16M8 8l4 4-4 4M16 8l-4 4 4 4"/>'), run: () => lensStep(1) },
     { id: 'cast', group: 'add', name: '인물', key: 'Y', icon: ic('<circle cx="12" cy="7" r="3"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>'), run: panel('person', 'cast') },
     { id: 'lightAdd', group: 'add', name: '조명 추가', key: 'L', icon: svgOf('#rail [data-pane="light"]'), run: panel('light', 'add') },
     { id: 'propAdd', group: 'add', name: '가구 추가', icon: svgOf('#rail [data-pane="set"]'), run: panel('set', 'add') },
     { id: 'dup', group: 'object', name: '복제', icon: svgOf('#oDup'), run: press('#oDup'), on: () => objSel() && !$('#oDup').hidden, why: '물체를 먼저 고르세요' },
     { id: 'del', group: 'object', name: '삭제', key: 'Delete', icon: svgOf('#oDel'), run: press('#oDel'), on: () => objSel() && !$('#oDel').hidden, why: '물체를 먼저 고르세요' },
     { id: 'edit', group: 'object', name: '편집', icon: svgOf('#oEdit'), run: press('#oEdit'), on: () => objSel() && !$('#oEdit').hidden, why: '물체를 먼저 고르세요' },
-    { id: 'build', group: 'measure', name: '짓기 (벽 · 바닥 · 블록)', icon: svgOf('#buildBtn'), run: press('#buildBtn'), on: () => mode !== 'mon', why: '모니터 화면에서는 쓸 수 없어요', active: () => build.on },
-    { id: 'tape', group: 'measure', name: '줄자 (탑 화면)', icon: svgOf('#tapeBtn'), run: press('#tapeBtn'), on: () => mode === 'top', why: '탑 화면에서 쓸 수 있어요', active: () => !!(tape && tape.on) },
+    { id: 'build', group: 'measure', name: '짓기 (벽 · 바닥 · 블록)', short: '짓기', icon: svgOf('#buildBtn'), run: press('#buildBtn'), on: () => mode !== 'mon', why: '모니터 화면에서는 쓸 수 없어요', active: () => build.on },
+    { id: 'tape', group: 'measure', name: '줄자 (탑 화면)', short: '줄자', icon: svgOf('#tapeBtn'), run: press('#tapeBtn'), on: () => mode === 'top', why: '탑 화면에서 쓸 수 있어요', active: () => !!(tape && tape.on) },
     { id: 'axis', group: 'measure', name: '가상선', icon: ic('<path d="M3 17L21 7"/><circle cx="8" cy="9" r="2"/><circle cx="16" cy="15" r="2"/>'), run: () => { openPane('shot'); paneTab('shot', 'axis'); }, active: () => pane === 'shot' && (inspOn() ? inspSecShown('shot', 'axis') : paneTabSel.shot === 'axis') },
-    { id: 'path', group: 'measure', name: '인물 동선', icon: ic('<path d="M4 18c3-6 5 2 8-4s5-4 8-8"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="6" r="1.5"/>'), run: press('#kfAdd') },
+    { id: 'path', group: 'measure', name: '인물 동선', short: '동선', icon: ic('<path d="M4 18c3-6 5 2 8-4s5-4 8-8"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="6" r="1.5"/>'), run: press('#kfAdd') },
   ];
 }
-function toolBtn(t) { return `<button class="ptool" type="button" data-tool="${t.id}" title="${t.name}${t.key ? ` (${t.key})` : ''}" aria-pressed="false"><span class="pic">${t.icon}</span><span class="plabel">${t.name}</span></button>`; }
+function toolBtn(t) { return `<button class="ptool" type="button" data-tool="${t.id}" title="${t.name}${t.key ? ` (${t.key})` : ''}" aria-pressed="false"><span class="pic">${t.icon}</span><span class="plabel">${t.short || t.name}</span></button>`; }
 function buildPalette() {
   const el = $('#palette'); if (!el) return; TOOLS = palTools(); palFavs = palGet('previo.favs', []).filter(id => TOOLS.some(t => t.id === id)); palFolded = palGet('previo.palgroups', ['rotate', 'object']); // the least used groups start folded
-  const narrow = false; $('#app').classList.remove('palnarrow'); // the palette always stays open (no narrowing)
   el.innerHTML = ``
     + PAL_GROUPS.map(([g, n]) => { const list = g === 'fav' ? palFavs.map(id => TOOLS.find(t => t.id === id)) : TOOLS.filter(t => t.group === g);
       return `<section class="pgroup" data-group="${g}"${g === 'fav' && !list.length ? ' hidden' : ''}><button class="phead" type="button" aria-expanded="${!palFolded.includes(g)}">${n}</button><div class="plist"${palFolded.includes(g) ? ' hidden' : ''}>${list.map(toolBtn).join('')}</div></section>`; }).join('');
@@ -5438,7 +5442,6 @@ function paletteFav(id) { palFavs = palFavs.includes(id) ? palFavs.filter(x => x
   toast(palFavs.includes(id) ? '즐겨찾기에 넣었어요' : '즐겨찾기에서 뺐어요'); }
 { const el = $('#palette'); let lp = null;
   el.addEventListener('click', e => { const h = e.target.closest('.phead'); if (h) { const g = h.parentElement.dataset.group; palFolded = palFolded.includes(g) ? palFolded.filter(x => x !== g) : [...palFolded, g]; palSet('previo.palgroups', palFolded); buildPalette(); return; }
-    if (e.target.closest('#paletteWidth')) { palSet('previo.palette', $('#app').classList.contains('palnarrow') ? 'wide' : 'narrow'); buildPalette(); wsz = null; vsz = null; requestAnimationFrame(() => renderAll()); return; }
     const b = e.target.closest('.ptool'); if (!b) return; if (b.getAttribute('aria-disabled') === 'true') { const t = TOOLS.find(x => x.id === b.dataset.tool); if (t && t.why) toast(t.why); return; } const t = TOOLS.find(x => x.id === b.dataset.tool); if (t) { t.run(); syncPalette(); } });
   // a long press on touch toggles the favourite once: the contextmenu and click that some browsers send after it are swallowed
   let lpDone = false;
@@ -5475,7 +5478,6 @@ function cmdItems() { const out = [], add = it => { try { if (!it.on || it.on())
   add({ id: 'view:edit', group: 'view', name: '편집 화면', words: '3D 편집', on: () => view !== 'edit', run: click('#editBtn') });
   add({ id: 'view:board', group: 'view', name: '스토리보드', words: '보드 콘티', on: () => view !== 'board', run: click('#boardBtn') });
   add({ id: 'view:full', group: 'view', name: $('#app').classList.contains('fullscr') ? '전체 화면 끝내기' : '전체 화면', key: 'Shift+F', words: '뷰포트 크게', on: () => view === 'edit', run: click('#fsBtn') });
-  add({ id: 'view:palette', group: 'view', name: $('#app').classList.contains('palnarrow') ? '도구 팔레트 펼치기' : '도구 팔레트 아이콘만', words: '팔레트 좁게 넓게', on: () => !!$('#paletteWidth') && $('#paletteWidth').offsetParent !== null, run: click('#paletteWidth') });
   // shot actions
   add({ id: 'shot:add', group: 'shot', name: '샷 추가', key: 'N', words: '새 샷 컷', on: () => cmdUsable($('#addBtn'), document.body), run: click('#addBtn') });
   add({ id: 'shot:dup', group: 'shot', name: '샷 복제', key: 'Ctrl+D', words: '복사 컷', on: () => cmdUsable($('#dupBtn'), document.body), run: click('#dupBtn') });
