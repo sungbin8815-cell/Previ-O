@@ -50,19 +50,21 @@ const FF_DIAG = Math.hypot(36, 24);
 // lens kits: focal lengths and fastest T-stop per manufacturer line-ups; circle = nominal image circle (mm) of the format they cover
 const KITS = [
   { id: 'free', name: '자유 입력 (키트 없음)' },
-  { id: 'sig', name: 'ARRI Signature Prime', type: 'prime', cover: 'LF', circle: 46.3, f: [12, 15, 18, 21, 25, 29, 35, 40, 47, 58, 75, 95, 125, 150, 200, 280], T: { d: 1.8, 280: 2.8 } },
-  { id: 'supreme', name: 'ZEISS Supreme Prime', type: 'prime', cover: 'FF', circle: 46.3, f: [15, 18, 21, 25, 29, 35, 50, 65, 85, 100, 135, 150, 200], T: { d: 1.5, 15: 1.8, 150: 1.8, 200: 2.2 } },
-  { id: 'cp3', name: 'ZEISS CP.3', type: 'prime', cover: 'FF', circle: 46.3, f: [15, 18, 21, 25, 28, 35, 50, 85, 100, 135], T: { d: 2.1, 15: 2.9, 18: 2.9 } },
-  { id: 'sigma', name: 'Sigma Cine FF High Speed', type: 'prime', cover: 'FF', circle: 46.3, f: [14, 20, 24, 28, 35, 40, 50, 85, 105, 135], T: { d: 1.5, 14: 2, 135: 2 } },
-  { id: 'sumire', name: 'Canon Sumire Prime', type: 'prime', cover: 'FF', circle: 46.3, f: [14, 20, 24, 35, 50, 85, 135], T: { d: 1.5, 14: 3.1, 135: 2.2 } },
-  { id: 'ultra', name: 'ZEISS Ultra Prime', type: 'prime', cover: 'S35', circle: 31.1, f: [8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 50, 65, 85, 100, 135, 180], T: { d: 1.9, 8: 2.8 } },
+  { id: 'sig', name: 'ARRI Signature Prime', type: 'prime', cover: 'LF', circle: 46.3, f: [12, 15, 18, 21, 25, 29, 35, 40, 47, 58, 75, 95, 125, 150, 200, 280], T: { d: 1.8, 200: 2.5, 280: 2.8 } },
+  { id: 'supreme', name: 'ZEISS Supreme Prime', type: 'prime', cover: 'FF', circle: 46.3, f: [15, 18, 21, 25, 29, 35, 40, 50, 65, 85, 100, 135, 150, 200], T: { d: 1.5, 15: 1.8, 150: 1.8, 200: 2.2 } },
+  { id: 'cp3', name: 'ZEISS CP.3', type: 'prime', cover: 'FF', circle: 46.3, f: [15, 18, 21, 25, 28, 35, 50, 85, 100, 135], T: { d: 2.1, 15: 2.9, 18: 2.9, 21: 2.9 } },
+  { id: 'sigma', name: 'Sigma Cine FF High Speed', type: 'prime', cover: 'FF', circle: 46.3, f: [14, 20, 24, 28, 35, 40, 50, 65, 85, 105, 135], T: { d: 1.5, 14: 2, 135: 2 } },
+  { id: 'sumire', name: 'Canon Sumire Prime', type: 'prime', cover: 'FF', circle: 46.3, f: [14, 20, 24, 35, 50, 85, 135], T: { d: 1.5, 14: 3.1, 50: 1.3, 85: 1.3, 135: 2.2 } },
+  { id: 'ultra', name: 'ZEISS Ultra Prime', type: 'prime', cover: 'S35', circle: 31.1, f: [8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 50, 65, 85, 100, 135, 180], T: { d: 1.9, 8: 2.8, 10: 2.1, 12: 2 } },
   { id: 's4', name: 'Cooke S4/i', type: 'prime', cover: 'S35', circle: 31.1, f: [12, 14, 16, 18, 21, 25, 27, 32, 35, 40, 50, 65, 75, 100, 135, 150, 180, 300], T: { d: 2, 300: 2.8 } },
-  { id: 'master', name: 'ARRI Master Anamorphic', type: 'prime', cover: 'S35', circle: 31.1, sq: 2, f: [28, 35, 40, 50, 60, 75, 100, 135, 180], T: { d: 1.9 } },
-  { id: 'cookeana', name: 'Cooke Anamorphic/i', type: 'prime', cover: 'S35', circle: 31.1, sq: 2, f: [25, 32, 40, 50, 65, 75, 100, 135, 180, 300], T: { d: 2.3, 300: 2.8 } },
-  { id: 'orion', name: 'Atlas Orion Anamorphic', type: 'prime', cover: 'S35', circle: 31.1, sq: 2, f: [25, 32, 40, 50, 65, 80, 100], T: { d: 2 } },
+  { id: 'master', name: 'ARRI Master Anamorphic', type: 'prime', cover: 'S35', circle: 31.1, sq: 2, f: [28, 35, 40, 50, 60, 75, 100, 135, 180], T: { d: 1.9, 180: 2.8 } },
+  { id: 'cookeana', name: 'Cooke Anamorphic/i', type: 'prime', cover: 'S35', circle: 31.1, sq: 2, f: [25, 32, 40, 50, 65, 75, 100, 135, 180, 300], T: { d: 2.3, 65: 2.6, 180: 2.8, 300: 3.5 } },
+  { id: 'orion', name: 'Atlas Orion Anamorphic', type: 'prime', cover: 'S35', circle: 31.1, sq: 2, f: [18, 21, 25, 28, 32, 40, 50, 65, 80, 100, 135], T: { d: 2, 135: 2.2 } },
   { id: 'optimo', name: 'Angénieux Optimo 24-290', type: 'zoom', cover: 'S35', circle: 31.1, range: [24, 290], T: { d: 2.8 } },
   { id: 'premista', name: 'Fujinon Premista 28-100', type: 'zoom', cover: 'FF', circle: 46.3, range: [28, 100], T: { d: 2.9 } },
 ];
+// a set that was listed twice: a project saved with the second name opens with the first
+const KIT_SAME = { k_laowaprobe: 'gecko', k_nikkortelephotos: 'k_nikkortelephoto' };
 // distortion tendency of each kit as a multiplier on the generic curve; anamorphics carry extra barrel. Estimates, not manufacturer measurements.
 const KIT_DIST = { s7: 0.9, summilux: 0.6, primo70: 0.7, xeen: 1.1, vespid: 1, gecko: 1.2, ultra12: 1.2, cn7: 1.4, zk: 1.2, eanam: 1.1, free: 1, sig: 0.6, supreme: 0.7, cp3: 0.9, sigma: 0.9, sumire: 1, ultra: 0.8, s4: 1, master: 1.3, cookeana: 1.5, orion: 1.8, optimo: 1.3, premista: 1 };
 const KIT = () => KITS.find(k => k.id === state.kit) || KITS[0];
@@ -82,7 +84,9 @@ const LENS_DATA = {
   supreme: { mod: { 21: 0.35, 25: 0.26, 29: 0.33, 35: 0.32, 50: 0.45, 65: 0.60, 85: 0.84, 100: 1.14, 135: 1.35 }, throw: 300,
     src: 'ZEISS Supreme Prime table (21–65mm); Panavision table (85–135mm); 300° rotation from retailer listings' },
   cp3: { mod: { 18: 0.30, 25: 0.26, 35: 0.30, 50: 0.45, 85: 1.00, 100: 0.70 }, throw: 300, src: 'retailer listings of ZEISS CP.3 (from the image plane); 300° rotation' },
-  sig: { mod: { 12: 0.35, 25: 0.35, 29: 0.35, 35: 0.35, 40: 0.35, 47: 0.45, 75: 0.65, 280: 2.18 }, src: 'ARRI Signature Prime manual (25–40mm), ARRI product page (280mm), Standard Camera (12, 47, 75mm)' },
+  sig: { mod: { 12: 0.35, 15: 0.35, 18: 0.35, 21: 0.35, 25: 0.35, 29: 0.35, 35: 0.35, 40: 0.35, 47: 0.45, 58: 0.45, 75: 0.65, 95: 0.85, 125: 1.00, 150: 1.50, 200: 1.80, 280: 2.50 },
+    src: 'ARRI Signature Prime product page (given from the lens front; lens length + 44mm LPL flange added)' },
+  master: { mod: { 28: 0.65, 35: 0.75, 40: 0.70, 50: 0.75, 60: 0.90, 75: 0.90, 100: 0.95, 135: 1.20, 180: 1.50 }, src: 'ARRI Master Anamorphic technical data (from the sensor plane)' },
   sigma: { mod: { 20: 0.276, 28: 0.30, 50: 0.40, 65: 0.65, 85: 0.85 }, throw: 180, src: 'Sigma Cine FF High Speed listings (from the sensor); 180° focus rotation' },
   s4: { mod: { 14: 0.23, 18: 0.23, 21: 0.23, 25: 0.23, 50: 0.51, 100: 0.91 }, src: 'Cooke S4/i rental tables (No Drama, Keslow)' },
 };
@@ -128,7 +132,7 @@ const LENS_PHYS = {
   masterp: { m: "PL (LDS)", len: 'mf', f: { 12: [2.9, 197.0], 14: [2.4, 172.0], 16: [2.2, 153.0], 18: [2.2, 153.0], 21: [2.4, 153.0], 25: [2.6, 153.0], 27: [2.2, 153.0], 32: [2.3, 153.0], 35: [2.2, 153.0], 40: [2.3, 153.0], 50: [2.7, 153.0], 65: [2.6, 153.0], 75: [2.8, 153.0], 100: [2.9, 153.0], 135: [2.8, 172.0], 150: [4.0, 210.0] }, src: "ARRI Master Prime technical data", url: "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/master-primes/master-primes/arri-master-prime-technical-data" },
   supreme: { m: "PL", len: 'mf', f: { 15: [2.24, 149.0], 18: [2.27, 163.0], 21: [1.61, 120.0], 25: [1.42, 119.0], 29: [1.61, 121.0], 35: [1.4, 119.0], 50: [1.22, 119.0], 65: [1.63, 121.0], 85: [1.42, 119.0], 100: [1.7, 119.0], 135: [2.27, 146.0], 150: [2.27, 146.0], 200: [2.87, 183.0] }, src: "ZEISS Supreme Prime technical data", url: "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/supreme-prime-lenses.html" },
   cp3: { m: "PL (교환식: EF·F·E·MFT)", len: 'mf', f: { 15: [0.87, 83.7], 18: [0.86, 83.7], 21: [0.82, 83.7], 25: [0.82, 83.7], 28: [0.84, 83.7], 35: [0.8, 83.7], 50: [0.77, 83.7], 85: [0.88, 83.7], 100: [1.01, 126.5], 135: [1.15, 126.5] }, src: "ZEISS CP.3 technical data", url: "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/compact-prime-cp-3-lenses.html" },
-  nano: { m: "Sony E (교환식: RF·Z·L)", len: 'mf', f: { 18: [1.19, 112.0], 24: [0.87, 89.0], 35: [0.87, 89.0], 50: [0.92, 89.0], 100: [1.26, 112.0] }, src: "ZEISS Nano Prime technical data (85mm은 제조사 목록에 없음 — 실제 라인업은 75mm)", url: "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/nano-prime-lenses.html" },
+  nano: { m: "Sony E (교환식: RF·Z·L)", len: 'mf', f: { 18: [1.19, 112.0], 24: [0.87, 89.0], 35: [0.87, 89.0], 50: [0.92, 89.0], 100: [1.26, 112.0] }, src: "ZEISS Nano Prime technical data", url: "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/nano-prime-lenses.html" },
   batis: { m: "Sony E", len: 'cap', f: { 18: [0.33, 80.0], 25: [0.335, 78.0], 40: [0.361, 93.0], 85: [0.452, 92.0], 135: [0.614, 120.0] }, src: "ZEISS Batis specs (length without caps)", url: "https://www.zeiss.com/consumer-products/int/photography/batis.html" },
   s4: { m: "PL", len: 'mf', f: { 12: [3.0, 126.0], 14: [2.2, 127.0], 16: [2.45, 127.0], 18: [1.75, 113.0], 21: [2.0, 113.0], 25: [1.6, 113.0], 27: [1.6, 113.0], 32: [1.85, 129.0], 35: [1.9, 129.0], 40: [2.0, 141.0], 50: [1.5, 125.0], 65: [1.6, 125.0], 75: [1.75, 125.0], 100: [2.0, 141.0], 135: [2.25, 184.0], 150: [3.5, 157.0], 180: [4.3, 185.0], 300: [4.7, 202.0] }, src: "Cooke S4/i specification", url: "https://cookeoptics.com/lens/s4-i/" },
   s7: { m: "PL / LPL", len: 'mf', f: { 16: [4.0, 197.0], 18: [3.5, 200.0], 21: [3.3, 189.0], 25: [3.3, 189.0], 27: [3.3, 189.0], 32: [3.4, 189.0], 40: [3.5, 189.0], 50: [3.4, 189.0], 65: [3.0, 189.0], 75: [3.0, 189.0], 100: [3.3, 189.0], 135: [3.7, 189.0], 180: [3.6, 198.0], 300: [4.4, 256.0] }, src: "Cooke S7/i FF specification", url: "https://cookeoptics.com/lens/cooke-s7-i-ff/" },
@@ -148,7 +152,7 @@ const LENS_PHYS = {
   xeen: { m: "PL (EF·E 버전 있음)", len: 'na', f: { 16: [0.9, 82.3], 24: [0.9, 90.5], 35: [1.1, 113.7], 50: [0.9, 90.5], 85: [1.0, 90.5] }, src: "XEEN CF specifications (PL 기준)", url: "https://xeenglobal.com/en/xeen-cf.php" },
   primo: { m: "Panavision (PV)", len: 'na', f: { 14.5: [1.7, 111.0], 17.5: [1.5, 106.0], 21: [1.8, 134.0], 27: [2.4, 157.0], 35: [2.4, 157.0], 40: [2.1, 116.0], 50: [2.7, 152.0], 75: [1.6, 129.0], 100: [1.8, 134.0] }, src: "Panavision Primo product detail (10·150mm 수치 판독 불가)", url: "https://www.panavision.com/camera-and-optics/optics/product-detail/sl-primo" },
   primo70: { m: "Panavision 70", len: 'na', f: { 24: [1.3, 119.0], 27: [2.4, 185.0], 35: [2.1, 172.0], 40: [2.1, 172.0], 50: [2.3, 180.0], 65: [2.3, 172.0], 80: [2.2, 172.0], 100: [2.3, 172.0], 125: [2.2, 180.0], 150: [2.6, 180.0], 200: [2.5, 200.0], 250: [3.1, 215.0] }, src: "Panavision Primo 70 product detail", url: "https://www.panavision.com/camera-and-optics/optics/product-detail/4p-primo-70" },
-  s5: { m: "PL", len: 'mf', f: { 18: [3.03, 171.0], 25: [2.89, 171.0], 32: [2.7, 177.0], 40: [2.7, 177.0], 50: [3.2, 177.0], 65: [3.0, 177.0], 75: [2.9, 177.0], 100: [2.8, 177.0], 135: [5.1, 219.0] }, src: "Cooke 5/i specification (제조사 라인업은 18–135mm 9개)", url: "https://cookeoptics.com/lens/5-i/" },
+  s5: { m: "PL", len: 'mf', f: { 18: [3.03, 171.0], 25: [2.89, 171.0], 32: [2.7, 177.0], 40: [2.7, 177.0], 50: [3.2, 177.0], 65: [3.0, 177.0], 75: [2.9, 177.0], 100: [2.8, 177.0], 135: [5.1, 219.0] }, src: "Cooke 5/i specification", url: "https://cookeoptics.com/lens/5-i/" },
   nanomorph: { m: "PL / EF (교환식)", len: 'na', f: { "all": [0.32, 90.0] }, src: "Laowa Nanomorph 1.5x S35 (세트 공통 수치, 렌즈별 표기 없음)", url: "https://laowacine.com/product/laowa-1-5x-nanomorph-27mm-t2-8-35mm-t2-4-50mm-t2-4-pl-ef/" },
   gecko: { m: "PL·EF·RF·FE·Z (시네)", len: 'na', f: { 24: [0.474, 408.0] }, src: "Laowa 24mm f/14 2X Macro Probe (치수 38×408mm)", url: "https://www.venuslens.net/product/laowa-24mm-f-14-2x-macro-probe/" },
   optimo: { m: "PL (EF·PV 마운트 별매)", len: 'na', f: { "z": [11.0, 440.0] }, src: "Angénieux Optimo 24-290 (legacy)", url: "https://www.angenieux.com/lenses/legacy-series/optimo-long-lens-zoom-24-290/" },
@@ -259,8 +263,9 @@ const ENG = {
   // several lights on one surface: illuminance adds, E = E1 + E2 + … ; each part's share of the total
   sum(list) { const total = list.reduce((m, x) => m + (x > 0 ? x : 0), 0); return { total, share: list.map(x => total > 0 ? Math.max(0, x) / total : 0) }; },
   // the app's beam model: flux spread over a cone of the beam angle with a soft edge (used by the 3D lighting too)
-  cdOfCone(lm, beamDeg) { if (!(lm >= 0)) return NaN; if (beamDeg >= 360) return lm / (4 * Math.PI);
-    const a = clamp(beamDeg, 5, 170) / 2 * DEG, fld = Math.min(a * 1.35, Math.PI * 0.95); return lm / (2 * Math.PI * (1 - Math.cos((a + fld) / 2))); },
+  srOfCone(beamDeg) { if (beamDeg >= 360) return 4 * Math.PI;
+    const a = clamp(beamDeg, 5, 170) / 2 * DEG, fld = Math.min(a * 1.35, Math.PI * 0.95); return 2 * Math.PI * (1 - Math.cos((a + fld) / 2)); },
+  cdOfCone: (lm, beamDeg) => lm >= 0 ? lm / ENG.srOfCone(beamDeg) : NaN,
   shutterS: (deg, fps) => deg > 0 && fps > 0 ? deg / 360 / fps : NaN,
   // light reaching the sensor ∝ t·ISO·2^-ND / N²; stops from setting a to b (positive = brighter picture)
   expoStops(a, b) { const v = x => x.t * x.iso * Math.pow(2, -(x.nd || 0)) / (x.N * x.N); return Math.log2(v(b) / v(a)); },
@@ -381,7 +386,7 @@ const subjCol = (k, s) => { const c = castOf(k); return c.who === 'dog' ? FURS[c
 const eggR = t => Math.sqrt(Math.max(0, 1 - t * t)) * (1 + 0.1 * t);
 // faces: dots for eyes and lines for the mouth and brows, as [latitude, longitude] in radians on the head (right side positive)
 const FACE_EYE = 0.14;
-const EXPRS = { smile: '웃음', calm: '무표정', sad: '슬픔', wow: '놀람', angry: '화남' };
+const EXPR0 = 'calm', EXPRS = { calm: '무표정', smile: '웃음', sad: '슬픔', wow: '놀람', angry: '화남' };
 const EXPR_EN = { smile: 'smiling', calm: 'with a neutral expression', sad: 'looking sad', wow: 'looking surprised', angry: 'looking angry' };
 const EXPR_KO = { smile: '웃는 얼굴', calm: '무표정', sad: '슬픈 얼굴', wow: '놀란 얼굴', angry: '화난 얼굴' };
 const norm = v => { const l = Math.hypot(v.x, v.y, v.z) || 1; return { x: v.x / l, y: v.y / l, z: v.z / l }; };
@@ -558,7 +563,7 @@ const PROPS = {
   block: { name: '블록', w: 1, d: 1, h: 0.4, free: true, rgb: [0.8, 0.79, 0.76] },
 };
 // surfaces for drawn floors and blocks; tex = the scanned texture (env/) used in the 3D view
-const BMATS = { oak: { name: '원목', rgb: [0.5, 0.36, 0.22], tex: 'floor_oak' }, tile: { name: '타일', rgb: [0.84, 0.84, 0.82] }, concrete: { name: '콘크리트', rgb: [0.52, 0.52, 0.5], tex: 'ground_paving' },
+const BMATS = { oak: { name: '원목', rgb: [0.5, 0.36, 0.22], tex: 'floor_oak' }, tile: { name: '타일', rgb: [0.84, 0.84, 0.82], tex: 'floor_tile' }, concrete: { name: '콘크리트', rgb: [0.52, 0.52, 0.5], tex: 'floor_concrete' },
   asphalt: { name: '아스팔트', rgb: [0.2, 0.2, 0.21], tex: 'ground_asphalt' }, grass: { name: '잔디', rgb: [0.2, 0.32, 0.12], tex: 'ground_grass' }, sand: { name: '모래', rgb: [0.66, 0.58, 0.42], tex: 'ground_sand' },
   carpet: { name: '카펫', rgb: [0.34, 0.3, 0.3] }, white: { name: '흰색', rgb: [0.82, 0.81, 0.78] }, dark: { name: '검정', rgb: [0.06, 0.06, 0.07] } };
 const bmatOf = o => BMATS[o.mat] || BMATS[o.type === 'block' ? 'white' : 'oak'];
@@ -579,70 +584,83 @@ const freeWallOf = p => WALLED[p.type] && state.set.props.find(w => w.type === '
 const WIN = { half: 0.5, y0: 0.9, y1: 1.95 };
 const figBoxes = s => subjKeys(s).map(k => { const sb = s[k], sk = skeleton(k, sb); return { id: 'fig' + k, kind: 'fig', cx: sb.x, cz: sb.z, cy: sk.top / 2, hx: sk.half[0], hy: sk.top / 2, hz: sk.half[1], yaw: sb.face }; });
 /* ---------- lighting ---------- */
-// output (lm) and beam angles are typical values for each class of fixture, not a specific model's photometric data
+// lm = the flux the app's beam model needs at the fixture's widest beam to give the brightness makers measure on the axis (ARRI, Aputure, Kino Flo, Nanlite, Dedolight,
+// ETC photometric tables, read Dec 2026; sizes without a table are scaled by power). It is not the lamp's own lumens: the picker shows lux at 3 m instead.
 const FIXTURES = [
-  { id: 'tung1k', name: '텅스텐 프레넬 1K', K: 3200, lm: 12000, beam: [15, 60], size: 0.15, w: 1000 },
-  { id: 'tung2k', name: '텅스텐 프레넬 2K', K: 3200, lm: 25000, beam: [15, 60], size: 0.2, w: 2000 },
-  { id: 'cob300', name: 'LED COB 300W급', K: 5600, lm: 22000, beam: [30, 60], size: 0.2, w: 350 },
-  { id: 'cob600', name: 'LED COB 600W급', K: 5600, lm: 45000, beam: [30, 60], size: 0.3, w: 720 },
-  { id: 'hmi18', name: 'HMI 1.8K', K: 5600, lm: 90000, beam: [18, 60], size: 0.3, w: 1800 },
-  { id: 'panel', name: 'LED 패널 4×1', K: [2800, 10000], lm: 9000, beam: [105, 105], size: 0.7, w: 450 , rgb: true },
-  { id: 'tube', name: 'LED 튜브 4ft (일반)', K: [2700, 10000], lm: 1600, beam: [160, 160], size: 1.2, w: 50 , rgb: true },
-  { id: 'tung650', name: '텅스텐 프레넬 650W', K: 3200, lm: 7800, beam: [15, 60], size: 0.12, w: 650 },
-  { id: 'tung5k', name: '텅스텐 프레넬 5K', K: 3200, lm: 65000, beam: [12, 55], size: 0.35, w: 5000 },
-  { id: 'cob120', name: 'LED COB 120W급', K: 5600, lm: 9000, beam: [30, 60], size: 0.15, w: 135 },
-  { id: 'cob1200', name: 'LED COB 1200W급', K: 5600, lm: 95000, beam: [30, 55], size: 0.4, w: 1400 },
-  { id: 'hmi4k', name: 'HMI 4K 파', K: 5600, lm: 200000, beam: [10, 50], size: 0.4, w: 4000 },
-  { id: 'skypanel', name: 'LED 소프트 패널 (S60급)', K: [2800, 10000], lm: 13000, beam: [110, 110], size: 0.75, w: 450 , rgb: true },
-  { id: 'kino', name: '형광 4뱅크 4ft (키노급)', K: [3200, 5600], lm: 10000, beam: [110, 110], size: 1.25, w: 220 },
-  { id: 'china', name: '차이나볼 (250W 상당)', K: 3200, lm: 3200, beam: [360, 360], size: 0.6, w: 250 },
-  { id: 'balloon', name: '벌룬 라이트 2K', K: [3200, 5600], lm: 40000, beam: [360, 360], size: 1.6, w: 2000 },
+  { id: 'tung1k', name: '텅스텐 프레넬 1K', K: 3200, lm: 15400, beam: [15, 60], size: 0.15, foc: 'fres', w: 1000 },
+  { id: 'tung2k', name: '텅스텐 프레넬 2K', K: 3200, lm: 37400, beam: [15, 60], size: 0.2, foc: 'fres', w: 2000 },
+  { id: 'cob300', name: 'LED COB 300W급', K: 5600, lm: 30000, beam: [30, 60], size: 0.2, w: 350 },
+  { id: 'cob600', name: 'LED COB 600W급', K: 5600, lm: 74000, beam: [30, 60], size: 0.3, w: 720 },
+  { id: 'hmi18', name: 'HMI 1.8K', K: 5600, lm: 119000, beam: [18, 60], size: 0.3, foc: 'par', w: 1800 },
+  { id: 'panel', name: 'LED 패널 4×1', K: [2800, 10000], lm: 21600, beam: [105, 105], size: 0.7, w: 250, rgb: true },
+  { id: 'tube', name: 'LED 튜브 4ft (일반)', K: [2700, 10000], lm: 4500, beam: [160, 160], size: 1.2, w: 50, rgb: true },
+  { id: 'tung650', name: '텅스텐 프레넬 650W', K: 3200, lm: 10100, beam: [15, 60], size: 0.12, foc: 'fres', w: 650 },
+  { id: 'tung5k', name: '텅스텐 프레넬 5K', K: 3200, lm: 95800, beam: [12, 55], size: 0.35, foc: 'fres', w: 5000 },
+  { id: 'cob120', name: 'LED COB 120W급', K: 5600, lm: 12000, beam: [30, 60], size: 0.15, w: 135 },
+  { id: 'cob1200', name: 'LED COB 1200W급', K: 5600, lm: 140000, beam: [30, 55], size: 0.4, w: 1400 },
+  { id: 'hmi4k', name: 'HMI 4K 파', K: 5600, lm: 214000, beam: [10, 50], size: 0.4, foc: 'par', w: 4000 },
+  { id: 'skypanel', name: 'LED 소프트 패널 (S60급)', K: [2800, 10000], lm: 49600, beam: [110, 110], size: 0.75, w: 450, rgb: true },
+  { id: 'kino', name: '형광 4뱅크 4ft (키노급)', K: [3200, 5600], lm: 11100, beam: [110, 110], size: 1.25, w: 220 },
+  { id: 'china', name: '차이나볼 (250W 상당)', K: 3200, lm: 4500, beam: [360, 360], size: 0.6, w: 250 },
+  { id: 'balloon', name: '벌룬 라이트 2K', K: [3200, 5600], lm: 54000, beam: [360, 360], size: 1.6, w: 2000 },
   { id: 'bulb', name: '실용등 전구 (60W 상당)', K: 2700, lm: 800, beam: [360, 360], size: 0.1, w: 9 },
   { id: 'bulb40', name: '실용등 전구 (40W 상당)', K: 2700, lm: 450, beam: [360, 360], size: 0.09, w: 5 },
   { id: 'bulb100', name: '실용등 전구 (100W 상당)', K: 2700, lm: 1600, beam: [360, 360], size: 0.12, w: 14 },
-  { id: 'tung300', name: '텅스텐 프레넬 300W', K: 3200, lm: 3600, beam: [15, 60], size: 0.1, w: 300 },
-  { id: 'dedo', name: '데도라이트 150W', K: 3200, lm: 1900, beam: [4, 56], size: 0.07, w: 150 },
-  { id: 'pavo2', name: '파보튜브 2ft (15X급)', K: [2700, 12000], lm: 850, beam: [160, 160], size: 0.6, w: 18 , rgb: true },
-  { id: 'pavo4', name: '파보튜브 4ft (30X급)', K: [2700, 12000], lm: 1700, beam: [160, 160], size: 1.2, w: 36 , rgb: true },
-  { id: 'pavo8', name: '파보튜브 8ft (60X급)', K: [2700, 12000], lm: 3400, beam: [160, 160], size: 2.4, w: 72 , rgb: true },
-  { id: 'leko', name: '엘립소이달 750W', K: 3200, lm: 11000, beam: [19, 50], size: 0.12, w: 750, gobo: true },
-  { id: 'leko575', name: '엘립소이달 575W', K: 3200, lm: 8000, beam: [19, 50], size: 0.1, w: 575, gobo: true },
-  { id: 'tung100', name: '텅스텐 프레넬 100W', K: 3200, lm: 1200, beam: [15, 60], size: 0.06, w: 100 },
-  { id: 'tung200', name: '텅스텐 프레넬 200W', K: 3200, lm: 2400, beam: [15, 60], size: 0.08, w: 200 },
-  { id: 'tung10k', name: '텅스텐 프레넬 10K', K: 3200, lm: 130000, beam: [12, 50], size: 0.45, w: 10000 },
-  { id: 'dedo100', name: '데도라이트 100W', K: 3200, lm: 1250, beam: [4, 56], size: 0.05, w: 100 },
-  { id: 'red800', name: '오픈페이스 800W (레드헤드)', K: 3200, lm: 12000, beam: [40, 80], size: 0.15, w: 800 },
-  { id: 'blonde2k', name: '오픈페이스 2K (블론드)', K: 3200, lm: 30000, beam: [40, 80], size: 0.25, w: 2000 },
-  { id: 'hmi200', name: 'HMI 200W', K: 5600, lm: 10000, beam: [15, 55], size: 0.12, w: 200 },
-  { id: 'hmi575', name: 'HMI 575W', K: 5600, lm: 29000, beam: [15, 55], size: 0.15, w: 575 },
-  { id: 'hmi800', name: 'HMI 800W', K: 5600, lm: 40000, beam: [15, 60], size: 0.18, w: 800 },
-  { id: 'hmi12', name: 'HMI 1.2K', K: 5600, lm: 60000, beam: [15, 60], size: 0.22, w: 1200 },
-  { id: 'hmi25', name: 'HMI 2.5K', K: 5600, lm: 125000, beam: [12, 55], size: 0.3, w: 2500 },
-  { id: 'hmi6k', name: 'HMI 6K', K: 5600, lm: 300000, beam: [10, 50], size: 0.45, w: 6000 },
-  { id: 'hmi12k', name: 'HMI 12K', K: 5600, lm: 600000, beam: [10, 50], size: 0.55, w: 12000 },
-  { id: 'hmi18k', name: 'HMI 18K', K: 5600, lm: 900000, beam: [10, 50], size: 0.6, w: 18000 },
-  { id: 'led5', name: 'RGB 포켓 LED 5W', K: [2700, 10000], lm: 250, beam: [120, 120], size: 0.05, w: 5, rgb: true },
-  { id: 'led10', name: 'RGB 포켓 LED 10W', K: [2700, 10000], lm: 600, beam: [120, 120], size: 0.08, w: 10, rgb: true },
+  { id: 'tung300', name: '텅스텐 프레넬 300W', K: 3200, lm: 4400, beam: [15, 60], size: 0.1, foc: 'fres', w: 300 },
+  { id: 'dedo', name: '데도라이트 150W', K: 3200, lm: 4000, beam: [4, 56], size: 0.07, foc: 'dedo', w: 150 },
+  { id: 'pavo2', name: '파보튜브 2ft (15X급)', K: [2700, 12000], lm: 2700, beam: [160, 160], size: 0.6, w: 35, rgb: true },
+  { id: 'pavo4', name: '파보튜브 4ft (30X급)', K: [2700, 12000], lm: 6000, beam: [160, 160], size: 1.2, w: 70, rgb: true },
+  { id: 'pavo8', name: '파보튜브 8ft (60X급)', K: [2700, 12000], lm: 11500, beam: [160, 160], size: 2.4, w: 106, rgb: true },
+  { id: 'leko', name: '엘립소이달 750W', K: 3200, lm: 40000, beam: [19, 50], size: 0.12, w: 750, gobo: true },
+  { id: 'leko575', name: '엘립소이달 575W', K: 3200, lm: 29000, beam: [19, 50], size: 0.1, w: 575, gobo: true },
+  { id: 'tung100', name: '텅스텐 프레넬 100W', K: 3200, lm: 1000, beam: [15, 60], size: 0.06, foc: 'fres', w: 100 },
+  { id: 'tung200', name: '텅스텐 프레넬 200W', K: 3200, lm: 2600, beam: [15, 60], size: 0.08, foc: 'fres', w: 200 },
+  { id: 'tung10k', name: '텅스텐 프레넬 10K', K: 3200, lm: 190000, beam: [12, 50], size: 0.45, foc: 'fres', w: 10000 },
+  { id: 'dedo100', name: '데도라이트 100W', K: 3200, lm: 2600, beam: [4, 56], size: 0.05, foc: 'dedo', w: 100 },
+  { id: 'red800', name: '오픈페이스 800W (레드헤드)', K: 3200, lm: 19100, beam: [40, 80], size: 0.15, w: 800 },
+  { id: 'blonde2k', name: '오픈페이스 2K (블론드)', K: 3200, lm: 40000, beam: [40, 80], size: 0.25, w: 2000 },
+  { id: 'hmi200', name: 'HMI 200W', K: 5600, lm: 10000, beam: [15, 55], size: 0.12, foc: 'fres', w: 200 },
+  { id: 'hmi575', name: 'HMI 575W', K: 5600, lm: 29200, beam: [15, 55], size: 0.15, foc: 'fres', w: 575 },
+  { id: 'hmi800', name: 'HMI 800W', K: 5600, lm: 46000, beam: [15, 60], size: 0.18, foc: 'par', w: 800 },
+  { id: 'hmi12', name: 'HMI 1.2K', K: 5600, lm: 56500, beam: [15, 60], size: 0.22, foc: 'fres', w: 1200 },
+  { id: 'hmi25', name: 'HMI 2.5K', K: 5600, lm: 137000, beam: [12, 55], size: 0.3, foc: 'fres', w: 2500 },
+  { id: 'hmi6k', name: 'HMI 6K', K: 5600, lm: 390000, beam: [10, 50], size: 0.45, foc: 'par', w: 6000 },
+  { id: 'hmi12k', name: 'HMI 12K', K: 5600, lm: 690000, beam: [10, 50], size: 0.55, foc: 'par', w: 12000 },
+  { id: 'hmi18k', name: 'HMI 18K', K: 5600, lm: 1036000, beam: [10, 50], size: 0.6, foc: 'par', w: 18000 },
+  { id: 'led5', name: 'RGB 포켓 LED 5W', K: [2700, 10000], lm: 420, beam: [120, 120], size: 0.05, w: 5, rgb: true },
+  { id: 'led10', name: 'RGB 포켓 LED 10W', K: [2700, 10000], lm: 850, beam: [120, 120], size: 0.08, w: 10, rgb: true },
   { id: 'led30', name: 'LED 30W 바이컬러', K: [2700, 6500], lm: 2200, beam: [30, 60], size: 0.1, w: 30 },
-  { id: 'cob60c', name: 'LED COB 컬러 60W급 (60c)', K: [2300, 10000], lm: 4000, beam: [55, 55], size: 0.12, w: 60, rgb: true },
-  { id: 'cob150c', name: 'LED COB 컬러 150W급 (150c)', K: [2300, 10000], lm: 10000, beam: [55, 55], size: 0.15, w: 150, rgb: true },
-  { id: 'cob300c', name: 'LED COB 컬러 300W급 (300c)', K: [2300, 10000], lm: 18000, beam: [55, 55], size: 0.2, w: 350, rgb: true },
-  { id: 'cob600c', name: 'LED COB 컬러 600W급 (600c)', K: [2300, 10000], lm: 38000, beam: [55, 55], size: 0.3, w: 720, rgb: true },
-  { id: 'cob60', name: 'LED COB 60W급', K: 5600, lm: 4500, beam: [30, 60], size: 0.12, w: 60 },
-  { id: 'cob200', name: 'LED COB 200W급', K: 5600, lm: 15000, beam: [30, 60], size: 0.18, w: 200 },
-  { id: 'panel1x1', name: 'LED 패널 1×1', K: [2800, 10000], lm: 3000, beam: [100, 100], size: 0.3, w: 50, rgb: true },
-  { id: 'panel2x1', name: 'LED 패널 2×1', K: [2800, 10000], lm: 6000, beam: [100, 100], size: 0.6, w: 100, rgb: true },
-  { id: 's30', name: 'LED 소프트 패널 (S30급)', K: [2800, 10000], lm: 6500, beam: [110, 110], size: 0.55, w: 220, rgb: true },
-  { id: 's120', name: 'LED 소프트 패널 (S120급)', K: [2800, 10000], lm: 26000, beam: [110, 110], size: 1.2, w: 800, rgb: true },
-  { id: 's360', name: 'LED 소프트 패널 (S360급)', K: [2800, 10000], lm: 52000, beam: [110, 110], size: 1.8, w: 1500, rgb: true },
+  { id: 'cob60c', name: 'LED COB 컬러 60W급 (60c)', K: [2300, 10000], lm: 4500, beam: [55, 55], size: 0.12, w: 60, rgb: true },
+  { id: 'cob150c', name: 'LED COB 컬러 150W급 (150c)', K: [2300, 10000], lm: 11600, beam: [55, 55], size: 0.15, w: 150, rgb: true },
+  { id: 'cob300c', name: 'LED COB 컬러 300W급 (300c)', K: [2300, 10000], lm: 20600, beam: [55, 55], size: 0.2, w: 350, rgb: true },
+  { id: 'cob600c', name: 'LED COB 컬러 600W급 (600c)', K: [2300, 10000], lm: 44000, beam: [55, 55], size: 0.3, w: 720, rgb: true },
+  { id: 'cob60', name: 'LED COB 60W급', K: 5600, lm: 6500, beam: [30, 60], size: 0.12, w: 60 },
+  { id: 'cob200', name: 'LED COB 200W급', K: 5600, lm: 20000, beam: [30, 60], size: 0.18, w: 200 },
+  { id: 'panel1x1', name: 'LED 패널 1×1', K: [2800, 10000], lm: 4500, beam: [100, 100], size: 0.3, w: 50, rgb: true },
+  { id: 'panel2x1', name: 'LED 패널 2×1', K: [2800, 10000], lm: 9000, beam: [100, 100], size: 0.6, w: 100, rgb: true },
+  { id: 's30', name: 'LED 소프트 패널 (S30급)', K: [2800, 10000], lm: 25300, beam: [110, 110], size: 0.55, w: 220, rgb: true },
+  { id: 's120', name: 'LED 소프트 패널 (S120급)', K: [2800, 10000], lm: 50300, beam: [110, 110], size: 1.2, w: 420, rgb: true },
+  { id: 's360', name: 'LED 소프트 패널 (S360급)', K: [2800, 10000], lm: 208300, beam: [110, 110], size: 1.8, w: 1500, rgb: true },
   { id: 'kino2', name: '형광 2뱅크 2ft (키노급)', K: [3200, 5600], lm: 2400, beam: [110, 110], size: 0.6, w: 60 },
-  { id: 'balloon4k', name: '벌룬 라이트 4K', K: [3200, 5600], lm: 80000, beam: [360, 360], size: 2.0, w: 4000 },
+  { id: 'balloon4k', name: '벌룬 라이트 4K', K: [3200, 5600], lm: 108000, beam: [360, 360], size: 2.0, w: 4000 },
   { id: 'bulb25', name: '실용등 전구 (25W 상당)', K: 2700, lm: 220, beam: [360, 360], size: 0.08, w: 3 },
   { id: 'bulb150', name: '실용등 전구 (150W 상당)', K: 2700, lm: 2600, beam: [360, 360], size: 0.13, w: 22 },
-  { id: 'china60', name: '차이나볼 (60W 상당)', K: 2700, lm: 800, beam: [360, 360], size: 0.45, w: 60 },
+  { id: 'china60', name: '차이나볼 (60W 상당)', K: 2700, lm: 560, beam: [360, 360], size: 0.45, w: 60 },
   { id: 'china150', name: '차이나볼 (150W 상당)', K: 3000, lm: 2000, beam: [360, 360], size: 0.5, w: 150 },
-  { id: 'china500', name: '차이나볼 (500W 상당)', K: 3200, lm: 6400, beam: [360, 360], size: 0.75, w: 500 },
+  { id: 'china500', name: '차이나볼 (500W 상당)', K: 3200, lm: 9500, beam: [360, 360], size: 0.75, w: 500 },
+  { id: 'street50', name: '가로등 LED 50W', K: [2200, 5000], lm: 6500, beam: [140, 140], size: 0.25, w: 50 },
+  { id: 'street150', name: '가로등 LED 150W', K: [2200, 5000], lm: 19500, beam: [140, 140], size: 0.4, w: 150 },
 ];
+// the output these fixtures had in projects made before schema 11 (see normalizeState): old scenes keep their brightness
+const LM_WAS = { tung1k: 12000, tung2k: 25000, cob300: 22000, cob600: 45000, hmi18: 90000, panel: 9000, tube: 1600, tung650: 7800, tung5k: 65000, cob120: 9000, cob1200: 95000, hmi4k: 200000, skypanel: 13000, kino: 10000, china: 3200, balloon: 40000, tung300: 3600, dedo: 1900, pavo2: 850, pavo4: 1700,
+  pavo8: 3400, leko: 11000, leko575: 8000, tung100: 1200, tung200: 2400, tung10k: 130000, dedo100: 1250, red800: 12000, blonde2k: 30000, hmi575: 29000, hmi800: 40000, hmi12: 60000, hmi25: 125000, hmi6k: 300000, hmi12k: 600000, hmi18k: 900000, led5: 250, led10: 600,
+  cob60c: 4000, cob150c: 10000, cob300c: 18000, cob600c: 38000, cob60: 4500, cob200: 15000, panel1x1: 3000, panel2x1: 6000, s30: 6500, s120: 26000, s360: 52000, balloon4k: 80000, china60: 800, china500: 6400 };
+// focusing a light tighter: the share of the flood output that still leaves it. A Fresnel's lamp moves back from the lens and most of its light misses it (about in
+// proportion to the beam, all of it from 50°); an HMI PAR's reflector keeps most; a dedolight's two lenses sit between. From the same tables.
+const FOCUS = { fres: b => Math.min(1, b / 50), par: (b, max) => Math.min(1, 0.6 + 0.4 * b / max), dedo: (b, max) => Math.min(1, 0.1 + 0.9 * b / max) };
+const focusEff = (foc, b, max) => FOCUS[foc] ? FOCUS[foc](b, max) : 1;
+// what the picker says about a light's strength: lux on the axis at 3 m (widest beam); bulbs and paper lanterns go by lumens, as on their box
+const fixLux = fx => fx.beam[0] >= 360 ? lmTxt(fx.lm) : (v => `3m ${(v >= 1000 ? Math.round(v / 100) * 100 : v >= 100 ? Math.round(v / 10) * 10 : Math.round(v)).toLocaleString('en-US')} lx`)(ENG.cdOfCone(fx.lm, fx.beam[1]) / 9);
 // colour: a gel (or an RGB fixture's colour mode) passes these fractions of red, green and blue, so a deep blue costs most of the light
 const GELS = { none: { name: '없음' }, red: { name: '빨강', t: [1, 0.04, 0.04] }, orange: { name: '주황', t: [1, 0.35, 0.05] }, yellow: { name: '노랑', t: [1, 0.85, 0.1] },
   green: { name: '초록', t: [0.1, 1, 0.15] }, cyan: { name: '청록', t: [0.05, 0.8, 1] }, blue: { name: '파랑', t: [0.08, 0.2, 1] }, purple: { name: '보라', t: [0.45, 0.08, 1] }, magenta: { name: '마젠타', t: [1, 0.08, 0.7] } };
@@ -659,7 +677,7 @@ const FAMILIES = [
   ['LED', '소형 LED', ['led5', 'led10', 'led30']], ['LED', 'LED COB 데이라이트', ['cob60', 'cob120', 'cob200', 'cob300', 'cob600', 'cob1200']], ['LED', 'LED COB 컬러 (CCT·HSI)', ['cob60c', 'cob150c', 'cob300c', 'cob600c']],
   ['소프트', 'LED 튜브', ['pavo2', 'pavo4', 'pavo8', 'tube']], ['소프트', 'LED 패널', ['panel1x1', 'panel2x1', 'panel']],
   ['소프트', '대형 소프트 패널', ['s30', 'skypanel', 's120', 's360']], ['소프트', '키노플로', ['kino2', 'kino']], ['소프트', '벌룬', ['balloon', 'balloon4k']],
-  ['실용등', '전구', ['bulb25', 'bulb40', 'bulb', 'bulb100', 'bulb150']], ['실용등', '차이나볼', ['china60', 'china150', 'china', 'china500']],
+  ['실용등', '전구', ['bulb25', 'bulb40', 'bulb', 'bulb100', 'bulb150']], ['실용등', '차이나볼', ['china60', 'china150', 'china', 'china500']], ['실용등', '가로등', ['street50', 'street150']],
   ['그립', '실크', ['silk44', 'silk66', 'silk88', 'silk1212']], ['그립', '플래그', ['flag1824', 'flag2436', 'flag44']], ['그립', '네트', ['net1s', 'net2s', 'net144', 'net244']],
 ];
 const FIX_TAG = { pavo2: '파보 2ft', pavo4: '파보 4ft', pavo8: '파보 8ft', tube: '일반 4ft', panel1x1: '1×1', panel2x1: '2×1', panel: '4×1', s30: 'S30급', skypanel: 'S60급', s120: 'S120급', s360: 'S360급',
@@ -682,15 +700,15 @@ const FIX = id => FIXTURES.find(f => f.id === id) || FIXTURES[0];
 // what goes on the front of a fixture. Beam angle can only be changed where the hardware allows it: a fresnel's spot/flood
 // (tungsten, HMI, dedo, open face — through barn doors or a diffusion frame) or a fresnel attachment on a COB; everything else
 // has the beam its reflector, box or grid gives it. trans = share of the light that gets through, size = new source size (m).
+// keep / of: a grid or egg crate takes only a little from the axis (ARRI measured 1–9 %) and cuts what spreads, so the brightness ahead stays that of the open face (beam `of`).
 const MODS = {
   barn: { name: '반도어', trans: 1, size: 0, spot: true }, fdiff: { name: '디퓨전 프레임', trans: 0.6, size: 0.6, spot: true, beamAdd: 25 }, chimera: { name: '소프트박스 (키메라)', trans: 0.45, size: 0.9, beam: 110 },
-  refl: { name: '리플렉터 55°', trans: 1, size: 0, beam: 55 }, hyper: { name: '하이퍼 리플렉터 26°', trans: 0.95, size: 0, beam: 26 }, fresatt: { name: '프레넬 어태치', trans: 0.7, size: 0.18, range: [15, 45] },
-  dome: { name: '소프트박스 (라이트 돔)', trans: 0.5, size: 0.9, beam: 110 }, domegrid: { name: '소프트박스 + 그리드', trans: 0.38, size: 0.9, beam: 45 }, lantern: { name: '랜턴 (잼볼)', trans: 0.6, size: 0.9, omni: true },
-  open: { name: '기본 디퓨저', trans: 1, size: 0 }, grid: { name: '그리드 (허니콤)', trans: 0.7, size: 0, beam: 50 }, pbox: { name: '소프트박스', trans: 0.6, size: 0.4, beam: 100 },
+  refl: { name: '리플렉터 55°', trans: 1, size: 0, beam: 55 }, hyper: { name: '하이퍼 리플렉터 26°', trans: 0.45, size: 0, beam: 26 }, fresatt: { name: '프레넬 어태치', trans: 0.9, size: 0.18, range: [15, 45], foc: 'fres' },
+  dome: { name: '소프트박스 (라이트 돔)', trans: 0.5, size: 0.9, beam: 110 }, domegrid: { name: '소프트박스 + 그리드', trans: 0.5, size: 0.9, beam: 45, keep: 0.95, of: 110 }, lantern: { name: '랜턴 (잼볼)', trans: 0.6, size: 0.9, omni: true },
+  open: { name: '기본 디퓨저', trans: 1, size: 0 }, grid: { name: '그리드 (허니콤)', trans: 1, size: 0, beam: 50, keep: 0.93 }, pbox: { name: '소프트박스', trans: 0.6, size: 0.4, beam: 100 },
 };
 const MOD_SETS = { fresnel: ['barn', 'fdiff', 'chimera'], cob: ['refl', 'hyper', 'fresatt', 'dome', 'domegrid', 'lantern'], panel: ['open', 'grid', 'pbox'], tube: ['open', 'grid'] };
 const modsFor = fx => MOD_SETS[fixKind(fx.id)] || [];
-const DIFFUSION = { none: { name: '하드', trans: 1, beamAdd: 0, size: 0 }, diff: { name: '디퓨전 1장', trans: 0.6, beamAdd: 25, size: 0.6 }, box: { name: '소프트박스', trans: 0.45, beamAdd: 70, size: 0.9 } };
 // illuminance on a horizontal surface (lux) from the sky and sun
 const ENVS = {
   studio: { name: '암전', sky: 0, sun: 0, K: 5600 }, night: { name: '도심 야간', sky: 5, sun: 0, K: 4000 },
@@ -698,23 +716,26 @@ const ENVS = {
   blue: { name: '블루아워', sky: 40, sun: 0, K: 9000 }, shade: { name: '그늘', sky: 5000, sun: 0, K: 7500 },
   sun: { name: '맑은 낮', sky: 15000, sun: 90000, K: 5600, az: 140, el: 45 },
 };
-// ISO / EI each camera really offers, with its native (base) sensitivity marked; a camera not listed keeps the general list
+// ISO / EI steps a camera offers, by the profile named in its row (iso: '…'). native = the base sensitivity, or the pair, that the maker
+// states for log / RAW video (α7S III and ZV-E1: the pair measured by CineD). A camera whose base could not be confirmed uses a plain list
+// with nothing marked: no borrowed number. Read Dec 2026.
+const isoP = (native, list, ei) => ({ list, native, ...(ei ? { ei: true } : {}) });
+const ISO_PHOTO = [100, 200, 400, 800, 1600, 3200, 6400];
 const CAMERA_ISO = {
-  alexalf: { list: [200, 400, 640, 800, 1280, 1600, 3200], native: [800], ei: true }, alexa35: { list: [200, 400, 800, 1280, 1600, 3200, 6400], native: [800], ei: true },
-  alexamini: { list: [200, 400, 640, 800, 1280, 1600, 3200], native: [800], ei: true }, venice2: { list: [200, 400, 800, 1600, 3200, 6400], native: [800, 3200] },
-  fx: { list: [200, 400, 640, 1600, 3200, 6400, 12800], native: [640, 12800] }, vraptor: { list: [250, 400, 800, 1600, 3200], native: [800] },
-  komodo: { list: [250, 400, 800, 1600, 3200], native: [800] }, c70: { list: [160, 400, 800, 1600, 3200, 6400], native: [800] },
-  bm6k: { list: [100, 200, 400, 800, 1600, 3200, 6400], native: [400, 3200] }, bm4k: { list: [100, 200, 400, 800, 1600, 3200, 6400], native: [400, 3200] },
-  s16: { list: [50, 200, 250, 500], native: [] }, iphone: { list: [50, 100, 200, 400, 800, 1600], native: [] },
-  alexa65: { list: [200, 400, 640, 800, 1280, 1600, 3200], native: [800], ei: true }, burano: { list: [200, 400, 800, 1600, 3200, 6400], native: [800, 3200] },
-  fx9: { list: [200, 400, 800, 1600, 4000, 8000], native: [800, 4000] }, fx30: { list: [200, 400, 800, 1600, 2500, 5000], native: [800, 2500] },
-  c500: { list: [160, 400, 800, 1600, 3200, 6400], native: [800] }, c400: { list: [200, 400, 800, 1600, 3200, 6400, 12800], native: [800, 3200, 12800] },
-  r5c: { list: [200, 400, 800, 1600, 3200, 6400], native: [800] }, vraps35: { list: [250, 400, 800, 1600, 3200], native: [800] },
-  ursacine: { list: [200, 400, 800, 1600, 3200], native: [800] }, bmcc6k: { list: [100, 200, 400, 800, 1600, 3200, 6400], native: [400, 3200] },
-  ursa12k: { list: [200, 400, 800, 1600, 3200], native: [800] }, s1h: { list: [200, 400, 640, 1600, 4000, 6400], native: [640, 4000] },
-  r4d: { list: [200, 400, 800, 1600, 5000, 10000], native: [800, 5000] }, s35film: { list: [50, 200, 250, 500], native: [] }, film3p: { list: [50, 200, 250, 500], native: [] },
+  arri64: isoP([800], [160, 200, 400, 800, 1600, 3200, 6400], true), arri32: isoP([800], [160, 200, 400, 800, 1280, 1600, 3200], true), arri65: isoP([800], [200, 400, 800, 1280, 1600, 3200], true),
+  venice: isoP([500, 2500], [250, 500, 1000, 2000, 2500, 5000, 10000]), dual32: isoP([800, 3200], [200, 400, 800, 1600, 3200, 6400]), dual40: isoP([800, 4000], [200, 400, 800, 1600, 4000, 8000]),
+  dual50: isoP([800, 5000], [200, 400, 800, 1600, 5000, 10000]), dual25: isoP([800, 2500], [200, 400, 800, 1600, 2500, 5000]), fx: isoP([800, 12800], [200, 400, 800, 1600, 3200, 6400, 12800]),
+  a7s: isoP([640, 12800], [160, 320, 640, 1600, 3200, 6400, 12800]), f55: isoP([1250], [320, 640, 1250, 2500, 5000]), f5: isoP([2000], [500, 1000, 2000, 4000, 8000]),
+  ctriple: isoP([800, 3200, 12800], [200, 400, 800, 1600, 3200, 6400, 12800]), c50: isoP([800, 6400], [200, 400, 800, 1600, 3200, 6400, 12800]), c800: isoP([800], [160, 400, 800, 1600, 3200, 6400]),
+  c850: isoP([850], [320, 640, 850, 1600, 3200, 6400]), bmdual: isoP([400, 3200], [100, 200, 400, 800, 1600, 3200, 6400]), bm800: isoP([800], [200, 400, 800, 1600, 3200]),
+  bmold: isoP([800], [200, 400, 800, 1600]), bm4k400: isoP([400], [200, 400, 800]), red: isoP([800], [250, 400, 800, 1600, 3200]), gemini: isoP([800, 3200], [250, 400, 800, 1600, 3200, 6400]),
+  red1600: isoP([1600], [400, 800, 1600, 3200, 6400]), lumix: isoP([640, 4000], [160, 320, 640, 1600, 4000, 6400]), leicalow: isoP([200, 640], [100, 200, 400, 640, 1600, 3200, 6400]),
+  sl3s: isoP([400, 2500], [100, 200, 400, 800, 2500, 6400]), sl2: isoP([400], [100, 200, 400, 800, 1600, 3200, 6400]), sigmafp: isoP([100, 3200], [100, 200, 400, 800, 1600, 3200, 6400]),
+  xh2s: isoP([1250], [640, 1250, 2500, 5000, 12800]), kine8: isoP([640, 2560], [320, 640, 1280, 2560, 5120]), kinelf: isoP([800, 5120], [400, 800, 1600, 3200, 5120]),
+  e2dual12: isoP([400, 1250], [200, 400, 800, 1250, 2500, 5000]), e2dual25: isoP([400, 2500], [200, 400, 800, 1600, 2500, 5000]), e2m4: isoP([500, 2500], [250, 500, 1000, 2500, 5000]),
+  photo: isoP([], ISO_PHOTO), phone: isoP([], [50, 100, 200, 400, 800, 1600]), film: isoP([], [50, 200, 250, 500]), d16: isoP([], [100, 200, 400, 800]), ember: isoP([], [100, 200, 400]), phantom: isoP([], [250, 400, 640, 1000, 1250]),
 };
-const isoInfo = () => { const S = state.sensor || SENSORS[0]; return CAMERA_ISO[S.id] || CAMERA_ISO[S.iso] || { list: ISOS, native: [] }; };
+const isoInfo = () => { const S = state.sensor || SENSORS[0]; return CAMERA_ISO[S.iso] || { list: ISOS, native: [] }; };
 const isoNear = (want, info = isoInfo()) => info.list.reduce((b, x) => Math.abs(Math.log(x / want)) < Math.abs(Math.log(b / want)) ? x : b, info.list[0]);
 const ISOS = [200, 400, 800, 1280, 1600, 3200], SHUTTERS = [360, 270, 180, 90, 45], NDS = [0, 1, 2, 3, 4, 5, 6, 7], WBS = [2700, 3200, 4300, 5600, 6500], FPS_LIST = [23.976, 24, 25, 29.97, 30, 48, 50, 60, 120];
 const fpsNow = () => (state && state.fps) || 24;
@@ -746,10 +767,10 @@ const ALB = { A: [0.25, 0.33, 0.45], B: [0.45, 0.34, 0.24], skin: [0.5, 0.36, 0.
 const heatCol = lx => { const t = clamp(Math.log10(Math.max(1, lx)) / 4, 0, 1), hue = 250 - t * 250; return `hsl(${hue},85%,${35 + t * 20}%)`; }; // 1 lux blue → 10,000 lux red
 // 간편 모드 lighting: lights by what they do, not by fixture — each one placed where that light usually goes around the person
 const SIMPLE_LIGHTS = [
-  { k: 'key', name: '주 조명', desc: '인물을 밝히는 크고 부드러운 빛', fx: 'cob300', mod: 'dome', ang: -45, dist: 2.3, y: 2.1, dim: 0.6 },
-  { k: 'fill', name: '보조광', desc: '반대쪽 그림자를 옅게', fx: 'panel', mod: 'open', ang: 55, dist: 2.6, y: 1.8, dim: 0.25 },
-  { k: 'back', name: '역광 (윤곽)', desc: '머리 · 어깨 테두리를 밝게', fx: 'cob120', mod: 'refl', ang: 160, dist: 2.2, y: 2.5, dim: 0.5 },
-  { k: 'bg', name: '배경 조명', desc: '인물 뒤 배경을 밝게', fx: 'tube', mod: 'open', ang: 180, dist: 3.4, y: 1.3, dim: 0.7, free: true },
+  { k: 'key', name: '주 조명', desc: '인물을 밝히는 크고 부드러운 빛', fx: 'cob300', mod: 'dome', ang: -45, dist: 2.3, y: 2.1, dim: 0.45 },
+  { k: 'fill', name: '보조광', desc: '반대쪽 그림자를 옅게', fx: 'panel1x1', mod: 'open', ang: 55, dist: 2.6, y: 1.8, dim: 0.45 },
+  { k: 'back', name: '역광 (윤곽)', desc: '머리 · 어깨 테두리를 밝게', fx: 'cob120', mod: 'refl', ang: 160, dist: 2.2, y: 2.5, dim: 0.4 },
+  { k: 'bg', name: '배경 조명', desc: '인물 뒤 배경을 밝게', fx: 'tube', mod: 'open', ang: 180, dist: 3.4, y: 1.3, dim: 0.25, free: true },
   { k: 'lamp', name: '스탠드 · 전구', desc: '화면에 보이는 실내등', fx: 'bulb', ang: 120, dist: 1.5, y: 1.0, dim: 1, free: true },
   { k: 'SUN', name: '햇빛', desc: '시간 · 날씨 탭에서 바꿔요' }];
 const simpleOf = l => l && l.role && SIMPLE_LIGHTS.find(x => x.k === l.role);
@@ -775,13 +796,13 @@ const dirFrame = (P, D) => { const f = norm(D), r = norm(Math.abs(f.y) > 0.985 ?
 const fp3 = (F, x, y, z) => ({ x: F.P.x + F.r.x * x + F.u.x * y + F.f.x * z, y: F.P.y + F.r.y * x + F.u.y * y + F.f.y * z, z: F.P.z + F.r.z * x + F.u.z * y + F.f.z * z });
 const fv3 = (F, x, y, z) => ({ x: F.r.x * x + F.u.x * y + F.f.x * z, y: F.r.y * x + F.u.y * y + F.f.y * z, z: F.r.z * x + F.u.z * y + F.f.z * z });
 const BOXF = [[0, 3, 2, 1, 0, 0, -1], [4, 5, 6, 7, 0, 0, 1], [0, 4, 7, 3, -1, 0, 0], [1, 2, 6, 5, 1, 0, 0], [3, 7, 6, 2, 0, 1, 0], [0, 1, 5, 4, 0, -1, 0]];
-const MAT = { metal: { rgb: [0.5, 0.51, 0.53] }, black: { rgb: [0.035, 0.037, 0.04] }, body: { rgb: [0.13, 0.135, 0.145] }, grey: { rgb: [0.24, 0.245, 0.25] }, wood: { rgb: [0.42, 0.3, 0.2] } };
+const MAT = { metal: { rgb: [0.5, 0.51, 0.53] }, black: { rgb: [0.035, 0.037, 0.04] }, body: { rgb: [0.13, 0.135, 0.145] }, grey: { rgb: [0.24, 0.245, 0.25] }, wood: { rgb: [0.42, 0.3, 0.2], tex: 'wood' } };
 const hashRnd = str => { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; };
 // light fixtures with their stand (or a ceiling pipe when they hang near the ceiling)
 const fixKind = id => ({ tung650: 'fresnel', tung1k: 'fresnel', tung2k: 'fresnel', tung5k: 'fresnel', hmi18: 'fresnel', hmi4k: 'fresnel', cob120: 'cob', cob300: 'cob', cob600: 'cob', cob1200: 'cob', cob60c: 'cob', cob150c: 'cob', cob300c: 'cob', cob600c: 'cob', led30: 'cob', panel: 'panel', skypanel: 'panel', kino: 'panel', tube: 'tube', pavo2: 'tube', pavo4: 'tube', pavo8: 'tube', bulb: 'bulb', bulb40: 'bulb', bulb100: 'bulb', tung300: 'fresnel', dedo: 'fresnel', leko: 'leko', leko575: 'leko', tung100: 'fresnel', tung200: 'fresnel', tung10k: 'fresnel', dedo100: 'fresnel', red800: 'fresnel', blonde2k: 'fresnel',
   hmi200: 'fresnel', hmi575: 'fresnel', hmi800: 'fresnel', hmi12: 'fresnel', hmi25: 'fresnel', hmi6k: 'fresnel', hmi12k: 'fresnel', hmi18k: 'fresnel', panel1x1: 'panel', panel2x1: 'panel', led5: 'panel', led10: 'panel', s30: 'panel', s120: 'panel', s360: 'panel', kino2: 'panel',
-  balloon4k: 'balloon', bulb25: 'bulb', bulb150: 'bulb', china60: 'china', china150: 'china', china500: 'china', china: 'china', balloon: 'balloon' }[id] || 'cob');
+  balloon4k: 'balloon', bulb25: 'bulb', bulb150: 'bulb', china60: 'china', china150: 'china', china500: 'china', china: 'china', balloon: 'balloon', street50: 'street', street150: 'street' }[id] || 'cob');
 // the move drawn over the frame, pointing the way it really goes (from the shot's start and end; without an end, the usual way)
 /* ---------- composition guides over the picture (the monitor's 구도 button) ---------- */
 // thirds · phi grid (0.382 / 0.618) · diagonals with their reciprocals (dynamic symmetry) · golden triangles · golden spiral (fitted to the frame,
@@ -826,12 +847,12 @@ void main(){
 }`;
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const hexLin = h => { const n = parseInt(h.slice(1), 16), c = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return [c(n >> 16 & 255), c(n >> 8 & 255), c(n & 255)]; };
-const emitScale = (e, ex) => { gl.mats.emit.color.setScalar(e / ex); gl.mats.emit2.color.setScalar(e / ex); gl.mats.emitA.color.setScalar(e * 0.6 / ex); gl.glows.forEach(g => g.material.opacity = 1); };
+const emitScale = (e, ex) => { gl.mats.emit.color.setScalar(e / ex); gl.mats.emit2.color.setScalar(e / ex); gl.mats.emitA.color.setScalar(e * 0.6 / ex); if (gl.mats.flame) gl.mats.flame.color.setScalar(e * 0.16 / ex); gl.glows.forEach(g => g.material.opacity = 1); };
 const gltfLoadLib = () => gltfLib || (gltfLib = Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/utils/SkeletonUtils.js')])
   .then(([g, u]) => ({ GLTFLoader: g.GLTFLoader, clone: u.clone })).catch(e => { gltfLib = null; throw e; }));
 const ENV_SKY = { 'e-4': -4, e2: 2, e8: 8, e18: 18, e35: 35, e60: 60 };
-const ENV_GROUND = { street: 'ground_paving', city: 'ground_asphalt', forest: 'ground_grass', mountain: 'ground_grass', field: 'ground_grass', sea: 'ground_sand', none: 'ground_paving' };
-const PROP_GLB = new Set(['sofa', 'armchair', 'coffee', 'table', 'chair', 'cafe', 'stool', 'counter', 'desk', 'officechair', 'bed', 'nightstand', 'wardrobe', 'dresser',
+const ENV_GROUND = { street: 'ground_paving', city: 'ground_asphalt', forest: 'ground_grass', mountain: 'ground_grass', field: 'ground_grass', sea: 'ground_sand', none: 'floor_concrete' };
+const PROP_GLB = new Set(['rock', 'sofa', 'armchair', 'coffee', 'table', 'chair', 'cafe', 'stool', 'counter', 'desk', 'officechair', 'bed', 'nightstand', 'wardrobe', 'dresser',
   'shelf', 'tv', 'plant', 'rug', 'floorlamp', 'kitchen', 'fridge', 'bench', 'lamp', 'car', 'bin', 'cone', 'hydrant', 'bollard',
   ...PH_PROPS]);
 const propSrc = {};
@@ -960,7 +981,11 @@ const PROP_GROUPS = [['거실 · 침실', ['sofa', 'armchair', 'coffee', 'table'
   ['야외 · 자연', ['tree', 'pine', 'bush', 'hedge', 'flowerbed', 'rock', 'log', 'fence', 'parasol', 'picnic', 'tent', 'campfire', 'campchair', 'fountain', 'slide', 'swing', 'seesaw', 'gazebo', 'palm', 'boat', 'snowman', 'outdoorset']],
   ['야외 · 거리', ['bench', 'lamp', 'busstop', 'trafficlight', 'streetsign', 'bollard', 'guardrail', 'crosswalk', 'stall', 'bike', 'motorbike', 'car', 'van', 'cone', 'bin', 'hydrant', 'bus', 'truck', 'phonebooth', 'mailbox', 'barricade', 'billboard', 'trashcan', 'paintedbench', 'concbarrier', 'coveredcar', 'planter']],
   ['창고 · 옥상', ['crate', 'barrel', 'pallet', 'ladder', 'watertank', 'acunit', 'shelfrack', 'handtruck', 'antenna', 'clothesline', 'generator', 'floodlight', 'tyre', 'toolchest', 'storagecart', 'propane', 'cardboard', 'plasticcrate']], ['음악 · 공연', ['drums', 'micstand', 'amp', 'speaker', 'synth', 'guitar', 'djbooth']]];
-const thumbSrc = t => PROPS_ON && PH_PROPS.includes(t) ? 'props/thumbs/' + t + '.webp' + PROP_V : propThumb(t);
+// catalogue pictures (pieces, lights, camera rigs): drawn beforehand from the 3-D models themselves (props/thumbs). A drawn wall or floor, or a picture that will not
+// load, is sketched here instead
+const picInto = (el, id, sketch) => { const put = u => { if (u) el.style.backgroundImage = `url(${u})`; else el.classList.add('nopic'); }; if (!PROPS_ON || !id) return put(sketch());
+  const im = new Image(), src = 'props/thumbs/' + id + '.webp' + PROP_V; im.onload = () => put(src); im.onerror = () => put(sketch()); im.src = src; };
+const thumbInto = (el, t) => picInto(el, PROPS[t].free ? '' : t, () => propThumb(t));
 // def: the value ↺ returns to (left out when a slider has no fixed default)
 const rangeRow = (k, lab, min, max, step, v, out, def) => `<div class="xrow"><label for="ed_${k}">${lab}</label><input type="range" id="ed_${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}"${def === undefined ? '' : ` data-def="${def}"`}><output>${out}</output></div>`;
 const lightCss = c => { const m = Math.max(...c); return `rgb(${c.map(v => enc(v / m)).join(',')})`; };
@@ -1154,7 +1179,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retu
 const projects = () => store.list();
 const thumbTried = new Set(); // projects whose missing card picture was already attempted this visit
 // data version: bump when the saved shape changes and add the step here
-const SCHEMA = 10;
+const SCHEMA = 11;
 // A project can come from someone else (a shared link, a file). The words people write (title, action, dialogue, note, names,
 // scene heading, an older project's own camera name and mode) keep every character and are escaped wherever they are shown; every
 // other string (ids, kinds, numbers stored as text) loses the characters that could start HTML, keys must be plain words, and
@@ -1173,16 +1198,16 @@ const TEMPLATES = {
   blank: { name: '빈 프로젝트', desc: '빈 야외 세트와 인물 한 명', meta: { ie: 'INT', dn: 'DAY' } },
   ad: { name: '광고', desc: '스튜디오 배경지 · 3점 조명 · 제품 테이블', meta: { sceneNo: '1', location: '스튜디오', ie: 'INT', dn: 'DAY' },
     set: () => ({ env: 'studio', room: null, sun: { on: false, month: 10, hour: 12, north: 0, wx: 'clear' }, bg: 'none',
-      lights: [{ id: 'L1', fx: 'cob300', mod: 'dome', role: 'key', x: -2.0, y: 2.2, z: -1.6, track: 'A', dim: 0.6 }, { id: 'L2', fx: 'panel', mod: 'open', role: 'fill', x: 2.2, y: 1.8, z: -1.4, track: 'A', dim: 0.25 },
-        { id: 'L3', fx: 'cob120', mod: 'refl', role: 'back', x: 1.2, y: 2.5, z: 2.0, track: 'A', dim: 0.5 }],
+      lights: [{ id: 'L1', fx: 'cob300', mod: 'dome', role: 'key', x: -2.0, y: 2.2, z: -1.6, track: 'A', dim: 0.45 }, { id: 'L2', fx: 'panel1x1', mod: 'open', role: 'fill', x: 2.2, y: 1.8, z: -1.4, track: 'A', dim: 0.45 },
+        { id: 'L3', fx: 'cob120', mod: 'refl', role: 'back', x: 1.2, y: 2.5, z: 2.0, track: 'A', dim: 0.4 }],
       props: [{ id: 'P1', type: 'backdrop', x: 0, z: 1.7, yaw: 180 }, { id: 'P2', type: 'table', x: 0, z: -0.75, yaw: 0 }] }),
-    shots: () => [placeShot({ size: 'WS', eye: true, elev: 0, ff: 35, az: 180, aim: 'A', N: 4, dur: 4, A: solo, B: noB, action: '스튜디오 와이드. 모델이 제품 뒤에 선다.' }),
+    shots: () => [placeShot({ size: 'MLS', eye: true, elev: 0, ff: 40, az: 180, aim: 'A', N: 4, dur: 4, A: solo, B: noB, action: '스튜디오. 모델이 제품 뒤에 선다.' }),
       placeShot({ size: 'MS', eye: true, elev: 0, ff: 50, az: 200, aim: 'A', N: 2.8, dur: 3, A: solo, B: noB, action: '제품을 들어 보인다.' }),
       placeShot({ size: 'CU', elev: 0, ff: 85, az: 165, aim: 'A', N: 2, move: 'dollyin', dur: 3, A: solo, B: noB, action: '미소 · 제품 이름을 말한다.' })] },
   mv: { name: '뮤직비디오', desc: '무대 · 밴드 장비 · 컬러 조명', meta: { sceneNo: '1', location: '공연 무대', ie: 'INT', dn: 'NIGHT' },
-    set: () => ({ env: 'night', room: null, sun: { on: false, month: 10, hour: 21, north: 0, wx: 'clear' }, bg: 'none',
-      lights: [{ id: 'L1', fx: 'skypanel', mod: 'grid', x: -2.4, y: 2.6, z: 2.2, track: 'A', dim: 0.05, cmode: 'rgb', hue: 300, sat: 95 }, { id: 'L2', fx: 'skypanel', mod: 'grid', x: 2.4, y: 2.6, z: 2.2, track: 'A', dim: 0.05, cmode: 'rgb', hue: 190, sat: 95 },
-        { id: 'L3', fx: 'cob600', mod: 'dome', role: 'key', x: -1.3, y: 2.0, z: -1.5, track: 'A', dim: 1 }],
+    set: () => ({ env: 'studio', room: null, sun: { on: false, month: 10, hour: 21, north: 0, wx: 'clear' }, bg: 'none',
+      lights: [{ id: 'L1', fx: 'skypanel', mod: 'grid', x: -2.3, y: 2.9, z: 1.5, track: 'A', dim: 0.4, cmode: 'rgb', hue: 300, sat: 90 }, { id: 'L2', fx: 'skypanel', mod: 'grid', x: 2.3, y: 2.9, z: 1.5, track: 'A', dim: 0.4, cmode: 'rgb', hue: 200, sat: 90 },
+        { id: 'L3', fx: 'leko', gobo: 'none', role: 'key', x: -3.0, y: 3.2, z: -3.4, track: 'A', dim: 0.25 }],
       props: [{ id: 'P2', type: 'drums', x: 0, z: 2.6, yaw: 180 }, { id: 'P3', type: 'micstand', x: 0.5, z: -0.35, yaw: 200 },
         { id: 'P4', type: 'amp', x: 1.7, z: 1.4, yaw: 200 }, { id: 'P5', type: 'speaker', x: -2.6, z: 0.6, yaw: 150 }, { id: 'P6', type: 'speaker', x: 2.6, z: 0.6, yaw: 210 }] }),
     shots: () => [placeShot({ size: 'WS', elev: -8, ff: 24, az: 180, aim: 'A', N: 2.8, dur: 4, A: solo, B: noB, action: '인트로. 무대 전체, 로우 앵글.' }),
@@ -1191,7 +1216,7 @@ const TEMPLATES = {
 /* ---------- set presets: ready-made spaces (room, furniture, lights, time of day) with a first shot; Home previews them from a high corner ---------- */
 // pP(type, x, z, yaw): a piece; rooms are centred on 0,0 with the camera on the −z side, so "the back wall" is +z and a piece facing the camera has yaw 180
 const pP = (type, x, z, yaw = 0, o = {}) => ({ type, x, z, yaw, ...o }), pL = (fx, x, y, z, o = {}) => ({ fx, x, y, z, dim: 0.6, ...o });
-const pKEY = (x, z, o = {}) => pL('panel', x, 2.2, z, { mod: 'open', role: 'key', track: 'A', dim: 0.55, ...o }), pTOP = (x, z, o = {}) => pL('panel', x, 2.45, z, { mod: 'open', pan: 0, tilt: -89, dim: 0.5, ...o });
+const pKEY = (x, z, o = {}) => pL('panel', x, 2.2, z, { mod: 'open', role: 'key', track: 'A', dim: 0.23, ...o }), pTOP = (x, z, o = {}) => pL('panel', x, 2.45, z, { mod: 'open', pan: 0, tilt: -89, dim: 0.21, ...o });
 const snapOf = () => canon(() => JSON.stringify({ ...state, sel: 0 }));
 /* ---------- project file (.previo, formerly .frameconti): download, share sheet on phones, import as a new project ---------- */
 const fileName = () => (state.title || 'PREVIO').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60) + '.previo'; // older .frameconti files still import
@@ -1201,13 +1226,13 @@ const blobURL = b => new Promise((ok, no) => { const r = new FileReader(); r.onl
 /* ---------- address bar: #/p/<id> follows the open project; #d=<compressed> carries a whole project in the link ---------- */
 const setHash = h => { try { history.replaceState(null, '', h || location.pathname + location.search); } catch (e) {} };
 // the preset seen from high in a corner (inside the room, or above the set outdoors) for its Home card; drawn once, kept on the device
-const PRESET_THUMB_V = 'previo.presetthumbs.4';
+const PRESET_THUMB_V = 'previo.presetthumbs.5';
 // Home: templates to start from, then the recent projects as picture cards (first shot, saved with the project)
 const TPL_ICON = { blank: '<path d="M12 5v14M5 12h14"/>', film: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 8l3-4h4l-3 4M10 8l3-4h4l-3 4M17 8l2-4"/>',
   ad: '<path d="M12 3l1.9 4.6L19 9l-4 3.3 1.2 5L12 14.8 7.8 17.3 9 12.3 5 9l5.1-1.4z"/>', mv: '<path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' };
 // the home's template line: the same templates in one row, starting a project the same way; the last chip opens the full 새 프로젝트 panel
 // 새로 시작: blank project, set presets, load. Ad and MV templates stay in the 새 프로젝트 panel.
-const HM_ICO = { sets: '<path d="M3 10.5L12 4l9 6.5V20H3z"/><path d="M9 20v-6h6v6"/>', load: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>' };
+const HM_ICO = { sets: '<path d="M3.5 4.5h17v15h-17zM3.5 4.5L8 8.5h8l4.5-4M8 8.5V15h8V8.5M8 15l-4.5 4.5M16 15l4.5 4.5"/>', load: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>' };
 const mcDate = t => { const d = new Date(t), now = new Date(); return d.toDateString() === now.toDateString() ? `오늘 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : `${d.getMonth() + 1}월 ${d.getDate()}일`; };
 // settings menu: mode and contact moved off the main screen
 const mcMenu = open => { if (open) mcTutSync(); $('#mcMenu').hidden = !open; $('#mcMenuBtn').setAttribute('aria-expanded', open); };

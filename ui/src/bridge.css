@@ -5,7 +5,7 @@
 .ax-host{display:contents}
 .ax-host{color-scheme:dark}
 .ax-ic{display:inline-flex;width:16px;height:16px}
-.ax-ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ax-ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .ax-row{display:flex;flex-wrap:wrap;gap:4px;width:100%}
 .ax-select,.ax-slider{display:contents}
 /* tool rail: icon over a short word, like the app's rail */
@@ -88,7 +88,7 @@
 .ax-c1-rs{grid-area:rs;display:flex;align-items:center;justify-content:center;width:24px;height:24px}
 .ax-c1-reset{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--ink2);cursor:pointer;transition:opacity 150ms,visibility 150ms}
 .ax-c1-reset[hidden]{display:grid!important;visibility:hidden;opacity:0;transition:opacity 120ms,visibility 120ms}
-.ax-c1-reset svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ax-c1-reset svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 @media (hover:hover){ .ax-c1-reset:hover{background:var(--fill-hover);color:var(--ink)} }
 .ax-c1-x > :is(.ax-c1-bar,.ax-ring){grid-area:bar}
 /* the bar: track, fill from the zero point (or the start), ticks every tenth, the default as a short mark above */
