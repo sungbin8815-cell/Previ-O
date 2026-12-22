@@ -42,6 +42,7 @@
     </div>
   </header>
   <div class="xmenu glass appmenu" id="appMenu" role="menu" aria-label="앱 메뉴" hidden>
+    <button id="appSearch" role="menuitem">기능 검색</button><hr class="srch">
     <button id="appHome" role="menuitem">홈으로</button><button id="uiModeBtn" role="menuitem"></button><button id="impFileBtn" role="menuitem">파일 가져오기</button>
     <hr><button id="appScout" role="menuitem" data-pro>현장 카메라</button><button role="menuitem" data-engtab="cam" data-pro>촬영 계산기 (센서 · 렌즈 · 심도 · 조명)</button><button id="fpMenuBtn" role="menuitem" class="litenot">포커스 연습 (팔로우 포커스)</button>
     <hr><button id="tourBtn" role="menuitem">튜토리얼</button><button id="keysBtn" role="menuitem">조작키 보기 (?)</button>
@@ -93,8 +94,8 @@
       <button data-mode="mon" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20.5h8"/></svg>모니터</button>
       <button data-mode="top" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></svg>탑</button></div></div>
     <div class="ov ov-tr" id="stageInfo" aria-live="polite"></div>
-    <div class="ov ov-start" id="startList" data-ax-skip hidden><button type="button" class="st-chip" id="startChip" aria-expanded="false" aria-controls="startCard">처음 할 일 <b id="startN"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg></button>
-      <div class="st-card glass" id="startCard" role="region" aria-label="처음 할 일" hidden><ol id="startItems"></ol><button type="button" class="st-off" id="startOff">다 알아요 · 닫기</button></div></div>
+    <div class="ov ov-start" id="startList" data-ax-skip hidden><button type="button" class="st-chip" id="startChip" aria-expanded="false" aria-controls="startCard">처음 시작하기 <b id="startN"></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg></button>
+      <div class="st-card glass" id="startCard" role="region" aria-label="처음 시작하기" hidden><ol id="startItems"></ol><div class="st-fin" id="startFin" hidden><p>기본은 다 익혔어요. 9장 튜토리얼로 조명 · 렌즈 · 무빙까지 이어서 배워 보세요.</p><button type="button" class="btn sm primary" id="startTut">튜토리얼 이어 하기</button></div><button type="button" class="st-off" id="startOff">다 알아요 · 닫기</button></div></div>
     <div class="ov ov-fs"><button class="fab fsbtn" id="fsBtn" aria-pressed="false" aria-label="뷰포트 전체 화면" title="전체 화면 (Shift+F)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
     <div class="ov ov-tc" id="kfBar"><div class="toolbar glass">
       <div class="seg kr" id="kfSeg"><button data-kf="start">시작</button><button data-kf="end">끝</button></div>
@@ -261,6 +262,7 @@
           <p class="sum" id="kfSum"></p>
         </div>
         <div class="ptab" data-tab="axis">
+          <div class="empty" id="axEmpty" hidden><b>인물이 둘이면 가상선이 켜져요</b><span>두 사람을 잇는 선을 기준으로 카메라가 같은 쪽에 있는지 알려 줘요.</span><button type="button" class="btn sm" id="axAdd">＋ 인물 추가</button></div>
           <div class="lh"><span class="mini">기준 인물</span><div class="seg kr" id="axPair"></div></div>
           <div class="lh"><span class="mini">기준 샷</span><div class="seg" id="axMaster"></div></div>
           <div class="axstat" id="axStat"></div>

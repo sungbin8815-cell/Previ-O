@@ -1108,9 +1108,17 @@ const reTheme = () => { readColors(); buildStrip(); renderAll(); updateBoardIfOp
 const palGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, palSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 // the palette holds what the hand does in the views and what can be put in; properties live in the inspector on the right
 const PAL_GROUPS = [['fav', '즐겨찾기'], ['move', '선택·이동'], ['rotate', '회전'], ['camera', '카메라'], ['object', '오브젝트'], ['measure', '짓기·측정']]; // adding lives on the right index (조명 · 세트)
+// other words people type for a feature: [a pattern on the item's name, the words]. Search reads them; the list shows only the name
+const CMD_SYN = [[/가상선/, '180도 180° 180 이매지너리 라인 액션라인 축 넘기 시선 방향'], [/사진으로 구도/, '레퍼런스 참고 이미지 따라 하기 불러오기'],
+  [/현장 카메라/, 'lut 룩 스카우트 헌팅 로케이션 답사 폰 뷰파인더 필터'], [/계산기/, '심도 dof 화각 노출 피사계 초점거리 센서 크롭 조도'], [/인쇄/, 'pdf 프린트 출력 스토리보드 종이'],
+  [/스토리보드/, '컷 모아 보기 그림'], [/링크로 공유/, 'url 보내기 카톡 전송'], [/프로젝트 파일 저장/, '백업 내려받기 다운로드'], [/파일 가져오기/, '불러오기 열기 백업 복원'], [/csv/i, '엑셀 표 시트'],
+  [/AI 프롬프트/, '챗지피티 gpt 이미지 생성 영상'], [/콜시트/, '일정 스케줄 촬영표 호출'], [/히트맵/, '조도 럭스 밝기 노출'], [/튜토리얼/, '도움말 배우기 사용법 강의 설명'], [/조작키/, '단축키 키보드 도움말'],
+  [/새로 시작/, '초기화 리셋 지우기'], [/포커스 연습/, '초점 포커스풀러 훈련 게임'], [/모니터/, '뷰파인더 찍히는 화면 미리보기'], [/탑 보기/, '평면도 부감 위에서'], [/무빙/, '달리 팬 틸트 크레인 트래킹 줌 카메라 움직임'],
+  [/카메라 › 카메라/, '센서 바디 기종 알렉사 소니 레드'], [/렌즈/, '화각 밀리 mm 초점거리 줌 단렌즈'], [/초점/, '포커스 심도 흐림 아웃포커스 보케'], [/노출/, '조리개 iso 감도 셔터 nd 밝기'], [/장비/, '삼각대 짐벌 지미집 달리 슬라이더 그립'],
+  [/조명/, '라이트 불 빛'], [/시간|날씨/, '해 태양 햇빛 계절 낮 밤 구름'], [/가구|세트/, '소품 의자 책상 방 배경'], [/짓기/, '벽 바닥 블록 건물'], [/인물/, '배우 사람 캐릭터 등장인물 연기자'], [/메모/, '대사 지문 노트 액션'], [/재생/, '애니매틱 플레이']];
 const CMD_GROUPS = [['tool', '도구'], ['view', '보기'], ['shot', '샷'], ['export', '내보내기'], ['settings', '설정']];
 const PANE_NAME = { cam: '카메라', rig: '장비', light: '조명', set: '세트', person: '인물', shot: '샷' };
-const cmdOk = () => !phone.matches && $('#startScreen').hidden && $('#keyHelp').hidden && !fp && !seq && !placing;
+const cmdOk = () => $('#startScreen').hidden && $('#keyHelp').hidden && !fp && !seq && !placing;
 /* ---------- tutorial: short lessons, each a coached walk through one part of the app; "직접 해 보세요" steps wait until you have done it ---------- */
 const T3D = () => { openPane(null); if (mode !== '3d') setMode('3d'); }, TMON = () => { openPane(null); if (mode !== 'mon') setMode('mon'); };
 const TPANE = (p, tab) => () => { if (mode === 'mon') setMode('3d'); openPane(p); if (tab) paneTab(p, tab); };
@@ -1365,16 +1373,5 @@ const scName = ext => { const d = new Date(); return `previo-${scDateVal(d.getTi
 const galDB = () => new Promise((ok, no) => { const r = indexedDB.open('previo-gallery', 1); r.onupgradeneeded = () => r.result.createObjectStore('shots', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const galTx = (mode, fn) => galDB().then(db => new Promise((ok, no) => { const t = db.transaction('shots', mode), q = fn(t.objectStore('shots')); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }));
 const gal = { list: [], cur: null };
-/* ---------- missions only in the tutorial scene; everyone else gets a short "where things are" guide once ---------- */
+/* ---------- missions only in the tutorial scene; everyone else gets the 「처음 시작하기」 checklist once ---------- */
 const isTutScene = () => !!(state && state.meta && state.meta.tut);
-const GUIDE_KEY = 'previo.guide1';
-const guideSteps = () => { const ph = phone.matches;
-  return [
-    { t: '3D 세트', p: '빈 곳을 끌면 시점이 돌고, 두 손가락으로 확대 · 이동해요. 카메라와 인물은 끌어서 옮겨요.', el: '#world' },
-    { t: '화면 바꾸기', p: '3D · 모니터(카메라에 찍히는 화면) · 탑(위에서 본 배치)을 오가요.', el: '#modeSeg' },
-    { t: '카메라', p: '렌즈 · 초점 · 노출 · 거리 · 센서는 카메라 패널에 있어요.', el: '#rail button[data-pane="cam"]' },
-    { t: '샷', p: '「＋ 샷」으로 컷을 더하고, 아래 줄에서 샷을 골라요. 화살표로 접을 수 있어요.', el: '#addBtn' },
-    ph ? { t: '메뉴', p: '아래 탭은 카메라 · 조명 · 세트 · 인물 · 샷이에요. 홈 · 튜토리얼 · 촬영 계산기 · 현장 카메라는 ☰ 메뉴에 있어요.', el: '#appMenuBtn' }
-       : inspOn() ? { t: '도구와 설정', p: '왼쪽 팔레트에서 도구를 고르고 인물 · 조명 · 가구를 더해요. 고른 것과 샷 · 씬의 설정은 오른쪽 패널에 있어요.', el: '#palette' }
-       : { t: '도구', p: '카메라 · 조명 · 세트 · 인물 · 샷 패널은 오른쪽 레일에 있어요.', el: '#rail' },
-    { t: '내보내기', p: '콘티 인쇄 · 링크 공유 · AI 프롬프트는 여기서 해요.', el: '#exportBtn' } ]; };

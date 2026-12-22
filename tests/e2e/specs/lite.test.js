@@ -97,27 +97,13 @@ test('휴대폰 간편 모드: 위쪽 줄과 샷 줄이 짧아지고, 숨긴 기
   assert.deepEqual(errs, []);
 });
 
-test('휴대폰 간편 모드 첫 실행: 안내 투어 대신 「처음 할 일」 3가지, 하면 저절로 체크된다', { timeout: 180_000 }, async () => {
+test('「처음 시작하기」는 닫을 수 있고, 닫은 기록이 남는다', { timeout: 180_000 }, async () => {
   const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close());
   await p.getByText('간편 모드', { exact: true }).click(); await p.waitForTimeout(600); await p.getByRole('button', { name: /^빈 프로젝트/ }).click();
   await p.waitForFunction(() => !$('#startCard').hidden, null, { timeout: 8000 });
-  assert.deepEqual(await p.evaluate(() => [$('#coach').hidden, [...document.querySelectorAll('#startItems b')].map(e => e.textContent), $('#startN').textContent]), [true, ['인물 놓기', '카메라 각도 잡기', '다음 컷 만들기'], '0/3']);
-  await p.mouse.click(200, 470); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => $('#startCard').hidden), true, 'a tap on the picture folds it to the chip');
-  await p.evaluate(() => { cur().A.x += 1; changed(true, true); }); await p.waitForFunction(() => $('#startN').textContent === '1/3', null, { timeout: 4000 });
-  await p.evaluate(() => { cur().cam.pan += 15; changed(true, true); }); await p.waitForFunction(() => $('#startN').textContent === '2/3', null, { timeout: 4000 });
-  await p.getByRole('button', { name: '＋ 샷' }).click(); await p.waitForFunction(() => $('#startList').hidden, null, { timeout: 4000 });
-  assert.deepEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('previo.start3')).done), ['subj', 'cam', 'shot']);
-  assert.deepEqual(errs, []);
-});
-
-test('「처음 할 일」은 닫을 수 있고, PC에서는 기존 안내 투어가 나온다', { timeout: 180_000 }, async () => {
-  { const { b, p, errs } = await open({ device: 'iPhone 13' });
-    await p.getByText('간편 모드', { exact: true }).click(); await p.waitForTimeout(600); await p.getByRole('button', { name: /^빈 프로젝트/ }).click();
-    await p.waitForFunction(() => !$('#startCard').hidden, null, { timeout: 8000 }); await p.getByRole('button', { name: '다 알아요 · 닫기' }).click(); await p.waitForTimeout(200);
-    assert.deepEqual(await p.evaluate(() => [$('#startList').hidden, JSON.parse(localStorage.getItem('previo.start3')).off]), [true, true]); assert.deepEqual(errs, []); await b.close(); }
-  { const { b, p, errs } = await open({});
-    await p.getByText('간편 모드', { exact: true }).click(); await p.waitForTimeout(600); await p.getByRole('button', { name: /^빈 프로젝트/ }).click();
-    await p.waitForFunction(() => !$('#coach').hidden, null, { timeout: 8000 }); assert.equal(await p.evaluate(() => $('#startList').hidden), true); assert.deepEqual(errs, []); await b.close(); }
+  await p.mouse.click(200, 520); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => $('#startCard').hidden), true, 'a tap on the picture folds it to the chip');
+  await p.locator('#startChip').click(); await p.getByRole('button', { name: '다 알아요 · 닫기' }).click(); await p.waitForTimeout(200);
+  assert.deepEqual(await p.evaluate(() => [$('#startList').hidden, JSON.parse(localStorage.getItem('previo.start4')).off]), [true, true]); assert.deepEqual(errs, []);
 });
 
 test('휴대폰 간편 모드 점검 반영: 큰 버튼, 렌즈 먼저, 메뉴 하나(☰), 정리된 내보내기, 쉬운 말', { timeout: 180_000 }, async () => {
@@ -127,7 +113,7 @@ test('휴대폰 간편 모드 점검 반영: 큰 버튼, 렌즈 먼저, 메뉴 �
   assert.equal(await p.evaluate(() => !!document.querySelector('#navMore, #moreSheet')), false, 'no 더보기: the app tools are in ☰');
   await p.locator('.bar .ax-host[data-for="appMenuBtn"] button').click(); await p.waitForTimeout(300);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#appMenu button')].filter(x => x.getBoundingClientRect().width).map(x => x.textContent.trim())),
-    ['홈으로', '프로 모드로 바꾸기 (렌즈 · 노출 · 장비)', '파일 가져오기', '튜토리얼', '조작키 보기 (?)', '처음부터 새로 시작', '최신 버전 확인'], 'no 포커스 연습 in 간편; no 프로 tools');
+    ['기능 검색', '홈으로', '프로 모드로 바꾸기 (렌즈 · 노출 · 장비)', '파일 가져오기', '튜토리얼', '조작키 보기 (?)', '처음부터 새로 시작', '최신 버전 확인'], 'no 포커스 연습 in 간편; no 프로 tools');
   await p.locator('#resetBtn').click(); await p.waitForTimeout(100);
   assert.deepEqual(await p.evaluate(() => [$('#resetBtn').textContent, !$('#appMenu').hidden]), ['모두 지울까요? 한 번 더', true], 'wiping asks twice, in the menu');
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
