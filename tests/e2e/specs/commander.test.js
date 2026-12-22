@@ -119,11 +119,11 @@ test('opening closes the other menus', { timeout: 180_000 }, async () => {
   assert.equal(await p.evaluate(() => document.getElementById('xMenu').hidden), true); assert.equal(await shown(p), true);
 });
 
-test('phones have no commander', { timeout: 180_000 }, async () => {
+test('phones open search from ☰ (no toolbar button)', { timeout: 180_000 }, async () => {
   const { p } = await start(true, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   assert.equal(await p.evaluate(() => { const b = document.querySelector('.ax-host[data-for="cmdBtn"]') || document.getElementById('cmdBtn'); return b.getBoundingClientRect().width; }), 0);
-  await p.keyboard.press('Control+k'); await p.waitForTimeout(200);
-  assert.equal(await shown(p), false);
+  await p.keyboard.press('Control+k'); await p.waitForTimeout(200); assert.equal(await shown(p), true, 'Ctrl+K works with a keyboard attached');
+  await p.keyboard.press('Escape'); await p.evaluate(() => appMenu(true)); await p.getByRole('menuitem', { name: '기능 검색' }).click(); await p.waitForTimeout(200); assert.equal(await shown(p), true);
 });
 
 // ---- review fixes ----

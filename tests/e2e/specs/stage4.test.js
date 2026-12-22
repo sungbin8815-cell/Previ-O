@@ -38,5 +38,5 @@ test('휴대폰: ☰ 맨 위의 기능 검색으로 비슷한 말을 찾아 바�
 test('가상선 빈 화면: 단추 한 번으로 두 번째 인물이 들어온다', T, async () => {
   const { b, p, errs } = await open({}); after(() => b.close()); await blank(p, true);
   await p.evaluate(() => { state.shots.forEach(s => castKeys().forEach(k => { if (k !== 'A' && s[k]) s[k].on = false; })); changed(true, true); openPane('shot'); paneTab('shot', 'axis'); syncAxis(); });
-  assert.equal(await p.evaluate(() => $('#axEmpty').hidden), false); await p.getByRole('button', { name: '＋ 인물 추가' }).click(); await p.waitForTimeout(400);
+  assert.deepEqual(await p.evaluate(() => [$('#axEmpty').hidden, $('#axPair').getClientRects().length, $('#axShow').getClientRects().length > 0]), [false, 0, true]); await p.getByRole('button', { name: '＋ 인물 추가' }).click(); await p.waitForTimeout(400);
   assert.deepEqual(await p.evaluate(() => [$('#axEmpty').hidden, $('#axPair button').textContent]), [true, 'A–B']); assert.deepEqual(errs, []); });
