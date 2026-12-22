@@ -4615,11 +4615,13 @@ function syncAxis(s = cur()) {
   const ax = axisOf(), keys = castKeys().filter(k => k === 'A' || state.shots.some(x => x[k] && x[k].on)), pairs = [];
   keys.forEach((a, i) => keys.slice(i + 1).forEach(b => pairs.push([a, b])));
   $('#axPair').innerHTML = pairs.slice(0, 6).map(([a, b]) => `<button data-a="${a}" data-b="${b}" aria-pressed="${ax.a === a && ax.b === b}">${a}–${b}</button>`).join('') || '<span class="mini">인물이 둘 이상 필요해요</span>';
+  const solo = !pairs.length; $('#axEmpty').hidden = !solo; $('#axPair').closest('.ptab').classList.toggle('solo', solo);
   $('#axMaster').innerHTML = state.shots.slice(0, 12).map((x, i) => `<button data-id="${x.id}" aria-pressed="${(ax.master || state.shots[0].id) === x.id}">S${String(i + 1).padStart(2, '0')}</button>`).join('');
   const c = axisCheck(s), msg = { ok: '✓ 같은 쪽', cross: '⚠ 가상선을 넘었어요', intent: '의도적으로 넘김', online: '선 위', none: '판단 안 함' }[c.state];
   $('#axStat').textContent = c.master && c.state === 'ok' ? '이 샷이 기준 샷이에요 — 이 카메라 쪽이 허용 쪽이 돼요' : msg; $('#axStat').className = 'axstat ' + c.state;
   $('#axCross').checked = !!s.cross; $('#axCross').disabled = c.state !== 'cross' && c.state !== 'intent'; $('#axShow').checked = ax.show;
 }
+$('#axAdd').addEventListener('click', () => { const s = cur(); if (castKeys().includes('B') && !(s.B && s.B.on)) toggleSub('B'); else addCast(); });
 $('#axPair').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.axis = { ...axisOf(), a: b.dataset.a, b: b.dataset.b }; changed(true, true); buildStrip(); } });
 $('#axMaster').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.axis = { ...axisOf(), master: b.dataset.id }; changed(true, true); buildStrip(); } });
 $('#axCross').addEventListener('change', e => { cur().cross = e.target.checked; changed(true, true); });
@@ -5461,8 +5463,9 @@ function cmdItems() { const out = [], add = it => { try { if (!it.on || it.on())
   add({ id: 'shot:play', group: 'shot', name: seq ? '재생 멈추기' : '전체 재생', key: 'P', words: '재생 미리보기 시퀀스', on: () => state.shots.length > 0, run: () => playSeq() });
   add({ id: 'shot:prev', group: 'shot', name: '이전 샷', words: '앞 샷', on: () => state.sel > 0, run: () => select(state.sel - 1) });
   add({ id: 'shot:next', group: 'shot', name: '다음 샷', words: '뒤 샷', on: () => state.sel < state.shots.length - 1, run: () => select(state.sel + 1) });
+  add({ id: 'shot:photo', group: 'shot', name: '사진으로 구도', on: edit ? undefined : () => false, run: click('#photoIn') });
   // export menu and app menu
-  const menu = (root, group) => root && root.querySelectorAll('button').forEach(b => { const id = b.id || (b.dataset.engtab ? 'calc' : ''); if (!id || id === 'uiModeBtn' || !cmdUsable(b, root)) return;
+  const menu = (root, group) => root && root.querySelectorAll('button').forEach(b => { const id = b.id || (b.dataset.engtab ? 'calc' : ''); if (!id || id === 'uiModeBtn' || id === 'appSearch' || !cmdUsable(b, root)) return;
     const g = ['resetBtn', 'updBtn'].includes(id) ? 'settings' : group, k = id === 'keysBtn' ? '?' : undefined;
     const name = id === 'resetBtn' ? '처음부터 새로 시작' : cmdLabel(b).replace(/\s*\(\?\)$/, '');
     // reset asks to be pressed twice (inside ☰) and copy can fall back to a text box (inside 내보내기): their menu opens first
@@ -5473,7 +5476,7 @@ function cmdItems() { const out = [], add = it => { try { if (!it.on || it.on())
   return out; }
 function cmdSearch(q, all = cmdItems()) { const t = String(q || '').toLowerCase().replace(/\s+/g, ' ').trim(); if (!t) return all;
   const terms = t.split(' '), gi = g => CMD_GROUPS.findIndex(x => x[0] === g);
-  return all.map((it, i) => ({ it, i, hay: (it.name + ' ' + (it.words || '')).toLowerCase(), n: it.name.toLowerCase() }))
+  return all.map((it, i) => ({ it, i, hay: (it.name + ' ' + (it.words || '') + ' ' + CMD_SYN.filter(([re]) => re.test(it.name)).map(x => x[1]).join(' ')).toLowerCase(), n: it.name.toLowerCase() }))
     .filter(x => terms.every(w => x.hay.includes(w)))
     .map(x => ({ ...x, r: x.n.startsWith(t) ? 0 : x.n.includes(t) ? 1 : terms.every(w => x.n.includes(w)) ? 2 : 3 }))
     .sort((a, b) => a.r - b.r || gi(a.it.group) - gi(b.it.group) || a.i - b.i).map(x => x.it); }
@@ -5502,6 +5505,7 @@ $('#cmdList').addEventListener('pointerdown', e => e.preventDefault()); // keep 
 $('#cmdList').addEventListener('mousemove', e => { const r = e.target.closest('.cmdrow'); if (r && +r.dataset.i !== cmdI) cmdPick(+r.dataset.i); });
 $('#cmdk').addEventListener('pointerdown', e => { if (e.target === $('#cmdk')) cmdClose(); });
 $('#cmdBtn').addEventListener('click', () => cmdOpen());
+$('#appSearch').addEventListener('click', () => { appMenu(false); cmdOpen(); cmdPrev = document.querySelector('.ax-host[data-for="appMenuBtn"] button') || $('#appMenuBtn'); });
 addEventListener('keydown', e => { const k = e.key;
   if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && (k === 'k' || k === 'K' || e.code === 'KeyK')) { if (!cmdOk()) return; e.preventDefault(); e.stopPropagation(); if ($('#cmdk').hidden) cmdOpen(); else cmdClose(); return; }
   if ($('#cmdk').hidden) return;
@@ -7256,22 +7260,7 @@ syncNav(); syncSaveState();
     const r = projects().find(p => p.title === TUT_SET.name);
     (r ? openProject(r.id) : Promise.resolve(false)).then(ok => { if (!ok) { newFromPreset(TUT_SET, TUT_SET.name); state.meta.tut = true; save(); } setTimeout(() => sl0.call(this, id, at), 450); }); }; }
 // leaving the tutorial scene puts a running mission away (it picks up from the lesson list next time)
-{ const al0 = afterLoad; afterLoad = function () { if (lessonCur && !isTutScene()) tutStop(); if (guideOn) guideEnd(false); return al0.apply(this, arguments); }; }
-// the first-visit guide: five short stops, no tasks to complete
-let guideOn = false, guideI = 0;
-function guideShow(i) { const L = guideSteps(); if (i >= L.length) return guideEnd(true);
-  guideOn = true; guideI = i; TOUR = L; tourI = i; const st = L[i];
-  $('#coachN').textContent = `${i + 1}/${L.length}`; $('#coachT').textContent = st.t; $('#coachP').textContent = st.p; $('#coachDo').hidden = true; $('#coach').hidden = false;
-  const a = $('#coachAct'); a.hidden = false; a.textContent = i === L.length - 1 ? '시작하기' : '다음'; a.onclick = () => guideShow(i + 1);
-  $('#coachSkip').hidden = i === L.length - 1;
-  if (!tourLoop) { tourLoop = true; requestAnimationFrame(tourPlace); } }
-function guideEnd(seen) { guideOn = false; $('#coach').hidden = true; $('#tourRing').hidden = true; $('#coachSkip').hidden = true; TOUR = []; tourI = -1;
-  if (seen) try { localStorage.setItem(GUIDE_KEY, '1'); } catch (e) {} }
-$('#coachSkip').onclick = () => guideEnd(true);
-// Esc closes the first-run guide bubble, not the settings panel under it
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && guideOn && !$('#coach').hidden) { e.preventDefault(); e.stopImmediatePropagation(); guideEnd(true); } }, true);
-maybeTour = function () { let seen = null; try { seen = localStorage.getItem(GUIDE_KEY); } catch (e) {}
-  if (seen || isTutScene() || sharedView) return; setTimeout(() => { if ($('#startScreen').hidden && !lessonCur) guideShow(0); }, 700); };
+{ const al0 = afterLoad; afterLoad = function () { if (lessonCur && !isTutScene()) tutStop(); return al0.apply(this, arguments); }; }
 
 /* ---------- call sheet: the shoot day's facts, who is called, and the shooting order with expected times ---------- */
 const CALL0 = { date: '', time: '08:00', location: '', contact: '', note: '', prep: 20, per: 10 };
@@ -7386,37 +7375,53 @@ $('#shotMenu').addEventListener('click', e => { const b = e.target.closest('[dat
 $('#shotMenu').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); shotMenu(false); $('#shotMore').focus(); } });
 document.addEventListener('pointerdown', e => { if (!$('#shotMenu').hidden && !e.target.closest('#shotMenu, #shotMore, [data-for="shotMore"]')) shotMenu(false); }, true);
 
-/* ---------- 간편 on a phone, the first time: three things to do instead of the guided tour ----------
-   A small 「처음 할 일」 chip on the picture opens the list; each item ticks itself off when it is done, and a one-line toast
-   says what comes next. The desktop and 프로 keep the guide. (var: syncLite may ask before this block has run.) */
-var START_KEY = 'previo.start3', startSt = null, startBase = null, startIv = 0;
+/* ---------- the first time, on every screen and in both modes: one checklist 「처음 시작하기」 ----------
+   A small chip on the picture opens the list; each item ticks itself off when it is done, and a one-line toast says what comes
+   next. When all four are done the card offers the 9-chapter tutorial. It takes the place of the old five-stop guide
+   (previo.guide1) and the phone-only list (previo.start3): anyone with either record, or who has started the tutorial
+   (framecontis.tour2), is not asked again. (var: syncLite may ask before this block has run.) */
+var START_KEY = 'previo.start4', startSt = null, startBase = null, startIv = 0;
+const startMonPane = () => multi() && vpCamPane() >= 0; // the monitor is already one of the panes on a wide screen
 var START = [
-  { k: 'subj', t: '인물 놓기', p: '3D에서 인물을 끌어 원하는 자리에 놓아요.' },
-  { k: 'cam', t: '카메라 각도 잡기', p: '카메라를 끌어 옮기고, 위의 「모니터」 단추로 찍히는 화면을 봐요.' },
-  { k: 'shot', t: '다음 컷 만들기', p: '마음에 들면 「＋ 샷」으로 다음 컷을 더해요.' } ];
-function startLoad() { try { startSt = JSON.parse(localStorage.getItem(START_KEY) || 'null'); } catch (e) {} if (!startSt || !Array.isArray(startSt.done)) startSt = { done: [], off: false }; }
+  { k: 'subj', t: '인물 옮기기', p: () => '3D에서 인물을 끌어 원하는 자리에 놓아요.' },
+  { k: 'mon', t: '모니터 보기', p: () => startMonPane() ? '모니터 칸이 카메라에 찍히는 화면이에요. 카메라를 끌어 구도를 바꿔 봐요.' : `위의 ${phone.matches ? '화면 모양 ' : ''}「모니터」 단추로 카메라에 찍히는 화면을 봐요.` },
+  { k: 'shot', t: '샷 추가', p: () => '마음에 들면 「＋ 샷」으로 다음 컷을 더해요.' },
+  { k: 'board', t: '보드 보기', p: () => `${phone.matches ? '맨 위의 네 칸 모양 ' : ''}「보드」에서 컷들을 콘티처럼 모아 봐요.` } ];
+function startLoad() { let raw = null; try { raw = localStorage.getItem(START_KEY); startSt = JSON.parse(raw || 'null'); } catch (e) {}
+  if (!startSt || !Array.isArray(startSt.done)) { let seen = false; try { seen = ['previo.guide1', 'previo.start3', 'framecontis.tour2'].some(k => localStorage.getItem(k) != null); } catch (e) {}
+    startSt = { done: [], off: seen }; if (seen) startSave(); } }
 function startSave() { try { localStorage.setItem(START_KEY, JSON.stringify(startSt)); } catch (e) {} }
-function startActive() { return !!startSt && !!startBase && !startSt.off && startSt.done.length < START.length && document.documentElement.classList.contains('lite') && view === 'edit' && $('#startScreen').hidden && !isTutScene() && !sharedView; }
+const startAll = () => !!startSt && START.every(x => startSt.done.includes(x.k));
+// on: this project has a checklist going (also while its finish card waits to be closed); shown: on, and the edit screen is up
+function startOnNow() { return !!startSt && !!startBase && !startSt.off && $('#startScreen').hidden && !isTutScene() && !sharedView; }
+function startActive() { return startOnNow() && view === 'edit'; }
 function startBaseline() { const s = cur(); startBase = s ? { a: [s.A.x, s.A.z], c: [s.cam.x, s.cam.z, s.cam.pan, s.cam.tilt], n: state.shots.length } : null; }
-function startRender() { const box = $('#startList'); if (!box) return; const on = startActive(); box.hidden = !on; document.documentElement.classList.toggle('startlist', on);
-  if (!on) { clearInterval(startIv); startIv = 0; startOpen(false); return; } if (!startIv) startIv = setInterval(startCheck, 500);
-  const d = startSt.done, now = (START.find(x => !d.includes(x.k)) || {}).k; $('#startN').textContent = `${d.length}/${START.length}`;
-  $('#startItems').innerHTML = START.map(x => `<li class="${d.includes(x.k) ? 'ok' : x.k === now ? 'now' : ''}"><i aria-hidden="true"></i><span><b>${x.t}</b><small>${x.p}</small></span></li>`).join(''); }
-function startCheck() { if (!startActive()) return startRender(); const s = cur(); if (!s) return; const d = startSt.done;
-  const tick = k => { if (d.includes(k)) return; d.push(k); startSave(); const nx = START.find(x => !d.includes(x.k)); toast(nx ? `좋아요! 다음: ${nx.t}` : '준비 끝! 더 배우려면 ☰ 메뉴 → 튜토리얼'); startRender(); };
+function startRender() { const box = $('#startList'); if (!box) return; const live = startOnNow(), on = live && view === 'edit'; box.hidden = !on; document.documentElement.classList.toggle('startlist', on);
+  if (live) { if (!startIv) startIv = setInterval(startCheck, 500); } else { clearInterval(startIv); startIv = 0; }
+  if (!on) { startOpen(false); return; }
+  const d = startSt.done, now = (START.find(x => !d.includes(x.k)) || {}).k, fin = startAll(); $('#startN').textContent = `${d.length}/${START.length}`;
+  $('#startCard').classList.toggle('fin', fin);
+  $('#startItems').innerHTML = START.map(x => `<li class="${d.includes(x.k) ? 'ok' : x.k === now ? 'now' : ''}"><i aria-hidden="true"></i><span><b>${x.t}</b><small>${x.p()}</small></span></li>`).join('');
+  $('#startFin').hidden = !fin; $('#startOff').textContent = fin ? '닫기' : '다 알아요 · 닫기'; }
+function startCheck() { if (!startOnNow()) return startRender();
+  if ($('#startList').hidden !== (view !== 'edit')) { startRender(); if (startAll() && view === 'edit') startOpen(true); } // back from the board: the finish card opens here
+  if (startAll()) return; const s = cur(); if (!s) return; const d = startSt.done;
+  const tick = k => { if (d.includes(k)) return; d.push(k); startSave(); const nx = START.find(x => !d.includes(x.k));
+    if (nx) toast(`좋아요! 다음: ${nx.t}`); else if (view === 'edit') setTimeout(() => startOpen(true), 400); else toast('처음 시작하기를 다 했어요', { action: () => $('#startTut').click(), label: '튜토리얼 이어 하기' }); startRender(); };
   if (Math.hypot(s.A.x - startBase.a[0], s.A.z - startBase.a[1]) > 0.2) tick('subj');
-  if (Math.hypot(s.cam.x - startBase.c[0], s.cam.z - startBase.c[1]) > 0.2 || Math.abs(s.cam.pan - startBase.c[2]) > 3 || Math.abs(s.cam.tilt - startBase.c[3]) > 3) tick('cam');
-  if (state.shots.length > startBase.n) tick('shot'); }
+  const camMoved = Math.hypot(s.cam.x - startBase.c[0], s.cam.z - startBase.c[1]) > 0.2 || Math.abs(s.cam.pan - startBase.c[2]) > 3 || Math.abs(s.cam.tilt - startBase.c[3]) > 3;
+  if ((view === 'edit' && mode === 'mon' && !multi()) || (startMonPane() && camMoved)) tick('mon');
+  if (state.shots.length > startBase.n) tick('shot');
+  if (view === 'board') tick('board'); }
 function startOpen(o) { const c = $('#startCard'); if (!c) return; c.hidden = !o; $('#startChip').setAttribute('aria-expanded', String(o)); document.documentElement.classList.toggle('startopen', o); }
-$('#startChip').addEventListener('click', () => startOpen($('#startCard').hidden));
-$('#startOff').addEventListener('click', () => { startSt.off = true; startSave(); startRender(); toast('처음 할 일을 닫았어요. 튜토리얼은 메뉴에 있어요'); });
+$('#startChip').addEventListener('click', () => { startRender(); startOpen($('#startCard').hidden); });
+$('#startOff').addEventListener('click', () => { const fin = startAll(); startSt.off = true; startSave(); startRender(); if (!fin) toast('처음 시작하기를 닫았어요. 튜토리얼은 ☰ 메뉴에 있어요'); });
+$('#startTut').addEventListener('click', () => { startSt.off = true; startSave(); startRender(); startCourse(); });
 $('#startCard').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); startOpen(false); $('#startChip').focus(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#startCard').hidden) { e.preventDefault(); e.stopImmediatePropagation(); startOpen(false); } }, true);
 document.addEventListener('pointerdown', e => { if (!$('#startCard').hidden && !e.target.closest('#startList')) startOpen(false); }, true);
 startLoad();
-{ const mt0 = maybeTour; maybeTour = function () { startLoad(); startBase = null; startRender();
-    if (document.documentElement.classList.contains('lite') && !startSt.off && startSt.done.length < START.length && !isTutScene() && !sharedView) {
-      setTimeout(() => { startBaseline(); startRender(); if (startActive() && !startSt.done.length) startOpen(true); }, 700); return; }
-    return mt0.apply(this, arguments); }; }
+maybeTour = function () { startLoad(); if (startAll() && !startSt.off) { startSt.off = true; startSave(); } startBase = null; startRender(); // finished last time: the finish card does not come back
+  if (!startSt.off && !isTutScene() && !sharedView) setTimeout(() => { startBaseline(); startRender(); if (startActive() && !startSt.done.length) startOpen(true); }, 700); };
 
 
