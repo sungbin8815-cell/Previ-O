@@ -72,7 +72,8 @@ test('groups collapse; the palette itself always stays open', { timeout: 180_000
   await p.click('#palette [data-group="camera"] .phead'); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => document.querySelector('#palette [data-group="camera"] [data-tool="fit"]').offsetParent), null);
   assert.equal(await p.evaluate(() => document.getElementById('paletteWidth')), null, 'no close / narrow button');
-  assert.ok(await p.evaluate(() => document.getElementById('palette').getBoundingClientRect().width) > 120);
+  assert.ok(await p.evaluate(() => document.getElementById('palette').getBoundingClientRect().width) <= 80, 'a narrow column');
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#palette .plabel')].filter(e => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)), [], 'every name fits');
 });
 
 // a tool that can't be used now is not taken away: it stays greyed in its place and says why when pressed

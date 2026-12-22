@@ -142,7 +142,7 @@ function LegacySelect({ el }) {
 }
 
 // ---- C1, the value slider: every continuous number in the panels ------------------------------------------------------------
-// One row, one way to hold it. The top line is the app's own name and value (the value is the button that opens typing, ✎)
+// One row, one way to hold it. The top line is the app's own name and value (the value is the button that opens typing)
 // and a ↺ that returns to the default (data-def) when the value is not there. The bottom line is 44 px tall: a plain bar
 // (right = more) or, for focal length, focus and aperture only, the lens ring (the scale is dragged, so the finger going
 // right lowers the number, as on a real ring). Both take the same keys: → ↑ more, ← ↓ less, Shift for the finest step,
