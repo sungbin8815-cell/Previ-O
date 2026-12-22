@@ -5,10 +5,10 @@ const { blank } = require('../lib/start');
 const W = { viewport: { width: 1440, height: 900 } };
 const hideCoach = p => p.evaluate(() => { const c = document.getElementById('coach'); if (c) c.hidden = true; });
 
-test('edit/storyboard switch lives in the timeline header and still switches', { timeout: 180_000 }, async () => {
+test('edit/storyboard switch lives in the top bar and still switches', { timeout: 180_000 }, async () => {
   const { b, p, errs } = await open(W); after(() => b.close());
   await blank(p, true); await hideCoach(p);
-  assert.equal(await p.evaluate(() => !!document.querySelector('.shots #boardBtn')), true);
+  assert.equal(await p.evaluate(() => !!document.querySelector('.bar .actions #boardBtn')), true);
   await p.click('#boardBtn'); await p.waitForTimeout(500);
   assert.equal(await p.evaluate(() => document.getElementById('boardBtn').getAttribute('aria-pressed')), 'true');
   await p.click('#editBtn'); await p.waitForTimeout(500);

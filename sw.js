@@ -1,4 +1,4 @@
-const CACHE = 'frameconti-safe21'; // bumped: stage 5 (the scout, calculator, focus practice and call sheet use the shared controls)
+const CACHE = 'frameconti-safe22'; // bumped: 편집 | 보드 in the top bar, the folded shot strip is a 44px line
 const CORE = ['./', './index.html', './app/app.css', './app/data.js', './app/main.js', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.4.4/lz-string.min.js', 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
   './ui/dist/previo-ui.js', './ui/dist/previo-ui.css', 'https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js',
