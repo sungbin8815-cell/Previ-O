@@ -14,7 +14,7 @@ test('each tool on the index has its own sections, no 샷 | 씬 tabs', { timeout
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
   assert.equal(await shown(p, '#inspTabs'), false); assert.equal(await shown(p, '#dTabs'), false);
   assert.equal(await p.evaluate(() => [...document.querySelectorAll('#drawer .ptabs')].some(e => e.getBoundingClientRect().height > 0)), false, 'no tabs inside tabs');
-  assert.deepEqual(await secs(p), ['샷 크기 · 앵글', '렌즈', '초점', '노출', '카메라', '장비']);
+  assert.deepEqual(await secs(p), ['샷 크기 · 앵글', '촬영', '장비']);
   await p.screenshot({ path: path.join(OUT, 'insp2-shot.png') });
   await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['무빙', '가상선', '메모', '촬영 순서', '테크비즈']);
   await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['배치된 조명', '조명 추가', '시간 · 날씨']);
@@ -34,14 +34,14 @@ test('one address: memo, order, tech and the 180° line are sections of 샷, the
   assert.equal(await p.evaluate(() => pane), 'shot'); assert.equal(await shown(p, '#axShow'), true);
   // phones: the same sections are back in their panels
   await p.setViewportSize({ width: 800, height: 400 }); await p.waitForTimeout(600);
-  assert.equal(await p.evaluate(() => !!document.querySelector('.pane[data-pane="shot"] .ptab[data-tab="memo"]') && !!document.querySelector('.pane[data-pane="cam"] .ptab[data-tab="fmt"]')), true);
+  assert.equal(await p.evaluate(() => !!document.querySelector('.pane[data-pane="shot"] .ptab[data-tab="memo"]') && !!document.querySelector('.pane[data-pane="cam"] .csub[data-tab="fmt"]')), true);
   assert.deepEqual(errs, []);
 });
 
 test('simple mode keeps pro sections hidden', { timeout: 180_000 }, async () => {
   const { p } = await start(false);
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
-  const s = await secs(p); assert.ok(!s.includes('초점') && !s.includes('노출'), s.join()); assert.ok(s.includes('렌즈'));
+  const s = await secs(p); assert.deepEqual(s, ['렌즈 · 화면비']); assert.equal(await shown(p, '#camVals'), false, 'no board of values'); assert.equal(await shown(p, '.ax-host[data-for="aspectSeg"] .ax-chips'), true);
 });
 
 test('phones keep the tabbed sheet', { timeout: 180_000 }, async () => {
@@ -54,7 +54,7 @@ test('phones keep the tabbed sheet', { timeout: 180_000 }, async () => {
 test('paneTab opens and shows its section', { timeout: 180_000 }, async () => {
   const { p } = await start(true);
   await p.evaluate(() => { openPane('cam'); paneTab('cam', 'expo'); }); await p.waitForTimeout(400);
-  assert.ok((await p.evaluate(() => [...document.querySelectorAll('#drawer .psh[aria-expanded="true"]')].filter(h => h.getBoundingClientRect().height > 0).map(h => h.dataset.sec))).includes('cam:expo'));
+  assert.ok((await p.evaluate(() => [...document.querySelectorAll('#drawer .psh[aria-expanded="true"]')].filter(h => h.getBoundingClientRect().height > 0).map(h => h.dataset.sec))).includes('cam:shoot')); assert.equal(await shown(p, '.csub[data-tab="expo"] .ax-ring'), true, 'the aperture ring');
   await p.evaluate(() => { openPane('shot'); paneTab('shot', 'tech'); }); await p.waitForTimeout(400);
   assert.ok((await p.evaluate(() => [...document.querySelectorAll('#drawer .psh[aria-expanded="true"]')].filter(h => h.getBoundingClientRect().height > 0).map(h => h.dataset.sec))).includes('shot:tech'));
 });
@@ -75,13 +75,16 @@ test('sections open and close on their own, and what is open is remembered', { t
   const { p } = await start(true);
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(200);
   const open = () => p.evaluate(() => [...document.querySelectorAll('#drawer .psh[aria-expanded="true"]')].filter(h => h.getBoundingClientRect().height > 0).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map(h => h.dataset.sec));
-  assert.deepEqual(await open(), ['cam:dist', 'cam:lens'], 'shot size and lens start open, at the top');
-  await p.click('#drawer .psh[data-sec="cam:expo"]'); await p.waitForTimeout(200);
-  assert.deepEqual(await open(), ['cam:dist', 'cam:lens', 'cam:expo'], 'opening 노출 keeps the others open');
-  await p.click('#drawer .psh[data-sec="cam:lens"]'); await p.waitForTimeout(200);
-  assert.deepEqual(await open(), ['cam:dist', 'cam:expo'], 'pressing an open one closes only it');
+  assert.deepEqual(await open(), ['cam:dist', 'cam:shoot'], 'shot size and the values start open, at the top');
+  await p.click('#drawer .psh[data-sec="cam:rig"]'); await p.waitForTimeout(200);
+  assert.deepEqual(await open(), ['cam:dist', 'cam:shoot', 'cam:rig'], 'opening 장비 keeps the others open');
+  await p.click('#drawer .psh[data-sec="cam:shoot"]'); await p.waitForTimeout(200);
+  assert.deepEqual(await open(), ['cam:dist', 'cam:rig'], 'pressing an open one closes only it');
   await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
-  assert.deepEqual(await open(), ['cam:dist', 'cam:expo']);
+  assert.deepEqual(await open(), ['cam:dist', 'cam:rig']);
+  // what was remembered under the old sections opens the one they became
+  await p.evaluate(() => localStorage.setItem('previo.inspopen3', JSON.stringify({ cam: ['cam:lens', 'cam:expo'] }))); await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
+  assert.deepEqual(await open(), ['cam:shoot']);
 });
 
 // ---- review fixes ----
@@ -89,10 +92,10 @@ test('switching the mode with the drawer open keeps the right sections and their
   const { p } = await start(true);
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
   await p.evaluate(() => setUiMode('simple', true)); await p.waitForTimeout(500);
-  let s = await secs(p); assert.ok(!s.includes('초점') && !s.includes('노출') && !s.includes('장비'), s.join());
+  let s = await secs(p); assert.deepEqual(s, ['렌즈 · 화면비']);
   await p.evaluate(() => setUiMode('pro', true)); await p.waitForTimeout(600);
-  s = await secs(p); assert.ok(s.includes('초점') && s.includes('노출'), s.join());
-  assert.ok(await p.evaluate(() => document.querySelectorAll('.pane[data-pane="cam"] .ptab[data-tab="expo"] .ax-host').length) > 0, 'exposure controls drawn');
+  s = await secs(p); assert.ok(s.includes('촬영') && s.includes('장비'), s.join());
+  assert.ok(await p.evaluate(() => document.querySelectorAll('.pane[data-pane="cam"] .csub[data-tab="expo"] .ax-host').length) > 0, 'exposure controls drawn');
 });
 
 test('asking for a section while something is picked shows it', { timeout: 180_000 }, async () => {
@@ -120,10 +123,10 @@ test('a lesson step that asks for a tab can be done on a computer', { timeout: 1
 test('the focus planes show while the 초점 section is open', { timeout: 180_000 }, async () => {
   const { p } = await start(true);
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(() => inspSecShown('cam', 'focus')), false, 'closed while 렌즈 is the open one');
-  await p.click('#drawer .psh[data-sec="cam:focus"]'); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => inspSecShown('cam', 'focus')), false, 'closed while 초점거리 has the control');
+  await p.click('#camVals [data-cv="focus"]'); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => inspSecShown('cam', 'focus')), true);
-  await p.click('#drawer .psh[data-sec="cam:focus"]'); await p.waitForTimeout(200);
+  await p.click('#camVals [data-cv="iris"]'); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => inspSecShown('cam', 'focus')), false);
 });
 

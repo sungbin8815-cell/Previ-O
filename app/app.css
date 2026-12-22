@@ -147,7 +147,21 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stro
 /* panes: a row of tabs, then one card that fits the drawer without scrolling */
 .ptabs{display:flex;width:100%;flex-wrap:nowrap}
 .ptabs button,.gtabs button{flex:1;padding:8px 4px;font-family:var(--f-body);font-size:var(--fs-2);font-weight:600;white-space:nowrap}
-.ptab{display:flex;flex-direction:column;gap:8px;}
+.ptab,.csub{display:flex;flex-direction:column;gap:8px;}
+/* 촬영: the camera's values on one board; the pressed one has its control under it */
+.csub[hidden],.camvals[hidden]{display:none!important}
+.camvals{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.camvals button{grid-column:span 3;min-width:0;min-height:46px;padding:5px 8px;border:0;border-radius:0;background:var(--sheet);color:var(--ink);text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px;cursor:pointer}
+.camvals button.big{grid-column:span 4;min-height:54px}
+.camvals small{font:500 12px/1.3 var(--f-body);color:var(--ink2);white-space:nowrap}
+.camvals b{font:500 14px/1.3 var(--f-body);font-variant-numeric:tabular-nums;white-space:nowrap}
+.camvals .big b{font-size:17px}
+.camvals button[aria-pressed="true"]{background:var(--sel)} .camvals button[aria-pressed="true"] :is(b,small){color:var(--accent)}
+.camvals button:focus-visible,.camsetup:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media (hover:hover){ .camvals button:hover:not([aria-pressed="true"]){background:var(--fill-hover)} }
+.camsetup{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink2);font:500 13px var(--f-body);text-align:left;cursor:pointer}
+.camsetup svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6} .camsetup span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .camsetup em{flex:none;font-style:normal;color:var(--accent)}
+.camsetup[aria-expanded="true"]{border-top:0;border-bottom:1px solid var(--line)}
 .gtabs{display:flex;width:100%;margin-bottom:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .gtabs button{flex:1 0 auto}
 .seg.wide{display:flex} .seg.wide button{flex:1;padding:8px 4px;font-family:var(--f-body);font-size:var(--fs-2);font-weight:600}
@@ -1501,7 +1515,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 :is(.app.inspx,.app.docked) .drawer .ptab .lh > .mini{min-width:0;font:500 12px var(--f-body);color:var(--ink2)}
 :is(.app.inspx,.app.docked) .drawer .ptab .lh > output{font:500 12px var(--f-num);color:var(--ink);min-width:0;text-align:right}
 :is(.app.inspx,.app.docked) .drawer .lh.meter{min-height:32px}
-:is(.app.inspx,.app.docked) .drawer .ptab > .lh:not(.meter){border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+:is(.app.inspx,.app.docked) .drawer :is(.ptab,.csub) > .lh:not(.meter){border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
 :is(.app.inspx,.app.docked) .drawer .roominfo{background:transparent;border:0;padding:0;font:500 12px var(--f-num);color:var(--ink2)}
 :is(.app.inspx,.app.docked) .drawer .empty{background:transparent;border:0;border-left:2px solid var(--line-strong);border-radius:0;padding:4px 0 4px 12px;text-align:left}
 :is(.app.inspx,.app.docked) .drawer .cname{background:transparent;border:0;border-bottom:1px solid var(--line-strong);border-radius:0;padding-left:2px}
@@ -2146,8 +2160,8 @@ html.startopen .toast{top:auto;bottom:calc(140px + env(safe-area-inset-bottom,0p
     .bar .ax-host:is([data-for="appMenuBtn"],[data-for="undoBtn"],[data-for="redoBtn"],[data-for="topBoard"],[data-for="exportBtn"]) .astryx-button{min-width:44px;min-height:44px;margin-block:-3px}
     .shots .ax-host:is([data-for="seqBtn"],[data-for="addBtn"],[data-for="shotMore"]) .astryx-button{min-width:44px;min-height:44px}
   }
-  /* 2. 간편 on a phone: the camera sheet opens on the lens; its tool row comes after */
-  html.lite .pane[data-pane="cam"] .ctools{order:2}
+  /* 2. on a phone the camera sheet opens on its values; the tool row comes after them */
+  .app.docked .pane[data-pane="cam"] .ctools{order:2;border-top:1px solid var(--line)}
   /* 4. no 프로 practice on the 간편 phone */
   html.lite :is(#appMenu .litenot,#mcFocus){display:none!important}
   /* 6. one way to learn at a time: the start list first, the tutorial after it */
@@ -2158,6 +2172,10 @@ html.startopen .toast{top:auto;bottom:calc(140px + env(safe-area-inset-bottom,0p
 @layer app {
   /* 간편 on a phone: the camera sheet opens a little taller, so the lens shortcuts (18–135) clear the tabs; each is 44px tall */
   html.lite .app.docked:not([data-sheet="half"]):not([data-sheet="full"]) .drawer{height:min(284px,42%)}
+  /* 프로: tall enough for the board of values and the control under it */
+  html:not(.simple) .app.docked:not([data-sheet="half"]):not([data-sheet="full"]):has(.pane[data-pane="cam"]:not([hidden])) .drawer{height:min(284px,50%)}
+  html:not(.simple) .app.docked.mondock:has(.pane[data-pane="cam"]:not([hidden])) .vfbox .hud{visibility:hidden} /* the board has these values */
+  html:not(.simple) .app.docked[data-sheet="half"]:has(.pane[data-pane="cam"]:not([hidden])) .drawer{height:70%}
   html.lite #fPresets :is(button,[role=radio]){min-height:44px}
 }
 
@@ -2318,7 +2336,7 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
   .title-in{min-height:44px;margin-block:-12px} /* taller to touch, same room in the bar */
   .xrow:not(:has(> input[type=range])) output[role=button]{justify-self:stretch;min-height:44px;display:flex;align-items:center;justify-content:flex-end}
   #drawer output[role=button]:not(.xrow output){position:relative}
-  #drawer output[role=button]:not(.xrow output):not(:is(.lh,.ptab,.bigval) > output)::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--hit));height:max(100%,var(--hit));transform:translate(-50%,-50%)}
+  #drawer output[role=button]:not(.xrow output):not(:is(.lh,.ptab,.csub,.bigval) > output)::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--hit));height:max(100%,var(--hit));transform:translate(-50%,-50%)}
   .ax-ring{height:44px}
   details.fold > summary,.lcal > summary,.cmpfold > summary{min-height:44px;box-sizing:border-box}
   .lcal > summary,.cmpfold > summary{display:flex;align-items:center}

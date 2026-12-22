@@ -19,7 +19,7 @@ const addLight = async p => {
 test('lens ring: → and ↑ make the focal length longer, Shift is the finest step, PageUp a tenth, Home / End the ends', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(DESK, true);
   await p.evaluate(() => { openPane('cam'); paneTab('cam', 'lens'); }); await p.waitForTimeout(600);
-  const ring = p.locator('.ptab[data-tab="lens"] .ax-ring[role=slider]'); await ring.focus();
+  const ring = p.locator('.csub[data-tab="lens"] .ax-ring[role=slider]'); await ring.focus();
   const f = () => p.evaluate(() => cur().f), r = () => p.evaluate(() => +$('#fRange').value), log = [];
   const f0 = await f(); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150); log.push(await f() > f0);
   const r1 = await r(); await p.keyboard.press('Shift+ArrowLeft'); await p.waitForTimeout(150); log.push(r1 - await r());
@@ -36,7 +36,7 @@ test('a value opens typing: 50 then Enter sets the focal length; the box is 16 p
   const { p, errs } = await start(DESK, true);
   await p.evaluate(() => { openPane('cam'); paneTab('cam', 'lens'); }); await p.waitForTimeout(600);
   await p.locator('#fOut').click(); await p.waitForTimeout(200);
-  const box = p.locator('.ptab[data-tab="lens"] .numedit'); assert.equal(await box.evaluate(e => getComputedStyle(e).fontSize), '16px');
+  const box = p.locator('.csub[data-tab="lens"] .numedit'); assert.equal(await box.evaluate(e => getComputedStyle(e).fontSize), '16px');
   await box.fill('50'); await box.press('Enter'); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => Math.round(cur().f)), 50); assert.deepEqual(errs, []);
 });
