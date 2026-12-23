@@ -7,7 +7,7 @@
 
 ## PREVIO와 Astryx
 
-- PREVIO는 React 없이 빌드 과정 없는 앱이다. `index.html`은 화면 뼈대(마크업)이고, 스타일은 `app/app.css`, 고정 데이터와 작은 도우미는 `app/data.js`, 앱 코드는 `app/main.js`에 있다(두 스크립트는 전역을 같이 쓴다. `data.js`에는 불러오는 순간 다른 함수를 부르는 코드를 넣지 않는다). Astryx 부품은 `ui/`의 연결 장치(`ui/src/main.jsx`)가 앱의 기존 버튼·입력칸 자리에 그려 넣는다. 자세한 구조는 `ui/README.md`를 본다.
+- PREVIO는 React 없이 빌드 과정 없는 앱이다. `index.html`은 화면 뼈대(마크업)이고, 스타일은 `app/app.css`, 고정 데이터와 작은 도우미는 `app/data.js`, 세트(벽·문·가구를 놓고 그리는 일)는 `app/set.js`, 나머지 앱 코드는 `app/main.js`에 있다(세 스크립트는 전역을 같이 쓴다. `data.js`와 `set.js`에는 불러오는 순간 다른 함수를 부르는 코드를 넣지 않는다). Astryx 부품은 `ui/`의 연결 장치(`ui/src/main.jsx`)가 앱의 기존 버튼·입력칸 자리에 그려 넣는다. 자세한 구조는 `ui/README.md`를 본다.
 - 앱 코드는 기존 요소(id·class·data 속성)를 그대로 쓴다. 기존 요소를 지우거나 이름을 바꾸지 말고, 바꿀 때는 기능이 그대로인지 테스트한다.
 - `ui/`를 고친 뒤에는 `cd ui && npm run build`로 `ui/dist/`를 다시 만들어 함께 커밋한다.
 - 아래 Astryx 안내의 React 전용 규칙(예: `<div>` 금지, 템플릿에서 시작)은 `ui/src/` 안의 React 코드에만 적용한다.

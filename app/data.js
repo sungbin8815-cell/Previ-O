@@ -443,7 +443,7 @@ const PROPS = {
   cafe: { name: '카페 테이블', w: 0.7, d: 0.7, h: 0.74, rgb: [0.48, 0.36, 0.25] }, chair: { name: '의자', w: 0.45, d: 0.5, h: 0.9, rgb: [0.3, 0.24, 0.19] },
   desk: { name: '책상', w: 1.4, d: 0.7, h: 0.75, rgb: [0.55, 0.5, 0.45] }, bed: { name: '침대', w: 1.6, d: 2.05, h: 0.55, rgb: [0.75, 0.73, 0.7] },
   shelf: { name: '책장', w: 0.9, d: 0.35, h: 2.0, rgb: [0.38, 0.28, 0.19] }, flat: { name: '가벽 (4×8ft)', w: 1.22, d: 0.08, h: 2.44, wall: true },
-  flatdoor: { name: '문 가벽', w: 1.22, d: 0.08, h: 2.44, wall: true }, flatwin: { name: '창 가벽', w: 1.22, d: 0.08, h: 2.44, wall: true },
+  flatdoor: { name: '방문', w: 1.22, d: 0.08, h: 2.44, wall: true }, flatwin: { name: '창문', w: 1.22, d: 0.08, h: 2.44, wall: true },
   armchair: { name: '1인 소파', w: 0.85, d: 0.85, h: 0.85, rgb: [0.3, 0.33, 0.36] }, counter: { name: '바 카운터', w: 2.4, d: 0.6, h: 1.05, rgb: [0.3, 0.22, 0.15] },
   stool: { name: '바 스툴', w: 0.4, d: 0.4, h: 0.75, rgb: [0.12, 0.12, 0.13] }, kitchen: { name: '주방 싱크대', w: 2.4, d: 0.6, h: 0.9, rgb: [0.78, 0.77, 0.74] },
   fridge: { name: '냉장고', w: 0.7, d: 0.7, h: 1.8, rgb: [0.7, 0.71, 0.72] }, tv: { name: 'TV + 거실장', w: 1.6, d: 0.45, h: 1.2, rgb: [0.42, 0.32, 0.22] },
@@ -562,15 +562,54 @@ const PROPS = {
   propane: { name: '가스통', w: 0.337, d: 0.337, h: 0.554, rgb: [0.275, 0.083, 0.086] },
   cardboard: { name: '종이 상자', w: 0.387, d: 0.516, h: 0.342, rgb: [0.399, 0.313, 0.184] },
   plasticcrate: { name: '플라스틱 상자', w: 0.298, d: 0.408, h: 0.264, rgb: [0.117, 0.042, 0.045] },
-  // drawn with 짓기 (build mode), not from the catalogue: sx · sd · sh hold their size in metres
+  // doors and windows: in a wall they cut their own hole through it (OPENINGS); standing by themselves they are a flat that holds them
+  door2: { name: '양문', w: 1.22, d: 0.08, h: 2.44, wall: true }, doorslide: { name: '미닫이문', w: 1.22, d: 0.08, h: 2.44, wall: true }, doorglass: { name: '유리문', w: 1.22, d: 0.08, h: 2.44, wall: true },
+  doorsteel: { name: '철문', w: 1.22, d: 0.08, h: 2.44, wall: true }, shutter: { name: '셔터', w: 1.22, d: 0.08, h: 2.44, wall: true }, lift: { name: '엘리베이터 문', w: 1.22, d: 0.08, h: 2.44, wall: true },
+  bars: { name: '철창', w: 1.22, d: 0.08, h: 2.44, wall: true }, opening: { name: '뚫린 문', w: 1.22, d: 0.08, h: 2.44, wall: true }, arch: { name: '아치', w: 1.22, d: 0.08, h: 2.44, wall: true },
+  winbig: { name: '통창', w: 1.22, d: 0.08, h: 2.44, wall: true }, wingrid: { name: '격자창', w: 1.22, d: 0.08, h: 2.44, wall: true }, windouble: { name: '이중창', w: 1.22, d: 0.08, h: 2.44, wall: true },
+  winblind: { name: '블라인드 창', w: 1.22, d: 0.08, h: 2.44, wall: true }, winhanok: { name: '한옥 창호', w: 1.22, d: 0.08, h: 2.44, wall: true }, winround: { name: '둥근 창', w: 1.22, d: 0.08, h: 2.44, wall: true },
+  // shapes drawn to size in 짓기, not from the catalogue: sx · sd · sh hold their size in metres
   wall: { name: '벽', w: 1, d: 0.12, h: 2.6, wall: true, free: true }, floor: { name: '바닥', w: 1, d: 1, h: 0.03, flat: true, free: true, rgb: [0.5, 0.36, 0.22] },
-  block: { name: '블록', w: 1, d: 1, h: 0.4, free: true, rgb: [0.8, 0.79, 0.76] },
+  block: { name: '블록', w: 1, d: 1, h: 0.4, free: true, rgb: [0.8, 0.79, 0.76] }, cyl: { name: '원기둥', w: 0.6, d: 0.6, h: 2.6, free: true, rgb: [0.8, 0.79, 0.76] },
+  steps: { name: '계단', w: 1.2, d: 1.5, h: 0.9, free: true, rgb: [0.52, 0.52, 0.5] }, ramp: { name: '경사로', w: 1.2, d: 2.4, h: 0.4, free: true, rgb: [0.52, 0.52, 0.5] },
+  ceil: { name: '천장', w: 3, d: 3, h: 0.1, free: true, rgb: [0.8, 0.79, 0.76] }, roof: { name: '지붕', w: 4, d: 4, h: 1.4, free: true, rgb: [0.3, 0.16, 0.12] },
+  cyc: { name: '호리존', w: 5, d: 4, h: 3.2, free: true, rgb: [0.82, 0.81, 0.78] }, rail: { name: '난간', w: 2, d: 0.08, h: 1.05, free: true, rgb: [0.3, 0.3, 0.32] },
 };
+// what goes into a wall, by the hole it needs (metres): w × h, and for a window sill = how far above the floor. k: how it is made (openFaces) · see: the light its area
+// lets through against clear glass · open: how far it can be opened or turned (percent it starts at)
+const OPENINGS = {
+  flatdoor: { k: 'door', w: 0.9, h: 2.05, open: 0 }, door2: { k: 'door', n: 2, w: 1.6, h: 2.1, open: 0 }, doorslide: { k: 'slide', w: 1.1, h: 2.1, open: 0 }, doorglass: { k: 'glass', w: 1.0, h: 2.2, see: 0.95, open: 0 },
+  doorsteel: { k: 'steel', w: 0.95, h: 2.1, open: 0 }, shutter: { k: 'shutter', w: 2.6, h: 2.3, open: 0 }, lift: { k: 'lift', w: 1.0, h: 2.1, open: 0 }, bars: { k: 'bars', w: 1.0, h: 2.1, see: 0.8 },
+  opening: { k: 'hole', w: 1.0, h: 2.1, see: 1 }, arch: { k: 'arch', w: 1.2, h: 2.2, see: 0.9 },
+  flatwin: { k: 'win', w: 1.0, h: 1.05, sill: 0.9, see: 1 }, winbig: { k: 'big', w: 2.4, h: 2.1, sill: 0.1, see: 1 }, wingrid: { k: 'grid', w: 1.3, h: 1.5, sill: 0.8, see: 0.9 }, windouble: { k: 'sash', w: 1.8, h: 1.2, sill: 0.9, see: 0.85 },
+  winblind: { k: 'blind', w: 1.2, h: 1.2, sill: 0.9, see: 0.5, open: 60 }, winhanok: { k: 'hanok', w: 1.2, h: 1.4, sill: 0.4, see: 0.4 }, winround: { k: 'round', w: 0.8, h: 0.8, sill: 1.1, see: 0.75 },
+};
+// what small things may stand on is anything with a top; people, and furniture with legs, only on these. top: small enough to stand on a table, a shelf or each other
+for (const k of ['block', 'cyl', 'steps', 'ramp', 'riser', 'stairs', 'pallet', 'apple']) PROPS[k].plat = 1;
+for (const k of ['crate', 'barrel', 'cardboard', 'plasticcrate', 'propane', 'toolchest', 'apple', 'tyre', 'amp', 'generator', 'pallet', 'cone', 'wetfloor']) PROPS[k].top = 1;
+// back: it stands with its back to a wall, so a new one turns that way when it comes near one
+for (const k of ['sofa', 'sofa2', 'sofa3', 'daybed', 'bed', 'ironbed', 'hospitalbed', 'examtable', 'bunkbed', 'crib', 'nightstand', 'wardrobe', 'dresser', 'tv', 'shelf', 'piano', 'vanity', 'fireplace', 'aquarium', 'cabinet', 'vcabinet', 'woodshelves', 'grandclock', 'mirror',
+  'kitchen', 'fridge', 'stove', 'coffeebar', 'whiteboard', 'locker', 'filing', 'drawers', 'printer', 'watercooler', 'serverrack', 'projscreen', 'storeshelf', 'cooler', 'vending', 'atm', 'hanger', 'toilet', 'sink', 'bathtub', 'showerbooth', 'shelfrack', 'acunit', 'backdrop', 'curtain']) PROPS[k].back = 1;
+// a seat may go under a table
+const SEATS = new Set(['chair', 'stool', 'officechair', 'schoolchair', 'barchair', 'diningchair', 'metalstool', 'monobloc', 'director', 'campchair', 'wheelchair', 'ottoman', 'armchair', 'modernarm', 'bench', 'paintedbench']);
+const TABLES = new Set(['table', 'cafe', 'desk', 'dining', 'meeting', 'roundtable', 'schooldesk', 'metaldesk', 'coffee', 'coffeeround', 'sidetable', 'vanity', 'counter', 'coffeebar', 'piano', 'podium', 'register', 'djbooth', 'synth', 'parasol', 'picnic', 'coffeecart']);
 // surfaces for drawn floors and blocks; tex = the scanned texture (env/) used in the 3D view
-const BMATS = { oak: { name: '원목', rgb: [0.5, 0.36, 0.22], tex: 'floor_oak' }, tile: { name: '타일', rgb: [0.84, 0.84, 0.82], tex: 'floor_tile' }, concrete: { name: '콘크리트', rgb: [0.52, 0.52, 0.5], tex: 'floor_concrete' },
+const BMATS = { oak: { name: '원목', rgb: [0.5, 0.36, 0.22], tex: 'floor_oak', rho: 0.3 }, tile: { name: '타일', rgb: [0.84, 0.84, 0.82], tex: 'floor_tile' }, concrete: { name: '콘크리트', rgb: [0.52, 0.52, 0.5], tex: 'floor_concrete' },
   asphalt: { name: '아스팔트', rgb: [0.2, 0.2, 0.21], tex: 'ground_asphalt' }, grass: { name: '잔디', rgb: [0.2, 0.32, 0.12], tex: 'ground_grass' }, sand: { name: '모래', rgb: [0.66, 0.58, 0.42], tex: 'ground_sand' },
   carpet: { name: '카펫', rgb: [0.34, 0.3, 0.3] }, white: { name: '흰색', rgb: [0.82, 0.81, 0.78] }, dark: { name: '검정', rgb: [0.06, 0.06, 0.07] } };
-const bmatOf = o => BMATS[o.mat] || BMATS[o.type === 'block' ? 'white' : 'oak'];
+// paints and coverings beside the first ones (FINISH for walls, BMATS for floors): rho = how much light they give back, worked out from the colour when left out
+const SURFS = {
+  sage: { name: '세이지', g: '페인트', rgb: [0.3, 0.38, 0.27] }, navy: { name: '네이비', g: '페인트', rgb: [0.035, 0.055, 0.12] }, terra: { name: '테라코타', g: '페인트', rgb: [0.5, 0.2, 0.11] }, mustard: { name: '머스터드', g: '페인트', rgb: [0.6, 0.38, 0.06] },
+  pinkp: { name: '연핑크', g: '페인트', rgb: [0.72, 0.42, 0.4] }, skyp: { name: '하늘색', g: '페인트', rgb: [0.32, 0.5, 0.64] }, wine: { name: '와인', g: '페인트', rgb: [0.16, 0.02, 0.035] }, black: { name: '무광 검정', g: '페인트', rgb: [0.018, 0.018, 0.02] },
+  grey18: { name: '18% 그레이', g: '페인트', rgb: [0.18, 0.18, 0.18] }, chromag: { name: '크로마 그린', g: '페인트', rgb: [0.045, 0.42, 0.075] }, chromab: { name: '크로마 블루', g: '페인트', rgb: [0.02, 0.09, 0.5] },
+};
+const lumRgb = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+// a surface by its key: a wall reads the wall paints first, everything else the floor coverings; '#rrggbb' is a colour of one's own
+const surfOf = (key, wall) => { const S = wall ? FINISH[key] || BMATS[key] || SURFS[key] : BMATS[key] || FINISH[key] || SURFS[key]; if (S) return S;
+  if (typeof key === 'string' && /^#[0-9a-f]{6}$/i.test(key)) return { name: '직접 고른 색', rgb: hexLin(key), own: 1 }; return null; };
+const rhoOf = S => S.rho ?? clamp(lumRgb(S.rgb), 0.03, 0.9);
+const MAT0 = { floor: 'oak', steps: 'concrete', ramp: 'concrete', roof: 'terra', rail: 'black' }; // the surface a shape starts with (white otherwise)
+const bmatOf = o => surfOf(o.mat) || BMATS[MAT0[o.type]] || SURFS[MAT0[o.type]] || BMATS.white;
 // outdoors: a street backdrop — a ring of trees 11–16 m out and buildings from 26 m — so a long lens visibly pulls the background in.
 // Fixed layout (seeded), the same for every shot; hidden when a room is set up or the backdrop is switched off.
 const BD_TREE = 11, BD_BLDG = 26;
@@ -582,11 +621,7 @@ const backdropOn = () => !roomInfo() && bgOf() !== 'none';
 const inRoom = (p, rm) => rm && p.x > rm.x0 && p.x < rm.x1 && p.z > rm.z0 && p.z < rm.z1 && p.y < rm.h + 0.01;
 // every solid in the set as an upright box (yaw follows the subject convention: forward = (sin, cos))
 // size of a placed piece: catalogue size × its own scale (sx · sd · sh); windows and doors size their opening and the flat grows to fit
-const PARAM = { flatwin: 1, flatdoor: 1 };
-const freeWallOf = p => WALLED[p.type] && state.set.props.find(w => w.type === 'wall' && inWall(p, w));
-// window flats standing against a room wall (within 45 cm of it): each cuts its opening through that wall
-const WIN = { half: 0.5, y0: 0.9, y1: 1.95 };
-const figBoxes = s => subjKeys(s).map(k => { const sb = s[k], sk = skeleton(k, sb); return { id: 'fig' + k, kind: 'fig', cx: sb.x, cz: sb.z, cy: sk.top / 2, hx: sk.half[0], hy: sk.top / 2, hz: sk.half[1], yaw: sb.face }; });
+const figBoxes = s => subjKeys(s).map(k => { const sb = s[k], sk = skeleton(k, sb), y = footY(sb); return { id: 'fig' + k, kind: 'fig', cx: sb.x, cz: sb.z, cy: (sk.top + y) / 2, hx: sk.half[0], hy: (sk.top - y) / 2, hz: sk.half[1], yaw: sb.face }; });
 /* ---------- lighting ---------- */
 // lm = the flux the app's beam model needs at the fixture's widest beam to give the brightness makers measure on the axis (ARRI, Aputure, Kino Flo, Nanlite, Dedolight,
 // ETC photometric tables, read Dec 2026; sizes without a table are scaled by power). It is not the lamp's own lumens: the picker shows lux at 3 m instead.
@@ -890,7 +925,7 @@ const findObj = id => id === 'SUN' ? state.set.sun : id && id.startsWith('SUBJ_'
 /* ---------- placing furniture like a room-decorating game: catalogue → ghost on a 25 cm grid → tap to put it down ---------- */
 // Korean particle after a word: 받침 → first form (과·을·이), otherwise the second (와·를·가)
 const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1), t = c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 : 0; return w + (t && !(a === '으로' && t === 8) ? a : b); }; // 노을로, 밤으로
-const GRID = 0.25, WALLED = { flatwin: 1, flatdoor: 1 };
+const WALLED = OPENINGS;
 const rigCan = o => { const c = selObj && selObj.kind === 'subj' && castOf(selObj.k); return !!o && !!c && c.who !== 'dog'; };
 /* ---------- 인물 동작: the pose, the face and every joint of one person in this shot, on rings in the panel and on dots in 3D ---------- */
 // parts by the rig's table side: the figure's own left arm is the table's R side
@@ -906,7 +941,7 @@ const POSE_MAP = { head: [50, 10], torso: [50, 33], aR: [80, 44], aL: [20, 44], 
 const limbPart = p => p[0] === 'a' || p[0] === 'l';
 const poseWho = () => { const s = cur(), keys = subjKeys(s); if (!keys.includes(poseK)) poseK = keys.includes('A') ? 'A' : keys[0]; return { s, k: poseK, o: s[poseK], c: castOf(poseK) }; };
 const posePartDone = (o, p) => !!(o.rig && (limbPart(p) ? o.rig[p] : POSE_PARTS[p].rows.some(([k]) => o.rig[k])));
-const rotObj = d => { const o = findObj(selObj.id); if (selObj.kind === 'subj') { o.face = Math.round((o.face + d / 2 + 360) % 360); changed(true, true); return; } const y0 = o.yaw || 0; o.yaw = (y0 + d + 360) % 360; const why = placeCheck(o, o.id); if (why) { o.yaw = y0; toast(`돌리면 ${why}`); return; } changed(true, true); syncBars(); };
+const rotObj = d => { const o = findObj(selObj.id); if (selObj.kind === 'subj') { o.face = Math.round((o.face + d / 2 + 360) % 360); changed(true, true); return; } if (!turnPiece(o, d)) return; const why = placeCheck(o, o.id); if (why) { turnPiece(o, -d); toast(`돌리면 ${why}`); return; } changed(true, true); syncBars(); };
 /* ---------- two-finger gestures: decide once whether it is a pinch or a same-direction drag, then stay with it ---------- */
 // pinch = viewer zoom only; vertical drag = camera dolly (or, if chosen in settings, moving the 3D view); twisting does nothing
 const GEST_LOCK = 14; // px before a two-finger gesture commits
@@ -922,7 +957,7 @@ const endW = e => { ptrs.delete(e.pointerId); if (!wDrag) return; const d = wDra
   if (d.tap && !d.moved) { selObj = { id: d.tap, kind: 'prop' }; camSel = false; syncSet(); followPane('set'); syncBars(); renderWorld(); return; }
   if (d.t === 'orbit' && !d.moved && (camSel || selObj)) { camSel = false; selObj = null; syncSet(); syncBars(); }
   if (d.t === 'subj' && !d.moved) { selObj = { id: 'SUBJ_' + d.k, kind: 'subj', k: d.k }; if (pane === 'person') poseK = d.k; syncSet(); }
-  if (!d.moved && (d.t === 'subj' || d.t === 'objmove')) followPane(d.t === 'subj' ? 'person' : selObj && selObj.kind === 'light' ? 'light' : 'set');
+  if (!d.moved && ['subj', 'objmove', 'lightmove'].includes(d.t)) followPane(d.t === 'subj' ? 'person' : d.t === 'lightmove' ? 'light' : 'set');
   if (d.t === 'objmove' && d.why && d.moved) toast(`${d.why} · 마지막으로 놓을 수 있던 자리에 두었어요`);
   syncBars();
   if (d.t === 'two') { if (d.lock === 'dolly') changed(true); else renderWorld(); return; }
@@ -983,7 +1018,7 @@ const lmTxt = lm => lm >= 1000 ? (lm >= 10000 ? Math.round(lm / 1000) : Math.rou
 const PROP_GROUPS = [['거실 · 침실', ['sofa', 'armchair', 'coffee', 'table', 'bed', 'nightstand', 'wardrobe', 'dresser', 'tv', 'shelf', 'piano', 'floorlamp', 'mirror', 'curtain', 'rug', 'plant', 'dining', 'bunkbed', 'crib', 'vanity', 'fireplace', 'beanbag', 'fan', 'aquarium', 'easel', 'ottoman', 'rocking', 'lounge', 'modernarm', 'sofa2', 'sofa3', 'sidetable', 'coffeeround', 'cabinet', 'vcabinet', 'woodshelves', 'grandclock', 'daybed', 'ironbed', 'screenpanel', 'bigplant']],
   ['카페 · 주방', ['cafe', 'chair', 'counter', 'stool', 'kitchen', 'fridge', 'booth', 'coffeebar', 'showcase', 'stove', 'menuboard', 'roundtable', 'barchair', 'diningchair', 'metalstool', 'monobloc', 'coffeecart', 'chalkboard']], ['사무실 · 학교', ['desk', 'officechair', 'cubicle', 'printer', 'watercooler', 'schooldesk', 'schoolchair', 'whiteboard', 'locker', 'filing', 'podium', 'meeting', 'projscreen', 'serverrack', 'metaldesk', 'drawers']],
   ['가게', ['storeshelf', 'cooler', 'register', 'vending', 'cart', 'mannequin', 'hanger', 'atm', 'barber', 'wetfloor']], ['욕실 · 병원', ['bathtub', 'showerbooth', 'toilet', 'sink', 'hospitalbed', 'ivstand', 'wheelchair', 'examtable']],
-  ['세트 구조물', ['flat', 'flatdoor', 'flatwin', 'stairs', 'riser', 'pillar', 'backdrop', 'apple']], ['촬영 현장', ['director', 'monitorcart', 'cstand']],
+  ['문 · 창', Object.keys(OPENINGS)], ['세트 구조물', ['flat', 'stairs', 'riser', 'pillar', 'backdrop', 'apple']], ['촬영 현장', ['director', 'monitorcart', 'cstand']],
   ['야외 · 자연', ['tree', 'pine', 'bush', 'hedge', 'flowerbed', 'rock', 'log', 'fence', 'parasol', 'picnic', 'tent', 'campfire', 'campchair', 'fountain', 'slide', 'swing', 'seesaw', 'gazebo', 'palm', 'boat', 'snowman', 'outdoorset']],
   ['야외 · 거리', ['bench', 'lamp', 'busstop', 'trafficlight', 'streetsign', 'bollard', 'guardrail', 'crosswalk', 'stall', 'bike', 'motorbike', 'car', 'van', 'cone', 'bin', 'hydrant', 'bus', 'truck', 'phonebooth', 'mailbox', 'barricade', 'billboard', 'trashcan', 'paintedbench', 'concbarrier', 'coveredcar', 'planter']],
   ['창고 · 옥상', ['crate', 'barrel', 'pallet', 'ladder', 'watertank', 'acunit', 'shelfrack', 'handtruck', 'antenna', 'clothesline', 'generator', 'floodlight', 'tyre', 'toolchest', 'storagecart', 'propane', 'cardboard', 'plasticcrate']], ['음악 · 공연', ['drums', 'micstand', 'amp', 'speaker', 'synth', 'guitar', 'djbooth']]];
@@ -1022,7 +1057,7 @@ const PK_ALIAS = {
     // bi-colour names go to the daylight COB of the same output; the brand name finds every COB; ARRI's M18 is a 1.8K HMI
     ['60x', ['cob60']], ['200x', ['cob200']], ['300x', ['cob300']], ['600x', ['cob600']], ['1200x', ['cob1200']],
     ['아퓨처', ['cob60', 'cob120', 'cob200', 'cob300', 'cob600', 'cob1200', 'cob60c', 'cob150c', 'cob300c', 'cob600c']], ['어퓨처', ['cob60', 'cob120', 'cob200', 'cob300', 'cob600', 'cob1200', 'cob60c', 'cob150c', 'cob300c', 'cob600c']], ['aputure', ['cob60', 'cob120', 'cob200', 'cob300', 'cob600', 'cob1200', 'cob60c', 'cob150c', 'cob300c', 'cob600c']], ['m18', ['hmi18']]] },
-  prop: { text: [['창문', '창 가벽'], ['윈도우', '창 가벽'], ['방문', '문 가벽'], ['현관문', '문 가벽'], ['도어', '문 가벽'], ['쇼파', '소파'], ['카우치', '소파'], ['안락의자', '1인 소파'], ['체어', '의자'], ['데스크', '책상'], ['책꽂이', '책장'],
+  prop: { text: [['윈도우', '창'], ['현관문', '철문'], ['방화문', '철문'], ['도어', '문'], ['중문', '미닫이문'], ['새시', '이중창'], ['샷시', '이중창'], ['격자문', '한옥 창호'], ['엘베', '엘리베이터 문'], ['쇼파', '소파'], ['카우치', '소파'], ['안락의자', '1인 소파'], ['체어', '의자'], ['데스크', '책상'], ['책꽂이', '책장'],
     ['티비', 'TV'], ['텔레비전', 'TV'], ['식물', '화분'], ['카펫', '러그'], ['양탄자', '러그'], ['차', '승용차'], ['자동차', '승용차'], ['세단', '승용차'], ['봉고', '승합차'], ['스쿠터', '오토바이'], ['휴지통', '쓰레기통'], ['꼬깔', '라바콘'], ['블라인드', '커튼'],
     ['캠프파이어', '모닥불'], ['난로', '벽난로'], ['칠판', '화이트보드'], ['병상', '병원 침대'], ['박스', '상자'], ['전등', '플로어 스탠드'], ['스탠드 조명', '플로어 스탠드'], ['개수대', '주방 싱크대'], ['엘리베이터', '문 가벽'], ['파티션', '사무실 파티션'], ['단상', '연단']], ids: [] },
 };
@@ -1084,7 +1119,8 @@ const EN_PROP = { ottoman: 'a leather ottoman', rocking: 'a wooden rocking chair
   pine: 'a pine tree', hedge: 'a hedge', flowerbed: 'a flower bed', log: 'a fallen log', tent: 'a camping tent', campfire: 'a campfire', busstop: 'a bus shelter', trafficlight: 'a traffic light',
   streetsign: 'a road sign', bollard: 'a bollard', guardrail: 'a guardrail', crosswalk: 'a zebra crossing', motorbike: 'a motorcycle', van: 'a van', stall: 'a Korean street food tent (pojangmacha)',
   crate: 'a wooden crate', barrel: 'an oil drum', pallet: 'a wooden pallet', ladder: 'a stepladder', drums: 'a drum kit', micstand: 'a microphone stand', amp: 'a guitar amplifier', speaker: 'a PA speaker', synth: 'a keyboard synthesizer on a stand',
-  sofa: 'a sofa', table: 'a dining table', cafe: 'a small round café table', chair: 'a chair', desk: 'a desk', bed: 'a bed', shelf: 'a bookshelf', flat: 'a wall', flatdoor: 'a wall with a door', flatwin: 'a wall with a window',
+  sofa: 'a sofa', table: 'a dining table', cafe: 'a small round café table', chair: 'a chair', desk: 'a desk', bed: 'a bed', shelf: 'a bookshelf', flat: 'a wall', flatdoor: 'a door', flatwin: 'a window', door2: 'double doors', doorslide: 'a sliding barn door', doorglass: 'a glass door', doorsteel: 'a steel door', shutter: 'a roller shutter', lift: 'elevator doors', bars: 'a barred gate', opening: 'an open doorway', arch: 'an archway',
+  winbig: 'a large picture window', wingrid: 'a black grid window', windouble: 'a sliding window', winblind: 'a window with venetian blinds', winhanok: 'a Korean lattice paper window', winround: 'a round window', steps: 'a flight of steps', roof: 'a roof', cyc: 'a white cyclorama', rail: 'a railing',
   armchair: 'an armchair', counter: 'a bar counter', stool: 'a bar stool', kitchen: 'a kitchen counter with sink', fridge: 'a fridge', tv: 'a TV on a low cabinet', plant: 'a potted plant', rug: 'a rug', car: 'a parked car', apple: 'an apple box',
   tree: 'a tree', bush: 'a bush', rock: 'a rock', fence: 'a wooden fence', parasol: 'a patio umbrella', picnic: 'a picnic table', bench: 'a park bench', lamp: 'a street lamp', bike: 'a bicycle', cone: 'a traffic cone', bin: 'a trash bin', hydrant: 'a fire hydrant' };
 const EN_FIN = { white: 'white', beige: 'beige', gray: 'grey', dark: 'dark' };

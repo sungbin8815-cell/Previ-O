@@ -22,5 +22,5 @@ test('drawn room, door and window cut the walls', { timeout: 180_000 }, async ()
   const pieces = await p.evaluate(() => state.set.props.filter(o => o.type === 'wall').map(o => wallPieces(o).length));
   const boxes = await p.evaluate(() => setBoxes().filter(b => b.obj && b.obj.type === 'wall').length);
   await p.screenshot({ path: path.join(OUT, 'build-top.png') });
-  assert.deepEqual(pieces, [3, 3, 1, 1]); assert.equal(boxes, 8); assert.deepEqual(errs, []);
+  assert.deepEqual(pieces, [3, 4, 1, 1]); assert.equal(boxes, 9); // a door leaves two sides and a lintel, a window its sill too assert.deepEqual(errs, []);
 });

@@ -727,7 +727,7 @@ function monitorView(s, W, H) {
 function bodyInFrame(s, k, o = optics(s)) {
   const sb = s[k], sk = skeleton(k, sb), J = sk.J, f = sb.face * DEG, B = shotBasis(s), R = { x: Math.cos(f), z: -Math.sin(f) }, F = { x: Math.sin(f), z: Math.cos(f) };
   const W = p => ({ x: sb.x + R.x * p[0] + F.x * p[2], y: p[1], z: sb.z + R.z * p[0] + F.z * p[2] });
-  const foot = sk.dog ? [0, 0, 0] : [(J.anL[0] + J.anR[0]) / 2, 0, (J.anL[2] + J.anR[2]) / 2], top = [J.hd[0], sk.top, J.hd[2]];
+  const foot = sk.dog ? [0, sk.y || 0, 0] : [(J.anL[0] + J.anR[0]) / 2, sk.y || 0, (J.anL[2] + J.anR[2]) / 2], top = [J.hd[0], sk.top, J.hd[2]];
   const lo = sb.pose === 'lie' && J.anL ? [(J.anL[0] + J.anR[0]) / 2, (J.anL[1] + J.anR[1]) / 2, (J.anL[2] + J.anR[2]) / 2] : foot;
   let t0 = null, t1 = null, y0 = null, y1 = null; const N = 48;
   for (let i = 0; i <= N; i++) { const t = i / N, p = W(lo.map((v, a) => v + (top[a] - v) * t)), d = sub3(p, B.P), z = dot(d, B.f); if (z < 0.05) continue;
@@ -755,11 +755,11 @@ function autoAngle(s, k = afKey(s)) {
 /* ---------- shot size / angle by a press: the camera is placed for the person in focus so that the automatic reading gives exactly the
    size and angle pressed. The camera stays on its side of the person; the distance is found by scanning, and the middle of the range
    that reads right is used (the most robust spot). The lens never changes. ---------- */
-function shotPlace(want = {}) { const s = cur(), k = afKey(s), sb = s[k], o = optics(s), eye = headY(s, sb), commit = () => { if (want.commit !== false) changed(true); };
+function shotPlace(want = {}) { const s = cur(), k = afKey(s), sb = s[k], o = optics(s), eye = headY(s, sb), fy = footY(sb), commit = () => { if (want.commit !== false) changed(true); };
   if (want.dutch !== undefined) { s.cam.roll = want.dutch ? 10 : 0; commit(); return true; }
   const size = want.size || autoSize(s, o, k) || 'MS', ang = want.angle || autoAngle(s, k).k, roll = s.cam.roll;
   let dx = s.cam.x - sb.x, dz = s.cam.z - sb.z, L = Math.hypot(dx, dz); if (L < 0.05) { const f = sb.face * DEG; dx = Math.sin(f); dz = Math.cos(f); L = 1; } dx /= L; dz /= L;
-  const T = { x: sb.x, y: Math.max(0.1, eye * SIZE_AIM[size]), z: sb.z }, keep = { ...s.cam }, aim0 = SIZE_AIM[size];
+  const aimY = k => fy + Math.max(0.1, (eye - fy) * k), T = { x: sb.x, y: aimY(SIZE_AIM[size]), z: sb.z }, keep = { ...s.cam }, aim0 = SIZE_AIM[size];
   const place = (d, a, phiDeg) => { const phi = phiDeg * DEG, y = a === 'EYE' ? Math.max(0.12, eye - 0.05) : Math.max(0.12, T.y + d * Math.sin(phi)), h = a === 'EYE' ? d : Math.max(0.05, d * Math.cos(phi));
     s.cam.x = +(T.x + dx * h).toFixed(3); s.cam.z = +(T.z + dz * h).toFixed(3); s.cam.y = +y.toFixed(3); const la = lookAngles(s.cam, T); s.cam.pan = +la.pan.toFixed(2); s.cam.tilt = +la.tilt.toFixed(2); s.cam.roll = roll; };
   const ds = []; for (let d = 0.25; d < 150; d *= 1.035) ds.push(d);
@@ -777,8 +777,8 @@ function shotPlace(want = {}) { const s = cur(), k = afKey(s), sb = s[k], o = op
     ds.forEach(d => { place(d, a, phiDeg); if (test() && framed()) run.push(d); else flush(); }); flush(); return best && best[Math.floor((best.length - 1) * 0.25)]; };
   // the pressed angle at its usual steepness, then steeper / flatter; if no distance reads both, the size wins at eye level
   // looking down shows more below the aim point (and up, more above): the aim height is tried a little higher and lower too
-  const find = () => { for (const ph of ANG_PHI[ang]) for (const da of [0, 0.08, -0.08, 0.16, -0.16]) { T.y = Math.max(0.1, eye * Math.min(1.02, aim0 + da)); const d = pick(ang, ph, () => autoSize(s, o, k) === size && autoAngle(s, k).k === ang); if (d != null) { place(d, ang, ph); if (autoSize(s, o, k) === size && autoAngle(s, k).k === ang) return 'both'; } }
-    T.y = Math.max(0.1, eye * aim0); const d = pick('EYE', 0, () => autoSize(s, o, k) === size); if (d == null) return null; place(d, 'EYE', 0); return 'size'; };
+  const find = () => { for (const ph of ANG_PHI[ang]) for (const da of [0, 0.08, -0.08, 0.16, -0.16]) { T.y = aimY(Math.min(1.02, aim0 + da)); const d = pick(ang, ph, () => autoSize(s, o, k) === size && autoAngle(s, k).k === ang); if (d != null) { place(d, ang, ph); if (autoSize(s, o, k) === size && autoAngle(s, k).k === ang) return 'both'; } }
+    T.y = aimY(aim0); const d = pick('EYE', 0, () => autoSize(s, o, k) === size); if (d == null) return null; place(d, 'EYE', 0); return 'size'; };
   let got = find(); if (!got && rm) { room = null; got = find();
     if (got && !wild) { Object.assign(s.cam, keep); toast('방이 좁아 이 렌즈로는 그 크기가 안 나와요', { label: '벽 떼고 찍기', action: () => { syncHud.told = true; shotPlace({ ...want, wild: true }); syncShotPick(); } }); return false; } }
   if (!got) { Object.assign(s.cam, keep); toast(sb.pose === 'lie' ? '누운 자세로는 그 크기를 만들 수 없어요' : rm ? '방이 좁아 이 렌즈로는 그 크기가 안 나와요 · 더 넓은 렌즈로 바꿔 보세요' : '이 렌즈로는 그 크기를 만들 수 없어요'); return false; }
@@ -910,7 +910,10 @@ function castSlot(s, k) { const a = s.A, th = a.face * DEG;
   if (k === 'B') return { on: false, x: +(a.x + Math.sin(th) * 1.1).toFixed(2), z: +(a.z + Math.cos(th) * 1.1).toFixed(2), face: (a.face + 180) % 360 };
   const n = CAST_KEYS.indexOf(k) - 1, side = n % 2 ? -1 : 1, r = th + side * Math.PI / 2, d = 0.7 * Math.ceil(n / 2);
   return { on: false, x: +(a.x + Math.sin(r) * d).toFixed(2), z: +(a.z + Math.cos(r) * d).toFixed(2), face: a.face }; }
-function skeleton(k, sb) {
+// (someone standing on a platform: the same figure raised by its height, sk.y)
+function skeleton(k, sb) { const y = footY(sb), a = skelOf(k, sb); if (!y) return a; const m = a.up || (a.up = new Map()); let q = m.get(y); if (!q) { if (m.size > 40) m.clear();
+  m.set(y, q = { ...a, y, up: null, J: Object.fromEntries(Object.entries(a.J).map(([n, v]) => [n, [v[0], v[1] + y, v[2]]])), top: a.top + y, eye: a.eye + y }); } return q; }
+function skelOf(k, sb) {
   const c = castOf(k), rig = c.who !== 'dog' && rigOf(sb), key = JSON.stringify([c.who, c.age, c.size, c.height, sb.pose || 'stand', rig || 0]); let sk = skelCache.get(key); if (sk) return sk;
   if (skelCache.size > 600) skelCache.clear();
   const sit = sb.pose === 'sit';
@@ -972,10 +975,9 @@ function faceGeo(expr, rx, ry, rz) { const key = [expr || EXPR0, rx, ry, rz].map
   return gl.faces[key] = out; }
 function glCharacter(s, k) {
   if (s[k].pose === 'lie' && castOf(k).who !== 'dog') { // built standing, then laid on its back: (x, y, z) → (x, z + 0.12, LIE_Z − y), as in skeleton()
-    const sb = s[k], o = new THREE.Group(), inner = glCharacter({ ...s, [k]: { ...sb, pose: 'stand', x: 0, z: 0, face: 0 } }, k);
-    inner.rotation.x = -Math.PI / 2; inner.position.set(0, 0.12, LIE_Z); o.add(inner); o.position.set(sb.x, 0, sb.z); o.rotation.y = sb.face * DEG; return o; }
-  const sb = s[k], c = castOf(k), sk = skeleton(k, sb), g = new THREE.Group(), Gs = gl.geo.sph, Y = v3(0, 1, 0);
-  g.position.set(sb.x, 0, sb.z); g.rotation.y = sb.face * DEG;
+    const sb = s[k], o = new THREE.Group(), inner = glCharacter({ ...s, [k]: { ...sb, pose: 'stand' } }, k);
+    inner.rotation.x = -Math.PI / 2; inner.position.set(0, 0.12, LIE_Z); o.add(inner); return o; }
+  const sb = s[k], c = castOf(k), sk = skelOf(k, sb), g = new THREE.Group(), Gs = gl.geo.sph, Y = v3(0, 1, 0); // where they stand and face is put on the group by glSync
   const mat = (rgb, rough = 0.8, extra) => { const key = 's' + rgb.map(v => v.toFixed(3)).join(',') + '/' + rough + (extra ? '/' + extra : ''); let m = gl.charMats[key];
     if (!m) { m = new THREE.MeshStandardMaterial({ roughness: rough, metalness: 0 }); m.color.setRGB(...rgb); m.userData.shared = true; gl.charMats[key] = m; } return m; };
   const P = n => typeof n === 'string' ? v3(...sk.J[n]) : n.clone();
@@ -1060,7 +1062,7 @@ function fitCheck(base, rad, pts, topY) {
   // a rug, a floor piece or a painted crossing is something to stand on, not something in the way
   for (const b of setBoxes().filter(b => (b.kind === 'prop' || b.kind === 'flat') && b.cy + b.hy > 0.08)) {
     const p = toBox(b, { x: base.x, y: 0.5, z: base.z });
-    if (Math.abs(p.x) < b.hx + rad && Math.abs(p.z) < b.hz + rad) return `베이스가 ${josa(b.name, '과', '와')} 겹쳐요`;
+    if (b.cy - b.hy < 1.2 && Math.abs(p.x) < b.hx + rad && Math.abs(p.z) < b.hz + rad) return `베이스가 ${josa(b.name, '과', '와')} 겹쳐요`;
     if (pts.some(q => { const l = toBox(b, q); return Math.abs(l.x) < b.hx && Math.abs(l.z) < b.hz && Math.abs(l.y) < b.hy; })) return `암이 ${b.name}에 닿아요`;
   }
   return '';
@@ -1162,79 +1164,6 @@ function backdropDistance(s, sb) {
   const h = shotBasis(s).fh, b = sb.x * h.x + sb.z * h.z, R = BD_FAR[bgOf()], c = sb.x * sb.x + sb.z * sb.z - R * R; if (!isFinite(R)) return Infinity;
   return -b + Math.sqrt(Math.max(0, b * b - c));
 }
-function propDims(o) { const d = PROPS[o.type];
-  if (d.free) return { w: o.sx ?? d.w, d: o.sd ?? d.d, h: o.sh ?? d.h };
-  if (o.type === 'flatwin') { const ww = o.ww ?? 1.0, wh = o.wh ?? 1.05, sill = o.sill ?? 0.9; return { w: Math.max(d.w, ww + 0.22), d: d.d, h: Math.max(d.h, sill + wh + 0.2), ww, wh, sill }; }
-  if (o.type === 'flatdoor') { const dw = o.dw ?? 0.9, dh = o.dh ?? 2.05; return { w: Math.max(d.w, dw + 0.32), d: d.d, h: Math.max(d.h, dh + 0.25), dw, dh }; }
-  return { w: d.w * (o.sx ?? 1), d: d.d * (o.sd ?? 1), h: d.h * (o.sh ?? 1) }; }
-// a drawn wall runs along its local x; it is drawn t/2 longer at each end so corners close
-function wallAxis(o) { const c = Math.cos((o.yaw || 0) * DEG), sn = Math.sin((o.yaw || 0) * DEG); return { x: c, z: -sn }; }
-function wallEnds(o) { const dm = propDims(o), a = wallAxis(o), h = Math.max(0, dm.w - dm.d) / 2; return [{ x: o.x - a.x * h, z: o.z - a.z * h }, { x: o.x + a.x * h, z: o.z + a.z * h }]; }
-// a door or window flat lined up inside a drawn wall: parallel, on its centre line, and within its length → { u: offset along the wall }
-function inWall(p, w) { const dw = propDims(w), dp = propDims(p), a = wallAxis(w), dx = p.x - w.x, dz = p.z - w.z, u = dx * a.x + dz * a.z, v = -dx * a.z + dz * a.x;
-  const dy = Math.abs((((p.yaw || 0) - (w.yaw || 0)) % 180 + 180) % 180); if (Math.min(dy, 180 - dy) > 3 || Math.abs(v) > dw.d / 2 + 0.06) return null;
-  return Math.abs(u) + dp.w / 2 <= dw.w / 2 + 0.02 ? { u, half: dp.w / 2, top: dp.h } : null; }
-// the solid parts of a drawn wall as [x0, x1, y0, y1] in its own frame: the full wall, minus each door / window flat standing in it (the flat fills its own gap)
-function wallPieces(o) { const dm = propDims(o), W = dm.w / 2, H = dm.h, out = [];
-  const holes = state.set.props.filter(p => WALLED[p.type]).map(p => inWall(p, o)).filter(Boolean).sort((a, b) => a.u - b.u);
-  let u = -W; for (const h of holes) { const a = Math.max(u, h.u - h.half), b = Math.min(W, h.u + h.half); if (b <= a) continue;
-    if (a - u > 0.01) out.push([u, a, 0, H]); if (H - h.top > 0.01) out.push([a, b, h.top, H]); u = b; }
-  if (W - u > 0.01) out.push([u, W, 0, H]); return out; }
-// a window or door flat standing in one of the room's own walls
-function inRoomWall(o) { const rm = roomInfo(); return !!rm && !!WALLED[o.type] && Math.min(Math.abs(Math.abs(o.x) - rm.side / 2), Math.abs(Math.abs(o.z) - rm.side / 2)) < 0.45; }
-// the room's walls (+z, −z, +x, −x) that a point outside looks in through. On a stage that wall is taken out for the shot (a wild wall), so the picture leaves it out too
-const wildWalls = (P, rm) => rm ? [P.z > rm.z1, P.z < rm.z0, P.x > rm.x1, P.x < rm.x0] : [];
-// the wall of the room a window, a door or a curtain belongs to (−1: none)
-function wallOfPiece(o) { const rm = roomInfo(); if (!rm || !(WALLED[o.type] || o.type === 'curtain')) return -1; const d = [rm.z1 - o.z, o.z - rm.z0, rm.x1 - o.x, o.x - rm.x0].map(Math.abs), i = d.indexOf(Math.min(...d)); return d[i] < 0.45 ? i : -1; }
-function roomWindows(rm) { const t = 0.12, out = [], half = rm.side / 2;
-  const walls = [[rm.z1 + t / 2, true], [rm.z0 - t / 2, true], [rm.x1 + t / 2, false], [rm.x0 - t / 2, false]];
-  state.set.props.filter(p => p.type === 'flatwin').forEach(p => walls.forEach(([w, ax], i) => { const d = Math.abs((ax ? p.z : p.x) - w), u = ax ? p.x : p.z, dm = propDims(p), hw = dm.ww / 2;
-    if (d < 0.45 && u - hw > -half && u + hw < half && dm.sill + dm.wh < rm.h) out.push({ i, u, id: p.id, half: hw, y0: dm.sill, y1: dm.sill + dm.wh }); }));
-  return out; }
-function setBoxes() {
-  const out = [], set = state.set, rm = roomInfo();
-  if (rm) { const t = 0.12, h = rm.h, rgb = FINISH[rm.fin].rgb, wins = roomWindows(rm);
-    [[0, rm.z1 + t / 2, rm.side / 2 + t, t / 2], [0, rm.z0 - t / 2, rm.side / 2 + t, t / 2], [rm.x1 + t / 2, 0, t / 2, rm.side / 2], [rm.x0 - t / 2, 0, t / 2, rm.side / 2]]
-      .forEach(([x, z, hx, hz], i) => { const ax = i < 2, lo = ax ? x - hx : z - hz, hi = ax ? x + hx : z + hz;
-        const piece = (u0, u1, y0, y1, k) => { if (u1 - u0 < 0.01 || y1 - y0 < 0.01) return; const cu = (u0 + u1) / 2, hu = (u1 - u0) / 2;
-          out.push({ id: 'wall' + i + (k ? '_' + k : ''), wi: i, kind: 'wall', name: '벽', cx: ax ? cu : x, cz: ax ? z : cu, cy: (y0 + y1) / 2, hx: ax ? hu : hx, hy: (y1 - y0) / 2, hz: ax ? hz : hu, yaw: 0, rgb }); };
-        let u = lo, k = 0;
-        for (const w of wins.filter(w => w.i === i).sort((a, b) => a.u - b.u)) { const c = w.u; if (c - w.half < u) continue;
-          piece(u, c - w.half, 0, h, k++); piece(c - w.half, c + w.half, 0, w.y0, k++); piece(c - w.half, c + w.half, w.y1, h, k++); u = c + w.half; }
-        piece(u, hi, 0, h, k++); }); }
-  set.props.forEach(p => { if (placing && p.id === placing.src) return; const d = PROPS[p.type], dm = propDims(p);
-    const main = { id: p.id, kind: d.wall ? 'flat' : 'prop', name: d.name, cx: p.x, cz: p.z, cy: dm.h / 2, hx: dm.w / 2, hy: dm.h / 2, hz: dm.d / 2, yaw: p.yaw || 0, rgb: d.wall ? FINISH[p.fin || 'white'].rgb : d.rgb, obj: p };
-    // a window flat is four solid pieces around an open 1.0 × 1.05 m opening, so light and sun pass through the glass
-    if (p.type === 'flatwin') { const W = dm.w / 2, a = dm.ww / 2, y0 = dm.sill, y1 = dm.sill + dm.wh;
-      [[-W, W, 0, y0], [-W, W, y1, dm.h], [-W, -a, y0, y1], [a, W, y0, y1]].forEach(([x0, x1, y0, y1], i) => { const c = fromBox(main, { x: (x0 + x1) / 2, y: 0, z: 0 });
-        out.push({ ...main, cx: c.x, cz: c.z, cy: (y0 + y1) / 2, hx: (x1 - x0) / 2, hy: (y1 - y0) / 2, part: i }); }); }
-    else if (p.type === 'wall') wallPieces(p).forEach(([x0, x1, y0, y1], i) => { const c = fromBox(main, { x: (x0 + x1) / 2, y: 0, z: 0 });
-      out.push({ ...main, cx: c.x, cz: c.z, cy: (y0 + y1) / 2, hx: (x1 - x0) / 2, hy: (y1 - y0) / 2, part: i }); });
-    else out.push(main); });
-  return out;
-}
-function toBox(b, p) { const dx = p.x - b.cx, dz = p.z - b.cz, c = Math.cos(b.yaw * DEG), sn = Math.sin(b.yaw * DEG); return { x: dx * c - dz * sn, y: p.y - b.cy, z: dx * sn + dz * c }; }
-function fromBox(b, l) { const c = Math.cos(b.yaw * DEG), sn = Math.sin(b.yaw * DEG); return { x: b.cx + l.x * c + l.z * sn, y: b.cy + l.y, z: b.cz - l.x * sn + l.z * c }; }
-// entry parameter t of segment a→e into box b (slab test), or null
-function segBox(b, a, e) {
-  const p = toBox(b, a), q = toBox(b, e); let t0 = 0, t1 = 1;
-  for (const [k, h] of [['x', b.hx], ['y', b.hy], ['z', b.hz]]) { const d = q[k] - p[k];
-    if (Math.abs(d) < 1e-9) { if (Math.abs(p[k]) > h) return null; }
-    else { let u = (-h - p[k]) / d, v = (h - p[k]) / d; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) return null; } }
-  return t0;
-}
-// faces of a box (no bottom), each with its world normal and corners
-function boxFaces(b) {
-  const P = (x, y, z) => fromBox(b, { x, y, z }), R = (x, z) => { const c = Math.cos(b.yaw * DEG), sn = Math.sin(b.yaw * DEG); return { x: x * c + z * sn, y: 0, z: -x * sn + z * c }; };
-  const { hx, hy, hz } = b;
-  return [
-    { n: R(0, 1), c: [P(-hx, -hy, hz), P(hx, -hy, hz), P(hx, hy, hz), P(-hx, hy, hz)], w: 2 * hx, h: 2 * hy },
-    { n: R(0, -1), c: [P(hx, -hy, -hz), P(-hx, -hy, -hz), P(-hx, hy, -hz), P(hx, hy, -hz)], w: 2 * hx, h: 2 * hy },
-    { n: R(1, 0), c: [P(hx, -hy, hz), P(hx, -hy, -hz), P(hx, hy, -hz), P(hx, hy, hz)], w: 2 * hz, h: 2 * hy },
-    { n: R(-1, 0), c: [P(-hx, -hy, -hz), P(-hx, -hy, hz), P(-hx, hy, hz), P(-hx, hy, -hz)], w: 2 * hz, h: 2 * hy },
-    { n: UP, c: [P(-hx, hy, hz), P(hx, hy, hz), P(hx, hy, -hz), P(-hx, hy, -hz)], w: 2 * hx, h: 2 * hz },
-  ];
-}
 
 
 function rgbMode(wb, hue, sat) {
@@ -1335,15 +1264,15 @@ function lightCtx(s) {
   });
   // interreflection inside a closed room (integrating-sphere estimate): E = Φ·ρ̄ / (A·(1 − ρ̄))
   let Eind = 0, indCol = [1, 1, 1], rho = 0, Atot = 0;
-  if (rm) { const Aw = 4 * rm.side * rm.h, Af = rm.area; Atot = Aw + 2 * Af; rho = (Aw * FINISH[rm.fin].rho + Af * 0.3 + Af * 0.8) / Atot;
+  if (rm) { const Aw = 4 * rm.side * rm.h, Af = rm.area; Atot = Aw + 2 * Af; rho = (Aw / 4 * [0, 1, 2, 3].reduce((m, i) => m + rhoOf(roomFin(rm, i)), 0) + Af * rhoOf(roomFloor(rm)) + Af * 0.8) / Atot;
     const inn = lights.filter(x => x.inRoom), Phi = inn.reduce((m, x) => m + x.flux, 0); Eind = Phi * rho / (Atot * (1 - rho));
     if (Phi > 0) indCol = [0, 1, 2].map(i => inn.reduce((m, x) => m + x.flux * x.col[i], 0) / Phi); }
   // daylight in a room comes only through its windows. Sky: average daylight factor DF = T·Aw·θ / (A·(1 − ρ̄²)) (θ = 65°, T = 0.8) spread over the room;
   // sun: a ray test where walls, window frames and the ceiling block it, so a sunlit patch falls through each opening.
-  const nWin = rm ? roomWindows(rm).length : 0, envCol = wbf(env0.K, WB);
+  const wins = rm ? roomWindows(rm) : [], nWin = wins.length, envCol = wbf(env0.K, WB);
   const env = rm && !nWin ? { ...env0, sky: 0, sun: 0 } : env0;
   let DF = 0, Eday = 0;
-  if (rm && nWin) { DF = 0.8 * roomWindows(rm).reduce((m, w) => m + 2 * w.half * (w.y1 - w.y0), 0) * 65 / (Atot * (1 - rho * rho)); Eday = env0.sky * DF / 100;
+  if (rm && nWin) { DF = 0.8 * wins.reduce((m, w) => m + 2 * w.half * (w.y1 - w.y0) * w.see, 0) * 65 / (Atot * (1 - rho * rho)); Eday = env0.sky * DF / 100;
     if (Eday > 0) { indCol = [0, 1, 2].map(i => (indCol[i] * Eind + envCol[i] * Eday) / (Eind + Eday)); Eind += Eday; } }
   const ceil = rm ? [{ id: 'ceil', kind: 'ceil', cx: 0, cz: 0, cy: rm.h + 0.06, hx: rm.side / 2 + 0.12, hy: 0.06, hz: rm.side / 2 + 0.12, yaw: 0 }] : [];
   return { lights, grips, boxes: setBoxes().concat(figBoxes(s), ceil, solid), rm, env, envCol, sunCol: wbf(env0.sunK || env0.K, WB), sunDir: env.sun ? dirFrom(env0.az, env0.el) : null, Eind, indCol, rho, Atot, nWin, DF, Eday, X: expo(s), fc: false };
@@ -1400,14 +1329,15 @@ let kf = 'start', kfId = null, play = null;
 function kfSwap(s) { const e = s.end; if (!e) return;
   [s.cam, e.cam] = [e.cam, s.cam]; [s.f, e.f] = [e.f, s.f]; [s.afT, e.afT] = [e.afT, s.afT];
   // the end also holds each person's pose (walk in, then sit); an end saved before that starts with the start's pose
-  for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (!s[k]) continue; if (a.pose === undefined) a.pose = s[k].pose || 'stand'; for (const p of ['x', 'z', 'face', 'pose']) [s[k][p], a[p]] = [a[p], s[k][p]]; } }
+  for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (!s[k]) continue; if (a.pose === undefined) a.pose = s[k].pose || 'stand'; for (const p of ['x', 'z', 'face', 'pose']) [s[k][p], a[p]] = [a[p], s[k][p]];
+    const y = a.y; if (s[k].y) a.y = s[k].y; else delete a.y; if (y) s[k].y = y; else delete s[k].y; } }
 function canon(fn) { const s = kfShot(), p = play; if (s) kfSwap(s); if (p) state.shots[p.i] = p.orig;
   try { return fn(); } finally { if (p) state.shots[p.i] = p.view; if (s) kfSwap(s); } }
 function kfReset() { const s = kfShot(); if (s) kfSwap(s); kf = 'start'; kfId = null; }
 function setKf(which) { if (play) stopPlay(); const s = cur(); if (which === kf && (kf === 'start' || kfId === s.id)) return;
   kfReset(); if (which === 'end') { if (!s.end) s.end = endFrom(s); kfSwap(s); kf = 'end'; kfId = s.id; } }
 // an end that matches the start: the starting point for blocking a static shot, and what old shots migrate to
-function endFrom(s) { const actors = {}; for (const k of castKeys()) if (s[k]) actors[k] = { x: s[k].x, z: s[k].z, face: s[k].face, pose: s[k].pose || 'stand' };
+function endFrom(s) { const actors = {}; for (const k of castKeys()) if (s[k]) actors[k] = { x: s[k].x, z: s[k].z, ...(s[k].y ? { y: s[k].y } : {}), face: s[k].face, pose: s[k].pose || 'stand' };
   return { cam: { ...s.cam }, f: s.f, afT: s.afT, actors }; }
 // the default end of each move (the work order's table): dolly ±1 m (never closer than 30 % of the way to the subject), arc 30° round
 // the subject, boom ±1.5 m re-aimed at the subject, zoom ×2 / ×0.5, rack focus to the other person, whip pan 90°, steadicam 2 m with the subject
@@ -1427,6 +1357,7 @@ function autoEnd(s, move) {
   if (move === 'steadi') { const f = sb.face * DEG, dx = Math.sin(f) * 2, dz = Math.cos(f) * 2; c.x += dx; c.z += dz; e.actors[k] = { ...e.actors[k], x: sb.x + dx, z: sb.z + dz }; }
   for (const p of ['x', 'y', 'z', 'pan', 'tilt']) c[p] = +c[p].toFixed(3); c.pan = wrap180(c.pan);
   for (const a of Object.values(e.actors)) { a.x = +a.x.toFixed(3); a.z = +a.z.toFixed(3); }
+  if (move === 'steadi') stepTo(e.actors[k]);
   return e;
 }
 // the shot at time t (0 → 1 already eased): camera along a line (round the subject for an arc), angles the short way round, focal length
@@ -1439,7 +1370,7 @@ function shotAt(s, t) {
   v.cam.y = L(s.cam.y, e.cam.y); v.cam.pan = LA(s.cam.pan, e.cam.pan); v.cam.tilt = L(s.cam.tilt, e.cam.tilt); v.cam.roll = L(s.cam.roll || 0, e.cam.roll || 0);
   v.f = s.f * Math.pow((e.f || s.f) / s.f, t); v.afT = t < 0.5 ? s.afT : e.afT;
   for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (!s[k]) continue; const dist = Math.hypot(a.x - s[k].x, a.z - s[k].z);
-    v[k] = { ...s[k], x: L(s[k].x, a.x), z: L(s[k].z, a.z), face: LA(s[k].face, a.face) };
+    v[k] = { ...s[k], x: L(s[k].x, a.x), z: L(s[k].z, a.z), face: LA(s[k].face, a.face) }; if (s[k].y || a.y) v[k].y = L(s[k].y || 0, a.y || 0);
     if (dist > 0.3 && t > 0.02 && t < 0.98 && (s[k].pose || 'stand') === 'stand') v[k].pose = dist / (s.dur || 3) > 2.5 ? 'run' : 'walk';
     if (t >= 0.98 && a.pose) v[k].pose = a.pose; }
   return v;
@@ -1579,10 +1510,11 @@ const PROP_TEX = Object.fromEntries(Object.entries({ wood: 'picnic fence log bun
   fab: 'tent beanbag curtain parasol campchair cubicle amp sofa armchair stall', gloss: 'bathtub toilet sink vending cooler van bus truck motorbike bike mailbox phonebooth slide seesaw stove atm printer piano drums streetsign trafficlight register watertank fridge car hydrant booth antenna crib vanity' })
   .flatMap(([k, v]) => v.split(' ').map(n => [n, k === 'gloss' ? { gloss: 1 } : { tex: k }])));
 function propFaces(o) {
-  const d0 = PROPS[o.type], dm = propDims(o), par = !!PARAM[o.type] || !!d0.free, k = par ? [1, 1, 1] : [o.sx ?? 1, o.sd ?? 1, o.sh ?? 1], F0 = yawFrame({ x: o.x, y: 0, z: o.z }, o.yaw || 0);
+  const d = PROPS[o.type], F0 = yawFrame({ x: o.x, y: yOf(o), z: o.z }, o.yaw || 0); if (d.free || d.wall) { const f = []; setFaces(f, F0, o); return f; } // drawn shapes, flats, doors and windows
+  const k = [o.sx ?? 1, o.sd ?? 1, o.sh ?? 1];
   const scaled = k.some(v => Math.abs(v - 1) > 1e-3), F = frm(F0.P, mul3(F0.r, k[0]), mul3(F0.u, k[2]), mul3(F0.f, k[1])), out = [];
-  const d = par ? { ...d0, w: dm.w, d: dm.d, h: dm.h } : d0, W = d.w / 2, D = d.d / 2;
-  const tx = PROP_TEX[o.type], base = { rgb: d.wall ? (FINISH[o.fin] || FINISH.white).rgb : d.free ? bmatOf(o).rgb : d.rgb, ...tx }, lite = { ...tx, rgb: base.rgb.map(v => Math.min(0.9, v * 1.4)) }, dark = { ...tx, rgb: base.rgb.map(v => v * 0.55) }, soft = r => ({ ...base, rnd: r }), linen = { rgb: [0.88, 0.88, 0.86], tex: 'fab', rnd: 0.05 };
+  const W = d.w / 2, D = d.d / 2;
+  const tx = PROP_TEX[o.type], base = { rgb: d.rgb, ...tx }, lite = { ...tx, rgb: base.rgb.map(v => Math.min(0.9, v * 1.4)) }, dark = { ...tx, rgb: base.rgb.map(v => v * 0.55) }, soft = r => ({ ...base, rnd: r }), linen = { rgb: [0.88, 0.88, 0.86], tex: 'fab', rnd: 0.05 };
   const B = (x0, y0, z0, x1, y1, z1, m) => mBox(out, F, x0, y0, z0, x1, y1, z1, m);
   const legs = (ix, iz, w, h, m) => { for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) B(sx * (W - ix) - w / 2, 0, sz * (D - iz) - w / 2, sx * (W - ix) + w / 2, h, sz * (D - iz) + w / 2, m); };
   switch (o.type) {
@@ -1610,21 +1542,6 @@ function propFaces(o) {
       lv.slice(0, 5).forEach(y => { let x = -W + t + 0.01;
         while (x < W - 0.12) { const bw = 0.05 + rnd() * 0.12, bh = Math.min(0.34, 0.2 + rnd() * 0.15); if (rnd() < 0.18) { x += bw * 0.6; continue; }
           B(x, y, -D + 0.03, Math.min(W - t - 0.01, x + bw), y + bh, D - 0.03 - rnd() * 0.05, { rgb: pal[Math.floor(rnd() * pal.length)] }); x += bw + 0.004; } });
-      break; }
-    case 'wall': for (const [x0, x1, y0, y1] of wallPieces(o)) B(x0, y0, -D, x1, y1, D, base); break;
-    case 'floor': case 'block': B(-W, 0, -D, W, d.h, D, base); break;
-    case 'flatdoor': case 'flatwin': case 'flat': {
-      if (o.type === 'flat') B(-W, 0, -D, W, d.h, D, base);
-      else if (o.type === 'flatdoor') { const a = dm.dw / 2, t = dm.dh; B(-W, 0, -D, -a - 0.01, d.h, D, base); B(a + 0.01, 0, -D, W, d.h, D, base); B(-a - 0.01, t + 0.01, -D, a + 0.01, d.h, D, base);
-        B(-a, 0, -D + 0.015, a, t, D - 0.015, MAT.wood); B(a - 0.13, t * 0.48, D - 0.015, a - 0.07, t * 0.5, D + 0.03, MAT.metal); }
-      else { const a = dm.ww / 2, y0 = dm.sill, y1 = dm.sill + dm.wh, ym = (y0 + y1) / 2, wf = { rgb: [0.9, 0.9, 0.88] };
-        B(-W, 0, -D, W, y0, D, base); B(-W, y1, -D, W, d.h, D, base); B(-W, y0, -D, -a, y1, D, base); B(a, y0, -D, W, y1, D, base);
-        mQuad(out, [fp3(F, -a, y0, 0), fp3(F, a, y0, 0), fp3(F, a, y1, 0), fp3(F, -a, y1, 0)], { rgb: [0.55, 0.7, 0.85], alpha: 0.22 });
-        for (let i = 1; i < Math.max(2, Math.round(dm.ww / 0.6)); i++) { const x = -a + 2 * a * i / Math.max(2, Math.round(dm.ww / 0.6)); B(x - 0.02, y0, -0.02, x + 0.02, y1, 0.02, wf); }
-        B(-a, ym - 0.02, -0.02, a, ym + 0.02, 0.02, wf); B(-a - 0.05, y0 - 0.04, -D, a + 0.05, y0, D + 0.06, wf); }
-      if (o.id && !String(o.id).startsWith('thumb_') && (freeWallOf(o) || inRoomWall(o))) break; // set into a wall, drawn or of the room: no timber frame or braces behind it
-      for (const [x0, x1, y0, y1] of [[-W, W, 0, 0.06], [-W, W, d.h - 0.06, d.h], [-W, -W + 0.06, 0, d.h], [W - 0.06, W, 0, d.h], [-W, W, d.h / 2 - 0.03, d.h / 2 + 0.03]]) B(x0, y0, -D - 0.02, x1, y1, -D, MAT.wood);
-      for (const sx of [-0.35, 0.35]) { mRod(out, fp3(F, sx, 1.8, -D - 0.02), fp3(F, sx, 0.05, -D - 1.05), 0.035, MAT.wood); B(sx - 0.14, 0, -D - 1.25, sx + 0.14, 0.13, -D - 0.95, { rgb: [0.32, 0.29, 0.2] }); }
       break; }
     case 'armchair': legs(0.08, 0.08, 0.05, 0.12, MAT.wood); B(-W, 0.12, -D, W, 0.42, D, base); B(-W, 0.42, -D, W, d.h, -D + 0.18, base);
       B(-W, 0.42, -D + 0.18, -W + 0.15, 0.62, D, base); B(W - 0.15, 0.42, -D + 0.18, W, 0.62, D, base); B(-W + 0.16, 0.42, -D + 0.19, W - 0.16, 0.53, D - 0.02, lite); break;
@@ -2016,10 +1933,6 @@ function propFaces(o) {
   return out;
 }
 
-function surfaceBelow(x, z, y) { let top = 0;
-  for (const p of state.set.props) { const d = propDims(p), b = { cx: p.x, cz: p.z, cy: d.h / 2, hx: d.w / 2, hy: d.h / 2, hz: d.d / 2, yaw: p.yaw || 0 }, l = toBox(b, { x, y: 0, z });
-    if (Math.abs(l.x) < b.hx && Math.abs(l.z) < b.hz && d.h < y) top = Math.max(top, d.h); }
-  return top; }
 function standFaces(out, x, z, top) {
   if (top < 0.25) return; const j = Math.min(0.5, top * 0.45), mid = Math.min(top, j + 0.95);
   if (typeof gearSink === 'function' && gearSink('stand', null, { x, z, top, j, mid })) return; // the Blender-made stand (3-D view)
@@ -2294,8 +2207,8 @@ function renderScene(ctx, W, H, V, s, opt = {}) {
   } };
   // room walls as tiled boxes (tiles let light fall off across a wall and keep depth sorting sane); furniture as models
   const outline = L ? 'rgba(0,0,0,.28)' : C.ink, rmS = roomInfo();
-  setBoxes().forEach(b => {
-    if (b.kind === 'prop' || b.kind === 'flat') { if (!b.part) pushFaces(propFaces(b.obj), b.id); return; }
+  state.set.props.forEach(o => { if (!placingAway(o.id)) pushFaces(propFaces(o), o.id); });
+  setBoxes().forEach(b => { if (b.kind !== 'wall') return;
     let bb = b;
     if (opt.world && b.kind === 'wall' && rmS) { // cutaway: a wall standing between the viewer and the room drops to a skirting
       const i = b.wi; if ([V.P.z > rmS.z1, V.P.z < rmS.z0, V.P.x > rmS.x1, V.P.x < rmS.x0][i]) bb = { ...b, cy: 0.06, hy: 0.06 }; }
@@ -2501,7 +2414,7 @@ function initGL() {
       // clear glass: nothing of its own colour, only what it mirrors, laid over what stands behind it (a pane passes about 92%)
       glass: Object.assign(shared({ vertexColors: false, side: THREE.DoubleSide, transparent: true, opacity: 0.08, depthWrite: false, roughness: 0.06, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }), { color: new THREE.Color(0, 0, 0) }),
       emit: basic(), emit2: basic({ side: THREE.DoubleSide }), emitA: basic({ side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthWrite: false }),
-      heat: basic({ transparent: true, opacity: 0.82, depthWrite: false }),
+      heat: basic({ transparent: true, opacity: 0.82, depthWrite: false }), paper: basic({ side: THREE.DoubleSide }),
       grid: Object.assign(new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), { userData: { shared: true } }),
       hid: basic({ vertexColors: false, colorWrite: false, depthWrite: false, side: THREE.DoubleSide }), cut: basic({ vertexColors: false }), // hid: unseen, yet it stands in the light's way · cut: a wall cut open for the 3D view, like a section on a plan
       ghostBad: basic({ vertexColors: false, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }),
@@ -2592,6 +2505,7 @@ function glMeshes(faces, cast) {
   for (const fc of solidWalk(faces)) { const m = fc.m; let key, col;
     if (m.emit) { const c = m.col || kelvinRGB(m.emit), mx = Math.max(...c), d = m.dim || 1; col = c.map(x => x / mx * d); key = m.alpha ? 'emitA' : m.two ? 'emit2' : 'emit'; }
     else if (m.css) { if (m.css === C.accent) { col = [0.02, 0.05, 0.16]; key = 'std'; } else { col = hexLin(m.css).map(x => x * (m.css === '#E5483A' ? 0.3 : 0.06)); key = 'emit'; } }
+    else if (m.paper) { key = 'paper'; col = m.rgb; }
     else if (m.alpha) { key = m.alpha < 0.3 ? 'glass' : 'alpha2'; col = key === 'glass' ? m.rgb : [...m.rgb, m.alpha]; }
     else { col = m.rgb; if (m.tex && !gl.mats[m.tex]) texMats(); const tx = m.tex && fc.tc && gl.mats[m.tex] ? m.tex : ''; key = (tx || (m.rgb === MAT.metal.rgb ? 'metal' : m.gloss ? 'gloss' : 'std')) + (m.two ? '2' : ''); }
     const b = B[key] || (B[key] = { p: [], n: [], c: [], t: [] }), P = fc.p;
@@ -2603,7 +2517,6 @@ function glMeshes(faces, cast) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, key === 'alpha2' ? 4 : 3)); if (gl.mats[key].map) g.setAttribute('uv', new THREE.Float32BufferAttribute(b.t, 2));
     const mesh = new THREE.Mesh(g, gl.mats[key]); mesh.castShadow = cast && !/^(emit|alpha|glass)/.test(key); mesh.receiveShadow = !key.startsWith('emit'); return mesh; });
 }
-// room, floor, walls and furniture (shared by every shot)
 // what lies outside a room is lit by the sky; the room's own bounce light (one ambient light for the whole scene) must not reach it,
 // or a street seen through a window at night would be as grey as the wall beside it
 const OUT_U = { outHi: { value: null }, outLo: { value: null }, outOn: { value: 0 } };
@@ -2611,34 +2524,6 @@ function outMat(m) { if (!m || !m.isMeshStandardMaterial || m.userData.out) retu
   m.onBeforeCompile = sh => { Object.assign(sh.uniforms, OUT_U); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 outHi, outLo; uniform float outOn;')
     .replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n#if defined( RE_IndirectDiffuse ) && ( NUM_HEMI_LIGHTS > 0 )\n  if (outOn > .5) irradiance = mix(outLo, outHi, .5 * dot(geometryNormal, hemisphereLights[0].direction) + .5);\n#endif'); };
   m.customProgramCacheKey = () => 'out'; m.needsUpdate = true; }
-function glBuildStatic() {
-  const g = gl.parts.stat, rm = roomInfo(); clearGroup(g); gl.walls = []; gl.wallBits = []; gl.freeWalls = []; gl.ceiling = null;
-  const gm = new THREE.MeshStandardMaterial({ map: gl.ground, roughness: 0.95 }); gm.map.repeat.set(160, 160); gm.map._keep = true;
-  // cut into 4 m tiles: across one 160 m triangle the depth was off by more than the 3 mm between the ground and a floor on it, so the paving showed through indoors
-  const gp = new THREE.Mesh(new THREE.PlaneGeometry(160, 160, 40, 40), gm); gp.rotation.x = -Math.PI / 2; gp.position.y = rm ? -0.05 : -0.002; gp.receiveShadow = true; g.add(gp); gl.gp = gp; outMat(gm);
-  // Walls, ceiling and floor keep light out by a thin closed shell inside them: shadows from the visible faces let a line of sun in where two of them meet
-  // (a shadow map is a few centimetres loose), and a wall cut open for the 3D view would let all of it in. The shell never shows
-  const shell = (cx, cy, cz, hx, hy, hz, yaw = 0) => { const m = new THREE.Mesh(gl.geo.box, gl.mats.hid); m.scale.set(hx * 2, hy * 2, hz * 2); m.position.set(cx, cy, cz); m.rotation.y = yaw * DEG; m.castShadow = true; g.add(m); };
-  // a wall's part of it: the outer 7 cm, up past the ceiling, down past the floor and round the corners
-  const wallShell = b => { const side = b.wi > 1, out = b.wi % 2 ? -0.025 : 0.025, y0 = b.cy - b.hy < 0.01 ? -0.05 : b.cy - b.hy, y1 = b.cy + b.hy > rm.h - 0.01 ? rm.h + 0.1 : b.cy + b.hy, y = (y0 + y1) / 2, hy = (y1 - y0) / 2;
-    let lo = side ? b.cz - b.hz : b.cx - b.hx, hi = side ? b.cz + b.hz : b.cx + b.hx; if (side) { if (lo < rm.z0 + 0.01) lo -= 0.12; if (hi > rm.z1 - 0.01) hi += 0.12; }
-    const c = (lo + hi) / 2, h = (hi - lo) / 2; if (side) shell(b.cx + out, y, c, 0.035, hy, h); else shell(c, y, b.cz + out, h, hy, 0.035); };
-  const box = (b, rgb, o = {}) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.85, ...o }); m.color.setRGB(...rgb); const mesh = new THREE.Mesh(gl.geo.box, m);
-    mesh.scale.set(b.hx * 2, b.hy * 2, b.hz * 2); mesh.position.set(b.cx, b.cy, b.cz); mesh.rotation.y = (b.yaw || 0) * DEG; mesh.receiveShadow = true; g.add(mesh); return mesh; };
-  if (rm) { const wm = new THREE.MeshStandardMaterial({ map: gl.wood, roughness: 0.55 }); wm.map.repeat.set(rm.side / 1.2, rm.side / 1.2); wm.map._keep = true;
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(rm.side, rm.side), wm); fl.rotation.x = -Math.PI / 2; fl.position.y = 0.001; fl.receiveShadow = true; g.add(fl);
-    box({ cx: 0, cy: -0.027, cz: 0, hx: rm.side / 2 + 0.12, hy: 0.024, hz: rm.side / 2 + 0.12 }, [0.42, 0.41, 0.4]); // the slab the room stands on, above the ground outside
-    gl.ceiling = box({ cx: 0, cy: rm.h + 0.05, cz: 0, hx: rm.side / 2 + 0.12, hy: 0.05, hz: rm.side / 2 + 0.12 }, [0.8, 0.8, 0.78]);
-    const R = rm.side / 2 + 0.12; shell(0, rm.h + 0.075, 0, R, 0.025, R); shell(0, -0.04, 0, R, 0.012, R); }
-  if (backdropOn()) { const n = g.children.length; glBackdrop(g); g.children.slice(n).forEach(o => o.traverse(m => [].concat(m.material || []).forEach(outMat))); }
-  setBoxes().forEach(b => {
-    if (b.kind === 'wall') { const mesh = box(b, b.rgb), wall = { mesh, b, mat: mesh.material }; gl.walls.push(wall); wallShell(b); (() => { // skirting board along the inside face
-      if (b.cy - b.hy > 0.01) return; const i = b.wi, inward = [[0, -1], [0, 1], [-1, 0], [1, 0]][i], sk = { ...b, cy: 0.05, hy: 0.05, cx: b.cx + inward[0] * (b.hx + 0.008), cz: b.cz + inward[1] * (b.hz + 0.008), hx: inward[0] ? 0.008 : b.hx, hz: inward[1] ? 0.008 : b.hz };
-      wall.skirt = box(sk, [0.6, 0.58, 0.55]); })(); }
-    else if (!b.part) { const wi = wallOfPiece(b.obj), G = wi < 0 ? g : new THREE.Group(); if (wi >= 0) { g.add(G); gl.wallBits.push({ G, wi }); } // what hangs in a wall goes with it
-      if (!(typeof propGL === 'function' && propGL(b.obj, G))) glMeshes(propFaces(b.obj), true).forEach(m => G.add(m)); }
-  });
-}
 // gobo slides drawn once each: white passes light, black blocks it; the round gate edge comes from the spot's cone
 function goboTex(id) {
   gl.gobos = gl.gobos || {}; if (gl.gobos[id]) return gl.gobos[id];
@@ -2725,13 +2610,13 @@ function glBuildFixtures(L) {
 // keep the scene in step with the shot; parts rebuild only when what they depend on changes
 function glSync(s, world) {
   const L = lightCtx(s), set = state.set;
-  const k1 = JSON.stringify([set.room, set.props, placing && placing.src, set.bg]); if (gl.keys.stat !== k1) { gl.keys.stat = k1; gl.built = (gl.built || 0) + 1; glBuildStatic(); }
-  const k2 = JSON.stringify([shotLights(s), set.room, set.props.map(p => [p.x, p.z]), L.lights.map(li => [li.D.x.toFixed(3), li.D.y.toFixed(3), li.D.z.toFixed(3)]), phone.matches]);
+  const k1 = JSON.stringify([set.room, set.props, placing && [placing.src, (placing.riders || []).length, WALLED[placing.o.type] && placing.o], set.bg]); if (gl.keys.stat !== k1) { gl.keys.stat = k1; gl.built = (gl.built || 0) + 1; glBuildStatic(); }
+  const k2 = JSON.stringify([shotLights(s), set.room, set.props.map(p => [p.x, p.z, p.y, p.sh]), L.lights.map(li => [li.D.x.toFixed(3), li.D.y.toFixed(3), li.D.z.toFixed(3)]), phone.matches]);
   if (gl.keys.fix !== k2) { gl.keys.fix = k2; gl.built++; glBuildFixtures(L); }
   // figures are rebuilt only when who they are or how they stand changes; where they stand and face is set on the group each time
-  const k3 = JSON.stringify([castKeys().map(k => { const v = s[k]; if (!v) return null; const { x, z, face, ...rest } = v; return rest; }), state.cast]);
+  const k3 = JSON.stringify([castKeys().map(k => { const v = s[k]; if (!v) return null; const { x, z, y, face, ...rest } = v; return rest; }), state.cast]);
   if (gl.keys.figs !== k3) { gl.keys.figs = k3; gl.built++; clearGroup(gl.parts.figs); subjKeys(s).forEach(k => { const g = glCharacter(s, k); g.userData.k = k; gl.parts.figs.add(g); }); }
-  gl.parts.figs.children.forEach(g => { const sb = s[g.userData.k]; if (sb) { g.position.set(sb.x, 0, sb.z); g.rotation.y = sb.face * DEG; } });
+  gl.parts.figs.children.forEach(g => { const sb = s[g.userData.k]; if (sb) { g.position.set(sb.x, footY(sb), sb.z); g.rotation.y = sb.face * DEG; } });
   if (world) { const ev = shotRig(s), k4 = JSON.stringify([s.cam, s.f, state.kit, s.rig, s.move, ev.r.id, ev.ok, ev.geo, C.accent]);
     if (gl.keys.cam !== k4) { gl.keys.cam = k4; clearGroup(gl.parts.cam); if (typeof gearBuild === 'function') gearBuild(s, gl.parts.cam); else glMeshes(rigFaces(s).concat(camFaces(s)), true).forEach(m => gl.parts.cam.add(m)); } }
   gl.parts.cam.visible = world;
@@ -2740,6 +2625,7 @@ function glSync(s, world) {
   const ev = L.env, sk = L.rm ? 0 : ev.sky; gl.hemi.color.setRGB(...L.envCol.map(c => c * sk)); gl.hemi.groundColor.setRGB(...L.envCol.map(c => c * sk * 0.2));
   OUT_U.outOn.value = L.rm ? 1 : 0; for (const [k, v] of [['outHi', 1], ['outLo', 0.2]]) (OUT_U[k].value = OUT_U[k].value || new THREE.Color()).setRGB(...L.envCol.map(c => c * ev.sky * v));
   gl.amb.color.setRGB(...L.indCol.map(c => c * L.Eind));
+  gl.mats.paper.color.setRGB(...L.envCol.map((c, i) => (c * ev.sky * 0.5 * 0.4 + L.indCol[i] * L.Eind * 0.7) / Math.PI)); // paper in a window: the sky through it, and the room's own light on it
   if (gl.litWin) { gl.litWin.visible = !L.sunDir && ev.sky > 0 && ev.sky < 60; const c = wbf(3200, s.wb || 5600).map(v => v * 14); gl.litWin.children.forEach(m => m.material.color.setRGB(...c)); } // rooms at about 14 cd/m² through the glass
   // the sun's shadow map covers the room, or 14 m round the person outdoors; its edge is as soft as the sun's half degree makes it a few metres on
   if (L.sunDir) { const rm = roomInfo(), t = rm ? v3(0, rm.h / 2, 0) : v3(s.A.x, 0, s.A.z), R = rm ? Math.hypot(rm.side * Math.SQRT1_2 + 0.17, rm.h / 2 + 0.1) : 14, sc = gl.sun.shadow.camera;
@@ -2748,8 +2634,6 @@ function glSync(s, world) {
   else gl.sun.intensity = 0;
   glShadow(world, L); return L;
 }
-// unseen, a piece in a wall still stands in the light's way
-function wallBitsShown(off) { gl.wallBits.forEach(({ G, wi }) => G.traverse(m => { if (!m.isMesh) return; if (off[wi]) { if (m.material !== gl.mats.hid) { m.userData.seen = m.material; m.material = gl.mats.hid; } } else if (m.userData.seen) { m.material = m.userData.seen; m.userData.seen = null; } })); }
 function ceilingShown(on) { if (!gl.ceiling) return; const m = gl.ceiling.material; m.colorWrite = on; m.depthWrite = on; }
 function glCamera(B, tx, ty, near, far, oy = 0) { // oy: how far the picture's middle sits above its centre, as a tangent
   const m = gl.cam.matrix; m.makeBasis(v3(-B.r.x, B.r.y, B.r.z), v3(-B.u.x, B.u.y, B.u.z), v3(B.f.x, -B.f.y, -B.f.z)).setPosition(-B.P.x, B.P.y, B.P.z);
@@ -2764,7 +2648,7 @@ function glRT(kind, w, h) { let rt = gl.rts[kind];
 // the shadow maps are drawn again only when a light, or something that throws a shadow, has changed: turning the view or moving the
 // camera changes none (the gear stands in the 3D view only, so there its own place counts too)
 function glShadow(world, L) {
-  const d = L.sunDir, k = [gl.built, world ? gl.keys.cam : '', d ? [d.x, d.y, d.z].join() : '', gl.parts.figs.children.map(g => [g.position.x, g.position.z, g.rotation.y].join()).join(';')].join('|');
+  const d = L.sunDir, k = [gl.built, world ? gl.keys.cam : '', d ? [d.x, d.y, d.z].join() : '', gl.parts.figs.children.map(g => [g.position.x, g.position.y, g.position.z, g.rotation.y].join()).join(';')].join('|');
   if (gl.shK !== k) { gl.shK = k; gl.R.shadowMap.needsUpdate = true; } }
 // render into an HDR target, then expose / tone / distort into the shared canvas; the caller copies the bottom-left ow×oh region
 function glDraw(kind, rw, rh, ow, oh, u) {
@@ -2787,7 +2671,7 @@ function glShot(ctx, W, H, s, opt) {
   let tx = o.tanH, ty = o.tanV;
   if (Math.abs(o.k) > 1e-4) { const cov = (x, y) => { const r = Math.hypot(x, y), t = Math.tan(o.inv(r)); return [x / r * t, y / r * t]; }, c1 = cov(hw, hh); tx = Math.max(c1[0], cov(hw, 1e-6)[0]) * 1.01; ty = Math.max(c1[1], cov(1e-6, hh)[1]) * 1.01; }
   const rm = roomInfo(), off = wildWalls(s.cam, rm);
-  gl.walls.forEach(w => { w.mesh.scale.y = w.b.hy * 2; w.mesh.position.y = w.b.cy; w.mesh.material = off[w.b.wi] ? gl.mats.hid : w.mat; if (w.skirt) w.skirt.visible = !off[w.b.wi]; }); wallBitsShown(off); ceilingShown(!!rm && s.cam.y < rm.h); freeCut(null); stageOut(null);
+  showCuts(off, wildFree(s), false); ceilingShown(!!rm && s.cam.y < rm.h); stageOut(null);
   gl.parts.heat.visible = false; gl.parts.ghost.visible = false; gl.parts.grid.visible = false; gl.work.intensity = 0; emitScale(8, ex);
   sunDisc(L, s.cam, ex); gl.sky.position.set(s.cam.x, 0, s.cam.z); gl.sky.material.color.setRGB(...L.envCol.map(c => c * domeL(L.env)));
   const sc = Math.min(1.6, Math.max(1, 1.5 / dpr)), near = 0.05, far = 300;
@@ -2817,8 +2701,7 @@ function stageOut(rm, L, ex) {
 // the 3D set view: same lights and exposure as the shot, plus a dim work light so unlit corners stay readable
 function glWorld(ctx, W, H, s, V) {
   const L = glSync(s, true), X = L.X, ex = 0.18 * X.nd / X.Lmg, dpr = ctx.getTransform().a || 1, ow = Math.round(W * dpr), oh = Math.round(H * dpr), rm = roomInfo();
-  gl.walls.forEach(w => { const cut = rm && [V.P.z > rm.z1, V.P.z < rm.z0, V.P.x > rm.x1, V.P.x < rm.x0][w.b.wi]; w.mesh.scale.y = cut ? 0.12 : w.b.hy * 2; w.mesh.position.y = cut ? 0.06 : w.b.cy; w.mesh.material = cut ? gl.mats.cut : w.mat; });
-  gl.walls.forEach(w => { if (w.skirt) w.skirt.visible = true; }); wallBitsShown([]); gl.mats.cut.color.setScalar(0.09 / ex); ceilingShown(false); freeCut(V);
+  cutView(V); gl.mats.cut.color.setScalar(0.09 / ex); ceilingShown(false);
   gl.work.intensity = 0.05 * Math.PI / (0.4 * ex); emitScale(8, ex);
   const skyL = Math.max(domeL(L.env), 0.03 / ex); sunDisc(L, V.P, ex); gl.sky.position.set(V.P.x, 0, V.P.z); gl.sky.material.color.setRGB(...(L.env.sky ? L.envCol : [0.5, 0.6, 0.8]).map(c => c * skyL)); stageOut(rm, L, ex); if (rm) gl.sunSpr.visible = false;
   // floor illuminance heat map
@@ -2830,11 +2713,8 @@ function glWorld(ctx, W, H, s, V) {
       const mesh = new THREE.Mesh(gg, gl.mats.heat); mesh.material.side = THREE.DoubleSide; gl.parts.heat.add(mesh); }
     gl.mats.heat.color.setScalar(1.3 / ex); }
   gl.parts.heat.visible = showHeat;
-  const gk = placing ? JSON.stringify([placing.o, !!placing.why]) : '';
-  if (gl.keys.ghost !== gk) { gl.keys.ghost = gk; clearGroup(gl.parts.ghost); if (placing) { const G = gl.parts.ghost, n = (gl.freeWalls || []).length, ok = typeof propGL === 'function' && propGL(placing.o, G); if (!ok) { glMeshes(propFaces(placing.o), false).forEach(m => G.add(m)); if (PROP_GLB.has(placing.o.type)) gl.keys.ghost = null; }
-    if (gl.freeWalls) gl.freeWalls.length = n; G.traverse(m => { if (!m.isMesh) return; m.castShadow = false; if (placing.why) { m.material = gl.mats.ghostBad; m.receiveShadow = false; } }); } }
   gridInfo = glGrid(V, ex);
-  gl.parts.ghost.visible = !!placing; gl.mats.ghostBad.color.setRGB(0.9 / ex, 0.2 / ex, 0.15 / ex);
+  ghostGL(); gl.mats.ghostBad.color.setRGB(0.9 / ex, 0.2 / ex, 0.15 / ex);
   const near = 0.05, far = 400, tx = W / 2 / V.fp, ty = H / 2 / V.fp, sc = Math.min(1.5, Math.max(1, 1.5 / dpr));
   glCamera(V, tx, ty, near, far, (H / 2 - V.cy) / V.fp);
   glDraw('world', Math.round(ow * sc), Math.round(oh * sc), ow, oh, { renTan: [tx, ty], area: [2 * tx, 2 * ty], v: 1, tD: 1, k: 0, rc: 3, distort: 0, expo: ex, fc: 0, nearZ: near, farZ: far, blur: 0, fmm: 50, Nst: 2, smm: 1000, pxmm: 1, maxR: 0, vig: 0.28, circR: 1e4, sq: 1, circOn: 0 });
@@ -2920,13 +2800,6 @@ function envSky(L) { let k;
 function envSkyHook() { const m = gl.sky.material, c = m.color; if (c._envHook) return; c._envHook = true;
   c.setRGB = function (r, g, b) { const k = (envA && m.map && m.userData.k) || 1; return THREE.Color.prototype.setRGB.call(this, r * k, g * k, b * k); }; }
 { const sd0 = sunDisc; sunDisc = function (L, P, ex) { if (gl) { if (envA) envSkyHook(); envSky(L); } return sd0.apply(this, arguments); }; }
-// ground and floor: Blender-baked textures; the ground picks its surface from the backdrop
-{ const bs0 = glBuildStatic; glBuildStatic = function () { const r = bs0.apply(this, arguments); if (!envA) { envLoad(); return r; }
-    const G = envGround(ENV_GROUND[bgOf()] || 'floor_concrete');
-    if (gl.gp && G) { const m = gl.gp.material; m.map = G.map; m.normalMap = G.nrm; m.normalScale = new THREE.Vector2(0.6, 0.6); const n = 160 / G.m; G.map.repeat.set(n, n); G.nrm.repeat.set(n, n); m.roughness = bgOf() === 'city' ? 0.85 : 0.95; m.needsUpdate = true; }
-    const rm = roomInfo(), F = rm && envGround('floor_oak');
-    if (F && rm) gl.parts.stat.children.forEach(o => { if (o.material && o.material.map === gl.wood) { o.material.map = F.map; o.material.normalMap = F.nrm; o.material.normalScale = new THREE.Vector2(0.35, 0.35); const n = rm.side / F.m; F.map.repeat.set(n, n); F.nrm.repeat.set(n, n); o.material.needsUpdate = true; } });
-    return r; }; }
 // the panes of a facade seen lit from inside: its smooth pixels (glass), brighter toward the ceiling lamp, cut out of the rest
 function glassTex(k) { const F = envA.facade[k]; if (F.lit) return F.lit; const im = F.rm.image, c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, 128, 128);
   const D = x.getImageData(0, 0, 128, 128), p = D.data; for (let i = 0; i < p.length; i += 4) { const y = (i >> 2) >> 7, on = p[i + 1] < 45, b = 255 - Math.min(130, y * 1.35); p[i] = p[i + 1] = p[i + 2] = b; p[i + 3] = on ? 255 : 0; }
@@ -3003,21 +2876,6 @@ function propLoad(type) {
     if (!parts.length) throw new Error('empty'); propSrc[type] = { state: 'ready', parts }; propDirty();
   }).catch(e => { console.warn('set piece', type, e); const n = (propSrc[type].n || 0) + 1; propSrc[type] = { state: 'error', n, t: Date.now() }; });
 }
-// a placed piece → the model at its spot, turn and size; false = not available (yet), draw the face list instead
-function freeGL(o, g) {
-  const d = PROPS[o.type], dm = propDims(o), F = yawFrame({ x: o.x, y: 0, z: o.z }, o.yaw || 0), bm = d.free && !d.wall && bmatOf(o), key = d.wall ? 'w_' + (o.fin || 'white') : 'm_' + (o.mat || '');
-  gl.freeM = gl.freeM || {}; let mat = gl.freeM[key];
-  if (!mat) { mat = new THREE.MeshStandardMaterial({ roughness: d.wall ? 0.92 : o.mat === 'tile' ? 0.35 : 0.85 }); mat.userData.shared = true;
-    const T = bm && bm.tex && envGround(bm.tex);
-    if (T) { const cl = t => { const c = t.clone(); c.repeat.set(1, 1); c.needsUpdate = true; c._keep = true; return c; }; mat.map = cl(T.map); mat.normalMap = cl(T.nrm); mat.normalScale = new THREE.Vector2(0.5, 0.5); mat.userData.tile = T.m; mat.color.setRGB(1, 1, 1); }
-    else mat.color.setRGB(...(d.wall ? (FINISH[o.fin] || FINISH.white).rgb : bm.rgb));
-    if (!bm || !bm.tex || T) gl.freeM[key] = mat; } // without its texture yet, built fresh next time (envA may still be loading)
-  const tile = mat.userData.tile || 1, pieces = o.type === 'wall' ? wallPieces(o) : o.type === 'floor' ? [[-dm.w / 2, dm.w / 2, 0.008 - dm.h, 0.008]] : [[-dm.w / 2, dm.w / 2, 0, dm.h]]; // a floor lies flush, so feet and furniture stand on it
-  for (const [x0, x1, y0, y1] of pieces) { const w = x1 - x0, h = y1 - y0, geo = new THREE.BoxGeometry(w, h, dm.d), uv = geo.attributes.uv;
-    const sz = [[dm.d, h], [dm.d, h], [w, dm.d], [w, dm.d], [w, h], [w, h]]; for (let f = 0; f < 6; f++) for (let v = 0; v < 4; v++) { const i = f * 4 + v; uv.setXY(i, uv.getX(i) * sz[f][0] / tile, uv.getY(i) * sz[f][1] / tile); }
-    geo.translate(0, h / 2, 0); const m = new THREE.Mesh(geo, mat), c = fp3(F, (x0 + x1) / 2, y0, 0); m.position.set(c.x, c.y, c.z); m.rotation.y = (o.yaw || 0) * DEG; m.castShadow = !/^(floor|wall)$/.test(o.type); m.receiveShadow = true; g.add(m);
-    if (o.type === 'wall') { gl.freeWalls.push({ mesh: m, id: o.id, y0, h, mat }); const k = new THREE.Mesh(gl.geo.box, gl.mats.hid); k.scale.set(w, h, 0.04); k.position.set(c.x, c.y + h / 2, c.z); k.rotation.y = m.rotation.y; k.castShadow = true; g.add(k); } } // its shadow comes from a thin core inside it, like the room's
-  return true; }
 // fire on three crossed cards: tongues painted once from soft dabs, white-yellow at the foot to a thin red at the tip, added to what is behind them like light is
 function flameMat() { if (gl.mats.flame) return gl.mats.flame; const c = document.createElement('canvas'), w = c.width = 192, h = c.height = 256, x = c.getContext('2d'), r = hashRnd('flame'); x.globalCompositeOperation = 'lighter';
   const dab = (px, py, R, col, a) => { const g = x.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(0.5, `rgba(${col},${a * 0.45})`); g.addColorStop(1, `rgba(${col},0)`); x.save(); x.translate(px, py); x.scale(1, 1.7); x.fillStyle = g; x.fillRect(-R, -R, 2 * R, 2 * R); x.restore(); };
@@ -3063,19 +2921,9 @@ function greenGL(o, g) {
     for (let i = 0; i < n; i++) { const a = i * 2.39996 + rnd() * 0.25, c = Math.cos(a), sn = Math.sin(a), e = i / n, L = W * (1.35 + rnd() * 0.3), up = 0.95 - e * 1.25, [u0, v0, u1, v1] = SPRAY(i % 5), vm = (v0 + v1) / 2, w = 0.34 * W / 1.2, k = 0.62 + rnd() * 0.35, at = (t, s) => { const y = up * L * t - (0.62 + 0.2 * e) * L * t * t, ww = w * Math.min(1, 0.35 + t * 2.2) * (1 - 0.45 * t * t); return fp3(F, top[0] + c * L * t * 0.95 - sn * s * ww, top[1] + 0.08 + y - Math.abs(s) * ww * 0.55, top[2] + sn * L * t * 0.95 + c * s * ww); };
       for (let q = 0; q < 9; q++) for (const s of [-1, 1]) { const t0 = q / 9, t1 = (q + 1) / 9, N = fv3(F, c * 0.25 - sn * s * 0.35, 0.9, sn * 0.25 + c * s * 0.35), V = s < 0 ? v0 : v1; Q.push({ p: [at(t0, 0), at(t1, 0), at(t1, s), at(t0, s)], n: norm(N), c: [k * 1.25, k * 1.3, k * 0.7], t: [[u0 + (u1 - u0) * t0, vm], [u0 + (u1 - u0) * t1, vm], [u0 + (u1 - u0) * t1, V], [u0 + (u1 - u0) * t0, V]] }); } } }
   glMeshes(solid, true).forEach(m => g.add(m)); g.add(leafMesh(Q)); return true; }
-// a door or window set into a drawn wall is cut away with it (unseen, but its frame still throws its shadow)
-function freeFlatGL(o, g, w) { glMeshes(propFaces(o), true).forEach(m => { g.add(m); gl.freeWalls.push({ mesh: m, id: w.id, mat: m.material, set: 1 }); }); return true; }
-// 3D set view: a drawn wall standing between the eye and the point the view turns around drops to a skirting (like a building game's cutaway)
-function freeCut(V) { if (!gl.freeWalls || !gl.freeWalls.length) return; const cut = {};
-  if (V) { const E = V.P, T = { x: viewer.tx, z: viewer.tz }, ex = T.x - E.x, ez = T.z - E.z;
-    if (Math.hypot(ex, ez) > 0.3) for (const w of state.set.props) { if (w.type !== 'wall') continue; const [a0, a1] = wallEnds(w), ax = wallAxis(w), k = 0.5;
-      const p = { x: a0.x - ax.x * k, z: a0.z - ax.z * k }, q = { x: a1.x + ax.x * k, z: a1.z + ax.z * k }, dx = q.x - p.x, dz = q.z - p.z, den = ex * dz - ez * dx; if (Math.abs(den) < 1e-9) continue;
-      const t = ((p.x - E.x) * dz - (p.z - E.z) * dx) / den, u = ((p.x - E.x) * ez - (p.z - E.z) * ex) / den; if (t > 0 && t < 1.05 && u >= 0 && u <= 1) cut[w.id] = 1; } }
-  for (const f of gl.freeWalls) { const c = cut[f.id]; if (f.set) { f.mesh.material = c ? gl.mats.hid : f.mat; continue; } f.mesh.visible = !c || f.y0 < 0.01; f.mesh.scale.y = c ? Math.min(1, 0.12 / Math.max(0.01, f.h)) : 1; f.mesh.material = c ? gl.mats.cut : f.mat; } }
 const GREENS = new Set(['tree', 'pine', 'bush', 'hedge', 'flowerbed', 'palm']);
+// a piece from the catalogue → its model at its spot, turn and size; false = not available (yet), its face list is drawn instead
 function propGL(o, g) {
-  if (gl && PROPS[o.type] && PROPS[o.type].free) return freeGL(o, g);
-  if (gl && WALLED[o.type]) { const w = freeWallOf(o); if (w) return freeFlatGL(o, g, w); }
   if (gl && PROPS_ON && GREENS.has(o.type) && greenGL(o, g)) return true;
   if (gl && PROPS_ON && o.type === 'fireplace') { glMeshes(propFaces({ ...o, bare: 1 }), true).forEach(m => g.add(m)); const F = yawFrame({ x: o.x, y: 0, z: o.z }, o.yaw || 0); flameGL(fp3(F, 0, 0.16 * (o.sh ?? 1), 0.02), 0.5 * (o.sx ?? 1), 0.46 * (o.sh ?? 1), g); return true; }
   if (!PROPS_ON || !gl || !PROP_GLB.has(o.type)) return false; const S = propSrc[o.type];
@@ -3297,8 +3145,8 @@ function drawWorld() {
         const up = scr(toC(corner(-1, 1, L))); ctx.globalAlpha = 1; ctx.fillStyle = C.accent; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(`초점면 ${fmtM(o.fd)}`, up.x + 2, up.y - 2); }
       ctx.globalAlpha = 1;
       drawLights(ctx, toC, scr, s, LC);
-      if (placing) drawPlaceGrid(ctx, toC, scr, placing.o, !!placing.why);
-      else if (wDrag && wDrag.t === 'objmove' && wDrag.ghost) drawPlaceGrid(ctx, toC, scr, wDrag.ghost, !!wDrag.why);
+      if (placing) drawPlaceGrid(ctx, toC, scr, placing.o, !!placing.why, placing.lines);
+      else if (wDrag && wDrag.t === 'objmove' && wDrag.ghost) drawPlaceGrid(ctx, toC, scr, wDrag.ghost, !!wDrag.why, wDrag.lines);
       if (showHeat) drawHeatLegend(ctx);
       if (axisOf().show) drawAxis(ctx, toC, scr, s);
       drawPaths(ctx, toC, scr); drawSetups(ctx, toC, scr); drawMarks(ctx, toC, scr); drawTape(ctx, toC, scr); drawBuild(ctx, toC, scr);
@@ -3549,42 +3397,21 @@ function drawJointDots(ctx, toC, scr, s, k) { const { k: key, o, c } = poseWho()
     if (on) { selKnob(ctx, p, r - 1); selStroke(ctx, () => ctx.arc(p.x, p.y, r + 5, 0, Math.PI * 2)); }
     else { ctx.lineWidth = 1.5; ctx.strokeStyle = SEL; ctx.fillStyle = 'rgba(16,17,19,.7)'; ctx.beginPath(); ctx.arc(p.x, p.y, r - 1, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
     worldHandles.push({ t: 'joint', k: key, part, j, w, p, hit: m => Math.hypot(m.x - p.x, m.y - p.y) < 14 * k ? 0.1 : 99 }); } }
-// pieces that make up the walls and the ground rather than stand in the set
-const propBack = t => t === 'wall' || t === 'floor' || t === 'rug' || !!PROPS[t].flat || !!PROPS[t].wall;
-// how far along the view ray through a point of the picture a piece's box is met (Infinity: missed)
-function rayBox(m, V, o, dm = propDims(o)) { const r = add(add(V.f, V.r, (m.x - V.W / 2) / V.fp), V.u, -(m.y - V.cy) / V.fp), c = Math.cos((o.yaw || 0) * DEG), sn = Math.sin((o.yaw || 0) * DEG), px = V.P.x - o.x, pz = V.P.z - o.z;
-  const O = [px * c - pz * sn, V.P.y, px * sn + pz * c], D = [r.x * c - r.z * sn, r.y, r.x * sn + r.z * c], B = [[-dm.w / 2, dm.w / 2], [0, dm.h], [-dm.d / 2, dm.d / 2]]; let t0 = 0.05, t1 = 1e6;
-  for (let i = 0; i < 3; i++) { if (Math.abs(D[i]) < 1e-9) { if (O[i] < B[i][0] || O[i] > B[i][1]) return Infinity; continue; } let a = (B[i][0] - O[i]) / D[i], b = (B[i][1] - O[i]) / D[i]; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return Infinity; }
-  return t0; }
-// the chosen piece's box: its outline on the floor, and lighter lines up its sides and round its top
-function drawSelBox(ctx, toC, scr, o, dm) { const f = footprint(o), lo = f.map(q => toC({ ...q, y: 0.01 })), hi = f.map(q => toC({ ...q, y: Math.max(dm.h, 0.02) })); if ([...lo, ...hi].some(q => q.z < 0.05)) return; const L = lo.map(scr), H = hi.map(scr);
-  const loop = R => { R.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); };
-  if (dm.h > 0.05) { ctx.save(); ctx.globalAlpha = 0.55; selStroke(ctx, () => { loop(H); L.forEach((p, i) => { ctx.moveTo(p.x, p.y); ctx.lineTo(H[i].x, H[i].y); }); }, 1); ctx.restore(); }
-  selStroke(ctx, () => loop(L)); }
 function drawHandles(ctx, toC, scr, s, SB) {
   worldHandles = []; const k = pad();
   // lights: grab the head to move it on the floor plan (height in the light panel)
   shotLights(s).forEach(l => { const q = toC(l); if (q.z < 0.1) return; const p = scr(q), rr = Math.max(13, 0.3 * worldV.fp / q.z) * k;
     worldHandles.push({ t: 'light', id: l.id, x: p.x, y: p.y, hit: m => Math.hypot(m.x - p.x, m.y - p.y) < rr ? 1 : 99, near: m => Math.hypot(m.x - p.x, m.y - p.y) / rr }); });
-  // furniture and flats: the body itself is what is pressed. The chosen piece stands in a thin white box, with a knob in front that turns it.
-  // Walls, floors, rugs and window / door flats fill the picture, so they answer only while the set panel is open (or once chosen).
-  const setOpen = paneOn('set');
-  state.set.props.forEach(o => { const sel = selObj && selObj.id === o.id; if (!sel && !setOpen && propBack(o.type)) return;
-    const d = propDims(o), q = toC({ x: o.x, y: d.h, z: o.z }), p = q.z > 0.1 ? scr(q) : null, V = worldV, at = m => p && Math.hypot(m.x - p.x, m.y - p.y) < 14 * k ? 0.5 : rayBox(m, V, o, d);
-    worldHandles.push({ t: 'obj', id: o.id, sel, x: p ? p.x : -1, y: p ? p.y : -1, hit: m => at(m) < 1e6 ? 2 : 99, near: m => 1.2 + Math.min(6, at(m) * 0.02) });
-    if (sel) { drawSelBox(ctx, toC, scr, o, d); const th = (o.yaw || 0) * DEG, rq = toC({ x: o.x + Math.sin(th) * (d.d / 2 + 0.6), y: 0.02, z: o.z + Math.cos(th) * (d.d / 2 + 0.6) }), cq = toC({ x: o.x + Math.sin(th) * d.d / 2, y: 0.02, z: o.z + Math.cos(th) * d.d / 2 });
-      if (rq.z > 0.1 && cq.z > 0.1) { const rp = scr(rq), cp = scr(cq); selStroke(ctx, () => { ctx.moveTo(cp.x, cp.y); ctx.lineTo(rp.x, rp.y); }, 1); selKnob(ctx, rp);
-        worldHandles.push({ t: 'objrot', id: o.id, hit: m => Math.hypot(m.x - rp.x, m.y - rp.y) < 12 * k ? 0 : 99, near: m => Math.hypot(m.x - rp.x, m.y - rp.y) / (12 * k) }); } }
-  });
+  pieceHandles(ctx, toC, scr, k); // furniture, walls, doors: the body itself is what is pressed (set.js)
   // subjects: body + facing dot
   subjKeys(s).forEach(key => { const sb = s[key], skh = skeleton(key, sb);
-    const bq = toC({ x: sb.x, y: skh.top * 0.55, z: sb.z }); if (bq.z < 0.2) return;
-    const bp = scr(bq), rr = Math.max(14, (skh.dog ? 0.3 : 0.32 * skh.top / 1.7) * worldV.fp / bq.z);
+    const fy = footY(sb), tall = skh.top - fy, bq = toC({ x: sb.x, y: fy + tall * 0.55, z: sb.z }); if (bq.z < 0.2) return;
+    const bp = scr(bq), rr = Math.max(14, (skh.dog ? 0.3 : 0.32 * tall / 1.7) * worldV.fp / bq.z);
     worldHandles.push({ t: 'subj', k: key, x: bp.x, y: bp.y, hit: p => Math.hypot(p.x - bp.x, (p.y - bp.y) * 0.5) < rr ? 50 : 99, near: p => Math.hypot(p.x - bp.x, (p.y - bp.y) * 0.5) / rr });
     // which way they face: a ring at the feet and a knob to turn them, for the chosen person (for everyone on the plan)
     const sel = selObj && selObj.kind === 'subj' && selObj.k === key; if (!sel && mode !== 'top') return;
-    if (sel) { const ring = []; for (let i = 0; i <= 28; i++) { const t = i / 28 * Math.PI * 2, q = toC({ x: sb.x + Math.cos(t) * 0.42, y: 0.01, z: sb.z + Math.sin(t) * 0.42 }); if (q.z < 0.1) return; ring.push(scr(q)); } selStroke(ctx, () => ring.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); }
-    const th = sb.face * DEG, fq = toC({ x: sb.x + Math.sin(th) * 0.8, y: 0.01, z: sb.z + Math.cos(th) * 0.8 }), gq = toC({ x: sb.x + Math.sin(th) * 0.42, y: 0.01, z: sb.z + Math.cos(th) * 0.42 }); // from the ring, not through the body
+    if (sel) { const ring = []; for (let i = 0; i <= 28; i++) { const t = i / 28 * Math.PI * 2, q = toC({ x: sb.x + Math.cos(t) * 0.42, y: fy + 0.01, z: sb.z + Math.sin(t) * 0.42 }); if (q.z < 0.1) return; ring.push(scr(q)); } selStroke(ctx, () => ring.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); }
+    const th = sb.face * DEG, fq = toC({ x: sb.x + Math.sin(th) * 0.8, y: fy + 0.01, z: sb.z + Math.cos(th) * 0.8 }), gq = toC({ x: sb.x + Math.sin(th) * 0.42, y: fy + 0.01, z: sb.z + Math.cos(th) * 0.42 }); // from the ring, not through the body
     if (fq.z > 0.1 && gq.z > 0.1) { const a = scr(gq), b = scr(fq);
       selStroke(ctx, () => { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }, 1); selKnob(ctx, b, sel ? 6 : 4.5);
       worldHandles.push({ t: 'face', k: key, hit: p => Math.hypot(p.x - b.x, p.y - b.y) < 13 * k ? 0 : 99, near: p => Math.hypot(p.x - b.x, p.y - b.y) / (13 * k) }); }
@@ -3669,52 +3496,7 @@ function groundHit(p, V) {
 function planeHit(p, V, y) { const d = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.cy) / V.fp);
   if (Math.abs(d.y) < 1e-4) return null; const t = (y - V.P.y) / d.y; return t > 0 && t < 400 ? add(V.P, d, t) : null; }
 function projW(V, w) { const d = sub3(w, V.P), z = dot(d, V.f); return { x: V.W / 2 + dot(d, V.r) / z * V.fp, y: V.cy - dot(d, V.u) / z * V.fp }; }
-let placing = null;
-function footprint(o) { const dm = propDims(o), c = Math.cos((o.yaw || 0) * DEG), sn = Math.sin((o.yaw || 0) * DEG), hw = dm.w / 2, hd = dm.d / 2;
-  return [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([x, z]) => ({ x: o.x + x * c + z * sn, z: o.z - x * sn + z * c })); }
-// separating-axis test on two footprints; touching edges are allowed
-function overlap(A, B) {
-  for (const P of [A, B]) for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4], nx = a.z - b.z, nz = b.x - a.x, L = Math.hypot(nx, nz) || 1;
-    let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
-    for (const q of A) { const v = (q.x * nx + q.z * nz) / L; a0 = Math.min(a0, v); a1 = Math.max(a1, v); }
-    for (const q of B) { const v = (q.x * nx + q.z * nz) / L; b0 = Math.min(b0, v); b1 = Math.max(b1, v); }
-    if (a1 - 0.01 <= b0 || b1 - 0.01 <= a0) return false; }
-  return true; }
-function placeCheck(o, except) {
-  const rm = roomInfo(), fp = footprint(o);
-  if (rm && fp.some(q => q.x < rm.x0 - 0.01 || q.x > rm.x1 + 0.01 || q.z < rm.z0 - 0.01 || q.z > rm.z1 + 0.01)) return '방 밖으로 나가요';
-  const lies = t => t === 'rug' || PROPS[t].flat; // rugs and road markings lie flat: things stand on them
-  if (lies(o.type)) return '';
-  for (const q of state.set.props) { if (q.id === except || q.id === o.id || lies(q.type) || (PROPS[o.type].wall && PROPS[q.type].wall)) continue; if (overlap(fp, footprint(q))) return `${josa(PROPS[q.type].name, '과', '와')} 겹쳐요`; }
-  return ''; }
-// snap to the grid; windows and doors ride along the nearest wall, facing into the room
-function snapPlace(o, g) { const rm = roomInfo();
-  if (WALLED[o.type]) { let best = null, bd = 0.8; const dp = propDims(o);
-    for (const w of state.set.props) { if (w.type !== 'wall') continue; const dw = propDims(w), a = wallAxis(w), dx = g.x - w.x, dz = g.z - w.z, v = -dx * a.z + dz * a.x, lim = dw.w / 2 - dp.w / 2;
-      if (lim < 0 || Math.abs(v) >= bd) continue; bd = Math.abs(v); const u = clamp(Math.round((dx * a.x + dz * a.z) / 0.05) * 0.05, -lim, lim); best = { w, u, side: v }; }
-    if (best) { const { w, u } = best, a = wallAxis(w); Object.assign(o, { x: +(w.x + a.x * u).toFixed(3), z: +(w.z + a.z * u).toFixed(3), yaw: best.side < 0 ? w.yaw || 0 : ((w.yaw || 0) + 180) % 360 }); return; } }
-  if (WALLED[o.type] && rm) { const dm = propDims(o), h = rm.side / 2, lim = v => clamp(Math.round(v / GRID) * GRID, -h + dm.w / 2, h - dm.w / 2), inset = dm.d / 2;
-    const dist = { 'z+': rm.z1 - g.z, 'z-': g.z - rm.z0, 'x+': rm.x1 - g.x, 'x-': g.x - rm.x0 }, side = Object.keys(dist).sort((a, b) => Math.abs(dist[a]) - Math.abs(dist[b]))[0];
-    if (side === 'z+') Object.assign(o, { z: +(rm.z1 - inset).toFixed(3), x: lim(g.x), yaw: 180 }); else if (side === 'z-') Object.assign(o, { z: +(rm.z0 + inset).toFixed(3), x: lim(g.x), yaw: 0 });
-    else if (side === 'x+') Object.assign(o, { x: +(rm.x1 - inset).toFixed(3), z: lim(g.z), yaw: 270 }); else Object.assign(o, { x: +(rm.x0 + inset).toFixed(3), z: lim(g.z), yaw: 90 });
-    return; }
-  o.x = Math.round(g.x / GRID) * GRID; o.z = Math.round(g.z / GRID) * GRID; }
-function startPlace(type, src, copy) {
-  if (mode === 'mon') setMode('3d'); if (small()) openPane(null);
-  const s = cur(), a = s.A.face * DEG, o = src ? { ...src } : copy ? { ...copy, id: 'P' + Date.now().toString(36), x: copy.x + 0.5, z: copy.z + 0.5 }
-    : { id: 'P' + Date.now().toString(36), type, x: s.A.x + Math.sin(a) * 1.6, z: s.A.z + Math.cos(a) * 1.6, yaw: Math.round(((s.A.face + 180) % 360) / 90) * 90 % 360, fin: 'white' };
-  placing = { o, src: src ? src.id : null }; snapPlace(o, o); placing.why = placeCheck(o, placing.src); selObj = null;
-  if (!src && placing.why) for (let r = 0.5; r < 6 && placing.why; r += 0.5) for (let k = 0; k < 8 && placing.why; k++) { snapPlace(o, { x: s.A.x + Math.sin(k * Math.PI / 4) * r, z: s.A.z + Math.cos(k * Math.PI / 4) * r }); placing.why = placeCheck(o, null); }
-  gl && (gl.keys.stat = null); syncSet(); syncBars(); renderWorld(); }
-function movePlace(g) { if (!placing || !g) return; snapPlace(placing.o, g); placing.why = placeCheck(placing.o, placing.src); syncBars(); renderWorld(); }
-function rotPlace(d) { if (!placing || (WALLED[placing.o.type] && roomInfo())) return; placing.o.yaw = ((placing.o.yaw || 0) + d + 360) % 360; placing.why = placeCheck(placing.o, placing.src); syncBars(); renderWorld(); }
-function confirmPlace() { if (!placing) return; if (placing.why) { toast(`${placing.why} · 다른 곳을 골라 주세요`); if (navigator.vibrate) navigator.vibrate(30); return; }
-  const o = placing.o, src = placing.src && findObj(placing.src);
-  if (src) Object.assign(src, { x: o.x, z: o.z, yaw: o.yaw }); else state.set.props.push(o);
-  selObj = { id: src ? src.id : o.id, kind: 'prop' }; placing = null; if (navigator.vibrate) navigator.vibrate(12);
-  changed(true, true); syncBars(); }
 function cancelPlaceDrag() { if (wDrag && wDrag.t === 'place') wDrag = null; }
-function cancelPlace() { placing = null; gl && (gl.keys.stat = null); syncBars(); changed(false, true); }
 function craneToggle(on = !craneOn) {
   const s = cur(); if (on && !craneTake(s)) { toast('지미집이나 크레인을 쓰는 샷에서만 움직일 수 있어요'); return; }
   craneOn = on; if (on) selObj = null; changed(true); syncBars();
@@ -3800,7 +3582,7 @@ function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget(
   const lite1 = document.documentElement.classList.contains('lite'); // 간편 phone: 자세 and 표정 are two buttons, each with its own row
   $('#movePad').hidden = !(mode === 'mon' || (mk && (!lite || liteWalk))) || view !== 'edit'; $('#movePad').classList.toggle('subj', !!mk);
   if (placing) { $('#placeName').textContent = PROPS[placing.o.type].name; const st = $('#placeStat'); st.textContent = placing.why || (coarse.matches ? '놓을 자리를 누르세요' : '놓을 자리를 클릭 · R 돌리기'); st.className = 'pstat ' + (placing.why ? 'bad' : 'ok');
-    $('#pOk').disabled = !!placing.why; $('#pRotL').disabled = $('#pRotR').disabled = !!(WALLED[placing.o.type] && roomInfo()); }
+    $('#pOk').disabled = !!placing.why; $('#pRotL').disabled = $('#pRotR').disabled = landOf(placing.o.type) === 'wall'; }
   const o = !placing && selObj && findObj(selObj.id), sun = selObj && selObj.id === 'SUN'; ob.hidden = !o || mode === 'mon' || (sun && !state.set.sun.on); 
   ob.toggleAttribute('data-sun', !!sun);
   if (!ob.hidden) { const isP = selObj.kind === 'prop', isS = selObj.kind === 'subj';
@@ -3811,7 +3593,7 @@ function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget(
       $('#poseBar').innerHTML = (liteExpr ? '' : Object.entries(POSES).filter(([p]) => !dog || p === 'stand' || p === 'sit').map(([p, v]) => `<button data-pose="${p}" aria-pressed="${(o.pose || 'stand') === p}">${v.name}</button>`).join('') + (rigCan(o) ? `<button data-rig>관절${rigOf(o) ? ' •' : ''}</button>` : ''))
         + (dog || (lite1 && !liteExpr) ? '' : (liteExpr ? '' : '<i class="psep" aria-hidden="true"></i>') + Object.entries(EXPRS).map(([x, n]) => `<button data-expr="${x}" aria-pressed="${(o.expr || EXPR0) === x}" title="표정">${n}</button>`).join('')); }
     $('#oEdit .lab').textContent = isP ? '크기' : '설정'; $('#oDel .lab').textContent = sun ? '끄기' : isS ? '빼기' : '삭제'; $('#oDel').hidden = isS && selObj.k === 'A';
-    $('#oRotL').disabled = $('#oRotR').disabled = !!(isP && WALLED[o.type] && roomInfo()); ob.style.bottom = $('#app').classList.contains('vpm') ? '' : (cb.offsetHeight + 22) + 'px'; } // three views place it by the pane (app.css)
+    $('#oRotL').disabled = $('#oRotR').disabled = isP && landOf(o.type) === 'wall'; ob.style.bottom = $('#app').classList.contains('vpm') ? '' : (cb.offsetHeight + 22) + 'px'; } // three views place it by the pane (app.css)
   // on a phone the person's joystick sits just above the object bar (and its pose row), never on top of them
   const mp = $('#movePad'); mp.style.bottom = small() && mk && !mp.hidden && !ob.hidden && !$('#app').classList.contains('vpm') ? (ob.offsetHeight + (parseFloat(ob.style.bottom) || 12) + 8) + 'px' : '';
   $('#pip').classList.toggle('dim', !phone.matches && (!pb.hidden || build.on || (small() && !ob.hidden))); } // held upright, the small picture stands up where nothing covers it
@@ -3823,24 +3605,13 @@ $('#oEdit').onclick = () => selObj && openPane(selObj.kind === 'prop' ? 'set' : 
 $('#poseBar').addEventListener('click', e => { const o = selObj && findObj(selObj.id); if (!o) return; if (e.target.closest('[data-rig]')) { poseK = selObj.k; openPane('person'); paneTab('person', 'pose'); return; }
   const x = e.target.closest('[data-expr]'); if (x) { if (x.dataset.expr === EXPR0) delete o.expr; else o.expr = x.dataset.expr; changed(true, true); return; }
   const b = e.target.closest('[data-pose]'); if (!b) return; setPose(o, b.dataset.pose); changed(true, true); });
-$('#oDel').onclick = () => { if (!selObj) return; if (selObj.kind === 'subj') { const k = selObj.k; selObj = null; toggleSub(k); syncBars(); return; } if (selObj.id === 'SUN') state.set.sun.on = false; else { const arr = selObj.kind === 'light' ? shotLights() : state.set.props, o = findObj(selObj.id), i = o ? arr.indexOf(o) : -1; if (i >= 0) arr.splice(i, 1); }
+$('#oDel').onclick = () => { if (!selObj) return; if (selObj.kind === 'subj') { const k = selObj.k; selObj = null; toggleSub(k); syncBars(); return; } if (selObj.id === 'SUN') state.set.sun.on = false; else if (selObj.kind === 'prop') removePiece(selObj.id); else { const arr = shotLights(), i = arr.findIndex(o => o.id === selObj.id); if (i >= 0) arr.splice(i, 1); }
   selObj = null; changed(true, true); syncBars(); };
 let liteSel = null, litePose = false, liteWalk = false, liteExpr = false;
 $('#oPose').onclick = () => { litePose = !litePose; if (litePose) liteWalk = liteExpr = false; syncBars(); };
 $('#oExpr').onclick = () => { liteExpr = !liteExpr; if (liteExpr) litePose = liteWalk = false; syncBars(); };
 $('#oWalk').onclick = () => { liteWalk = !liteWalk; if (liteWalk) litePose = false; syncBars(); };
 $('#oClose').onclick = () => { selObj = null; syncSet(); syncBars(); renderWorld(); };
-// AC-style floor tiles and the footprint while placing or dragging a piece
-function drawPlaceGrid(ctx, toC, scr, o, bad) {
-  const seg = (a, b) => { const q1 = toC(a), q2 = toC(b); if (q1.z < 0.05 || q2.z < 0.05) return; const p1 = scr(q1), p2 = scr(q2); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); };
-  const cx = Math.round(o.x / 0.5) * 0.5, cz = Math.round(o.z / 0.5) * 0.5, R = 2;
-  ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1; ctx.beginPath();
-  for (let i = -R; i <= R + 1e-6; i += 0.5) { const w = Math.sqrt(Math.max(0, R * R - i * i)); seg({ x: cx + i, y: 0.004, z: cz - w }, { x: cx + i, y: 0.004, z: cz + w }); seg({ x: cx - w, y: 0.004, z: cz + i }, { x: cx + w, y: 0.004, z: cz + i }); }
-  ctx.stroke();
-  const fp = footprint(o).map(q => toC({ x: q.x, y: 0.01, z: q.z }));
-  if (fp.every(q => q.z > 0.05)) { const pts = fp.map(scr); ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath();
-    if (bad) { ctx.fillStyle = 'rgba(229,72,58,.32)'; ctx.fill(); ctx.strokeStyle = '#E5483A'; ctx.lineWidth = 2; ctx.stroke(); } }
-  ctx.restore(); if (!bad) drawSelBox(ctx, toC, scr, o, propDims(o)); } // where it fits: the same white box as a chosen piece
 // the sun as a handle in the sky (drag sideways to change the time) and a compass
 function drawSunAndCompass(ctx, toC, scr) {
   const sn = state.set.sun, W = worldV.W, nDir = dirFrom(sn.north || 0, 0), T = { x: viewer.tx, y: 0, z: viewer.tz };
@@ -3889,7 +3660,7 @@ wcv.addEventListener('pointerdown', e => {
   if (ptrs.size > 2) return;
   if (tape.on && mode === 'top') { const g = groundHit(wLocal(e), worldV); if (g) { tape.a = g; tape.b = g; wDrag = { t: 'tape' }; renderWorld(); return; } }
   if (build.on && e.button === 0 && !e.shiftKey) { const p = wLocal(e); build.hover = buildSnap(groundHit(p, worldV)); wDrag = { t: 'build', p, base: { x: e.clientX, y: e.clientY }, down: { x: e.clientX, y: e.clientY }, v0: { ...viewer }, V: worldV }; renderWorld(); return; }
-  if (placing && e.button !== 2 && !e.shiftKey) { movePlace(groundHit(wLocal(e), worldV)); wDrag = { t: 'place', down: { x: e.clientX, y: e.clientY }, V: worldV }; return; }
+  if (placing && e.button !== 2 && !e.shiftKey) { placeRay(rayAt(wLocal(e), worldV)); wDrag = { t: 'place', down: { x: e.clientX, y: e.clientY }, V: worldV }; return; }
   const p = wLocal(e), s = cur();
   let best = null, bd = 98; worldHandles.forEach(h => { const d = h.hit(p); if (d < bd) { bd = d; best = h; } });
   // bodies, the camera, props, lights and the facing knobs: the one nearest the press wins (the old ranking only breaks a dead heat),
@@ -3917,14 +3688,15 @@ wcv.addEventListener('pointerdown', e => {
     const ak = afKey(s), at = aimPoint(s, ak), la = at && lookAngles(s.cam, at), keepAim = la && Math.abs(wrap180(la.pan - s.cam.pan)) < 6 && Math.abs(la.tilt - s.cam.tilt) < 6 ? ak : null;
     wDrag = { t: 'camfree', base, V, y: s.cam.y, keepAim, off: h ? { x: s.cam.x - h.x, z: s.cam.z - h.z } : { x: 0, z: 0 } }; }
   else if (best && best.t === 'cam') wDrag = { t: 'camtap', base, v0: { ...viewer }, V };
-  else if (best && best.t === 'subj') { const g = groundHit(p, V), sb = s[best.k]; wDrag = { t: 'subj', k: best.k, V, off: g ? { x: sb.x - g.x, z: sb.z - g.z } : { x: 0, z: 0 } }; }
+  else if (best && best.t === 'subj') { const sb = s[best.k], q = projW(V, { x: sb.x, y: footY(sb), z: sb.z }); wDrag = { t: 'subj', k: best.k, V, off: { x: p.x - q.x, y: p.y - q.y } }; }
   else if (best && best.t === 'face') wDrag = { t: 'face', k: best.k, V };
   else if (best && best.t === 'joint') { const sb = s[best.k], th = sb.face * DEG, a = projW(V, best.w), b = projW(V, { x: best.w.x + Math.cos(th) * 0.1, y: best.w.y, z: best.w.z - Math.sin(th) * 0.1 });
     posePart = best.part; poseSig = ''; wDrag = { t: 'joint', k: best.k, part: best.part, j: best.j, w0: best.w, base, V, side: Math.sign(b.x - a.x) || 1, v0: poseVals(sb, best.part) }; syncPose(); }
   else if (best && best.t === 'obj' && !best.sel) wDrag = { t: mode === 'top' ? 'pan' : 'orbit', tap: best.id, base, v0: { ...viewer }, V }; // a tap chooses the piece; a drag that starts on it turns the view
-  else if (best && (best.t === 'light' || best.t === 'obj')) { const o = findObj(best.id), g = groundHit(p, V);
-    selObj = { id: best.id, kind: best.t === 'light' ? 'light' : 'prop' }; syncSet();
-    wDrag = { t: 'objmove', id: best.id, V, off: g ? { x: o.x - g.x, z: o.z - g.z } : { x: 0, z: 0 } }; }
+  else if (best && best.t === 'light') { const o = findObj(best.id), g = groundHit(p, V); selObj = { id: best.id, kind: 'light' }; syncSet();
+    wDrag = { t: 'lightmove', id: best.id, V, off: g ? { x: o.x - g.x, z: o.z - g.z } : { x: 0, z: 0 } }; }
+  else if (best && best.t === 'obj') { const q = projW(V, gripOf(findObj(best.id))); selObj = { id: best.id, kind: 'prop' }; syncSet();
+    wDrag = { t: 'objmove', id: best.id, V, off: { x: p.x - q.x, y: p.y - q.y } }; } // the spot on it that was pressed stays under the pointer
   else if (best && best.t === 'objrot') wDrag = { t: 'objrot', id: best.id, V };
   else if (best && best.t === 'sun') { selObj = { id: 'SUN', kind: 'light' }; syncSet(); wDrag = { t: 'sun', base, h0: state.set.sun.hour }; }
   else wDrag = { t: (e.button === 2 || e.shiftKey || mode === 'top') ? 'pan' : 'orbit', base, v0: { ...viewer }, V };
@@ -3933,7 +3705,7 @@ wcv.addEventListener('pointerdown', e => {
 });
 wcv.addEventListener('pointermove', e => {
   if (!wDrag) { if (build.on && e.pointerType === 'mouse') { build.hover = buildSnap(groundHit(wLocal(e), worldV)); syncBuild(); renderWorld(); return; }
-    if (placing && e.pointerType === 'mouse') { movePlace(groundHit(wLocal(e), worldV)); return; } if (e.pointerType === 'mouse') { const p = wLocal(e); wcv.style.cursor = worldHandles.some(h => h.hit(p) < 98) ? 'pointer' : mode === 'top' ? 'move' : 'grab'; } return; }
+    if (placing && e.pointerType === 'mouse') { placeRay(rayAt(wLocal(e), worldV)); return; } if (e.pointerType === 'mouse') { const p = wLocal(e); wcv.style.cursor = worldHandles.some(h => h.hit(p) < 98) ? 'pointer' : mode === 'top' ? 'move' : 'grab'; } return; }
   if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (wDrag.t === 'tape') { const g = groundHit(wLocal(e), worldV); if (g) { tape.b = g; renderWorld(); } return; }
   const s = cur(), p = wLocal(e);
@@ -3943,7 +3715,7 @@ wcv.addEventListener('pointermove', e => {
     else if (g.lock === 'dolly') { const s = cur(); if (dollyFrom(s, wDrag.cam0, -g.dc.y) && !wDrag.stopped) { wDrag.stopped = true; toast('피사체 앞 30cm에서 멈췄어요'); } wDrag.moved = true; changed(false); }
     return; }
   if (wDrag.down && Math.hypot(e.clientX - wDrag.down.x, e.clientY - wDrag.down.y) > 5) wDrag.moved = true;
-  if (wDrag.t === 'place') { if (wDrag.moved) movePlace(groundHit(p, wDrag.V)); return; }
+  if (wDrag.t === 'place') { if (wDrag.moved) placeRay(rayAt(p, wDrag.V)); return; }
   if (!wDrag.moved) return;
   if (wDrag.t === 'sun') { state.set.sun.hour = +clamp(wDrag.h0 + (e.clientX - wDrag.base.x) * 0.012, 4, 21).toFixed(3); changed(false); return; }
   const dx = wDrag.base ? e.clientX - wDrag.base.x : 0, dy = wDrag.base ? e.clientY - wDrag.base.y : 0;
@@ -3961,13 +3733,12 @@ wcv.addEventListener('pointermove', e => {
     if (wDrag.id === 'pan') { let v = wrap180(wDrag.cam0.pan + dth); const n = Math.round(v / 45) * 45; if (Math.abs(v - n) < 2.5) v = n; s.cam.pan = +v.toFixed(2); }
     else if (wDrag.id === 'tilt') { let v = clamp(wDrag.cam0.tilt + dth, -90, 90); if (Math.abs(v) < 1.5) v = 0; s.cam.tilt = +v.toFixed(2); }
     else { let v = clamp(wDrag.cam0.roll + dth, -45, 45); if (Math.abs(v) < 1.5) v = 0; s.cam.roll = +v.toFixed(1); } }
-  if (wDrag.t === 'objmove') { const g = groundHit(p, wDrag.V), o = findObj(wDrag.id); if (g && o) { const tgt = { x: g.x + wDrag.off.x, z: g.z + wDrag.off.z };
-    if (selObj && selObj.kind === 'prop') { const c = { ...o }; snapPlace(c, tgt); wDrag.ghost = c; wDrag.why = placeCheck(c, o.id); if (!wDrag.why) Object.assign(o, { x: c.x, z: c.z, yaw: c.yaw }); }
-    else { o.x = +tgt.x.toFixed(2); o.z = +tgt.z.toFixed(2); } } }
-  if (wDrag.t === 'objrot') { const g = groundHit(p, wDrag.V), o = findObj(wDrag.id); if (g && o && !(WALLED[o.type] && roomInfo())) { const y0 = o.yaw; const a = Math.atan2(g.x - o.x, g.z - o.z) / DEG; o.yaw = Math.round(((Math.round(a / 15) * 15) + 360) % 360); if (placeCheck(o, o.id)) o.yaw = y0; } }
-  if (wDrag.t === 'subj') { const g = groundHit(p, wDrag.V); if (g) { s[wDrag.k].x = +(g.x + wDrag.off.x).toFixed(2); s[wDrag.k].z = +(g.z + wDrag.off.z).toFixed(2); } }
+  if (wDrag.t === 'lightmove') { const g = groundHit(p, wDrag.V), o = findObj(wDrag.id); if (g && o) { o.x = +(g.x + wDrag.off.x).toFixed(2); o.z = +(g.z + wDrag.off.z).toFixed(2); } }
+  if (wDrag.t === 'objmove') dragPiece(wDrag, p);
+  if (wDrag.t === 'objrot') { const o = findPiece(wDrag.id), g = o && planeHit(p, wDrag.V, yOf(o)); if (g) { const y0 = o.yaw || 0, a = Math.atan2(g.x - o.x, g.z - o.z) / DEG, n = Math.round(((Math.round(a / 15) * 15) + 360) % 360); if (n !== y0) { turnPiece(o, n - y0); if (placeCheck(o, o.id)) turnPiece(o, y0 - n); } } }
+  if (wDrag.t === 'subj') { const g = landAt(rayAt({ x: p.x - wDrag.off.x, y: p.y - wDrag.off.y }, wDrag.V), false, () => false), sb = s[wDrag.k]; if (g) { sb.x = +g.x.toFixed(2); sb.z = +g.z.toFixed(2); const y = floorAt(sb.x, sb.z, g.y); if (y > 0.012) sb.y = +y.toFixed(3); else delete sb.y; } }
   if (wDrag.t === 'joint') { jointDrag(s, wDrag, p, e); changed(false); return; }
-  if (wDrag.t === 'face') { const g = groundHit(p, wDrag.V), sb = s[wDrag.k]; if (g) { let a = (Math.atan2(g.x - sb.x, g.z - sb.z) / DEG + 360) % 360; const n = Math.round(a / 45) * 45; if (Math.abs(a - n) < 5) a = n % 360; sb.face = Math.round(a); } }
+  if (wDrag.t === 'face') { const sb = s[wDrag.k], g = planeHit(p, wDrag.V, footY(sb)); if (g) { let a = (Math.atan2(g.x - sb.x, g.z - sb.z) / DEG + 360) % 360; const n = Math.round(a / 45) * 45; if (Math.abs(a - n) < 5) a = n % 360; sb.face = Math.round(a); } }
   changed(false);
 });
 function jointDrag(s, d, p, e) { const sb = s[d.k]; if (!sb) return; const part = d.part, dx = e.clientX - d.base.x, dy = e.clientY - d.base.y, rows = POSE_PARTS[part].rows;
@@ -3976,7 +3747,7 @@ function jointDrag(s, d, p, e) { const sb = s[d.k]; if (!sb) return; const part 
   // a hand or a foot follows the pointer on the plane through where it was, facing the view
   const V = d.V, ray = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.cy) / V.fp), den = dot(ray, V.f); if (Math.abs(den) < 1e-6) return;
   const t = dot(sub3(d.w0, V.P), V.f) / den; if (!(t > 0)) return; const w = add(V.P, ray, t), th = sb.face * DEG, fw = { x: Math.sin(th), z: Math.cos(th) }, rg = { x: Math.cos(th), z: -Math.sin(th) };
-  const ex = w.x - sb.x, ez = w.z - sb.z, T = [ex * rg.x + ez * rg.z, w.y, ex * fw.x + ez * fw.z], sk = skeleton(d.k, sb);
+  const ex = w.x - sb.x, ez = w.z - sb.z, T = [ex * rg.x + ez * rg.z, w.y - footY(sb), ex * fw.x + ez * fw.z], sk = skelOf(d.k, sb);
   const v = rigReach(sk.J, sb.pose || 'stand', sb.rig || {}, part[0], part[1], T); v.forEach((x, i) => put(i, x)); }
 // a tap on a person, a light or a piece of furniture turns an open panel to it (the closed panel stays closed; a drag only moves)
 function followPane(p) { if (!pane || pane === p || small()) return; const t = { person: 'cast', light: 'placed', set: 'props' }[p]; openPane(p); if (t) paneTab(p, t); }
@@ -4004,7 +3775,7 @@ function fitViewer(instant) { const to = fit3d(wsz || sizeWorld()); if (instant)
 function fit3d(st) {
   const s = cur(), { c } = framePts(s, false), tall = st.H > st.W * 1.05, el = tall ? 20 : 14, az = s.cam.pan + 180 + (tall ? 46 : 42), fov = 30;
   const pts = [], body = (x, z, y0, y1, r) => { for (const [a, b] of [[-r, -r], [r, -r], [r, r], [-r, r]]) pts.push({ x: x + a, y: y0, z: z + b }, { x: x + a, y: y1, z: z + b }); };
-  body(s.cam.x, s.cam.z, s.cam.y * 0.5, s.cam.y + 0.2, 0.35); subjKeys(s).forEach(k => body(s[k].x, s[k].z, 0, skeleton(k, s[k]).top, 0.3));
+  body(s.cam.x, s.cam.z, s.cam.y * 0.5, s.cam.y + 0.2, 0.35); subjKeys(s).forEach(k => body(s[k].x, s[k].z, footY(s[k]), skeleton(k, s[k]).top, 0.3));
   const fp = Math.max(st.W, st.H * 0.8) / 2 / Math.tan(fov * DEG), x1 = st.W / 2 * 0.9, top = st.H / 2 - (tall ? 104 : st.H * 0.12), low = -st.H / 2 * 0.88, T = { x: c.x, y: 1, z: c.z }; let d = 6;
   for (let i = 0; i < 14; i++) { const e = el * DEG, a = az * DEG, P = { x: T.x + d * Math.cos(e) * Math.sin(a), y: T.y + d * Math.sin(e), z: T.z + d * Math.cos(e) * Math.cos(a) }, la = lookAngles(P, T), B = basis(P, la.pan, la.tilt, 0);
     let l = 1e9, r = -1e9, lo = 1e9, hi = -1e9, near = 1e9; for (const p of pts) { const q = sub3(p, P), z = Math.max(0.3, dot(q, B.f)), x = dot(q, B.r) / z * fp, y = dot(q, B.u) / z * fp; near = Math.min(near, dot(q, B.f)); l = Math.min(l, x); r = Math.max(r, x); lo = Math.min(lo, y); hi = Math.max(hi, y); }
@@ -4060,7 +3831,7 @@ function mvStep(t) {
   if (pad) { fw += pad.fw; rt += pad.rt; up += pad.up; } // analogue sticks add to the keys
   if (k) { const sb = s[k], vb = viewerBasis(1, 1), y = Math.atan2(vb.f.x, vb.f.z), fh = { x: Math.sin(y), z: Math.cos(y) }, rh = { x: Math.cos(y), z: -Math.sin(y) };
     const jf = joy.on ? -joy.y : fw, jr = joy.on ? joy.x : rt, mx = fh.x * jf + rh.x * jr, mz = fh.z * jf + rh.z * jr, m = Math.hypot(mx, mz);
-    if (m > 0.05) { const v = 1.4 * dt; sb.x = +(sb.x + mx * v).toFixed(3); sb.z = +(sb.z + mz * v).toFixed(3); sb.face = Math.round((Math.atan2(mx, mz) / DEG + 360) % 360); }
+    if (m > 0.05) { const v = 1.4 * dt; sb.x = +(sb.x + mx * v).toFixed(3); sb.z = +(sb.z + mz * v).toFixed(3); stepTo(sb); sb.face = Math.round((Math.atan2(mx, mz) / DEG + 360) % 360); }
     renderWorld(); syncBars(); mvRaf = requestAnimationFrame(mvStep); return; }
   const SB = shotBasis(s), sb = s[afKey(s)], d = Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z), v = clamp(d * 0.45, 0.25, 2.5) * dt;
   const f = fw > 0 && d < 0.35 ? 0 : fw; if (f !== fw && !mvWarned) { mvWarned = true; toast('피사체 바로 앞이라 더 다가갈 수 없어요'); }
@@ -4204,7 +3975,7 @@ function drawMonitor() {
     : [sz ? SIZES[sz].ko : '—', `${fmt(s.f, s.f < 20 ? 1 : 0)}mm${fName ? `<em> ${fName}</em>` : ''}`, an.ko, `<i>높이</i>${fmt(s.cam.y, 2)}m`, s.dur + '초'].map(v => `<span class="mf"><b>${v}</b></span>`).join(''));
   // under the picture: framing, focus, camera angles
   // each readout in a long and shorter forms; placeHud uses the longest that fits the width
-  const lens = `${sz || '—'} · ${fmt(s.f, s.f < 20 ? 1 : 0)}mm${wildWalls(s.cam, roomInfo()).some(Boolean) ? ' · 벽 뗌' : ''}`, dutch = an.dutch ? ' · DUTCH' : '', cross = axisOf().show && axisCheck(s).state === 'cross';
+  const lens = `${sz || '—'} · ${fmt(s.f, s.f < 20 ? 1 : 0)}mm${wildAny(s) ? ' · 벽 뗌' : ''}`, dutch = an.dutch ? ' · DUTCH' : '', cross = axisOf().show && axisCheck(s).state === 'cross';
   hudForms = { L: [`${lens} · H ${fmt(o.hf / DEG)}°${dutch}`, lens + dutch, lens + dutch], cross,
     B: [`PAN ${sg(s.cam.pan, 5)}°  TILT ${sg(s.cam.tilt, 4)}°  ROLL ${sg(s.cam.roll || 0, 4)}°`, `P ${sg(s.cam.pan, 5)}° T ${sg(s.cam.tilt, 4)}° R ${sg(s.cam.roll || 0, 4)}°`, `T ${sg(s.cam.tilt, 4)}°`] };
   if (axisOf().show) drawEyelines(ctx, vsz.W, vsz.H, s, o);
@@ -4675,11 +4446,13 @@ $('#finSeg').innerHTML = Object.entries(FINISH).map(([k, v]) => `<button data-fi
 // a lamp that moved. On a smaller floor people and the camera are brought inside too: a camera behind a wall films the wall. Returns how many were
 function roomResize(py) { const r0 = roomInfo(), was = state.set.room; state.set.room = py ? { ...(was || {}), py, h: was ? was.h : 2.7, fin: was ? was.fin : 'white' } : null; const r1 = roomInfo(); if (!r0 || !r1) return 0;
   const near = 0.4, lamps = [], ax = ['x', 'z'], span = (o, a) => { const v = footprint(o).map(q => q[a]); return [Math.min(...v), Math.max(...v)]; };
-  for (const o of state.set.props) { if (PROPS[o.type].flat && ax.every(a => { const [lo, hi] = span(o, a); return lo - r0[a + '0'] < near && r0[a + '1'] - hi < near; }) && o.sx) { Object.assign(o, { sx: +r1.side.toFixed(3), sd: +r1.side.toFixed(3), x: 0, z: 0 }); continue; } // a floor laid wall to wall
-    const from = { x: o.x, z: o.z };
+  const L = state.set.props, led = new Set(L.flatMap(o => ridersOf(o.id).map(r => r.id))), sets = L.filter(o => !led.has(o.id)).map(o => ({ o, a: spotOf(o), R: ridersOf(o.id), h: WALLED[o.type] && !freeWallOf(o) ? roomHole(o, r0) : null })); // what stands on a piece, or is set into a drawn wall, goes with it
+  for (const { o, a: from, R, h } of sets) { const ends = () => { if (o.x !== from.x || o.z !== from.z) { lamps.push({ x: from.x, z: from.z, dx: o.x - from.x, dz: o.z - from.z }); for (const q of R) putAs(q, carried(q, from, spotOf(o))); } };
+    if (h) { const s = h.i % 2 ? -1 : 1, d = s * (r1.side - r0.side) / 2, lim = Math.max(0, r1.side / 2 - h.half - 0.05); if (h.i < 2) { o.z = +(o.z + d).toFixed(3); o.x = +clamp(o.x, -lim, lim).toFixed(3); } else { o.x = +(o.x + d).toFixed(3); o.z = +clamp(o.z, -lim, lim).toFixed(3); } ends(); continue; } // a window stays in its wall
+    if (PROPS[o.type].flat && ax.every(a => { const [lo, hi] = span(o, a); return lo - r0[a + '0'] < near && r0[a + '1'] - hi < near; }) && o.sx) { Object.assign(o, { sx: +r1.side.toFixed(3), sd: +r1.side.toFixed(3), x: 0, z: 0 }); continue; } // a floor laid wall to wall
     for (const a of ax) { const [lo, hi] = span(o, a), L1 = r1[a + '0'], H1 = r1[a + '1'], gl = lo - r0[a + '0'], gh = r0[a + '1'] - hi; let t = gh < near && gh <= gl ? H1 - r0[a + '1'] : gl < near ? L1 - r0[a + '0'] : 0;
       if (hi - lo <= H1 - L1) { if (lo + t < L1) t = L1 - lo; else if (hi + t > H1) t = H1 - hi; } o[a] = +(o[a] + t).toFixed(3); }
-    if (o.x !== from.x || o.z !== from.z) lamps.push({ ...from, dx: o.x - from.x, dz: o.z - from.z }); }
+    ends(); }
   let n = 0; const inside = (p, m) => { const x = clamp(p.x, r1.x0 + m, r1.x1 - m), z = clamp(p.z, r1.z0 + m, r1.z1 - m); if (Math.hypot(x - p.x, z - p.z) < 0.005) return; p.x = +x.toFixed(3); p.z = +z.toFixed(3); n++; };
   const seen = new Set(), less = r1.side < r0.side;
   for (const sh of state.shots) { for (const l of shotLights(sh)) { if (seen.has(l)) continue; seen.add(l); const q = lamps.find(w => Math.hypot(w.x - l.x, w.z - l.z) < 0.35);
@@ -4690,7 +4463,7 @@ function roomResize(py) { const r0 = roomInfo(), was = state.set.room; state.set
 $('#roomSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = roomResize(+b.dataset.py);
   changed(true, true); frameViewer(); if (n) toast('방이 작아져 카메라와 인물도 안으로 옮겼어요', { label: '되돌리기', action: undo }); });
 $('#bgSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.set.bg = b.dataset.bg; changed(true, true); } });
-$('#ceilSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && state.set.room) { state.set.room.h = +b.dataset.h; changed(true, true); } });
+$('#ceilSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && state.set.room) { state.set.room.h = +b.dataset.h; hangAll(); changed(true, true); } });
 $('#finSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && state.set.room) { state.set.room.fin = b.dataset.fin; changed(true, true); } });
 // the catalogue shows each piece as a little 3D picture, like a building game's catalogue: drawn once, from its own model, when first seen
 function propThumb(type) { let faces = []; try { faces = propFaces({ id: 'thumb_' + type, type, x: 0, z: 0, yaw: 0, fin: 'white' }); } catch (e) { return ''; } return facesPic(faces); }
@@ -4758,7 +4531,7 @@ $('#propAdd').addEventListener('pointerdown', e => { if (e.pointerType === 'touc
 addEventListener('pointermove', e => { if (!dragProp) return;
   if (!dragProp.on) { if (Math.hypot(e.clientX - dragProp.x, e.clientY - dragProp.y) < 10) return; dragProp.on = true; if (mode === 'mon') setMode('3d'); startPlace(dragProp.type); document.body.classList.add('dragging-prop'); }
   const w = $('#world').getBoundingClientRect(), over = e.clientX > w.left && e.clientX < w.right && e.clientY > w.top && e.clientY < w.bottom; dragProp.over = over;
-  if (over && placing) movePlace(groundHit({ x: e.clientX - w.left, y: e.clientY - w.top }, worldV)); });
+  if (over && placing) placeRay(rayAt({ x: e.clientX - w.left, y: e.clientY - w.top }, worldV)); });
 addEventListener('pointerup', () => { const d = dragProp; dragProp = null; if (!d || !d.on) return; document.body.classList.remove('dragging-prop');
   if (d.over && placing && !placing.why) confirmPlace(); else if (placing) { cancelPlace(); toast(d.over ? '여기엔 놓을 수 없어요' : '3D 화면 위에 놓아 주세요'); }
   const sw = ev => ev.stopPropagation(); addEventListener('click', sw, true); setTimeout(() => removeEventListener('click', sw, true), 60); }); // the release must not also count as a click
@@ -4766,20 +4539,21 @@ let editLock = null; // the edit pane whose slider is being dragged is not rebui
 ['#lightEdit', '#propEdit'].forEach(id => {
   $(id).addEventListener('input', e => { const el = e.target.closest('[data-k]'); if (!el || !selObj) return; const o = findObj(selObj.id); if (!o) return;
     const k = el.dataset.k, v = +el.value, pct = ['dim', 'sx', 'sd', 'sh'].includes(k), MK = { mx: 'sx', md: 'sd', mh: 'sh' }[k]; editLock = id;
-    if (MK) { o[MK] = v; el.nextElementSibling.textContent = fmt(v, 2) + 'm'; changed(false); return; } o[k] = pct ? v / 100 : v;
-    el.nextElementSibling.textContent = k === 'hour' ? hhmm(v) : k === 'month' ? v + '월' : v + ({ dim: '%', sx: '%', sd: '%', sh: '%', y: 'm', K: 'K', ww: 'm', wh: 'm', sat: '%', sill: 'm', dw: 'm', dh: 'm' }[k] || '°'); changed(false); });
+    const piece = selObj.kind === 'prop', was = piece && propDims(o), a = piece && spotOf(o), R = piece && k === 'yaw' ? ridersOf(o.id).map(r => ({ ...r })) : null;
+    if (MK) { o[MK] = v; reseat(o, was); el.nextElementSibling.textContent = fmt(v, 2) + 'm'; changed(false); return; } o[k] = pct ? v / 100 : v; if (R) R.forEach(r => putAs(findPiece(r.id), carried(r, a, spotOf(o)))); else if (piece && pct) reseat(o, was); if (k === 'drop') hangUp(o);
+    el.nextElementSibling.textContent = k === 'hour' ? hhmm(v) : k === 'month' ? v + '월' : v + ({ dim: '%', sx: '%', sd: '%', sh: '%', y: 'm', K: 'K', ww: 'm', wh: 'm', sat: '%', sill: 'm', dw: 'm', dh: 'm', open: '%', drop: 'm' }[k] || '°'); changed(false); });
   $(id).addEventListener('change', e => { const el = e.target.closest('[data-k]'); if (el) { editLock = null; if (el.dataset.k === 'dim') dimmed = true; changed(true); } });
   $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !selObj) return;
     if (b.hasAttribute('data-back')) { selObj = null; lightPage = ''; syncSet(); syncBars(); renderWorld(); return; } const o = findObj(selObj.id); if (!o) return; const d = b.dataset;
     if (d.del && selObj.id === 'SUN') { state.set.sun.on = false; selObj = null; changed(true, true); return; }
     if (d.season) o.month = +d.season; if (d.wx) o.wx = d.wx;
     if (d.tod) setTod(state.set, { rise: 'dawn' }[d.tod] || d.tod);
-    if (d.size) { o.sx = o.sd = o.sh = +d.size; }
-    if (d.del) { const lt = selObj.kind === 'light', arr = lt ? shotLights() : state.set.props; arr.splice(arr.indexOf(o), 1); selObj = null; changed(true, true);
+    if (d.size) { const was = propDims(o); o.sx = o.sd = o.sh = +d.size; if (selObj.kind === 'prop') reseat(o, was); }
+    if (d.del) { const lt = selObj.kind === 'light'; if (lt) { const arr = shotLights(); arr.splice(arr.indexOf(o), 1); } else removePiece(o.id); selObj = null; changed(true, true);
       if (lt) toast(isGrip(o) ? '그립을 삭제했어요' : '조명을 삭제했어요', { action: undo, label: '실행 취소' }); return; }
     if (d.diff) o.diff = d.diff; if (d.gobo) o.gobo = d.gobo; if (d.gel) o.gel = d.gel; if (d.gripfit) gripPlace(o); if (d.cmode) o.cmode = d.cmode; if (d.aim) aimLight(o, cur()); if (d.track !== undefined) { o.track = d.track || null; if (!o.track) { const L = lightCtx(cur()), li = L.lights.find(x => x.l === o); if (li) { o.pan = +(Math.atan2(li.D.x, li.D.z) / DEG).toFixed(1); o.tilt = +(Math.asin(li.D.y) / DEG).toFixed(1); } } }
-    if (d.fin) o.fin = d.fin; if (d.mat) o.mat = d.mat; if (d.rot) o.yaw = ((o.yaw || 0) + 90) % 360;
-    if (d.snap) snapPlace(o, { x: o.x, z: o.z });
+    if (d.fin) o.fin = d.fin; if (d.mat) o.mat = d.mat; if (d.rot) turnPiece(o, 90); if (d.flip) { if (o.flip) delete o.flip; else o.flip = 1; }
+    if (d.snap) landOn(o, downAt(o), { skip: p => p.id === o.id });
     changed(true, true); });
 });
 const BACK_BTN = '<button class="btn sm ghost" data-back aria-label="목록으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg><span class="labpro">목록</span></button>';
@@ -4880,8 +4654,7 @@ function syncSet() {
     const size = d.free ? (sp.type === 'wall' ? MR('mx', '길이', 0.2, 30, dm.w) + MR('mh', '높이', 0.3, 6, dm.h) + MR('md', '두께', 0.05, 0.6, dm.d)
         : MR('mx', '폭', 0.2, 30, dm.w) + MR('md', '깊이', 0.2, 30, dm.d) + (sp.type === 'block' ? MR('mh', '높이', 0.05, 6, dm.h) : ''))
         + (sp.type === 'wall' ? '' : `<div class="lh"><span>재질</span><div class="seg kr wrap">${Object.entries(BMATS).map(([k, v]) => `<button data-mat="${k}" aria-pressed="${bmatOf(sp) === v}">${v.name}</button>`).join('')}</div></div>`)
-      : sp.type === 'flatwin' ? rangeRow('ww', '창 너비', 0.5, 2.4, 0.05, dm.ww, M(dm.ww)) + rangeRow('wh', '창 높이', 0.4, 1.8, 0.05, dm.wh, M(dm.wh)) + rangeRow('sill', '창턱 높이', 0.1, 1.4, 0.05, dm.sill, M(dm.sill))
-      : sp.type === 'flatdoor' ? rangeRow('dw', '문 너비', 0.7, 1.8, 0.05, dm.dw, M(dm.dw)) + rangeRow('dh', '문 높이', 1.9, 2.6, 0.05, dm.dh, M(dm.dh))
+      : WALLED[sp.type] ? openRows(sp)
       : rangeRow('sx', '폭', 50, 200, 5, P('sx'), P('sx') + '%', 100) + rangeRow('sd', '깊이', 50, 200, 5, P('sd'), P('sd') + '%', 100) + rangeRow('sh', '높이', 50, 200, 5, P('sh'), P('sh') + '%', 100) +
         '';
     putHTML($('#propEdit'), `<div class="edit"><h4>${BACK_BTN}${d.name} <span class="hint">${fmt(dm.w, 2)}×${fmt(dm.d, 2)}×${fmt(dm.h, 2)}m</span></h4>
@@ -5109,7 +4882,7 @@ function select(i) { if (play) stopPlay(); kfReset(); state.sel = clamp(i, 0, st
 // a new shot picks up where the last one ended: a shot that moves hands on its end (camera, lens, focus, where everyone stands and how)
 function addShot() { kfReset(); const s = JSON.parse(JSON.stringify(cur())), e = s.end;
   if (e && endDiffers(s)) { if (e.cam) Object.assign(s.cam, e.cam); if (e.f) s.f = e.f; if (e.afT) s.afT = e.afT;
-    for (const k of Object.keys(e.actors || {})) if (s[k]) { const a = e.actors[k]; Object.assign(s[k], { x: a.x, z: a.z, face: a.face }); if (a.pose) s[k].pose = a.pose; } }
+    for (const k of Object.keys(e.actors || {})) if (s[k]) { const a = e.actors[k]; Object.assign(s[k], { x: a.x, z: a.z, face: a.face }); if (a.y) s[k].y = a.y; else delete s[k].y; if (a.pose) s[k].pose = a.pose; } }
   Object.assign(s, { id: mkId(), action: '', dialogue: '', note: '', move: 'static', takes: 1, order: nextOrder(), end: null, cross: false });
   state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast(`S${String(state.sel + 1).padStart(2, '0')}을 더했어요. 앞 샷의 카메라와 배치를 이어받아요`); }
 $('#dupBtn').onclick = () => { kfReset(); const s = JSON.parse(JSON.stringify(cur())); s.id = mkId(); s.order = nextOrder(); state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('복제됨'); };
@@ -5263,7 +5036,7 @@ function rentalText() {
   const groups = {}; state.shots.forEach((sh, i) => { const e = shotRig(sh); (groups[e.r.id] = groups[e.r.id] || { r: e.r, shots: [] }).shots.push(`S${String(i + 1).padStart(2, '0')}`); });
   const rm = roomInfo(), env = envNow();
   return `\n\n카메라 장비\n` + Object.values(groups).map(g => `${g.r.name}\t${g.shots.join(', ')}`).join('\n') +
-    `\n\n조명 (${rm ? `${rm.py}평 실내, 천장 ${rm.h}m, ${FINISH[rm.fin].name}` : `야외 · ${env.name}`})\n` +
+    `\n\n조명 (${rm ? `${rm.py}평 실내, 천장 ${rm.h}m, ${roomFin(rm, 0).name}` : `야외 · ${env.name}`})\n` +
     [...new Map(state.shots.flatMap(sh => shotLights(sh).filter(l => !isGrip(l))).map(l => [l.id, l])).values()].map(l => `${FIX(l.fx).name}\t${Math.round((l.dim ?? 1) * 100)}%\t${(modOf(l) || { name: '—' }).name}\t높이 ${fmt(l.y, 2)}m`).join('\n') +
     (state.set.props.length ? `\n\n세트 가구\n` + state.set.props.map(o => PROPS[o.type].name).join(', ') : '');
 }
@@ -5321,7 +5094,7 @@ function promptParts(s, lang = 'en') {
     return { k, out, look: lookWords(k, ko), line: `${k}${nm ? ` (${nm})` : ''}: ${lookWords(k, ko)}, ${pose}${c.who !== 'dog' && EXPRS[sb.expr] ? ', ' + (ko ? EXPR_KO : EXPR_EN)[sb.expr] : ''}, ${facing}, ${out ? (ko ? '화면 밖' : 'outside the frame') : third(q.x)}` }; });
   // the place, and the time of day — only from the time-of-day field and the weather
   const rm = roomInfo(), t = todOf(), wx = state.set.sun.wx || 'clear', daylight = t !== 'night' && t !== 'studio';
-  const place = ko ? (rm ? `실내: 약 ${Math.round(rm.area)}㎡ 방, ${FINISH[rm.fin].name} 벽, 천장 ${rm.h}m${L.nWin ? `, 창 ${L.nWin}개` : ''}` : `야외${backdropOn() ? ': ' + BG_KO[bgOf()] : ''}`)
+  const place = ko ? (rm ? `실내: 약 ${Math.round(rm.area)}㎡ 방, ${roomFin(rm, 0).name.replace(/ 벽$/, '')} 벽, 천장 ${rm.h}m${L.nWin ? `, 창 ${L.nWin}개` : ''}` : `야외${backdropOn() ? ': ' + BG_KO[bgOf()] : ''}`)
     : (rm ? `Interior: a room of about ${Math.round(rm.area)} m² with ${EN_FIN[rm.fin] || 'plain'} walls and a ${rm.h} m ceiling${L.nWin ? `, ${L.nWin} window${L.nWin > 1 ? 's' : ''}` : ''}` : `Exterior${backdropOn() ? ': ' + BG_EN[bgOf()] : ': an open outdoor location'}`);
   const time = ko ? `${TODS[t]}${daylight ? `, ${WEATHER[wx]}` : ''}` : `${TOD_EN[t]}${daylight ? { clear: ', clear sky', partly: ', scattered clouds', overcast: ', overcast sky' }[wx] : ''}`;
   const props = [...new Set(state.set.props.filter(p => { const d = propDims(p), q = scr({ x: p.x, y: d.h / 2, z: p.z }); return q && Math.abs(q.x) < 1.1 && Math.abs(q.y) < 1.2 && q.z < 25; }).map(p => ko ? PROPS[p.type].name : EN_PROP[p.type]).filter(Boolean))];
@@ -5492,14 +5265,7 @@ function drawSetupMap(ctx, W, H) {
     const q = [[x + r, y, 0], [x - r - w, y, 0], [x - w / 2, y - r - 5, 0], [x - w / 2, y + r + 5, 0]].map(([a, b]) => ({ x0: a, x1: a + w, y0: b - 6, y1: b + 6 })).reduce((a, b) => over(b) < over(a) - 0.5 ? b : a); used.push(q); text(t, q.x0, (q.y0 + q.y1) / 2, font, col); };
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = '#EDEEF0'; ctx.lineWidth = 1; // 1 m grid over the whole sheet
   for (let i = Math.ceil(cx - W / 2 / k); X(i) < W; i++) line([X(i), 0], [X(i), H - 26]); for (let i = Math.ceil(cz - H / k); Y(i) > 0; i++) if (Y(i) < H - 26) line([0, Y(i)], [W, Y(i)]);
-  const props = state.set.props, wallish = p => !!(PROPS[p.type] || {}).wall || p.type === 'wall', low = p => propDims(p).h < 0.05;
-  [...props.filter(p => !wallish(p) && low(p)), ...props.filter(p => !wallish(p) && !low(p))].forEach(p => { const d = propDims(p); box(p, d.w, d.d); if (!low(p)) { ctx.fillStyle = '#F1F0EC'; ctx.fill(); } ctx.strokeStyle = low(p) ? '#CFCDC6' : '#99958B'; ctx.lineWidth = 1; ctx.stroke(); });
-  if (rm) { const t = 0.12; ctx.fillStyle = DARK; ctx.beginPath(); ctx.rect(X(rm.x0 - t), Y(rm.z1 + t), (rm.x1 - rm.x0 + 2 * t) * k, (rm.z1 - rm.z0 + 2 * t) * k); ctx.rect(X(rm.x0), Y(rm.z1), (rm.x1 - rm.x0) * k, (rm.z1 - rm.z0) * k); ctx.fill('evenodd'); }
-  // drawn walls and flats are solid; a window is a gap with its glass, a door a gap with the leaf and its swing
-  props.filter(p => wallish(p) && !WALLED[p.type]).forEach(p => { const d = propDims(p); box(p, d.w, Math.max(d.d, 2.5 / k)); ctx.fillStyle = DARK; ctx.fill(); });
-  props.filter(p => WALLED[p.type]).forEach(p0 => { const d = propDims(p0), wi = wallOfPiece(p0), p = wi < 0 ? p0 : { ...p0, x: wi === 2 ? rm.x1 + 0.06 : wi === 3 ? rm.x0 - 0.06 : p0.x, z: wi === 0 ? rm.z1 + 0.06 : wi === 1 ? rm.z0 - 0.06 : p0.z, yaw: wi > 1 ? 90 : 0 }, th = wi < 0 ? Math.max(d.d, 2.5 / k) : 0.13, op = d.ww || d.dw;
-    if (wi < 0) { box(p, d.w, th); ctx.fillStyle = DARK; ctx.fill(); } box(p, op, th * 1.15); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = DARK; ctx.lineWidth = 1;
-    if (d.ww) { box(p, op, th); ctx.stroke(); line(at(p, -op / 2, 0), at(p, op / 2, 0)); } else { const s = wi === 0 || wi === 2 ? -1 : 1, h = at(p, -op / 2, 0), e = at(p, op / 2, 0), l = at(p, -op / 2, s * op); line(h, l); ctx.beginPath(); for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI / 2, q = at(p, -op / 2 + Math.cos(a) * op, s * Math.sin(a) * op); i ? ctx.lineTo(...q) : ctx.moveTo(...e); } ctx.stroke(); } });
+  planSet(ctx, { X, Y, k, dark: DARK });
   const s0 = sh.find(s => s.id === ax.master) || sh[0];
   if (s0 && s0[ax.a] && s0[ax.b] && (ax.b === 'A' || s0[ax.b].on)) { const A = s0[ax.a], B = s0[ax.b], L = Math.hypot(B.x - A.x, B.z - A.z) || 1, u = { x: (B.x - A.x) / L, z: (B.z - A.z) / L };
     ctx.strokeStyle = '#C98A00'; ctx.lineWidth = 1.2; ctx.setLineDash([7, 4]); line([X(A.x - u.x * 4), Y(A.z - u.z * 4)], [X(B.x + u.x * 4), Y(B.z + u.z * 4)]); ctx.setLineDash([]); label(`180° ${ax.a}–${ax.b}`, X(B.x + u.x * 3), Y(B.z + u.z * 3), 4, `600 11px ${N}`, '#8A5F00'); }
@@ -6341,9 +6107,9 @@ function fixProject() { const st = state;
       w: +S.w > 0 && +S.w < 100 ? +S.w : 36, h: +S.h > 0 && +S.h < 100 ? +S.h : 24 }; } else st.sensor = { ...SENSORS[0] }; }
   // the set
   if (!plainObj(st.set)) st.set = blankSet(); const set = st.set; fixShape(set, { env: 'magic', bg: 'street', sun: { on: false, month: 10, hour: 17.5, north: 0, wx: 'clear' } });
-  if (!Array.isArray(set.props)) set.props = []; set.props = set.props.filter(p => plainObj(p) && PROPS[p.type]); set.props.forEach(p => fixShape(p, { x: 0, z: 0, rot: 0 }));
+  if (!Array.isArray(set.props)) set.props = []; set.props = set.props.filter(p => plainObj(p) && PROPS[p.type]); set.props.forEach(p => { fixShape(p, { x: 0, z: 0, rot: 0 }); fixPiece(p); });
   if (set.lights !== undefined && !Array.isArray(set.lights)) delete set.lights;
-  if (set.room !== null && set.room !== undefined) { const r = set.room; set.room = plainObj(r) && +r.py > 0 ? { ...r, py: +r.py, h: +r.h > 0 ? +r.h : 2.7, fin: FINISH[r.fin] ? r.fin : 'white' } : null; }
+  if (set.room !== null && set.room !== undefined) { const r = set.room; set.room = plainObj(r) && +r.py > 0 ? fixRoom({ ...r, py: +r.py, h: +r.h > 0 ? +r.h : 2.7 }) : null; }
   set.sun.wx = okOf(set.sun.wx, v => WEATHER[v], 'clear');
   // the people
   if (!plainObj(st.cast)) st.cast = JSON.parse(JSON.stringify(CAST0));
@@ -6362,11 +6128,12 @@ function fixProject() { const st = state;
     if ('ref' in s && !(plainObj(s.ref) && typeof s.ref.img === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s.ref.img))) delete s.ref;
     if (typeof s.id !== 'string' || !s.id || ids.has(s.id)) s.id = mkId(); ids.add(s.id);
     s.move = okOf(s.move, v => MOVES.some(m => m.k === v), 'static'); s.rig = okOf(s.rig, v => v === 'auto' || !!RIG(v), 'auto'); s.focus = okOf(s.focus, v => v === 'AF' || v === 'M' || v === 'A' || v === 'B', 'AF');
-    CAST_KEYS.forEach(k => { if (s[k] === undefined) return; if (!plainObj(s[k])) delete s[k]; else fixShape(s[k], slot); });
+    CAST_KEYS.forEach(k => { if (s[k] === undefined) return; if (!plainObj(s[k])) delete s[k]; else { fixShape(s[k], slot); fixNum(s[k], 'y', 0, 30); } });
+    if (s.walls !== undefined && !plainObj(s.walls)) delete s.walls;
     if (s.lights !== undefined) { if (!Array.isArray(s.lights)) s.lights = []; s.lights = s.lights.filter(l => plainObj(l) && typeof l.fx === 'string' && (FIXTURES.some(f => f.id === l.fx) || GRIPS[l.fx])); }
     // the end of a move: kept only whole (a camera, and each person a position), else made again from the start
     if (s.end !== undefined && s.end !== null) { const e = s.end; if (!plainObj(e) || !plainObj(e.cam) || (e.actors !== undefined && (!plainObj(e.actors) || Object.values(e.actors).some(a => !plainObj(a))))) delete s.end;
-      else { fixShape(e.cam, ref.cam); if (e.actors) Object.values(e.actors).forEach(a => fixShape(a, slot)); } } }); }
+      else { fixShape(e.cam, ref.cam); if (e.actors) Object.values(e.actors).forEach(a => { fixShape(a, slot); fixNum(a, 'y', 0, 30); }); } } }); }
 function normalizeState() { state = cleanData(state); if (!plainObj(state)) state = {}; fixProject();
   if (!state.set) state.set = blankSet();
   if (!state.set.sun) state.set.sun = { on: false, month: 10, hour: 17.6, north: 0, wx: 'clear' };
