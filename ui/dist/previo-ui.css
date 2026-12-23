@@ -3973,6 +3973,7 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button::after{content:"";p
   color:var(--ink2);font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:0;justify-content:center;white-space:nowrap;transition:color 120ms}
 :is(.drawer,.dock) :is(.ax-chips button[aria-pressed="true"],.astryx-segmented-control-item[aria-checked="true"]){color:var(--on);font-weight:600;
   background:linear-gradient(var(--on),var(--on)) 50% 0/3px 11px no-repeat,linear-gradient(var(--line-strong),var(--line-strong)) 0 0/100% 1px no-repeat}
+.app.inspx .drawer .ax-chips button{padding-inline:7px;min-width:36px}
 @media (hover:hover){ :is(.drawer,.dock) :is(.ax-chips button,.astryx-segmented-control-item):hover{color:var(--on)} }
 :is(.drawer,.dock) :is(.ax-chips button,.astryx-segmented-control-item):disabled{opacity:.4}
 .drawer .astryx-segmented-control,.dock .astryx-segmented-control{display:flex;gap:0;padding:0;border-radius:0;overflow:visible;background:transparent;box-shadow:none;width:100%}
@@ -4028,6 +4029,8 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button::after{content:"";p
 .ax-c1-reset svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 @media (hover:hover){ .ax-c1-reset:hover{background:var(--fill-hover);color:var(--ink)} }
 .ax-c1-x > :is(.ax-c1-bar,.ax-ring){grid-area:bar}
+/* the board of placed lights: one line a light, so the dimmer stands between the name and the level, without its scale */
+.mixrow > .ax-c1-x > .ax-c1-rs,.mixrow .ax-c1-ticks{display:none} .mixrow > .ax-c1-x > .ax-c1-bar{grid-area:1/2/2/3}
 /* the bar: track, fill from the zero point (or the start), ticks every tenth, the default as a short mark above */
 .ax-c1-bar{--kr:8px;position:relative;height:44px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer;margin:0 var(--kr)}
 .ax-c1-track{position:absolute;left:0;right:0;top:21px;height:2px;background:rgba(255,255,255,.2)}
@@ -4084,7 +4087,10 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button::after{content:"";p
 .ax-ring-stop{display:none}
 
 /* the add-person button and the 인물 동선만 command: their own width, never the row's */
-.drawer .ax-host:has(+ .castpick) button:not([aria-pressed]){min-width:32px;height:32px;min-height:32px;padding:0 8px}
+.drawer .ax-host:has(+ .castpick) .ax-row{gap:4px}
+.drawer .ax-host:has(+ .castpick) button{height:36px;min-height:36px;min-width:44px;padding:0 10px;border:0;border-radius:0;box-shadow:none;background:transparent;color:var(--ink2);font-size:15px;font-weight:500}
+.drawer .ax-host:has(+ .castpick) button[aria-pressed="true"]{color:var(--on);font-weight:600;background:linear-gradient(var(--on),var(--on)) 50% 100%/calc(100% - 20px) 2px no-repeat}
+.drawer .ax-host:has(+ .castpick) button:not([aria-pressed]){margin-left:auto;border-radius:6px;background:var(--fill)}
 .drawer .ax-host:has(+ #kfAdd) button{width:auto!important;align-self:flex-start;justify-self:start}
 /* ---- touch: 44 px everywhere a finger lands ---- */
 @media (any-pointer:coarse){
@@ -4098,7 +4104,7 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button::after{content:"";p
   .app .drawer .pane .csub[data-tab="lens"]{grid-template-columns:minmax(0,1fr) auto 44px}
   .ax-c1-rs,.ax-c1-reset{width:44px;height:44px}
   .ax-c1-bar{--kr:10px}
-  .drawer .ax-host:has(+ .castpick) button:not([aria-pressed]){min-width:44px;height:44px;min-height:44px}
+  .drawer .ax-host:has(+ .castpick) button{height:44px;min-height:44px}
   .ax-c1-thumb{height:24px;margin-top:-12px}
   :is(.drawer,.sc-tool,.cform) output[role=button]{min-height:44px;display:inline-flex;align-items:center;justify-content:flex-end}
 }
@@ -4109,6 +4115,7 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button::after{content:"";p
 }
 /* phone sheet: the 35 mm line sits under the name on the value's line, so the ring and the shortcuts fit the first height */
 .app.docked .drawer .csub[data-tab="lens"] .bigval::before{grid-row:1;grid-column:1;align-self:start;margin-top:4px}
+html.simple .app.docked .drawer .csub[data-tab="lens"] .bigval::before{align-self:center;margin:0;font-size:13px}
 .app.docked .drawer .csub[data-tab="lens"] .bigval .eq{grid-row:1;grid-column:1;align-self:end;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .app.docked .drawer .csub[data-tab="lens"] #fOut,.app.docked .drawer .csub[data-tab="lens"] .bigval > .numedit{grid-row:1}
 .app.docked .drawer .csub[data-tab="lens"] > .ax-c1-x > .ax-c1-rs{grid-row:1}

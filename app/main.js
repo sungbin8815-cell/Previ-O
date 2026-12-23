@@ -781,20 +781,21 @@ function shotPlace(want = {}) { const s = cur(), k = afKey(s), sb = s[k], o = op
   commit(); return false; }
 var spMore = false; // 프로: the rare angles (버즈아이 · 웜즈아이 · 더치) wait behind ⋯
 function shotPickHtml(pro) { const sizes = SIZE_ORDER; // every size in both modes (user: 간편 모드에도 익스트림 와이드)
-  const photo = `<button type="button" data-sphoto><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>사진으로 구도</button><button type="button" data-sref aria-pressed="false" hidden>사진 겹치기</button>`;
-  if (pro) { // 프로: short names in two rows; the full name is the tooltip and the spoken name
-    const rare = ['BIRD', 'WORM'], ang = ([k, n]) => k === 'EYE' ? `<button type="button" data-sangle="${k}" aria-pressed="false" title="${n}" aria-label="${n}">아이</button>` : `<button type="button" data-sangle="${k}" aria-pressed="false">${n}</button>`;
-    return `<div class="shotpick compact" role="group" aria-label="샷 크기와 앵글"><div class="sprow spsize" data-radio="[data-ssize]" aria-label="샷 크기">${sizes.map(k => `<button type="button" data-ssize="${k}" aria-pressed="false" title="${SIZES[k].ko}" aria-label="${k} ${SIZES[k].ko}"><b>${k}</b></button>`).join('')}</div>
-    <div class="sprow" role="group" aria-label="앵글">${SHOT_ANGLES.filter(([k]) => !rare.includes(k)).map(ang).join('')}<button type="button" class="spmore" data-smore aria-expanded="false" title="다른 앵글" aria-label="다른 앵글: 버즈아이 · 웜즈아이 · 더치">⋯</button>${photo}</div>
-    <div class="sprow sprare" role="group" aria-label="다른 앵글" hidden>${SHOT_ANGLES.filter(([k]) => rare.includes(k)).map(ang).join('')}<button type="button" data-sdutch aria-pressed="false">더치</button></div></div>`; }
-  return `<div class="shotpick" role="group" aria-label="샷 크기와 앵글"><div class="sprow" data-radio="[data-ssize]" aria-label="샷 크기">${sizes.map(k => `<button type="button" data-ssize="${k}" aria-pressed="false" title="${SIZES[k].ko}"><b>${k}</b>${SIZES[k].ko}</button>`).join('')}</div>
-    <div class="sprow" data-radio="[data-sangle]" aria-label="앵글">${SHOT_ANGLES.map(([k, n]) => `<button type="button" data-sangle="${k}" aria-pressed="false">${n}</button>`).join('')}<button type="button" data-sdutch aria-pressed="false">더치</button></div>
-    <div class="sprow">${photo}</div></div>`; }
+  const row = (name, sel, btns, cls = '') => `<div class="sprow ${cls}"${cls === 'sprare' ? ' hidden' : ''}><span class="spname" aria-hidden="true">${name}</span>${cls === 'spsize' ? '<b class="spval" aria-hidden="true"></b>' : ''}<div class="spscale" ${sel ? `data-radio="${sel}"` : 'role="group"'} aria-label="${cls === 'sprare' ? '다른 앵글' : name}">${btns}</div>${cls === 'spsize' ? '<span class="spends" aria-hidden="true"><i>멀리</i><i>가까이</i></span>' : ''}</div>`;
+  const size = k => `<button type="button" data-ssize="${k}" aria-pressed="false" title="${SIZES[k].ko}" aria-label="${pro ? k + ' ' : ''}${SIZES[k].ko}">${pro ? k : SIZES[k].ko}</button>`, ang = ([k, n]) => `<button type="button" data-sangle="${k}" aria-pressed="false" title="${n}" aria-label="${n}">${n.replace(/ 레벨$/, '')}</button>`;
+  const dutch = '<button type="button" data-sdutch aria-pressed="false">더치</button>', rare = ['BIRD', 'WORM'];
+  const photo = `<div class="spphoto"><button type="button" class="btn sm" data-sphoto><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>사진으로 구도</button><button type="button" class="btn sm" data-sref aria-pressed="false" hidden>사진 겹치기</button></div>`;
+  // 프로: the sizes by their codes; the rare angles behind ⋯. 간편: every size by its name, every angle
+  return `<div class="shotpick${pro ? ' compact' : ''}" role="group" aria-label="샷 크기와 앵글">${row('샷 크기', '[data-ssize]', sizes.map(size).join(''), 'spsize')}
+    ${pro ? row('앵글', '', SHOT_ANGLES.filter(([k]) => !rare.includes(k)).map(ang).join('') + '<button type="button" class="spmore" data-smore aria-expanded="false" title="다른 앵글" aria-label="다른 앵글: 버즈아이 · 웜즈아이 · 더치">⋯</button>') + row('', '', SHOT_ANGLES.filter(([k]) => rare.includes(k)).map(ang).join('') + dutch, 'sprare')
+      : row('앵글', '[data-sangle]', SHOT_ANGLES.map(ang).join('') + dutch)}
+    ${photo}</div>`; }
 function syncShotPick() { const s = cur(); if (!s) return; let sz = null, an = null; try { sz = autoSize(s, optics(s)); an = autoAngle(s); } catch (e) {}
   syncQuick(s, sz, an);
-  document.querySelectorAll('[data-ssize]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ssize === sz));
+  document.querySelectorAll('[data-ssize]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ssize === sz)); document.querySelectorAll('.spval').forEach(b => b.textContent = sz ? SIZES[sz].ko : '');
   document.querySelectorAll('[data-sangle]').forEach(b => b.setAttribute('aria-pressed', !!an && b.dataset.sangle === an.k));
   document.querySelectorAll('[data-sdutch]').forEach(b => b.setAttribute('aria-pressed', !!an && an.dutch));
+  document.querySelectorAll('.spscale').forEach(n => { const b = n.scrollWidth > n.clientWidth + 1 && n.querySelector('[aria-pressed="true"]'); if (!b) return; const x = b.offsetLeft - n.offsetLeft, on = x + '/' + n.clientWidth; if (n.dataset.at === on) return; n.dataset.at = on; n.scrollLeft = x + b.offsetWidth / 2 - n.clientWidth / 2; });
   document.querySelectorAll('.shotpick .sprare').forEach(r => { const act = !!r.querySelector('[aria-pressed="true"]'), m = r.closest('.shotpick').querySelector('[data-smore]'); r.hidden = !(spMore || act); // the shot's own angle always shows
     if (m) { m.setAttribute('aria-expanded', String(!r.hidden)); m.classList.toggle('on', act); } }); }
 
@@ -804,7 +805,7 @@ const QB_F = [24, 35, 50, 85], QB_ANG = ['EYE', 'HIGH', 'LOW'], QB_SIZE = ['WS',
 function quickLenses() { const out = []; for (const f of QB_F) { const g = roundF(kitF(f)); if (!out.some(x => Math.abs(Math.log(x / g)) < 0.08)) out.push(g); } return out; }
 // the camera pane's title bar names the rig the shot is on; pressing it opens 장비 beside it (no trip to the far rail)
 function syncRigTag() { const b = document.querySelector('.vpopt [data-vrig]'); if (!b) return; let n = ''; try { const s = cur(), ev = shotRig(s); n = ev.r.name + (!s.rig || s.rig === 'auto' ? ' · 자동' : ''); } catch (e) {} const t = '장비 · ' + n; if (b.textContent !== t) b.textContent = t; b.setAttribute('aria-pressed', pane === 'rig'); }
-function syncQuick(s, sz, an) { syncRigTag(); const el = $('#quickBar'); if (!el) return; const show = !small() && !$('#vf').hidden && view === 'edit' && !(isPro() && pane === 'cam') /* 프로: the camera panel has the full picker, one at a time */; if (el.hidden === show) { el.hidden = !show; vsz = null; requestAnimationFrame(() => renderAll()); } if (!show) return;
+function syncQuick(s, sz, an) { syncRigTag(); const el = $('#quickBar'); if (!el) return; const show = !small() && !$('#vf').hidden && view === 'edit' && pane !== 'cam'; /* the camera panel has the full picker, one at a time */ if (el.hidden === show) { el.hidden = !show; vsz = null; requestAnimationFrame(() => renderAll()); } if (!show) return;
   const who = subjKeys(s), lens = quickLenses(), sig = who.join() + '|' + lens.join();
   if (el.dataset.sig !== sig) { el.dataset.sig = sig; vsz = null; const g = (n, h) => `<span class="qg" data-radio="button" aria-label="${n}">${h}</span>`;
     el.innerHTML = g('인물', who.map(k => `<button type="button" data-qaim="${k}" aria-pressed="false" title="${esc(castOf(k).name || k)} 바라보고 초점 맞추기">${k}</button>`).join(''))
@@ -1482,7 +1483,7 @@ function frameEvents(s) { const out = [], keys = subjKeys(s); let prev = null;
   return out; }
 // play the shot through its length: camera and people on one timeline; the HUD shows the size change and who leaves the frame
 function playShot() {
-  if (play) return stopPlay(); kfReset(); const i = state.sel, orig = cur(); if (!orig.end) return toast('이 샷은 시작과 끝이 같아요 — 무빙을 고르거나 [끝]을 편집하세요');
+  if (play) return stopPlay(); kfReset(); const i = state.sel, orig = cur(); if (!orig.end) return toast('움직임이 없는 샷이에요. 먼저 무빙을 고르세요');
   const dur = Math.max(1, orig.dur || 3) * 1000, sz0 = autoSize(shotAt(orig, 0), optics(shotAt(orig, 0))), sz1 = autoSize(shotAt(orig, 1), optics(shotAt(orig, 1)));
   play = { i, orig, view: orig, t0: performance.now(), dur, ev: frameEvents(orig), sizes: sz0 && sz1 && sz0 !== sz1 ? `${sz0} → ${sz1}` : sz0 || '' };
   const step = now => { if (!play) return; const t = clamp((now - play.t0) / dur, 0, 1);
@@ -2449,10 +2450,10 @@ function drawMove(ctx, W, H, k, s) {
     if (ZI) { arrow(ctx, W * .08, H * .08, W * .23, H * .23, hw); arrow(ctx, W * .92, H * .92, W * .77, H * .77, hw); }
     else { arrow(ctx, W * .23, H * .23, W * .08, H * .08, hw); arrow(ctx, W * .77, H * .77, W * .92, H * .92, hw); } }
   if (k === 'hand') { ctx.beginPath(); for (let x = W * .3; x <= W * .7; x += 2) { const y = H * .1 + Math.sin((x - W * .3) / (W * .4) * Math.PI * 5) * H * .025; x === W * .3 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); }
-  const label = s ? moveName(s, 'en') : (MOVES.find(x => x.k === k) || {}).en; ctx.shadowBlur = 0;
+  const lang = isPro() ? 'en' : 'ko', label = s ? moveName(s, lang) : (MOVES.find(x => x.k === k) || {})[lang]; ctx.shadowBlur = 0;
   const fs = Math.max(9, W / 45); ctx.font = `600 ${fs}px "Pretendard Variable", sans-serif`;
-  const tw = ctx.measureText(label).width; ctx.fillStyle = C.accent; ctx.fillRect(W - tw - fs * 1.4, H - fs * 2.1, tw + fs * .8, fs * 1.5);
-  ctx.fillStyle = C.sheet; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, W - tw - fs, H - fs * 1.35);
+  const tw = ctx.measureText(label).width; ctx.fillStyle = 'rgba(16,17,19,.78)'; ctx.fillRect(W - tw - fs * 1.4, H - fs * 2.1, tw + fs * .8, fs * 1.5);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, W - tw - fs, H - fs * 1.35);
   ctx.restore();
 }
 
@@ -3082,7 +3083,7 @@ function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document
     sp[0].setAttribute('aria-valuenow', Math.round(VP.split.x * 100)); sp[1].setAttribute('aria-valuenow', Math.round(VP.split.y * 100)); }
   VP.panes.forEach((q, i) => { const f = fr[i], r = R[i]; f.hidden = !r; f.classList.toggle('act', i === VP.hot); f.dataset.view = q.view;
     f.querySelectorAll('[data-vview]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vview === q.view));
-    const o = f.querySelector('.vpopt'); if (o.dataset.view !== q.view) { o.dataset.view = q.view; o.innerHTML = q.view === 'cam' ? '<button data-vshow data-pro aria-haspopup="menu" aria-expanded="false" aria-pressed="false" title="표시: 구도 가이드 · 폴스컬러">표시</button><button data-vrig title="카메라 장비 바꾸기 (장비 패널)"></button>' : '<button data-vgrid aria-pressed="true" title="바닥 그리드 보이기">그리드</button>'; syncRigTag(); syncShowBtns(); }
+    const o = f.querySelector('.vpopt'); if (o.dataset.view !== q.view) { o.dataset.view = q.view; o.innerHTML = q.view === 'cam' ? '<button data-vshow aria-haspopup="menu" aria-expanded="false" aria-pressed="false" title="화면에 겹쳐 볼 선 고르기"><span data-pro>표시</span><span data-simple>구도선</span></button><button data-vrig title="카메라 장비 바꾸기 (장비 패널)"></button>' : '<button data-vgrid aria-pressed="true" title="바닥 그리드 보이기">그리드</button>'; syncRigTag(); syncShowBtns(); }
     const g = o.querySelector('[data-vgrid]'); if (g) g.setAttribute('aria-pressed', q.grid);
     const el = q.view === 'cam' ? vf : i === VP.act ? ww : pw[k++]; q.el = el;
     if (r) vpPlace(f, r);
@@ -3214,7 +3215,7 @@ function drawWorld() {
       if (placing) drawPlaceGrid(ctx, toC, scr, placing.o, !!placing.why);
       else if (wDrag && wDrag.t === 'objmove' && wDrag.ghost) drawPlaceGrid(ctx, toC, scr, wDrag.ghost, !!wDrag.why);
       if (showHeat) drawHeatLegend(ctx);
-      if (axisOf().show || paneOn('shot', 'axis')) drawAxis(ctx, toC, scr, s);
+      if (axisOf().show) drawAxis(ctx, toC, scr, s);
       drawPaths(ctx, toC, scr); drawSetups(ctx, toC, scr); drawMarks(ctx, toC, scr); drawTape(ctx, toC, scr); drawBuild(ctx, toC, scr);
       drawHandles(ctx, toC, scr, s, SB);
     },
@@ -3325,8 +3326,9 @@ function drawAxis(ctx, toC, scr, s) {
       ctx.strokeStyle = bad ? C.warn : 'rgba(255,255,255,.75)'; ctx.lineWidth = bad ? 2 : 1.25; ctx.setLineDash([8, 6]); ctx.beginPath();
       for (let t = -R; t < L + R; t += 0.25) { const p1 = P({ x: A.x + u.x * t, z: A.z + u.z * t }), p2 = P({ x: A.x + u.x * (t + 0.25), z: A.z + u.z * (t + 0.25) }); if (p1 && p2) { ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); } }
       ctx.stroke(); ctx.setLineDash([]);
-      const lp = P({ x: B.x + u.x * Math.min(R * 0.6, 2.2), z: B.z + u.z * Math.min(R * 0.6, 2.2) });
-      if (lp) { ctx.font = '600 10.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = bad ? C.warn : SEL;
+      const cw = ctx.canvas.clientWidth, ch = ctx.canvas.clientHeight - viewCov, keep = [scr(toC({ x: s.cam.x, y: s.cam.y, z: s.cam.z })), ...subjKeys(s).map(k => P(s[k], headY(s, s[k]))), ...subjKeys(s).map(k => P(s[k], 0.4))].filter(Boolean); let lp = null, far = 0;
+      for (let t = -R; t <= L + R; t += 0.25) { const p = P({ x: A.x + u.x * t, z: A.z + u.z * t }); if (!p || p.x < 48 || p.x > cw - 48 || p.y < 72 || p.y > ch - 28) continue; const d = Math.min(160, ...keep.map(k => Math.hypot(k.x - p.x, k.y - p.y))) - Math.abs(t - L - 1.5) * 4; if (d > far) { far = d; lp = p; } }
+      if (lp && far > 40) { ctx.font = '600 10.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = bad ? C.warn : SEL;
         ctx.fillText(`180° ${ax.a}–${ax.b}${bad ? ' · 넘었어요' : ''}`, lp.x, lp.y - 4); } } }
   // eyelines: where each person looks, from eye height, 1.2 m out
   subjKeys(s).forEach(k => { const sb = s[k], y = headY(s, sb), f = sb.face * DEG, h = P({ x: sb.x + Math.sin(f) * 0.22, z: sb.z + Math.cos(f) * 0.22 }, y), e = P({ x: sb.x + Math.sin(f) * 1.3, z: sb.z + Math.cos(f) * 1.3 }, y);
@@ -3498,7 +3500,7 @@ function drawHandles(ctx, toC, scr, s, SB) {
       worldHandles.push({ t: 'face', k: key, hit: p => Math.hypot(p.x - b.x, p.y - b.y) < 13 * k ? 0 : 99, near: p => Math.hypot(p.x - b.x, p.y - b.y) / (13 * k) }); }
   });
   // the joints only while 동작 is open: otherwise a press on a person moves the person
-  if (paneOn('person', 'pose')) drawJointDots(ctx, toC, scr, s, k);
+  if (paneOn('person', 'pose') && (isPro() || foldOpen.has('joints'))) drawJointDots(ctx, toC, scr, s, k);
   drawSunAndCompass(ctx, toC, scr);
   // crane: a tap on the arm takes it in hand; then the ring at the tip swings it, the arc booms it, the arrow runs a telescopic arm in and out
   const rev = shotRig(s), cg = isCrane(rev.r) && rev.geo && rev.geo.pivot ? rev.geo : null;
@@ -3661,6 +3663,7 @@ $('#craneBar').addEventListener('click', e => { const b = e.target.closest('butt
 let inspKey = null;
 function autoInspect() { if (!(wide.matches || inspOn()) || view !== 'edit' || placing) return; const key = selObj ? selObj.id : camSel ? 'cam' : ''; if (key === inspKey) return; inspKey = key;
   const want = selObj ? (selObj.kind === 'light' ? 'light' : selObj.kind === 'subj' ? 'person' : 'set') : camSel ? 'cam' : null; if (want && pane !== want) openPane(want); else if (!pane) openPane('cam'); inspSelect(); }
+const foldOpen = new Set(); // folds in the panels that stay as they were left while the panel is drawn anew
 let poseK = 'A', posePart = 'aR', poseSig = '';
 function poseVals(o, part) { const r = o.rig || {}, pose = o.pose || 'stand';
   if (!limbPart(part)) return POSE_PARTS[part].rows.map(([k]) => r[k] || 0);
@@ -3672,20 +3675,22 @@ function poseClear(o, part) { if (!o.rig) return; const r = { ...o.rig }; if (li
   if (Object.keys(r).length) o.rig = r; else delete o.rig; }
 function syncPose() { const box = $('#poseBody'); if (!box || pane !== 'person') return;
   const { s, k, o, c } = poseWho(), dog = c.who === 'dog', pose = o.pose || 'stand', keys = subjKeys(s); if (!POSE_PARTS[posePart]) posePart = 'aR';
-  const sig = [s.id, keys.join(''), k, pose, o.expr || '', dog, posePart, RIG_KEYS.map(x => posePartDone(o, x[0] === 'h' || x === 'tw' || x === 'lb' || x === 'sb' ? (x[0] === 'h' ? 'head' : 'torso') : x) ? 1 : 0).join('')].join('|');
+  const sig = [s.id, keys.join(''), k, pose, o.expr || '', dog, isPro(), posePart, RIG_KEYS.map(x => posePartDone(o, x[0] === 'h' || x === 'tw' || x === 'lb' || x === 'sb' ? (x[0] === 'h' ? 'head' : 'torso') : x) ? 1 : 0).join('')].join('|');
   const vals = dog ? [] : poseVals(o, posePart);
   if (sig === poseSig) { box.querySelectorAll('input[data-jk]').forEach(el => { const v = vals[+el.dataset.jk]; if (document.activeElement !== el && +el.value !== v) el.value = v; const out = el.nextElementSibling; if (out) out.textContent = `${Math.round(+el.value)}°`; }); return; }
   poseSig = sig;
   const who = `<div class="lh"><span class="mini">인물</span><div class="seg kr posewho" role="group" aria-label="움직일 인물">${keys.map(x => `<button data-pk="${x}" aria-pressed="${x === k}">${esc(castLabel(x))}</button>`).join('')}</div></div>`;
-  const poses = `<div class="lh"><span class="mini">자세</span><div class="seg kr" role="group" aria-label="자세">${Object.entries(POSES).filter(([p]) => !dog || p === 'stand' || p === 'sit').map(([p, v]) => `<button data-ppose="${p}" aria-pressed="${pose === p}">${v.name}</button>`).join('')}</div></div>`;
-  if (dog) { box.innerHTML = who + poses + '<p class="sum">강아지는 자세만 고를 수 있어요.</p>'; return; }
+  const poses = `<div class="addgrid thumbs picrow poserow" role="group" aria-label="자세">${Object.entries(POSES).filter(([p]) => !dog || p === 'stand' || p === 'sit').map(([p, v]) => `<button type="button" data-ppose="${p}" aria-pressed="${pose === p}"><i class="pthumb" data-pic="p_${dog ? 'dog_' : ''}${p}" aria-hidden="true"></i><b>${v.name}</b></button>`).join('')}</div>`;
+  const show = () => { box.querySelectorAll('[data-pic]').forEach(el => picInto(el, el.dataset.pic, () => '')); const r = box.querySelector('.poserow'), on = r && r.querySelector('[aria-pressed="true"]'); if (on && r.scrollWidth > r.clientWidth) r.scrollLeft = on.offsetLeft - (r.clientWidth - on.offsetWidth) / 2; };
+  if (dog) { box.innerHTML = who + poses + '<p class="sum">강아지는 자세만 고를 수 있어요.</p>'; show(); return; }
   const face = `<div class="lh"><span class="mini">표정</span><div class="seg kr" role="group" aria-label="표정">${Object.entries(EXPRS).map(([x, n]) => `<button data-pexpr="${x}" aria-pressed="${(o.expr || EXPR0) === x}">${n}</button>`).join('')}</div></div>`;
   const P = POSE_PARTS[posePart], map = `<div class="bodymap" role="group" aria-label="움직일 부위">
       <svg viewBox="0 0 100 160" aria-hidden="true"><ellipse cx="50" cy="15" rx="9" ry="11"/><path d="M50 27v6M33 36h34l-4 28H37zM39 66h22l3 16H36zM34 38l-9 24-3 22M66 38l9 24 3 22M43 82l-3 34-1 34M57 82l3 34 1 34"/></svg>
       ${Object.keys(POSE_PARTS).map(p => `<button type="button" class="jdot${posePartDone(o, p) ? ' set' : ''}" data-part="${p}" aria-pressed="${posePart === p}" aria-label="${POSE_PARTS[p].name}" style="left:${POSE_MAP[p][0]}%;top:${POSE_MAP[p][1]}%"></button>`).join('')}</div>`;
   const rows = P.rows.map(([, lab, min, max], i) => `<div class="lh"><span class="mini">${lab}</span><input type="range" data-jk="${i}" min="${min}" max="${max}" step="1" value="${vals[i]}" aria-label="${P.name} ${lab}" data-plain><output>${Math.round(vals[i])}°</output></div>`).join('');
-  box.innerHTML = who + `<div class="jgrid">${map}<div class="jside"><div class="jhead"><b>${P.name}</b><button class="btn sm ghost" data-pclear ${posePartDone(o, posePart) ? '' : 'disabled'}>되돌리기</button></div>${rows}</div></div>` + poses + face
-    + `<div class="jfoot"><button class="btn sm ghost" data-pclearall ${rigOf(o) ? '' : 'disabled'}>모든 관절 되돌리기</button></div>`; }
+  const joints = `<div class="jgrid">${map}<div class="jside"><div class="jhead"><b>${P.name}</b><button class="btn sm ghost" data-pclear ${posePartDone(o, posePart) ? '' : 'disabled'}>되돌리기</button></div>${rows}</div></div>
+    <div class="jfoot"><button class="btn sm ghost" data-pclearall ${rigOf(o) ? '' : 'disabled'}>모든 관절 되돌리기</button></div>`;
+  box.innerHTML = who + poses + face + (isPro() ? joints : `<details class="fold" data-keep="joints"${foldOpen.has('joints') ? ' open' : ''}><summary>관절로 세밀하게</summary>${joints}</details>`); show(); }
 $('#poseBody').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const { o } = poseWho();
   if (b.dataset.pk) { poseK = b.dataset.pk; selObj = { id: 'SUBJ_' + poseK, kind: 'subj', k: poseK }; syncBars(); renderAll(); return; }
   if (b.dataset.part) { posePart = b.dataset.part; poseSig = ''; syncPose(); renderWorld(); return; }
@@ -3717,7 +3722,7 @@ function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget(
     $('#oRotL').disabled = $('#oRotR').disabled = !!(isP && WALLED[o.type] && roomInfo()); ob.style.bottom = $('#app').classList.contains('vpm') ? '' : (cb.offsetHeight + 22) + 'px'; } // three views place it by the pane (app.css)
   // on a phone the person's joystick sits just above the object bar (and its pose row), never on top of them
   const mp = $('#movePad'); mp.style.bottom = small() && mk && !mp.hidden && !ob.hidden && !$('#app').classList.contains('vpm') ? (ob.offsetHeight + (parseFloat(ob.style.bottom) || 12) + 8) + 'px' : '';
-  $('#pip').classList.toggle('dim', !pb.hidden || build.on || (small() && !ob.hidden)); }
+  $('#pip').classList.toggle('dim', !phone.matches && (!pb.hidden || build.on || (small() && !ob.hidden))); } // held upright, the small picture stands up where nothing covers it
 $('#pRotL').onclick = () => rotPlace(-90); $('#pRotR').onclick = () => rotPlace(90); $('#pOk').onclick = confirmPlace; $('#pCancel').onclick = cancelPlace;
 $('#oRotL').onclick = () => rotObj(-90); $('#oRotR').onclick = () => rotObj(90);
 $('#oMove').onclick = () => { const o = selObj && findObj(selObj.id); if (o) startPlace(o.type, o); };
@@ -4042,9 +4047,9 @@ function syncKfBar() {
   hud.hidden = !hud.textContent; if (mode !== 'mon') bar.style.top = '';
 }
 $('#kfSeg').addEventListener('click', e => { const b = e.target.closest('[data-kf]'); if (!b) return; setKf(b.dataset.kf); selObj = selObj && selObj.kind === 'subj' ? selObj : null; renderAll(); if (mode !== 'mon') renderWorld();
-  if (b.dataset.kf === 'end') toast('끝 위치를 편집해요 — 카메라·인물을 옮기면 끝 키프레임에 기록돼요'); });
+  if (b.dataset.kf === 'end') toast('지금 옮기면 끝 위치가 바뀌어요'); });
 $('#playBtn').onclick = () => playShot();
-$('#kfAdd').onclick = () => { const s = cur(); if (!s.end) s.end = autoEnd(s, s.move) || endFrom(s); setKf('end'); changed(true, true); toast('끝 위치를 만들었어요 — [끝]에서 인물을 옮기고 ▶로 확인하세요'); };
+$('#kfAdd').onclick = () => { const s = cur(); if (!s.end) s.end = autoEnd(s, s.move) || endFrom(s); setKf('end'); changed(true, true); toast('끝 위치가 생겼어요. 인물을 도착할 곳으로 옮기세요'); };
 /* ---------- monitor ---------- */
 // upright phone, from the top: the view switch, one line of readouts, the picture, and the control band (pad · guide buttons · height). With a
 // sheet open the band is gone, and the picture goes up only as far as the sheet makes it
@@ -4065,14 +4070,14 @@ function sizeView() {
   if (phone.matches) return sizeViewPhone(st, cv, dh, asp, dpr);
   // the frame is as large as the stage allows at the shot's aspect ratio; the controls float over the edges
   // the readouts (shot, lens, focus, depth of field…) run in a strip above and one below the picture, never on it: keep room for both
-  const hudH = 25 + 19; // status line above + readout line below
+  const hudH = 25 + (isPro() ? 19 : 0); // status line above + readout line below (프로)
   // the quick shot row sits under the picture, never on it: the picture gives up the room it takes
   const qb = $('#quickBar'), qbH = qb && !qb.hidden ? qb.offsetHeight + 10 : 0; st.style.paddingBottom = qbH ? qbH + 'px' : '';
   const maxW = st.clientWidth - 16, maxH = st.clientHeight - 16 - hudH - qbH;
   // with false colour on, keep a gutter on each side wide enough for its key, so the key never sits on the picture
   const fcPad = showFC ? 2 * 84 : 0;
   let W = Math.min(maxW, st.clientWidth - fcPad), H = W / asp; if (H > maxH) { H = maxH; W = H * asp; }
-  const lift = (19 - 25) / 2; // a taller line above than below: shift so the picture stays centred between them
+  const lift = (hudH - 50) / 2; // a taller line above than below: shift so the picture stays centred between them
     W = Math.floor(Math.max(80, W)); H = Math.floor(Math.max(50, H));
   cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; $('#vfbox').style.width = W + 'px';
   $('#vfbox').style.transform = `translateY(${-lift}px)`;
@@ -4224,7 +4229,7 @@ async function vcamToggle() { if (vcam.on) { vcam.on = false; removeEventListene
   catch (e) { toast('이 브라우저에서는 동작 센서를 쓸 수 없어요'); return; }
   vcam.on = true; vcam.base = null; addEventListener('deviceorientation', onPhoneTurn); $('#gVcam').setAttribute('aria-pressed', 'true');
   toast('폰을 돌려 구도를 잡아 보세요. 다시 누르면 고정돼요');
-  setTimeout(() => { if (vcam.on && !vcam.base) { vcamToggle(); toast('동작 센서 신호가 없어요 — 폰에서 다시 해 보세요'); } }, 1500); }
+  setTimeout(() => { if (vcam.on && !vcam.base) { vcamToggle(); toast('동작 센서 신호가 없어요. 휴대폰에서 해 보세요'); } }, 1500); }
 $('#gVcam').onclick = vcamToggle;
 // 바닥 조도 히트맵 (프로): how much light reaches the floor, in the 3D and top views; switched in 조명 › 배치된 조명
 function syncHeatBtn() { const b = $('#heatBtn'); if (b) b.setAttribute('aria-pressed', showHeat); }
@@ -4323,7 +4328,7 @@ $('#kitSel').addEventListener('change', e => { if (!KITS.some(k => k.id === e.ta
   if (k.sq) state.squeeze = k.sq; else if (prev.sq) state.squeeze = 1;
   state.shots.forEach(s => { s.f = roundF(kitF(s.f, k)); s.N = Math.max(s.N, maxT(k, s.f)); });
   buildTicks(); vsz = null; changed(true, true);
-  toast(k.id === 'free' ? '키트 없이 초점거리를 자유롭게 고릅니다' : `${k.name} — 모든 샷을 가장 가까운 초점거리로 맞췄어요${k.sq ? ` · 아나모픽 ${k.sq}x 스퀴즈 적용` : ''}`); });
+  toast(k.id === 'free' ? '키트 없이 초점거리를 자유롭게 고릅니다' : `${k.name} · 샷마다 가장 가까운 초점거리로 바꿨어요${k.sq ? ` · 아나모픽 ${k.sq}x 스퀴즈 적용` : ''}`); });
 document.addEventListener('input', e => { if (e.target.type === 'range') rangeFill(e.target); }, true);
 $('#nRuler').addEventListener('click', e => { const b = e.target.closest('[data-ni]'); if (!b) return; const s = cur(); s.N = stopsFor(s)[+b.dataset.ni]; changed(true); });
 $('#stopSeg').addEventListener('click', e => { const b = e.target.closest('[data-stop]'); if (!b) return; state.freeStop = b.dataset.stop; changed(true, true); });
@@ -4375,6 +4380,7 @@ function syncExposure() {
       $('#isoSeg').innerHTML = list.map(v => `<button data-iso="${v}" class="${info.native.includes(v) ? 'nat' : ''}" title="${info.native.includes(v) ? '기준 감도' : ''}">${v}</button>`).join(''); }
     $('#isoLab').textContent = info.ei ? 'EI' : 'ISO'; }
   mark('#isoSeg', 'iso', s.iso ?? 800); mark('#shSeg', 'sh', s.shutter ?? 180); mark('#ndSeg', 'nd', s.nd ?? 0); mark('#wbSeg', 'wb', s.wb || 5600);
+  if (!evAim.has(s.id)) evAim.set(s.id, Math.abs(fl.ev) <= 1.2 ? fl.ev : 0);
   const ev = fl.ev, tFit = s.N * Math.pow(2, ev / 2), kmax = maxT(KIT(), s.f), m = $('#expMeter');
   m.textContent = Math.abs(ev) < 0.3 ? '노출 적정' : `노출 ${ev > 0 ? '+' : ''}${fmt(ev, 1)}스톱 · 적정 ${stopTxt(fmt(Math.max(tFit, kmax), 1))}${tFit < kmax ? ' (렌즈 한계)' : ''}`;
   m.className = Math.abs(ev) > 2 ? 'warn-t' : Math.abs(ev) < 0.3 ? 'ok-t' : '';
@@ -4527,14 +4533,14 @@ $('#fxAdd').addEventListener('click', e => {
   const a = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z) - 45 * DEG, fx = FIX(b.dataset.fx);
   const l = { id: 'L' + Date.now().toString(36), fx: fx.id, mod: modsFor(fx)[0], x: +(sb.x + Math.sin(a) * 2.5).toFixed(2), y: { bulb: 1.0, street: 3.9 }[fixKind(fx.id)] || 2.2, z: +(sb.z + Math.cos(a) * 2.5).toFixed(2), track: null, dim: 0.5, pan: 0, tilt: -20 }; const aims = !/^(bulb|street)$/.test(fixKind(fx.id)); if (aims) aimLight(l, s, k); else if (fixKind(fx.id) === 'street') { l.tilt = -89; l.dim = 1; }
   lightSpot(l, s, sb, k, aims || undefined); shotLights().push(l); selObj = { id: l.id, kind: 'light' }; changed(true, true); topShow(l); toast(`${josa(fx.name, '을', '를')} 놓았어요. 3D 세트에서 끌어 옮기세요`); });
-$('#fxSimple').innerHTML = `<div class="addgrid simple thumbs">${SIMPLE_LIGHTS.map(x => `<button data-lrole="${x.k}">${x.fx ? `<i class="pthumb" data-lpic="${x.fx}" data-lmod="${x.mod || ''}" aria-hidden="true"></i>` : '<i class="pthumb sunpic" aria-hidden="true">☀</i>'}<span><b>${x.name}</b><small>${x.desc}</small></span></button>`).join('')}</div>`;
+$('#fxSimple').innerHTML = `<div class="sechd" id="fxSimpleHd">조명 추가</div><div class="addgrid simple thumbs picrow" role="group" aria-labelledby="fxSimpleHd">${SIMPLE_LIGHTS.map(x => `<button data-lrole="${x.k}" aria-label="${x.name}: ${x.desc}">${x.fx ? `<i class="pthumb" data-lpic="${x.fx}" data-lmod="${x.mod || ''}" aria-hidden="true"></i>` : '<i class="pthumb sunpic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.4M12 18.600v2.400M3 12h2.400M18.600 12H21M5.600 5.600l1.700 1.700M16.700 16.700l1.700 1.700M5.600 18.400l1.700-1.700M16.700 7.300l1.700-1.700"/></svg></i>'}<b>${x.name}</b></button>`).join('')}</div>`;
 paintPics($('#fxSimple'));
 $('#fxSimple').addEventListener('click', e => { const b = e.target.closest('[data-lrole]'); if (!b) return; const x = SIMPLE_LIGHTS.find(v => v.k === b.dataset.lrole);
-  if (x.k === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요. 시간 · 날씨 탭에서 바꿔 보세요'); return; }
+  if (x.k === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요. 시간 · 날씨에서 바꿔 보세요'); return; }
   const s = cur(), k = afKey(s), sb = s[k], a = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z) + x.ang * DEG, fx = FIX(x.fx);
   const l = { id: 'L' + Date.now().toString(36), fx: fx.id, role: x.k, mod: x.mod || modsFor(fx)[0], x: +(sb.x + Math.sin(a) * x.dist).toFixed(2), y: x.y, z: +(sb.z + Math.cos(a) * x.dist).toFixed(2), track: null, dim: x.dim, pan: 0, tilt: -20 }; if (!x.free) aimLight(l, s, k);
   if (x.free) { const la = lookAngles(l, { x: sb.x, y: 1.2, z: sb.z }); l.pan = +la.pan.toFixed(1); l.tilt = +la.tilt.toFixed(1); if (x.k === 'bg') { l.pan = +wrap180(l.pan + 180).toFixed(1); l.tilt = 0; } }
-  lightSpot(l, s, sb, k, x.k === 'bg' ? null : !x.free); shotLights().push(l); selObj = { id: l.id, kind: 'light' }; changed(true, true); topShow(l); toast(`${josa(x.name, '을', '를')} 놓았어요. 3D에서 끌어 옮기세요`); });
+  lightSpot(l, s, sb, k, x.k === 'bg' ? null : !x.free); shotLights().push(l); selObj = { id: l.id, kind: 'light' }; changed(true, true); topShow(l); toast(`${josa(x.name, '을', '를')} 놓았어요 · ${x.desc}`); });
 // a new light never lands on one already there: it swings round the subject in 30° steps until it stands clear
 function lightSpot(l, s, sb, k, aim) { const taken = () => shotLights(s).some(o => Math.hypot(o.x - l.x, o.z - l.z) < 0.6); if (!taken()) return;
   const r = Math.hypot(l.x - sb.x, l.z - sb.z) || 2.5, a0 = Math.atan2(l.x - sb.x, l.z - sb.z);
@@ -4553,7 +4559,7 @@ function addGrip(id) { const g = { id: 'G' + Date.now().toString(36), fx: id }; 
   toast(`${josa(GRIPS[id].name, '을', '를')} 세웠어요. 3D에서 끌어 옮기세요`); }
 // empty lists offer the way to add something
 document.addEventListener('click', e => { const g = e.target.closest('[data-goadd]'); if (g) paneTab(g.dataset.goadd, 'add'); });
-$('#lightList').addEventListener('click', e => { const b = e.target.closest('button:not([data-goadd])'); if (b) { selObj = { id: b.dataset.id, kind: 'light' }; syncSet(); syncBars(); renderWorld(); } });
+$('#lightList').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) { selObj = { id: b.dataset.id, kind: 'light' }; lightPage = b.dataset.id; syncSet(); syncBars(); renderWorld(); } });
 $('#propList').addEventListener('click', e => { const b = e.target.closest('button:not([data-goadd])'); if (b) { selObj = { id: b.dataset.id, kind: 'prop' }; syncSet(); syncBars(); renderWorld(); } });
 $('#roomSeg').innerHTML = [0, 3, 5, 10, 15, 20, 30].map(v => `<button data-py="${v}">${v ? v + '평' : '없음 (야외)'}</button>`).join('');
 $('#ceilSeg').innerHTML = [2.4, 2.7, 3.0, 3.6, 4.5].map(v => `<button data-h="${v}">${v}m</button>`).join('');
@@ -4607,6 +4613,8 @@ groupTabs($('#propAdd'));
 // the search box over the catalogue: typing lists every group's pieces that fit (Korean, initial sounds, the English names)
 const propItems = PROP_GROUPS.flatMap(([g, ids]) => ids.map(k => ({ id: k, b: g, f: [PROPS[k].name, (EN_PROP[k] || '').replace(/^(an?|the) /, ''), g, k], cho: PROPS[k].name })));
 const propHead = pkHead({ id: 'propRes', noun: '가구', hint: '가구 찾기 · 소파, desk' }); propHead.id = 'propFind'; $('#propAdd').before(propHead);
+propHead.querySelector('.pkfind').insertAdjacentHTML('afterend', '<button type="button" class="pkside liteonly" id="propPlaced" hidden>놓은 가구 <b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg></button>');
+$('#propPlaced').onclick = () => { selObj = null; paneTab('set', 'props'); syncSet(); syncBars(); renderWorld(); }; document.querySelector('[data-toadd]').onclick = () => paneTab('set', 'add');
 let propQ = '', propShow = 80;
 const propNav = pkNav(propHead.querySelector('.pkq'), { box: $('#propAdd'), head: propHead, grid: () => true, more: () => { if (!propQ.trim()) return false; const n = propShow; propShow += 80; propFind(true); return propShow > n; } });
 function propFind(keep) { const box = $('#propAdd'), res = $('#propRes'), foot = box.querySelector('.pkresfoot'), q = propQ.trim(); box.classList.toggle('searching', !!q); res.hidden = !q;
@@ -4637,9 +4645,9 @@ let editLock = null; // the edit pane whose slider is being dragged is not rebui
     const k = el.dataset.k, v = +el.value, pct = ['dim', 'sx', 'sd', 'sh'].includes(k), MK = { mx: 'sx', md: 'sd', mh: 'sh' }[k]; editLock = id;
     if (MK) { o[MK] = v; el.nextElementSibling.textContent = fmt(v, 2) + 'm'; changed(false); return; } o[k] = pct ? v / 100 : v;
     el.nextElementSibling.textContent = k === 'hour' ? hhmm(v) : k === 'month' ? v + '월' : v + ({ dim: '%', sx: '%', sd: '%', sh: '%', y: 'm', K: 'K', ww: 'm', wh: 'm', sat: '%', sill: 'm', dw: 'm', dh: 'm' }[k] || '°'); changed(false); });
-  $(id).addEventListener('change', e => { if (e.target.closest('[data-k]')) { editLock = null; changed(true); } });
+  $(id).addEventListener('change', e => { const el = e.target.closest('[data-k]'); if (el) { editLock = null; if (el.dataset.k === 'dim') dimmed = true; changed(true); } });
   $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !selObj) return;
-    if (b.hasAttribute('data-back')) { selObj = null; syncSet(); syncBars(); renderWorld(); return; } const o = findObj(selObj.id); if (!o) return; const d = b.dataset;
+    if (b.hasAttribute('data-back')) { selObj = null; lightPage = ''; syncSet(); syncBars(); renderWorld(); return; } const o = findObj(selObj.id); if (!o) return; const d = b.dataset;
     if (d.del && selObj.id === 'SUN') { state.set.sun.on = false; selObj = null; changed(true, true); return; }
     if (d.season) o.month = +d.season; if (d.wx) o.wx = d.wx;
     if (d.tod) setTod(state.set, { rise: 'dawn' }[d.tod] || d.tod);
@@ -4651,6 +4659,25 @@ let editLock = null; // the edit pane whose slider is being dragged is not rebui
     if (d.snap) snapPlace(o, { x: o.x, z: o.z });
     changed(true, true); });
 });
+const BACK_BTN = '<button class="btn sm ghost" data-back aria-label="목록으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg><span class="labpro">목록</span></button>';
+// folds inside a page that is redrawn on every change remember that they are open
+$('#drawer').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.keep; if (!k) return; foldOpen[e.target.open ? 'add' : 'delete'](k); if (k === 'joints') renderWorld(); }, true);
+const PROP_NONE = '<div class="empty"><b>아직 가구가 없어요</b><button class="btn sm" data-goadd="set">가구 추가</button></div>';
+// 간편: the placed lights as a dimmer board. A row for each light: its colour and name (they open its page), its dimmer, its level.
+// The rows stay where they are while a dimmer is held; only their values are written
+let mixSig = '', lightPage = '';
+const lightDot = li => FIX(li.l.fx).rgb && li.l.cmode === 'rgb' || GELS[li.l.gel] && GELS[li.l.gel].t ? lightCss(li.col) : kelvinCss(li.K);
+function syncMix(L, sn, se) { const box = $('#lightList'), tot = {}, nth = {}, sel = selObj && selObj.kind === 'light' ? selObj.id : '';
+  const rows = [...(sn.on ? [{ id: 'SUN', name: '햇빛', css: kelvinCss(se.sunK), txt: hhmm(sn.hour) }] : []),
+    ...L.lights.map(li => ({ id: li.l.id, name: lightLabel(li.l), css: lightDot(li), v: Math.round((li.l.dim ?? 1) * 100) })),
+    ...L.grips.map(g => ({ id: g.id, name: GRIPS[g.fx].name, css: { silk: '#e8e8e4', net: '#555', flag: '#111' }[GRIPS[g.fx].kind], txt: '' }))];
+  rows.forEach(r => tot[r.name] = (tot[r.name] || 0) + 1); rows.forEach(r => { const n = r.name; if (tot[n] > 1) r.name = `${n} ${nth[n] = (nth[n] || 0) + 1}`; });
+  const sig = 'm' + rows.map(r => r.id + ':' + r.name + (r.v === undefined ? '-' : '')).join('|');
+  if (sig !== mixSig) { mixSig = sig; box.innerHTML = rows.length ? `<div class="sechd">놓은 조명</div>` + rows.map(r => `<div class="mixrow" data-id="${r.id}"><button type="button" class="mixname" data-id="${r.id}" aria-pressed="false"><i class="sw"></i><b>${r.name}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg></button>${r.v === undefined ? '' : `<input type="range" data-ldim="${r.id}" min="1" max="100" step="1" value="${r.v}" aria-label="${r.name} 밝기">`}<output></output></div>`).join('') : '<p class="sum mixnone">위에서 골라 놓으면 여기서 밝기를 조절해요.</p>'; }
+  rows.forEach(r => { const row = box.querySelector(`.mixrow[data-id="${CSS.escape(r.id)}"]`), i = row.querySelector('input'), o = row.querySelector('output'), t = r.v === undefined ? r.txt : r.v + '%';
+    row.querySelector('i').style.background = r.css; row.querySelector('.mixname').setAttribute('aria-pressed', sel === r.id); if (i && +i.value !== r.v) i.value = r.v; if (o.textContent !== t) o.textContent = t; }); }
+$('#lightList').addEventListener('input', e => { const el = e.target.closest('[data-ldim]'), l = el && shotLights().find(x => x.id === el.dataset.ldim); if (!l) return; l.dim = +el.value / 100; el.nextElementSibling.textContent = el.value + '%'; changed(false); });
+$('#lightList').addEventListener('change', e => { if (e.target.closest('[data-ldim]')) { dimmed = true; changed(true); } });
 let lastSel = null;
 function syncSet() {
   const s = cur(), set = state.set;
@@ -4671,21 +4698,21 @@ function syncSet() {
   { const t = todOf(set), sn = set.sun; document.querySelectorAll('#todSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tod === t));
     document.querySelectorAll('#wxSeg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.wx === (sn.wx || 'clear')); b.disabled = !sn.on; });
     document.querySelectorAll('#seasonSeg button').forEach(b => b.setAttribute('aria-pressed', SEASONS.find(x => x[2] === +b.dataset.m)[2] === SEASONS.reduce((m, x) => Math.abs(x[2] - sn.month) < Math.abs(m - sn.month) ? x[2] : m, 99)));
-    $('#todSum').textContent = sn.on ? `해 ${hhmm(sn.hour)} · 고도 ${fmt(sunPos(sn.month, sn.hour).el, 0)}°` : t === 'night' ? '밤' : '자연광 없음'; }
+    $('#todSum').textContent = sn.on ? `해 ${hhmm(sn.hour)} · 고도 ${fmt(sunPos(sn.month, sn.hour).el, 0)}°` : { night: '해가 진 밤이에요', studio: '햇빛도 하늘빛도 들어오지 않아요' }[t] || '하늘빛만 들어와요 · 햇빛은 꺼져 있어요'; }
   const L = lightCtx(s);
   const sn = set.sun, se = sn.on ? sunEnv(sn) : null;
-  $('#lightList').innerHTML = (sn.on ? `<button data-id="SUN" aria-pressed="${!!selObj && selObj.id === 'SUN'}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${kelvinCss(se.sunK)}"></i>햇빛</span><span>${sn.month}월 ${hhmm(sn.hour)} · 고도 ${fmt(se.el, 0)}° · ${se.el > 0 ? se.sunK + 'K' : '해 짐'}</span></button>` : '') + L.grips.map(g => `<button data-id="${g.id}" aria-pressed="${!!selObj && selObj.id === g.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${{ silk: '#e8e8e4', net: '#555', flag: '#111' }[GRIPS[g.fx].kind]}"></i>${GRIPS[g.fx].name}</span><span>그립 · 높이 ${fmt(g.y, 1)}m</span></button>`).join('') + L.lights.map(li => `<button data-id="${li.l.id}" aria-pressed="${!!selObj && selObj.id === li.l.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${FIX(li.l.fx).rgb && li.l.cmode === 'rgb' || GELS[li.l.gel] && GELS[li.l.gel].t ? lightCss(li.col) : kelvinCss(li.K)}"></i>${lightLabel(li.l)}</span><span>${Math.round((li.l.dim ?? 1) * 100)}% · ${FIX(li.l.fx).rgb && li.l.cmode === 'rgb' ? 'RGB ' + Math.round(li.l.hue ?? 0) + '°' : GELS[li.l.gel] && GELS[li.l.gel].t ? GELS[li.l.gel].name : li.K + 'K'} · ${(modOf(li.l) || { name: fixKind(li.l.fx) === 'leko' ? '패턴 ' + GOBOS[li.l.gobo || 'win'] : '맨 전구' }).name}</span></button>`).join('') || (sn.on ? '' : '<div class="empty"><b>아직 조명이 없어요</b><button class="btn sm" data-goadd="light">조명 추가</button></div>');
+  if (isPro()) { mixSig = ''; $('#lightList').innerHTML = (sn.on ? `<button data-id="SUN" aria-pressed="${!!selObj && selObj.id === 'SUN'}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${kelvinCss(se.sunK)}"></i>햇빛</span><span>${sn.month}월 ${hhmm(sn.hour)} · 고도 ${fmt(se.el, 0)}° · ${se.el > 0 ? se.sunK + 'K' : '해 짐'}</span></button>` : '') + L.grips.map(g => `<button data-id="${g.id}" aria-pressed="${!!selObj && selObj.id === g.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${{ silk: '#e8e8e4', net: '#555', flag: '#111' }[GRIPS[g.fx].kind]}"></i>${GRIPS[g.fx].name}</span><span>그립 · 높이 ${fmt(g.y, 1)}m</span></button>`).join('') + L.lights.map(li => `<button data-id="${li.l.id}" aria-pressed="${!!selObj && selObj.id === li.l.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${lightDot(li)}"></i>${lightLabel(li.l)}</span><span>${Math.round((li.l.dim ?? 1) * 100)}% · ${FIX(li.l.fx).rgb && li.l.cmode === 'rgb' ? 'RGB ' + Math.round(li.l.hue ?? 0) + '°' : GELS[li.l.gel] && GELS[li.l.gel].t ? GELS[li.l.gel].name : li.K + 'K'} · ${(modOf(li.l) || { name: fixKind(li.l.fx) === 'leko' ? '패턴 ' + GOBOS[li.l.gobo || 'win'] : '맨 전구' }).name}</span></button>`).join('') || (sn.on ? '' : '<div class="empty"><b>아직 조명이 없어요</b><button class="btn sm" data-goadd="light">조명 추가</button></div>'); } else syncMix(L, sn, se);
 
-  const sl = selObj && selObj.kind === 'light' && shotLights(s).find(l => l.id === selObj.id);
-  if (editLock === '#lightEdit') {} else if (selObj && selObj.id === 'SUN' && sn.on) { const p = se.pos, L0 = lux(irr(L, { x: s.A.x, y: 0, z: s.A.z }, UP, null));
-    $('#lightEdit').innerHTML = `<div class="edit sunedit"><h4>${'<button class="btn sm ghost" data-back>← 목록</button>'}햇빛</h4>
+  const page = !liteOn() || !!selObj && selObj.id === lightPage, sl = page && selObj && selObj.kind === 'light' && shotLights(s).find(l => l.id === selObj.id);
+  if (editLock === '#lightEdit') {} else if (page && selObj && selObj.id === 'SUN' && sn.on) { const p = se.pos, L0 = lux(irr(L, { x: s.A.x, y: 0, z: s.A.z }, UP, null));
+    $('#lightEdit').innerHTML = `<div class="edit sunedit"><h4>${BACK_BTN}햇빛</h4>
       ${rangeRow('month', '월', 1, 12, 1, sn.month, sn.month + '월')}
       ${rangeRow('hour', '시각', 4, 21, 1 / 12, sn.hour, hhmm(sn.hour))}
       <div class="lh"><span>날씨</span><div class="seg kr">${Object.entries(WEATHER).map(([k, n]) => `<button data-wx="${k}" aria-pressed="${(sn.wx || 'clear') === k}">${n}</button>`).join('')}</div></div>
       ${rangeRow('north', '북쪽', 0, 345, 15, sn.north || 0, (sn.north || 0) + '°', 0)}
       <div class="row"><button class="btn sm warn" data-del="1">햇빛 끄기</button></div></div>`; }
   else if (sl && isGrip(sl)) { const G = GRIPS[sl.fx], li = L.lights.find(x => x.cuts.includes(sl.id));
-    $('#lightEdit').innerHTML = `<div class="edit"><h4><button class="btn sm ghost" data-back>← 목록</button>${G.name}</h4>
+    $('#lightEdit').innerHTML = `<div class="edit"><h4>${BACK_BTN}${G.name}</h4>
       ${rangeRow('y', '높이', 0.3, 6, 0.05, sl.y, fmt(sl.y, 2) + 'm')}
       <div class="xrow"><label>팬</label><input type="range" data-k="pan" min="-180" max="180" step="1" value="${sl.pan || 0}" aria-label="팬"><output>${Math.round(sl.pan || 0)}°</output></div><div class="xrow"><label>틸트</label><input type="range" data-k="tilt" min="-90" max="90" step="1" value="${sl.tilt || 0}" aria-label="틸트"><output>${Math.round(sl.tilt || 0)}°</output></div>
       <div class="row"><button class="btn sm" data-gripfit="1">조명과 인물 사이로</button></div>
@@ -4693,18 +4720,18 @@ function syncSet() {
         : `${fixName(li.l.fx).replace(/ \(.*\)/, '')} 빛을 ${G.kind === 'silk' ? '−1스톱 · 확산' : G.t < 0.6 ? '−1스톱' : '−½스톱'}`}</p>
       <div class="row ldel"><button class="btn sm warn" data-del="1">삭제</button></div></div>`; }
   else if (sl) { const fx = FIX(sl.fx), li = L.lights.find(x => x.l === sl), sb = s[afKey(s)], md = modOf(sl, fx), bm = beamOf(sl, fx);
-    const dS = Math.hypot(sl.x - sb.x, sl.y - headY(s, sb), sl.z - sb.z), Eon = li.I0 / (dS * dS);
-    $('#lightEdit').innerHTML = `<div class="edit"><h4><button class="btn sm ghost" data-back>← 목록</button>${isPro() ? fx.name : lightLabel(sl)}</h4>
-      <div class="xrow"><label>밝기</label><input type="range" data-k="dim" min="1" max="100" step="1" value="${Math.round((sl.dim ?? 1) * 100)}" data-def="100" aria-label="밝기"><output>${Math.round((sl.dim ?? 1) * 100)}%</output></div><div class="xrow"><label>높이</label><input type="range" data-k="y" min="0.2" max="8" step="0.05" value="${sl.y}" aria-label="높이"><output>${fmt(sl.y, 1)}m</output></div>
+    const hrow = `<div class="xrow"><label>높이</label><input type="range" data-k="y" min="0.2" max="8" step="0.05" value="${sl.y}" aria-label="높이"><output>${fmt(sl.y, 1)}m</output></div>`;
+    $('#lightEdit').innerHTML = `<div class="edit"><h4>${BACK_BTN}${isPro() ? fx.name : lightLabel(sl)}</h4>
+      <div class="xrow"><label>밝기</label><input type="range" data-k="dim" min="1" max="100" step="1" value="${Math.round((sl.dim ?? 1) * 100)}" data-def="100" aria-label="밝기"><output>${Math.round((sl.dim ?? 1) * 100)}%</output></div>${isPro() ? hrow : ''}
       ${md || fx.rgb ? `<div class="lh modrow" data-pro><span>${md && fx.rgb ? '앞 · 모드' : md ? '앞에 다는 것' : '모드'}</span>${md ? `<select class="modsel" data-mod="1" aria-label="모디파이어">${modsFor(fx).map(id => `<option value="${id}"${md.id === id ? ' selected' : ''}>${MODS[id].name}</option>`).join('')}</select>` : ''}${fx.rgb ? `<div class="seg kr">${[['cct', 'CCT'], ['rgb', 'HSI'], ['gel', '젤']].map(([k, n]) => `<button data-cmode="${k}" aria-pressed="${(sl.cmode || 'cct') === k}">${n}</button>`).join('')}</div>` : ''}</div>` : ''}
       ${bm.range ? '<div data-pro>' + rangeRow('beam', md && md.id === 'fresatt' ? '빔 각 (어태치)' : '스팟 ↔ 플러드', bm.range[0], bm.range[1], 1, bm.v, bm.v + '°') + '</div>' : ''}
       ${fx.rgb && sl.cmode === 'rgb' ? `<div class="xrow"><label>색상</label><input type="range" class="hue" data-k="hue" min="0" max="359" step="1" value="${sl.hue ?? 0}" data-def="0" aria-label="색상"><output>${Math.round(sl.hue ?? 0)}°</output></div><div class="xrow"><label>채도</label><input type="range" data-k="sat" min="0" max="100" step="1" value="${sl.sat ?? 100}" data-def="100" aria-label="채도"><output>${Math.round(sl.sat ?? 100)}%</output></div>`
         : Array.isArray(fx.K) && !(fx.rgb && sl.cmode === 'gel') ? '<div data-pro>' + rangeRow('K', '색온도', fx.K[0], fx.K[1], 100, sl.K ?? 5600, (sl.K ?? 5600) + 'K', fx.K[0] <= 5600 && 5600 <= fx.K[1] ? 5600 : undefined) + '</div>' : ''}
       ${fx.rgb && sl.cmode !== 'gel' ? '' : `<div class="lh"><span>${isPro() ? '젤' : '색'} · ${(GELS[sl.gel || 'none'] || GELS.none || { name: '' }).name}</span><div class="sw gels">${Object.entries(GELS).map(([k, v]) => `<button data-gel="${k}"${!v.t ? ' class="none dk"' : (0.2126 * v.t[0] + 0.7152 * v.t[1] + 0.0722 * v.t[2]) / Math.max(...v.t) < 0.3 ? ' class="dk"' : ''} aria-pressed="${(sl.gel || 'none') === k}" title="${v.name}" aria-label="컬러 ${v.name}" style="--c:${v.t ? linCss(v.t) : kelvinCss(Array.isArray(fx.K) ? sl.K ?? 5600 : fx.K)}"></button>`).join('')}</div></div>`}
       ${fx.gobo ? `<div class="lh" data-pro><span>패턴</span><div class="seg kr">${Object.entries(GOBOS).map(([k, v]) => `<button data-gobo="${k}" aria-pressed="${(sl.gobo || 'win') === k}">${v}</button>`).join('')}</div></div>` : ''}
-      ${bm.beam < 360 ? `
-      <div class="xrow"><label>팬</label><input type="range" data-k="pan" min="-180" max="180" step="1" value="${sl.pan || 0}" aria-label="팬"><output>${Math.round(sl.pan || 0)}°</output></div><div class="xrow"><label>틸트</label><input type="range" data-k="tilt" min="-90" max="30" step="1" value="${sl.tilt || 0}" aria-label="틸트"><output>${Math.round(sl.tilt || 0)}°</output></div>
-      <div class="row"><button class="btn sm" data-aim="1" aria-label="조명을 ${esc(castName(afKey(s)))} 쪽으로 돌리기">${esc(castName(afKey(s)))} 쪽으로 돌리기</button></div>` : ''}
+      ${isPro() ? '' : hrow}
+      ${bm.beam < 360 ? (isPro() ? `<div class="xrow"><label>팬</label><input type="range" data-k="pan" min="-180" max="180" step="1" value="${sl.pan || 0}" aria-label="팬"><output>${Math.round(sl.pan || 0)}°</output></div><div class="xrow"><label>틸트</label><input type="range" data-k="tilt" min="-90" max="30" step="1" value="${sl.tilt || 0}" aria-label="틸트"><output>${Math.round(sl.tilt || 0)}°</output></div>
+      <div class="row"><button class="btn sm" data-aim="1" aria-label="조명을 ${esc(castName(afKey(s)))} 쪽으로 돌리기">${esc(castName(afKey(s)))} 쪽으로 돌리기</button></div>` : `<div class="row"><button class="btn sm" data-aim="1" aria-label="조명을 ${esc(castName(afKey(s)))} 쪽으로 돌리기">${esc(castName(afKey(s)))} 쪽으로 돌리기</button></div><details class="fold" data-keep="lpt"${foldOpen.has('lpt') ? ' open' : ''}><summary>방향 세밀하게</summary><div class="xrow"><label>팬</label><input type="range" data-k="pan" min="-180" max="180" step="1" value="${sl.pan || 0}" aria-label="팬"><output>${Math.round(sl.pan || 0)}°</output></div><div class="xrow"><label>틸트</label><input type="range" data-k="tilt" min="-90" max="30" step="1" value="${sl.tilt || 0}" aria-label="틸트"><output>${Math.round(sl.tilt || 0)}°</output></div></details>`) : ''}
       <div class="row ldel"><button class="btn sm warn" data-del="1">조명 삭제</button></div>
 </div>`; }
   else $('#lightEdit').innerHTML = '';
@@ -4719,7 +4746,10 @@ function syncSet() {
     $('#roomInfo').innerHTML = `${rm.py}평 · ${fmt(rm.side, 2)} × ${fmt(rm.side, 2)}m · 천장 ${rm.h}m · 창 ${L.nWin || 0}개` +
       (camIn ? '' : '<br><span class="warn-t">카메라가 방 밖에 있어요</span>') + (outL ? `<br><span class="warn-t">방 밖 조명 ${outL}개는 벽에 막혀요</span>` : ''); }
   else $('#roomInfo').innerHTML = '야외';
-  $('#propList').innerHTML = set.props.map(o => `<button data-id="${o.id}" aria-pressed="${!!selObj && selObj.id === o.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px">${PROPS[o.type].name}</span><span>${fmt(o.x, 1)}, ${fmt(o.z, 1)} · ${o.yaw || 0}°</span></button>`).join('') || '<div class="empty"><b>아직 가구가 없어요</b><button class="btn sm" data-goadd="set">가구 추가</button></div>';
+  if (isPro()) $('#propList').innerHTML = set.props.map(o => `<button data-id="${o.id}" aria-pressed="${!!selObj && selObj.id === o.id}"><span class="nm">${PROPS[o.type].name}</span><span>${fmt(o.x, 1)}, ${fmt(o.z, 1)} · ${o.yaw || 0}°</span></button>`).join('') || PROP_NONE;
+  else { const sig = set.props.map(o => o.id + o.type).join(); if ($('#propList').dataset.sig !== sig || !$('#propList').querySelector('.pthumb,.empty')) { $('#propList').innerHTML = set.props.map(o => `<button data-id="${o.id}" aria-pressed="false"><i class="pthumb" data-thumb="${o.type}" aria-hidden="true"></i><span class="nm">${PROPS[o.type].name}</span></button>`).join('') || PROP_NONE; paintThumbs($('#propList')); $('#propList').dataset.sig = sig; }
+    $('#propList').querySelectorAll('button[data-id]').forEach(b => b.setAttribute('aria-pressed', !!selObj && selObj.id === b.dataset.id)); }
+  $('#propPlaced').hidden = !set.props.length; $('#propPlaced b').textContent = set.props.length;
   const sp = selObj && selObj.kind === 'prop' && set.props.find(o => o.id === selObj.id);
   if (editLock === '#propEdit') {} else if (sp) { const d = PROPS[sp.type], dm = propDims(sp), M = v => fmt(v, 2) + 'm', P = k => Math.round((sp[k] ?? 1) * 100);
     const MR = (k, lab, min, max, v) => rangeRow(k, lab, min, max, 0.05, v, M(v));
@@ -4730,13 +4760,13 @@ function syncSet() {
       : sp.type === 'flatdoor' ? rangeRow('dw', '문 너비', 0.7, 1.8, 0.05, dm.dw, M(dm.dw)) + rangeRow('dh', '문 높이', 1.9, 2.6, 0.05, dm.dh, M(dm.dh))
       : rangeRow('sx', '폭', 50, 200, 5, P('sx'), P('sx') + '%', 100) + rangeRow('sd', '깊이', 50, 200, 5, P('sd'), P('sd') + '%', 100) + rangeRow('sh', '높이', 50, 200, 5, P('sh'), P('sh') + '%', 100) +
         '';
-    $('#propEdit').innerHTML = `<div class="edit"><h4><button class="btn sm ghost" data-back>← 목록</button>${d.name} <span class="hint">${fmt(dm.w, 2)}×${fmt(dm.d, 2)}×${fmt(dm.h, 2)}m</span></h4>
+    $('#propEdit').innerHTML = `<div class="edit"><h4>${BACK_BTN}${d.name} <span class="hint">${fmt(dm.w, 2)}×${fmt(dm.d, 2)}×${fmt(dm.h, 2)}m</span></h4>
       ${size}
       ${rangeRow('yaw', '방향', 0, 345, 15, sp.yaw || 0, (sp.yaw || 0) + '°')}
       ${d.wall ? `<div class="lh"><span>마감</span><div class="seg kr">${Object.entries(FINISH).map(([k, v]) => `<button data-fin="${k}" aria-pressed="${(sp.fin || 'white') === k}">${v.name}</button>`).join('')}</div></div>` : ''}
       <div class="row">${d.wall && rm ? '<button class="btn sm" data-snap="1">가까운 벽에 붙이기</button>' : ''}<button class="btn sm warn" data-del="1">삭제</button></div></div>`; }
   else $('#propEdit').innerHTML = '';
-  document.querySelectorAll('.ptab').forEach(t => t.classList.toggle('editing', !!t.querySelector('.edit'))); // for browsers without :has()
+  document.querySelectorAll('.ptab').forEach(t => t.classList.toggle('editing', !!t.querySelector('.edit')));
 }
 $('#rigList').addEventListener('click', e => { const b = e.target.closest('button[data-rig]'); if (b) { cur().rig = b.dataset.rig; changed(true); } });
 $('#rigStat').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = cur();
@@ -4797,7 +4827,7 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
   const rows = fl.map(cp.at), mx = Math.max(...rows.map(r => r.d), 0.01);
   $('#cmpViz').innerHTML = rows.map(r => `<div class="br${Math.abs(r.f - s.f) < 0.01 ? ' on' : ''}"><span>${fmt(r.f, r.f < 20 ? 1 : 0)}mm</span><i style="width:${clamp(r.d / mx * 100, 1, 100)}%"></i><span>${fmtM(r.d)}</span></div>`).join('');
   syncCast(); syncProduction();
-  document.querySelectorAll('[data-move]').forEach(b => b.setAttribute('aria-pressed', b.dataset.move === s.move));
+  document.querySelectorAll('[data-move]').forEach(b => b.setAttribute('aria-pressed', b.dataset.move === s.move)); $('#moveDoes').textContent = MOVE_DOES[s.move] || '';
   document.querySelectorAll('[data-aspect]').forEach(b => b.setAttribute('aria-pressed', b.dataset.aspect === state.aspect));
   for (const [id, k] of [['#fAction', 'action'], ['#fDialogue', 'dialogue'], ['#fNote', 'note']]) if (act !== $(id)) $(id).value = s[k];
   $('#durOut').textContent = s.dur + '초'; $('#durOut').classList.toggle('chg', s.dur !== 3); $('#durRs').hidden = s.dur === 3;
@@ -4813,6 +4843,8 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
 /* ---------- moves / fields ---------- */
 // the 15 moves in five groups by what moves: the chips and their wiring stay as they were, only drawn under a heading each
 const MOVE_GRPS = [['고정·회전', ['static', 'pan', 'tilt', 'whip']], ['이동', ['dollyin', 'dollyout', 'track', 'arc']], ['높이', ['crane', 'craned']], ['렌즈', ['zoom', 'zoomout', 'rack']], ['손', ['steadi', 'hand']]];
+const MOVE_DOES = { static: '카메라를 움직이지 않아요', pan: '제자리에서 옆으로 돌아봐요', tilt: '제자리에서 위아래로 돌아봐요', whip: '아주 빠르게 옆으로 돌아봐요', dollyin: '카메라가 인물에게 다가가요', dollyout: '카메라가 뒤로 물러나요', track: '카메라가 옆으로 나란히 움직여요', arc: '카메라가 인물 둘레를 돌아요', crane: '카메라가 위로 올라가요', craned: '카메라가 아래로 내려와요',
+  zoom: '카메라는 그대로, 렌즈로 당겨요', zoomout: '카메라는 그대로, 렌즈로 넓혀요', rack: '초점을 다른 대상으로 옮겨요', steadi: '걷는 인물을 부드럽게 따라가요', hand: '손에 들고 찍어 조금 흔들려요' };
 $('#moves').dataset.radio = '[data-move]'; $('#moves').setAttribute('aria-label', '무빙');
 $('#moves').innerHTML = MOVE_GRPS.map(([t, ks], i) => `<div class="mvgrp" role="group" aria-labelledby="mvg${i}"><span class="mvhd" id="mvg${i}">${t}</span>${ks.map(k => MOVES.find(m => m.k === k)).map(m => `<button class="chip" data-move="${m.k}"><b>${m.en}</b><small>${m.ko}</small></button>`).join('')}</div>`).join('');
 // picking a move gives the shot that move's default end (people keep their blocking); static / handheld keep only the blocking
@@ -4820,7 +4852,7 @@ $('#moves').addEventListener('click', e => { const b = e.target.closest('button'
   s.move = m; const auto = autoEnd(s, m);
   if (auto) { if (keep) for (const k of Object.keys(keep)) if (!(m === 'steadi' && k === afKey(s))) auto.actors[k] = keep[k]; s.end = auto; }
   else if (s.end) { const moved = Object.keys(keep || {}).some(k => s[k] && Math.hypot(keep[k].x - s[k].x, keep[k].z - s[k].z) > 0.05); s.end = moved ? { ...endFrom(s), actors: keep } : null; }
-  changed(true, true); if (auto) toast(`${MOVES.find(x => x.k === m).ko}: 끝 위치를 만들었어요 — [끝]에서 다듬고 ▶로 확인하세요`); });
+  changed(true, true); if (auto) toast(`${MOVES.find(x => x.k === m).ko} · ▶를 누르면 움직임이 보여요`); });
 $('#aspectSeg').innerHTML = ASPECTS.map(a => `<button data-aspect="${a.k}">${a.k}</button>`).join('');
 $('#aspectSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.aspect = b.dataset.aspect; vsz = null; changed(true, true); });
 /* ---------- casting ---------- */
@@ -4847,13 +4879,14 @@ function syncCast() { const s = cur(); const ae = document.activeElement; if (ae
   const pick = `<div class="seg kr wide castpick">${castKeys().map(k => `<button data-ck="${k}" aria-pressed="${k === castK}" class="${k === 'A' || (s[k] && s[k].on) ? '' : 'out'}"><i style="background:${CAST_COL[k]}"></i>${k}</button>`).join('')}${castKeys().length < CAST_KEYS.length ? '<button data-addcast="1" aria-label="인물 추가">＋</button>' : ''}</div>`;
   $('#castList').innerHTML = pick + [castK].map(k => { const c = castOf(k), sb = s[k], on = k === 'A' || !!(sb && sb.on), dog = c.who === 'dog', pal = FURS;
     return `<div class="castcard${on ? '' : ' off'}" data-k="${k}">
-      <div class="ch"><span class="badge" style="background:${CAST_COL[k]}">${k}</span>${on ? `<input class="cname" maxlength="12" placeholder="${c.who === 'dog' ? '이름 (예: 콩이)' : '배역 이름 (예: 지수)'}" value="${esc(c.name || '')}" aria-label="${k} 이름">` : `<b>${castType(k)}</b>`}${k === 'A' ? '' : `<button class="btn sm" data-on="1">${on ? '이 샷에서 빼기' : '이 샷에 넣기'}</button>`}${CAST0[k] ? '' : `<button class="btn sm warn" data-rmcast="1" aria-label="${k} 삭제">삭제</button>`}</div>
+      <div class="ch">${on ? `<input class="cname" maxlength="12" placeholder="${c.who === 'dog' ? '이름 (예: 콩이)' : '배역 이름 (예: 지수)'}" value="${esc(c.name || '')}" aria-label="${k} 이름">` : `<b>${castType(k)}</b>`}</div>
       ${on ? `
       <div class="seg kr" aria-label="종류">${Object.entries(WHO).map(([w, n]) => `<button data-who="${w}" aria-pressed="${c.who === w}">${n}</button>`).join('')}</div>
       ${dog ? `<div class="seg kr" aria-label="크기">${Object.entries(DOG_SIZES).map(([z, n]) => `<button data-dsize="${z}" aria-pressed="${(c.size || 'm') === z}">${n}</button>`).join('')}</div>`
         : `<div class="seg kr" aria-label="나이">${Object.entries(AGES).map(([a, n]) => `<button data-age="${a}" aria-pressed="${(c.age || 'adult') === a}">${n}</button>`).join('')}</div><div class="lh"><span class="mini">키</span>${heightCtl(k)}</div>
       <div class="lh"><span class="mini">체형</span><div class="seg kr" aria-label="체형">${Object.entries(BUILDS).map(([v, n]) => `<button data-build="${v}" aria-pressed="${(BUILDS[c.build] ? c.build : 'normal') === v}">${n}</button>`).join('')}</div></div>`}
       ${dog ? `<div class="lh"><span class="mini">털색</span><div class="sw">${pal.map((rgb, i) => `<button data-outfit="${i}" aria-pressed="${c.outfit % pal.length === i}" style="background:${linCss(rgb)}" aria-label="${FUR_NAMES[i]}"></button>`).join('')}</div></div>` : ''}` : ''}
+      ${k === 'A' ? '' : `<div class="row castacts"><button class="btn sm" data-on="1">${on ? '이 샷에서 빼기' : '이 샷에 넣기'}</button>${CAST0[k] ? '' : `<button class="btn sm warn" data-rmcast="1" aria-label="${k} 삭제">삭제</button>`}</div>`}
     </div>`; }).join(''); }
 $('#castList').addEventListener('input', e => { const t = e.target; if (!t.classList.contains('cname')) return; const k = t.closest('.castcard').dataset.k;
   (state.cast[k] = state.cast[k] || { ...CAST0[k] }).name = t.value; save(); syncHud(); syncBars(); renderWorld(); updateSum(); });
@@ -4892,10 +4925,10 @@ function syncAxis(s = cur()) {
   const ax = axisOf(), keys = castKeys().filter(k => k === 'A' || state.shots.some(x => x[k] && x[k].on)), pairs = [];
   keys.forEach((a, i) => keys.slice(i + 1).forEach(b => pairs.push([a, b])));
   $('#axPair').innerHTML = pairs.slice(0, 6).map(([a, b]) => `<button data-a="${a}" data-b="${b}" aria-pressed="${ax.a === a && ax.b === b}">${a}–${b}</button>`).join('') || '<span class="mini">인물이 둘 이상 필요해요</span>';
-  const solo = !pairs.length; $('#axEmpty').hidden = !solo; $('#axPair').closest('.ptab').classList.toggle('solo', solo);
+  const solo = !pairs.length; $('#axEmpty').hidden = !solo; $('#axPair').closest('.ptab').classList.toggle('solo', solo); $('#axPair').closest('.ptab').classList.toggle('axoff', !ax.show && !isPro());
   $('#axMaster').innerHTML = state.shots.slice(0, 12).map((x, i) => `<button data-id="${x.id}" aria-pressed="${(ax.master || state.shots[0].id) === x.id}">S${String(i + 1).padStart(2, '0')}</button>`).join('');
-  const c = axisCheck(s), msg = { ok: '✓ 같은 쪽', cross: '⚠ 가상선을 넘었어요', intent: '의도적으로 넘김', online: '선 위', none: '판단 안 함' }[c.state];
-  $('#axStat').textContent = c.master && c.state === 'ok' ? '이 샷이 기준 샷이에요 — 이 카메라 쪽이 허용 쪽이 돼요' : msg; $('#axStat').className = 'axstat ' + c.state;
+  const c = axisCheck(s), msg = { ok: '기준 샷과 같은 쪽이에요', cross: '가상선을 넘었어요 · 좌우가 뒤바뀌어 보여요', intent: '일부러 넘긴 샷이에요', online: '카메라가 가상선 위에 있어요', none: '이 샷은 판단하지 않아요' }[c.state];
+  $('#axStat').textContent = c.master && c.state === 'ok' ? '이 샷이 기준이에요 · 다른 샷도 이쪽에서 찍어요' : msg; $('#axStat').className = 'axstat ' + c.state;
   $('#axCross').checked = !!s.cross; $('#axCross').disabled = c.state !== 'cross' && c.state !== 'intent'; $('#axShow').checked = ax.show;
 }
 $('#axAdd').addEventListener('click', () => { const s = cur(); if (castKeys().includes('B') && !(s.B && s.B.on)) toggleSub('B'); else addCast(); });
@@ -4939,7 +4972,7 @@ wide.addEventListener('change', () => syncTimeline());
 function updateSum() { syncStripCur(); syncTimeline(); const t = state.shots.reduce((a, s) => a + s.dur, 0), tt = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
   $('#sum').textContent = `${state.shots.length}컷 · ${tt}`;
   const sm = $('#sceneMeta'), full = [`${state.shots.length}컷 · 총 ${tt}`, todLabel(), `${fpsNow()}fps`, SENSOR().name.split(' (')[0], state.aspect, KIT().id === 'free' ? '자유 렌즈' : KIT().name].filter(Boolean).join(' · ');
-  sm.dataset.full = full; sm.title = full; sm.textContent = isPro() && !small() ? `${state.shots.length}컷 · 총 ${tt}` : full; } // 프로 PC: the long line lives in the tooltip
+  sm.dataset.full = full; sm.title = full; sm.textContent = small() ? full : `${state.shots.length}컷 · 총 ${tt}`; } // the long line lives in the tooltip
 $('#strip').addEventListener('click', e => { const c = e.target.closest('.card[data-id]'); if (c) select(state.shots.findIndex(s => s.id === c.dataset.id)); });
 $('#strip').addEventListener('keydown', e => { const c = e.target.closest('.card[data-id]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); } });
 if (window.Sortable) Sortable.create($('#strip'), { animation: 150, handle: '.grip', filter: '.add', draggable: '.card[data-id]', ghostClass: 'sortable-ghost',
@@ -4954,7 +4987,7 @@ function addShot() { kfReset(); const s = JSON.parse(JSON.stringify(cur())), e =
   if (e && endDiffers(s)) { if (e.cam) Object.assign(s.cam, e.cam); if (e.f) s.f = e.f; if (e.afT) s.afT = e.afT;
     for (const k of Object.keys(e.actors || {})) if (s[k]) { const a = e.actors[k]; Object.assign(s[k], { x: a.x, z: a.z, face: a.face }); if (a.pose) s[k].pose = a.pose; } }
   Object.assign(s, { id: mkId(), action: '', dialogue: '', note: '', move: 'static', takes: 1, order: nextOrder(), end: null, cross: false });
-  state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast(`S${String(state.sel + 1).padStart(2, '0')} 추가됨 — 앞 샷의 카메라와 배치를 이어받았어요`); }
+  state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast(`S${String(state.sel + 1).padStart(2, '0')}을 더했어요. 앞 샷의 카메라와 배치를 이어받아요`); }
 $('#dupBtn').onclick = () => { kfReset(); const s = JSON.parse(JSON.stringify(cur())); s.id = mkId(); s.order = nextOrder(); state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('복제됨'); };
 $('#delBtn').onclick = () => { kfReset(); if (state.shots.length === 1) state.shots[0] = newShot({ f: cur().f }); else { state.shots.splice(state.sel, 1); state.sel = Math.min(state.sel, state.shots.length - 1); }
   save(); histCommit(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('샷 삭제됨', { label: '되돌리기', action: undo, ms: 5000 }); };
@@ -5081,7 +5114,7 @@ function copyFallback(text) {
 function copyShotList() {
   const { meta, head, rows } = shotTable(), text = `${meta.join('\n')}\n${head.join('\t')}\n${rows.map(r => r.join('\t')).join('\n')}` + rentalText();
   const fb = () => copyFallback(text);
-  try { navigator.clipboard.writeText(text).then(() => toast('샷 리스트를 복사했어요 — 스프레드시트에 붙여넣으세요'), fb); } catch (e) { fb(); }
+  try { navigator.clipboard.writeText(text).then(() => toast('샷 리스트를 복사했어요. 표 프로그램에 붙여넣으세요'), fb); } catch (e) { fb(); }
 }
 $('#copyBtn').onclick = copyShotList;
 // CSV with a BOM so Excel opens the Korean text as UTF-8
@@ -5530,11 +5563,12 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && pane) open
 let tt, tEnd = 0, tLeft = 0, tHold = false; function toast(m, o = {}) { const t = $('#toast'); t.textContent = m; t.classList.toggle('act', !!o.action);
   if (o.action) { const b = document.createElement('button'); b.type = 'button'; b.textContent = o.label || '되돌리기'; if (o.name) b.setAttribute('aria-label', o.name); b.onclick = () => { t.classList.remove('on'); o.action(); }; t.appendChild(b); }
   toastPlace(t); t.classList.add('on'); clearTimeout(tt); const ms = o.ms || (o.action ? 8000 : 2400); tEnd = Date.now() + ms; tLeft = 0; if (!(o.action && tHold)) tt = setTimeout(toastClear, ms); else tLeft = ms; }
-// on a phone with the settings sheet up, the toast sits 8 px above the sheet (above the rail when the sheet fills the screen),
-// next to the control that made it, instead of at the top where the thumb cannot reach its button
-function toastPlace(t) { const d = $('#drawer'), app = $('.app'), on = app && app.classList.contains('docked') && matchMedia('(any-pointer:coarse)').matches && d && !d.hidden && d.getBoundingClientRect().height > 0;
-  t.classList.toggle('insheet', !!on); if (!on) return; let top = d.getBoundingClientRect().top; const rail = $('.rail');
-  if (top < 120 && rail) { const r = rail.getBoundingClientRect(); if (r.height) top = r.top; } t.style.setProperty('--toast-b', Math.max(8, innerHeight - top + 8) + 'px'); }
+// on a phone the toast stands low, near the thumb: 8 px above the open sheet (above the rail when the sheet fills the screen), above the move
+// pad in the monitor, else above the row of shots
+function toastPlace(t) { const d = $('#drawer'), app = $('.app'), at = q => { const e = $(q), r = e && e.offsetParent && e.getBoundingClientRect(); return r && r.height ? r.top : 0; };
+  const on = app && app.classList.contains('docked') && matchMedia('(any-pointer:coarse)').matches && d && !d.hidden && d.getBoundingClientRect().height > 0; let top = 0;
+  if (on) { top = d.getBoundingClientRect().top; if (top < 120) top = at('.rail') || top; } else if (phone.matches && view === 'edit' && $('#startScreen').hidden) top = (mode === 'mon' && at('#movePad')) || at('.shots') || at('.rail');
+  t.classList.toggle('insheet', !!top); if (top) t.style.setProperty('--toast-b', Math.max(8, innerHeight - top + 8) + 'px'); }
 { const t = $('#toast'), hold = () => { if (!t.classList.contains('act') || !t.classList.contains('on') || tLeft) return; tHold = true; clearTimeout(tt); tLeft = Math.max(1200, tEnd - Date.now()); },
     go = () => { tHold = t.matches(':hover') || t.contains(document.activeElement); if (tHold || !tLeft) return; tt = setTimeout(toastClear, tLeft); tEnd = Date.now() + tLeft; tLeft = 0; };
   t.addEventListener('mouseenter', hold); t.addEventListener('focusin', hold); t.addEventListener('mouseleave', () => setTimeout(go)); t.addEventListener('focusout', () => setTimeout(go)); }
@@ -5557,6 +5591,7 @@ function paneTab(p, t) { pickSheet(false);
 }
 // 촬영: which value has the control (간편 shows the lens and the picture shape together, with no board)
 function camPart() { const pro = isPro(), part = camPartOf(camCv); if (camCv !== 'fmt') camCvLast = camCv;
+  { const row = $('#keepRow'), at = pro ? document.querySelector('.csub[data-tab="lens"] details.fold') : $('#keepSlot'); if (row.parentElement !== at) pro ? at.querySelector('summary').after(row) : at.append(row); } // 간편 keeps this row in the open, at the end
   document.querySelectorAll('.csub').forEach(x => x.hidden = pro ? x.dataset.tab !== part : !['lens', 'fmt'].includes(x.dataset.tab));
   document.querySelectorAll('.csub [data-v]').forEach(x => x.hidden = part === 'expo' && !x.dataset.v.split(' ').includes(camCv));
   $('#camVals').hidden = part === 'fmt'; document.querySelectorAll('#camVals [data-cv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cv === camCv));
@@ -5602,7 +5637,6 @@ function inspRender() { const on = inspOn(); $('#app').classList.toggle('inspx',
   const vk = v + ':' + (inspFocus || ''); if (vk !== inspWas) { inspWas = vk; const db = $('#drawer .db'); if (db) db.scrollTop = 0; }
   // the list's order, across panels: panels flatten (display: contents) and each section takes its place in the list
   list.forEach((key, i) => { const h = document.querySelector(`.psh[data-sec="${key}"]`); if (!h) return; const host = h.parentElement; if (host.classList.contains('pane')) [...host.children].forEach(c => c.style.order = i * 2 + 1); else host.style.order = i * 2 + 1; });
-  const sp = $('#shotPickS'); if (sp) { const li = list.indexOf('cam:shoot'); sp.classList.toggle('insp-hide', li < 0); sp.style.order = li * 2; } // the shot picker belongs to the shot, just before 촬영
   // the open section: the focused one alone, or the view's remembered one (the first section when that one is not in this view)
   const ok = list.filter(k => { const h = document.querySelector(`.psh[data-sec="${k}"]`); return h && h.parentElement.classList.contains('insp-on'); });
   const want = openList(inspOpenK[v]); if (!inspFocus && want.length && !want.some(k => ok.includes(k))) inspOpenK[v] = ok.slice(0, 1);
@@ -5656,9 +5690,12 @@ $('#rail').addEventListener('click', e => { const b = e.target.closest('button[d
 $('#drawerClose').onclick = () => openPane(null);
 phone.addEventListener('change', () => { if (pane) openPane(pane); placeDrawer(); buildStrip(); }); // crossing the phone width swaps the quick bar and the phone panel
 let raf = 0, cardT = 0;
+var evAim = new Map(), dimmed = false; // how bright each shot's face is meant to be (stops from normal); measured when the shot is first shown, after a dimmer and after an undo
 function changed(commit, all) {
   if (play) stopPlay();
-  if (commit && !isPro() && !play) fitExposure(cur()); // 간편 모드 never asks about exposure: every change is metered for you
+  // 간편 모드 never asks about exposure: every change is metered so that the face stays as bright as it was. Only a light's own dimmer is left alone: turning it down is meant to be seen
+  if (commit && !isPro() && !play) { const s = cur(); if (dimmed) evAim.set(s.id, faceLight(s).ev); else fitExposure(s, evAim.get(s.id) || 0); }
+  if (commit) dimmed = false;
   save(); if (commit) histCommit();
   if (all) { buildStrip(); renderAll(); updateBoardIfOpen(); return; }
   cancelAnimationFrame(raf);
@@ -6225,7 +6262,7 @@ function normalizeState() { state = cleanData(state); if (!plainObj(state)) stat
   kf = 'start'; kfId = null;
   state.sel = clamp(state.sel | 0, 0, state.shots.length - 1); state.schema = SCHEMA;
 }
-function afterLoad() { vpForget();
+function afterLoad() { vpForget(); evAim.clear();
   selObj = null; placing = null; showHeat = false; syncHeatBtn(); if (gl) gl.keys = {}; cellCache = { key: '', cells: null };
   if (mode !== '3d') setMode('3d'); setView('edit'); openPane(vpRoom() ? 'cam' : null); // computers open the settings panel from the start (user decision); phones start closed
   buildTicks(); buildStrip(); wsz = sizeWorld(); vsz = null; fitViewer(true); renderAll(); histReset(); syncShared();
@@ -6326,7 +6363,7 @@ let undoS = [], redoS = [], lastSnap = null;
 function histReset() { undoS = []; redoS = []; lastSnap = snapOf(); syncUndo(); }
 function histCommit() { if (holdHist) { holdHist = 2; return; } /* a held −/+ is one undo step, written when it is let go */ if (lastSnap === null) return; const now = snapOf(); if (now === lastSnap) return;
   undoS.push(lastSnap); if (undoS.length > 50) undoS.shift(); redoS = []; lastSnap = now; syncUndo(); }
-function histRestore(snap) { const sel = state.sel; if (play) stopPlay(); kf = 'start'; kfId = null; state = JSON.parse(snap); normalizeState(); state.sel = clamp(sel, 0, state.shots.length - 1);
+function histRestore(snap) { const sel = state.sel; evAim.clear(); if (play) stopPlay(); kf = 'start'; kfId = null; state = JSON.parse(snap); normalizeState(); state.sel = clamp(sel, 0, state.shots.length - 1);
   selObj = null; placing = null; if (gl) gl.keys = {}; cellCache = { key: '', cells: null }; buildTicks(); buildStrip(); renderAll(); updateBoardIfOpen(); save(); lastSnap = snapOf(); syncUndo(); }
 function undo() { histCommit(); if (!undoS.length) return toast('되돌릴 작업이 없어요'); redoS.push(lastSnap); histRestore(undoS.pop()); toast('되돌렸어요'); }
 function redo() { if (!redoS.length) return; undoS.push(lastSnap); histRestore(redoS.pop()); toast('다시 했어요'); }
@@ -6459,8 +6496,8 @@ $('#homeBtn').onclick = () => { if (sharedView) toast('공유받은 프로젝트
 /* ---------- one-tap exposure: ND first (keeps the stop), then the stop, then ISO ---------- */
 // ND in 0.3 steps first, so the chosen stop stays; the iris trims what is left in thirds; ISO moves only when the two together cannot do it
 // (a camera is never pushed above its set ISO while a filter is taking light away). Changes the shot in place
-function fitExposure(s) {
-  const over = faceLight(s).ev + (s.nd || 0), st = stopsFor(s), all = Array.from({ length: (st.length - 1) * 3 + 1 }, (_, i) => nAtThird(st, i));
+function fitExposure(s, aim = 0) {
+  const over = faceLight(s).ev + (s.nd || 0) - aim, st = stopsFor(s), all = Array.from({ length: (st.length - 1) * 3 + 1 }, (_, i) => nAtThird(st, i));
   const pick = r => { const want = s.N * Math.pow(2, r / 2); return all.reduce((b, x) => Math.abs(Math.log(x / want)) < Math.abs(Math.log(b / want)) ? x : b, all[0]); }, left = (nd, N) => over - nd - 2 * Math.log2(N / s.N);
   let nd = clamp(Math.round(over), 0, 7), N = pick(over - nd); if (left(nd, N) < -0.2 && nd > 0) N = pick(over - --nd);
   const r = left(nd, N); s.nd = nd; s.N = N; if (Math.abs(r) > 0.4) s.iso = isoNear((s.iso || 800) / Math.pow(2, r)); }

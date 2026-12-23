@@ -48,7 +48,7 @@
     <hr data-pro><button id="appScout" role="menuitem" data-pro>현장 카메라</button><button role="menuitem" data-engtab="cam" data-pro>촬영 계산기</button><button id="fpMenuBtn" role="menuitem" class="litenot">포커스 연습</button>
     <hr><button id="tourBtn" role="menuitem">튜토리얼</button><button id="uiModeBtn" role="menuitem"></button>
     <hr><button id="appMore" class="more" role="menuitem" data-simple aria-expanded="false" aria-controls="appMoreBox">더 보기</button>
-    <div class="morebox" id="appMoreBox" role="group" aria-label="더 보기"><button id="appFull" role="menuitem" class="liteonly">전체 화면</button><button id="impFileBtn" role="menuitem">파일 가져오기</button><button id="keysBtn" role="menuitem">조작키 보기</button><button id="updBtn" role="menuitem">최신 버전 확인</button><button id="resetBtn" role="menuitem" class="danger">처음부터 새로 시작</button></div>
+    <div class="morebox" id="appMoreBox" role="group" aria-label="더 보기"><button id="appFull" role="menuitem">전체 화면</button><button id="impFileBtn" role="menuitem">파일 가져오기</button><button id="keysBtn" role="menuitem">조작키 보기</button><button id="updBtn" role="menuitem">최신 버전 확인</button><button id="resetBtn" role="menuitem" class="danger">처음부터 새로 시작</button></div>
     <p class="mfoot"><span id="savedAt"></span><span class="ver">버전 2026.11.14 01:36</span></p>
   </div>
   <div class="xmenu glass" id="xMenu" role="menu" aria-label="내보내기" hidden>
@@ -156,7 +156,6 @@
     <div class="dh"><div class="ico" id="drawerIcon"></div><div class="tt"><h3 id="drawerTitle"></h3></div><nav class="dtabs" id="dTabs" aria-label="도구 전환"><button data-dpane="cam">카메라</button><button data-dpane="rig" data-pro>장비</button><button data-dpane="light">조명</button><button data-dpane="set">세트</button><button data-dpane="shot">샷</button></nav><nav class="insptabs" id="inspTabs" aria-label="인스펙터 보기"><button type="button" data-insp="shot" aria-pressed="true">샷</button><button type="button" data-insp="scene" aria-pressed="false">씬</button></nav><button class="xbtn" id="drawerClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="insptarget" id="inspTarget"></div>
     <div class="db">
       <section class="pane" data-pane="cam" hidden>
-        <div class="shotpickbox" id="shotPickS" data-simple></div>
         <div class="ctools" role="group" aria-label="카메라 도구"><button type="button" data-proxy="#moveModeBtn"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span class="labpro">끌기 / 축</span><span class="lablite">이동 방식</span></button><button type="button" data-proxy="#levelBtn"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="8" rx="4"/><path d="M8.5 8v8M15.5 8v8"/><circle cx="12" cy="12" r="1.4"/></svg>수평</button><button type="button" data-proxy="#aimA"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/></svg>A 보기</button><button type="button" data-proxy="#aimB"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/></svg>B 보기</button><button type="button" data-proxy="#fitBtn"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>맞춤</button><button type="button" data-proxy="#tapeBtn"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v2"/></svg>줄자</button><button type="button" data-proxy="#buildBtn"><svg viewBox="0 0 24 24"><path d="M3.5 6h17v12.5h-17zM3.5 12.2h17M12 6v6.2M7.8 12.2v6.3M16.2 12.2v6.3"/></svg><span class="labpro">짓기</span><span class="lablite">벽 세우기</span></button></div>
         <div class="ptabs seg kr" role="tablist"><button data-tab="dist" data-pro>샷 크기 · 앵글</button><button data-tab="shoot"><span data-pro>촬영</span><span data-simple>렌즈 · 화면비</span></button><button data-tab="rig" data-pro>장비</button></div>
         <div class="ptab" data-tab="dist">
@@ -174,10 +173,11 @@
           <input type="range" id="fRange" min="0" max="1000" step="1" aria-label="초점거리">
           <div class="ticks" id="ticks" data-pro></div>
           <p class="sum" id="lensSum"></p>
-          <details class="fold"><summary>세부 설정</summary>
-          <div class="lh"><span class="mini">렌즈 바꿀 때</span><div class="seg kr" id="keepSeg"><button data-keep="1">샷 크기 유지</button><button data-keep="0">제자리</button></div></div>
+          <details class="fold" data-pro><summary>세부 설정</summary>
+          <div class="lh" id="keepRow"><span class="mini">렌즈 바꿀 때</span><div class="seg kr" id="keepSeg"><button data-keep="1">샷 크기 유지</button><button data-keep="0">제자리</button></div></div>
           <button class="btn sm ghost engopen" data-engtab="lens" data-pro>렌즈 계산기 · 렌즈 비교 · 렌즈 준비</button></details>
         </div>
+        <div class="shotpickbox" id="shotPickS" data-simple></div>
         <div class="csub" data-tab="focus">
           <div class="seg kr wide" id="focusSeg" aria-label="초점 방식"><button data-fo="AF">AF 자동</button><button data-fo="M">MF 수동</button></div>
           <div class="lh" id="afRow"><span class="mini">AF 대상</span><div class="seg kr" id="afSeg"><button data-af="auto">가운데</button><button data-af="A">A</button><button data-af="B">B</button><button data-af="C">C</button></div></div>
@@ -220,6 +220,7 @@
             <div hidden data-ax-skip><select id="lensBrand" aria-label="렌즈 브랜드"></select><select id="kitSel" aria-label="렌즈 키트"></select></div></div>
           <div class="lh"><span class="mini">화면비</span><div class="seg" id="aspectSeg" role="group" aria-label="화면비"></div></div>
           <div class="lh" data-pro><span class="mini">프레임레이트</span><div class="seg" id="fpsSeg"></div></div>
+          <div id="keepSlot" data-simple></div>
           <button class="btn sm ghost engopen" data-engtab="cam" data-pro>카메라 비교 · 화각 계산기</button>
           <button class="btn sm ghost" id="scoutOpen" type="button" data-pro>현장 카메라 열기 (폰 카메라로 구도 보기)</button>
         </div>
@@ -232,9 +233,9 @@
 
 
       <section class="pane" data-pane="light" hidden>
-        <div class="ptabs seg kr" role="tablist"><button data-tab="placed">배치된 조명</button><button data-tab="add">조명 추가</button><button data-tab="sky">시간 · 날씨</button></div>
-        <div class="ptab" data-tab="placed"><div class="objlist" id="lightList"></div><div id="lightEdit"></div><button class="btn sm" id="heatBtn" type="button" aria-pressed="false" data-pro>바닥 조도 히트맵</button><button class="btn sm ghost engopen" data-engtab="light" data-pro>조도 계산기 · 조명 합산</button></div>
-        <div class="ptab" data-tab="add"><div id="fxAdd" data-pro></div><div id="fxSimple" data-simple></div></div>
+        <div class="ptabs seg kr" role="tablist"><button data-tab="placed"><span data-pro>배치된 조명</span><span data-simple>조명</span></button><button data-tab="add" data-pro>조명 추가</button><button data-tab="sky">시간 · 날씨</button></div>
+        <div class="ptab" data-tab="placed"><div id="fxSimple" data-simple></div><div class="objlist" id="lightList"></div><div id="lightEdit"></div><button class="btn sm" id="heatBtn" type="button" aria-pressed="false" data-pro>바닥 조도 히트맵</button><button class="btn sm ghost engopen" data-engtab="light" data-pro>조도 계산기 · 조명 합산</button></div>
+        <div class="ptab" data-tab="add"><div id="fxAdd" data-pro></div></div>
         <div class="ptab" data-tab="sky">
           <div class="seg kr todseg" id="todSeg" aria-label="시간대"></div>
           <div class="lh"><span class="mini">날씨</span><div class="seg kr" id="wxSeg"></div></div>
@@ -244,7 +245,7 @@
       </section>
 
       <section class="pane" data-pane="set" hidden>
-        <div class="ptabs seg kr" role="tablist"><button data-tab="room">공간</button><button data-tab="props">배치된 가구</button><button data-tab="add">가구 추가</button></div>
+        <div class="ptabs seg kr" role="tablist"><button data-tab="room">공간</button><button data-tab="props">배치된 가구</button><button data-tab="add" data-lite="가구">가구 추가</button></div>
         <div class="ptab" data-tab="room">
           <div class="lh"><span class="mini">방 크기</span><div class="seg kr" id="roomSeg"></div></div>
           <div class="lh"><span class="mini">배경</span><div class="seg kr" id="bgSeg"><button data-bg="street">거리</button><button data-bg="city">도심</button><button data-bg="forest">숲</button><button data-bg="mountain">산</button><button data-bg="sea">바다</button><button data-bg="field">들판</button><button data-bg="none">없음</button></div></div>
@@ -253,7 +254,7 @@
           <div class="roominfo" id="roomInfo"></div>
           <div class="lh"><span class="mini">직접 짓기</span><button class="btn sm" id="buildOpen">벽 · 바닥 · 블록 그리기</button></div>
         </div>
-        <div class="ptab" data-tab="props"><div class="objlist" id="propList"></div><div id="propEdit"></div></div>
+        <div class="ptab" data-tab="props"><h4 class="pagehd liteonly"><button type="button" class="pageback" data-toadd aria-label="가구 고르기로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><span>놓은 가구</span></h4><div class="objlist" id="propList"></div><div id="propEdit"></div></div>
         <div class="ptab" data-tab="add"><div id="propAdd"></div></div>
       </section>
 
@@ -267,7 +268,8 @@
         <div class="ptabs seg kr" role="tablist"><button data-tab="move">무빙</button><button data-tab="axis">가상선</button><button data-tab="memo">메모</button><button data-tab="order" data-pro>촬영 순서</button><button data-tab="tech" data-pro>테크비즈</button></div>
         <div class="ptab" data-tab="move">
           <div class="chips" id="moves"></div>
-          <button class="btn sm ghost blockadd" id="kfAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>인물 동선만 (카메라 고정)</button>
+          <p class="movedoes" id="moveDoes" data-simple></p>
+          <button class="btn sm ghost blockadd" id="kfAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="labpro">인물 동선만 (카메라 고정)</span><span class="lablite">인물이 걷게 하기</span></button>
           <div class="lh"><span>길이</span>
             <div class="dur"><button id="durM" aria-label="샷 길이 1초 줄이기">−</button><output id="durOut">3초</output><button id="durP" aria-label="샷 길이 1초 늘리기">+</button></div><button type="button" class="c2rs" id="durRs" aria-label="샷 길이 기본값 3초로 되돌리기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>
           </div>
@@ -276,11 +278,11 @@
         </div>
         <div class="ptab" data-tab="axis">
           <div class="empty" id="axEmpty" hidden><b>인물이 둘이면 가상선이 켜져요</b><span>두 사람을 잇는 선을 기준으로 카메라가 같은 쪽에 있는지 알려 줘요.</span><button type="button" class="btn sm" id="axAdd">＋ 인물 추가</button></div>
+          <label class="swrow"><span>가상선 · 시선 표시</span><input type="checkbox" class="swk" id="axShow"></label>
+          <div class="axstat" id="axStat"></div>
           <div class="lh"><span class="mini">기준 인물</span><div class="seg kr" id="axPair"></div></div>
           <div class="lh"><span class="mini">기준 샷</span><div class="seg" id="axMaster"></div></div>
-          <div class="axstat" id="axStat"></div>
-          <div class="lh"><label class="axchk"><input type="checkbox" id="axCross"> 이 샷은 의도적으로 넘김 (경고 숨김)</label></div>
-          <div class="lh"><label class="axchk"><input type="checkbox" id="axShow"> 가상선 · 시선 표시</label></div>
+          <label class="swrow"><span>일부러 넘긴 샷 <small>경고를 숨겨요</small></span><input type="checkbox" class="swk" id="axCross"></label>
         </div>
         <div class="ptab" data-tab="order">
           <div class="orderlist" id="orderList"></div>

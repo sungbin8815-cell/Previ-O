@@ -769,12 +769,13 @@ const heatCol = lx => { const t = clamp(Math.log10(Math.max(1, lx)) / 4, 0, 1), 
 const SIMPLE_LIGHTS = [
   { k: 'key', name: '주 조명', desc: '인물을 밝히는 크고 부드러운 빛', fx: 'cob300', mod: 'dome', ang: -45, dist: 2.3, y: 2.1, dim: 0.45 },
   { k: 'fill', name: '보조광', desc: '반대쪽 그림자를 옅게', fx: 'panel1x1', mod: 'open', ang: 55, dist: 2.6, y: 1.8, dim: 0.45 },
-  { k: 'back', name: '역광 (윤곽)', desc: '머리 · 어깨 테두리를 밝게', fx: 'cob120', mod: 'refl', ang: 160, dist: 2.2, y: 2.5, dim: 0.4 },
+  { k: 'back', name: '역광', desc: '머리 · 어깨 테두리를 밝게', fx: 'cob120', mod: 'refl', ang: 160, dist: 2.2, y: 2.5, dim: 0.4 },
   { k: 'bg', name: '배경 조명', desc: '인물 뒤 배경을 밝게', fx: 'tube', mod: 'open', ang: 180, dist: 3.4, y: 1.3, dim: 0.25, free: true },
-  { k: 'lamp', name: '스탠드 · 전구', desc: '화면에 보이는 실내등', fx: 'bulb', ang: 120, dist: 1.5, y: 1.0, dim: 1, free: true },
+  { k: 'lamp', name: '스탠드', desc: '화면에 보이는 실내등', fx: 'bulb', ang: 120, dist: 1.5, y: 1.0, dim: 1, free: true },
   { k: 'SUN', name: '햇빛', desc: '시간 · 날씨 탭에서 바꿔요' }];
 const simpleOf = l => l && l.role && SIMPLE_LIGHTS.find(x => x.k === l.role);
-const lightLabel = l => isPro() || GRIPS[l.fx] ? fixName(l.fx).replace(/ \(.*\)/, '') : simpleOf(l) ? simpleOf(l).name : '조명'; // 간편 모드: by what it does, or just 조명
+const LIGHT_KO = { bulb: '전구', china: '종이 등', balloon: '풍선 조명', tube: '막대 조명', panel: '패널 조명', street: '가로등', leko: '스포트라이트', fresnel: '스포트라이트' };
+const lightLabel = l => isPro() || GRIPS[l.fx] ? fixName(l.fx).replace(/ \(.*\)/, '') : simpleOf(l) ? simpleOf(l).name : LIGHT_KO[fixKind(l.fx)] || '조명'; // 간편 모드: by what it does, or by what it is
 const kfShot = () => kf === 'end' && state.shots.find(x => x.id === kfId);
 const MOVING = { dollyin: 1, dollyout: 1, track: 1, arc: 1, crane: 1, craned: 1, zoom: 1, zoomout: 1, rack: 1, pan: 1, tilt: 1, whip: 1, steadi: 1 };
 const kfShown = s => !!s.end && (!!MOVING[s.move] || (kf === 'end' && kfId === s.id) || canon(() => endDiffers(state.shots.find(x => x.id === s.id) || s)));
@@ -1093,7 +1094,7 @@ const HUE_KO = { red: '빨간', orange: '주황', yellow: '노란', green: '초�
 const BUILD_EN = { slim: 'slim', normal: '', fit: 'athletic', muscle: 'muscular', big: 'heavyset' }, BUILD_KO = { slim: '마른', normal: '', fit: '탄탄한', muscle: '근육질', big: '큰 체격의' };
 const noteLines = (s, ko) => ko ? [s.action ? `액션: ${s.action}` : '', s.dialogue ? `대사: "${s.dialogue}"` : '', s.note ? `메모: ${s.note}` : '']
   : [[s.action, s.dialogue && `"${s.dialogue}"`, s.note].filter(Boolean).length ? `Scene note (Korean): ${[s.action, s.dialogue && `대사 "${s.dialogue}"`, s.note].filter(Boolean).join(' / ')}` : ''];
-const aiCopy = text => { try { navigator.clipboard.writeText(text).then(() => toast('프롬프트를 복사했어요'), () => { $('#aiText').select(); toast('자동 복사가 막혔어요 — 글을 길게 눌러 복사하세요'); }); } catch (e) { $('#aiText').select(); } };
+const aiCopy = text => { try { navigator.clipboard.writeText(text).then(() => toast('프롬프트를 복사했어요'), () => { $('#aiText').select(); toast('자동 복사가 막혔어요. 글을 길게 눌러 복사하세요'); }); } catch (e) { $('#aiText').select(); } };
 /* ---------- setups: every camera of the scene on one plan, grouped by the way it looks, in a shooting order kept apart from the story ---------- */
 // A setup = shots whose cameras look within 45° of each other (taken from the first shot of the group), so they share the lighting.
 // Shooting order lives in each shot's `order` (story order is the strip). All of it reads the stored layout (start keyframes).
