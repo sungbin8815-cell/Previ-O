@@ -4864,7 +4864,7 @@ function syncSet() {
   if (rm) { const camIn = inRoom(s.cam, rm), outL = L.lights.filter(x => !x.inRoom).length;
     $('#roomInfo').innerHTML = `${rm.py}평 · ${fmt(rm.side, 2)} × ${fmt(rm.side, 2)}m · 천장 ${rm.h}m · 창 ${L.nWin || 0}개` +
       (camIn ? '' : '<br><span class="warn-t">카메라가 방 밖에 있어요</span>') + (outL ? `<br><span class="warn-t">방 밖 조명 ${outL}개는 벽에 막혀요</span>` : ''); }
-  else $('#roomInfo').innerHTML = '야외';
+  else $('#roomInfo').innerHTML = ''; $('#roomInfo').hidden = !rm;
   if (isPro()) putHTML($('#propList'), set.props.map(o => `<button data-id="${o.id}" aria-pressed="${!!selObj && selObj.id === o.id}"><span class="nm">${PROPS[o.type].name}</span><span>${fmt(o.x, 1)}, ${fmt(o.z, 1)} · ${o.yaw || 0}°</span></button>`).join('') || PROP_NONE);
   else { const sig = set.props.map(o => o.id + o.type).join(); if ($('#propList').dataset.sig !== sig || !$('#propList').querySelector('.pthumb,.empty')) { $('#propList')._put = undefined; $('#propList').innerHTML = set.props.map(o => `<button data-id="${o.id}" aria-pressed="false"><i class="pthumb" data-thumb="${o.type}" aria-hidden="true"></i><span class="nm">${PROPS[o.type].name}</span></button>`).join('') || PROP_NONE; paintThumbs($('#propList')); $('#propList').dataset.sig = sig; }
     $('#propList').querySelectorAll('button[data-id]').forEach(b => b.setAttribute('aria-pressed', !!selObj && selObj.id === b.dataset.id)); }

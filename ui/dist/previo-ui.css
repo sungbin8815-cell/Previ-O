@@ -3976,7 +3976,7 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:44px;min-hei
   color:var(--ink2);font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:0;justify-content:center;white-space:nowrap;transition:color 120ms}
 :is(.drawer,.dock) :is(.ax-chips button[aria-pressed="true"],.astryx-segmented-control-item[aria-checked="true"]){color:var(--on);font-weight:600;
   background:linear-gradient(var(--on),var(--on)) 50% 0/3px 11px no-repeat,linear-gradient(var(--line-strong),var(--line-strong)) 0 0/100% 1px no-repeat}
-.app.inspx .drawer .ax-chips button{flex:1 1 auto;padding-inline:5px;min-width:30px}
+.app.inspx .drawer .ax-chips button{flex:1 1 auto;padding-inline:5px;min-width:30px} .app.inspx .drawer .ax-chips:has(> button:nth-child(7):last-child) button{padding-inline:2px} /* seven words stay in one row */
 @media (hover:hover){ :is(.drawer,.dock) :is(.ax-chips button,.astryx-segmented-control-item):hover{color:var(--on)} }
 :is(.drawer,.dock) :is(.ax-chips button,.astryx-segmented-control-item):disabled{opacity:.4}
 .drawer .astryx-segmented-control,.dock .astryx-segmented-control{display:flex;gap:0;padding:0;border-radius:0;overflow-x:auto;scrollbar-width:none;background:transparent;box-shadow:none;width:100%}
