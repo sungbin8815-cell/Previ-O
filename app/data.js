@@ -494,7 +494,7 @@ const PROPS = {
   synth: { name: '키보드 (신디)', w: 1.2, d: 0.45, h: 0.95, rgb: [0.08, 0.08, 0.09] },
   // for the set presets
   cooler: { name: '음료 냉장고', w: 1.2, d: 0.7, h: 2.0, rgb: [0.85, 0.86, 0.87] }, schoolchair: { name: '학교 의자', w: 0.566, d: 0.675, h: 1.006, rgb: [0.68, 0.52, 0.34] },
-  cubicle: { name: '사무실 파티션', w: 1.6, d: 0.06, h: 1.3, rgb: [0.45, 0.5, 0.56] }, watercooler: { name: '정수기', w: 0.35, d: 0.38, h: 1.25, rgb: [0.92, 0.92, 0.93] },
+  cubicle: { name: '사무실 파티션', w: 1.6, d: 0.06, h: 1.3, rgb: [0.45, 0.5, 0.56] }, watercooler: { name: '생수 냉온수기', w: 0.35, d: 0.38, h: 1.25, rgb: [0.92, 0.92, 0.93] },
   printer: { name: '복합기', w: 0.6, d: 0.65, h: 1.15, rgb: [0.88, 0.88, 0.87] }, showerbooth: { name: '샤워 부스', w: 0.9, d: 0.9, h: 2.0, rgb: [0.8, 0.82, 0.84] },
   hospitalbed: { name: '병원 침대', w: 1.0, d: 2.15, h: 0.95, rgb: [0.9, 0.91, 0.92] }, ivstand: { name: '링거대', w: 0.5, d: 0.5, h: 1.9, rgb: [0.7, 0.71, 0.72] },
   fountain: { name: '분수대', w: 2.4, d: 2.4, h: 1.3, rgb: [0.72, 0.7, 0.66] }, campchair: { name: '캠핑 의자', w: 0.55, d: 0.55, h: 0.85, rgb: [0.18, 0.32, 0.28] },
@@ -827,7 +827,7 @@ const compass = a => ['북', '북동', '동', '남동', '남', '남서', '서', 
 const TODS = { dawn: '새벽', morning: '오전', noon: '한낮', afternoon: '오후', golden: '골든아워', blue: '블루아워', night: '밤', studio: '실내 조명만' };
 const TOD_EN = { dawn: 'dawn, first light just before sunrise', morning: 'morning, low clean sunlight', noon: 'midday, high overhead sun', afternoon: 'afternoon sun',
   golden: 'golden hour, low warm sun just above the horizon', blue: 'blue hour just after sunset, deep blue sky, no direct sun', night: 'night', studio: 'interior lit only by film lights, no daylight' };
-// new scenes start without the sun: its hard light blew out everything outside the set. The sky stays, soft, by the time of day.
+// new rooms start without the sun: its hard light blew out everything outside the set. The sky stays, soft, by the time of day.
 const SKY_ONLY = { shade: 1, overcast: 1, magic: 1 };
 // the line every output shares (monitor, board, shot list, prompt): e.g. "골든아워 · 10월 · 맑음"
 const todLabel = (set = state.set) => { if (set.sun && !set.sun.on && SKY_ONLY[set.env]) return ENVS[set.env].name + ' · 해 없음'; const t = todOf(set); return t === 'night' || t === 'studio' ? TODS[t] : `${TODS[t]} · ${set.sun.month}월 · ${WEATHER[set.sun.wx || 'clear']}`; };
@@ -921,10 +921,11 @@ void main(){
 }`;
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const hexLin = h => { const n = parseInt(h.slice(1), 16), c = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return [c(n >> 16 & 255), c(n >> 8 & 255), c(n & 255)]; };
-const emitScale = (e, ex) => { gl.mats.emit.color.setScalar(e / ex); gl.mats.emit2.color.setScalar(e / ex); gl.mats.emitA.color.setScalar(e * 0.6 / ex); if (gl.mats.flame) gl.mats.flame.color.setScalar(e * 0.16 / ex); gl.glows.forEach(g => g.material.opacity = 1); };
+const emitScale = (e, ex) => { gl.mats.emit.color.setScalar(e / ex); gl.mats.emit2.color.setScalar(e / ex); gl.mats.emitA.color.setScalar(e * 0.6 / ex); if (gl.mats.flame) gl.mats.flame.color.setScalar(e * 0.16 / ex); if (gl.mats.flame1) gl.mats.flame1.color.setScalar(e * 0.3 / ex); gl.glows.forEach(g => { if (g) g.material.opacity = 1; }); };
 const gltfLoadLib = () => gltfLib || (gltfLib = Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/utils/SkeletonUtils.js')])
   .then(([g, u]) => ({ GLTFLoader: g.GLTFLoader, clone: u.clone })).catch(e => { gltfLib = null; throw e; }));
-const ENV_SKY = { 'e-4': -4, e2: 2, e8: 8, e18: 18, e35: 35, e60: 60 };
+// the photographed sky for a sun of at least so many degrees (env/sky_*.jpg): without clouds, and with a few
+const ENV_SKY = { clear: [['e1', 0], ['e6', 2.4], ['e18', 10], ['e50', 27]], partly: [['p5', 0], ['p48', 14]] };
 const ENV_GROUND = { street: 'ground_paving', city: 'ground_asphalt', forest: 'ground_grass', mountain: 'ground_grass', field: 'ground_grass', sea: 'ground_sand', none: 'floor_concrete' };
 const PROP_GLB = new Set(['rock', 'sofa', 'armchair', 'coffee', 'table', 'chair', 'cafe', 'stool', 'counter', 'desk', 'officechair', 'bed', 'nightstand', 'wardrobe', 'dresser',
   'shelf', 'tv', 'plant', 'rug', 'floorlamp', 'kitchen', 'fridge', 'bench', 'lamp', 'car', 'bin', 'cone', 'hydrant', 'bollard',
@@ -932,7 +933,6 @@ const PROP_GLB = new Set(['rock', 'sofa', 'armchair', 'coffee', 'table', 'chair'
 const propSrc = {};
 const propMetal = new Set();
 // metals reflect the current sky (pre-filtered once per sky picture); its brightness follows the sky — or the room's bounce light indoors
-const propEnv = {};
 /* ---------- 3D set view ---------- */
 const viewer = { tx: 0, ty: 1, tz: -1.5, az: 235, el: 28, dist: 9, fov: 30 };
 const vpRoom = () => !phone.matches && innerWidth >= 1000 && innerHeight >= 560;
@@ -1050,13 +1050,17 @@ const segFill = (id, list, lab, attr) => { $(id).innerHTML = list.map(v => `<but
 // daylight changes by stops between presets: offer to re-meter every shot, but never touch a chosen stop unasked
 const todDone = fresh => { if (!isPro()) { fitAll(fresh); changed(true, true); return toast(`${josa(todLabel(), '으로', '로')} 바꿨어요`); } changed(true, true); toast(`${josa(todLabel(), '으로', '로')} 바꿨어요`, { label: '전체 노출 맞추기', action: () => { state.shots.forEach(fitExposure); changed(true, true); toast('모든 샷의 노출을 다시 맞췄어요'); }, ms: 6000 }); };
 const lmTxt = lm => lm >= 1000 ? (lm >= 10000 ? Math.round(lm / 1000) : Math.round(lm / 100) / 10) + 'k lm' : lm + ' lm';
-const PROP_GROUPS = [['거실 · 침실', ['sofa', 'armchair', 'coffee', 'table', 'bed', 'nightstand', 'wardrobe', 'dresser', 'tv', 'shelf', 'piano', 'floorlamp', 'mirror', 'curtain', 'rug', 'plant', 'dining', 'bunkbed', 'crib', 'vanity', 'fireplace', 'beanbag', 'fan', 'aquarium', 'easel', 'ottoman', 'rocking', 'lounge', 'modernarm', 'sofa2', 'sofa3', 'sidetable', 'coffeeround', 'cabinet', 'vcabinet', 'woodshelves', 'grandclock', 'daybed', 'ironbed', 'screenpanel', 'bigplant']],
-  ['카페 · 주방', ['cafe', 'chair', 'counter', 'stool', 'kitchen', 'fridge', 'booth', 'coffeebar', 'showcase', 'stove', 'menuboard', 'roundtable', 'barchair', 'diningchair', 'metalstool', 'monobloc', 'coffeecart', 'chalkboard']], ['사무실 · 학교', ['desk', 'officechair', 'cubicle', 'printer', 'watercooler', 'schooldesk', 'schoolchair', 'whiteboard', 'locker', 'filing', 'podium', 'meeting', 'projscreen', 'serverrack', 'metaldesk', 'drawers']],
+const PROP_GROUPS = [['거실 · 침실', ['sofa', 'armchair', 'coffee', 'table', 'bed', 'nightstand', 'wardrobe', 'dresser', 'tv', 'shelf', 'piano', 'mirror', 'curtain', 'rug', 'plant', 'dining', 'bunkbed', 'crib', 'vanity', 'fireplace', 'beanbag', 'fan', 'aquarium', 'easel', 'ottoman', 'rocking', 'lounge', 'modernarm', 'sofa2', 'sofa3', 'sidetable', 'coffeeround', 'cabinet', 'vcabinet', 'woodshelves', 'grandclock', 'daybed', 'ironbed', 'screenpanel', 'bigplant']],
+  ['카페 · 주방', ['cafe', 'chair', 'counter', 'stool', 'kitchen', 'fridge', 'booth', 'coffeebar', 'showcase', 'stove', 'menuboard', 'roundtable', 'barchair', 'diningchair', 'metalstool', 'monobloc', 'coffeecart', 'chalkboard']],
+  ['작은 소품', []], ['전등 · 불', ['floorlamp']], ['벽 · 천장 · 설비', []],
+  ['사무실 · 학교', ['desk', 'officechair', 'cubicle', 'printer', 'watercooler', 'schooldesk', 'schoolchair', 'whiteboard', 'locker', 'filing', 'podium', 'meeting', 'projscreen', 'serverrack', 'metaldesk', 'drawers']],
   ['가게', ['storeshelf', 'cooler', 'register', 'vending', 'cart', 'mannequin', 'hanger', 'atm', 'barber', 'wetfloor']], ['욕실 · 병원', ['bathtub', 'showerbooth', 'toilet', 'sink', 'hospitalbed', 'ivstand', 'wheelchair', 'examtable']],
-  ['문 · 창', Object.keys(OPENINGS)], ['세트 구조물', ['flat', 'stairs', 'riser', 'pillar', 'backdrop', 'apple']], ['촬영 현장', ['director', 'monitorcart', 'cstand']],
+  ['한국 공간', []], ['시대극', []],
+  ['문 · 창', Object.keys(OPENINGS)], ['세트 구조물', ['flat', 'stairs', 'riser', 'pillar', 'backdrop', 'apple']], ['촬영 현장', ['director', 'monitorcart', 'cstand']], ['음악 · 놀이 · 운동', ['drums', 'micstand', 'amp', 'speaker', 'synth', 'guitar', 'djbooth']],
   ['야외 · 자연', ['tree', 'pine', 'bush', 'hedge', 'flowerbed', 'rock', 'log', 'fence', 'parasol', 'picnic', 'tent', 'campfire', 'campchair', 'fountain', 'slide', 'swing', 'seesaw', 'gazebo', 'palm', 'boat', 'snowman', 'outdoorset']],
-  ['야외 · 거리', ['bench', 'lamp', 'busstop', 'trafficlight', 'streetsign', 'bollard', 'guardrail', 'crosswalk', 'stall', 'bike', 'motorbike', 'car', 'van', 'cone', 'bin', 'hydrant', 'bus', 'truck', 'phonebooth', 'mailbox', 'barricade', 'billboard', 'trashcan', 'paintedbench', 'concbarrier', 'coveredcar', 'planter']],
-  ['창고 · 옥상', ['crate', 'barrel', 'pallet', 'ladder', 'watertank', 'acunit', 'shelfrack', 'handtruck', 'antenna', 'clothesline', 'generator', 'floodlight', 'tyre', 'toolchest', 'storagecart', 'propane', 'cardboard', 'plasticcrate']], ['음악 · 공연', ['drums', 'micstand', 'amp', 'speaker', 'synth', 'guitar', 'djbooth']]];
+  ['야외 · 거리', ['bench', 'lamp', 'busstop', 'trafficlight', 'streetsign', 'bollard', 'guardrail', 'crosswalk', 'stall', 'cone', 'bin', 'hydrant', 'phonebooth', 'mailbox', 'barricade', 'billboard', 'trashcan', 'paintedbench', 'concbarrier', 'planter']],
+  ['탈것 · 교통', ['car', 'van', 'bus', 'truck', 'bike', 'motorbike', 'coveredcar']],
+  ['창고 · 옥상', ['crate', 'barrel', 'pallet', 'ladder', 'watertank', 'acunit', 'shelfrack', 'handtruck', 'antenna', 'clothesline', 'generator', 'floodlight', 'tyre', 'toolchest', 'storagecart', 'propane', 'cardboard', 'plasticcrate']]];
 // catalogue pictures (pieces, lights, camera rigs): drawn beforehand from the 3-D models themselves (props/thumbs). A drawn wall or floor, or a picture that will not
 // load, is sketched here instead
 const picInto = (el, id, sketch) => { const put = u => { if (u) el.style.backgroundImage = `url(${u})`; else el.classList.add('nopic'); }; if (!PROPS_ON || !id) return put(sketch());
@@ -1094,7 +1098,7 @@ const PK_ALIAS = {
     ['아퓨처', ['cob60', 'cob120', 'cob200', 'cob300', 'cob600', 'cob1200', 'cob60c', 'cob150c', 'cob300c', 'cob600c']], ['어퓨처', ['cob60', 'cob120', 'cob200', 'cob300', 'cob600', 'cob1200', 'cob60c', 'cob150c', 'cob300c', 'cob600c']], ['aputure', ['cob60', 'cob120', 'cob200', 'cob300', 'cob600', 'cob1200', 'cob60c', 'cob150c', 'cob300c', 'cob600c']], ['m18', ['hmi18']]] },
   prop: { text: [['윈도우', '창'], ['현관문', '철문'], ['방화문', '철문'], ['도어', '문'], ['중문', '미닫이문'], ['새시', '이중창'], ['샷시', '이중창'], ['격자문', '한옥 창호'], ['엘베', '엘리베이터 문'], ['쇼파', '소파'], ['카우치', '소파'], ['안락의자', '1인 소파'], ['체어', '의자'], ['데스크', '책상'], ['책꽂이', '책장'],
     ['티비', 'TV'], ['텔레비전', 'TV'], ['식물', '화분'], ['카펫', '러그'], ['양탄자', '러그'], ['차', '승용차'], ['자동차', '승용차'], ['세단', '승용차'], ['봉고', '승합차'], ['스쿠터', '오토바이'], ['휴지통', '쓰레기통'], ['꼬깔', '라바콘'], ['블라인드', '커튼'],
-    ['캠프파이어', '모닥불'], ['난로', '벽난로'], ['칠판', '화이트보드'], ['병상', '병원 침대'], ['박스', '상자'], ['전등', '플로어 스탠드'], ['스탠드 조명', '플로어 스탠드'], ['개수대', '주방 싱크대'], ['엘리베이터', '문 가벽'], ['파티션', '사무실 파티션'], ['단상', '연단']], ids: [] },
+    ['캠프파이어', '모닥불'], ['병상', '병원 침대'], ['박스', '상자'], ['스탠드 조명', '플로어 스탠드'], ['개수대', '주방 싱크대'], ['엘리베이터', '엘리베이터 문'], ['파티션', '사무실 파티션'], ['단상', '연단']], ids: [] },
 };
 // search text: lower case, no accents, no spaces or joining marks (Hangul stays whole syllables)
 const fnorm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[\s\-·/()_.,'"]+/g, '');
@@ -1257,7 +1261,7 @@ const solo = { x: 0, z: 0, face: 180 }, noB = { on: false, x: 1.1, z: 0, face: 2
 // the first shot of an empty scene: a full shot of the one person, eye level, 35 mm
 const firstShots = () => [placeShot({ size: 'FS', eye: true, elev: 0, ff: 35, az: 180, aim: 'A', N: 2.8, dur: 3, A: { x: 0, z: 0, face: 180 }, B: { on: false, x: 1.1, z: 0, face: 270 } })];
 const TEMPLATES = {
-  blank: { name: '빈 프로젝트', desc: '빈 야외 세트와 인물 한 명', meta: { ie: 'INT', dn: 'DAY' } },
+  blank: { name: '빈 프로젝트', desc: '빈 야외 세트와 인물 한 명', meta: { ie: 'EXT', dn: 'DAY' } },
   ad: { name: '광고', desc: '스튜디오 배경지 · 3점 조명 · 제품 테이블', meta: { sceneNo: '1', location: '스튜디오', ie: 'INT', dn: 'DAY' },
     set: () => ({ env: 'studio', room: null, sun: { on: false, month: 10, hour: 12, north: 0, wx: 'clear' }, bg: 'none',
       lights: [{ id: 'L1', fx: 'cob300', mod: 'dome', role: 'key', x: -2.0, y: 2.2, z: -1.6, track: 'A', dim: 0.45 }, { id: 'L2', fx: 'panel1x1', mod: 'open', role: 'fill', x: 2.2, y: 1.8, z: -1.4, track: 'A', dim: 0.45 },

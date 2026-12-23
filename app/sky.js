@@ -145,3 +145,21 @@ function skyTexture(F) { const T = F.T; if (T && T.v === F.v && T.wv === F.wv) r
 function skyGL(L, stage) { const U = SKY_U, F = L.F, on = !!F && gl.R.capabilities.isWebGL2; U.skyOn.value = on ? 1 : 0; U.skyDark.value = on && stage ? 1 : 0; if (!U.skyBox.value) { U.skyBox.value = new THREE.Vector4(0, 0, 1, 1); for (const k of ['skyIn', 'skyOut']) U[k].value = new THREE.Color(0, 0, 0); U.skyLit.value = [0, 1, 2].map(() => new THREE.Color(0, 0, 0)); } if (!on) return false;
   const tex = skyTexture(F); if (gl.skyT && gl.skyT !== tex) gl.skyT.dispose(); gl.skyT = tex; U.skyMap.value = tex; U.skyA.value = F.a; U.skyBox.value.set(F.x0, F.z0, 1 / (F.nx * F.a), 1 / (F.nz * F.a));
   const c = L.envCol.map(v => v * L.env.sky); U.skyIn.value.setRGB(...c); U.skyOut.value.setRGB(...(stage ? [stage, stage, stage] : c)); U.skyLit.value.forEach((v, i) => v.setRGB(...((L.ind && L.ind[i]) || [0, 0, 0]))); return true; }
+/* ---------- the sky that is seen: a photograph of the whole sky for the sun's height and the weather (env/sky_*.jpg, docs/data-sources.md) ----------
+   The pictures keep the brights round the sun folded into eight bits: x = t / (1.03 − max t). Their heights are stretched so that the photographed sun stands
+   at the scene's; the sun itself (0.53° across) is added here, with the light its glare spreads in the lens, falling as 1/θ² (θ in degrees). */
+const DOME_U = { domeEl: { value: null }, domeSd: { value: null }, domeCol: { value: null } };
+const DOME_GLSL = `
+#ifdef USE_MAP
+  vec2 dq = vMapUv; float de = dq.y * 2. - 1.;
+  if (de > 0.) { de = de < domeEl.x ? de * domeEl.y / domeEl.x : domeEl.y + (de - domeEl.x) * (1. - domeEl.y) / (1. - domeEl.x); dq.y = .5 + .5 * de; }
+  vec3 dt = texture2D(map, dq).rgb; diffuseColor.rgb *= dt / (1.03 - max(dt.r, max(dt.g, dt.b)));
+#endif
+  if (domeCol.g > 0.) { float da = degrees(2. * asin(min(1., .5 * length(normalize(vDome) - domeSd)))); diffuseColor.rgb += domeCol * ((1. - smoothstep(.24, .3, da)) * 14000. + .8 / (da * da + .09)); }
+  diffuseColor.rgb = min(diffuseColor.rgb, vec3(6e4));
+`;
+function domeMat(m) { DOME_U.domeEl.value = new THREE.Vector2(0.5, 0.5); DOME_U.domeSd.value = new THREE.Vector3(0, 1, 0); DOME_U.domeCol.value = new THREE.Color(0, 0, 0);
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, DOME_U); sh.vertexShader = 'varying vec3 vDome;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vDome = position;');
+    sh.fragmentShader = 'varying vec3 vDome;\nuniform vec2 domeEl;\nuniform vec3 domeSd, domeCol;\n' + sh.fragmentShader.replace('#include <map_fragment>', DOME_GLSL); }; return m; }
+const domeAt = (el, pic) => DOME_U.domeEl.value.set(clamp(el / 90, 0.002, 0.98), clamp(pic / 90, 0.002, 0.98)); // the scene's sun height and the picture's, in parts of a right angle
+const domeSun = (d, c) => { if (d) DOME_U.domeSd.value.set(d.x, d.y, d.z); DOME_U.domeCol.value.setRGB(...c); };

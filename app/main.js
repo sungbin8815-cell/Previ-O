@@ -1191,15 +1191,19 @@ function lightOut(l, fx = FIX(l.fx), md = modOf(l, fx), bm = beamOf(l, fx), cut 
   return { I0: ENG.cdOfCone(lm, beam), flux: lm }; }
 // how bright a light made before schema 11 was, per unit of its dimmer: the output and modifier values of that time
 function lightWas(l) { const fx = FIX(l.fx), md = modOf(l, fx), t = md ? { grid: 0.7, domegrid: 0.38, hyper: 0.95, fresatt: 0.7 }[md.id] ?? md.trans : 1; return ENG.cdOfCone((LM_WAS[fx.id] ?? fx.lm) * t, beamOf(l, fx).beam); }
-function kelvinRGB(K) { // linear RGB of a black body, luminance-normalized (Tanner Helland fit)
-  const t = K / 100;
-  const r = t <= 66 ? 255 : 329.698727446 * Math.pow(t - 60, -0.1332047592);
-  const g = t <= 66 ? 99.4708025861 * Math.log(t) - 161.1195681661 : 288.1221695283 * Math.pow(t - 60, -0.0755148492);
-  const b = t >= 66 ? 255 : t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
-  const lin = v => { v = clamp(v, 0, 255) / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-  const c = [lin(r), lin(g), lin(b)], Y = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; return c.map(v => v / Y);
-}
-function wbf(K, WB) { const a = kelvinRGB(K), b = kelvinRGB(WB), f = a.map((v, i) => v / b[i]), Y = 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; return f.map(v => v / Y); }
+// a black body at K kelvins as CIE X, Y, Z with Y = 1: Planck's law under the 1931 observer (Wyman, Sloan and Shirley's fits)
+const bbMemo = new Map();
+function bbXYZ(K) { let v = bbMemo.get(K); if (v) return v; const g = (l, m, a, b) => Math.exp(-0.5 * ((l - m) / (l < m ? a : b)) ** 2); let X = 0, Y = 0, Z = 0;
+  for (let l = 380; l <= 780; l += 5) { const B = (l / 560) ** -5 / (Math.exp(1.4387769e7 / (l * K)) - 1);
+    X += B * (1.056 * g(l, 599.8, 37.9, 31) + 0.362 * g(l, 442, 16, 26.7) - 0.065 * g(l, 501.1, 20.4, 26.2)); Y += B * (0.821 * g(l, 568.8, 46.9, 40.5) + 0.286 * g(l, 530.9, 16.3, 31.1)); Z += B * (1.217 * g(l, 437, 11.8, 36) + 0.681 * g(l, 459, 26, 13.8)); }
+  v = [X / Y, 1, Z / Y]; if (bbMemo.size > 400) bbMemo.clear(); bbMemo.set(K, v); return v; }
+const mat3 = (m, v) => [0, 3, 6].map(i => m[i] * v[0] + m[i + 1] * v[1] + m[i + 2] * v[2]);
+// linear sRGB of X, Y, Z at a luminance of 1; what lies outside the screen's colours is cut off
+const xyzRGB = v => { const c = mat3([3.2406, -1.5372, -0.4986, -0.9689, 1.8758, 0.0415, 0.0557, -0.204, 1.057], v).map(x => Math.max(0, x)), Y = lumRgb(c); return c.map(x => x / Y); };
+const kelvinRGB = K => xyzRGB(bbXYZ(K));
+// how light of K kelvins looks to a camera balanced for WB: the Bradford adaptation, as cameras and raw converters do it
+const BRAD = [0.8951, 0.2664, -0.1614, -0.7502, 1.7135, 0.0367, 0.0389, -0.0685, 1.0296], BRAD_I = [0.9869929, -0.1470543, 0.1599627, 0.4323053, 0.5183603, 0.0492912, -0.0085287, 0.0400428, 0.9684867];
+function wbf(K, WB) { const a = mat3(BRAD, bbXYZ(K)), b = mat3(BRAD, bbXYZ(WB)), d = mat3(BRAD, [0.95047, 1, 1.08883]); return xyzRGB(mat3(BRAD_I, a.map((x, i) => x / b[i] * d[i]))); }
 // exposure from the reflected-light meter equation N²/t = L·S/K (K = 12.5): luminance Lmg renders as 18% grey
 function expo(s) { const t = (s.shutter ?? 180) / 360 / fpsNow(), S = s.iso ?? 800, nd = Math.pow(2, -(s.nd ?? 0));
   const T = tNum(s.N); return { t, S, nd, Lmg: 12.5 * T * T / (t * S), Eneed: Math.PI * 12.5 / 0.18 * T * T / (t * S) / nd }; }
@@ -1216,16 +1220,15 @@ function sunPos(month, hour) {
   const c0 = (Math.sin(-0.833 * DEG) - Math.sin(phi) * Math.sin(dec)) / (Math.cos(phi) * Math.cos(dec)), H0 = Math.acos(clamp(c0, -1, 1)) / DEG / 15, noon = 12 - (4 * (LON - 135) + eot) / 60;
   return { el: el / DEG, az: (az / DEG + 360) % 360, rise: noon - H0, set: noon + H0, noon };
 }
-// clear sky: direct beam from air-mass extinction (Kasten–Young air mass), sky on a horizontal plane growing with the sun's height; twilight fades about tenfold every 2.4°
+// daylight (IES Lighting Handbook): the sun behind the air it crosses (Kasten–Young air mass), the sky on level ground by the sun's height; twilight fades about tenfold every 2.4°
 function sunEnv(sn) {
-  const p = sunPos(sn.month, sn.hour), e = p.el; let dn = 0, sky;
-  if (e > 0) { const am = 1 / (Math.sin(e * DEG) + 0.50572 * Math.pow(e + 6.07995, -1.6364)); dn = 127500 * Math.exp(-0.21 * am); sky = 800 + 15000 * Math.pow(Math.sin(e * DEG), 0.8); }
-  else sky = e > -12 ? 800 * Math.pow(10, e / 2.4) : 0.3;
-  if (sn.wx === 'partly') { dn *= 0.5; sky *= 1.3; }
-  if (sn.wx === 'overcast') { sky = e > 0 ? 0.28 * (dn * Math.sin(e * DEG) + sky) : sky * 0.5; dn = 0; }
+  const p = sunPos(sn.month, sn.hour), e = p.el, up = Math.sin(Math.max(0, e) * DEG), wx = sn.wx || 'clear', [A, B, C] = wx === 'overcast' ? [300, 21000, 1] : [800, 15500, 0.5];
+  let dn = e > 0 ? 127500 * Math.exp(-0.21 / (up + 0.50572 * Math.pow(e + 6.07995, -1.6364))) : 0, sky = e > 0 ? A + B * Math.pow(up, C) : A * Math.pow(10, e / 2.4);
+  if (wx === 'partly') { dn *= 0.5; sky *= 1.3; } if (wx === 'overcast') dn = 0;
+  sky = Math.max(0.3, sky); // what the town sends up is left when the twilight has gone (sun about eight degrees down)
   const sunK = lerpK([[0, 2200], [3, 2800], [8, 3600], [15, 4300], [25, 5000], [40, 5600]], e);
-  const skyK = sn.wx === 'overcast' ? 6800 : e < 0 ? lerpK([[-8, 12000], [0, 9000]], e) : lerpK([[0, 6500], [10, 7500], [30, 8000]], e);
-  return { name: `햇빛 ${sn.month}월 ${hhmm(sn.hour)} · ${WEATHER[sn.wx || 'clear']}`, sky, sun: dn, K: skyK, sunK, az: (sn.north || 0) + p.az, el: e, pos: p };
+  const skyK = sn.wx === 'overcast' ? lerpK([[-8, 10500], [0, 6800]], e) : e < 0 ? lerpK([[-8, 12000], [0, 9000]], e) : lerpK([[0, 6500], [10, 7500], [30, 8000]], e);
+  return { name: `햇빛 ${sn.month}월 ${hhmm(sn.hour)} · ${WEATHER[sn.wx || 'clear']}`, sky, sun: dn, K: skyK, sunK, wx: sn.wx || 'clear', az: (sn.north || 0) + p.az, el: e, pos: p };
 }
 /* ---------- time of day: ONE field per project that sets the sun (height, direction, colour), the sky and the ambient light,
    and is the only thing the AI prompt's time line is written from ---------- */
@@ -1238,6 +1241,8 @@ function todOf(set = state.set) { const sn = set.sun;
   let best = 'noon', bd = 1e9; for (const k of ['dawn', 'morning', 'noon', 'afternoon', 'golden', 'blue']) { const d = Math.abs(todHour(k, sn.month) - sn.hour); if (d < bd) { bd = d; best = k; } } return best; }
 function skyOnly(set, tod) { const sn = set.sun || (set.sun = { on: false, month: 10, hour: 12, north: 0, wx: 'clear' }); if (tod) setTod(set, tod);
   if (sn.on) { sn.on = false; set.env = tod === 'golden' || tod === 'dawn' || (!tod && sn.hour > 16.5) ? 'magic' : tod === 'blue' ? 'blue' : 'shade'; } return set; }
+// a new scene outdoors has its sun; a room starts with the soft sky alone, for the sun through a window burns out what it falls on
+function daylight(set, tod) { if (set.room) return skyOnly(set, tod); if (tod) setTod(set, tod); return set; }
 function setTod(set, tod) { const sn = set.sun || (set.sun = { on: true, month: 10, hour: 12, north: 0, wx: 'clear' });
   if (tod === 'night' || tod === 'studio') { sn.on = false; set.env = tod === 'night' ? 'night' : 'studio'; }
   else { sn.on = true; sn.hour = +clamp(todHour(tod, sn.month), 4, 21).toFixed(3); } }
@@ -1262,10 +1267,12 @@ function lightCtx(s) {
     const col = cm === 'rgb' ? rgbMode(wb, l.hue ?? 0, (l.sat ?? 100) / 100) : cm === 'gel' && gel ? ledGel(wb, gel) : !fx.rgb && gel ? wb.map((v, i) => v * gel[i]) : wb;
     return { l, P, D, I0, a, fld, omni, flux, K, col, samples, size, cuts: hit.map(c => c.b.id), cut, inRoom: inRoom(P, rm) };
   });
+  // the lamps, signs and screens among the pieces: the strongest light the scene like the fixtures do, all of them add to the bounce
+  const ceil = rm ? [{ id: 'ceil', kind: 'ceil', cx: 0, cz: 0, cy: rm.h + 0.06, hx: rm.side / 2 + 0.12, hy: 0.06, hz: rm.side / 2 + 0.12, yaw: 0 }] : [], boxes = setBoxes().concat(figBoxes(s), ceil, solid), lamps = propLamps(s, rm, WB, boxes), every = lights.concat(lamps);
   // interreflection inside a closed room (integrating-sphere estimate): E = Φ·ρ̄ / (A·(1 − ρ̄))
   let Eind = 0, indCol = [1, 1, 1], rho = 0, Atot = 0;
   if (rm) { const Aw = 4 * rm.side * rm.h, Af = rm.area; Atot = Aw + 2 * Af; rho = (Aw / 4 * [0, 1, 2, 3].reduce((m, i) => m + rhoOf(roomFin(rm, i)), 0) + Af * rhoOf(roomFloor(rm)) + Af * 0.8) / Atot;
-    const inn = lights.filter(x => x.inRoom), Phi = inn.reduce((m, x) => m + x.flux, 0); Eind = Phi * rho / (Atot * (1 - rho));
+    const inn = every.filter(x => x.inRoom), Phi = inn.reduce((m, x) => m + x.flux, 0); Eind = Phi * rho / (Atot * (1 - rho));
     if (Phi > 0) indCol = [0, 1, 2].map(i => inn.reduce((m, x) => m + x.flux * x.col[i], 0) / Phi); }
   // daylight in a room comes only through its windows. Sky: average daylight factor DF = T·Aw·θ / (A·(1 − ρ̄²)) (θ = 65°, T = 0.8) spread over the room;
   // sun: a ray test where walls, window frames and the ceiling block it, so a sunlit patch falls through each opening.
@@ -1274,13 +1281,12 @@ function lightCtx(s) {
   let DF = 0, Eday = 0;
   if (rm && nWin) { DF = 0.8 * wins.reduce((m, w) => m + 2 * w.half * (w.y1 - w.y0) * w.see, 0) * 65 / (Atot * (1 - rho * rho)); Eday = env0.sky * DF / 100;
     if (Eday > 0) { indCol = [0, 1, 2].map(i => (indCol[i] * Eind + envCol[i] * Eday) / (Eind + Eday)); Eind += Eday; } }
-  const ceil = rm ? [{ id: 'ceil', kind: 'ceil', cx: 0, cz: 0, cy: rm.h + 0.06, hx: rm.side / 2 + 0.12, hy: 0.06, hz: rm.side / 2 + 0.12, yaw: 0 }] : [];
   // a set drawn piece by piece with something over it: the sky and the lamps' bounce by the map in sky.js
-  const F = rm ? null : skyField(), ind = F && skyLamps(F, lights), sf = s[afKey(s)] || s.A, ins = F && skyIns(F, { x: sf.x, y: footY(sf) + 1.2, z: sf.z });
+  const F = rm ? null : skyField(), ind = F && skyLamps(F, every), sf = s[afKey(s)] || s.A, ins = F && skyIns(F, { x: sf.x, y: footY(sf) + 1.2, z: sf.z });
   if (ins && ins.R) { const q = env.sky * skyE(F.c, ins.i * 4, 0, 1, 0), e = [0, 1, 2].map(i => q * envCol[i] + (ind ? ind.reduce((m, v, k) => m + v[i] * F.w[k][ins.i], 0) : 0)); Eind = lumRgb(e); if (Eind > 0) indCol = e.map(v => v / Eind); }
   // what a mirror in there shows on the whole (lux per channel): the light of the room, or of the covered space the person stands in
   const refl = rm ? indCol.map(c => c * Eind) : ins && ins.R ? [0, 1, 2].map(i => ins.R.sky * env.sky * envCol[i] + (ind ? ind.reduce((m, v, k) => m + v[i] * F.w[k][ins.i], 0) : 0)) : null;
-  return { F, ind, ins, refl, lights, grips, boxes: setBoxes().concat(figBoxes(s), ceil, solid), rm, env, envCol, sunCol: wbf(env0.sunK || env0.K, WB), sunDir: env.sun ? dirFrom(env0.az, env0.el) : null, Eind, indCol, rho, Atot, nWin, DF, Eday, X: expo(s), fc: false };
+  return { F, ind, ins, refl, lights: lights.concat(lamps.filter(x => x.flux >= LAMP_FAINT).slice(0, lampMost())), grips, boxes, rm, env, envCol, sunCol: wbf(env0.sunK || env0.K, WB), sunDir: env.sun ? dirFrom(env0.az, env0.el) : null, Eind, indCol, rho, Atot, nWin, DF, Eday, X: expo(s), fc: false };
 }
 function blocked(boxes, a, b, ex) { for (const bx of boxes) { if (bx.id === ex) continue; const t = segBox(bx, a, b); if (t !== null && t > 0.0005 && t < 0.999) return true; } return false; }
 // irradiance (lux per colour channel, white-balanced) at P with surface normal n: inverse-square + Lambert cosine + shadows
@@ -1292,8 +1298,8 @@ function irr(L, P, n, ex, skipL) {
     const dv = sub3(li.P, P), d2 = Math.max(0.09, dot(dv, dv)), d = Math.sqrt(d2), l = { x: dv.x / d, y: dv.y / d, z: dv.z / d }, cosI = dot(n, l);
     if (cosI <= 0) continue;
     let fall = 1;
-    if (!li.omni) { const th = Math.acos(clamp(-dot(l, li.D), -1, 1)); if (th >= li.fld) continue; if (th > li.a) { const t = (th - li.a) / (li.fld - li.a); fall = 1 - t * t * (3 - 2 * t); } }
-    let vis = 0; for (const sp of li.samples) if (!blocked(L.boxes, Po, sp, ex)) vis++; if (!vis) continue;
+    if (!li.omni) { const c = -dot(l, li.D), lo = Math.cos(li.fld), hi = Math.cos(li.a); if (c <= lo) continue; if (c < hi) { const t = (c - lo) / (hi - lo); fall = t * t * (3 - 2 * t); } } // the cone's edge as the 3-D picture draws it
+    let vis = 0; for (const sp of li.samples) if (!blocked(li.boxes || L.boxes, Po, sp, ex)) vis++; if (!vis) continue;
     const E = li.I0 * fall * cosI / d2 * vis / li.samples.length; for (let i = 0; i < 3; i++) out[i] += E * li.col[i];
   }
   const ev = L.env;
@@ -2234,7 +2240,7 @@ function renderScene(ctx, W, H, V, s, opt = {}) {
     });
   });
   // light fixtures and their stands (in frame on the monitor too, so a stand in shot shows up)
-  if (opt.fixtures !== false) (opt.LC || L || lightCtx(s)).lights.forEach(li => pushFaces(fixtureFaces(li), null, li.l.id));
+  if (opt.fixtures !== false) (opt.LC || L || lightCtx(s)).lights.forEach(li => { if (!li.prop) pushFaces(fixtureFaces(li), null, li.l.id); });
   const figure = (sb, fill, label, alb, fid) => {
     const sk = skeleton(keyOf(s, sb), sb), JJ = sk.J, HR = sk.headR;
     const th = sb.face * DEG, fw = { x: Math.sin(th), z: Math.cos(th) }, rg = { x: Math.cos(th), z: -Math.sin(th) };
@@ -2394,7 +2400,7 @@ function drawMove(ctx, W, H, k, s) {
 let gl = null, glTry = 0, glT = 0;
 // a phone may take the graphics away while the app is in the background: the last picture stays, a new engine is made, and everything is drawn again
 function glBack() { clearTimeout(glT); glT = setTimeout(() => { if (gl || document.hidden) return; gl = initGL(); if (!gl) { if (glTry++ < 6) glBack(); return; }
-  for (const k in propEnv) delete propEnv[k]; wsz = null; vsz = null; renderAll(); }, 250 << Math.min(glTry, 4)); }
+  MIRROR.length = 0; wsz = null; vsz = null; renderAll(); }, 250 << Math.min(glTry, 4)); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !gl && window.THREE) { glTry = 0; glBack(); } });
 function initGL() {
   if (!window.THREE) return null;
@@ -2445,13 +2451,12 @@ function initGL() {
     for (let i = 0; i < sp.count; i++) { const h = sp.getY(i) / 250, t = Math.max(0, h), z = [0.2, 0.38, 1.05], hz = [1.12, 1.0, 0.86], gr = [0.35, 0.34, 0.32];
       const c = h < 0 ? gr : hz.map((v, j) => v + (z[j] - v) * Math.pow(t, 0.6)); scol.push(...c); }
     sg.setAttribute('color', new THREE.Float32BufferAttribute(scol, 3));
-    const skyM = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false }); skyM.userData.shared = true;
+    const skyM = domeMat(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false })); skyM.userData.shared = true;
     const sky = new THREE.Mesh(sg, skyM); sky.frustumCulled = false; sky.renderOrder = -1; parts.env.add(sky);
-    const sunSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); sunSpr.frustumCulled = false; parts.env.add(sunSpr);
     const post = new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: POST_FS, depthTest: false, depthWrite: false,
       uniforms: Object.fromEntries(['tCol', 'tDep', 'renTan', 'area', 'v', 'tD', 'k', 'rc', 'distort', 'expo', 'fc', 'nearZ', 'farZ', 'blur', 'fmm', 'Nst', 'smm', 'pxmm', 'maxR', 'vig', 'circR', 'sq', 'circOn'].map(k => [k, { value: k === 'renTan' || k === 'area' ? new THREE.Vector2() : 0 }])) });
     const postScene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post); quad.frustumCulled = false; postScene.add(quad);
-    return { R, canvas, scene, root, parts, cam, mats, geo, charMats: {}, taper: {}, ground, glow, hemi, work, amb, sun, sky, sunSpr, post, postScene, postCam: new THREE.Camera(), keys: {}, rts: {}, walls: [], ceiling: null, lights: [], glows: [], cw: 0, ch: 0 };
+    return { R, canvas, scene, root, parts, cam, mats, geo, charMats: {}, taper: {}, ground, glow, hemi, work, amb, sun, sky, post, postScene, postCam: new THREE.Camera(), keys: {}, rts: {}, walls: [], ceiling: null, lights: [], glows: [], cw: 0, ch: 0 };
   } catch (e) { console.warn('WebGL unavailable, using the canvas renderer', e); return null; }
 }
 function clearGroup(g) { while (g.children.length) { const c = g.children.pop();
@@ -2587,19 +2592,19 @@ function glBuildFixtures(L) {
   const g = gl.parts.fix; clearGroup(g); gl.lights = []; gl.glows = [];
   // a gobo needs the light's shadow map to project through, so gobo spots always cast
   const goboOn = li => FIX(li.l.fx).gobo && (li.l.gobo || 'win') !== 'none';
-  // what throws shadows: the strongest lamps, one that shines all round among them if there is any (a second when there is room), four maps in all, three on a phone
-  const spots = L.lights.filter(li => !li.omni).sort((a, b) => goboOn(b) - goboOn(a) || b.I0 - a.I0), bulbs = L.lights.filter(li => li.omni && li.I0 > 0).sort((a, b) => b.I0 - a.I0), most = small() ? 3 : 4;
-  const round = bulbs.slice(0, small() ? 1 : clamp(most - spots.length, 1, 2)), casters = new Set([...round, ...spots.slice(0, most - round.length)].map(li => li.l.id));
+  // what throws shadows: the strongest lamps, one that shines all round among them if there is any (more when there is room), six maps in all, three on a phone
+  const spots = L.lights.filter(li => !li.omni).sort((a, b) => goboOn(b) - goboOn(a) || b.I0 - a.I0), bulbs = L.lights.filter(li => li.omni && li.I0 > 0).sort((a, b) => b.I0 - a.I0), most = small() ? 3 : 6;
+  const round = bulbs.slice(0, small() ? (spots.length ? 1 : 2) : clamp(most - spots.length, 1, 3)), casters = new Set([...round, ...spots.slice(0, most - round.length)].map(li => li.l.id));
   L.lights.forEach(li => {
-    if (typeof gearWith === 'function') gearWith(() => fixtureFaces(li), g, false); else glMeshes(fixtureFaces(li), false).forEach(m => g.add(m));
-    const P = li.P, size = li.size; let lt;
+    if (li.prop) {} /* its model stands there already */ else if (typeof gearWith === 'function') gearWith(() => fixtureFaces(li), g, false); else glMeshes(fixtureFaces(li), false).forEach(m => g.add(m));
+    const P = li.P, size = li.size, near = li.near; let lt;
     if (li.omni) { lt = new THREE.PointLight(0xffffff, li.I0, 0, 2);
       if (casters.has(li.l.id)) { lt.castShadow = true; const ms = small() ? 256 : 512; lt.shadow.mapSize.set(ms, ms); lt.shadow.radius = clamp(size * 0.021 * ms, 1, 12); lt.shadow.bias = -0.0002; lt.shadow.normalBias = 0.015;
-        lt.shadow.camera.near = Math.max(0.32, size / 2 + 0.12); lt.shadow.camera.far = 45; } } // its own shade, bulb and holder stand nearer than that and are left out
+        lt.shadow.camera.near = near || Math.max(0.32, size / 2 + 0.12); lt.shadow.camera.far = 45; } } // its own shade, bulb and holder stand nearer than that and are left out
     else { lt = new THREE.SpotLight(0xffffff, li.I0, 0, li.fld, clamp(1 - li.a / li.fld, 0, 1), 2); lt.target.position.set(P.x + li.D.x, P.y + li.D.y, P.z + li.D.z); g.add(lt.target);
-      if (casters.has(li.l.id)) { lt.castShadow = true; const ms = small() ? 512 : 1024; lt.shadow.mapSize.set(ms, ms); /* as soft as the source is large: about 4 cm to each side for every metre of a 90 cm source, whatever the cone and the map */ lt.shadow.radius = clamp(size * 0.042 * ms / (2 * Math.tan(li.fld)), 1, 12); lt.shadow.bias = -0.0002; lt.shadow.normalBias = 0.015; lt.shadow.camera.near = 0.15; lt.shadow.camera.far = 45;
+      if (casters.has(li.l.id)) { lt.castShadow = true; const ms = small() ? 512 : 1024; lt.shadow.mapSize.set(ms, ms); /* as soft as the source is large: about 4 cm to each side for every metre of a 90 cm source, whatever the cone and the map */ lt.shadow.radius = clamp(size * 0.042 * ms / (2 * Math.tan(li.fld)), 1, 12); lt.shadow.bias = -0.0002 * Math.min(1, (near || 0.15) / 0.15); lt.shadow.normalBias = 0.015; lt.shadow.camera.near = near || 0.15; lt.shadow.camera.far = 45;
         if (goboOn(li)) { lt.map = goboTex(li.l.gobo || 'win'); lt.shadow.radius = 1.5; } } }
-    lt.position.set(P.x, P.y, P.z); g.add(lt); gl.lights.push(lt);
+    lt.position.set(P.x, P.y, P.z); g.add(lt); gl.lights.push(lt); if (li.prop) { gl.glows.push(null); return; }
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: gl.glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
     const off = li.omni ? 0 : 0.14, sz = clamp(size * 1.6, 0.3, 1.6); sp.position.set(P.x + li.D.x * off, P.y + li.D.y * off, P.z + li.D.z * off); sp.scale.set(sz, sz, 1);
     sp.userData.k = 0.25 + 0.75 * (li.l.dim ?? 1); g.add(sp); gl.glows.push(sp);
@@ -2607,11 +2612,12 @@ function glBuildFixtures(L) {
   // grip frames: a flag is solid and casts a shadow; silks and nets are see-through cloth that act on the light instead
   L.grips.forEach(gp => typeof gearWith === 'function' ? gearWith(() => gripFaces(gp), g, GRIPS[gp.fx].kind === 'flag') : glMeshes(gripFaces(gp), GRIPS[gp.fx].kind === 'flag').forEach(m => g.add(m)));
 }
-// keep the scene in step with the shot; parts rebuild only when what they depend on changes
+// keep the scene in step with the shot; parts rebuild only when what they depend on changes (how bright and how warm a piece shines is written on it, without building it anew)
+const noLit = (k, v) => k === 'lit' || k === 'K' ? undefined : v;
 function glSync(s, world) {
   const L = lightCtx(s), set = state.set;
-  const k1 = JSON.stringify([set.room, set.props, placing && [placing.src, (placing.riders || []).length, WALLED[placing.o.type] && placing.o], set.bg]); if (gl.keys.stat !== k1) { gl.keys.stat = k1; gl.built = (gl.built || 0) + 1; glBuildStatic(); }
-  const k2 = JSON.stringify([shotLights(s), set.room, set.props.map(p => [p.x, p.z, p.y, p.sh]), L.lights.map(li => [li.D.x.toFixed(3), li.D.y.toFixed(3), li.D.z.toFixed(3)]), phone.matches]);
+  const k1 = JSON.stringify([set.room, set.props, placing && [placing.src, (placing.riders || []).length, WALLED[placing.o.type] && placing.o], set.bg], noLit); if (gl.keys.stat !== k1) { gl.keys.stat = k1; gl.built = (gl.built || 0) + 1; glBuildStatic(); }
+  const k2 = JSON.stringify([shotLights(s), set.room, set.props.map(p => [p.x, p.z, p.y, p.sh]), L.lights.map(li => [li.D.x.toFixed(3), li.D.y.toFixed(3), li.D.z.toFixed(3), ...(li.prop ? [li.l.id, li.P.x.toFixed(3), li.P.y.toFixed(3), li.P.z.toFixed(3)] : [])]), phone.matches]);
   if (gl.keys.fix !== k2) { gl.keys.fix = k2; gl.built++; glBuildFixtures(L); }
   // figures are rebuilt only when who they are or how they stand changes; where they stand and face is set on the group each time
   const k3 = JSON.stringify([castKeys().map(k => { const v = s[k]; if (!v) return null; const { x, z, y, face, ...rest } = v; return rest; }), state.cast]);
@@ -2621,7 +2627,8 @@ function glSync(s, world) {
     if (gl.keys.cam !== k4) { gl.keys.cam = k4; clearGroup(gl.parts.cam); if (typeof gearBuild === 'function') gearBuild(s, gl.parts.cam); else glMeshes(rigFaces(s).concat(camFaces(s)), true).forEach(m => gl.parts.cam.add(m)); } }
   gl.parts.cam.visible = world;
   // white balance of this shot on every source
-  L.lights.forEach((li, i) => { if (gl.lights[i]) gl.lights[i].color.setRGB(...li.col); if (gl.glows[i]) gl.glows[i].material.color.setRGB(...li.col.map(c => c * gl.glows[i].userData.k)); });
+  for (const r of gl.set.pcs.values()) if (r.lit || r.flames) { const o = findPiece(r.id); if (o) lampTint(o, r, s.wb || 5600); }
+  L.lights.forEach((li, i) => { if (gl.lights[i]) { gl.lights[i].color.setRGB(...li.col); if (li.prop) gl.lights[i].intensity = li.I0; } if (gl.glows[i]) gl.glows[i].material.color.setRGB(...li.col.map(c => c * gl.glows[i].userData.k)); });
   const ev = L.env, map = skyGL(L, 0), inn = !!L.rm || (!map && !!L.ins && !!L.ins.R), sk = inn ? 0 : ev.sky; gl.hemi.color.setRGB(...L.envCol.map(c => c * sk)); gl.hemi.groundColor.setRGB(...L.envCol.map(c => c * sk * 0.2));
   OUT_U.outOn.value = inn ? 1 : 0; for (const [k, v] of [['outHi', 1], ['outLo', 0.2]]) (OUT_U[k].value = OUT_U[k].value || new THREE.Color()).setRGB(...L.envCol.map(c => c * ev.sky * v));
   gl.amb.color.setRGB(...L.indCol.map(c => inn ? c * L.Eind : 0));
@@ -2659,9 +2666,9 @@ function glDraw(kind, rw, rh, ow, oh, u) {
   const U = gl.post.uniforms; U.tCol.value = rt.texture; U.tDep.value = rt.depthTexture; for (const k in u) { if (U[k].value && U[k].value.set) U[k].value.set(...u[k]); else U[k].value = u[k]; }
   R.render(gl.postScene, gl.postCam);
 }
-function sunDisc(L, P, ex) { const on = !!(L.sunDir && L.env.sun > 0); gl.sunSpr.visible = on; if (!on) return;
-  gl.sunSpr.position.set(P.x + L.sunDir.x * 230, P.y + L.sunDir.y * 230, P.z + L.sunDir.z * 230); gl.sunSpr.scale.set(26, 26, 1);
-  gl.sunSpr.material.color.setRGB(...L.sunCol.map(c => c * 6 / ex)); }
+// the sky over the scene: its picture, the sun in it, and what shiny things mirror of it
+function skySet(L, P, c, lum) { const on = !!(L.sunDir && L.env.sun > 0), m = gl.sky.material; envSky(L); domeSun(on ? L.sunDir : null, on ? L.sunCol.map(v => Math.max(0, v) * L.env.sun) : [0, 0, 0]);
+  gl.sky.position.set(P.x, 0, P.z); const k = m.map ? m.userData.k : 1; m.color.setRGB(...c.map(v => v * lum * k)); try { propEnvSet(L); } catch (e) { console.warn('mirror', e); } }
 // how bright the sky itself looks (cd/m²)
 const domeL = e => e.dome ?? e.sky / Math.PI;
 // a shot through the lens (monitor, corner monitor, cards, board)
@@ -2673,7 +2680,7 @@ function glShot(ctx, W, H, s, opt) {
   const rm = roomInfo(), off = wildWalls(s.cam, rm);
   showCuts(off, wildFree(s), false); ceilingShown(!!rm && s.cam.y < rm.h); stageOut(null);
   gl.parts.heat.visible = false; gl.parts.ghost.visible = false; gl.parts.grid.visible = false; gl.work.intensity = 0; emitScale(8, ex);
-  sunDisc(L, s.cam, ex); gl.sky.position.set(s.cam.x, 0, s.cam.z); gl.sky.material.color.setRGB(...L.envCol.map(c => c * domeL(L.env)));
+  skySet(L, s.cam, L.envCol, domeL(L.env));
   const sc = Math.min(1.6, Math.max(1, 1.5 / dpr)), near = 0.05, far = 300;
   glCamera(V, tx, ty, near, far);
   const kt = KIT(), sq = state.squeeze || 1, rc = o.k < 0 ? Math.min(3, Math.sqrt(-1 / (3 * o.k)) * 0.97) : 3;
@@ -2688,7 +2695,7 @@ function glShot(ctx, W, H, s, opt) {
 // (The picture itself still sees the real sky and ground outside.) Colours are given as they should look, so they are divided by the exposure.
 function stageOut(rm, L, ex) {
   const shut = !rm && !!L && !!L.ins && L.ins.shut, bare = !rm && !shut && !!L && !backdropOn() && !(L.env.sky > 0), dark = !!rm || bare || shut; // bare: a studio or a stage with nothing round it and no sky light keeps its own floor
-  if (gl.sky) gl.sky.visible = !dark; if (gl.back) gl.back.visible = !shut; if (gl.gp) gl.gp.visible = rm ? false : shut || gl.gp.userData.on !== false; if (gl.stage) gl.stage.visible = dark; if (!dark) return;
+  if (gl.sky) gl.sky.visible = !dark && !gl.noSky; if (gl.back) gl.back.visible = !shut; if (gl.gp) gl.gp.visible = rm ? false : shut || gl.gp.userData.on !== false; if (gl.stage) gl.stage.visible = dark; if (!dark) return;
   if (!gl.stage) { const S = gl.stage = new THREE.Group(), col = (g, f) => { const p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) c.push(...f(p.getX(i), p.getY(i), p.getZ(i))); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; };
     const near = [0.026, 0.0275, 0.031], far = [0.0085, 0.009, 0.0102], mix = t => near.map((v, i) => v + (far[i] - v) * t), mat = o => { const m = new THREE.MeshBasicMaterial({ vertexColors: true, ...o }); m.userData.shared = true; return m; };
     const dome = new THREE.Mesh(col(new THREE.SphereGeometry(180, 32, 24), (x, y) => mix(1 - 0.55 * Math.pow(clamp(y / 180, 0, 1), 0.7))), mat({ side: THREE.BackSide, depthWrite: false })); dome.frustumCulled = false; dome.renderOrder = -1;
@@ -2704,7 +2711,7 @@ function glWorld(ctx, W, H, s, V) {
   const L = glSync(s, true), X = L.X, ex = 0.18 * X.nd / X.Lmg, dpr = ctx.getTransform().a || 1, ow = Math.round(W * dpr), oh = Math.round(H * dpr), rm = roomInfo();
   cutView(V); gl.mats.cut.color.setScalar(0.09 / ex); ceilingShown(false);
   gl.work.intensity = 0.05 * Math.PI / (0.4 * ex); emitScale(8, ex);
-  const skyL = Math.max(domeL(L.env), 0.03 / ex); sunDisc(L, V.P, ex); gl.sky.position.set(V.P.x, 0, V.P.z); gl.sky.material.color.setRGB(...(L.env.sky ? L.envCol : [0.5, 0.6, 0.8]).map(c => c * skyL)); stageOut(rm, L, ex); if (rm || (L.ins && L.ins.shut)) gl.sunSpr.visible = false; if (L.ins && L.ins.shut) skyGL(L, 0.01 * Math.PI / (0.4 * ex));
+  skySet(L, V.P, L.env.sky ? L.envCol : [0.5, 0.6, 0.8], Math.max(domeL(L.env), 0.03 / ex)); stageOut(rm, L, ex); if (L.ins && L.ins.shut) skyGL(L, 0.01 * Math.PI / (0.4 * ex));
   // floor illuminance heat map
   if (showHeat) { const cells = floorCells(L, s), key = cellCache.key;
     if (gl.keys.heat !== key) { gl.keys.heat = key; clearGroup(gl.parts.heat); const p = [], c = [], col = new THREE.Color();
@@ -2758,7 +2765,7 @@ let gltfLib = null;
    ground and floor textures, trees / pines / peaks / hills, building facades. Loaded once, after the app is up; until they arrive —
    or if they cannot load, or with ?env=0 — the original procedural set is drawn exactly as before. ---------- */
 const ENV_ON = !/[?&]env=0\b/.test(location.search), ENV_V = '?v=4';
-let envA = null; // { sky: {name: {tex, scale, sunU}}, ground: {name: {map, nrm, m}}, scen: {name: [{geo, mat}]}, facade: [{map, rm}] }
+let envA = null; // { sky: {name: {tex, scale, el}}, ground: {name: {map, nrm, m}}, scen: {name: [{geo, mat}]}, facade: [{map, rm}] }
 function envLoad() {
   if (!ENV_ON || envA || envLoad.busy || !gl) return; envLoad.busy = true;
   const TL = new THREE.TextureLoader(), tex = (f, srgb, rep = true) => new Promise((res, rej) => TL.load('env/' + f + ENV_V, t => {
@@ -2768,7 +2775,7 @@ function envLoad() {
   Promise.all([J('sky.json'), J('ground.json'), gltfLoadLib()]).then(async ([skyM, gM, L]) => {
     // a sky or a ground is fetched the first time a scene shows it: together they are most of the pack, and one scene shows one or two
     const sky = {}, ground = {};
-    for (const [k, v] of Object.entries(skyM)) { const P = sky[k] = { tex: null, scale: v.scale, sunU: v.sunU, get: async () => { const t = await tex(`sky_${k}.jpg`, true); t.wrapT = THREE.ClampToEdgeWrapping; P.tex = t; } }; }
+    for (const [k, v] of Object.entries(skyM)) { const P = sky[k] = { tex: null, scale: v.scale, el: v.el, get: async () => { const t = await tex(`sky_${k}.jpg`, true); t.wrapT = THREE.ClampToEdgeWrapping; P.tex = t; } }; }
     for (const [k, v] of Object.entries(gM)) { const P = ground[k] = { map: null, nrm: null, m: v.metres, get: async () => { [P.map, P.nrm] = await Promise.all([tex(k + '.jpg', true), tex(k + '_n.jpg', false)]); } }; }
     await Promise.all([sky[envSkyK], ground[ENV_GROUND[bgOf()] || 'floor_concrete'], roomInfo() && ground.floor_oak].filter(Boolean).map(P => P.get().then(() => { P.ready = true; }).catch(() => {}))); // what the open scene shows comes with the rest
     const facade = await Promise.all(['brick', 'plaster', 'office', 'glass'].map(async k => ({ map: await tex(`facade_${k}.jpg`, true), rm: await tex(`facade_${k}_r.jpg`, false) })));
@@ -2789,18 +2796,15 @@ let envSkyK = 'overcast';
 function envNeed(P) { if (!P || P.ready) return P || null; if (!P.busy && !(P.t && Date.now() - P.t < 8000)) { P.busy = true;
   P.get().then(() => { P.ready = true; if (gl && P.m) gl.keys.stat = null; renderAll(); }).catch(() => { P.t = Date.now(); }).finally(() => { P.busy = false; }); } return null; }
 const envGround = k => envA ? envNeed(envA.ground[k]) : null;
-// sky: the picture for this sun height (or the overcast / twilight / night one), turned so its sun sits where the app's sun is
-function envSky(L) { let k;
-  if (L.sunDir && L.env.sun > 0) { const el = Math.asin(clamp(L.sunDir.y, -1, 1)) / DEG; k = Object.keys(ENV_SKY).reduce((a, b) => Math.abs(ENV_SKY[b] - el) < Math.abs(ENV_SKY[a] - el) ? b : a); }
-  else k = L.env.sky >= 1000 ? 'overcast' : L.env.sky > 20 ? 'e-4' : 'night';
+// sky: the picture for the sun's height and the weather, turned and stretched so that its sun stands where the app's is
+function envSky(L) { const v = L.env, up = L.sunDir && v.sun > 0, el = up ? Math.asin(clamp(L.sunDir.y, -1, 1)) / DEG : v.el; let k;
+  if (up) k = ENV_SKY[v.wx === 'partly' ? 'partly' : 'clear'].filter(q => q[1] <= el).pop()[0];
+  else { const tw = el === undefined ? v.sky > 20 : el > -8; // twilight: by the sun's height, or by its brightness for the fixed skies that have no sun
+    k = v.sky >= 1000 || tw && v.wx === 'overcast' ? 'overcast' : tw ? v.wx === 'partly' ? 'e-4c' : 'e-4' : 'night'; }
   envSkyK = k; const S = envA && gl.sky && envNeed(envA.sky[k]); if (!S) return; const m = gl.sky.material;
-  if (m.map !== S.tex) { m.map = S.tex; m.vertexColors = false; m.needsUpdate = true; }
-  const d = L.sunDir || { x: 0, z: 1 }, phi = Math.atan2(d.z, -d.x); S.tex.offset.x = S.sunU - phi / (2 * Math.PI);
-  m.userData.k = S.scale; }
-// the dome's colour is set by the renderer each frame from the sky luminance; the picture's own scale rides along
-function envSkyHook() { const m = gl.sky.material, c = m.color; if (c._envHook) return; c._envHook = true;
-  c.setRGB = function (r, g, b) { const k = (envA && m.map && m.userData.k) || 1; return THREE.Color.prototype.setRGB.call(this, r * k, g * k, b * k); }; }
-{ const sd0 = sunDisc; sunDisc = function (L, P, ex) { if (gl) { if (envA) envSkyHook(); envSky(L); } return sd0.apply(this, arguments); }; }
+  if (m.map !== S.tex) { m.map = S.tex; m.vertexColors = false; m.needsUpdate = true; } m.userData.k = S.scale;
+  const d = L.sunDir || (v.az === undefined ? { x: 0.4, z: -1 } : dirFrom(v.az, 0)); S.tex.offset.x = 0.5 - Math.atan2(d.z, -d.x) / (2 * Math.PI); // after sunset the glow stands where the sun went down; a sky without a sun has it behind the first camera
+  domeAt(up ? el : 45, up ? clamp(S.el, 0.45 * el, 3 * el) : 45); }
 // the panes of a facade seen lit from inside: its smooth pixels (glass), brighter toward the ceiling lamp, cut out of the rest
 function glassTex(k) { const F = envA.facade[k]; if (F.lit) return F.lit; const im = F.rm.image, c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, 128, 128);
   const D = x.getImageData(0, 0, 128, 128), p = D.data; for (let i = 0; i < p.length; i += 4) { const y = (i >> 2) >> 7, on = p[i + 1] < 45, b = 255 - Math.min(130, y * 1.35); p[i] = p[i + 1] = p[i + 2] = b; p[i + 3] = on ? 255 : 0; }
@@ -2867,24 +2871,29 @@ function propMat(m, T) {
 function propDirty() { if (propDirtyRaf) return; propDirtyRaf = requestAnimationFrame(() => { propDirtyRaf = 0; if (gl) gl.keys.stat = null; renderAll(); }); }
 // the scene is mirrored for three's camera (see root.scale.x): scanned pieces with lettering on them are turned over once, or their signs would read backwards
 function geoFlip(g) { g.applyMatrix4(new THREE.Matrix4().makeScale(-1, 1, 1)); const x = g.index; if (x) for (let i = 0; i < x.count; i += 3) { const a = x.getX(i); x.setX(i, x.getX(i + 1)); x.setX(i + 1, a); } }
+// the newer models are stored small, in whole numbers: plain ones again before they are moved
+function geoPlain(g) { for (const k of ['position', 'normal']) { const a = g.attributes[k]; if (!a || a.array instanceof Float32Array) continue; const f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { f[i * 3] = a.getX(i); f[i * 3 + 1] = a.getY(i); f[i * 3 + 2] = a.getZ(i); } g.setAttribute(k, new THREE.BufferAttribute(f, 3)); } return g; }
 function propLoad(type) {
   const S0 = propSrc[type]; if (S0 && !(S0.state === 'error' && S0.n < 3 && Date.now() - S0.t > 8000)) return; propSrc[type] = { state: 'loading', n: S0 ? S0.n : 0 };
   Promise.all([gltfLoadLib(), propTexLoad()]).then(async ([L, T]) => {
-    const glb = await new L.GLTFLoader().loadAsync('props/' + type + '.glb' + PROP_V), parts = [];
-    glb.scene.updateMatrixWorld(true);
-    glb.scene.traverse(o => { if (!o.isMesh) return; const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); if (PH_PROPS.includes(type)) geoFlip(g); g.userData.shared = true;
-      [].concat(o.material).forEach(m => propMat(m, T)); parts.push({ geo: g, mat: o.material, emit: /^emit|^glass_(head|lamp)/.test(o.material.name || '') }); });
+    // a police car or a taxi is the car in another colour (PROPS.base, paint) with parts of its own
+    const d = PROPS[type], parts = [], files = await Promise.all([type, ...(d.base ? [d.base] : [])].map(f => new L.GLTFLoader().loadAsync('props/' + f + '.glb' + PROP_V)));
+    files.forEach((glb, i) => { glb.scene.updateMatrixWorld(true);
+      glb.scene.traverse(o => { if (!o.isMesh) return; const g = geoPlain(o.geometry.clone()); g.applyMatrix4(o.matrixWorld); if (PH_PROPS.includes(i ? d.base : type)) geoFlip(g); g.userData.shared = true; if (i && /^paint/.test(o.material.name)) o.material.color.setRGB(...d.paint);
+        propMat(o.material, T); parts.push({ geo: g, mat: o.material, emit: /^emit|^glass_(head|lamp)/.test(o.material.name || '') || o.material.transparent && o.material.opacity < 0.5 }); }); }); // what shines and clear glass throw no shadow
     if (!parts.length) throw new Error('empty'); propSrc[type] = { state: 'ready', parts }; propDirty();
   }).catch(e => { console.warn('set piece', type, e); const n = (propSrc[type].n || 0) + 1; propSrc[type] = { state: 'error', n, t: Date.now() }; });
 }
 // fire on three crossed cards: tongues painted once from soft dabs, white-yellow at the foot to a thin red at the tip, added to what is behind them like light is
-function flameMat() { if (gl.mats.flame) return gl.mats.flame; const c = document.createElement('canvas'), w = c.width = 192, h = c.height = 256, x = c.getContext('2d'), r = hashRnd('flame'); x.globalCompositeOperation = 'lighter';
+// one: the still flame of a candle, a single drop, white-yellow with a red-brown skirt and a dark blue foot
+function flameMat(one) { const id = one ? 'flame1' : 'flame'; if (gl.mats[id]) return gl.mats[id]; const c = document.createElement('canvas'), w = c.width = 192, h = c.height = 256, x = c.getContext('2d'), r = hashRnd('flame'); x.globalCompositeOperation = 'lighter';
   const dab = (px, py, R, col, a) => { const g = x.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(0.5, `rgba(${col},${a * 0.45})`); g.addColorStop(1, `rgba(${col},0)`); x.save(); x.translate(px, py); x.scale(1, 1.7); x.fillStyle = g; x.fillRect(-R, -R, 2 * R, 2 * R); x.restore(); };
-  for (const [bx, top, R, p] of [[0, 0.93, 30, 0.4], [-26, 0.7, 24, 2.1], [27, 0.62, 23, 3.7], [-48, 0.42, 17, 5.2], [47, 0.38, 16, 1.2]]) for (let i = 0; i < 46; i++) { const t = i / 45, k = Math.pow(1 - t, 0.75), px = w / 2 + bx * (1 - t * 0.55) + Math.sin(p + t * 5.2) * 15 * t + (r() - 0.5) * 5, py = h - 14 - t * top * (h - 40), q = R * (0.35 + 0.75 * Math.sin(Math.min(1, t * 2.2 + 0.25) * Math.PI / 2)) * k + 3;
+  if (one) for (let i = 0; i < 40; i++) { const t = i / 39, y = h - 22 - t * (h - 60), q = 40 * Math.sin(Math.pow(1 - t, 0.62) * Math.PI * 0.86 + 0.14) * (1 - t * 0.3) + 4; dab(w / 2, y, q * 1.2, '255,95,14', 0.09); if (t > 0.12) dab(w / 2, y, q * 0.85, '255,190,80', 0.16); if (t > 0.2 && t < 0.8) dab(w / 2, y, q * 0.5, '255,240,190', 0.2); if (t < 0.2) dab(w / 2, y, q * 0.9, '30,60,255', 0.06); }
+  else for (const [bx, top, R, p] of [[0, 0.93, 30, 0.4], [-26, 0.7, 24, 2.1], [27, 0.62, 23, 3.7], [-48, 0.42, 17, 5.2], [47, 0.38, 16, 1.2]]) for (let i = 0; i < 46; i++) { const t = i / 45, k = Math.pow(1 - t, 0.75), px = w / 2 + bx * (1 - t * 0.55) + Math.sin(p + t * 5.2) * 15 * t + (r() - 0.5) * 5, py = h - 14 - t * top * (h - 40), q = R * (0.35 + 0.75 * Math.sin(Math.min(1, t * 2.2 + 0.25) * Math.PI / 2)) * k + 3;
     dab(px, py, q * 1.25, '255,70,8', 0.1); if (t < 0.8) dab(px, py + 6, q * 0.8, '255,130,20', 0.13); if (t < 0.5) dab(px, py + 10, q * 0.5, '255,215,110', 0.16); }
   const T = new THREE.CanvasTexture(c); if ('colorSpace' in T) T.colorSpace = THREE.SRGBColorSpace; else T.encoding = THREE.sRGBEncoding; T._keep = true;
-  const m = new THREE.MeshBasicMaterial({ map: T, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); m.userData.shared = true; return gl.mats.flame = m; }
-function flameGL(P, w, h, g) { for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(gl.geo.plane || (gl.geo.plane = Object.assign(new THREE.PlaneGeometry(1, 1), { userData: { shared: true } })), flameMat()); m.scale.set(i === 1 ? -w : w, h, 1); m.position.set(P.x, P.y + h * 0.47, P.z); m.rotation.y = i * Math.PI / 3 + 0.3; m.renderOrder = 3; g.add(m); } }
+  const m = new THREE.MeshBasicMaterial({ map: T, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); m.userData.shared = true; return gl.mats[id] = m; }
+function flameGL(P, w, h, g, one) { const out = []; for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(gl.geo.plane || (gl.geo.plane = Object.assign(new THREE.PlaneGeometry(1, 1), { userData: { shared: true } })), flameMat(one)); m.scale.set(i === 1 ? -w : w, h, 1); m.position.set(P.x, P.y + h * 0.47, P.z); m.rotation.y = i * Math.PI / 3 + 0.3; m.renderOrder = 3; g.add(m); out.push(m); } return out; }
 /* trees, bushes, hedges, beds and palms with real leaves: the backdrop's own trees at the piece's spot and size, and cards cut from the same leaf picture for the
    rest. Until the picture is here (or with ?env=0) the piece is drawn from its faces like any other. */
 function leafMat() { if (gl.mats.leaf) return gl.mats.leaf; const m = new THREE.MeshStandardMaterial({ map: envA.scen.tree_0.find(p => p.mat.map).mat.map, alphaTest: 0.35, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85 });
@@ -2924,24 +2933,36 @@ function greenGL(o, g) {
   glMeshes(solid, true).forEach(m => g.add(m)); g.add(leafMesh(Q)); return true; }
 const GREENS = new Set(['tree', 'pine', 'bush', 'hedge', 'flowerbed', 'palm']);
 // a piece from the catalogue → its model at its spot, turn and size; false = not available (yet), its face list is drawn instead
-function propGL(o, g) {
+function propGL(o, g, rec = {}) {
   if (gl && PROPS_ON && GREENS.has(o.type) && greenGL(o, g)) return true;
-  if (gl && PROPS_ON && o.type === 'fireplace') { glMeshes(propFaces({ ...o, bare: 1 }), true).forEach(m => g.add(m)); const F = yawFrame({ x: o.x, y: 0, z: o.z }, o.yaw || 0); flameGL(fp3(F, 0, 0.16 * (o.sh ?? 1), 0.02), 0.5 * (o.sx ?? 1), 0.46 * (o.sh ?? 1), g); return true; }
+  if (gl && PROPS_ON && o.type === 'fireplace') { glMeshes(propFaces({ ...o, bare: 1 }), true).forEach(m => g.add(m)); const F = yawFrame({ x: o.x, y: 0, z: o.z }, o.yaw || 0); rec.flames = flameGL(fp3(F, 0, 0.16 * (o.sh ?? 1), 0.02), 0.5 * (o.sx ?? 1), 0.46 * (o.sh ?? 1), g); return true; }
   if (!PROPS_ON || !gl || !PROP_GLB.has(o.type)) return false; const S = propSrc[o.type];
   if (!S || S.state === 'error') { propLoad(o.type); return false; } if (S.state !== 'ready') return false;
   const F = yawFrame({ x: o.x, y: 0, z: o.z }, o.yaw || 0), sx = o.sx ?? 1, sd = o.sd ?? 1, sh = o.sh ?? 1, M = new THREE.Matrix4();
   M.set(F.r.x * sx, F.u.x * sh, F.f.x * sd, F.P.x, F.r.y * sx, F.u.y * sh, F.f.y * sd, F.P.y, F.r.z * sx, F.u.z * sh, F.f.z * sd, F.P.z, 0, 0, 0, 1);
-  S.parts.forEach(p => { const mesh = new THREE.Mesh(p.geo, p.mat); mesh.matrixAutoUpdate = false; mesh.matrix.copy(M); mesh.castShadow = !p.emit; mesh.receiveShadow = true; g.add(mesh); });
-  if (o.type === 'campfire') flameGL(fp3(F, 0, 0.1 * sh, 0), 0.62 * sh, 0.85 * sh, g); // the scan is the pit alone
+  const q = PROPS[o.type].lamp, shine = q && q.glow && (o.lit !== undefined || PH_PROPS.includes(o.type)) ? q.glow : {}; // a lamp of an old project keeps the look it had
+  S.parts.forEach(p => { const lit = shine[p.mat.name] !== undefined, mesh = new THREE.Mesh(p.geo, lit ? lampMat(p.mat) : p.mat); mesh.matrixAutoUpdate = false; mesh.matrix.copy(M); mesh.castShadow = !p.emit; mesh.receiveShadow = true; g.add(mesh); if (lit) (rec.lit = rec.lit || []).push(mesh); });
+  if (o.type === 'campfire') rec.flames = flameGL(fp3(F, 0, 0.1 * sh, 0), 0.62 * sh, 0.85 * sh, g); // the scan is the pit alone
+  else if (q && q.flame) rec.flames = flameGL(fp3(F, (PH_PROPS.includes(o.type) ? -1 : 1) * q.at[0] * sx, q.at[1] * sh, q.at[2] * sd), q.flame[0] * sh, q.flame[1] * sh, g, q.flame[1] < 0.2);
   return true; }
+// what shiny things mirror: out of doors the sky as it stands over the scene (its sun is left to the sunlight), inside a plain room, lighter above; the last few are kept
+const MIRROR = [];
+function mirrorOf(L) {
+  const m = gl.sky.material, key = L.refl ? 'room' : envA && m.map ? [m.map.uuid, Math.round(m.map.offset.x * 24), Math.round(DOME_U.domeEl.value.x * 15)].join() : ''; if (!key) return null;
+  const at = MIRROR.findIndex(q => q[0] === key); if (at >= 0) return MIRROR[at][1].texture;
+  const S = new THREE.Scene(), g = new THREE.Group(); g.scale.x = -1; S.add(g); let room = null;
+  if (L.refl) { const geo = new THREE.SphereGeometry(20, 32, 24), P = geo.attributes.position, c = [], lamp = norm({ x: 0.35, y: 0.85, z: 0.4 });
+    for (let i = 0; i < P.count; i++) { const d = norm({ x: P.getX(i), y: P.getY(i), z: P.getZ(i) }), v = (d.y < 0 ? 0.95 + 0.4 * d.y : 0.95 + 0.25 * d.y) + 3 * Math.exp(-Math.pow(Math.acos(clamp(dot(d, lamp), -1, 1)) / DEG / 16, 2)); c.push(v, v, v); }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); room = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); g.add(room); }
+  else g.add(new THREE.Mesh(gl.sky.geometry, m));
+  const c0 = m.color.clone(), s0 = DOME_U.domeCol.value.clone(), G = new THREE.PMREMGenerator(gl.R); let T; m.color.setRGB(1, 1, 1); DOME_U.domeCol.value.setRGB(0, 0, 0);
+  try { T = G.fromScene(S, 0, 1, 600); } finally { m.color.copy(c0); DOME_U.domeCol.value.copy(s0); G.dispose(); if (room) { room.geometry.dispose(); room.material.dispose(); } }
+  MIRROR.unshift([key, T]); while (MIRROR.length > 3) MIRROR.pop()[1].dispose(); return T.texture; }
 function propEnvSet(L) {
-  const sk = envA && gl.sky && gl.sky.material.map;
-  let pm = null; if (sk) { pm = propEnv[sk.uuid]; if (!pm) { try { const G = new THREE.PMREMGenerator(gl.R); pm = propEnv[sk.uuid] = G.fromEquirectangular(sk).texture; G.dispose(); } catch (e) { pm = null; } } }
-  const avg = c => (c[0] + c[1] + c[2]) / 3, I = L.refl ? avg(L.refl) / Math.PI : avg(L.envCol) * L.env.sky / Math.PI * ((gl.sky.material.userData.k) || 1);
+  const pm = mirrorOf(L), avg = c => (c[0] + c[1] + c[2]) / 3, I = L.refl ? avg(L.refl) / Math.PI : avg(L.envCol) * L.env.sky / Math.PI * (gl.sky.material.userData.k || 1);
   { const m = gl.mats.glass; if (m.envMap !== pm) { m.envMap = pm; m.needsUpdate = true; } m.envMapIntensity = pm ? 2 * I : 0; } // both faces of the pane mirror
   propMetal.forEach(m => { if (m.envMap !== pm) { m.envMap = pm; m.needsUpdate = true; } m.envMapIntensity = pm ? I : 0;
     if (m.userData.met0 === undefined) m.userData.met0 = m.metalness; m.metalness = pm ? m.userData.met0 : Math.min(0.5, m.userData.met0); }); }
-{ const sd0 = sunDisc; sunDisc = function (L) { const r = sd0.apply(this, arguments); if (gl && PROPS_ON) try { propEnvSet(L); } catch (e) { } return r; }; }
 /* ---------- camera gear and light housings / stands modelled in Blender (assets/blender/build_gear.py, build_fixtures.py): camera body, lens, matte box, rods, follow focus, fluid
    head, tripod spider and legs, dolly and its column, remote head, telescopic crane base, drone. The rigs change shape with every shot,
    so rigFaces / camFaces stay the authority on where each part goes: while the 3-D view builds the rig, they hand each part's frame to
@@ -3228,7 +3249,7 @@ function drawGridLabels(ctx, toC, scr, W, H) {
 const topRow = () => phone.matches ? 44 : 0, ly0 = (p, rr) => p.y - rr * 0.7;
 function drawLights(ctx, toC, scr, s, L) {
   const all = paneOn('light') || mode === 'top';
-  L.lights.forEach(li => { const q = toC(li.P), sel = selObj && selObj.id === li.l.id; if (q.z < 0.1 || (!sel && !all)) return; const p = scr(q);
+  L.lights.forEach(li => { if (li.prop) return; const q = toC(li.P), sel = selObj && selObj.id === li.l.id; if (q.z < 0.1 || (!sel && !all)) return; const p = scr(q);
     ctx.save();
     if (!li.omni && (sel || isPro())) { const ax = norm(cross(li.D, Math.abs(li.D.y) > 0.95 ? { x: 1, y: 0, z: 0 } : UP)), ay = cross(ax, li.D), Lb = 1.6;
       ctx.strokeStyle = kelvinCss(li.K); ctx.globalAlpha = 0.7; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.beginPath();
@@ -3554,13 +3575,14 @@ $('#oClose').onclick = () => { selObj = null; syncSet(); syncBars(); renderWorld
 // the sun as a handle in the sky (drag sideways to change the time) and a compass
 function drawSunAndCompass(ctx, toC, scr) {
   const sn = state.set.sun, W = worldV.W, nDir = dirFrom(sn.north || 0, 0), T = { x: viewer.tx, y: 0, z: viewer.tz };
-  const q0 = toC(T), q1 = toC(add(T, nDir, 1)), quiet = document.documentElement.classList.contains(small() ? 'lite' : 'tut') && !sn.on; // north matters only for the sun: not shown in 간편 on a phone, nor under a lesson's plate on a computer
+  const q0 = toC(T), q1 = toC(add(T, nDir, 1)), cl = document.documentElement.classList,
+    quiet = cl.contains('simple') && pane !== 'light' && !(selObj && selObj.id === 'SUN') || cl.contains('tut') && !sn.on; // north and the sun's handle belong to the light: in 간편 they come with its panel, and a lesson's plate stays clear of them
   if (!quiet && q0.z > 0.05 && q1.z > 0.05) { const a = scr(q0), b = scr(q1), ang = Math.atan2(b.y - a.y, b.x - a.x), cx = 34, cy = mode === 'top' ? 82 : 82;
     ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = 'rgba(17,21,27,.55)'; ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill(); ctx.rotate(ang + Math.PI / 2);
     ctx.fillStyle = '#E5483A'; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill();
     ctx.rotate(-(ang + Math.PI / 2)); ctx.fillStyle = '#fff'; ctx.font = '700 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('N', Math.cos(ang) * 27 , Math.sin(ang) * 27); ctx.restore(); }
-  if (!sn.on) return;
+  if (!sn.on || quiet) return;
   const se = sunEnv(sn), up = se.el > 0, d = dirFrom(se.az, Math.max(se.el, -4)), Rr = clamp(viewer.dist * 0.42, 2.5, 22), Ps = add(T, d, Rr), qs = toC(Ps);
   if (qs.z < 0.2) return; const ps = scr(qs), r = 13 * pad(), sel = selObj && selObj.id === 'SUN';
   ctx.save(); ctx.strokeStyle = up ? 'rgba(255,200,90,.7)' : 'rgba(160,170,190,.6)'; ctx.setLineDash([4, 5]); ctx.lineWidth = 1.5; ctx.beginPath(); const qt = toC(T); if (qt.z > 0.05) { const pt = scr(qt); ctx.moveTo(pt.x, pt.y); ctx.lineTo(ps.x, ps.y); } ctx.stroke(); ctx.setLineDash([]);
@@ -4218,10 +4240,12 @@ function groupTabs(box, prefer) {
   const names = cats.map(c => c.textContent);
   if (!names.includes(box.dataset.g)) box.dataset.g = names.includes(prefer) ? prefer : names[0];
   const bar = document.createElement('div'); bar.className = 'seg kr gtabs'; bar.setAttribute('aria-label', '분류'); bar.innerHTML = names.map(n => `<button data-g="${n}">${n}</button>`).join('');
-  box.prepend(bar);
+  // many groups: one line of them, and a button at its end that lays them all out until one is chosen
+  let wrap = null, more = null; if (names.length > 12) { wrap = document.createElement('div'); wrap.className = 'gwrap'; more = document.createElement('button'); more.type = 'button'; more.className = 'gmore'; more.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>'; wrap.append(bar, more); box.prepend(wrap); } else box.prepend(bar);
+  const all = on => { if (!wrap) return; wrap.classList.toggle('all', on); more.setAttribute('aria-expanded', on); more.setAttribute('aria-label', on ? '분류 접기' : '분류 모두 보기'); }; if (more) more.onclick = () => all(!wrap.classList.contains('all')); all(false);
   const show = () => { bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === box.dataset.g));
     cats.forEach(c => { c.hidden = true; if (c.nextElementSibling) c.nextElementSibling.hidden = c.textContent !== box.dataset.g; }); };
-  bar.onclick = e => { const b = e.target.closest('button'); if (b) { box.dataset.g = b.dataset.g; show(); } };
+  bar.onclick = e => { const b = e.target.closest('button'); if (b) { box.dataset.g = b.dataset.g; all(false); show(); } };
   show();
 }
 // light and rig pictures, drawn once each (see lightPic, rigPic)
@@ -4367,7 +4391,7 @@ function lightSpot(l, s, sb, k, aim) { const taken = () => shotLights(s).some(o 
   if (aim) aimLight(l, s, k); else if (aim === false) { const la = lookAngles(l, { x: sb.x, y: 1.2, z: sb.z }); l.pan = +la.pan.toFixed(1); l.tilt = +la.tilt.toFixed(1); } }
 // a grip goes between a light and the subject it lights: the selected light, otherwise the brightest one; it faces that light
 function gripPlace(g, s = cur()) {
-  const L = lightCtx(s), sel = selObj && L.lights.find(li => li.l.id === selObj.id), li = sel || L.lights.slice().sort((a, b) => b.I0 - a.I0)[0], G = GRIPS[g.fx];
+  const L = lightCtx(s), sel = selObj && L.lights.find(li => li.l.id === selObj.id), li = sel || L.lights.filter(x => !x.prop).sort((a, b) => b.I0 - a.I0)[0], G = GRIPS[g.fx];
   const sb = li && li.l.track ? subjOf(s, li.l.track) : s[afKey(s)], T = { x: sb.x, y: headY(s, sb), z: sb.z };
   const P = li ? li.P : { x: T.x + 2, y: 2.2, z: T.z + 2 }, f = G.kind === 'flag' ? 0.6 : 0.45; // silks and nets sit nearer the light, a flag nearer the subject
   g.x = +(P.x + (T.x - P.x) * f).toFixed(2); g.y = +(P.y + (T.y - P.y) * f).toFixed(2); g.z = +(P.z + (T.z - P.z) * f).toFixed(2);
@@ -4378,7 +4402,7 @@ function addGrip(id) { const g = { id: 'G' + Date.now().toString(36), fx: id }; 
   toast(`${josa(GRIPS[id].name, '을', '를')} 세웠어요. 3D에서 끌어 옮기세요`); }
 // empty lists offer the way to add something
 document.addEventListener('click', e => { const g = e.target.closest('[data-goadd]'); if (g) paneTab(g.dataset.goadd, 'add'); });
-$('#lightList').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) { selObj = { id: b.dataset.id, kind: 'light' }; lightPage = b.dataset.id; syncSet(); syncBars(); renderWorld(); } });
+$('#lightList').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b && b.dataset.id.startsWith('T:')) { const o = shineOf(b.dataset.id.slice(2))[0]; if (o) { if (small()) openPane('set'); selObj = { id: o.id, kind: 'prop' }; syncSet(); syncBars(); renderWorld(); } } else if (b) { selObj = { id: b.dataset.id, kind: 'light' }; lightPage = b.dataset.id; syncSet(); syncBars(); renderWorld(); } });
 $('#propList').addEventListener('click', e => { const b = e.target.closest('button:not([data-goadd])'); if (b) { selObj = { id: b.dataset.id, kind: 'prop' }; syncSet(); syncBars(); renderWorld(); } });
 $('#roomSeg').innerHTML = [0, 3, 5, 10, 15, 20, 30].map(v => `<button data-py="${v}" aria-label="${v ? v + '평' : '방 없음, 야외'}">${v || '야외'}</button>`).join('');
 $('#ceilSeg').innerHTML = [2.4, 2.7, 3.0, 3.6, 4.5].map(v => `<button data-h="${v}">${v}m</button>`).join('');
@@ -4481,8 +4505,8 @@ let editLock = null; // the edit pane whose slider is being dragged is not rebui
     const k = el.dataset.k, v = +el.value, pct = ['dim', 'sx', 'sd', 'sh'].includes(k), MK = { mx: o.type === 'wall' ? 'len' : 'w', md: 'd', mh: 'h', my: 'y' }[k]; editLock = id;
     const piece = selObj.kind === 'prop', was = piece && propDims(o), a = piece && spotOf(o), R = piece && k === 'yaw' ? ridersOf(o.id).map(r => ({ ...r })) : null;
     if (MK) { setNum(o, MK, v); el.nextElementSibling.textContent = fmt(v, 2) + 'm'; changed(false); return; } if (k === 'sz') { o.sx = o.sd = o.sh = v / 100; reseat(o, was); el.nextElementSibling.textContent = v + '%'; changed(false); return; } o[k] = pct ? v / 100 : v; if (R) R.forEach(r => putAs(findPiece(r.id), carried(r, a, spotOf(o)))); else if (piece && pct) reseat(o, was); if (k === 'drop') hangUp(o);
-    el.nextElementSibling.textContent = k === 'hour' ? hhmm(v) : k === 'month' ? v + '월' : v + ({ dim: '%', sx: '%', sd: '%', sh: '%', y: 'm', K: 'K', ww: 'm', wh: 'm', sat: '%', sill: 'm', dw: 'm', dh: 'm', open: '%', drop: 'm' }[k] || '°'); changed(false); });
-  $(id).addEventListener('change', e => { const el = e.target.closest('[data-k]'); if (el) { editLock = null; if (el.dataset.k === 'dim') dimmed = true; changed(true); } });
+    el.nextElementSibling.textContent = k === 'lit' && !v ? '꺼짐' : k === 'hour' ? hhmm(v) : k === 'month' ? v + '월' : v + ({ dim: '%', lit: '%', sx: '%', sd: '%', sh: '%', y: 'm', K: 'K', ww: 'm', wh: 'm', sat: '%', sill: 'm', dw: 'm', dh: 'm', open: '%', drop: 'm' }[k] || '°'); changed(false); });
+  $(id).addEventListener('change', e => { const el = e.target.closest('[data-k]'); if (el) { editLock = null; if (['dim', 'lit'].includes(el.dataset.k)) dimmed = true; changed(true); } });
   $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !selObj) return;
     if (b.hasAttribute('data-back')) { selObj = null; lightPage = ''; syncSet(); syncBars(); renderWorld(); return; } const o = findObj(selObj.id); if (!o) return; const d = b.dataset;
     if (d.del && selObj.id === 'SUN') { state.set.sun.on = false; selObj = null; changed(true, true); return; }
@@ -4503,18 +4527,22 @@ $('#drawer').addEventListener('toggle', keepFold, true); $('#board').addEventLis
 const PROP_NONE = '<div class="empty"><b>아직 놓은 소품이 없어요</b><button class="btn sm" data-goadd="set">소품 고르기</button></div>';
 // 간편: the placed lights as a dimmer board. A row for each light: its colour and name (they open its page), its dimmer, its level.
 // The rows stay where they are while a dimmer is held; only their values are written
+// the lamps, signs and screens among the pieces: those of one kind are dimmed together here, each by itself on its own page
+const shineOf = t => state.set.props.filter(o => o.type === t && litOf(o) !== null && (litOf(o) > 0 || !lampOf(o).off));
+const shineRows = () => [...new Set(state.set.props.filter(o => lampOf(o)).map(o => o.type))].map(t => { const L = shineOf(t), q = PROPS[t].lamp; if (!L.length) return null; const K = lampK(L[0]), rgb = q.rgb || (q.pts || [{}])[0].rgb;
+  return { id: 'T:' + t, name: PROPS[t].name + (L.length > 1 ? ` ${L.length}개` : ''), css: K ? kelvinCss(K) : rgb ? lightCss(rgb) : kelvinCss(q.K || 6500), v: Math.round(Math.max(...L.map(litOf)) * 100), lo: q.off ? 1 : 0, K }; }).filter(Boolean);
 let mixSig = '', lightPage = '';
 const lightDot = li => FIX(li.l.fx).rgb && li.l.cmode === 'rgb' || GELS[li.l.gel] && GELS[li.l.gel].t ? lightCss(li.col) : kelvinCss(li.K);
 function syncMix(L, sn, se) { const box = $('#lightList'), tot = {}, nth = {}, sel = selObj && selObj.kind === 'light' ? selObj.id : '';
   const rows = [...(sn.on ? [{ id: 'SUN', name: '햇빛', css: kelvinCss(se.sunK), txt: hhmm(sn.hour) }] : []),
-    ...L.lights.map(li => ({ id: li.l.id, name: lightLabel(li.l), css: lightDot(li), v: Math.round((li.l.dim ?? 1) * 100) })),
+    ...L.lights.filter(li => !li.prop).map(li => ({ id: li.l.id, name: lightLabel(li.l), css: lightDot(li), v: Math.round((li.l.dim ?? 1) * 100) })), ...shineRows(),
     ...L.grips.map(g => ({ id: g.id, name: GRIPS[g.fx].name, css: { silk: '#e8e8e4', net: '#555', flag: '#111' }[GRIPS[g.fx].kind], txt: '' }))];
   rows.forEach(r => tot[r.name] = (tot[r.name] || 0) + 1); rows.forEach(r => { const n = r.name; if (tot[n] > 1) r.name = `${n} ${nth[n] = (nth[n] || 0) + 1}`; });
   const sig = 'm' + rows.map(r => r.id + ':' + r.name + (r.v === undefined ? '-' : '')).join('|');
-  if (sig !== mixSig) { mixSig = sig; box._put = undefined; box.innerHTML = rows.length ? `<div class="sechd">놓은 조명</div>` + rows.map(r => `<div class="mixrow" data-id="${r.id}"><button type="button" class="mixname" data-id="${r.id}" aria-pressed="false"><i class="sw"></i><b>${r.name}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg></button>${r.v === undefined ? '' : `<input type="range" data-ldim="${r.id}" min="1" max="100" step="1" value="${r.v}" aria-label="${r.name} 밝기">`}<output></output></div>`).join('') : '<p class="sum mixnone">위에서 골라 놓으면 여기서 밝기를 조절해요.</p>'; }
-  rows.forEach(r => { const row = box.querySelector(`.mixrow[data-id="${CSS.escape(r.id)}"]`), i = row.querySelector('input'), o = row.querySelector('output'), t = r.v === undefined ? r.txt : r.v + '%';
+  if (sig !== mixSig) { mixSig = sig; box._put = undefined; box.innerHTML = rows.length ? `<div class="sechd">놓은 조명</div>` + rows.map(r => `<div class="mixrow" data-id="${r.id}"><button type="button" class="mixname" data-id="${r.id}" aria-pressed="false"><i class="sw"></i><b>${r.name}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg></button>${r.v === undefined ? '' : `<input type="range" data-ldim="${r.id}" min="${r.lo ?? 1}" max="100" step="1" value="${r.v}" aria-label="${r.name} 밝기">`}<output></output></div>`).join('') : '<p class="sum mixnone">위에서 골라 놓으면 여기서 밝기를 조절해요.</p>'; }
+  rows.forEach(r => { const row = box.querySelector(`.mixrow[data-id="${CSS.escape(r.id)}"]`), i = row.querySelector('input'), o = row.querySelector('output'), t = r.v === undefined ? r.txt : r.v ? r.v + '%' : '꺼짐';
     row.querySelector('i').style.background = r.css; row.querySelector('.mixname').setAttribute('aria-pressed', sel === r.id); if (i && +i.value !== r.v) i.value = r.v; if (o.textContent !== t) o.textContent = t; }); }
-$('#lightList').addEventListener('input', e => { const el = e.target.closest('[data-ldim]'), l = el && shotLights().find(x => x.id === el.dataset.ldim); if (!l) return; l.dim = +el.value / 100; el.nextElementSibling.textContent = el.value + '%'; changed(false); });
+$('#lightList').addEventListener('input', e => { const el = e.target.closest('[data-ldim]'); if (el && el.dataset.ldim.startsWith('T:')) { shineOf(el.dataset.ldim.slice(2)).forEach(o => { o.lit = +el.value; }); el.nextElementSibling.textContent = +el.value ? el.value + '%' : '꺼짐'; changed(false); return; } const l = el && shotLights().find(x => x.id === el.dataset.ldim); if (!l) return; l.dim = +el.value / 100; el.nextElementSibling.textContent = el.value + '%'; changed(false); });
 $('#lightList').addEventListener('change', e => { if (e.target.closest('[data-ldim]')) { dimmed = true; changed(true); } });
 let lastSel = null, setFrom = '';
 function syncSet() {
@@ -4539,7 +4567,7 @@ function syncSet() {
     $('#todSum').textContent = sn.on ? `해 ${hhmm(sn.hour)} · 고도 ${fmt(sunPos(sn.month, sn.hour).el, 0)}°` : { night: '해가 진 밤이에요', studio: '햇빛도 하늘빛도 들어오지 않아요' }[t] || '하늘빛만 들어와요 · 햇빛은 꺼져 있어요'; }
   const L = lightCtx(s);
   const sn = set.sun, se = sn.on ? sunEnv(sn) : null;
-  if (isPro()) { mixSig = ''; putHTML($('#lightList'), (sn.on ? `<button data-id="SUN" aria-pressed="${!!selObj && selObj.id === 'SUN'}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${kelvinCss(se.sunK)}"></i>햇빛</span><span>${sn.month}월 ${hhmm(sn.hour)} · 고도 ${fmt(se.el, 0)}° · ${se.el > 0 ? se.sunK + 'K' : '해 짐'}</span></button>` : '') + L.grips.map(g => `<button data-id="${g.id}" aria-pressed="${!!selObj && selObj.id === g.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${{ silk: '#e8e8e4', net: '#555', flag: '#111' }[GRIPS[g.fx].kind]}"></i>${GRIPS[g.fx].name}</span><span>그립 · 높이 ${fmt(g.y, 1)}m</span></button>`).join('') + L.lights.map(li => `<button data-id="${li.l.id}" aria-pressed="${!!selObj && selObj.id === li.l.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${lightDot(li)}"></i>${lightLabel(li.l)}</span><span>${Math.round((li.l.dim ?? 1) * 100)}% · ${FIX(li.l.fx).rgb && li.l.cmode === 'rgb' ? 'RGB ' + Math.round(li.l.hue ?? 0) + '°' : GELS[li.l.gel] && GELS[li.l.gel].t ? GELS[li.l.gel].name : li.K + 'K'} · ${(modOf(li.l) || { name: fixKind(li.l.fx) === 'leko' ? '패턴 ' + GOBOS[li.l.gobo || 'win'] : '맨 전구' }).name}</span></button>`).join('') || (sn.on ? '' : '<div class="empty"><b>아직 조명이 없어요</b><button class="btn sm" data-goadd="light">조명 추가</button></div>')); } else syncMix(L, sn, se);
+  if (isPro()) { mixSig = ''; putHTML($('#lightList'), (sn.on ? `<button data-id="SUN" aria-pressed="${!!selObj && selObj.id === 'SUN'}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${kelvinCss(se.sunK)}"></i>햇빛</span><span>${sn.month}월 ${hhmm(sn.hour)} · 고도 ${fmt(se.el, 0)}° · ${se.el > 0 ? se.sunK + 'K' : '해 짐'}</span></button>` : '') + L.grips.map(g => `<button data-id="${g.id}" aria-pressed="${!!selObj && selObj.id === g.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${{ silk: '#e8e8e4', net: '#555', flag: '#111' }[GRIPS[g.fx].kind]}"></i>${GRIPS[g.fx].name}</span><span>그립 · 높이 ${fmt(g.y, 1)}m</span></button>`).join('') + L.lights.filter(li => !li.prop).map(li => `<button data-id="${li.l.id}" aria-pressed="${!!selObj && selObj.id === li.l.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${lightDot(li)}"></i>${lightLabel(li.l)}</span><span>${Math.round((li.l.dim ?? 1) * 100)}% · ${FIX(li.l.fx).rgb && li.l.cmode === 'rgb' ? 'RGB ' + Math.round(li.l.hue ?? 0) + '°' : GELS[li.l.gel] && GELS[li.l.gel].t ? GELS[li.l.gel].name : li.K + 'K'} · ${(modOf(li.l) || { name: fixKind(li.l.fx) === 'leko' ? '패턴 ' + GOBOS[li.l.gobo || 'win'] : '맨 전구' }).name}</span></button>`).join('') + shineRows().map(r => `<button data-id="${r.id}" aria-pressed="false"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${r.css}"></i>${r.name}</span><span>${r.v ? r.v + '%' : '꺼짐'}${r.K ? ` · ${r.K}K` : ''}</span></button>`).join('') || (sn.on ? '' : '<div class="empty"><b>아직 조명이 없어요</b><button class="btn sm" data-goadd="light">조명 추가</button></div>')); } else syncMix(L, sn, se);
 
   const page = !liteOn() || !!selObj && selObj.id === lightPage, sl = page && selObj && selObj.kind === 'light' && shotLights(s).find(l => l.id === selObj.id);
   if (editLock === '#lightEdit') {} else if (page && selObj && selObj.id === 'SUN' && sn.on) { const p = se.pos, L0 = lux(irr(L, { x: s.A.x, y: 0, z: s.A.z }, UP, null));
@@ -6173,12 +6201,13 @@ const SET_PRESETS = [
 function presetSet(pr) { const set = { env: 'studio', room: pr.room ? { py: pr.room[0], h: pr.room[1], fin: pr.room[2] } : null, sun: { on: true, month: 10, hour: 15, north: 0, wx: 'clear' }, bg: pr.bg || 'street',
     props: (pr.floor ? [pP('floor', 0, 0, 0, { sx: Math.sqrt(pr.room[0] * PY), sd: Math.sqrt(pr.room[0] * PY), mat: pr.floor }), ...pr.props] : pr.props).map((o, i) => ({ id: 'P' + (i + 1), fin: 'white', ...o })), lights: pr.lights.map((l, i) => ({ id: 'L' + (i + 1), track: null, pan: 0, tilt: -20, mod: modsFor(FIX(l.fx))[0], ...l })) };
   if (set.room) set.lights.forEach(l => { l.y = Math.min(l.y, set.room.h - 0.12); }); /* a light hung above a low ceiling would be shut out by it */
-  if (pr.tod === 'studio') { set.sun.on = false; set.env = 'studio'; } else skyOnly(set, pr.tod); return set; }
+  if (pr.tod === 'studio') { set.sun.on = false; set.env = 'studio'; } else daylight(set, pr.tod); return set; }
 /* a new scene should never open blown out: after metering the face, the whole frame is checked and the exposure taken down a stop at a time (ND first,
    then the stop, then ISO) for as long as that brings part of the white back. A window in the picture is many stops over, stays white either way, and
-   would only drag the face into the dark. A black surround does not open the lens: on a dark stage the face decides */
+   would only drag the face into the dark. The sky is left out too: it may go white behind a face, and its picture may still be on its way.
+   A black surround does not open the lens: on a dark stage the face decides */
 function frameBlown(s) { const cv = document.createElement('canvas'); cv.width = 160; cv.height = 90; const ctx = cv.getContext('2d');
-  renderShot(ctx, 160, 90, s, { labels: false, lit: true, slot: 'thumb' }); const px = ctx.getImageData(0, 0, 160, 90).data; let bl = 0, n = 0;
+  try { if (gl) gl.noSky = true; renderShot(ctx, 160, 90, s, { labels: false, lit: true, slot: 'thumb' }); } finally { if (gl) gl.noSky = false; } const px = ctx.getImageData(0, 0, 160, 90).data; let bl = 0, n = 0;
   for (let i = 0; i < px.length; i += 8, n++) if (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11 > 245) bl++; return bl / n; }
 function stopDown(s) { const nd = s.nd || 0, iso = s.iso || 800; if (nd < 7) { s.nd = nd + 1; return true; } const nx = stopsFor(s).filter(x => x > s.N * 1.3); if (nx.length) { s.N = Math.min(...nx); return true; }
   const lo = isoNear(iso / 2); if (lo < iso) { s.iso = lo; return true; } return false; }
@@ -6189,12 +6218,12 @@ function newProject(title, kind) {
   if (pr) return newFromPreset(pr, title);
   const t = TEMPLATES[kind] || TEMPLATES.blank;
   state = { schema: SCHEMA, title: title || (t === TEMPLATES.blank ? '새 씬' : t.name), aspect: '16:9', sensor: { ...SENSORS[0] }, squeeze: 1, breathing: true, blur: true, sel: 0, kit: 'free', lit: true, shots: [],
-    set: skyOnly(t.set ? t.set() : blankSet()), cast: JSON.parse(JSON.stringify(CAST0)) };
+    set: t.set ? t.set() : daylight(blankSet(), 'golden'), cast: JSON.parse(JSON.stringify(CAST0)) };
   state.shots = t.shots ? t.shots() : firstShots();
   state.meta = { sceneNo: '', location: '', ...t.meta };
   state.shots[0].iso = 800;
   normalizeState(); if (!isPro()) state.axis.show = false;
-  if (t !== TEMPLATES.blank) state.shots.forEach(s => { s.f = roundF(kitF(s.f)); s.N = Math.max(s.N, maxT(KIT(), s.f)); fitExposure(s); fitFrame(s); });
+  state.shots.forEach(s => { if (t !== TEMPLATES.blank) { s.f = roundF(kitF(s.f)); s.N = Math.max(s.N, maxT(KIT(), s.f)); } fitExposure(s); fitFrame(s); });
   projId = newId(); sharedView = false; hideStart(); afterLoad(); saveProject(); setHash('#/p/' + projId); fitViewer('fit');
   maybeTour(); }
 
@@ -6743,7 +6772,7 @@ function engFocusOut() { const S = engSensor(eng.camA), f = +eng.f, N = +eng.N, 
 // each light's direct contribution at the subject's face toward the camera (the app's point-source model), and the rest (sun, sky, bounce)
 function engLightParts(s) { const k = afKey(s), sb = s[k]; if (!sb) return null; const L = lightCtx(s), P = { x: sb.x, y: headY(s, sb), z: sb.z }, n = norm(sub3({ x: s.cam.x, y: s.cam.y, z: s.cam.z }, P)), Q = add(P, n, HEAD_R);
   const parts = L.lights.map(li => { const dv = sub3(li.P, Q), d = Math.hypot(dv.x, dv.y, dv.z), th = Math.acos(clamp(dot(n, { x: dv.x / d, y: dv.y / d, z: dv.z / d }), -1, 1)) / DEG;
-    return { name: lightLabel(li.l), K: li.K, d, th, E: lux(irr({ ...L, lights: [li], env: { ...L.env, sun: 0, sky: 0 }, Eind: 0, ind: null }, Q, n, 'fig' + k)) }; });
+    return { name: li.prop ? PROPS[li.prop.type].name : lightLabel(li.l), K: li.K, d, th, E: lux(irr({ ...L, lights: [li], env: { ...L.env, sun: 0, sky: 0 }, Eind: 0, ind: null }, Q, n, 'fig' + k)) }; });
   const all = lux(irr(L, Q, n, 'fig' + k)), S = ENG.sum(parts.map(p => p.E)); return { k, parts, S, all, rest: Math.max(0, all - S.total), X: L.X }; }
 function engLightOut() { const fx = FIXTURES.find(x => x.id === eng.fx), E1 = +eng.E1, d1 = +eng.d1, out = clamp(+eng.out, 0, 100) / 100, d2 = +eng.d2, E2 = ENG.luxAt(E1, d1, d2, out);
   const srcB = eng.src === 'meas' ? bdg('meas', '내 측정값') : eng.src === 'model' ? bdg('est', '앱 모델 추정') : bdg('user', '직접 입력');

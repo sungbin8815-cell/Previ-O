@@ -194,6 +194,7 @@ html.simple .vfbox .hud.b{display:none}
 .camsetup[aria-expanded="true"]{border-top:0;border-bottom:1px solid var(--line)}
 .gtabs{display:flex;width:100%;margin-bottom:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .gtabs button{flex:1 0 auto}
+.gwrap{position:relative;padding-right:40px} .gmore{position:absolute;right:-6px;top:0;display:grid;place-items:center;width:44px;height:32px;padding:0;border:0;background:none;color:var(--muted);cursor:pointer} .gmore svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round} .gwrap.all .gmore{color:var(--on)} .gwrap.all .gmore svg{transform:rotate(180deg)}
 .seg.wide{display:flex} .seg.wide button{flex:1;padding:8px 4px;font-family:var(--f-body);font-size:var(--fs-2);font-weight:600}
 .bigval{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .bigval output{font-family:var(--f-mono);font-size:var(--fs-4);font-weight:500;line-height:1.1;color:var(--ink)}
@@ -761,7 +762,7 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
   .bar .actions .btn{min-height:44px;min-width:44px}
   .modeseg button{min-height:44px;min-width:44px}
   .toolbar .fab{min-height:44px}
-  .ptabs button,.gtabs button{min-height:44px} .gtabs button{min-width:44px}
+  .ptabs button,.gtabs button{min-height:44px} .gtabs button{min-width:44px} .gmore{height:44px}
   .ptab .lh > .seg button,.castcard .seg button{min-height:44px}
   .castcard .btn.sm{min-height:44px}
   .castcard .seg button{flex:1} .castpick button{min-height:44px}

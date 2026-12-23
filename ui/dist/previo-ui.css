@@ -3991,6 +3991,9 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:44px;min-hei
 /* a catalogue's shelves are places, not values: words with the same white line, never on a scale */
 .drawer .ax-host:has(+ .gtabs) .ax-chips{gap:0 4px} .drawer .ax-host:has(+ .gtabs) .ax-chips button,.app.inspx .drawer .ax-host:has(+ .gtabs) .ax-chips button{flex:none;height:32px;min-height:32px;min-width:0;padding:0 8px;background:none}
 .drawer .ax-host:has(+ .gtabs) .ax-chips button[aria-pressed="true"],.app.inspx .drawer .ax-host:has(+ .gtabs) .ax-chips button[aria-pressed="true"]{background:linear-gradient(var(--on),var(--on)) 50% 100%/calc(100% - 16px) 2px no-repeat}
+/* many shelves: one line pulled sideways, or all of them in columns (see groupTabs) */
+.drawer .gwrap .ax-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)} .drawer .gwrap .ax-chips::-webkit-scrollbar{display:none}
+.drawer .gwrap.all .ax-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));overflow:visible;-webkit-mask-image:none;mask-image:none} .drawer .gwrap.all .ax-chips button,.app.inspx .drawer .gwrap.all .ax-chips button{justify-content:flex-start;padding:0 2px 0 8px;text-align:left}
 /* the row of shots: ＋ 샷 is the action, the others are quiet plates */
 .shots .ax-host:not([data-for="addBtn"]) .astryx-button{border-color:transparent;box-shadow:none;background:var(--fill)} .shots .ax-host[data-for="seqBtn"] .astryx-button{background:transparent}
 @media (hover:hover){ .shots .ax-host:not([data-for="addBtn"]) .astryx-button:not(:disabled):hover{background:var(--fill-hover)} }
@@ -4147,6 +4150,7 @@ html:not(.simple) .drawer .csub[data-tab="lens"] .bigval .eq{grid-column:1!impor
     -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent)}
   /* a catalogue's categories have no name beside them: the scale starts at the sheet's edge */
   .drawer .ax-host:has(+ .gtabs) .ax-chips{margin-left:calc(var(--sheet-pad,16px)*-1);padding-left:8px} .drawer .ax-host:has(+ .gtabs) .ax-chips button{height:44px;min-height:44px;min-width:44px}
+  .drawer .gwrap .ax-host:has(+ .gtabs) .ax-chips{margin-right:0;padding-right:8px} .drawer .gwrap.all .ax-host:has(+ .gtabs) .ax-chips{margin-left:-8px;padding:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
   :is(.drawer,.dock) .ax-chips::-webkit-scrollbar{display:none}
   :is(.drawer,.dock) .ax-chips button{flex:1 0 auto}
 }

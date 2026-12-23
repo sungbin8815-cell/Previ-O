@@ -182,12 +182,17 @@ function surfWire(box, set) { box.addEventListener('click', e => { const b = e.t
 /* ---------- the page of one piece ---------- */
 const pieceMat = o => { const d = PROPS[o.type]; return o.type === 'wall' || o.type === 'flat' ? 'fin' : d.free || WALLED[o.type] ? 'mat' : ''; };
 const pieceSurf = o => { const a = pieceMat(o), t = o.type; return !a ? [] : [[a, a === 'fin' ? o.fin || 'white' : o.mat || (WALLED[t] ? '' : MAT0[t] || 'white'), WALLED[t] ? '색' : '마감', a === 'fin' ? SURF_WALL : WALLED[t] ? ['페인트'] : t === 'floor' ? SURF_FLOOR : t === 'ceil' ? SURF_CEIL : SURF_G]]; };
+// a lamp's dimmer and its white
+function lampRows(o) { const k = litOf(o), q = lampOf(o), K = lampK(o); if (!q || !q.lm) return ''; const v = Math.round((k || 0) * 100); return rangeRow('lit', '밝기', 0, 100, 1, v, v ? v + '%' : '꺼짐', 100) + (K ? '<div data-pro>' + rangeRow('K', '색온도', 1800, 7500, 100, K, K + 'K', q.K) + '</div>' : ''); }
+// how high a piece hangs on its wall, or how long its cord from the ceiling is
+function hangRow(o, rm) { const l = landOf(o.type), h = propDims(o).h, M = v => fmt(v, 2) + 'm'; if (l === 'ceil') return rangeRow('drop', '줄 길이', 0, 3, 0.05, +dropOf(o).toFixed(2), M(dropOf(o)), PROPS[o.type].drop || 0);
+  if (l !== 'wall') return ''; const w = hostWall(o), H = !w ? 4 : w.wi !== undefined ? rm ? rm.h : 4 : propDims(findPiece(w.id)).h; return rangeRow('y', '걸린 높이', 0, +Math.max(0, H - h).toFixed(2), 0.05, +yOf(o).toFixed(2), M(yOf(o)), PROPS[o.type].hy ?? 1.2); }
 function piecePage(o, rm) { const t = o.type, d = PROPS[t], dm = propDims(o), M = v => fmt(v, 2) + 'm', P = k => Math.round((o[k] ?? 1) * 100), pc = (k, lab) => rangeRow(k, lab, 50, 200, 5, P(k), P(k) + '%', 100), land = landOf(t), held = land === 'wall' || (land === 'open' && hostOf(o));
   const three = pc('sx', '폭') + pc('sd', '깊이') + pc('sh', '높이'), one = [P('sx'), P('sd'), P('sh')], KEY = { len: 'mx', w: 'mx', d: 'md', h: 'mh', y: 'my' };
   const size = WALLED[t] ? openRows(o) : d.free ? numsOf(o).map(([k, n, v, lo, hi]) => rangeRow(KEY[k], n, lo, k === 'd' && t === 'wall' ? 0.6 : Math.min(hi, k === 'h' || k === 'y' ? 6 : 30), k === 'd' && t === 'wall' ? 0.01 : 0.05, +v.toFixed(2), M(v))).join('')
     : isPro() ? three : rangeRow('sz', '크기', 50, 200, 5, Math.round((one[0] + one[1] + one[2]) / 3), Math.round((one[0] + one[1] + one[2]) / 3) + '%', 100) + `<details class="fold" data-keep="psize"${foldOpen.has('psize') ? ' open' : ''}><summary>폭 · 깊이 · 높이 따로</summary>${three}</details>`;
   return `<div class="edit"><h4>${BACK_BTN}${d.name}${d.free || WALLED[t] ? '' : ` <span class="hint">${fmt(dm.w, 2)}×${fmt(dm.d, 2)}×${fmt(dm.h, 2)}m</span>`}</h4>
-      ${size}${held ? '' : rangeRow('yaw', '방향', 0, 345, 15, Math.round(o.yaw || 0), Math.round(o.yaw || 0) + '°')}
+      ${lampRows(o)}${size}${hangRow(o, rm)}${held ? '' : rangeRow('yaw', '방향', 0, 345, 15, Math.round(o.yaw || 0), Math.round(o.yaw || 0) + '°')}
       ${pieceMat(o) ? '<div class="surfbox"></div>' : ''}
       <div class="row"><button class="btn sm" data-dup="1">복제</button>${t === 'wall' ? '<button class="btn sm" data-oneside="1">한쪽만 칠하기</button>' : ''}${t === 'flat' && rm ? '<button class="btn sm" data-snap="1">가까운 벽에 붙이기</button>' : ''}<button class="btn sm warn" data-del="1">삭제</button></div></div>`; }
 

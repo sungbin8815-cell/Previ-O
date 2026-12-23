@@ -422,12 +422,12 @@ function pieceGL(o, G, rec = {}) { const d = PROPS[o.type], F = yawFrame({ x: 0,
       else if (o.type === 'ceil') { const k = new THREE.Mesh(gl.geo.box, gl.mats.hid); k.scale.set(dm.w, Math.min(0.04, dm.h * 0.4), dm.d); k.position.y = dm.h / 2; core(k); }
       else for (const m of full) core(new THREE.Mesh(m.geometry, gl.mats.hid));
       rec.cut = { full, low }; } return; }
-  const L = { ...o, x: 0, z: 0, yaw: 0, y: 0 }; if (!propGL(L, G)) glMeshes(propFaces(L), true).forEach(m => G.add(m));
+  const L = { ...o, x: 0, z: 0, yaw: 0, y: 0 }; if (!propGL(L, G, rec)) glMeshes(propFaces(L), true).forEach(m => G.add(m));
   if (d.on === 'ceil' && dropOf(o) > 0.01) { const q = [], h = propDims(o).h, c = dropOf(o); mCyl(q, F, 'y', [0, h, 0], 0.004, 0.004, c, 8, MAT.black, 0); mCyl(q, F, 'y', [0, h + c - 0.025, 0], 0.045, 0.05, 0.025, 20, MAT.black); glMeshes(q, true).forEach(m => G.add(m)); } } // its cord, up to the ceiling
 // floors laid over each other: each a hair above the one before it, so neither flickers through
 const floorLift = o => { let n = 0; for (const p of state.set.props) { if (p.id === o.id) break; if (p.type === 'floor' && Math.abs(yOf(p) - yOf(o)) < 0.01 && overlap(footprint(p), footprint(o))) n++; } return Math.min(n, 6) * 0.0015; };
 // what a piece's meshes depend on, beside where it stands
-function pieceKey(o) { const { x, z, y, yaw, of, id, ...own } = o, d = PROPS[o.type], S = propSrc[o.type], pic = k => { const T = surfOf(k, d.wall); return T && (T.tex || T.m) ? (surfPic(k, T) ? 1 : 0) : ''; }; let k = JSON.stringify(own) + (S ? S.state : '') + (gl.mats.wood ? 1 : 0) + (envA ? 1 : 0) + pic(o.fin) + pic(o.finB) + pic(o.mat || MAT0[o.type]);
+function pieceKey(o) { const { x, z, y, yaw, of, id, lit, K, ...own } = o, d = PROPS[o.type], S = propSrc[o.type], pic = k => { const T = surfOf(k, d.wall); return T && (T.tex || T.m) ? (surfPic(k, T) ? 1 : 0) : ''; }; let k = JSON.stringify(own) + (lit === undefined ? '' : '*') + (S ? S.state : '') + (gl.mats.wood ? 1 : 0) + (envA ? 1 : 0) + pic(o.fin) + pic(o.finB) + pic(o.mat || MAT0[o.type]);
   if (o.type === 'wall') k += JSON.stringify(wallHoles(o).map(h => [h.u, h.half, h.y0, h.y1].map(v => +v.toFixed(3)))); else if (o.type === 'floor') k += floorLift(o); else if (WALLED[o.type]) { const H = hostOf(o); k += H ? [H.t, H.z.toFixed(3), hostFins(o, H).map(f => f + pic(f))].join() : 'alone'; } if (GREENS.has(o.type)) k += id; return k; }
 // the wall a piece is set in or hangs on, however many pieces between: { wi } a room's, { id } a drawn one
 function hostWall(o, n = 0) { if (WALLED[o.type] || (o.type === 'curtain' && !o.of)) { const w = freeWallOf(o); if (w) return { id: w.id }; const i = wallOfPiece(o); return i < 0 ? null : { wi: i }; } if (!o.of || n > 5) return null; if (/^w[0-3]$/.test(o.of)) return { wi: +o.of[1] }; const p = findPiece(o.of); return !p ? null : p.type === 'wall' || p.type === 'flat' ? { id: p.id } : hostWall(p, n + 1); }
@@ -482,7 +482,7 @@ function wildFree(s) { const src = play && s === play.view ? play.orig : s, hand
 const wildAny = s => wildWalls(s.cam, roomInfo()).some(Boolean) || Object.keys(wildFree(s)).length > 0;
 // the piece in hand and what goes with it, red where it cannot stay
 function ghostGL() { const g = gl.parts.ghost, L = placing ? [placing.o, ...(placing.riders || [])] : [], k = placing ? L.map(pieceKey).join('|') + !!placing.why : ''; g.visible = !!placing; if (gl.keys.ghost !== k) { gl.keys.ghost = k; clearGroup(g);
-    for (const o of L) { const G = new THREE.Group(); pieceGL(o, G); G.traverse(m => { if (!m.isMesh) return; m.castShadow = false; if (placing.why && m.material !== gl.mats.hid) { m.material = gl.mats.ghostBad; m.receiveShadow = false; } }); g.add(G); } }
+    for (const o of L) { const G = new THREE.Group(), rec = {}; pieceGL(o, G, rec); if (rec.lit || rec.flames) lampTint(o, rec, cur().wb || 5600); G.traverse(m => { if (!m.isMesh) return; m.castShadow = false; if (placing.why && m.material !== gl.mats.hid) { m.material = gl.mats.ghostBad; m.receiveShadow = false; } }); g.add(G); } }
   L.forEach((o, i) => spotGL(g.children[i], o)); }
 
 /* ---------- putting a piece down: catalogue → the piece in hand under the pointer → a tap leaves it there ---------- */
@@ -493,7 +493,7 @@ function startPlace(type, src, copy) {
   const tab = build.tool === 'open' && !src && !copy && buildSeen(); if (mode === 'mon') setMode('3d'); if (!tab) { if (small()) openPane(null); if (build.on || build.tool !== 'pick') buildTool('pick'); }
   const s = cur(), a = s.A.face * DEG, from = src || copy; let o, r0 = from ? ridersOf(from.id).map(p => ({ ...p })) : [];
   if (src) o = { ...src }; else if (copy) { o = { ...copy, id: pieceId() }; const ids = { [copy.id]: o.id }; r0.forEach(p => { ids[p.id] = pieceId(); }); r0 = r0.map(p => ({ ...p, id: ids[p.id], ...(p.of && ids[p.of] ? { of: ids[p.of] } : {}) })); }
-  else o = { id: pieceId(), type, x: s.A.x + Math.sin(a) * 1.6, z: s.A.z + Math.cos(a) * 1.6, yaw: Math.round(((s.A.face + 180) % 360) / 90) * 90 % 360, ...(PROPS[type].wall ? { fin: 'white' } : {}) };
+  else o = { id: pieceId(), type, x: s.A.x + Math.sin(a) * 1.6, z: s.A.z + Math.cos(a) * 1.6, yaw: Math.round(((s.A.face + 180) % 360) / 90) * 90 % 360, ...(PROPS[type].wall ? { fin: 'white' } : {}), ...(litNew(type) === undefined ? {} : { lit: litNew(type) }) };
   placing = { o, src: src ? src.id : null, r0, base: spotOf(o), riders: [] }; selObj = null; const at = (x, z) => putAt(downAt({ x, z }));
   if (src) { placing.riders = r0; placing.why = placeCheck(o, src.id); } // it stays where it is until it is told where to go
   else { const c = copy && propDims(copy), g = copy && ['open', 'wall'].includes(landOf(o.type)) ? wallAxis(copy) : null; if (g) at(o.x + g.x * (c.w + 0.15), o.z + g.z * (c.w + 0.15)); else at(o.x + (copy ? 0.5 : 0), o.z + (copy ? 0.5 : 0));
@@ -571,5 +571,6 @@ function planSet(ctx, { X, Y, k, dark }) { const rm = roomInfo(), L = state.set.
 const fixNum = (o, k, lo, hi) => { if (o[k] === undefined) return; const v = typeof o[k] === 'boolean' || o[k] === null || o[k] === '' ? NaN : +o[k]; if (Number.isFinite(v)) o[k] = clamp(v, lo, hi); else delete o[k]; };
 function fixPiece(p) { const d = PROPS[p.type]; if (typeof p.id !== 'string' || !p.id) p.id = pieceId(); fixNum(p, 'yaw', -3600, 3600); fixNum(p, 'y', 0, 30); fixNum(p, 'drop', 0, 20); fixNum(p, 'open', 0, 100);
   for (const k of ['sx', 'sd', 'sh']) fixNum(p, k, d.free ? 0.01 : 0.1, d.free ? 200 : 10); for (const k of ['ww', 'wh', 'dw', 'dh']) fixNum(p, k, 0.2, 20); fixNum(p, 'sill', 0, 20);
-  for (const [k, wall] of [['fin', true], ['finB', true], ['mat', false]]) if (p[k] !== undefined && !surfOf(p[k], wall)) delete p[k]; if (p.of !== undefined && typeof p.of !== 'string') delete p.of; for (const k of ['flip', 'back']) if (p[k] !== undefined) { if (p[k]) p[k] = 1; else delete p[k]; } if (p.form !== undefined && p.form !== 'shed') delete p.form; }
+  for (const [k, wall] of [['fin', true], ['finB', true], ['mat', false]]) if (p[k] !== undefined && !surfOf(p[k], wall)) delete p[k]; if (p.of !== undefined && typeof p.of !== 'string') delete p.of; for (const k of ['flip', 'back']) if (p[k] !== undefined) { if (p[k]) p[k] = 1; else delete p[k]; } if (p.form !== undefined && p.form !== 'shed') delete p.form;
+  if (p.lit !== undefined && p.lit !== 'auto') { if (!d.lamp || p.lit === null || !isFinite(+p.lit)) delete p.lit; else p.lit = clamp(+p.lit, 0, 100); } fixNum(p, 'K', 1000, 20000); }
 function fixRoom(r) { if (!surfOf(r.fin, true)) r.fin = 'white'; if (r.floor !== undefined && !surfOf(r.floor)) delete r.floor; if (r.fins !== undefined) { const f = {}; if (plainObj(r.fins)) for (const i of [0, 1, 2, 3]) if (surfOf(r.fins[i], true)) f[i] = r.fins[i]; if (Object.keys(f).length) r.fins = f; else delete r.fins; } return r; }
