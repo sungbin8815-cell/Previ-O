@@ -1008,7 +1008,7 @@ function glCharacter(s, k) {
   const block = (name, rings, from, to, ax, a, b, sx) => { const A = P('pv').addScaledVector(ax, from * L0), B = P('pv').addScaledVector(ax, to * L0);
     const r = P(b).sub(P(a)); r.addScaledVector(ax, -r.dot(ax)); if (r.lengthSq() < 1e-6) r.set(1, 0, 0); r.normalize();
     const fw = new THREE.Vector3().crossVectors(r, ax), o = new THREE.Mesh(blockGeo(name, rings), shell);
-    o.position.copy(A).add(B).multiplyScalar(0.5); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, ax, fw)); o.scale.set(sx, A.distanceTo(B), dz); put(o); o.receiveShadow = false; return o; }; // no self-shadow stripes on the broad blocks
+    o.position.copy(A).add(B).multiplyScalar(0.5); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, ax, fw)); o.scale.set(sx, A.distanceTo(B), dz); return put(o); };
   // chest: widest across the shoulders, narrowing to the ribs; the shoulder balls sit half inside its top corners
   block('chest', [[0, 0.075, 0.05, 0], [0.04, 0.118, 0.078, 0], [0.1, 0.13, 0.088, 0], [0.3, 0.145, 0.097, 0.004], [0.62, 0.172, 0.104, 0.01], [0.8, 0.186, 0.1, 0.006], [0.9, 0.176, 0.088, 0], [0.97, 0.13, 0.07, 0], [1, 0.07, 0.05, 0]],
     0.5, 1.17, uc, 'shL', 'shR', ws);
@@ -1507,7 +1507,7 @@ function seqShot(i) { if (!seq) return; if (i >= state.shots.length) return stop
     if (t < 1) play.raf = requestAnimationFrame(step); else { state.shots[i] = orig; play = null; seq.done += dur / 1000; seqShot(i + 1); } };
   play.raf = requestAnimationFrame(step); }
 function stopSeq(end) { if (!seq) return; seq = null; if (play) { cancelAnimationFrame(play.raf); state.shots[play.i] = play.orig; play = null; }
-  $('#app').classList.remove('anim'); $('#animHud').hidden = true; $('#seqBtn').setAttribute('aria-pressed', 'false'); renderAll(); if (end) { toast('전체 재생을 마쳤어요'); questMark('play'); } }
+  $('#app').classList.remove('anim'); $('#animHud').hidden = true; $('#seqBtn').setAttribute('aria-pressed', 'false'); renderAll(); if (end) toast('전체 재생을 마쳤어요'); }
 function stopPlay() { if (play && play.seq) return stopSeq();
   if (!play) return; cancelAnimationFrame(play.raf); clearTimeout(play.raf); state.shots[play.i] = play.orig; play = null; renderAll(); }
 // m.front / m.back override the material of the +f / −f face (a glowing panel front, a monitor screen)
@@ -2485,6 +2485,7 @@ function initGL() {
       emit: basic(), emit2: basic({ side: THREE.DoubleSide }), emitA: basic({ side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthWrite: false }),
       heat: basic({ transparent: true, opacity: 0.82, depthWrite: false }),
       grid: Object.assign(new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), { userData: { shared: true } }),
+      hid: basic({ vertexColors: false, colorWrite: false, depthWrite: false, side: THREE.DoubleSide }), cut: basic({ vertexColors: false }), // hid: unseen, yet it stands in the light's way · cut: a wall cut open for the 3D view, like a section on a plan
       ghostOk: basic({ vertexColors: false, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }), ghostBad: basic({ vertexColors: false, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }),
       shirtA: solid(ALB.A, { roughness: 0.85 }), shirtB: solid([0.36, 0.12, 0.09], { roughness: 0.85 }), pants: solid([0.07, 0.075, 0.09], { roughness: 0.9 }), skin: solid(ALB.skin, { roughness: 0.6 }),
       shoe: solid([0.03, 0.03, 0.03], { roughness: 0.5 }), hair: solid([0.03, 0.022, 0.018], { roughness: 0.55 }), eye: solid([0.01, 0.01, 0.012], { roughness: 0.2 }),
@@ -2590,15 +2591,23 @@ function glBuildStatic() {
   const gm = new THREE.MeshStandardMaterial({ map: gl.ground, roughness: 0.95 }); gm.map.repeat.set(160, 160); gm.map._keep = true;
   // cut into 4 m tiles: across one 160 m triangle the depth was off by more than the 3 mm between the ground and a floor on it, so the paving showed through indoors
   const gp = new THREE.Mesh(new THREE.PlaneGeometry(160, 160, 40, 40), gm); gp.rotation.x = -Math.PI / 2; gp.position.y = rm ? -0.05 : -0.002; gp.receiveShadow = true; g.add(gp); gl.gp = gp;
+  // Walls, ceiling and floor keep light out by a thin closed shell inside them: shadows from the visible faces let a line of sun in where two of them meet
+  // (a shadow map is a few centimetres loose), and a wall cut open for the 3D view would let all of it in. The shell never shows
+  const shell = (cx, cy, cz, hx, hy, hz, yaw = 0) => { const m = new THREE.Mesh(gl.geo.box, gl.mats.hid); m.scale.set(hx * 2, hy * 2, hz * 2); m.position.set(cx, cy, cz); m.rotation.y = yaw * DEG; m.castShadow = true; g.add(m); };
+  // a wall's part of it: the outer 7 cm, up past the ceiling, down past the floor and round the corners
+  const wallShell = b => { const side = b.wi > 1, out = b.wi % 2 ? -0.025 : 0.025, y0 = b.cy - b.hy < 0.01 ? -0.05 : b.cy - b.hy, y1 = b.cy + b.hy > rm.h - 0.01 ? rm.h + 0.1 : b.cy + b.hy, y = (y0 + y1) / 2, hy = (y1 - y0) / 2;
+    let lo = side ? b.cz - b.hz : b.cx - b.hx, hi = side ? b.cz + b.hz : b.cx + b.hx; if (side) { if (lo < rm.z0 + 0.01) lo -= 0.12; if (hi > rm.z1 - 0.01) hi += 0.12; }
+    const c = (lo + hi) / 2, h = (hi - lo) / 2; if (side) shell(b.cx + out, y, c, 0.035, hy, h); else shell(c, y, b.cz + out, h, hy, 0.035); };
   const box = (b, rgb, o = {}) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.85, ...o }); m.color.setRGB(...rgb); const mesh = new THREE.Mesh(gl.geo.box, m);
-    mesh.scale.set(b.hx * 2, b.hy * 2, b.hz * 2); mesh.position.set(b.cx, b.cy, b.cz); mesh.rotation.y = (b.yaw || 0) * DEG; mesh.castShadow = mesh.receiveShadow = true; g.add(mesh); return mesh; };
+    mesh.scale.set(b.hx * 2, b.hy * 2, b.hz * 2); mesh.position.set(b.cx, b.cy, b.cz); mesh.rotation.y = (b.yaw || 0) * DEG; mesh.receiveShadow = true; g.add(mesh); return mesh; };
   if (rm) { const wm = new THREE.MeshStandardMaterial({ map: gl.wood, roughness: 0.55 }); wm.map.repeat.set(rm.side / 1.2, rm.side / 1.2); wm.map._keep = true;
     const fl = new THREE.Mesh(new THREE.PlaneGeometry(rm.side, rm.side), wm); fl.rotation.x = -Math.PI / 2; fl.position.y = 0.001; fl.receiveShadow = true; g.add(fl);
     box({ cx: 0, cy: -0.027, cz: 0, hx: rm.side / 2 + 0.12, hy: 0.024, hz: rm.side / 2 + 0.12 }, [0.42, 0.41, 0.4]); // the slab the room stands on, above the ground outside
-    gl.ceiling = box({ cx: 0, cy: rm.h + 0.05, cz: 0, hx: rm.side / 2 + 0.12, hy: 0.05, hz: rm.side / 2 + 0.12 }, [0.8, 0.8, 0.78]); }
+    gl.ceiling = box({ cx: 0, cy: rm.h + 0.05, cz: 0, hx: rm.side / 2 + 0.12, hy: 0.05, hz: rm.side / 2 + 0.12 }, [0.8, 0.8, 0.78]);
+    const R = rm.side / 2 + 0.12; shell(0, rm.h + 0.075, 0, R, 0.025, R); shell(0, -0.04, 0, R, 0.012, R); }
   if (backdropOn()) glBackdrop(g);
   setBoxes().forEach(b => {
-    if (b.kind === 'wall') { const mesh = box(b, b.rgb); gl.walls.push({ mesh, b }); (() => { // skirting board along the inside face
+    if (b.kind === 'wall') { const mesh = box(b, b.rgb); gl.walls.push({ mesh, b, mat: mesh.material }); wallShell(b); (() => { // skirting board along the inside face
       if (b.cy - b.hy > 0.01) return; const i = b.wi, inward = [[0, -1], [0, 1], [-1, 0], [1, 0]][i], sk = { ...b, cy: 0.05, hy: 0.05, cx: b.cx + inward[0] * (b.hx + 0.008), cz: b.cz + inward[1] * (b.hz + 0.008), hx: inward[0] ? 0.008 : b.hx, hz: inward[1] ? 0.008 : b.hz };
       box(sk, [0.6, 0.58, 0.55]); })(); }
     else if (!b.part && !(typeof propGL === 'function' && propGL(b.obj, g))) glMeshes(propFaces(b.obj), true).forEach(m => g.add(m));
@@ -2684,7 +2693,10 @@ function glSync(s, world) {
   const ev = L.env, sk = L.rm ? 0 : ev.sky; gl.hemi.color.setRGB(...L.envCol.map(c => c * sk)); gl.hemi.groundColor.setRGB(...L.envCol.map(c => c * sk * 0.2));
   gl.amb.color.setRGB(...L.indCol.map(c => c * L.Eind));
   if (gl.litWin) { gl.litWin.visible = !L.sunDir && ev.sky > 0 && ev.sky < 60; const c = wbf(3200, s.wb || 5600).map(v => v * 14); gl.litWin.children.forEach(m => m.material.color.setRGB(...c)); } // rooms at about 14 cd/m² through the glass
-  if (L.sunDir) { const t = v3(s.A.x, 0, s.A.z); gl.sun.target.position.copy(t); gl.sun.position.set(t.x + L.sunDir.x * 40, L.sunDir.y * 40, t.z + L.sunDir.z * 40); gl.sun.color.setRGB(...L.sunCol); gl.sun.intensity = ev.sun; }
+  // the sun's shadow map covers the room, or 14 m round the person outdoors; its edge is as soft as the sun's half degree makes it a few metres on
+  if (L.sunDir) { const rm = roomInfo(), t = rm ? v3(0, rm.h / 2, 0) : v3(s.A.x, 0, s.A.z), R = rm ? Math.hypot(rm.side * Math.SQRT1_2 + 0.17, rm.h / 2 + 0.1) : 14, sc = gl.sun.shadow.camera;
+    if (Math.abs(sc.right - R) > 0.01) { sc.right = sc.top = R; sc.left = sc.bottom = -R; sc.updateProjectionMatrix(); gl.sun.shadow.radius = clamp(0.014 / (2 * R / 2048), 1, 3); }
+    gl.sun.target.position.copy(t); gl.sun.position.set(t.x + L.sunDir.x * 40, t.y + L.sunDir.y * 40, t.z + L.sunDir.z * 40); gl.sun.color.setRGB(...L.sunCol); gl.sun.intensity = ev.sun; }
   else gl.sun.intensity = 0;
   return L;
 }
@@ -2718,7 +2730,7 @@ function glShot(ctx, W, H, s, opt) {
   let tx = o.tanH, ty = o.tanV;
   if (Math.abs(o.k) > 1e-4) { const cov = (x, y) => { const r = Math.hypot(x, y), t = Math.tan(o.inv(r)); return [x / r * t, y / r * t]; }, c1 = cov(hw, hh); tx = Math.max(c1[0], cov(hw, 1e-6)[0]) * 1.01; ty = Math.max(c1[1], cov(1e-6, hh)[1]) * 1.01; }
   const rm = roomInfo(), inside = rm && inRoom(s.cam, rm);
-  gl.walls.forEach(w => { w.mesh.scale.y = w.b.hy * 2; w.mesh.position.y = w.b.cy; }); ceilingShown(!!inside); freeCut(null); stageOut(null);
+  gl.walls.forEach(w => { w.mesh.scale.y = w.b.hy * 2; w.mesh.position.y = w.b.cy; w.mesh.material = w.mat; }); ceilingShown(!!inside); freeCut(null); stageOut(null);
   gl.parts.heat.visible = false; gl.parts.ghost.visible = false; gl.parts.grid.visible = false; gl.work.intensity = 0; emitScale(8, ex);
   sunDisc(L, s.cam, ex); gl.sky.position.set(s.cam.x, 0, s.cam.z); gl.sky.material.color.setRGB(...L.envCol.map(c => c * L.env.sky / Math.PI));
   const sc = Math.min(1.6, Math.max(1, 1.5 / dpr)), near = 0.05, far = 300;
@@ -2734,7 +2746,7 @@ function glShot(ctx, W, H, s, opt) {
 // In the 3D view a room stands in a dark stage: no sky and no street round it, only a dark floor and a lit panel behind each window, the way a set is built.
 // (The picture itself still sees the real sky and ground outside.) Colours are given as they should look, so they are divided by the exposure.
 function stageOut(rm, L, ex) {
-  const bare = !rm && L && !backdropOn() && !(L.env.sky > 0), dark = !!rm || bare; // bare: a studio or a stage with nothing round it and no sky light keeps its own floor
+  const bare = !rm && !!L && !backdropOn() && !(L.env.sky > 0), dark = !!rm || bare; // bare: a studio or a stage with nothing round it and no sky light keeps its own floor
   if (gl.sky) gl.sky.visible = !dark; if (gl.gp) gl.gp.visible = rm ? false : gl.gp.userData.on !== false; if (gl.stage) gl.stage.visible = dark; if (!dark) return;
   if (!gl.stage) { const S = gl.stage = new THREE.Group(), col = (g, f) => { const p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) c.push(...f(p.getX(i), p.getY(i), p.getZ(i))); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; };
     const near = [0.026, 0.0275, 0.031], far = [0.0085, 0.009, 0.0102], mix = t => near.map((v, i) => v + (far[i] - v) * t), mat = o => { const m = new THREE.MeshBasicMaterial({ vertexColors: true, ...o }); m.userData.shared = true; return m; };
@@ -2748,8 +2760,8 @@ function stageOut(rm, L, ex) {
 // the 3D set view: same lights and exposure as the shot, plus a dim work light so unlit corners stay readable
 function glWorld(ctx, W, H, s, V) {
   const L = glSync(s, true), X = L.X, ex = 0.18 * X.nd / X.Lmg, dpr = ctx.getTransform().a || 1, ow = Math.round(W * dpr), oh = Math.round(H * dpr), rm = roomInfo();
-  gl.walls.forEach(w => { const cut = rm && [V.P.z > rm.z1, V.P.z < rm.z0, V.P.x > rm.x1, V.P.x < rm.x0][w.b.wi]; w.mesh.scale.y = cut ? 0.12 : w.b.hy * 2; w.mesh.position.y = cut ? 0.06 : w.b.cy; });
-  ceilingShown(false); freeCut(V);
+  gl.walls.forEach(w => { const cut = rm && [V.P.z > rm.z1, V.P.z < rm.z0, V.P.x > rm.x1, V.P.x < rm.x0][w.b.wi]; w.mesh.scale.y = cut ? 0.12 : w.b.hy * 2; w.mesh.position.y = cut ? 0.06 : w.b.cy; w.mesh.material = cut ? gl.mats.cut : w.mat; });
+  gl.mats.cut.color.setScalar(0.09 / ex); ceilingShown(false); freeCut(V);
   gl.work.intensity = 0.05 * Math.PI / (0.4 * ex); emitScale(8, ex);
   const skyL = Math.max(L.env.sky / Math.PI, 0.03 / ex); sunDisc(L, V.P, ex); gl.sky.position.set(V.P.x, 0, V.P.z); gl.sky.material.color.setRGB(...(L.env.sky ? L.envCol : [0.5, 0.6, 0.8]).map(c => c * skyL)); stageOut(rm, L, ex); if (rm) gl.sunSpr.visible = false;
   // floor illuminance heat map
@@ -2932,8 +2944,8 @@ function freeGL(o, g) {
   const tile = mat.userData.tile || 1, pieces = o.type === 'wall' ? wallPieces(o) : o.type === 'floor' ? [[-dm.w / 2, dm.w / 2, 0.008 - dm.h, 0.008]] : [[-dm.w / 2, dm.w / 2, 0, dm.h]]; // a floor lies flush, so feet and furniture stand on it
   for (const [x0, x1, y0, y1] of pieces) { const w = x1 - x0, h = y1 - y0, geo = new THREE.BoxGeometry(w, h, dm.d), uv = geo.attributes.uv;
     const sz = [[dm.d, h], [dm.d, h], [w, dm.d], [w, dm.d], [w, h], [w, h]]; for (let f = 0; f < 6; f++) for (let v = 0; v < 4; v++) { const i = f * 4 + v; uv.setXY(i, uv.getX(i) * sz[f][0] / tile, uv.getY(i) * sz[f][1] / tile); }
-    geo.translate(0, h / 2, 0); const m = new THREE.Mesh(geo, mat), c = fp3(F, (x0 + x1) / 2, y0, 0); m.position.set(c.x, c.y, c.z); m.rotation.y = (o.yaw || 0) * DEG; m.castShadow = o.type !== 'floor'; m.receiveShadow = true; g.add(m);
-    if (o.type === 'wall') gl.freeWalls.push({ mesh: m, id: o.id, y0, h }); }
+    geo.translate(0, h / 2, 0); const m = new THREE.Mesh(geo, mat), c = fp3(F, (x0 + x1) / 2, y0, 0); m.position.set(c.x, c.y, c.z); m.rotation.y = (o.yaw || 0) * DEG; m.castShadow = !/^(floor|wall)$/.test(o.type); m.receiveShadow = true; g.add(m);
+    if (o.type === 'wall') { gl.freeWalls.push({ mesh: m, id: o.id, y0, h, mat }); const k = new THREE.Mesh(gl.geo.box, gl.mats.hid); k.scale.set(w, h, 0.04); k.position.set(c.x, c.y + h / 2, c.z); k.rotation.y = m.rotation.y; k.castShadow = true; g.add(k); } } // its shadow comes from a thin core inside it, like the room's
   return true; }
 // fire on three crossed cards: tongues painted once from soft dabs, white-yellow at the foot to a thin red at the tip, added to what is behind them like light is
 function flameMat() { if (gl.mats.flame) return gl.mats.flame; const c = document.createElement('canvas'), w = c.width = 192, h = c.height = 256, x = c.getContext('2d'), r = hashRnd('flame'); x.globalCompositeOperation = 'lighter';
@@ -2980,15 +2992,15 @@ function greenGL(o, g) {
     for (let i = 0; i < n; i++) { const a = i * 2.39996 + rnd() * 0.25, c = Math.cos(a), sn = Math.sin(a), e = i / n, L = W * (1.35 + rnd() * 0.3), up = 0.95 - e * 1.25, [u0, v0, u1, v1] = SPRAY(i % 5), vm = (v0 + v1) / 2, w = 0.34 * W / 1.2, k = 0.62 + rnd() * 0.35, at = (t, s) => { const y = up * L * t - (0.62 + 0.2 * e) * L * t * t, ww = w * Math.min(1, 0.35 + t * 2.2) * (1 - 0.45 * t * t); return fp3(F, top[0] + c * L * t * 0.95 - sn * s * ww, top[1] + 0.08 + y - Math.abs(s) * ww * 0.55, top[2] + sn * L * t * 0.95 + c * s * ww); };
       for (let q = 0; q < 9; q++) for (const s of [-1, 1]) { const t0 = q / 9, t1 = (q + 1) / 9, N = fv3(F, c * 0.25 - sn * s * 0.35, 0.9, sn * 0.25 + c * s * 0.35), V = s < 0 ? v0 : v1; Q.push({ p: [at(t0, 0), at(t1, 0), at(t1, s), at(t0, s)], n: norm(N), c: [k * 1.25, k * 1.3, k * 0.7], t: [[u0 + (u1 - u0) * t0, vm], [u0 + (u1 - u0) * t1, vm], [u0 + (u1 - u0) * t1, V], [u0 + (u1 - u0) * t0, V]] }); } } }
   glMeshes(solid, true).forEach(m => g.add(m)); g.add(leafMesh(Q)); return true; }
-// a door or window set into a drawn wall is cut away with it
-function freeFlatGL(o, g, w) { glMeshes(propFaces(o), true).forEach(m => { g.add(m); gl.freeWalls.push({ mesh: m, id: w.id, y0: 0, h: propDims(o).h }); }); return true; }
+// a door or window set into a drawn wall is cut away with it (unseen, but its frame still throws its shadow)
+function freeFlatGL(o, g, w) { glMeshes(propFaces(o), true).forEach(m => { g.add(m); gl.freeWalls.push({ mesh: m, id: w.id, mat: m.material, set: 1 }); }); return true; }
 // 3D set view: a drawn wall standing between the eye and the point the view turns around drops to a skirting (like a building game's cutaway)
 function freeCut(V) { if (!gl.freeWalls || !gl.freeWalls.length) return; const cut = {};
   if (V) { const E = V.P, T = { x: viewer.tx, z: viewer.tz }, ex = T.x - E.x, ez = T.z - E.z;
     if (Math.hypot(ex, ez) > 0.3) for (const w of state.set.props) { if (w.type !== 'wall') continue; const [a0, a1] = wallEnds(w), ax = wallAxis(w), k = 0.5;
       const p = { x: a0.x - ax.x * k, z: a0.z - ax.z * k }, q = { x: a1.x + ax.x * k, z: a1.z + ax.z * k }, dx = q.x - p.x, dz = q.z - p.z, den = ex * dz - ez * dx; if (Math.abs(den) < 1e-9) continue;
       const t = ((p.x - E.x) * dz - (p.z - E.z) * dx) / den, u = ((p.x - E.x) * ez - (p.z - E.z) * ex) / den; if (t > 0 && t < 1.05 && u >= 0 && u <= 1) cut[w.id] = 1; } }
-  for (const f of gl.freeWalls) { const c = cut[f.id]; f.mesh.visible = !c || f.y0 < 0.01; f.mesh.scale.y = c ? Math.min(1, 0.12 / Math.max(0.01, f.h)) : 1; } }
+  for (const f of gl.freeWalls) { const c = cut[f.id]; if (f.set) { f.mesh.material = c ? gl.mats.hid : f.mat; continue; } f.mesh.visible = !c || f.y0 < 0.01; f.mesh.scale.y = c ? Math.min(1, 0.12 / Math.max(0.01, f.h)) : 1; f.mesh.material = c ? gl.mats.cut : f.mat; } }
 const GREENS = new Set(['tree', 'pine', 'bush', 'hedge', 'flowerbed', 'palm']);
 function propGL(o, g) {
   if (gl && PROPS[o.type] && PROPS[o.type].free) return freeGL(o, g);
@@ -3478,13 +3490,13 @@ function drawHandles(ctx, toC, scr, s, SB) {
   worldHandles = []; const k = pad();
   // lights: grab the head to move it on the floor plan (height in the light panel)
   shotLights(s).forEach(l => { const q = toC(l); if (q.z < 0.1) return; const p = scr(q), rr = Math.max(13, 0.3 * worldV.fp / q.z) * k;
-    worldHandles.push({ t: 'light', id: l.id, hit: m => Math.hypot(m.x - p.x, m.y - p.y) < rr ? 1 : 99, near: m => Math.hypot(m.x - p.x, m.y - p.y) / rr }); });
+    worldHandles.push({ t: 'light', id: l.id, x: p.x, y: p.y, hit: m => Math.hypot(m.x - p.x, m.y - p.y) < rr ? 1 : 99, near: m => Math.hypot(m.x - p.x, m.y - p.y) / rr }); });
   // furniture and flats: the body itself is what is pressed. The chosen piece stands in a thin white box, with a knob in front that turns it.
   // Walls, floors, rugs and window / door flats fill the picture, so they answer only while the set panel is open (or once chosen).
   const setOpen = paneOn('set');
   state.set.props.forEach(o => { const sel = selObj && selObj.id === o.id; if (!sel && !setOpen && propBack(o.type)) return;
     const d = propDims(o), q = toC({ x: o.x, y: d.h, z: o.z }), p = q.z > 0.1 ? scr(q) : null, V = worldV, at = m => p && Math.hypot(m.x - p.x, m.y - p.y) < 14 * k ? 0.5 : rayBox(m, V, o, d);
-    worldHandles.push({ t: 'obj', id: o.id, sel, hit: m => at(m) < 1e6 ? 2 : 99, near: m => 1.2 + Math.min(6, at(m) * 0.02) });
+    worldHandles.push({ t: 'obj', id: o.id, sel, x: p ? p.x : -1, y: p ? p.y : -1, hit: m => at(m) < 1e6 ? 2 : 99, near: m => 1.2 + Math.min(6, at(m) * 0.02) });
     if (sel) { drawSelBox(ctx, toC, scr, o, d); const th = (o.yaw || 0) * DEG, rq = toC({ x: o.x + Math.sin(th) * (d.d / 2 + 0.6), y: 0.02, z: o.z + Math.cos(th) * (d.d / 2 + 0.6) }), cq = toC({ x: o.x + Math.sin(th) * d.d / 2, y: 0.02, z: o.z + Math.cos(th) * d.d / 2 });
       if (rq.z > 0.1 && cq.z > 0.1) { const rp = scr(rq), cp = scr(cq); selStroke(ctx, () => { ctx.moveTo(cp.x, cp.y); ctx.lineTo(rp.x, rp.y); }, 1); selKnob(ctx, rp);
         worldHandles.push({ t: 'objrot', id: o.id, hit: m => Math.hypot(m.x - rp.x, m.y - rp.y) < 12 * k ? 0 : 99, near: m => Math.hypot(m.x - rp.x, m.y - rp.y) / (12 * k) }); } }
@@ -3615,15 +3627,14 @@ function startPlace(type, src, copy) {
     : { id: 'P' + Date.now().toString(36), type, x: s.A.x + Math.sin(a) * 1.6, z: s.A.z + Math.cos(a) * 1.6, yaw: Math.round(((s.A.face + 180) % 360) / 90) * 90 % 360, fin: 'white' };
   placing = { o, src: src ? src.id : null }; snapPlace(o, o); placing.why = placeCheck(o, placing.src); selObj = null;
   if (!src && placing.why) for (let r = 0.5; r < 6 && placing.why; r += 0.5) for (let k = 0; k < 8 && placing.why; k++) { snapPlace(o, { x: s.A.x + Math.sin(k * Math.PI / 4) * r, z: s.A.z + Math.cos(k * Math.PI / 4) * r }); placing.why = placeCheck(o, null); }
-  gl && (gl.keys.stat = null); syncSet(); syncBars(); renderWorld();
-  toast(coarse.matches ? '바닥을 눌러 위치를 고르고 "놓기"를 누르세요' : '마우스로 위치를 고르고 클릭해서 놓으세요 · R 회전 · Esc 취소'); }
+  gl && (gl.keys.stat = null); syncSet(); syncBars(); renderWorld(); }
 function movePlace(g) { if (!placing || !g) return; snapPlace(placing.o, g); placing.why = placeCheck(placing.o, placing.src); syncBars(); renderWorld(); }
 function rotPlace(d) { if (!placing || (WALLED[placing.o.type] && roomInfo())) return; placing.o.yaw = ((placing.o.yaw || 0) + d + 360) % 360; placing.why = placeCheck(placing.o, placing.src); syncBars(); renderWorld(); }
 function confirmPlace() { if (!placing) return; if (placing.why) { toast(`${placing.why} · 다른 곳을 골라 주세요`); if (navigator.vibrate) navigator.vibrate(30); return; }
   const o = placing.o, src = placing.src && findObj(placing.src);
   if (src) Object.assign(src, { x: o.x, z: o.z, yaw: o.yaw }); else state.set.props.push(o);
   selObj = { id: src ? src.id : o.id, kind: 'prop' }; placing = null; if (navigator.vibrate) navigator.vibrate(12);
-  changed(true, true); syncBars(); toast(`${josa(PROPS[o.type].name, '을', '를')} 놓았어요`); }
+  changed(true, true); syncBars(); }
 function cancelPlaceDrag() { if (wDrag && wDrag.t === 'place') wDrag = null; }
 function cancelPlace() { placing = null; gl && (gl.keys.stat = null); syncBars(); changed(false, true); }
 function craneToggle(on = !craneOn) {
@@ -3710,7 +3721,7 @@ function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget(
   const lite = document.documentElement.classList.contains('lite') || (small() && isPro()), sid = selObj && selObj.id; if (sid !== liteSel) { liteSel = sid; litePose = liteWalk = liteExpr = false; }
   const lite1 = document.documentElement.classList.contains('lite'); // 간편 phone: 자세 and 표정 are two buttons, each with its own row
   $('#movePad').hidden = !(mode === 'mon' || (mk && (!lite || liteWalk))) || view !== 'edit'; $('#movePad').classList.toggle('subj', !!mk);
-  if (placing) { $('#placeName').textContent = PROPS[placing.o.type].name; const st = $('#placeStat'); st.textContent = placing.why || '놓을 수 있어요'; st.className = 'pstat ' + (placing.why ? 'bad' : 'ok');
+  if (placing) { $('#placeName').textContent = PROPS[placing.o.type].name; const st = $('#placeStat'); st.textContent = placing.why || (coarse.matches ? '놓을 자리를 누르세요' : '놓을 자리를 클릭 · R 돌리기'); st.className = 'pstat ' + (placing.why ? 'bad' : 'ok');
     $('#pOk').disabled = !!placing.why; $('#pRotL').disabled = $('#pRotR').disabled = !!(WALLED[placing.o.type] && roomInfo()); }
   const o = !placing && selObj && findObj(selObj.id), sun = selObj && selObj.id === 'SUN'; ob.hidden = !o || mode === 'mon' || (sun && !state.set.sun.on); 
   ob.toggleAttribute('data-sun', !!sun);
@@ -3955,7 +3966,8 @@ function monFocus() { return mode === 'mon' || (multi() && vpCamPane() >= 0 && V
 function mvSubj() { return !monFocus() && mode === '3d' && selObj && selObj.kind === 'subj' && !placing ? selObj.k : null; }
 function mvStep(t) {
   if (![...mvKeys].some(k => k !== 'fast' && k !== 'slow') && !joy.on) { mvRaf = 0; changed(true, true); return; }
-  const dt = mvT ? Math.min(0.05, (t - mvT) / 1000) : 0.016; mvT = t; const s = cur(), k = mvSubj();
+  const dt = mvT ? Math.min(0.12, (t - mvT) / 1000) : 0.016; mvT = t; // a slow phone keeps the same speed down to 8 pictures a second
+  const s = cur(), k = mvSubj();
   const key = c => mvKeys.has(c) ? 1 : 0, ramp = Math.min(1, 0.35 + (t - mvT0) / 900);
   const diag = key('f') + key('b') && key('l') + key('r') ? Math.SQRT1_2 : 1; // forward + sideways together: no faster than one key
   const boost = mvKeys.has('fast') ? 2.5 : mvKeys.has('slow') ? 0.35 : 1; // Shift runs, Alt creeps (as in games)
@@ -3991,7 +4003,7 @@ document.addEventListener('keydown', e => {
   if (!$('#keyHelp').hidden) { if (k === 'Escape' || k === '?') { keyHelp(false); e.preventDefault(); } return; }
   if (seq) { if (k === 'Escape' || k === ' ' || k === 'p') { e.preventDefault(); stopSeq(); } return; }
   if (k === '?' || (k === '/' && e.shiftKey)) { keyHelp(true); e.preventDefault(); return; }
-  if (placing || !$('#coach').hidden) return;
+  if (placing) return;
   if (view !== 'edit') { if (k === 'b') $('#editBtn').click(); return; }
   const canMove = monFocus() || !!mvSubj(), look = k.startsWith('Arrow');
   if (MV_KEY[k] && (look ? !mvSubj() && (mode !== 'top' || monFocus()) : canMove)) { e.preventDefault(); if (!e.repeat) { moveKey(k, true); mvGo(); } return; }
@@ -4057,7 +4069,7 @@ $('#kfAdd').onclick = () => { const s = cur(); if (!s.end) s.end = autoEnd(s, s.
 // upright phone, from the top: the view switch, one line of readouts, the picture, and the control band (pad · guide buttons · height). With a
 // sheet open the band is gone, and the picture goes up only as far as the sheet makes it
 function sizeViewPhone(st, cv, dh, asp, dpr) {
-  const box = $('#vfbox'), pro = isPro(), sh = st.clientHeight, mw = st.clientWidth, top = 52 + (pro ? 38 : 26), foot = pro ? 24 : 0; // foot: the second line of 프로
+  const box = $('#vfbox'), pro = isPro(), sh = st.clientHeight, mw = st.clientWidth, top = 52 + (pro ? 38 : 26) + (tutTop || 0), foot = pro ? 24 : 0; // foot: the second line of 프로
   const pad = Math.round(clamp(sh - top - foot - mw / asp - 32, 104, 132)), band = pad + 24, fit = b => Math.min(mw / asp, Math.max(50, sh - top - foot - b));
   const H0 = fit(band), rest = top + (sh - top - foot - band - H0) / 2, H = Math.floor(dh ? fit(dh + 8) : H0), W = Math.floor(Math.max(80, H * asp)), y = dh ? Math.max(top, Math.min(rest, sh - dh - 8 - foot - H)) : rest;
   cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; box.style.width = W + 'px'; st.style.paddingBottom = '';
@@ -4567,8 +4579,24 @@ $('#propList').addEventListener('click', e => { const b = e.target.closest('butt
 $('#roomSeg').innerHTML = [0, 3, 5, 10, 15, 20, 30].map(v => `<button data-py="${v}" aria-label="${v ? v + '평' : '방 없음, 야외'}">${v || '야외'}</button>`).join('');
 $('#ceilSeg').innerHTML = [2.4, 2.7, 3.0, 3.6, 4.5].map(v => `<button data-h="${v}">${v}m</button>`).join('');
 $('#finSeg').innerHTML = Object.entries(FINISH).map(([k, v]) => `<button data-fin="${k}">${v.name}</button>`).join('');
-$('#roomSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const py = +b.dataset.py, r = state.set.room;
-  state.set.room = py ? { py, h: r ? r.h : 2.7, fin: r ? r.fin : 'white' } : null; changed(true, true); frameViewer(); });
+// the room changes size: what stands at a wall (a window, a sofa with its back to it) goes with that wall, and so does a light at it, behind it or in
+// a lamp that moved. On a smaller floor people and the camera are brought inside too: a camera behind a wall films the wall. Returns how many were
+function roomResize(py) { const r0 = roomInfo(), was = state.set.room; state.set.room = py ? { ...(was || {}), py, h: was ? was.h : 2.7, fin: was ? was.fin : 'white' } : null; const r1 = roomInfo(); if (!r0 || !r1) return 0;
+  const near = 0.4, lamps = [], ax = ['x', 'z'], span = (o, a) => { const v = footprint(o).map(q => q[a]); return [Math.min(...v), Math.max(...v)]; };
+  for (const o of state.set.props) { if (PROPS[o.type].flat && ax.every(a => { const [lo, hi] = span(o, a); return lo - r0[a + '0'] < near && r0[a + '1'] - hi < near; }) && o.sx) { Object.assign(o, { sx: +r1.side.toFixed(3), sd: +r1.side.toFixed(3), x: 0, z: 0 }); continue; } // a floor laid wall to wall
+    const from = { x: o.x, z: o.z };
+    for (const a of ax) { const [lo, hi] = span(o, a), L1 = r1[a + '0'], H1 = r1[a + '1'], gl = lo - r0[a + '0'], gh = r0[a + '1'] - hi; let t = gh < near && gh <= gl ? H1 - r0[a + '1'] : gl < near ? L1 - r0[a + '0'] : 0;
+      if (hi - lo <= H1 - L1) { if (lo + t < L1) t = L1 - lo; else if (hi + t > H1) t = H1 - hi; } o[a] = +(o[a] + t).toFixed(3); }
+    if (o.x !== from.x || o.z !== from.z) lamps.push({ ...from, dx: o.x - from.x, dz: o.z - from.z }); }
+  let n = 0; const inside = (p, m) => { const x = clamp(p.x, r1.x0 + m, r1.x1 - m), z = clamp(p.z, r1.z0 + m, r1.z1 - m); if (Math.hypot(x - p.x, z - p.z) < 0.005) return; p.x = +x.toFixed(3); p.z = +z.toFixed(3); n++; };
+  const seen = new Set(), less = r1.side < r0.side;
+  for (const sh of state.shots) { for (const l of shotLights(sh)) { if (seen.has(l)) continue; seen.add(l); const q = lamps.find(w => Math.hypot(w.x - l.x, w.z - l.z) < 0.35);
+      if (q) { l.x = +(l.x + q.dx).toFixed(3); l.z = +(l.z + q.dz).toFixed(3); } else for (const a of ax) { if (r0[a + '1'] - l[a] < near) l[a] = +(l[a] + r1[a + '1'] - r0[a + '1']).toFixed(3); else if (l[a] - r0[a + '0'] < near) l[a] = +(l[a] + r1[a + '0'] - r0[a + '0']).toFixed(3); else if (less) l[a] = +clamp(l[a], r1[a + '0'] + 0.2, r1[a + '1'] - 0.2).toFixed(3); } }
+    if (!less) continue; for (const c of [sh.cam, sh.end && sh.end.cam]) if (c) inside(c, 0.35);
+    for (const k of subjKeys(sh)) { inside(sh[k], 0.3); if (sh.end && sh.end.actors && sh.end.actors[k]) inside(sh.end.actors[k], 0.3); } }
+  return n; }
+$('#roomSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = roomResize(+b.dataset.py);
+  changed(true, true); frameViewer(); if (n) toast('방이 작아져 카메라와 인물도 안으로 옮겼어요', { label: '되돌리기', action: undo }); });
 $('#bgSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.set.bg = b.dataset.bg; changed(true, true); } });
 $('#ceilSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && state.set.room) { state.set.room.h = +b.dataset.h; changed(true, true); } });
 $('#finSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && state.set.room) { state.set.room.fin = b.dataset.fin; changed(true, true); } });
@@ -5571,7 +5599,7 @@ let tt, tEnd = 0, tLeft = 0, tHold = false; function toast(m, o = {}) { const t 
 // pad in the monitor, else above the row of shots
 function toastPlace(t) { const d = $('#drawer'), app = $('.app'), at = q => { const e = $(q), r = e && e.offsetParent && e.getBoundingClientRect(); return r && r.height ? r.top : 0; };
   const on = app && app.classList.contains('docked') && matchMedia('(any-pointer:coarse)').matches && d && !d.hidden && d.getBoundingClientRect().height > 0; let top = 0;
-  if (on) { top = d.getBoundingClientRect().top; if (top < 120) top = at('.rail') || top; } else if (phone.matches && view === 'edit' && $('#startScreen').hidden) top = (mode === 'mon' && at('#movePad')) || at('.shots') || at('.rail');
+  if (on) { top = d.getBoundingClientRect().top; if (top < 120) top = at('.rail') || top; } else if (phone.matches && view === 'edit' && $('#startScreen').hidden) top = Math.min(...[mode === 'mon' && at('#movePad'), at('#placeBar'), at('#objBar'), at('#craneBar'), at('#buildBar'), at('.shots') || at('.rail')].filter(Boolean)); if (!isFinite(top)) top = 0;
   t.classList.toggle('insheet', !!top); if (top) t.style.setProperty('--toast-b', Math.max(8, innerHeight - top + 8) + 'px'); }
 { const t = $('#toast'), hold = () => { if (!t.classList.contains('act') || !t.classList.contains('on') || tLeft) return; tHold = true; clearTimeout(tt); tLeft = Math.max(1200, tEnd - Date.now()); },
     go = () => { tHold = t.matches(':hover') || t.contains(document.activeElement); if (tHold || !tLeft) return; tt = setTimeout(toastClear, tLeft); tEnd = Date.now() + tLeft; tLeft = 0; };
@@ -5928,171 +5956,169 @@ addEventListener('resize', applyVp); applyVp();
 if (window.ResizeObserver) { let vpRo = 0; new ResizeObserver(() => { if (!multi() || vpRo) return; vpRo = requestAnimationFrame(() => { vpRo = 0; vpLayout(); wsz = null; vsz = null; renderAll(); }); }).observe($('#stage')); }
 let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { vsz = null; wsz = null; renderAll(); if (view === 'board' && $('#board').clientWidth !== boardW) buildBoard(); }, 60); }).observe($('#stage'));
 
-// every step is a mission: a ring on the thing to use, one line on what to do, and on to the next as soon as it is done
-// (tutHit: buttons pressed since the step began, for missions that are "press this")
-let tutHits = new Set();
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[id],[data-tab],[data-mode],[data-pane]'); if (!b) return;
-  if (b.id) tutHits.add(b.id); if (b.dataset.tab) tutHits.add('tab:' + b.dataset.tab); }, true);
-function lessons() { const touch = coarse.matches, pro = isPro(), CLOSE = () => { if (pane) openPane(null); };
+/* ---------- tutorial: short chapters, each a row of small missions ----------
+   One line says what to do, a ring stands on the thing to use, and the next mission comes by itself once this one is done. 간편 has four
+   chapters (the camera, the lens, the set and its light, the cuts), 프로 six that go on to exposure, supports and the deliverables. A mission
+   inside a panel leads there by itself: the ring stands on the tool, then on its tab, then on the control. Every mission can be skipped, and
+   ✕ puts the tutorial away where it is; 「이어 하기」 picks it up there.
+   A step: t its name · p the one line (or a function of now) · el / at what the ring stands on ('A' and 'cam' are drawn in 3D) · go what is
+   made ready first · test when it is done, against q, the shot as it was when the step began. */
+let tutHits = new Set(); const tutHeld = new Set(); // buttons pressed since the step began (for "press this"); fingers and mouse buttons held down now
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[id]'); if (b) tutHits.add(b.id); }, true);
+addEventListener('pointerdown', e => tutHeld.add(e.pointerId), true); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => tutHeld.delete(e.pointerId), true);
+// the scene it is done in: a plain room with a window and one light, so the monitor shows a lit picture from the first moment
+const TUT_SET = { k: 'tut', name: '튜토리얼 씬', room: [12, 2.6, 'white'], tod: 'afternoon', ie: 'INT', props: [pP('flatwin', 0, 3.1, 180), pP('rug', 0, 0.8), pP('armchair', -1.7, 2.3, 140), pP('floorlamp', 1.7, 2.7), pP('plant', -2.7, 2.7)],
+  lights: [pL('bulb', 1.7, 1.45, 2.7, { dim: 1 }), pKEY(-1.8, -1.0)], shot: { size: 'FS', ff: 35, A: { x: 0, z: 0.8, face: 180 } } };
+const lensEq = () => optics(cur()).eq, sizeNow = () => autoSize(cur(), optics(cur())), angNow = () => autoAngle(cur()).k;
+// what a step compares against, taken when it starts
+const tutSnap = () => { const s = cur(), L = shotLights(s); return { cam: { ...s.cam }, N: s.N, A: { x: s.A.x, z: s.A.z }, n: subjKeys(s).length, props: state.set.props.length, at: propsAt(), lights: L.length, dim: dimsNow(), lxz: L.map(l => `${l.x},${l.z}`).join(),
+  py: state.set.room ? state.set.room.py : 0, tod: todOf(), shots: state.shots.length }; };
+const propsAt = () => state.set.props.map(o => `${o.x},${o.z},${o.yaw}`).join(), dimsNow = () => shotLights(cur()).map(l => l.dim).join();
+const camFar = q => Math.hypot(cur().cam.x - q.cam.x, cur().cam.z - q.cam.z);
+// ready for a mission in the 3D view, or in the monitor: a phone's sheet goes down; with three views the pane is picked instead
+const tutClear = () => { if (pane && !inspOn()) openPane(null); };
+const tut3d = () => { tutClear(); if (mode !== '3d') setMode('3d'); if (multi() && VP.hot !== VP.act) { VP.hot = VP.act; vpLayout(); } };
+const tutMon = () => { tutClear(); const c = multi() ? vpCamPane() : -1; if (c >= 0) { if (VP.hot !== c) { VP.hot = c; vpLayout(); } } else if (mode !== 'mon') setMode('mon'); };
+// the way into a panel: its tool, its tab (on a computer the section's title), then the control itself
+const tutNow = v => typeof v === 'function' ? v() : v;
+const railOf = p => `#rail [data-pane="${p}"]`, secSel = (p, box) => inspX ? `.psh[data-sec="${p}:${box}"]` : `.pane[data-pane="${p}"] .ptabs [data-tab="${box}"]`;
+const secOpen = (p, box) => { if (!inspX) return secOf(p, paneTabSel[p]) === box; const h = document.querySelector(secSel(p, box)); return !!h && h.getAttribute('aria-expanded') === 'true' && h.getBoundingClientRect().height > 0; };
+const tutLead = (p, t, el) => () => { if (pane !== p) return railOf(p); if (secOpen(p, secOf(p, t))) return tutNow(el);
+  const q = secSel(p, secOf(p, t)), back = `.pane[data-pane="${p}"] [data-back]`; return !tutSeen(q) && tutSeen(back) ? back : q; }; // a picked piece shows its own page: first back to the list
+const tutValue = (v, el) => tutLead('cam', 'lens', () => !isPro() || camCv === v ? tutNow(el) : `#camVals [data-cv="${v}"]`); // 프로: the value is picked on the board first
+function lessons() { const pro = isPro(), three = multi(), pad = !matchMedia('(hover:hover) and (pointer:fine)').matches; // pad: the round pad and the lever stand in the monitor
+  const lens = tutValue('lens', '#fRange'), keepFold = '.csub[data-tab="lens"] > details'; let end0 = null;
+  const S = {
+    subj: { t: '인물 옮기기', p: '인물을 끌어 다른 자리에 놓아요.', at: 'A', go: tut3d, test: q => Math.hypot(cur().A.x - q.A.x, cur().A.z - q.A.z) > 0.2 },
+    mon: three ? { t: '모니터 칸 고르기', p: '모니터 칸을 눌러요. 이제 키보드로 카메라를 움직여요.', el: '#view', go: tut3d, test: () => monFocus() }
+      : { t: '모니터 보기', p: '모니터로 바꿔요. 카메라에 찍히는 화면이에요.', el: '#modeSeg [data-mode="mon"]', go: tut3d, test: () => mode === 'mon' },
+    near: { t: '다가가기', p: pad ? '둥근 패드의 위쪽을 누르고 있어요.' : 'W를 누르고 있어요. S는 뒤, A와 D는 옆이에요.', el: pad ? '#movePad .mp-f svg' : '#view', go: tutMon, test: q => camFar(q) > 0.4 },
+    lift: { t: '높이 바꾸기', p: pad ? '높이 레버의 아래쪽을 눌러 카메라를 낮춰요.' : 'Q를 눌러 카메라를 낮춰요. E는 올려요.', el: pad ? '#movePad .mp-d svg' : '#view', go: tutMon, test: q => Math.abs(cur().cam.y - q.cam.y) > 0.2 },
+    look: { t: '방향 돌리기', p: '화면을 끌어 인물을 가운데에 놓아요.', el: '#view', go: tutMon, test: q => Math.abs(cur().cam.pan - q.cam.pan) + Math.abs(cur().cam.tilt - q.cam.tilt) > 2 },
+    room: { t: '방 크기', p: '방을 15평으로 넓혀요. 벽에 붙은 창도 따라가요.', el: tutLead('set', 'room', '#roomSeg'), go: tut3d, test: q => (state.set.room ? state.set.room.py : 0) !== q.py },
+    prop: { t: '가구 놓기', p: () => !placing ? '목록에서 의자나 탁자를 하나 골라요.' : pad ? '놓을 자리를 누르고 「놓기」를 눌러요.' : '놓을 자리를 클릭해요. R을 누르면 돌아가요.', el: () => placing ? '#placeBar' : tutLead('set', 'add', '#propAdd')(), test: q => state.set.props.length > q.props },
+    tod: { t: '시간 바꾸기', p: '시간대를 바꿔요. 창밖의 빛이 달라져요.', el: tutLead('light', 'sky', '#todSeg'), test: q => todOf() !== q.tod },
+    shot: { t: '다음 컷', p: `「${liteOn() ? '＋ 다음 컷' : '＋ 샷'}」을 눌러요. 지금 구도에서 이어져요.`, el: '#addBtn', go: tut3d, test: q => state.shots.length > q.shots },
+    dolly: { t: '움직임 고르기', p: '「달리 인」을 골라요. 카메라가 인물에게 다가가요.', el: tutLead('shot', 'move', '#moves [data-move="dollyin"]'), test: () => cur().move === 'dollyin' },
+    play: { t: '재생', p: '재생을 눌러 움직임을 봐요.', el: '#playBtn', go: tutClear, test: () => !!play || tutHits.has('playBtn') },
+    board: { t: '스토리보드', p: '스토리보드를 열어요. 만든 컷이 한 장에 모여요.', el: () => !liteOn() ? '#topBoard,#boardBtn' : $('#appMenu').hidden ? '#appMenuBtn' : '#appBoard', go: tutClear, test: () => view === 'board' },
+    out: { t: '내보내기', p: '「내보내기」를 눌러요. 인쇄, 링크, 표로 보낼 수 있어요.', el: '#exportBtn', test: () => !$('#xMenu').hidden, hold: 1600 } };
+  if (!pro) return [
+    { id: 's1', t: '카메라와 인물', steps: [S.mon, S.near, S.lift, S.look, S.subj] },
+    { id: 's2', t: '렌즈와 샷 크기', steps: [
+      { t: '망원 렌즈', p: '렌즈 눈금을 「망원」까지 밀어요. 좁은 곳이 크게 보여요.', el: lens, go: tutMon, test: () => lensEq() >= 75 },
+      { t: '광각 렌즈', p: '이번에는 「광각」까지 밀어요. 방이 넓게 들어와요.', el: lens, test: () => lensEq() <= 30 },
+      { t: '샷 크기', p: '「클로즈업」으로 옮겨요. 카메라가 알맞은 자리로 가요.', el: tutLead('cam', 'lens', '#shotPickS .spsize'), test: () => ['ECU', 'CU', 'MCU'].includes(sizeNow()) },
+      { t: '앵글', p: '「로우」를 눌러요. 카메라가 아래에서 올려다봐요.', el: tutLead('cam', 'lens', '#shotPickS [data-sangle="LOW"]'), test: () => angNow() === 'LOW' }] },
+    { id: 's3', t: '세트와 빛', steps: [S.room, S.prop, S.tod,
+      { t: '조명 밝기', p: '조명 하나를 어둡게 내려요.', el: tutLead('light', 'placed', '#lightList'), test: q => dimsNow() !== q.dim }] },
+    { id: 's4', t: '컷 이어 붙이기', steps: [S.shot, S.dolly, S.play, S.board, S.out] }];
   return [
-    { id: 'c1', t: '화면 구성', steps: [
-      { t: '모니터 보기', p: '「모니터」를 눌러요. 렌즈로 실제 찍히는 화면이에요.', el: '#modeSeg [data-mode="mon"]', go: CLOSE, test: () => mode === 'mon' },
-      { t: '탑 보기', p: '「탑」을 눌러요. 위에서 본 배치도예요.', el: '#modeSeg [data-mode="top"]', test: () => mode === 'top' },
-      { t: '3D 보기', p: '「3D」를 눌러요. 세트를 둘러보는 화면이에요.', el: '#modeSeg [data-mode="3d"]', test: () => mode === '3d' },
-      { t: '작은 모니터', p: '오른쪽 아래 작은 모니터를 눌러요. 찍히는 화면이 크게 나와요.', el: '#pip', test: () => mode === 'mon' },
-      { t: '샷 정보', p: 'FS · EYE는 샷 크기와 앵글이에요. 「3D」로 돌아가요.', el: '#modeSeg [data-mode="3d"]', test: () => mode === '3d' },
-      { t: '도구 열기', p: '왼쪽 도구에서 「카메라」를 눌러 패널을 열어요.', el: RAIL('cam'), test: onPane('cam') },
-      { t: '패널 닫기', p: '패널의 ✕를 눌러 닫아요.', el: '#drawerClose', test: () => !pane },
-      { t: '씬 제목', p: '위의 씬 제목을 눌러 이름을 바꿔요.', el: '#title', test: q => state.title !== q.title } ] },
-    { id: 'c2', t: '세트 꾸미기', steps: [
-      { t: '세트 패널', p: '도구에서 「세트」를 눌러요.', el: RAIL('set'), go: () => { if (mode === 'mon') setMode('3d'); }, test: onPane('set') },
-      { t: '공간 탭', p: '「공간」 탭을 눌러요.', el: TAB('set', 'room'), test: onTab('set', 'room') },
-      { t: '방 크기', p: '방 크기를 다른 평수로 바꿔요.', el: '#roomSeg', go: TPANE('set', 'room'), test: q => (state.set.room ? state.set.room.py : 0) !== q.py },
-      { t: '인물 탭', p: '「인물」을 눌러요.', el: TAB('person', 'cast'), test: onTab('person', 'cast') },
-      { t: '인물 추가', p: '인물 추가 버튼으로 한 사람을 더해요.', el: '#castList', go: TPANE('person', 'cast'), test: q => subjKeys(cur()).length > q.nsubj },
-      { t: '가구 추가 탭', p: '「가구 추가」 탭을 눌러요.', el: TAB('set', 'add'), test: onTab('set', 'add') },
-      { t: '테이블 놓기', p: touch ? '테이블을 골라 놓을 자리를 누르고 「놓기」를 눌러요.' : '테이블을 골라 바닥을 클릭해 놓아요. R로 돌려요.', el: placing ? '#placeBar' : '#propAdd', elFn: () => placing ? '#placeBar' : '#propAdd', go: TPANE('set', 'add'), test: q => state.set.props.length > q.props },
-      { t: '하나 더', p: '의자나 소품을 하나 더 놓아요.', elFn: () => placing ? '#placeBar' : '#propAdd', go: TPANE('set', 'add'), test: q => state.set.props.length > q.props },
-      { t: '가구 고르기', p: '3D에서 놓은 가구를 눌러요.', go: () => { openPane(null); if (mode !== '3d') setMode('3d'); selObj = null; syncSet(); syncBars(); }, elFn: () => '#world', test: () => !!(selObj && selObj.kind === 'prop') },
-      { t: '돌리기', p: '아래 막대의 돌리기 버튼을 눌러요. 끌어서 옮겨도 돼요.', el: '#objBar .toolbar', test: q => state.set.props.map(o => `${o.x},${o.z},${o.yaw}`).join() !== q.pyaw },
-      { t: '인물 옮기기', p: '인물을 끌어 테이블 옆으로 옮겨요. 발밑 동그라미를 끌면 방향이 돌아요.', go: () => { selObj = null; syncBars(); }, elFn: () => '#world', test: q => lessonSnap().subj !== q.subj } ] },
-    { id: 'c3', t: '샷 1 · 와이드', steps: [
-      { t: '카메라 고르기', p: '3D의 카메라(파란 동그라미)를 눌러요.', gizmo: true, go: () => { CLOSE(); if (mode !== '3d') setMode('3d'); camSel = false; renderWorld(); }, test: () => camSel },
-      { t: '끌어서 옮기기', p: '가운데 손잡이를 끌어 방 구석으로 옮겨요. 높이는 그대로예요.', gizmo: true, go: () => { if (camMove !== 'free') { camMove = 'free'; syncCamMove(); } camSel = true; renderWorld(); }, test: q => lessonSnap().xz !== q.xz },
-      { t: '팬 돌리기', p: '바깥 링을 끌어 카메라를 좌우로 돌려요.', gizmo: true, go: () => { camSel = true; renderWorld(); }, test: q => lessonSnap().pan !== q.pan },
-      { t: 'A 바라보기', p: '「A 바라보기」를 눌러 인물을 겨눠요.' + (touch ? '' : ' (U)'), el: '#aimA', test: () => tutHit('aimA') },
-      { t: '축 모드', p: '이동 방식 버튼을 눌러 「축」으로 바꿔요. X · Y(붐) · Z 화살표로 움직여요.' + (touch ? '' : ' (J)'), el: '#moveModeBtn', test: () => camMove === 'axis' },
-      { t: '끌기 모드', p: '한 번 더 눌러 「끌기」로 돌아와요.', el: '#moveModeBtn', test: () => camMove === 'free' },
-      { t: '카메라 패널', p: '도구에서 「카메라」를 열어요.', el: RAIL('cam'), test: onPane('cam') },
-      { t: '광각 렌즈', p: pro ? '렌즈 슬라이더를 왼쪽으로 밀어 24mm 이하로 바꿔요.' : '「광각」이나 「초광각」을 골라요.', elFn: lensEl, go: TPANE('cam', 'lens'), test: () => eqNow() <= 26 },
-      { t: '샷 크기 유지', p: '「샷 크기 유지」를 눌러 켜요. 렌즈를 바꿔도 인물 크기가 같게 카메라가 움직여요.', el: '#keepSeg', go: TPANE('cam', 'lens'), test: () => state.keepSize === true },
-      { t: '제자리', p: '「제자리」를 눌러 다시 꺼요. 기본은 카메라가 그대로 있는 거예요.', el: '#keepSeg', test: () => state.keepSize !== true },
-      { t: '와이드 완성', p: '카메라를 뒤로 빼서 위 샷 정보가 WS나 FS가 되게 해요.', el: '#stageInfo', go: CLOSE, test: () => ['WS', 'EWS', 'FS'].includes(sizeNow()) } ] },
-    { id: 'c4', t: '샷 2 · 투샷', steps: [
-      { t: '샷 추가', p: '「＋ 샷」을 눌러 다음 컷을 만들어요.' + (touch ? '' : ' (N)'), el: '#addBtn', go: () => { CLOSE(); if (mode !== '3d') setMode('3d'); }, test: q => state.shots.length > q.shots },
-      { t: '모니터로', p: '「모니터」를 눌러요.', el: '#modeSeg [data-mode="mon"]', test: () => mode === 'mon' },
-      touch ? { t: '이동 패드', p: '「이동」 패드의 위쪽을 누르고 있어 인물에게 다가가요.', el: '#movePad', go: TMON, test: q => lessonSnap().cam !== q.cam }
-        : { t: '키보드 이동', p: 'W를 누르고 있어 인물에게 다가가요. (S 뒤 · A D 좌우 · Q E 위아래)', el: '#vfbox', go: TMON, test: q => lessonSnap().cam !== q.cam },
-      { t: '표준 렌즈', p: touch ? '모니터를 두 손가락으로 벌리거나 오므려 50mm 근처로 맞춰요.' : 'Z · X로 렌즈를 50mm 근처로 맞춰요.', el: '#hudTop', go: TMON, test: () => eqNow() >= 40 && eqNow() <= 62 },
-      { t: '미디엄', p: '다가가거나 물러나서 샷 정보가 MS가 되게 해요.', el: '#stageInfo', go: TMON, test: () => ['MS', 'MLS', 'MCU'].includes(sizeNow()) },
-      { t: '구도 가이드', p: pro ? '「표시」를 눌러 다른 구도선을 골라요.' : '가이드 버튼을 눌러 다른 구도선을 골라요.', el: '#gThirds, #gShow, .vpframe [data-vshow]', go: TMON, test: q => showThirds !== q.guide },
-      ...(vcamOK() ? [
-        { t: '가상캠 켜기', p: '「가상캠」을 눌러요. 폰이 카메라가 돼요.', el: '#gVcam', go: TMON, vcam: true, test: () => vcam.on },
-        { t: '폰 돌리기', p: '폰을 들고 좌우로 돌리고 위아래로 기울여 봐요.', el: '#vfbox', vcam: true, test: q => vcam.on && lessonSnap().look !== q.look },
-        { t: '가상캠 고정', p: '「가상캠」을 다시 눌러 구도를 고정해요.', el: '#gVcam', vcam: true, test: () => !vcam.on }] : []) ] },
-    { id: 'c5', t: '샷 3 · 로우 클로즈업', steps: [
-      { t: '샷 추가', p: '「＋ 샷」으로 세 번째 컷을 만들어요.', el: '#addBtn', go: CLOSE, test: q => state.shots.length > q.shots },
-      { t: '망원 렌즈', p: touch ? '모니터에서 두 손가락을 벌려 85mm 이상으로 좁혀요.' : 'X를 눌러 85mm 이상으로 좁혀요.', el: '#hudTop', go: TMON, test: () => eqNow() >= 70 },
-      { t: '카메라 낮추기', p: touch ? '「높이」의 아래쪽을 눌러 카메라를 허리 아래로 내려요.' : 'Q 키로 카메라를 허리 아래로 내려요.', el: touch ? '#movePad' : '#vfbox', go: TMON, test: () => cur().cam.y < 1.15 },
-      { t: '올려다보기', p: touch ? '모니터를 아래로 끌어 위를 보게 해요. 앵글이 LOW가 되면 성공!' : '↑ 키로 위를 보게 해요. 앵글이 LOW가 되면 성공!', el: '#stageInfo', go: TMON, test: () => ['LOW', 'WORM'].includes(angNow()) },
-      { t: '클로즈업', p: '얼굴이 크게 차도록(CU) 다가가요.', el: '#stageInfo', go: TMON, test: () => ['CU', 'MCU', 'ECU'].includes(sizeNow()) } ] },
-    { id: 'c6', t: '조명', steps: [
-      { t: '조명 패널', p: '도구에서 「조명」을 눌러요. 해는 꺼져 있어요.', el: RAIL('light'), go: () => { if (mode === 'mon') setMode('3d'); }, test: onPane('light') },
-      { t: '조명 추가 탭', p: '「조명 추가」 탭을 눌러요.', el: TAB('light', 'add'), test: onTab('light', 'add') },
-      { t: '조명 놓기', p: '조명을 하나 골라 놓아요. 놓을 때 인물을 한 번 겨눠요.', elFn: () => placing ? '#placeBar' : (isPro() ? '#fxAdd' : '#fxSimple'), go: TPANE('light', 'add'), test: q => shotLights(cur()).length > q.lights },
-      { t: '밝기 바꾸기', p: '「배치된 조명」에서 밝기를 바꿔요.', el: '#lightEdit', go: TPANE('light', 'placed'), test: q => lessonSnap().ldim !== q.ldim },
-      { t: '조명 옮기기', p: '3D에서 조명을 끌어 옮겨요. 작은 모니터로 얼굴 빛을 봐요.', go: () => { CLOSE(); if (mode !== '3d') setMode('3d'); }, elFn: () => '#world', test: q => lessonSnap().ldim !== q.ldim },
-      { t: '시간 · 날씨', p: '「시간 · 날씨」에서 시간대를 하나 눌러요.', el: '#todSeg', go: TPANE('light', 'sky'), test: q => lessonSnap().tod !== q.tod } ] },
-    { id: 'c7', t: '장비 · 달리 인', steps: [
-      ...(pro ? [] : [{ t: '프로 모드', p: '장비 · 노출은 프로 모드 기능이에요. 「프로 모드로」를 눌러요.', act: { label: '프로 모드로', fn: () => setUiMode('pro') }, el: '#coachAct', test: () => isPro() }]),
-      { t: '샷 추가', p: '「＋ 샷」으로 네 번째 컷을 만들어요.', el: '#addBtn', go: CLOSE, test: q => state.shots.length > q.shots },
-      { t: '장비', p: '카메라에서 「장비」 탭을 눌러요.', el: TAB('cam', 'rig'), go: TPANE('cam'), test: onTab('cam', 'rig') },
-      { t: '달리', p: '「이동」 묶음에서 달리를 골라요.', el: '#rigList', go: TPANE('cam', 'rig'), test: () => /^dolly/.test(cur().rig || '') },
-      { t: '샷 패널', p: '도구에서 「샷」을 눌러요.', el: RAIL('shot'), test: onPane('shot') },
-      { t: '달리 인', p: '무빙에서 「달리 인」을 골라요.', el: '#moves', go: TPANE('shot', 'move'), test: () => cur().move === 'dollyin' },
-      { t: '끝 고르기', p: '위의 「끝」을 눌러요.', el: '#kfSeg', go: () => { CLOSE(); if (mode !== '3d') setMode('3d'); }, test: () => kf === 'end' },
-      { t: '끝 위치', p: '카메라를 인물 쪽으로 끌어요. 시작부터 여기까지 움직여요.', gizmo: true, go: () => { camSel = true; renderWorld(); }, test: q => lessonSnap().cam !== q.cam },
-      { t: '미리 보기', p: '▶을 눌러 이 샷을 재생해요.', el: '#playBtn', test: () => !!play || tutHit('playBtn') },
-      { t: '길이', p: '「＋」로 샷 길이를 늘려요.', el: '#durP', go: TPANE('shot', 'move'), test: q => cur().dur !== q.dur },
-      { t: '자동 노출', p: '카메라 패널에서 「조리개」를 누르고 「자동 노출」을 눌러요.', el: '#autoExpBtn', go: TPANE('cam', 'expo'), test: () => tutHit('autoExpBtn') } ] },
-    { id: 'c8', t: '크레인 업', steps: [
-      { t: '샷 추가', p: '「＋ 샷」으로 다섯 번째 컷을 만들어요.', el: '#addBtn', go: CLOSE, test: q => state.shots.length > q.shots },
-      { t: '크레인 무빙', p: '무빙에서 「크레인 업」을 골라요.', el: '#moves', go: TPANE('shot', 'move'), test: () => cur().move === 'crane' },
-      { t: '지미집', p: '장비에서 지미집이나 텔레크레인을 골라요.', el: '#rigList', go: TPANE('cam', 'rig'), test: () => isCrane(RIG(cur().rig)) },
-      { t: '끝 고르기', p: '위의 「끝」을 눌러요. 크레인이 다 올라간 모습을 정할 거예요.', el: '#kfSeg', go: () => { CLOSE(); if (mode !== '3d') setMode('3d'); }, test: () => kf === 'end' },
-      { t: '크레인 잡기', p: '3D에서 크레인 팔을 눌러요.', elFn: () => '#world', test: () => craneOn },
-      { t: '붐 올리기', p: '붐 ▲를 눌러 팔을 올려요.', el: '#craneBar .toolbar', test: q => lessonSnap().cam !== q.cam } ] },
-    { id: 'c9', t: '애니매틱', steps: [
-      { t: '샷 고르기', p: '샷 목록에서 첫 샷을 눌러요.', el: '#strip', go: () => { if (craneOn) craneToggle(false); CLOSE(); }, test: () => state.sel === 0 },
-      { t: '전체 재생', p: '「전체 재생」을 눌러 애니매틱을 봐요.', el: '#seqBtn', test: () => !!seq },
-      { t: '보드', p: '재생이 끝나면 「보드」를 눌러요.', el: '#boardBtn', test: () => view === 'board' },
-      { t: '편집으로', p: '「편집」을 눌러 돌아와요.', el: '#editBtn', test: () => view === 'edit' },
-      { t: '내보내기', p: '「내보내기」를 눌러요.', el: '#exportBtn', test: () => !$('#xMenu').hidden },
-      { t: '샷 리스트', p: '「샷 리스트 복사」를 눌러요. PDF · 링크 공유 · AI 프롬프트도 여기 있어요.', el: '#copyBtn', go: () => { if (!$('#xMenu').hidden) menuMore($('#xMore'), true); }, test: () => tutHit('copyBtn') } ] },
-  ]; }
-let lessonDone = new Set(); try { lessonDone = new Set(JSON.parse(localStorage.getItem('previo.lessons') || '[]')); } catch (e) {}
-let lessonCur = null;
-// the tutorial can be switched off and on (Settings in its card, or the menu); switching it off remembers the step, on again carries on from there
-let tutOff = false, tutPause = null; try { tutOff = localStorage.getItem('previo.tutoff') === '1'; tutPause = JSON.parse(localStorage.getItem('previo.tutpause') || 'null'); } catch (e) {}
-function tutStop() { clearInterval(tourPoll); $('#coach').hidden = true; $('#tourRing').hidden = true; lessonCur = null; tourI = -1; if (vcam.on) vcamToggle(); vpTourEnd(); }
-function setTut(on) { tutOff = !on; try { localStorage.setItem('previo.tutoff', on ? '0' : '1'); } catch (e) {} $('#tutSwitch').checked = on; mcTutSync();
-  if (!on) { if (lessonCur) tutPause = { id: lessonCur.id, i: Math.max(0, tourI) }; try { localStorage.setItem('previo.tutpause', JSON.stringify(tutPause)); } catch (e) {} tutStop(); toast('튜토리얼을 껐어요. 튜토리얼 버튼에서 다시 켤 수 있어요'); }
-  else if (tutPause) { const p = tutPause; tutPause = null; try { localStorage.removeItem('previo.tutpause'); } catch (e) {} startLesson(p.id, p.i); } }
-function syncQuests() { const L = lessons(), n = L.filter(l => lessonDone.has(l.id)).length, all = n >= L.length;
-  $('#questN').textContent = all ? '' : `${n}/${L.length}`; $('#questBtn').style.setProperty('--qp', Math.round(n / L.length * 100)); $('#questBtn').classList.toggle('done', all); $('#questSum').textContent = `${n} / ${L.length}`;
-  $('#tutSwitch').checked = !tutOff;
-  $('#questList').innerHTML = L.map((l, i) => `<li class="${lessonDone.has(l.id) ? 'ok' : ''}"><i aria-hidden="true"></i><span><b>${i + 1}. ${l.t}</b><small>미션 ${l.steps.length}개</small></span><button class="btn sm${lessonDone.has(l.id) ? ' ghost' : ' primary'}" data-q="${l.id}">${lessonDone.has(l.id) ? '다시' : '시작'}</button></li>`).join(''); }
-function questCard(open) { const c = $('#questCard'); c.hidden = !open; $('#questBtn').setAttribute('aria-expanded', open); if (!open) return; syncQuests();
-  const b = $('#questBtn').getBoundingClientRect(); if (phone.matches || !b.width) Object.assign(c.style, { left: '8px', right: '8px', top: '', bottom: Math.max(8, innerHeight - (b.width ? b.top : innerHeight - 8) + 8) + 'px' });
-  else Object.assign(c.style, { left: (b.right + 8) + 'px', right: '', bottom: Math.max(8, innerHeight - b.bottom) + 'px', top: '' }); }
+    { id: 'p1', t: '카메라 움직이기', steps: [S.mon, S.near, S.lift, S.look,
+      { t: '3D에서 끌기', p: '3D에서 카메라를 끌어 옮겨요. 높이는 그대로예요.', at: 'cam', go: () => { tut3d(); if (camMove !== 'free') setCamMove('free'); camSel = true; renderWorld(); }, test: q => camFar(q) > 0.2 },
+      { t: '인물 겨누기', p: `「A 보기」를 눌러요. 카메라가 인물 쪽으로 돌아요.${pad ? '' : ' (U)'}`, el: () => tutSeen('#palette [data-tool="aimA"]') || tutSeen('#aimA') || (pane === 'cam' ? '.ctools [data-proxy="#aimA"]' : railOf('cam')), go: tut3d, test: () => tutHits.has('aimA') },
+      ...(vcamOK() ? [{ t: '가상캠', p: () => vcam.on ? '폰을 들고 좌우로 돌려 봐요.' : '「가상캠」을 켜요. 폰이 카메라가 돼요.', el: '#gVcam', go: tutMon, vcam: true, test: q => vcam.on && Math.abs(cur().cam.pan - q.cam.pan) > 3 }] : [])] },
+    { id: 'p2', t: '렌즈와 노출', steps: [
+      { t: '광각 렌즈', p: '초점거리를 24mm 근처로 내려요.', el: lens, go: tutMon, test: () => lensEq() <= 28 },
+      { t: '샷 크기 유지', p: '「세부 설정」에서 「샷 크기 유지」를 켜요.', el: tutValue('lens', () => $(keepFold).open ? '#keepSeg' : keepFold + ' > summary'), test: () => state.keepSize === true },
+      { t: '망원 렌즈', p: '85mm 근처로 올려요. 인물은 그대로, 배경만 커져요.', el: lens, test: () => lensEq() >= 78 },
+      { t: '조리개', p: '조리개를 바꿔요. 숫자가 작을수록 배경이 흐려져요.', el: tutValue('iris', '#nRange'), test: q => Math.abs(cur().N - q.N) > 0.05 },
+      { t: '자동 노출', p: '「자동 노출」을 눌러 인물 얼굴에 밝기를 맞춰요.', el: tutValue('iris', '#autoExpBtn'), test: () => tutHits.has('autoExpBtn') }] },
+    { id: 'p3', t: '세트와 인물', steps: [S.room,
+      { t: '인물 추가', p: '인물을 한 사람 더해요.', el: tutLead('person', 'cast', '#castList'), test: q => subjKeys(cur()).length > q.n }, S.prop,
+      { t: '가구 옮기기', p: '안락의자를 눌러 고른 뒤 끌어 옮겨요.', el: '#world', at: () => (state.set.props.find(o => o.type === 'armchair' && setSpot(o.id)) || {}).id, go: () => { tut3d(); selObj = null; syncSet(); syncBars(); }, test: q => propsAt() !== q.at }] },
+    { id: 'p4', t: '조명', steps: [
+      { t: '조명 놓기', p: () => placing ? '놓을 자리와 비출 곳을 차례로 눌러요.' : '조명 기구를 하나 골라요.', el: () => placing ? '#placeBar' : tutLead('light', 'add', '#fxAdd')(), go: tut3d, test: q => shotLights(cur()).length > q.lights },
+      { t: '조명 밝기', p: '놓은 조명의 밝기를 바꿔요.', el: tutLead('light', 'placed', '#lightEdit,#lightList'), test: q => dimsNow() !== q.dim },
+      { t: '조명 옮기기', p: '조명을 끌어 옮겨요. 얼굴에 지는 그림자를 봐요.', el: '#world', at: () => shotLights(cur()).map(l => l.id).reverse().find(setSpot), go: tut3d, test: q => shotLights(cur()).map(l => `${l.x},${l.z}`).join() !== q.lxz }, S.tod] },
+    { id: 'p5', t: '장비와 무빙', steps: [S.shot,
+      { t: '달리', p: '장비에서 달리를 골라요.', el: tutLead('cam', 'rig', '#rigList'), test: () => /^dolly/.test(cur().rig || '') }, S.dolly,
+      // the end of a move is the shot's own camera while it is being set, so the drag is measured from where the end stood
+      { t: '끝 위치', p: () => kf === 'end' ? '카메라를 끌어요. 여기까지 움직여요.' : '「끝」을 눌러요. 움직임이 끝나는 자리예요.', el: () => kf === 'end' ? null : '#kfSeg [data-kf="end"]', at: () => kf === 'end' ? 'cam' : null, go: () => { end0 = null; tut3d(); },
+        test: () => { const c = cur().cam; if (kf !== 'end') { end0 = null; return false; } if (!end0) { end0 = { x: c.x, z: c.z }; camSel = true; renderWorld(); return false; } return Math.hypot(c.x - end0.x, c.z - end0.z) > 0.2; } }, S.play] },
+    { id: 'p6', t: '콘티와 내보내기', steps: [
+      { t: '전체 재생', p: '「전체 재생」을 눌러 처음부터 봐요.', el: () => tutSeen('#seqBtn') || ($('#shotMenu').hidden ? '#shotMore' : '#shotMenu [data-go="#seqBtn"]'), go: tutClear, test: () => !!seq }, S.board, S.out] }]; }
+// what is finished, and where the tutorial was put away (both kept on this device). Whoever finished the nine chapters of before has finished these
+let lessonDone = new Set(), tutPause = null; try { lessonDone = new Set(JSON.parse(localStorage.getItem('previo.lessons') || '[]')); tutPause = JSON.parse(localStorage.getItem('previo.tutpause') || 'null'); } catch (e) {}
+if (['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'].every(k => lessonDone.has(k))) ['s1', 's2', 's3', 's4', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6'].forEach(k => lessonDone.add(k));
+const tutKeep = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const tutAt = L => { const p = tutPause && L.find(l => l.id === tutPause.id && tutPause.i < l.steps.length); return p ? { l: p, i: tutPause.i } : { l: L.find(l => !lessonDone.has(l.id)) || L[0], i: 0 }; };
+let lessonCur = null, TOUR = [], tourI = -1, tourLoop = false, tourPoll = 0, tourNext = 0;
+var tutTop = 0; // px of the stage the plate takes at its top (a phone's monitor and small picture stand below it); var: the first layout runs before this line
+// ✕, or leaving the tutorial scene: put away where it stands
+function tutStop() { clearInterval(tourPoll); clearTimeout(tourNext); if (lessonCur && tourI >= 0 && tourI < TOUR.length) { tutPause = { id: lessonCur.id, i: tourI }; tutKeep('previo.tutpause', tutPause); }
+  tutHide(); lessonCur = null; tourI = -1; if (vcam.on) vcamToggle(); syncQuests(); }
+function tutHide() { $('#coach').hidden = true; tutMark(null); document.documentElement.classList.remove('tut'); if (tutTop) { tutTop = 0; document.documentElement.style.setProperty('--tut-h', '0px'); vsz = null; drawMonitor(); } }
+$('#coachEnd').onclick = () => { const half = lessonCur && tourI >= 0 && tourI < TOUR.length; tutStop(); if (half) toast('메뉴의 튜토리얼에서 이어 할 수 있어요'); };
+$('#coachSkip').onclick = () => { if (tourI >= 0) tour(tourI + 1); };
+// the list of chapters: one button that starts or goes on, and a row for each chapter
+function syncQuests() { const L = lessons(), n = L.filter(l => lessonDone.has(l.id)).length, all = n >= L.length, at = tutAt(L), going = n > 0 || !!(tutPause && at.i);
+  $('#questN').textContent = all ? '' : `${n}/${L.length}`; $('#questBtn').style.setProperty('--qp', Math.round(n / L.length * 100)); $('#questBtn').classList.toggle('done', all);
+  $('#questSum').textContent = all ? '모두 마쳤어요. 다시 볼 장을 고르세요.' : `한 장에 1~2분이에요. 연습용 장면에서 해요.`;
+  $('#questGo').textContent = all ? '처음부터 다시' : going ? `이어 하기 · ${L.indexOf(at.l) + 1}장${at.i ? ` ${at.i + 1}단계` : ''}` : '시작하기';
+  $('#tutRestart').hidden = all || !going;
+  $('#questList').innerHTML = L.map((l, i) => { const ok = lessonDone.has(l.id); return `<li><button type="button" data-q="${l.id}"${ok ? ' class="ok"' : ''}><i aria-hidden="true">${i + 1}</i><span>${l.t}</span><small>${ok ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">마침</span>' : l.steps.length + '단계'}</small></button></li>`; }).join(''); }
+function questCard(open) { const c = $('#questCard'); c.hidden = !open; $('#questBtn').setAttribute('aria-expanded', open); if (open) { syncQuests(); $('#questGo').focus({ preventScroll: true }); } }
 $('#questBtn').onclick = e => { e.stopPropagation(); questCard($('#questCard').hidden); };
 $('#questClose').onclick = () => questCard(false);
-$('#tutSwitch').addEventListener('change', e => setTut(e.target.checked));
-$('#tutRestart').onclick = e => { e.stopPropagation(); questCard(false); startCourse(true); };
-$('#questList').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; e.stopPropagation(); questCard(false); startLesson(b.dataset.q); });
-document.addEventListener('click', e => { if (!$('#questCard').hidden && !e.target.closest('#questCard') && !e.target.closest('#questBtn')) questCard(false); });
+$('#questCard').addEventListener('click', e => { if (e.target.id === 'questCard') questCard(false); });
+$('#questGo').onclick = () => { questCard(false); startCourse(lessons().every(l => lessonDone.has(l.id))); };
+$('#tutRestart').onclick = () => { questCard(false); startCourse(true); };
+$('#questList').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; questCard(false); startLesson(b.dataset.q); });
 syncQuests();
-// the tutorial scene: an empty room with one person, made fresh or picked up where it was left
+// from the start, or on from where it was left; the tutorial scene is made fresh, or opened as it was
 async function startCourse(restart) { try { localStorage.setItem('framecontis.tour2', '1'); } catch (e) {}
-  const r = !restart && projects().find(p => p.title === TUT_SET.name), L = lessons();
-  if (!(r && await openProject(r.id))) { newFromPreset(TUT_SET, TUT_SET.name); state.meta.tut = true; save(); if (restart) { lessonDone = new Set(); try { localStorage.setItem('previo.lessons', '[]'); } catch (e) {} syncQuests(); } }
-  setTimeout(() => startLesson((L.find(l => !lessonDone.has(l.id)) || L[0]).id), 450); }
-function startLesson(id, at = 0) { const l = lessons().find(x => x.id === id); if (!l) return;
-  if (tutOff) { tutOff = false; try { localStorage.setItem('previo.tutoff', '0'); } catch (e) {} } tutPause = null; try { localStorage.removeItem('previo.tutpause'); } catch (e) {}
-  if (multi()) { vpTour = true; vpLay = '1'; applyVp(); } // lessons point at the one-view stage; the saved layout comes back after
+  if (restart) { lessonDone = new Set(); tutPause = null; tutKeep('previo.lessons', []); tutKeep('previo.tutpause', null); }
+  const r = !restart && projects().find(p => p.title === TUT_SET.name), at = tutAt(lessons());
+  if (!(r && await openProject(r.id))) { newFromPreset(TUT_SET, TUT_SET.name); state.meta.tut = true; save(); }
+  setTimeout(() => startLesson(at.l.id, at.i), 450); }
+function startLesson(id, at = 0) { const l = lessons().find(x => x.id === id); if (!l) return; tutPause = null; tutKeep('previo.tutpause', null);
+  if (!at && !sizeNow()) shotPlace({ size: 'FS' }); // a chapter begins with someone in the picture
   lessonCur = l; TOUR = l.steps; tour(Math.min(at, l.steps.length - 1)); }
-let vpTour = false; function vpTourEnd() { if (!vpTour) return; vpTour = false; vpLay = '3'; applyVp(); }
 
-/* ---------- the coach: a small bubble with one mission, a glowing ring on what to use ---------- */
-let TOUR = [];
-let tourI = -1, tourLoop = false;
-// the ring follows its target every frame; the bubble sits on the stage half away from it, so it never covers it
-function tourPlace() {
-  const st = TOUR[tourI], ring = $('#tourRing'), co = $('#coach'); if (!st || co.hidden) { ring.hidden = true; tourLoop = false; return; }
-  let r = null, round = false;
-  if (st.gizmo && gizmoSpot && mode === '3d') { const w = $('#world').getBoundingClientRect(); r = { x: w.left + gizmoSpot.x - gizmoSpot.r, y: w.top + gizmoSpot.y - gizmoSpot.r, w: gizmoSpot.r * 2, h: gizmoSpot.r * 2 }; round = true; }
-  else { const e = stepEl(st), b = e && e.getBoundingClientRect(); if (b && b.width) r = { x: b.left - 5, y: b.top - 5, w: b.width + 10, h: b.height + 10 }; }
-  ring.hidden = !r; ring.classList.toggle('round', round); // kept inside the screen, so a target at the very edge still shows the whole ring
-  if (r && !round) { const x2 = Math.min(r.x + r.w, innerWidth - 2), y2 = Math.min(r.y + r.h, innerHeight - 2); r.x = Math.max(2, r.x); r.y = Math.max(2, r.y); r.w = x2 - r.x; r.h = y2 - r.y; }
-  if (r) Object.assign(ring.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
-  const sg = $('#stage').getBoundingClientRect();
-  { const ringTop = r && r.y + r.h / 2 < sg.top + sg.height / 2;
-    Object.assign(co.style, { top: ringTop ? 'auto' : '', bottom: ringTop ? '10px' : '', left: '', right: '', transform: '' }); }
-  requestAnimationFrame(tourPlace); }
-let tourPoll = 0, tourNext = 0;
-function tour(i) { tourI = i; clearInterval(tourPoll); clearTimeout(tourNext);
-  if (i < 0 || i >= TOUR.length) { $('#coach').hidden = true; $('#tourRing').hidden = true; try { localStorage.setItem('framecontis.tour2', '1'); } catch (e) {}
-    if (vcam.on) vcamToggle(); vpTourEnd();
-    const l = lessonCur; lessonCur = null;
-    if (l && i >= TOUR.length) { lessonDone.add(l.id); try { localStorage.setItem('previo.lessons', JSON.stringify([...lessonDone])); } catch (e) {} syncQuests();
-      const L = lessons(), next = L[L.findIndex(x => x.id === l.id) + 1];
-      if (next) { toast(`「${l.t}」 끝! 다음: ${next.t}`); tourNext = setTimeout(() => { if (!tutOff) startLesson(next.id); }, 1000); }
-      else toast(`튜토리얼 끝! 샷 ${state.shots.length}개짜리 콘티가 완성됐어요 🎬`, { ms: 6000 }); }
-    return; }
-  const st = TOUR[i]; if (vcam.on && !st.vcam) vcamToggle(); // the virtual camera only runs during its own missions
-  if (st.go) try { st.go(); } catch (e) {} tutHits = new Set();
-  const L = lessons(), ci = lessonCur ? L.findIndex(x => x.id === lessonCur.id) : -1;
-  $('#coachN').textContent = `${ci >= 0 ? ci + 1 + '장 · ' : ''}${i + 1}/${TOUR.length}`; $('#coachT').textContent = st.t; $('#coachP').textContent = st.p; $('#coach').hidden = false;
-  const a = $('#coachAct'); a.hidden = !st.act; if (st.act) { a.textContent = st.act.label; a.onclick = () => { try { st.act.fn(); } catch (e) {} }; }
-  const d = $('#coachDo'); d.hidden = true; d.classList.remove('ok');
-  // the target, if it sits down a scrolling panel, is brought into view
-  setTimeout(() => { const e = stepEl(st); if (e && e.closest('.db')) try { e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) {} }, 120);
-  let snap = null; try { snap = lessonSnap(); } catch (e) {}
-  const done = msg => { clearInterval(tourPoll); d.textContent = msg; d.hidden = false; d.classList.add('ok'); tourNext = setTimeout(() => { if (tourI === i && !$('#coach').hidden) tour(i + 1); }, 750); };
-  let pre = false; try { pre = !!st.test(snap); } catch (e) {}
-  if (pre) done('✓ 이미 되어 있어요');
-  else tourPoll = setInterval(() => { if (tourI !== i || $('#coach').hidden) { clearInterval(tourPoll); return; } let ok = false; try { ok = !!st.test(snap); } catch (e) {} if (ok) done('✓ 잘했어요!'); }, 200);
-  if (!tourLoop) { tourLoop = true; requestAnimationFrame(tourPlace); } }
+/* ---------- the guide's plate and its ring ---------- */
+// what a person sees of a control: one the bridge redraws stands in front of the original
+function seenOf(e) { if (!e) return null; const c1 = e.id && document.querySelector(`.ax-c1-x [data-c1="${e.id}"]`); if (c1) return c1.closest('.ax-c1-x').firstElementChild ? c1 : e;
+  const l = e.closest('.ax-legacy'), h = l && l.previousElementSibling; if (!h || !h.classList.contains('ax-host')) return e; if (l === e) return h.firstElementChild || e;
+  const from = [...l.querySelectorAll(':scope > button')].filter(b => !b.hidden && getComputedStyle(b).display !== 'none'), to = h.querySelectorAll('[role=radio],[role=tab],button'); return to[from.indexOf(e)] || h.firstElementChild || e; }
+const seenAt = q => { for (const e of q ? document.querySelectorAll(q) : []) { if (e.closest('[hidden]')) continue; const s = seenOf(e), r = s.getBoundingClientRect(); if (r.width > 2 && r.height > 2) return s; } return null; };
+const tutSeen = q => seenAt(q) && q;
+// the ring: a breathing circle on a button or a figure (the same as the first guide's), an outline round something larger
+function tutMark(r, drag) { const dot = $('#startDot'), box = $('#tourRing'), big = r && (r.w > 120 || r.h > 76); dot.hidden = !r || !!big; box.hidden = !r || !big; if (!r) return;
+  if (big) Object.assign(box.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+  else { dot.classList.toggle('drag', !!drag); dot.style.transform = `translate(${Math.round(r.x + r.w / 2)}px,${Math.round(r.y + r.h / 2)}px)`; } }
+// where a thing of the 3D view stands on the screen: person A, the camera, or a light or piece by its id
+const setSpot = at => { const w = $('#world').getBoundingClientRect(), h = mode !== 'mon' && worldHandles.find(x => at === 'A' ? x.t === 'subj' && x.k === 'A' : at === 'cam' ? x.t === 'cam' : x.id === at && (x.t === 'light' || x.t === 'obj')), p = h && at === 'cam' ? gizmoSpot : h;
+  return p && p.x > 0 && p.y > 0 && p.x < w.width && p.y < w.height ? { x: w.left + p.x, y: w.top + p.y, w: 0, h: 0 } : null; };
+function tutPlace() { const st = TOUR[tourI], co = $('#coach'); if (co.hidden) { tourLoop = false; return; }
+  let r = null; const at = st && tutNow(st.at);
+  if (at) r = setSpot(at); else if (st) { const e = seenAt(tutNow(st.el)); if (e) { let b = e.getBoundingClientRect(); const d = e.closest('.db'), c = d ? d.getBoundingClientRect() : { left: 2, top: 2, right: innerWidth - 2, bottom: innerHeight - 2 };
+    const x = Math.max(b.left - 4, c.left), y = Math.max(b.top - 4, c.top); b = { x, y, w: Math.min(b.right + 4, c.right) - x, h: Math.min(b.bottom + 4, c.bottom) - y }; if (b.w > 8 && b.h > 8) r = b; } }
+  const busy = !!wDrag || tutHeld.size > 0; tutMark(busy ? null : r, at); // while a finger is on it the ring steps aside
+  // the plate stands where the first guide does, under the view switch; when that would cover the target it goes to the foot of the picture
+  const board = view === 'board', s = (board ? $('#board') : $('#stage')).getBoundingClientRect(), desk = vpRoom(), L = s.left + (desk ? 12 : 0), T = s.top + (board ? 8 : !desk ? 44 : multi() ? 44 : 60), W = desk ? 340 : s.width, H = co.offsetHeight;
+  const low = !!r && !board && r.x < L + W && r.x + r.w > L && r.y < T + H && r.y + r.h > T + 8 && r.h < s.height * 0.5;
+  const ob = $('#objBar'), y = low ? s.bottom - viewCov - H - (desk ? 12 : ob.hidden ? 0 : ob.offsetHeight) : T; co.style.transform = `translate(${Math.round(L)}px,${Math.round(y)}px)`; co.style.width = Math.round(W) + 'px';
+  const h = low || board ? 0 : H; if (h !== tutTop) { tutTop = h; document.documentElement.style.setProperty('--tut-h', h + 'px'); if (!desk) { vsz = null; drawMonitor(); } }
+  if (st && typeof st.p === 'function' && !co.classList.contains('ok')) { const t = st.p(); if ($('#coachP').textContent !== t) $('#coachP').textContent = t; }
+  requestAnimationFrame(tutPlace); }
+function tutSay(t, p, n, act) { const co = $('#coach'); co.classList.remove('ok'); $('#coachT').textContent = t; $('#coachP').textContent = p; $('#coachN').textContent = n; const a = $('#coachAct'); a.hidden = !act; $('#coachSkip').hidden = !!act; if (act) { a.textContent = act.label; a.onclick = act.run; }
+  co.hidden = false; document.documentElement.classList.add('tut'); if (!tourLoop) { tourLoop = true; requestAnimationFrame(tutPlace); } }
+function tour(i) { tourI = i; clearInterval(tourPoll); clearTimeout(tourNext); const l = lessonCur; if (!l || i < 0) return tutHide();
+  $('#coachBar').style.width = Math.round(100 * Math.min(i, TOUR.length) / TOUR.length) + '%';
+  if (i >= TOUR.length) return tutDone(l);
+  const st = TOUR[i]; if (vcam.on && !st.vcam) vcamToggle(); // the virtual camera only runs during its own mission
+  if (st.go) try { st.go(); } catch (e) {} tutHits = new Set(); tutSay(st.t, tutNow(st.p), `${i + 1}/${TOUR.length}`);
+  // the control, if it sits down a scrolling panel, is brought into view
+  const show = () => { const e = seenAt(tutNow(st.el)), d = e && e.closest('.db'); if (!d) return; const a = e.getBoundingClientRect(), b = d.getBoundingClientRect(); if (a.top < b.top || a.top > b.bottom - 48) try { e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) {} };
+  const q = tutSnap(), ok = () => { try { return !!st.test(q); } catch (e) { return false; } };
+  const done = ms => { clearInterval(tourPoll); $('#coach').classList.add('ok'); $('#coachP').textContent = '됐어요.'; tourNext = setTimeout(() => { if (tourI === i && lessonCur === l) tour(i + 1); }, st.hold || ms); };
+  if (ok()) return done(500); // already so
+  let was = ''; tourPoll = setInterval(() => { if (tourI !== i || $('#coach').hidden) return clearInterval(tourPoll); const el = String(tutNow(st.el)); if (el !== was) { was = el; show(); } if (!tutHeld.size && !mvKeys.size && ok()) done(900); }, 200); }
+// the end of a chapter: what comes next is offered, not started by itself
+function tutDone(l) { lessonDone.add(l.id); tutKeep('previo.lessons', [...lessonDone]); syncQuests(); xMenu(false); const L = lessons(), k = L.findIndex(x => x.id === l.id), next = L[k + 1];
+  if (next) tutSay(`${k + 1}장을 마쳤어요`, `다음 장은 ${k + 2}. ${next.t}.`, '', { label: '이어 하기', run: () => startLesson(next.id) });
+  else tutSay('튜토리얼을 마쳤어요', `컷 ${state.shots.length}개짜리 콘티가 만들어졌어요.`, '', { label: '홈으로', run: () => { tutStop(); $('#homeBtn').click(); } }); tutPause = null; tutKeep('previo.tutpause', null); }
 $('#addBtn').onclick = addShot;
 $('#seqBtn').onclick = () => playSeq(); $('#animStop').onclick = () => stopSeq();
 // switching mode: the class shows / hides what each mode has, open tabs fall back to ones the mode shows
@@ -6103,8 +6129,7 @@ function setUiMode(m, quiet) { uiMode = m; try { localStorage.setItem('framecont
 $('#uiModeBtn').onclick = () => { xMenu(false); setUiMode(isPro() ? 'simple' : 'pro'); };
 syncUiMode();
 $('#tourBtn').onclick = () => { xMenu(false); questCard(true); };
-function maybeTour() { let seen = null; try { seen = localStorage.getItem('framecontis.tour2'); /* tour2: the detailed tutorial, shown once even to those who saw the short one */ } catch (e) {}
-  if (seen || tutOff) return; setTimeout(() => startLesson('c1'), 500); }
+function maybeTour() {} // a new project calls it; the first guide takes it over further down
 
 let projId = null, sharedView = false;
 
@@ -6171,7 +6196,7 @@ function keepData() { if (keepAsked) return; keepAsked = true;
   if (ios && !home && !lsGet('previo-keep-told')) keepWait = true; keepTell(); }
 // the hint waits until there is work worth keeping (a second shot), not the first seconds of a new project
 var keepWait = false;
-function keepTell() { if (!keepWait || !state || !state.shots || state.shots.length < 2) return; keepWait = false; lsSet('previo-keep-told', 1);
+function keepTell() { if (!keepWait || !state || !state.shots || state.shots.length < 2 || lessonCur || (state.meta && state.meta.tut)) return; keepWait = false; lsSet('previo-keep-told', 1);
   setTimeout(() => toast('공유 버튼에서 홈 화면에 추가하면 작업이 지워지지 않아요', { ms: 6000 }), 4000); }
 function saveProject() { keepTell(); if (!projId) return; state.schema = SCHEMA;
   keepData();
@@ -6447,9 +6472,6 @@ const SET_ORDER = ['cafe', 'living', 'interrogation', 'street', 'office', 'studi
   const cells = sets.map(p => card(`data-set="${p.k}"`, pic(p.k), p.name, p.desc)).concat(Object.entries(TEMPLATES).filter(([k]) => k !== 'blank').map(([k, t]) => card(`data-tpl="${k}"`, pic(k), t.name, t.desc)));
   cells.splice(1, 0, card('data-tpl="blank"', '<span class="hm-blank" aria-hidden="true"></span>', TEMPLATES.blank.name, TEMPLATES.blank.desc)); $('#mcSets').innerHTML = cells.join(''); }
 $('#mcSets').addEventListener('click', e => { const b = e.target.closest('[data-set],[data-tpl]'); if (b) newProject(null, b.dataset.tpl || 'set:' + b.dataset.set); });
-// tutorial on / off from the home's settings menu (the same switch as the tutorial card's)
-function mcTutSync() { const b = $('#mcTutOff'); if (b) b.textContent = tutOff ? '튜토리얼 켜기' : '튜토리얼 끄기'; } // a function: setTut may run before this line
-$('#mcTutOff').addEventListener('click', () => { setTut(tutOff); mcTutSync(); mcMenu(false); }); mcTutSync();
 // one project, one row, in both lists: tap to open, ⋯ to delete (asked twice)
 let mcRowMenu = null, mcRowDel = 0;
 const projName = p => p.title || '제목 없는 씬';
@@ -6472,7 +6494,7 @@ $('#mcMenuBtn').onclick = e => { e.stopPropagation(); mcMenu($('#mcMenu').hidden
 document.addEventListener('click', e => { if (!$('#mcMenu').hidden && !e.target.closest('#mcMenu')) mcMenu(false); });
 $('#mcHelp').onclick = () => keyHelp(true);
 // the last project fills the top of home; before there is one, the picture of the first visit stands there and starts a new project
-function mcSync() { const list = projects(), p = list[0]; mcMenu(false); mcTutSync(); mcRecent();
+function mcSync() { const list = projects(), p = list[0]; mcMenu(false); mcRecent();
   const b = $('#mcResume'), im = $('#mcResumeI'), src = p ? p.thumb || '' : 'props/sets/hero-l.webp'; b.dataset.id = p ? p.id : ''; b.classList.toggle('none', !p); if (src) im.src = src; else im.removeAttribute('src');
   $('#mcResumeS').textContent = p ? '이어서' : ''; $('#mcResumeT').textContent = p ? projName(p) : '촬영을 미리 해 보세요'; $('#mcResumeD').textContent = p ? `${p.shots || 0}컷 · ${mcDate(p.updated)}` : '';
   $('#mcModeBtn').textContent = isPro() ? '간편 모드로 바꾸기' : '프로 모드로 바꾸기';
@@ -7701,22 +7723,20 @@ $('#scriptText').addEventListener('input', scriptInfo);
 $('#scriptGo').onclick = () => { const b = parseScript($('#scriptText').value); if (!b.some(x => x.kind !== 'scene')) return;
   const r = scriptShots(b, $('#scriptReplace').checked); $('#scriptModal').hidden = true; if (view === 'board') updateBoardIfOpen();
   toast(`대본으로 컷 ${r.n}개를 만들었어요${r.people ? ` · 인물 ${r.people}명` : ''}`, { label: '되돌리기', action: undo }); };
-document.addEventListener('keydown', e => { if (e.key !== 'Escape' || (e.target.matches && e.target.matches('.numedit'))) return; for (const id of ['#callModal', '#scriptModal']) if (!$(id).hidden) { e.preventDefault(); e.stopImmediatePropagation(); $(id).hidden = true; } }, true);
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || (e.target.matches && e.target.matches('.numedit'))) return; for (const id of ['#callModal', '#scriptModal', '#questCard']) if (!$(id).hidden) { e.preventDefault(); e.stopImmediatePropagation(); $(id).hidden = true; } }, true);
 
 /* ---------- 간편 모드 on a phone: a quieter 3D view ----------
    Only the view switch (three pictures: 3D · 모니터 · 탑) and the camera preview stay on the picture; full screen and the
    storyboard are in ☰, undo stays on the top bar. data-lite on a button is the word it carries here (the bridge reads it). Shot size and angle are already in the shot strip and the monitor readout; the camera tools live in the camera pane
-   (the same buttons, by proxy); the compass shows only with the sun on. A lesson shows everything again, since it points at them. */
-function liteOn() { return uiMode === 'simple' && small() && $('#coach').hidden; }
+   (the same buttons, by proxy); the compass shows only with the sun on. */
+function liteOn() { return uiMode === 'simple' && small(); }
 function syncLite() { const on = liteOn(); document.documentElement.classList.toggle('lite', on); liteFold(on); startRender(); renderAll(); }
 // the shot strip starts as its one line here, until the person opens or folds it themselves (then their choice stands)
 function liteFold(on) { let kept = null; try { kept = localStorage.getItem('framecontis.strip'); } catch (e) {} if (kept === null) { $('.shots').classList.toggle('folded', on); $('#stripToggle').setAttribute('aria-expanded', !on); wsz = null; vsz = null; } syncStripCur(); }
 $('#appBoard').onclick = () => { appMenu(false); setView('board'); };
 $('#appFull').onclick = () => { appMenu(false); if (view !== 'edit') setView('edit'); setFull(true); };
-$('#shotSet').onclick = () => { shotMenu(false); openPane('shot'); };
 // the folded switch opens a short list with names (the icons alone mean little to someone new); each item presses the real one
 const MODE_HINT = { '3d': '세트를 둘러봐요', mon: '카메라에 찍히는 화면', top: '위에서 본 배치도' };
-new MutationObserver(syncLite).observe($('#coach'), { attributes: true, attributeFilter: ['hidden'] });
 phone.addEventListener('change', syncLite);
 syncLite();
 
@@ -7765,8 +7785,8 @@ function startRender() { const box = $('#startList'); if (!box) return; const li
 // the ring follows what the step points at; it steps aside while something covers the picture
 function startPoint() { const dot = $('#startDot'), st = startActive() && !startAll() ? startStep() : null; if (!st) { dot.hidden = true; startLoop = false; return; }
   const covered = !$('#startCard').hidden || !$('#xMenu').hidden || (!$('#appMenu').hidden && st.k !== 'board') || (pane && phone.matches) || wDrag || document.querySelector('.modal:not([hidden]),.cmdk:not([hidden])');
-  let r = null; if (!covered) { const at = st.at(), w = $('#world').getBoundingClientRect();
-    if (at === 'A' || at === 'cam') { const h = mode !== 'mon' && worldHandles.find(x => at === 'A' ? x.t === 'subj' && x.k === 'A' : x.t === 'cam'), p = at === 'A' ? h : h && gizmoSpot; if (p && p.x > 0 && p.y > 0 && p.x < w.width && p.y < w.height) r = { x: w.left + p.x, y: w.top + p.y }; }
+  let r = null; if (!covered) { const at = st.at();
+    if (at === 'A' || at === 'cam') r = setSpot(at);
     else { const b = at && at.getBoundingClientRect(); if (b && b.width) r = { x: b.left + (st.k === 'board' && liteOn() && !$('#appMenu').hidden ? b.width - 28 : b.width / 2), y: b.top + b.height / 2 }; } }
   dot.hidden = !r; dot.classList.toggle('drag', !!r && (st.at() === 'A' || st.at() === 'cam')); if (r) dot.style.transform = `translate(${Math.round(r.x)}px,${Math.round(r.y)}px)`;
   requestAnimationFrame(startPoint); }

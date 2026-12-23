@@ -1150,29 +1150,7 @@ const CMD_SYN = [[/가상선/, '180도 180° 180 이매지너리 라인 액션�
 const CMD_GROUPS = [['tool', '도구'], ['view', '보기'], ['shot', '샷'], ['export', '내보내기'], ['settings', '설정']];
 const PANE_NAME = { cam: '카메라', rig: '장비', light: '조명', set: '세트', person: '인물', shot: '샷' };
 const cmdOk = () => $('#startScreen').hidden && $('#keyHelp').hidden && !fp && !seq && !placing;
-/* ---------- tutorial: short lessons, each a coached walk through one part of the app; "직접 해 보세요" steps wait until you have done it ---------- */
-const T3D = () => { openPane(null); if (mode !== '3d') setMode('3d'); }, TMON = () => { openPane(null); if (mode !== 'mon') setMode('mon'); };
-const TPANE = (p, tab) => () => { if (mode === 'mon') setMode('3d'); openPane(p); if (tab) paneTab(p, tab); };
-// what the "do it" steps compare against: taken when the step starts
-const lessonSnap = () => { const s = canon(() => cur()); return { xz: s.cam.x.toFixed(2) + ',' + s.cam.z.toFixed(2), pan: s.cam.pan.toFixed(1), look: s.cam.pan.toFixed(1) + ',' + s.cam.tilt.toFixed(1),
-  cam: [s.cam.x, s.cam.y, s.cam.z, s.cam.pan, s.cam.tilt].map(v => v.toFixed(2)).join(), f: s.f.toFixed(2), subj: subjKeys(s).map(k => `${s[k].x.toFixed(2)},${s[k].z.toFixed(2)},${s[k].face}`).join(),
-  nsubj: subjKeys(s).length, props: state.set.props.length, pyaw: state.set.props.map(o => `${o.x},${o.z},${o.yaw}`).join(), lights: shotLights(s).length, shots: state.shots.length,
-  moving: MOVING[s.move] ? s.move : '', guide: showThirds, py: state.set.room ? state.set.room.py : 0, rig: s.rig || 'auto', dur: s.dur, camMove, title: state.title,
-  ldim: shotLights(s).map(l => `${l.dim},${l.K || ''},${l.gel || ''},${l.x},${l.z}`).join(), tod: todOf() + (state.set.sun && state.set.sun.on ? 1 : 0) }; };
 const vcamOK = () => coarse.matches && !!window.DeviceOrientationEvent;
-// helpers for the steps: rings on a panel's tool button or one of its tabs; checks that a panel / tab is open
-// on a computer the panel tabs are folding sections of the inspector: a step points at the section header (or, for a library, the palette tool)
-const RAIL = p => `#rail [data-pane="${p}"]`, TAB = (p, t) => `.pane[data-pane="${p}"] .ptabs [data-tab="${t}"], .app.inspx .psh[data-sec="${p}:${t}"]`;
-const onPane = p => () => pane === p, onTab = (p, t) => () => (pane === p || (inspX && inspSecShown(p, t))) && paneTabSel[p] === t;
-const eqNow = () => optics(cur()).eq, sizeNow = () => autoSize(cur(), optics(cur())), angNow = () => autoAngle(cur()).k;
-const lensEl = () => '#fRange';
-// the tutorial builds one scene, chapter by chapter: an empty room → furniture and people → five shots (wide, two-shot, low close-up, dolly in, crane up) → animatic
-const TUT_SET = { k: 'tut', name: '튜토리얼 씬', room: [10, 2.7, 'white'], tod: 'afternoon', ie: 'INT', props: [], lights: [], shot: { size: 'FS', ff: 35, A: { x: 0, z: 0.8, face: 180 } } };
-const tutHit = id => tutHits.has(id);
-const stepEl = st => { const q = st.elFn ? st.elFn() : st.el, all = q ? [...document.querySelectorAll(q)] : [], e = all.find(x => x.getBoundingClientRect().width > 0 && !x.closest('[hidden]')) || all[0]; if (!e || e.hidden || e.closest('[hidden]')) return null; // a list of targets: the first one on screen
-  // when the camera tools are in the camera sheet: point at the copy there (and open that sheet)
-  if (!e.getBoundingClientRect().width && typeof q === 'string') { const px = document.querySelector(`.ctools [data-proxy="${q}"]`); if (px) { if (pane !== 'cam') openPane('cam'); return px; } }
-  return e; };
 const syncUiMode = () => { $('#uiModeBtn').textContent = isPro() ? '간편 모드로 바꾸기' : '프로 모드로 바꾸기'; };
 /* ---------- projects: each scene is saved on its own; an index lists them for the start screen ---------- */
 const IDX = 'framecontis.projects', PK = id => 'framecontis.p.' + id;
@@ -1231,7 +1209,7 @@ const setHash = h => { try { history.replaceState(null, '', h || location.pathna
 try { Object.keys(localStorage).filter(k => k.startsWith('previo.presetthumbs')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
 const mcDate = t => { const d = new Date(t), now = new Date(); return d.toDateString() === now.toDateString() ? `오늘 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : `${d.getMonth() + 1}월 ${d.getDate()}일`; };
 // settings menu: mode and contact moved off the main screen
-const mcMenu = open => { if (open) mcTutSync(); $('#mcMenu').hidden = !open; $('#mcMenuBtn').setAttribute('aria-expanded', open); };
+const mcMenu = open => { $('#mcMenu').hidden = !open; $('#mcMenuBtn').setAttribute('aria-expanded', open); };
 // enquiries go to the address the maker gave; the mail app opens with the message filled in
 const ASK_TO = 'soungbin8815@naver.com';
 const mcMail = () => { $('#mcSend').href = `mailto:${ASK_TO}?subject=${encodeURIComponent($('#mcSubj').value || '[PREVIO] 문의')}&body=${encodeURIComponent(($('#mcBody').value || '') + '\n\n— PREVIO')}`; };
