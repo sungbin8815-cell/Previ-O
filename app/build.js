@@ -141,7 +141,7 @@ function roomToWalls() { const rm = roomInfo(), R = state.set.room; if (!rm) ret
   [[0, H, 180], [0, -H, 0], [H, 0, 270], [-H, 0, 90]].forEach(([x, z, yaw], i) => { const w = { id: pieceId(), type: 'wall', x, z, yaw, sx: W, sd: ROOM_T, sh: rm.h, fin: (R.fins || {})[i] || rm.fin || 'white' }; ids['w' + i] = w.id; L.push(w); });
   L.push({ id: pieceId(), type: 'floor', x: 0, z: 0, yaw: 0, sx: W, sd: W, mat: R.floor || 'oak' }, { id: pieceId(), type: 'ceil', x: 0, z: 0, yaw: 0, sx: W, sd: W, sh: 0.1, y: rm.h, mat: 'white' }); for (const p of L) if (ids[p.of]) p.of = ids[p.of];
   for (const [p, i] of set) { p.of = ids['w' + i]; if (WALLED[p.type]) { const o = ROOM_OUT[i]; if (o[0]) p.x = o[0] * H; else p.z = o[1] * H; } } // windows and doors into the middle of their wall
-  state.set.room = null; changed(true, true); toast('방을 벽과 바닥, 천장으로 나눴어요', { action: undo, label: '실행 취소' }); }
+  state.set.room = null; changed(true, true); stepBack(); toast('방을 벽과 바닥, 천장으로 나눴어요', { action: undo, label: '실행 취소' }); }
 
 /* ---------- painting ---------- */
 // the surface under a ray: { o, s } a side of a piece, { wi } a wall of the room, { floor: 1 }. Walls that are cut away for the view are looked through
@@ -161,13 +161,13 @@ function paintAt(R, V) { const h = surfaceAt(R, V), key = build.key, S = state.s
   if (navigator.vibrate) navigator.vibrate(10); changed(true, true); syncSet(); }
 
 /* ---------- the surfaces to choose from ---------- */
-const SURF_G = ['페인트', '벽지', '벽돌 · 타일', '나무', '콘크리트 · 돌', '금속', '바닥', '야외', '천 · 카펫'];
-const SURF_WALL = ['페인트', '벽지', '벽돌 · 타일', '나무', '콘크리트 · 돌', '금속'], SURF_FLOOR = ['바닥', '야외', '천 · 카펫', '콘크리트 · 돌', '나무', '페인트'], SURF_CEIL = ['페인트', '나무', '콘크리트 · 돌'];
-const BMAT_G = { white: '페인트', dark: '페인트', oak: '바닥', tile: '바닥', concrete: '바닥', carpet: '천 · 카펫', asphalt: '야외', grass: '야외', sand: '야외' };
+const SURF_G = ['페인트', '벽지', '벽돌 · 타일', '나무', '콘크리트 · 돌', '금속', '천', '바닥', '카펫', '야외', '천장'];
+const SURF_WALL = SURF_G.slice(0, 7), SURF_FLOOR = ['바닥', '카펫', '야외', '콘크리트 · 돌', '나무', '페인트'], SURF_CEIL = ['천장', '페인트', '나무', '콘크리트 · 돌', '금속'];
+const BMAT_G = { white: '페인트', dark: '페인트', oak: '바닥', tile: '바닥', concrete: '바닥', carpet: '카펫', asphalt: '야외', grass: '야외', sand: '야외' };
 let surfAll = null, surfTab = {}; // surfTab: the group a picker was turned to by hand
 const surfList = () => surfAll || (surfAll = [...Object.entries(FINISH).map(([k, S]) => [k, { g: '페인트', ...S }]), ...Object.entries(SURFS), ...Object.entries(BMATS).filter(([k]) => !FINISH[k]).map(([k, S]) => [k, { g: BMAT_G[k], ...S }])]);
 const surfName = k => (surfOf(k, true) || { name: '' }).name, ownCol = k => /^#/.test(k || '');
-const surfCss = (k, S) => `background:${linCss(S.rgb)}${S.m || S.tex ? ` url(surf/t/${k}.webp) center/cover` : ''}`;
+const surfCss = (k, S) => `background:${linCss(S.rgb)}${S.m || S.tex ? ` url(surf/t/${k}.webp${ENV_V}) center/cover` : ''}`;
 // a strip of finishes: a picture each, the name of the chosen one stands in the row above it. The last one is a colour of one's own
 const surfStrip = (attr, list, key) => `<div class="sws" role="group">${list.map(([k, S]) => `<button type="button" data-${attr}="${k}" aria-label="${S.name}" title="${S.name}" aria-pressed="${k === key}"><i style="${surfCss(k, S)}"></i></button>`).join('')}<span class="own" title="색 직접 고르기"><i></i><input type="color" data-own="${attr}" value="#8c7a6b" aria-label="색 직접 고르기"></span></div>`;
 // pickers in a box, one for each [attribute, chosen key, name, groups]. They are built when a group changes; else only the marks move, so a strip pulled sideways stays where it is

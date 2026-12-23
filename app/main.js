@@ -2432,13 +2432,9 @@ function initGL() {
     Object.values(geo).forEach(g => g.userData.shared = true);
     const tex = o => { const c = document.createElement('canvas'); c.width = c.height = o.n; o.draw(c.getContext('2d'), o.n); const t = new THREE.CanvasTexture(c);
       t.wrapS = t.wrapT = THREE.RepeatWrapping; if ('colorSpace' in t) t.colorSpace = o.lin ? THREE.NoColorSpace : THREE.SRGBColorSpace; else t.encoding = o.lin ? THREE.LinearEncoding : THREE.sRGBEncoding; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); return t; };
-    // 1 m concrete tile with a faint grid line, a 1.2 m patch of oak boards, and a soft glow for light sources
+    // 1 m of plain ground for as long as its picture is not here, and a soft glow for light sources
     const ground = tex({ n: 256, draw(x, n) { x.fillStyle = 'rgb(122,122,118)'; x.fillRect(0, 0, n, n); const r = hashRnd('ground');
       for (let i = 0; i < 2600; i++) { const g = 100 + r() * 50; x.fillStyle = `rgba(${g},${g},${g - 4},.35)`; x.fillRect(r() * n, r() * n, 1 + r() * 2, 1 + r() * 2); } } });
-    const wood = tex({ n: 512, draw(x, n) { const r = hashRnd('oak'), pw = n / 6;
-      for (let i = 0; i < 6; i++) { const t = 0.85 + r() * 0.3; x.fillStyle = `rgb(${Math.round(156 * t)},${Math.round(118 * t)},${Math.round(84 * t)})`; x.fillRect(i * pw, 0, pw, n);
-        for (let k = 0; k < 26; k++) { x.strokeStyle = `rgba(70,45,25,${0.05 + r() * 0.08})`; x.lineWidth = 1 + r() * 1.5; x.beginPath(); const xx = i * pw + r() * pw; x.moveTo(xx, 0); x.bezierCurveTo(xx + r() * 6 - 3, n / 3, xx + r() * 6 - 3, n * 2 / 3, xx + r() * 4 - 2, n); x.stroke(); }
-        const cut = r() * n; x.fillStyle = 'rgba(40,25,15,.55)'; x.fillRect(i * pw, cut, pw, 2); x.fillRect(i * pw, 0, 2, n); } } });
     const glow = tex({ n: 128, lin: true, draw(x, n) { const g = x.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.2, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, n, n); } });
     // environment lights live for the whole session so the light count (and the compiled shaders) stay stable
     const hemi = new THREE.HemisphereLight(0, 0, 1), work = new THREE.HemisphereLight(0xffffff, 0x888888, 0), amb = new THREE.AmbientLight(0, 1), sun = new THREE.DirectionalLight(0, 0);
@@ -2455,7 +2451,7 @@ function initGL() {
     const post = new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: POST_FS, depthTest: false, depthWrite: false,
       uniforms: Object.fromEntries(['tCol', 'tDep', 'renTan', 'area', 'v', 'tD', 'k', 'rc', 'distort', 'expo', 'fc', 'nearZ', 'farZ', 'blur', 'fmm', 'Nst', 'smm', 'pxmm', 'maxR', 'vig', 'circR', 'sq', 'circOn'].map(k => [k, { value: k === 'renTan' || k === 'area' ? new THREE.Vector2() : 0 }])) });
     const postScene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post); quad.frustumCulled = false; postScene.add(quad);
-    return { R, canvas, scene, root, parts, cam, mats, geo, charMats: {}, taper: {}, ground, wood, glow, hemi, work, amb, sun, sky, sunSpr, post, postScene, postCam: new THREE.Camera(), keys: {}, rts: {}, walls: [], ceiling: null, lights: [], glows: [], cw: 0, ch: 0 };
+    return { R, canvas, scene, root, parts, cam, mats, geo, charMats: {}, taper: {}, ground, glow, hemi, work, amb, sun, sky, sunSpr, post, postScene, postCam: new THREE.Camera(), keys: {}, rts: {}, walls: [], ceiling: null, lights: [], glows: [], cw: 0, ch: 0 };
   } catch (e) { console.warn('WebGL unavailable, using the canvas renderer', e); return null; }
 }
 function clearGroup(g) { while (g.children.length) { const c = g.children.pop();
@@ -3184,8 +3180,8 @@ function syncCamMove() { const b = $('#moveModeBtn'); if (!b) return; b.setAttri
 function setCamMove(m) { camMove = m; try { localStorage.setItem('previo.cammove', m); } catch (e) {} syncCamMove(); renderWorld();
   toast(m === 'free' ? '카메라를 잡고 끌어서 옮겨요 · 높이는 그대로예요' : '화살표 축을 따라 옮겨요 · 붐(높이)도 여기서'); }
 function glGrid(V, ex, dark) {
-  const moving = placing || build.on || (wDrag && wDrag.moved && !['orbit', 'pan', 'two'].includes(wDrag.t));
-  const g = gl.parts.grid; g.visible = showGrid && (isPro() || !roomInfo() || mode === 'top' || !!moving); if (!g.visible) return null;
+  const paint = build.on && build.tool === 'paint', moving = placing || (build.on && !paint) || (wDrag && wDrag.moved && !['orbit', 'pan', 'two'].includes(wDrag.t));
+  const g = gl.parts.grid; g.visible = showGrid && !paint && (isPro() || !roomInfo() || mode === 'top' || !!moving); if (!g.visible) return null;
   const ppm = V.fp / Math.max(0.5, viewer.dist), [mi, ma] = GRID_STEPS.find(([m]) => m * ppm >= 18) || GRID_STEPS[GRID_STEPS.length - 1];
   const R = Math.min(clamp(viewer.dist * 1.8, 6, 160), mi * 180), cx = Math.round(viewer.tx / ma) * ma, cz = Math.round(viewer.tz / ma) * ma, y = state.set.props.some(p => p.type === 'floor' && yOf(p) < 0.05) ? 0.02 : 0.004; // over a floor of one's own
   const key = [mi, ma, Math.round(R), cx, cz, y].join();
@@ -3218,7 +3214,7 @@ function drawGridLabels(ctx, toC, scr, W, H) {
   const tg = gridTarget(); if (!tg) return;
   const zRow = Math.round(tg.z / step) * step, xCol = Math.round(tg.x / step) * step, span = step * 2;
   ctx.save(); ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  let last = null; const tag = (w, t, col) => { const q = toC(w); if (q.z < 0.3) return; const p = scr(q); if (p.x < 8 || p.x > W - 8 || p.y < 8 || p.y > H - 8) return;
+  const walls = wallsIn(worldV); let last = null; const tag = (w, t, col) => { const q = toC(w); if (q.z < 0.3 || blocked(walls, worldV.P, w)) return; const p = scr(q); if (p.x < 8 || p.x > W - 8 || p.y < 8 || p.y > H - 8) return;
     if (last && Math.hypot(p.x - last.x, p.y - last.y) < 40) return; last = p;
     const tw = ctx.measureText(t).width; ctx.fillStyle = 'rgba(7,9,12,.55)'; ctx.fillRect(p.x - tw / 2 - 4, p.y - 8, tw + 8, 16); ctx.fillStyle = col; ctx.fillText(t, p.x, p.y); };
   for (let u = xCol - span; u <= xCol + span + 1e-6; u += step) tag({ x: u, y: 0.01, z: zRow }, fmtGrid(u), Math.abs(u) < 1e-6 ? '#fff' : '#FF9B8F');
@@ -5385,7 +5381,6 @@ const camText = x => [x.name, `${camBrandOf(x)} · ${x.mode}`], lensText = k => 
 function syncPicks() { const S = SENSOR(), k = KIT();
   $('#camPick b').textContent = S.name; $('#camPick small').textContent = `${camBrandOf(S)} · ${S.mode}`;
   $('#lensPick b').textContent = k.name; $('#lensPick small').textContent = k.id === 'free' ? '키트 없이 초점거리를 자유롭게' : [lensBrandOf(k), k.type === 'zoom' ? `${k.range[0]}-${k.range[1]}mm 줌` : (k.f.length > 1 ? `${k.f[0]}–${k.f[k.f.length - 1]}mm · ${k.f.length}개` : `${k.f[0]}mm`), k.sq ? `아나모픽 ${k.sq}x` : ''].filter(Boolean).join(' · '); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && pane) openPane(null); });
 
 /* ---------- glue ---------- */
 // a toast with an action stays 8 s, and holds while the pointer is on it or the keyboard is in it (so its button can be reached)

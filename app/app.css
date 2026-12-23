@@ -120,7 +120,7 @@ html.simple .vfbox .hud.b{display:none}
 /* on a phone the tab fills the sheet: the tools on top, the next step at its foot whatever is between them, which scrolls when the sheet is too low for it */
 .app.docked .drawer .db:has(#buildBar):has(.ptab[data-tab="build"]:not([hidden])){display:flex;flex-direction:column} .app.docked .drawer .pane:has(> .ptab[data-tab="build"]:not([hidden])):not([hidden]){flex:1 0 auto}
 .app.docked .drawer .ptab[data-tab="build"]:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column;padding:0 16px} .app.docked #buildBar{flex:1 0 auto;gap:0}
-.app.docked #buildBar .bgo{position:sticky;bottom:0;z-index:2;margin-top:auto;background:var(--sheet)} .app.docked #bTool{margin-bottom:auto} .app.docked :is(#bTool,.bquick) button{height:48px;padding:0 0 4px} .app.docked #bOpt .surf{gap:0} .app.docked #bOpt .sws{padding-top:3px;padding-bottom:3px}
+.app.docked #buildBar .bgo{position:sticky;bottom:0;z-index:2;margin:auto -16px 0;padding:0 16px;background:var(--sheet)} .app.docked #bTool{margin-bottom:auto} .app.docked :is(#bTool,.bquick) button{height:48px;padding:0 0 4px} .app.docked #bOpt .surf{gap:0} .app.docked #bOpt .sws{padding-top:3px;padding-bottom:3px}
 #buildBar .pstat{flex:1 1 0;min-width:0;padding:0;font:500 14px/20px var(--f-body);color:var(--ink);white-space:normal}
 /* finishes to press: a small picture each, the chosen one ringed and named above */
 .surfbox,#finSeg,.surf{display:flex;flex-direction:column;gap:8px} #finSeg[hidden]{display:none} .surf{gap:4px}

@@ -16,6 +16,7 @@ test('the files of an installable app are all there: icons, offline list, licenc
   const html = read('index.html'); for (const m of html.matchAll(/<(?:link|script)[^>]+(?:href|src)="([^"#]+)"/g)) { assert.doesNotMatch(m[1], /^(https?:)?\/\//, `${m[1]} comes from outside`); assert.ok(has(m[1].split('?')[0]), m[1]); }
   const sw = read('sw.js'), core = [...sw.match(/const CORE = \[([\s\S]*?)\];/)[1].matchAll(/'\.\/([^']*)'/g)].map(m => m[1]); assert.ok(core.length > 15);
   for (const f of core) assert.ok(!f || has(f.split('?')[0]), `offline list: ${f}`);
+  for (const m of html.matchAll(/<script[^>]+src="(app\/[^"?]+)/g)) assert.ok(core.includes(m[1]), `${m[1]} is on the offline list`);
   // the worker's box of models goes with the version the app asks for
   const main = read('app/main.js'), v = main.match(/PROP_V = '\?v=(\d+)'/)[1]; assert.equal(main.match(/ENV_V = '\?v=(\d+)'/)[1], v); assert.equal(sw.match(/previo-models-(\d+)/)[1], v);
   for (const f of core.filter(f => f.includes('?v='))) assert.ok(f.endsWith('?v=' + v), f);
@@ -81,7 +82,7 @@ test('the second visit works without a network', { timeout: 180_000 }, async () 
   const { b, p, errs } = await open({ sw: true, viewport: { width: 390, height: 780 } }); after(() => { cut(false); return b.close(); });
   let last = Date.now(); p.on('request', () => { last = Date.now(); });
   await p.click('[data-uimode="simple"]'); await p.evaluate(() => newProject('거실', 'set:living')); await p.waitForFunction(() => !!envA, null, { timeout: 90000 }); const kept = re => p.evaluate(async re => { for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) if (new RegExp(re).test(r.url)) return true; return false; }, re);
-  for (let i = 0; i < 80 && !((await kept('/env/sky_')) && (await kept('/env/ground_.*_n')) && Date.now() - last > 2500); i++) await p.waitForTimeout(400); // until the last picture of the set is here
+  for (let i = 0; i < 80 && !((await kept('/env/sky_')) && (await kept('/env/ground_.*_n')) && Date.now() - last > 6000); i++) await p.waitForTimeout(400); // until the last picture of the set is here
   assert.equal(await p.evaluate(async () => !!(await caches.match('./app/main.js', { ignoreSearch: true }))), true);
   cut(true); const lost = []; p.on('requestfailed', r => lost.push(r.url().replace(/^.*?localhost:\d+/, ''))); await p.reload(); await p.waitForTimeout(3000);
   await p.waitForTimeout(3000); assert.deepEqual(await p.evaluate(() => [document.querySelector('#startScreen').hidden, state.title, !!gl]), [true, '거실', true], 'the project opens again'); assert.ok(await mean(p, '#world') > 12, 'the set is drawn');

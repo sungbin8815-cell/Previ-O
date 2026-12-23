@@ -125,7 +125,7 @@ const skyMain = land => `#if defined( RE_IndirectDiffuse )
   if ( skyOn > .5 ) { vec3 sp = ( vec4( - vViewPosition, 0. ) * viewMatrix ).xyz + cameraPosition, sn = ( vec4( geometryNormal, 0. ) * viewMatrix ).xyz; sp.x = - sp.x; sn.x = - sn.x;
     vec2 q = ( sp.xz + sn.xz * skyA - skyBox.xy ) * skyBox.zw, tx = skyA * skyBox.zw; vec3 e = skyOut * ( .6 + .4 * sn.y ); bool under = false;
     if ( q.x > 0. && q.y > 0. && q.x < 1. && q.y < 1. ) { vec2 s = ( floor( q / tx ) + .5 ) * tx; vec4 w = skySq( q );
-      float ht = abs( w.a ); under = ht > 0. && sp.y < ht; if ( ht <= 0. || under ) { vec2 l = w.a < 0. ? s : clamp( q, tx * .5, 1. - tx * .5 ); e = ( ht > 0. ? skyIn : skyOut ) * skyFace( texture2D( skyMap, vec2( l.x, l.y * .5 ) ), sn ) + skyLit[ 0 ] * w.r + skyLit[ 1 ] * w.g + skyLit[ 2 ] * w.b; } }
+      float ht = abs( w.a ); under = ht > 0. && sp.y + .08 * max( sn.y, 0. ) < ht; if ( ht <= 0. || under ) { vec2 l = w.a < 0. ? s : clamp( q, tx * .5, 1. - tx * .5 ); e = ( ht > 0. ? skyIn : skyOut ) * skyFace( texture2D( skyMap, vec2( l.x, l.y * .5 ) ), sn ) + skyLit[ 0 ] * w.r + skyLit[ 1 ] * w.g + skyLit[ 2 ] * w.b; } }
     if ( skyDark > .5 && under ) { ${land ? 'vec2 r = tx * 1.6; under = skySq( q + vec2( r.x, 0. ) ).a != 0. && skySq( q - vec2( r.x, 0. ) ).a != 0. && skySq( q + vec2( 0., r.y ) ).a != 0. && skySq( q - vec2( 0., r.y ) ).a != 0.;' : 'under = skySq( q + sn.xz * tx * 2. ).a != 0.;'} if ( ! under ) e = skyOut * ( .6 + .4 * sn.y ); } // the outer faces and ends of the walls
     irradiance = e; if ( skyDark > .5 && ! under ) { ${land ? 'discard;' : 'reflectedLight.directDiffuse *= 0.; reflectedLight.directSpecular *= 0.;'} }
     #if NUM_HEMI_LIGHTS > 1
