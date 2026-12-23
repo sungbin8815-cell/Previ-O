@@ -1324,7 +1324,7 @@ function lightCtx(s) {
     const tgt = subjOf(s, l.track || 'A'), hit = cuts.filter(c => { const t = segBox(c.b, P, { x: tgt.x, y: headY(s, tgt), z: tgt.z }); return t !== null && t > 0 && t < 1; });
     const sk = hit.find(c => c.G.kind === 'silk'), cut = hit.reduce((m, c) => m * (c.G.kind === 'silk' ? 0.5 : c.G.t), 1);
     // flux (lm) and luminous intensity (cd) on the beam axis: flux spread over the cone's solid angle
-    const { flux, I0 } = lightOut(l, fx, md, bm, cut), a = beam / 2 * DEG, fld = Math.min(a * 1.35, Math.PI * 0.95);
+    const { flux, I0 } = lightOut(l, fx, md, bm, cut), fld = Math.min(beam / 2 * DEG * 1.35, SPOT_MAX), a = Math.min(beam / 2 * DEG, fld * 0.74);
     const size = Math.max(fx.size, df.size, sk ? sk.b.hx * 2 : 0), K = Array.isArray(fx.K) ? (l.K ?? 5600) : fx.K, samples = [];
     if (size > 0.25) { const ax = norm(cross(D, Math.abs(D.y) > 0.95 ? { x: 1, y: 0, z: 0 } : UP)), ay = cross(ax, D);
       for (let i = 0; i < 4; i++) { const t = i / 4 * Math.PI * 2 + 0.4; samples.push(add(add(P, ax, Math.cos(t) * size * 0.35), ay, Math.sin(t) * size * 0.35)); } }
@@ -1350,6 +1350,7 @@ function lightCtx(s) {
 }
 function blocked(boxes, a, b, ex) { for (const bx of boxes) { if (bx.id === ex) continue; const t = segBox(bx, a, b); if (t !== null && t > 0.0005 && t < 0.999) return true; } return false; }
 // irradiance (lux per colour channel, white-balanced) at P with surface normal n: inverse-square + Lambert cosine + shadows
+const SPOT_MAX = 1.4; // the widest half cone a lamp is drawn with (80°): past it its shadow map would be spread too thin to hold a shape
 function irr(L, P, n, ex, skipL) {
   const out = [0, 0, 0], Po = add(P, n, 0.03);
   for (const li of L.lights) {
@@ -2487,7 +2488,7 @@ function initGL() {
     rtType = hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
     if (rev < 155) R.physicallyCorrectLights = true; // physical light units are the default from r155
     if ('outputColorSpace' in R) R.outputColorSpace = THREE.LinearSRGBColorSpace; else R.outputEncoding = THREE.LinearEncoding; R.toneMapping = THREE.NoToneMapping; R.setPixelRatio(1);
-    R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false; // see glShadow
+    R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false; if (R.capabilities.isWebGL2) shadowTilt(); // see glShadow
     const scene = new THREE.Scene(), root = new THREE.Group(); root.scale.x = -1; scene.add(root); // the app's axes are left-handed; mirroring x lets three's camera see them unflipped
     const parts = {}; ['stat', 'fix', 'figs', 'cam', 'heat', 'env', 'ghost', 'grid'].forEach(k => { parts[k] = new THREE.Group(); root.add(parts[k]); });
     const cam = new THREE.Camera(); cam.matrixAutoUpdate = false;
@@ -2679,18 +2680,39 @@ function glBackdrop(g) {
       const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(it.cr, 1), leaf[it.tint]); cr.scale.y = 1.25; cr.position.set(it.x, it.h * 0.5 + it.cr * 0.9, it.z); cr.receiveShadow = true; g.add(cr); }
   }
 }
+// the engine's soft-shadow filter, told how the surface itself leans away from the light: each tap of a wide blur is compared with the surface's own depth
+// at that tap, so a wall or a paper backdrop lit from the side gets no stripes, and the bias can stay small enough for shadows to touch what throws them.
+// A wide blur takes its taps on a disc turned from pixel to pixel: an even penumbra in place of a row of faint copies of the edge
+function shadowTilt() { const C = THREE.ShaderChunk, k = 'shadowmap_pars_fragment', t = C[k], i = t.indexOf('float getShadow('), a = t.indexOf('#if defined( SHADOWMAP_TYPE_PCF )', i), b = t.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )', a);
+  if (i < 0 || a < 0 || b < 0 || t.includes('tiltAt')) return;
+  C[k] = t.slice(0, i) + 'float tiltAt( vec2 o, vec2 tilt, float most ) { return max( min( dot( o, tilt ), 0.0 ), - most ); }\n' + t.slice(i, a).replace('shadowCoord.z += shadowBias;', `vec3 sdx = dFdx( shadowCoord.xyz ), sdy = dFdy( shadowCoord.xyz ); float sdt = sdx.x * sdy.y - sdx.y * sdy.x, most = 0.09 / ( shadowCoord.w * shadowCoord.w );
+    vec2 tilt = abs( sdt ) > 1e-16 ? vec2( sdy.y * sdx.z - sdx.y * sdy.z, sdx.x * sdy.z - sdy.x * sdx.z ) / sdt : vec2( 0.0 ); shadowCoord.z += shadowBias - min( 0.5 * dot( abs( tilt ), 1.0 / shadowMapSize ), most );`)
+    + t.slice(a, b).replace('vec2 texelSize = vec2( 1.0 ) / shadowMapSize;', `vec2 texelSize = vec2( 1.0 ) / shadowMapSize;
+      if ( shadowRadius > 1.5 ) { float turn = 6.2831853 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ); shadow = 0.0;
+        for ( int i = 0; i < 20; i ++ ) { float th = float( i ) * 2.39996323 + turn; vec2 o = vec2( cos( th ), sin( th ) ) * sqrt( ( float( i ) + 0.5 ) / 20.0 ) * shadowRadius * texelSize; shadow += texture2DCompare( shadowMap, shadowCoord.xy + o, shadowCoord.z + tiltAt( o, tilt, most ) ); }
+        return shadow / 20.0; }`).replace(/shadowCoord\.xy \+ (vec2\( \w+(?:\.0)?, \w+(?:\.0)? \)), shadowCoord\.z/g, 'shadowCoord.xy + $1, shadowCoord.z + tiltAt( $1, tilt, most )')
+    + t.slice(b).replace('vec2 offset = vec2( - 1, 1 ) * shadowRadius * texelSize.y;', `vec3 pn = cross( dFdx( lightToPosition ), dFdy( lightToPosition ) ), pu = normalize( cross( bd3D, abs( bd3D.y ) > 0.9 ? vec3( 1.0, 0.0, 0.0 ) : vec3( 0.0, 1.0, 0.0 ) ) ), pv = cross( bd3D, pu );
+      float plen = length( lightToPosition ), pd = dot( pn, lightToPosition ), pturn = 6.2831853 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ), psum = 0.0;
+      for ( int i = 0; i < 16; i ++ ) { float th = float( i ) * 2.39996323 + pturn, pr = sqrt( ( float( i ) + 0.5 ) / 16.0 ) * shadowRadius * 2.0 / shadowMapSize.x; vec3 dir = normalize( bd3D + ( pu * cos( th ) + pv * sin( th ) ) * pr );
+        float dn = dot( pn, dir ), at = abs( dn ) > 1e-12 ? clamp( pd / dn, plen - 0.6, plen ) : plen; psum += texture2DCompare( shadowMap, cubeToUV( dir, texelSize.y ), ( at - shadowCameraNear ) / ( shadowCameraFar - shadowCameraNear ) + shadowBias ); }
+      return psum / 16.0;
+      vec2 offset = vec2( 0.0 );`); }
 // fixtures with their real light: SpotLight / PointLight in candela, soft shadow radius from the source size
 function glBuildFixtures(L) {
   const g = gl.parts.fix; clearGroup(g); gl.lights = []; gl.glows = [];
   // a gobo needs the light's shadow map to project through, so gobo spots always cast
   const goboOn = li => FIX(li.l.fx).gobo && (li.l.gobo || 'win') !== 'none';
-  const casters = new Set(L.lights.filter(li => !li.omni).sort((a, b) => goboOn(b) - goboOn(a) || b.I0 - a.I0).slice(0, small() ? 3 : 4).map(li => li.l.id));
+  // what throws shadows: the strongest lamps, one that shines all round among them if there is any (a second when there is room), four maps in all, three on a phone
+  const spots = L.lights.filter(li => !li.omni).sort((a, b) => goboOn(b) - goboOn(a) || b.I0 - a.I0), bulbs = L.lights.filter(li => li.omni && li.I0 > 0).sort((a, b) => b.I0 - a.I0), most = small() ? 3 : 4;
+  const round = bulbs.slice(0, small() ? 1 : clamp(most - spots.length, 1, 2)), casters = new Set([...round, ...spots.slice(0, most - round.length)].map(li => li.l.id));
   L.lights.forEach(li => {
     if (typeof gearWith === 'function') gearWith(() => fixtureFaces(li), g, false); else glMeshes(fixtureFaces(li), false).forEach(m => g.add(m));
     const P = li.P, size = li.size; let lt;
-    if (li.omni) lt = new THREE.PointLight(0xffffff, li.I0, 0, 2);
-    else { lt = new THREE.SpotLight(0xffffff, li.I0, 0, Math.min(li.fld, 1.55), clamp(1 - li.a / li.fld, 0, 1), 2); lt.target.position.set(P.x + li.D.x, P.y + li.D.y, P.z + li.D.z); g.add(lt.target);
-      if (casters.has(li.l.id)) { lt.castShadow = true; const ms = small() ? 512 : 1024; lt.shadow.mapSize.set(ms, ms); lt.shadow.radius = 1 + size * 7; lt.shadow.bias = -0.0004; lt.shadow.normalBias = 0.018 + 0.005 * lt.shadow.radius; /* a wide soft shadow is sampled further out, and needs more room or flat sides get stripes */ lt.shadow.camera.near = 0.15; lt.shadow.camera.far = 45;
+    if (li.omni) { lt = new THREE.PointLight(0xffffff, li.I0, 0, 2);
+      if (casters.has(li.l.id)) { lt.castShadow = true; const ms = small() ? 256 : 512; lt.shadow.mapSize.set(ms, ms); lt.shadow.radius = clamp(size * 0.021 * ms, 1, 12); lt.shadow.bias = -0.0002; lt.shadow.normalBias = 0.015;
+        lt.shadow.camera.near = Math.max(0.32, size / 2 + 0.12); lt.shadow.camera.far = 45; } } // its own shade, bulb and holder stand nearer than that and are left out
+    else { lt = new THREE.SpotLight(0xffffff, li.I0, 0, li.fld, clamp(1 - li.a / li.fld, 0, 1), 2); lt.target.position.set(P.x + li.D.x, P.y + li.D.y, P.z + li.D.z); g.add(lt.target);
+      if (casters.has(li.l.id)) { lt.castShadow = true; const ms = small() ? 512 : 1024; lt.shadow.mapSize.set(ms, ms); /* as soft as the source is large: about 4 cm to each side for every metre of a 90 cm source, whatever the cone and the map */ lt.shadow.radius = clamp(size * 0.042 * ms / (2 * Math.tan(li.fld)), 1, 12); lt.shadow.bias = -0.0002; lt.shadow.normalBias = 0.015; lt.shadow.camera.near = 0.15; lt.shadow.camera.far = 45;
         if (goboOn(li)) { lt.map = goboTex(li.l.gobo || 'win'); lt.shadow.radius = 1.5; } } }
     lt.position.set(P.x, P.y, P.z); g.add(lt); gl.lights.push(lt);
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: gl.glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
@@ -6431,7 +6453,7 @@ const SET_PRESETS = [
     lights: [], shot: { size: 'FS', ff: 35, A: { x: 0, z: 2.0, face: 180 } } },
   { k: 'studio', name: '촬영 스튜디오', desc: '배경지 · 3점 조명 · 모니터 카트', tod: 'studio', ie: 'INT', bg: 'none',
     props: [pP('backdrop', 0, 1.8, 180), pP('cstand', -2.2, 1.0), pP('cstand', 2.4, 1.2), pP('apple', 0.4, 0.6), pP('director', -2.6, -2.4, 30), pP('monitorcart', 2.4, -2.4, 330)],
-    lights: [pKEY(-2.0, -1.4, { fx: 'cob300', mod: 'dome', dim: 0.4 }), pKEY(2.2, -1.2, { fx: 'panel1x1', role: 'fill', dim: 0.45 }), pKEY(1.2, 2.2, { fx: 'cob120', mod: 'refl', role: 'back', y: 2.5, dim: 0.4 })], shot: { size: 'FS', ff: 35, A: { x: 0, z: 0.3, face: 180 } } },
+    lights: [pKEY(-2.0, -1.4, { fx: 'cob300', mod: 'dome', dim: 0.4 }), pKEY(2.2, -1.2, { fx: 'panel1x1', role: 'fill', dim: 0.45 }), pKEY(1.9, 1.5, { fx: 'cob120', mod: 'refl', role: 'back', y: 2.5, dim: 0.4 })], shot: { size: 'FS', ff: 35, A: { x: 0, z: 0.3, face: 180 } } },
   { k: 'stage', name: '공연 무대', desc: '드럼 · 앰프 · 스피커 · 컬러 조명', tod: 'studio', dn: 'NIGHT', ie: 'INT', bg: 'none',
     props: [pP('drums', 0, 2.6, 180), pP('micstand', 0.5, -0.35, 200), pP('amp', 1.7, 1.4, 200), pP('speaker', -2.6, 0.6, 150), pP('speaker', 2.6, 0.6, 210), pP('synth', -1.8, 1.6, 160)],
     lights: [pL('skypanel', -2.3, 2.9, 1.5, { mod: 'grid', track: 'A', dim: 0.4, cmode: 'rgb', hue: 300, sat: 90 }), pL('skypanel', 2.3, 2.9, 1.5, { mod: 'grid', track: 'A', dim: 0.4, cmode: 'rgb', hue: 200, sat: 90 }),
@@ -6442,19 +6464,16 @@ function presetSet(pr) { const set = { env: 'studio', room: pr.room ? { py: pr.r
     props: (pr.floor ? [pP('floor', 0, 0, 0, { sx: Math.sqrt(pr.room[0] * PY), sd: Math.sqrt(pr.room[0] * PY), mat: pr.floor }), ...pr.props] : pr.props).map((o, i) => ({ id: 'P' + (i + 1), fin: 'white', ...o })), lights: pr.lights.map((l, i) => ({ id: 'L' + (i + 1), track: null, pan: 0, tilt: -20, mod: modsFor(FIX(l.fx))[0], ...l })) };
   if (set.room) set.lights.forEach(l => { l.y = Math.min(l.y, set.room.h - 0.12); }); /* a light hung above a low ceiling would be shut out by it */
   if (pr.tod === 'studio') { set.sun.on = false; set.env = 'studio'; } else skyOnly(set, pr.tod); return set; }
-/* a new scene should never open blown out or black: after metering the face, the whole frame is checked and the exposure moved a stop at a time
-   (ND first, then the stop, then ISO) until almost nothing clips, letting the face go at most about 2 stops off. A step down is kept only if it brings
-   part of the white back: a window in the picture is many stops over, stays white either way, and would only drag the face into the dark */
-function frameClip(s) { const cv = document.createElement('canvas'); cv.width = 160; cv.height = 90; const ctx = cv.getContext('2d');
-  renderShot(ctx, 160, 90, s, { labels: false, lit: true, slot: 'thumb' }); const px = ctx.getImageData(0, 0, 160, 90).data; let bl = 0, bk = 0, n = 0;
-  for (let i = 0; i < px.length; i += 8, n++) { const y = px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11; if (y > 245) bl++; else if (y < 14) bk++; } return { bl: bl / n, bk: bk / n }; }
-function nudgeExposure(s, dir) { const nd = s.nd || 0, iso = s.iso || 800, st = stopsFor(s);
-  if (dir > 0) { if (nd < 7) { s.nd = nd + 1; return true; } const nx = st.filter(x => x > s.N * 1.3); if (nx.length) { s.N = Math.min(...nx); return true; }
-    const lo = isoNear(iso / 2); if (lo < iso) { s.iso = lo; return true; } return false; }
-  if (nd > 0) { s.nd = nd - 1; return true; } const pv = st.filter(x => x < s.N / 1.3); if (pv.length) { s.N = Math.max(...pv); return true; }
-  const hi = isoNear(iso * 2); if (hi > iso) { s.iso = hi; return true; } return false; }
-function fitFrame(s) { try { for (let i = 0; i < 6; i++) { const c = frameClip(s), ev = faceLight(s).ev;
-    if (c.bl > 0.06 && ev > -1) { const was = { nd: s.nd, N: s.N, iso: s.iso }; if (!nudgeExposure(s, 1)) break; if (frameClip(s).bl > c.bl * 0.7) { Object.assign(s, was); break; } } else if (c.bk > 0.5 && c.bl < 0.02 && ev < 2) { if (!nudgeExposure(s, -1)) break; } else break; } } catch (e) {} }
+/* a new scene should never open blown out: after metering the face, the whole frame is checked and the exposure taken down a stop at a time (ND first,
+   then the stop, then ISO) for as long as that brings part of the white back. A window in the picture is many stops over, stays white either way, and
+   would only drag the face into the dark. A black surround does not open the lens: on a dark stage the face decides */
+function frameBlown(s) { const cv = document.createElement('canvas'); cv.width = 160; cv.height = 90; const ctx = cv.getContext('2d');
+  renderShot(ctx, 160, 90, s, { labels: false, lit: true, slot: 'thumb' }); const px = ctx.getImageData(0, 0, 160, 90).data; let bl = 0, n = 0;
+  for (let i = 0; i < px.length; i += 8, n++) if (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11 > 245) bl++; return bl / n; }
+function stopDown(s) { const nd = s.nd || 0, iso = s.iso || 800; if (nd < 7) { s.nd = nd + 1; return true; } const nx = stopsFor(s).filter(x => x > s.N * 1.3); if (nx.length) { s.N = Math.min(...nx); return true; }
+  const lo = isoNear(iso / 2); if (lo < iso) { s.iso = lo; return true; } return false; }
+function fitFrame(s) { try { for (let i = 0; i < 6; i++) { const bl = frameBlown(s); if (bl <= 0.06 || faceLight(s).ev <= -1) break;
+    const was = { nd: s.nd, N: s.N, iso: s.iso }; if (!stopDown(s)) break; if (frameBlown(s) > bl * 0.7) { Object.assign(s, was); break; } } } catch (e) {} }
 function newProject(title, kind) {
   const pr = typeof kind === 'string' && kind.startsWith('set:') && SET_PRESETS.find(x => 'set:' + x.k === kind);
   if (pr) return newFromPreset(pr, title);

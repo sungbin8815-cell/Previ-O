@@ -1188,7 +1188,7 @@ const TEMPLATES = {
   ad: { name: '광고', desc: '스튜디오 배경지 · 3점 조명 · 제품 테이블', meta: { sceneNo: '1', location: '스튜디오', ie: 'INT', dn: 'DAY' },
     set: () => ({ env: 'studio', room: null, sun: { on: false, month: 10, hour: 12, north: 0, wx: 'clear' }, bg: 'none',
       lights: [{ id: 'L1', fx: 'cob300', mod: 'dome', role: 'key', x: -2.0, y: 2.2, z: -1.6, track: 'A', dim: 0.45 }, { id: 'L2', fx: 'panel1x1', mod: 'open', role: 'fill', x: 2.2, y: 1.8, z: -1.4, track: 'A', dim: 0.45 },
-        { id: 'L3', fx: 'cob120', mod: 'refl', role: 'back', x: 1.2, y: 2.5, z: 2.0, track: 'A', dim: 0.4 }],
+        { id: 'L3', fx: 'cob120', mod: 'refl', role: 'back', x: 2.1, y: 2.5, z: 1.0, track: 'A', dim: 0.4 }],
       props: [{ id: 'P1', type: 'backdrop', x: 0, z: 1.7, yaw: 180 }, { id: 'P2', type: 'table', x: 0, z: -0.75, yaw: 0 }] }),
     shots: () => [placeShot({ size: 'MLS', eye: true, elev: 0, ff: 40, az: 180, aim: 'A', N: 4, dur: 4, A: solo, B: noB, action: '스튜디오. 모델이 제품 뒤에 선다.' }),
       placeShot({ size: 'MS', eye: true, elev: 0, ff: 50, az: 200, aim: 'A', N: 2.8, dur: 3, A: solo, B: noB, action: '제품을 들어 보인다.' }),
