@@ -82,14 +82,14 @@ test('delete asks twice', { timeout: 180_000 }, async () => {
 
 test('the tutorial: one row on the home starts it, ✕ puts it away, and it goes on where it stood', { timeout: 240_000 }, async () => {
   const { p, errs } = await home(1); const plate = () => p.evaluate(() => $('#coach').hidden ? null : $('#coachN').textContent.trim());
-  await p.click('#mcTut'); await p.waitForTimeout(2200); const first = await plate(); assert.ok(first, 'the first step stands'); assert.equal(await p.evaluate(() => $('#startScreen').hidden), true);
+  await p.click('#mcTut'); await p.waitForFunction(() => !$('#coach').hidden, null, { timeout: 20_000 }); await p.waitForTimeout(300); const first = await plate(); assert.ok(first, 'the first step stands'); assert.equal(await p.evaluate(() => $('#startScreen').hidden), true);
   await p.click('#coachSkip'); await p.waitForTimeout(500); const second = await plate(); assert.notEqual(second, first, 'a step can be skipped');
   await p.click('#coachEnd'); await p.waitForTimeout(300); assert.equal(await plate(), null); assert.match(await p.evaluate(() => $('#toast').innerText), /이어 할 수 있어요/);
   assert.deepEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('previo.tutpause')).i), 1);
   // kept over a reload; the app menu offers to go on
   await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => $('#tourBtn').click()); await p.waitForTimeout(400);
   assert.match(await p.textContent('#questGo'), /^이어 하기 · 1장 2단계$/); assert.equal(await p.evaluate(() => $('#tutRestart').hidden), false);
-  await p.click('#questGo'); await p.waitForTimeout(2200); assert.equal(await plate(), second, 'the same step'); assert.equal(await p.evaluate(() => $('#questCard').hidden), true); assert.deepEqual(errs, []);
+  await p.click('#questGo'); await p.waitForFunction(() => !$('#coach').hidden, null, { timeout: 20_000 }); await p.waitForTimeout(300); assert.equal(await plate(), second, 'the same step'); assert.equal(await p.evaluate(() => $('#questCard').hidden), true); assert.deepEqual(errs, []);
 });
 
 test('whoever finished the old nine chapters has finished the new ones', { timeout: 180_000 }, async () => {

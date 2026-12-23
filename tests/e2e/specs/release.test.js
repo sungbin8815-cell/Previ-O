@@ -80,7 +80,8 @@ test('only the sky and the ground in view are fetched', { timeout: 180_000 }, as
 test('the second visit works without a network', { timeout: 180_000 }, async () => {
   const { b, p, errs } = await open({ sw: true, viewport: { width: 390, height: 780 } }); after(() => { cut(false); return b.close(); });
   let last = Date.now(); p.on('request', () => { last = Date.now(); });
-  await p.click('[data-uimode="simple"]'); await p.evaluate(() => newProject('거실', 'set:living')); await p.waitForTimeout(4000); while (Date.now() - last < 2500) await p.waitForTimeout(300); // until the last picture of the set is here
+  await p.click('[data-uimode="simple"]'); await p.evaluate(() => newProject('거실', 'set:living')); await p.waitForTimeout(4000); const kept = re => p.evaluate(async re => { for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) if (new RegExp(re).test(r.url)) return true; return false; }, re);
+  for (let i = 0; i < 80 && !((await kept('/env/sky_')) && (await kept('/env/ground_.*_n')) && Date.now() - last > 2500); i++) await p.waitForTimeout(400); // until the last picture of the set is here
   assert.equal(await p.evaluate(async () => !!(await caches.match('./app/main.js', { ignoreSearch: true }))), true);
   cut(true); const lost = []; p.on('requestfailed', r => lost.push(r.url().replace(/^.*?localhost:\d+/, ''))); await p.reload(); await p.waitForTimeout(3000);
   await p.waitForTimeout(3000); assert.deepEqual(await p.evaluate(() => [document.querySelector('#startScreen').hidden, state.title, !!gl]), [true, '거실', true], 'the project opens again'); assert.ok(await mean(p, '#world') > 12, 'the set is drawn');

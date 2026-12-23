@@ -1,0 +1,80 @@
+// The picture itself: light, shadow, glass, sky and scenery drawn the way they behave on a set.
+const { test, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { open } = require('../lib/harness');
+const { blank } = require('../lib/start');
+const { pic } = require('../lib/pic');
+const start = async (pro = true, o = { viewport: { width: 900, height: 640 } }) => { const r = await open(o); after(() => r.b.close()); await blank(r.p, pro); await r.p.evaluate(() => { startSt.off = true; startRender(); }); await pic(r.p); await r.p.waitForTimeout(800); return r; };
+const near = (a, b, d, m) => assert.ok(Math.abs(a - b) <= d, `${m || ''} ${a} ≈ ${b} ±${d}`);
+
+test('a bulb over a table: the floor under the table is in its shadow, and so is what stands behind a person', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start();
+  const r = await p.evaluate(async () => { state.set.room = { py: 8, h: 2.6, fin: 'dark' }; state.set.bg = 'none'; state.set.sun.on = false; state.set.env = 'studio'; state.set.props = [{ id: 't1', type: 'table', x: 0, z: 0, yaw: 0, fin: 'white' }]; const s = cur(); s.A.x = 1.6; s.A.z = 1.6; s.B && (s.B.on = false);
+    s.lights = [{ id: 'l1', fx: 'bulb100', x: 0, y: 2.2, z: 0, dim: 1 }]; propDirty(); changed(true); T.look({ x: 0, y: 0.35, z: -2.3 }, { x: 0, y: 0.05, z: 0 }, 24); fitExposure(s); renderAll(); await T.wait(900);
+    const bulb = () => gl.lights.find(l => l.isPointLight), on = T.shot(), cast = bulb().castShadow; bulb().castShadow = false; gl.R.shadowMap.needsUpdate = true; const off = T.shot(); bulb().castShadow = true; gl.R.shadowMap.needsUpdate = true;
+    const under = [0.42, 0.52, 0.58, 0.6]; return { cast, on: T.lum(on, ...under), off: T.lum(off, ...under), size: gl.R.capabilities.maxTextures }; });
+  assert.equal(r.cast, true); assert.ok(r.on < r.off * 0.7, `under the table ${r.on.toFixed(0)}, without its shadow ${r.off.toFixed(0)}`); assert.deepEqual(errs, []);
+});
+
+test('a large soft source from the side leaves no stripes on a paper backdrop', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start();
+  const r = await p.evaluate(async () => { newProject('광고', 'ad'); await T.wait(1500); const d = T.shot(state.shots[2], 960, 540), W = 960, row = y => Array.from({ length: 200 }, (_, i) => { const k = (y * W + 700 + i) * 4; return 0.3 * d.data[k] + 0.59 * d.data[k + 1] + 0.11 * d.data[k + 2]; });
+    // what is left of a row after its own slow change: a stripe pattern would stay
+    const rough = v => { let m = 0; for (let i = 8; i < v.length - 8; i++) { let a = 0; for (let j = -8; j <= 8; j++) a += v[i + j]; m += Math.abs(v[i] - a / 17); } return m / (v.length - 16); }; return [150, 200, 250].map(y => +rough(row(y)).toFixed(2)); });
+  assert.ok(r.every(v => v < 0.8), r.join()); assert.deepEqual(errs, []);
+});
+
+test('shadows drawn on demand are the ones a fresh drawing gives, whatever moved', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start();
+  const r = await p.evaluate(async () => { newProject('카페', 'set:cafe'); await T.wait(2500); const o = {}, s = cur(), both = k => { const a = T.shot(), w = T.world(); gl.R.shadowMap.needsUpdate = true; const b = T.shot(); gl.R.shadowMap.needsUpdate = true; o[k] = T.diff(a, b) + T.diff(w, T.world()); };
+    both('start'); s.A.x += 0.4; both('person'); const L = shotLights(s)[0]; L.x += 0.8; both('light'); L.dim = 0.4; both('dimmer'); state.set.props[0].x += 0.5; both('furniture'); setTod(state.set, 'golden'); both('sun'); s.cam.x += 0.5; both('camera'); return o; });
+  assert.deepEqual(r, { start: 0, person: 0, light: 0, dimmer: 0, furniture: 0, sun: 0, camera: 0 }); assert.deepEqual(errs, []);
+});
+
+test('the trees of every backdrop keep their leaves, in front of a house too', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start();
+  const r = await p.evaluate(async () => { const o = {}; for (const [bg, least] of [['street', 0.08], ['city', 0.06], ['forest', 0.4], ['mountain', 0.25]]) { state.set.bg = bg; propDirty(); renderAll(); await T.wait(1500); const s = cur(); s.cam.y = 1.6; s.cam.tilt = 6; const d = T.shot(); let n = 0;
+    for (let i = 0; i < d.data.length; i += 4) if (d.data[i + 1] > d.data[i] + 6 && d.data[i + 1] > d.data[i + 2] + 10) n++; n /= 320 * 180; if (n < least) o[bg] = +n.toFixed(3); } return o; });
+  assert.deepEqual(r, {}, 'share of green in the picture'); assert.deepEqual(errs, []);
+});
+
+test('no sun in a room without a window; the wall taken away for the 3D view still blocks the light', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start();
+  const r = await p.evaluate(async () => { state.set.room = { py: 10, h: 2.6, fin: 'white' }; state.set.props = []; state.set.sun = { on: true, month: 6, hour: 15, north: 0, wx: 'clear' }; const s = cur(); s.lights = [{ id: 'l1', fx: 'china', x: 0, y: 2, z: 0.6, dim: 0.5 }]; s.A.x = 0; s.A.z = 0.5; T.look({ x: 0, y: 1.5, z: -2.2 }, { x: 0, y: 0.8, z: 1 }, 18); propDirty(); changed(true); fitExposure(s); setMode('3d'); renderAll(); await T.wait(700);
+    const shot = () => T.shot(), day = shot(), wDay = T.world(); state.set.sun.on = false; const dark = shot(), wDark = T.world(); return { shot: T.diff(day, dark), rooms: Math.abs(T.lum(wDay, 0.4, 0.45, 0.6, 0.6) - T.lum(wDark, 0.4, 0.45, 0.6, 0.6)) }; });
+  assert.ok(r.shot < 60, `${r.shot} pixels of a closed room change with the sun`); assert.ok(r.rooms < 6, `the opened room changes by ${r.rooms}`); assert.deepEqual(errs, []);
+});
+
+test('a window: clear glass, darker outside than in at night, brighter than the room by day', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(false);
+  const r = await p.evaluate(async () => { const o = {}; newProject('거실', 'set:living'); await T.wait(2200); const w = state.set.props.find(x => /win/.test(x.type)), s = cur(), n = { x: -Math.sin((w.yaw || 0) * DEG), z: Math.cos((w.yaw || 0) * DEG) }; // stand in the room and look at the window
+    const c = { x: 0, z: 0 }, d = Math.hypot(w.x, w.z) || 1, at = { x: w.x * (1 - 1.8 / d), z: w.z * (1 - 1.8 / d) }; s.A.x = c.x + 2.0 * Math.sign(-w.x || 1); s.A.z = at.z; T.look({ ...at, y: 1.5 }, { x: w.x, y: 1.5, z: w.z }, 35);
+    for (const t of ['noon', 'night']) { document.querySelector(`#todSeg [data-tod="${t}"]`).click(); await T.wait(900); const s2 = cur(), sh = T.shot(s2, 480, 270); o[t] = { pane: T.lum(sh, 0.44, 0.3, 0.48, 0.42), wall: T.lum(sh, 0.02, 0.2, 0.1, 0.5) }; }
+    const g = gl.mats.glass; o.glass = !!g && g.transparent && g.opacity <= 0.3; return o; });
+  assert.equal(r.glass, true); assert.ok(r.noon.pane > r.noon.wall + 10, `by day the window ${r.noon.pane.toFixed(0)}, the wall ${r.noon.wall.toFixed(0)}`); assert.ok(r.night.pane < r.night.wall - 20, `at night the window ${r.night.pane.toFixed(0)}, the wall ${r.night.wall.toFixed(0)}`); assert.deepEqual(errs, []);
+});
+
+test('outdoors after a room the sky is there again; the 3D view sets a room on a dark stage, the lens does not', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start();
+  const r = await p.evaluate(async () => { newProject('거실', 'set:living'); await T.wait(1500); setMode('3d'); viewer.dist *= 2.4; const room = T.lum(T.world(), 0.02, 0.02, 0.12, 0.12); /* from far enough to see past the room */ newProject('공원', 'set:park'); await T.wait(2000); const s = cur(); s.cam.tilt = 14; return { room, sky: T.lum(T.shot(s), 0.05, 0.02, 0.95, 0.12) }; });
+  assert.ok(r.room < 40, `round a room ${r.room}`); assert.ok(r.sky > 110, `the sky through the lens ${r.sky}`); assert.deepEqual(errs, []);
+});
+
+test('간편: a night outdoors stays dark until a lamp stands there; a new time of day starts from a normal exposure and base ISO', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(false);
+  const r = await p.evaluate(async () => { const o = {}, tod = async t => { document.querySelector(`#todSeg [data-tod="${t}"]`).click(); await T.wait(500); }, ev = () => +faceLight(cur()).ev.toFixed(2); newProject('공원', 'set:park'); await T.wait(1200); await tod('night'); o.night = ev(); o.wb = cur().wb;
+    const s = cur(), k = afKey(s), l = { id: mkId(), fx: 'cob300', x: s[k].x + 1.6, y: 2.6, z: s[k].z - 1.8, dim: 1 }; aimLight(l, s, k); s.lights.push(l); changed(true, true); await T.wait(500); o.lamp = ev(); await tod('noon'); o.noon = ev(); o.iso = cur().iso; o.base = isoInfo().native[0]; o.wbDay = cur().wb || 5600; return o; });
+  near(r.night, -2.5, 0.4, 'night'); near(r.lamp, 0, 0.4, 'with a lamp'); near(r.noon, 0, 0.4, 'noon'); assert.equal(r.iso, r.base); assert.deepEqual([r.wb, r.wbDay], [3400, 5600]); assert.deepEqual(errs, []);
+});
+
+test('every ready-made set opens with a support that can hold the shot and the face exposed, and again the same after another set', { timeout: 240_000 }, async () => {
+  const { p, errs } = await start(false, { device: 'iPhone 13' });
+  const r = await p.evaluate(async () => { const run = async () => { const o = {}; for (const x of SET_PRESETS) { newProject(null, 'set:' + x.k); await T.wait(350); const s = cur(), e = autoRig(s); o[x.k] = [s.nd, s.N, s.iso, +faceLight(s).ev.toFixed(1), !!(e && e.ok)].join('/'); } return o; }; const a = await run(), z = await run(); return { a, same: Object.keys(a).filter(k => a[k] !== z[k]) }; });
+  assert.deepEqual(r.same, []); for (const [k, v] of Object.entries(r.a)) { const [, , , ev, ok] = v.split('/'); assert.equal(ok, 'true', `${k}: no support fits`); near(+ev, 0, 0.35, k); } assert.deepEqual(errs, []);
+});
+
+test('people take and throw shadows with every part of their body', { timeout: 120_000 }, async () => {
+  const { p } = await start();
+  const r = await p.evaluate(() => { const o = { n: 0, take: 0, cast: 0 }; gl.parts.figs.traverse(m => { if (!m.isMesh) return; m.geometry.computeBoundingSphere(); if (m.geometry.boundingSphere.radius < 0.06) return; o.n++; if (m.receiveShadow) o.take++; if (m.castShadow) o.cast++; }); return o; });
+  assert.ok(r.n > 0); assert.equal(r.take, r.n); assert.equal(r.cast, r.n);
+});

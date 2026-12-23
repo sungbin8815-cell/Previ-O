@@ -138,7 +138,7 @@ html.simple .vfbox .hud.b{display:none}
 @media (max-width:520px){ .jgrid{grid-template-columns:84px minmax(0,1fr)} .bodymap{width:84px} }
 /* upright phones: 샷 and 스토리보드 live in the top bar; the bottom bar keeps the tools */
 /* phones: five fixed tabs, the same as the computer's panels (카메라 · 조명 · 세트 · 인물 · 샷); the board is on the top bar, everything else in ☰ */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){ #rail #navBoard,#rail .ax-host[data-for="navBoard"]{display:none!important} }
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){ #rail #navBoard,#rail .ax-host[data-for="navBoard"]{display:none!important} }
 .posebar .psep{flex:none;width:1px;margin:6px 4px;background:var(--line)}
 .posebar button[aria-pressed="true"]{background:var(--on);color:#111}
 .sunedit{border-color:#FFC24A}
@@ -244,10 +244,10 @@ html.simple .vfbox .hud.b{display:none}
 .card.add:hover{border-color:var(--on);}
 .sortable-ghost{opacity:.35}
 .stools{display:flex;gap:8px;flex:none}
-/* tablet upright with a panel open: the strip column is narrow, so the shot cards get a line of their own under the tools */
-@media (min-width:720px) and (max-width:999px) and (min-height:521px){ .app.paneon .shots{flex-wrap:wrap;row-gap:4px} .app.paneon .shots .strip{order:9;flex:1 0 100%} .app.paneon .pip{bottom:58px} }
+/* a small window with a panel open: the strip column is narrow, so the shot cards get a line of their own under the tools (a tablet held upright has the phone's layout) */
+@media (min-width:720px) and (max-width:999px) and (orientation:landscape) and (min-height:521px){ .app.paneon .shots{flex-wrap:wrap;row-gap:4px} .app.paneon .shots .strip{order:9;flex:1 0 100%} }
 .stools .addb{font-weight:700;white-space:nowrap}
-@media (max-width:719px),(max-height:520px){ .card.add{display:none} }
+@media (max-width:999px) and (orientation:portrait),(max-width:719px),(max-height:520px){ .card.add{display:none} }
 /* board */
 .boardov{grid-area:stage;z-index:15;overflow-y:auto;background:var(--paper)}
 .bhead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;padding:12px 20px;background:var(--paper)}
@@ -379,7 +379,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
 .chipi.pop{animation:pop .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.25)}100%{transform:scale(1)}}
 /* phone: stage on top, strip and tool bar along the bottom, tools open as a bottom sheet */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"bar" "stage" "shots" "rail"}
   .brand b,.vsep,.tag,.vtoggle .lab,#exportBtn .lab {display:none}
   .logo{width:28px;height:28px}
@@ -470,7 +470,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
 .app.boarding .bar{grid-column:1/-1}
 .app.boarding .boardov{grid-area:auto;grid-column:1/-1;grid-row:2/-1}
 /* upright phone: under the picture runs one band: the pad left, the guide buttons in the middle, the lever right (sizeViewPhone sets the heights) */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .vfbox .vf-tools{right:auto;left:50%;transform:translateX(-50%);gap:0;align-items:stretch}
   .vfbox .vf-tools button{width:auto;min-width:88px;min-height:44px;flex-direction:row;justify-content:flex-start;gap:8px;padding:0 12px;border:0;background:transparent;box-shadow:none;color:var(--ink2);font:500 14px var(--f-body)}
   .vfbox .vf-tools button svg{width:20px;height:20px}
@@ -503,14 +503,14 @@ input[type=range].hue{background:linear-gradient(90deg,#f00,#ff0 17%,#0f0 33%,#0
 }
 .ptab.editing .objlist{display:none}
 /* upright phones: the prompt sheet stacks — title and close on top, the two switches below, the tip above the buttons */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .aihead{flex-wrap:wrap;row-gap:4px} .aihead h2{flex:1 1 calc(100% - 64px);order:0} .aihead .xbtn{order:1} .aihead .seg{order:2} .aihead .seg button{white-space:nowrap}
   .airow{flex-wrap:wrap} .airow .mini{flex:1 1 100%} .airow .btn{flex:1}
   #aiText{font-size:var(--fs-1);line-height:1.45}
 }
 /* the prompt box is read-only, so the 16px anti-zoom rule for inputs on touch screens doesn't need to apply to it */
 textarea#aiText{font-size:var(--fs-1)!important}
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){ .aihead #aiKind{flex:1 1 100%;order:2} .aihead #aiLang{order:3} }
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){ .aihead #aiKind{flex:1 1 100%;order:2} .aihead #aiLang{order:3} }
 .axw{display:inline-block;font-style:normal;font-size:var(--fs-1);font-weight:700;color:#fff;background:var(--warn);border-radius:var(--r-2);padding:0 4px;margin-right:4px;line-height:1.5}
 .axstat{font-size:13px;line-height:1.4;color:var(--ink2)} .axstat.cross{color:var(--warn)}
 .swrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font:500 14px var(--f-body);color:var(--ink);cursor:pointer} .swrow small{margin-left:6px;font:400 13px var(--f-body);color:var(--ink2)}
@@ -529,7 +529,7 @@ textarea#aiText{font-size:var(--fs-1)!important}
 .app.boarding #kfBar{display:none}
 /* 15 moves: a compact grid of Korean names everywhere the panel is short */
 /* upright phone: on the row of the view switch, at its right end; one row lower while the first guide stands there. The small monitor makes room */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .ov-tc{top:0;right:0;left:auto;transform:none;max-width:none} #kfBar #kfSeg button,#playBtn{height:44px;min-height:44px} .ov-tc .kfhud{order:-1;padding:0 0 0 12px;max-width:112px}
   html.startlist .ov-tc{top:48px} html:not(.lite) .ov-tc{top:44px} html:not(.lite).startlist .ov-tc{top:88px} html:not(.lite) .stage[data-mode="mon"] .ov-tc{top:0;right:44px}
 }
@@ -563,7 +563,7 @@ textarea#aiText{font-size:var(--fs-1)!important}
 /* the frame reads clearly against the dimmed surround */
 .app.anim .vfbox canvas#view{box-shadow:0 0 0 2px var(--rec), 0 0 0 3px rgba(0,0,0,.55)} /* the red frame line of a rolling camera: only while the whole scene plays (user decision) */
 /* upright phones: compact shot cards — number, size and lens only — so five or more fit across */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .strip{gap:8px} .card{width:62px;padding:4px 4px;gap:4px;justify-content:center} .card canvas{display:none}
   .card .no{position:static;align-self:flex-start;background:var(--accent-soft,rgba(62,123,250,.18));color:var(--ink);font-size:var(--fs-1);line-height:16px;padding:0 4px}
   .card .grip{top:5px;right:4px;width:14px;height:14px;font-size:var(--fs-1);background:transparent;color:var(--muted)}
@@ -604,7 +604,7 @@ html:not(.simple) [data-simple]{display:none!important}
 .kh-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px 28px}
 .kh-cols p{margin:0 0 6px;font-size:14px;line-height:1.7;color:var(--ink2)} .kh-touch p b{display:inline-block;min-width:124px;color:var(--ink);font-weight:600}
 .kh-more{display:none;align-self:flex-start;min-height:44px;padding:0;border:0;background:none;color:var(--ink2);font:500 14px var(--f-body)} .kh-more::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 3px 8px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){ .kh-more{display:block} .keyhelp.all .kh-more::after{transform:rotate(225deg)} .keyhelp:not(.all) :is(#khKeys,.kh-foot),.kh-head span{display:none} .kh-box{padding:16px 20px} }
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){ .kh-more{display:block} .keyhelp.all .kh-more::after{transform:rotate(225deg)} .keyhelp:not(.all) :is(#khKeys,.kh-foot),.kh-head span{display:none} .kh-box{padding:16px 20px} }
 .keyhelp kbd,.kh-cols kbd{display:inline-block;min-width:22px;padding:1px 8px;margin-right:4px;border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--r-2);font:600 var(--fs-1) var(--f-mono);text-align:center;background:var(--soft);color:var(--ink)}
 .kh-head{display:flex;align-items:center;gap:12px} .kh-head span{font-size:var(--fs-2);color:var(--ink2)} .kh-head .xbtn{margin:-8px -12px -8px auto}
 .kh-foot{display:flex;justify-content:flex-end;gap:8px} .kh-foot .btn{min-height:40px;padding:0 20px}
@@ -651,7 +651,7 @@ html:not(.simple) [data-simple]{display:none!important}
 body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
 #propAdd .addgrid.thumbs button{cursor:grab}
 /* phones: an open panel gets its own space instead of covering the picture */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .app.docked[data-sheet="half"]{--sheeth:55%} .app.docked[data-sheet="full"]{--sheeth:55%} .app.docked[data-sheet="full"] .drawer{grid-row:2/4;z-index:20}
   .sheetgrip{display:block;position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:88px;height:44px;z-index:3;border:0;background:transparent;padding:0;cursor:ns-resize;touch-action:none} .sheetgrip span{display:block;width:40px;height:4px;margin:28px auto 0;border-radius:2px;background:var(--line-strong)} .app.docked .drawer .dh{padding-top:12px}
   .app.docked .drawer{position:relative;inset:auto;max-height:none;min-height:0;box-shadow:none;animation:none} }
@@ -810,7 +810,7 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
 @media (max-width:560px){ .fp-diff button small{display:none} }
 /* ---------- layout pass (2026-11-13): the 3D set gets the room. One row of controls at the top of the stage, one at the
    bottom, nothing else floating; a shorter bottom area; 44 px shot buttons. Phones only — tablets and desktops unchanged. ---------- */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   /* top row of the stage: view switch on the left, shot size / eye line on the right, lens line tucked under them */
   .ov-tl{top:0;left:0} .ov-tr{top:0;left:132px;right:44px;height:44px;max-width:none;flex-wrap:nowrap;position:absolute;align-items:center;gap:0;background:var(--plate)}
   .modeseg{padding:4px} .modeseg button{min-height:40px;padding:0 12px;font-size:var(--fs-2)}
@@ -833,7 +833,7 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
   .card .m{flex-direction:row;align-items:baseline;gap:4px;padding:0} .card .m b{font-size:var(--fs-2)} .card .m span{font-size:var(--fs-1)}
   .card .grip{display:none}
 }
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   /* tab bar: same five tools, less height */
   .rail button{padding:4px 0 4px;gap:4px;min-height:48px} .rail button svg{width:20px;height:20px}
 }
@@ -925,7 +925,7 @@ details.fold[open]{display:flex;flex-direction:column;gap:12px}
 /* phone-only navigation entries */
 .navx{display:none}
 /* phones: the rail is the five panel tabs along the bottom (drawn by the Astryx bridge); the questions ring sits in ☰ */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .rail button[data-pane]:not([data-pane="cam"]),.rail .questb{display:none!important}
   .vtoggle{display:none}
   .rail button svg,.rail .navx svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -933,27 +933,27 @@ details.fold[open]{display:flex;flex-direction:column;gap:12px}
   .rail .navx[aria-pressed="true"]{color:var(--ink);font-weight:600} .rail .navx[aria-pressed="true"] svg{stroke:var(--on)}
   .rail .navx[aria-expanded="true"]{color:var(--ink)}
 }
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .rail{padding:2px 8px calc(4px + env(safe-area-inset-bottom,0px))}
   #sceneMeta,.tag{display:none}
   .bar{gap:4px} .actions{gap:4px}
 }
 /* tablets and computers: a wide viewport, the inspector on the right at the width you drag it to, the shot timeline below */
-@media (min-width:720px) and (min-height:521px){
+@media (min-width:720px) and (orientation:landscape) and (min-height:521px),(min-width:1000px) and (min-height:521px){
   .drawer{width:var(--drawer-w,396px)}
   .dresize{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:3;touch-action:none}
   .dresize::after{content:"";position:absolute;left:3px;top:0;bottom:0;width:2px;background:transparent;transition:background .15s}
   .dresize:hover::after,.dresize.on::after,.dresize:focus-visible::after{background:var(--on)}
 }
-@media not ((min-width:720px) and (min-height:521px)){ .dresize{display:none} }
+@media (max-width:999px) and (orientation:portrait),(max-width:719px),(max-height:520px){ .dresize{display:none} }
 /* inspector tab panels sit flat on the panel surface (no card inside a card) */
 /* storyboard on phones keeps the tab bar, so 스토리보드 / 카메라 lead back to the set */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){ .app.boarding .rail{display:flex} .app.boarding .boardov{grid-column:1/-1;grid-row:2/3} }
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){ .app.boarding .rail{display:flex} .app.boarding .boardov{grid-column:1/-1;grid-row:2/3} }
 /* the phone tabs only exist on phones; tablets and computers keep every tool in the rail and 편집 / 보드 in the toolbar */
 .rail .navx{display:none}
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){ .rail .navx{display:flex} }
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){ .rail .navx{display:flex} }
 /* tablets and small laptops: labels give way before controls wrap */
-@media (min-width:720px) and (max-width:1180px) and (min-height:521px){
+@media (min-width:720px) and (max-width:1180px) and (orientation:landscape) and (min-height:521px),(min-width:1000px) and (max-width:1180px) and (min-height:521px){
   #camBar .fab .lab,.stools .btn .lab{display:none} #camBar .toolbar{flex-wrap:nowrap}
   .shots .sl{display:none}
 }
@@ -964,7 +964,7 @@ details.fold[open]{display:flex;flex-direction:column;gap:12px}
 .ebox.fold.shut{gap:0;padding-top:8px;padding-bottom:8px} .ebox.fold.shut > :not(h4){display:none!important}
 .ef select,.efi{border:0;background:var(--fill)}
 /* ---------- 3D workspace on phones: slimmer toolbar; the shot strip folds down to one line ---------- */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .bar{padding-top:4px;padding-bottom:4px;min-height:0}
   .title-in{padding-top:0;padding-bottom:0;line-height:1.25}
   .logo{width:28px;height:28px} .scene{gap:0}
@@ -1122,7 +1122,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .bar{background:var(--paper)}
 /* a phone's top bar: menu, the project's name on one line, undo, 내보내기. What is saved speaks up here only when saving failed;
    the time of the last save is at the foot of the ☰ menu */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .bar{min-height:52px;padding:0 8px 0 4px;gap:4px}
   .title-in{margin:0;padding:0 8px;font-size:16px}
   .bar .meta{padding-left:8px} .bar .meta:not(:has(.bad)),.bar #sceneMeta{display:none}
@@ -1348,10 +1348,11 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
 .app.docked .ctools button:disabled{color:var(--dim)}
 /* phones held upright: the panel is a small sheet over the bottom of the picture and the shot strip (the picture keeps its size).
    Everything of the panel is in it (tight tabs, then its own scroll); no half / full stages */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .app.docked,.app.docked[data-sheet]{grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"bar" "stage" "shots" "rail"}
   .app.docked .shots{display:flex}
-  .app.docked .drawer,.app.docked[data-sheet] .drawer{grid-row:2/4;grid-column:1/-1;align-self:end;height:min(200px,32%);z-index:20;border:0;border-radius:0;overflow:hidden;overflow:clip;}
+  @media (min-width:720px){ .app.docked{--sheet-h:360px} } /* a tablet held upright has the height for a taller sheet */
+  .app.docked .drawer,.app.docked[data-sheet] .drawer{grid-row:2/4;grid-column:1/-1;align-self:end;height:min(var(--sheet-h,200px),32%);z-index:20;border:0;border-radius:0;overflow:hidden;overflow:clip;}
   .app.docked[data-sheet="half"] .drawer,.app.docked[data-sheet="full"] .drawer{height:58%}
   /* the grip: a slim bar across the top of the sheet; tap or drag it to pull the sheet to half and back */
   .app.docked .sheetgrip{display:block;top:0;height:22px;width:120px;z-index:5;touch-action:none} .app.docked .sheetgrip span{margin:8px auto 0;width:36px}
@@ -1494,7 +1495,8 @@ html.scouting .rothint{display:none!important}
 .ov-bc .toolbar{gap:0;padding:0 4px} .toolbar .pname{padding:0 12px;font:600 14px/44px var(--f-body);color:var(--ink)} .toolbar .pstat{padding:0 12px 0 0;font:400 13px/44px var(--f-body);color:var(--ink2);white-space:nowrap} .toolbar .pstat.bad{color:var(--warn)} .ov-bc .tsep{display:none}
 /* what the shot is, in the corner of a single view: words on one plate, no boxes */
 #stageInfo > .chipi{height:44px;align-items:center;gap:6px;padding:0 10px;border:0;border-radius:0;background:none;box-shadow:none;font-size:13px} #stageInfo > .chipi b{font-size:14px} #stageInfo > .chipi.mono{font-size:13px}
-@media (min-width:1000px) and (min-height:560px){ .app:not(.vpm) .pip{top:64px;bottom:auto} .ov-tr{gap:0;flex-wrap:nowrap;background:var(--plate)} .fab.fsbtn{width:44px;height:44px;border:0;border-radius:0;background:var(--plate);box-shadow:none} .ov-tr{right:56px} }
+@media (min-width:720px) and (orientation:landscape) and (min-height:521px),(min-width:1000px) and (min-height:521px){ .app:not(.vpm) .pip{top:64px;bottom:auto} }
+@media (min-width:1000px) and (min-height:560px){ .ov-tr{gap:0;flex-wrap:nowrap;background:var(--plate)} .fab.fsbtn{width:44px;height:44px;border:0;border-radius:0;background:var(--plate);box-shadow:none} .ov-tr{right:56px} }
 @container stage (max-width:760px){ #stageInfo > .chipi.mono{display:none} }
 .xmenu,.toast,.guidemenu{background:var(--raise);color:var(--ink);border:0;border-radius:6px;box-shadow:var(--sh-float);backdrop-filter:none;-webkit-backdrop-filter:none}
 .btn{background:var(--fill);border:0;border-radius:6px;color:var(--ink)}
@@ -1520,7 +1522,7 @@ html.scouting .rothint{display:none!important}
 /* no boxes: templates, the mode choice and the new-project list are lines on the page, like a camera menu */
 
 /* phones follow the computer panels: flat sheet on the bar, hairlines, small type, the accent only as a thin mark */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .drawer .astryx-segmented-control-item{font-size:14px!important;font-weight:500!important;min-height:44px!important}
   .drawer .ptab{font-size:13px}
   #rail .ax-rail button{border-radius:0!important;background:transparent!important;color:var(--ink2)!important;font-weight:500!important}
@@ -1567,7 +1569,7 @@ html.scouting .rothint{display:none!important}
 #quickBar button[aria-pressed="true"]{color:var(--on);font-weight:600;background:linear-gradient(var(--on),var(--on)) 50% 100%/calc(100% - 10px) 2px no-repeat}
 
 /* call sheet and script-to-shots dialogs */
-.callsheet{max-width:920px;max-height:760px;overflow:hidden}
+.callsheet{overflow:hidden} @media (min-width:720px),(orientation:landscape) and (min-width:520px){ .callsheet{max-width:920px;max-height:760px} .questsheet{max-width:420px} .infosheet{max-width:480px} } /* upright on a phone the window fills the screen, like the others */
 .cform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;flex:none}
 .cform label{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-1);color:var(--muted);min-width:0}
 .cform .cfld{display:flex;align-items:center;min-width:0;font-size:var(--fs-2);color:var(--ink2)} .cform .cfn{flex:1;min-width:0}
@@ -1678,7 +1680,7 @@ html.scouting .rothint{display:none!important}
 #moves .chip b{display:none} /* the chips read in Korean; the English name stays in the markup */
 @media (any-pointer:coarse){ #moves .chip{min-height:44px;padding-top:12px} #moves .mvhd{padding-top:13px} }
 /* phones: picking lifts the sheet almost to the top; with the keyboard up the head folds to the box alone */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .app.picking .drawer{position:fixed;left:0;right:0;bottom:0;align-self:stretch;justify-self:stretch;top:calc(env(safe-area-inset-top,0px) + 8px);height:auto;max-height:none;z-index:25;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
   .app.picking.kb .drawer{padding-bottom:0;bottom:auto;height:calc(var(--app-h) - env(safe-area-inset-top,0px) - 8px)}
   .app.picking .drawer:has(.pickbtn[aria-expanded="true"]) :is(.ptabs,.camsetup),.app.picking .csub[data-tab="fmt"]:has(.pickbtn[aria-expanded="true"]) > :not(.pick:has(.pickbtn[aria-expanded="true"])){display:none!important}
@@ -1711,7 +1713,7 @@ html.lite .ctools{display:flex}
 html.lite .ctools button svg{stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
 html.lite .app.docked .ctools button{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:3px;white-space:nowrap}
 html.lite .app.docked .ctools{padding-right:44px} /* the sheet's close button sits at the end of the first row */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .toast{top:calc(104px + env(safe-area-inset-top,0px))}
 }
 /* 간편 on a phone: what is chosen gets a small sheet along the bottom of the picture: its name and what a drag does, a close
@@ -1724,7 +1726,7 @@ html.lite .app.docked #propFind{flex-direction:row;align-items:center;gap:14px;p
 .objlist button[aria-pressed="true"] .nm{font-weight:600;color:var(--on)} .objlist button[aria-pressed="true"] .pthumb{box-shadow:0 0 0 1px var(--on)}
 html.lite .lablite{display:inline} html.lite .labpro{display:none}
 html.lite .liteonly{display:flex} html.lite hr.liteonly{display:block}
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
 html:root .app.paneon #objBar{display:none} /* an open sheet says what is picked */
 html:root #objBar.ov-bc{left:0;right:0;bottom:0!important;transform:none;max-width:none;align-items:stretch;gap:0;background:var(--sheet)}
 html:root #objBar .toolbar{width:100%;flex-wrap:wrap;gap:8px;padding:4px 12px 12px;border:0;background:transparent;box-shadow:none;border-radius:0;max-width:none}
@@ -1749,7 +1751,7 @@ html.lite .app.boarding .scene{min-width:0;overflow:hidden;visibility:hidden} /*
 html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled),html.lite .shots:not(.folded) #seqBtn{display:none}
 /* 대본→컷 sits on the shot row of a wide screen; a phone has it in the shot menu (⌃) */
 .shotmenu [data-go="#scriptBtn"]{display:none}
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){ #scriptBtn,.ax-host[data-for="scriptBtn"]{display:none!important} .shotmenu [data-go="#scriptBtn"]{display:flex} }
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){ #scriptBtn,.ax-host[data-for="scriptBtn"]{display:none!important} .shotmenu [data-go="#scriptBtn"]{display:flex} }
 .shotmenu{position:fixed;z-index:60;display:flex;flex-direction:column;min-width:200px;padding:4px;border-radius:var(--r-2);background:var(--sheet);box-shadow:var(--sh-float)}
 .shotmenu[hidden]{display:none}
 .shotmenu button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:500 var(--fs-2) var(--f-body);text-align:left;cursor:pointer}
@@ -1760,7 +1762,7 @@ html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled),html.lite .shots:not(.folded) #
 .ov-start{top:12px;left:156px;z-index:6;flex-wrap:nowrap;gap:0;align-items:stretch;height:44px;max-width:min(420px,calc(100% - 168px));background:var(--plate)}
 @media (min-width:1000px) and (min-height:560px){ .ov-start{top:60px;left:12px;height:40px} .app.vpm .ov-start{top:44px} } /* under the view switch, or under the first pane's name */
 /* a phone: the rest of the row the view switch stands in */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){ .ov-start{top:0;left:132px;right:0;max-width:none} html.startlist .stagewarn{top:52px;left:-76px} .card{background:var(--fill)!important}
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){ .ov-start{top:0;left:132px;right:0;max-width:none} html.startlist .stagewarn{top:52px;left:-76px} .card{background:var(--fill)!important}
   /* the guide takes the whole rest of the row: the shot words and the full-screen button wait until it is done (the menu has 전체 화면 meanwhile) */
   html.startlist #stageInfo,html.startlist .app:not(.fullscr) .ov-fs{display:none} html.startlist:not(.lite) .app:not(.vpm) #appFull{display:flex} .app.fullscr .ov-start{right:44px} .app.fullscr .fab.fsbtn{background:var(--plate)}
   .pip{top:8px;right:8px;bottom:auto} html.startlist .pip,html:not(.lite) .pip,.stage:has(> #kfBar:not([hidden])) .pip{top:52px} html.lite.startlist .stage:has(> #kfBar:not([hidden])) .pip,html:not(.lite) .stage:has(> #kfBar:not([hidden])) .pip{top:96px} } /* the small monitor keeps one place, up where no sheet or bar reaches it */
@@ -1789,8 +1791,8 @@ html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled),html.lite .shots:not(.folded) #
 .coach-bar{display:block;height:2px;margin-left:-12px;background:var(--fill-hover)} .coach-bar i{display:block;width:0;height:100%;background:var(--on);transition:width .3s cubic-bezier(.23,1,.32,1)}
 .tring{position:fixed;z-index:62;box-sizing:border-box;pointer-events:none;border:2px solid var(--on);border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.35);animation:tring 1.6s ease-in-out infinite}
 @keyframes tring{50%{opacity:.3}}
-.questsheet{max-width:420px;gap:8px}
-#infoModal{z-index:70} .infosheet{max-width:480px;gap:8px} .infosheet h3{margin:16px 0 0;font-size:var(--fs-2);font-weight:600} .infosheet p{margin:0;color:var(--ink2);font-size:var(--fs-2);line-height:1.6;word-break:keep-all} .infosheet a{color:var(--ink);text-underline-offset:4px;display:inline-block;padding:12px 0}
+.questsheet{gap:8px}
+#infoModal{z-index:70} .infosheet{gap:8px} .infosheet h3{margin:16px 0 0;font-size:var(--fs-2);font-weight:600} .infosheet p{margin:0;color:var(--ink2);font-size:var(--fs-2);line-height:1.6;word-break:keep-all} .infosheet a{color:var(--ink);text-underline-offset:4px;display:inline-block;padding:12px 0}
 .info-v{display:flex;align-items:baseline;gap:12px} .info-v .ver{color:var(--muted);font-size:var(--fs-1)} .info-l{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:0;font-size:var(--fs-2)} .info-l dt{color:var(--muted)} .info-l dd{margin:0;color:var(--ink2)}
 #questSum{color:var(--ink2);font-size:14px}
 #questList{list-style:none;margin:8px 0;padding:0}
@@ -1801,7 +1803,7 @@ html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled),html.lite .shots:not(.folded) #
 #questGo{min-height:48px} #tutRestart{align-self:center}
 @media (hover:hover){ #questList button:hover{color:var(--on)} .textbtn:hover,.coach-x:hover{color:var(--on)} }
 /* a phone: the small monitor and the bar of a moving shot go below the plate */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){ html.tut .pip{top:calc(52px + var(--tut-h,0px))!important} html.tut .stage:has(> #kfBar:not([hidden])) .pip{top:calc(96px + var(--tut-h,0px))!important} html.tut .stage:not([data-mode="mon"]) .ov-tc{top:calc(48px + var(--tut-h,0px))!important} html.tut .stagewarn{top:calc(52px + var(--tut-h,0px))!important} }
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){ html.tut .pip{top:calc(52px + var(--tut-h,0px))!important} html.tut .stage:has(> #kfBar:not([hidden])) .pip{top:calc(96px + var(--tut-h,0px))!important} html.tut .stage:not([data-mode="mon"]) .ov-tc{top:calc(48px + var(--tut-h,0px))!important} html.tut .stagewarn{top:calc(52px + var(--tut-h,0px))!important} }
 @media (prefers-reduced-motion:reduce){ .tring{animation:none} .coach-bar i{transition:none} }
 /* the ring that shows where: it breathes once a second; for a drag it slides aside and comes back */
 #startDot{position:fixed;left:0;top:0;z-index:62;width:0;height:0;pointer-events:none}
@@ -1824,7 +1826,7 @@ html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled),html.lite .shots:not(.folded) #
 /* review fixes, phones */
 @layer app {
   /* 1. what a finger presses is at least 44px: the top bar buttons, ＋ 샷 and the shot menu */
-  @media (max-width:719px) and (orientation:portrait),(max-width:519px){
+  @media (max-width:999px) and (orientation:portrait),(max-width:519px){
     .bar .ax-host:is([data-for="appMenuBtn"],[data-for="undoBtn"],[data-for="redoBtn"],[data-for="topBoard"],[data-for="exportBtn"]) .astryx-button{min-width:44px;min-height:44px;margin-block:-3px}
     .shots .ax-host:is([data-for="seqBtn"],[data-for="addBtn"],[data-for="shotMore"]) .astryx-button{min-width:44px;min-height:44px}
   }
@@ -1837,9 +1839,9 @@ html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled),html.lite .shots:not(.folded) #
 }
 @layer app {
   /* 간편 on a phone: the camera sheet opens a little taller, so the lens shortcuts (18–135) clear the tabs; each is 44px tall */
-  html.lite .app.docked:not([data-sheet="half"]):not([data-sheet="full"]) .drawer{height:min(284px,46%)}
+  html.lite .app.docked:not([data-sheet="half"]):not([data-sheet="full"]) .drawer{height:min(var(--sheet-h,284px),46%)}
   /* 프로: tall enough for the board of values and the control under it */
-  html:not(.simple) .app.docked:not([data-sheet="half"]):not([data-sheet="full"]):has(.pane[data-pane="cam"]:not([hidden])) .drawer{height:min(292px,52%)}
+  html:not(.simple) .app.docked:not([data-sheet="half"]):not([data-sheet="full"]):has(.pane[data-pane="cam"]:not([hidden])) .drawer{height:min(var(--sheet-h,292px),52%)}
   html:not(.simple) .app.docked .drawer .ptab[data-tab="shoot"]{padding-top:2px}
   html:not(.simple) .app.docked.mondock:has(.pane[data-pane="cam"]:not([hidden])) .vfbox .hud{visibility:hidden} /* the board has these values */
   html:not(.simple) .app.docked[data-sheet="half"]:has(.pane[data-pane="cam"]:not([hidden])) .drawer{height:70%}
@@ -1859,7 +1861,7 @@ html:not(.simple) .app.docked .ctools{padding-right:44px}
 .cmpfold>summary:focus-visible{outline:2px solid var(--on);outline-offset:2px}
 /* PC: 「+ 샷」 in the toolbar is the one way to add a shot */
 .card.add{display:none}
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   /* phone monitor: the lens chip would cover the FPS / SHUTTER / IRIS line */
   .stage[data-mode="mon"] #stageInfo{display:none}
   html:not(.simple) :is(#dupBtn,#delBtn,.shots:not(.folded) #seqBtn){display:none}
@@ -1868,7 +1870,7 @@ html:not(.simple) .app.docked .ctools{padding-right:44px}
 /* the shot size / angle picker in two rows: short names (the full name is the tooltip); the rare angles open from ⋯ */
 /* the bottom row: move, length and memo live in the 샷 tab; 복제 / 삭제 in the shot ⋯ menu (phones already do this) */
 html:not(.simple) .tlhead{display:none}
-@media (min-width:720px),(orientation:landscape) and (min-width:520px){
+@media (min-width:1000px),(orientation:landscape) and (min-width:520px){
   :is(#dupBtn,#delBtn){display:none}
   .shotmenu [data-go="#seqBtn"]{display:none} /* on screen already */
 }

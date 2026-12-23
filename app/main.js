@@ -2488,7 +2488,7 @@ function initGL() {
     rtType = hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
     if (rev < 155) R.physicallyCorrectLights = true; // physical light units are the default from r155
     if ('outputColorSpace' in R) R.outputColorSpace = THREE.LinearSRGBColorSpace; else R.outputEncoding = THREE.LinearEncoding; R.toneMapping = THREE.NoToneMapping; R.setPixelRatio(1);
-    R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false; if (R.capabilities.isWebGL2) shadowTilt(); // see glShadow
+    R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false; R.debug.checkShaderErrors = false; /* the check reads logs that are not there while the device takes the graphics away */ if (R.capabilities.isWebGL2) shadowTilt(); // see glShadow
     const scene = new THREE.Scene(), root = new THREE.Group(); root.scale.x = -1; scene.add(root); // the app's axes are left-handed; mirroring x lets three's camera see them unflipped
     const parts = {}; ['stat', 'fix', 'figs', 'cam', 'heat', 'env', 'ghost', 'grid'].forEach(k => { parts[k] = new THREE.Group(); root.add(parts[k]); });
     const cam = new THREE.Camera(); cam.matrixAutoUpdate = false;
@@ -3137,7 +3137,7 @@ function gearBuild(s, g) { gearWith(() => rigFaces(s).concat(camFaces(s)), g, tr
 let wsz = null, worldHandles = [], wDrag = null, worldV = null, view3d = null;
 const ptrs = new Map(), coarse = matchMedia('(pointer: coarse)'), pad = () => coarse.matches ? 1.8 : 1;
 // phone = the phone layout (phones are used upright only; held sideways, a wall asks to turn back); small = the same, for lighter rendering
-const phone = matchMedia('(max-width: 719px) and (orientation: portrait), (max-width: 519px)');
+const phone = matchMedia('(max-width: 999px) and (orientation: portrait), (max-width: 519px)');
 /* viewport layouts, as in a 3D package (C4D): on a computer the stage shows one view ('1', the old stage with its 3D · 모니터 · 탑 switch)
    or three panes ('3'): 3D on the left (largest), top view upper right, camera lower right. Each pane picks its own view and keeps its own
    viewpoint; the active 3D/top pane owns the interactive canvas (#world) and the global viewer, the others are drawn from their own
@@ -5692,6 +5692,7 @@ function toastPlace(t) { const d = $('#drawer'), app = $('.app'), at = q => { co
   const on = app && app.classList.contains('docked') && matchMedia('(any-pointer:coarse)').matches && d && !d.hidden && d.getBoundingClientRect().height > 0; let top = 0;
   if (on) { top = d.getBoundingClientRect().top; if (top < 120) top = at('.rail') || top; } else if (phone.matches && view === 'edit' && $('#startScreen').hidden) top = Math.min(...[mode === 'mon' && at('#movePad'), at('#placeBar'), at('#objBar'), at('#craneBar'), at('#buildBar'), at('.shots') || at('.rail')].filter(Boolean)); if (!isFinite(top)) top = 0;
   t.classList.toggle('insheet', !!top); if (top) t.style.setProperty('--toast-b', Math.max(8, innerHeight - top + 8) + 'px'); }
+{ const ro = new ResizeObserver(() => { const t = $('#toast'); if (t.classList.contains('on')) toastPlace(t); }); ['#objBar', '#placeBar', '#drawer'].forEach(q => ro.observe($(q))); } // a bar that is drawn after the message lifts it
 { const t = $('#toast'), hold = () => { if (!t.classList.contains('act') || !t.classList.contains('on') || tLeft) return; tHold = true; clearTimeout(tt); tLeft = Math.max(1200, tEnd - Date.now()); },
     go = () => { tHold = t.matches(':hover') || t.contains(document.activeElement); if (tHold || !tLeft) return; tt = setTimeout(toastClear, tLeft); tEnd = Date.now() + tLeft; tLeft = 0; };
   t.addEventListener('mouseenter', hold); t.addEventListener('focusin', hold); t.addEventListener('mouseleave', () => setTimeout(go)); t.addEventListener('focusout', () => setTimeout(go)); }
@@ -5796,7 +5797,7 @@ function sheetStage(st) { const app = $('#app'); if (!st) return app.dataset.she
   g.addEventListener('pointerup', e => { if (!d) return; const moved = d.moved; d = null;
     if (!moved) { const ss = sheetSteps(); return sheetStage(ss[(ss.indexOf(sheetStage()) + 1) % ss.length]); }
     const a = $('#app').getBoundingClientRect(), size = $('#rail').getBoundingClientRect().top - e.clientY, total = a.height;
-    const want = phone.matches ? [Math.min(200, total * 0.3), total * 0.5] : [total * 0.34, total * 0.55, total * 0.92]; let bi = 0; want.forEach((w, i) => { if (Math.abs(w - size) < Math.abs(want[bi] - size)) bi = i; }); sheetStage(SHEET_STEPS[bi]); });
+    const want = phone.matches ? [Math.min(parseFloat(getComputedStyle($('#app')).getPropertyValue('--sheet-h')) || 200, total * 0.3), total * 0.5] : [total * 0.34, total * 0.55, total * 0.92]; let bi = 0; want.forEach((w, i) => { if (Math.abs(w - size) < Math.abs(want[bi] - size)) bi = i; }); sheetStage(SHEET_STEPS[bi]); });
   g.addEventListener('pointercancel', () => { d = null; });
   // a tap that moves the sheet must not also click whatever slides under the finger
   g.addEventListener('touchend', e => e.preventDefault(), { passive: false });
@@ -5980,7 +5981,8 @@ function cmdRun(it) { cmdClose(false); cmdRemember(it.id); try { it.run(); } cat
 function cmdRender() { const q = $('#cmdInput').value.trim(), all = cmdItems(); let groups;
   if (!q) { const fav = palFavs.map(id => all.find(x => x.id === 'tool:' + id)).filter(Boolean); groups = [['최근', cmdRecent()], ['즐겨찾기', fav]].filter(g => g[1].length);
     if (!groups.length) groups = CMD_GROUPS.map(([g, n]) => [n, all.filter(x => x.group === g)]).filter(g => g[1].length); }
-  else { const r = [...cmdSearch(q, all), ...cmdGoods(q)], order = []; r.forEach(it => { let g = order.find(x => x[0] === it.group); if (!g) order.push(g = [it.group, []]); g[1].push(it); }); groups = order.map(([g, items]) => [CMD_GROUPS.find(x => x[0] === g)[1], items]); }
+  else { const named = it => it.name.toLowerCase().includes(q.toLowerCase()), tools = cmdSearch(q, all), goods = cmdGoods(q); // 의자: the chairs themselves come before the tools that only have to do with chairs
+    const r = tools.some(named) || !goods.some(named) ? [...tools, ...goods] : [...goods, ...tools], order = []; r.forEach(it => { let g = order.find(x => x[0] === it.group); if (!g) order.push(g = [it.group, []]); g[1].push(it); }); groups = order.map(([g, items]) => [CMD_GROUPS.find(x => x[0] === g)[1], items]); }
   cmdShown = []; cmdI = 0;
   const html = groups.map(([n, items], gi) => `<div role="group" aria-labelledby="cmdg${gi}"><div class="cmdgroup" id="cmdg${gi}" role="presentation">${n}</div>` + items.map(it => { const i = cmdShown.push(it) - 1;
     return `<div class="cmdrow" role="option" id="cmdo${i}" data-i="${i}" data-cmd="${esc(it.id)}" aria-selected="${i === 0}"><span class="cmdname">${esc(it.name)}</span>${it.key ? `<kbd>${esc(it.key)}</kbd>` : ''}</div>`; }).join('') + '</div>').join('');

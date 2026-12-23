@@ -212,7 +212,7 @@ html:not(.simple) .drawer .csub[data-tab="lens"] :is(.eq,#fOut,.numedit),html:no
 html:not(.simple) .drawer .csub[data-tab="lens"] .bigval .eq{grid-column:1!important;order:1}
 
 /* a phone held upright: a long scale stays one line and is pulled sideways; its ends turn away like the edge of a barrel */
-@media (max-width:719px) and (orientation:portrait),(max-width:519px){
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){
   :is(.drawer,.dock) .ax-chips{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y;margin-right:calc(var(--sheet-pad,16px)*-1);padding-right:var(--sheet-pad,16px);width:auto;box-sizing:border-box;
     -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent)}
   /* a catalogue's categories have no name beside them: the scale starts at the sheet's edge */
