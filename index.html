@@ -247,7 +247,7 @@
       <section class="pane" data-pane="set" hidden>
         <div class="ptabs seg kr" role="tablist"><button data-tab="room">공간</button><button data-tab="props">배치된 가구</button><button data-tab="add" data-lite="가구">가구 추가</button></div>
         <div class="ptab" data-tab="room">
-          <div class="lh"><span class="mini">방 크기</span><div class="seg kr" id="roomSeg"></div></div>
+          <div class="lh"><span class="mini">방 크기 <small>평</small></span><div class="seg kr" id="roomSeg"></div></div>
           <div class="lh"><span class="mini">배경</span><div class="seg kr" id="bgSeg"><button data-bg="street">거리</button><button data-bg="city">도심</button><button data-bg="forest">숲</button><button data-bg="mountain">산</button><button data-bg="sea">바다</button><button data-bg="field">들판</button><button data-bg="none">없음</button></div></div>
           <div class="lh"><span class="mini">천장</span><div class="seg" id="ceilSeg"></div></div>
           <div class="lh"><span class="mini">벽 마감</span><div class="seg kr" id="finSeg"></div></div>
@@ -438,13 +438,13 @@
   <div class="airow"><p class="mini" id="scriptInfo"></p><label class="chk"><input type="checkbox" id="scriptReplace"> 기존 컷 지우고 새로</label><button class="btn sm primary" id="scriptGo" disabled>컷 만들기</button></div>
 </div></div>
 <div class="modal" id="aiModal" hidden role="dialog" aria-labelledby="aiT"><div class="msheet aisheet">
-  <div class="aihead"><h2 id="aiT">AI 프롬프트</h2><div class="seg kr" id="aiKind"><button data-k="img">이미지 · ChatGPT</button><button data-k="vid">영상 · Higgsfield</button></div><div class="seg" id="aiLang"><button data-l="en">EN</button><button data-l="ko">한국어</button></div><button class="xbtn" id="aiClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="seg aishots" id="aiShots"></div>
+  <div class="aihead"><h2 id="aiT">AI 프롬프트</h2><div class="seg kr" id="aiKind"><button data-k="img">이미지 · ChatGPT</button><button data-k="vid">영상 · Higgsfield</button></div><button class="xbtn" id="aiClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="aisub"><div class="seg aishots" id="aiShots"></div><div class="seg kr" id="aiLang" role="group" aria-label="프롬프트 언어"><button data-l="en">영어</button><button data-l="ko">한국어</button></div></div>
   <textarea id="aiText" readonly spellcheck="false" aria-label="프롬프트"></textarea>
   <div class="airow"><p class="mini" id="aiTip"></p><button class="btn sm" id="aiImg">참고 프레임 저장</button><button class="btn sm" id="aiAll">전체 샷 복사</button><button class="btn sm primary" id="aiCopy">이 샷 복사</button></div>
 </div></div>
 <div class="modal" id="engModal" hidden role="dialog" aria-labelledby="engTitle"><div class="msheet engsheet">
-  <div class="lookhead"><button class="btn sm ghost engback" id="engBack" aria-label="뒤로 가기"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>뒤로</button><h2 id="engTitle">촬영 계산기 <small>Cinematography Engine</small></h2><button class="xbtn" id="engClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="lookhead"><button class="btn sm ghost engback" id="engBack" aria-label="뒤로 가기"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>뒤로</button><h2 id="engTitle">촬영 계산기</h2><button class="xbtn" id="engClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="looktabs" id="engTabs" role="tablist"></div>
   <div class="engbody" id="engBody"></div>
 </div></div>
@@ -507,8 +507,13 @@
 </div>
 
 <div class="keyhelp" id="keyHelp" role="dialog" aria-modal="true" aria-labelledby="keyHelpT" hidden><div class="kh-box glass">
-  <div class="kh-head"><h3 id="keyHelpT">조작 가이드</h3><span><kbd>?</kbd></span></div>
-  <div class="kh-cols">
+  <div class="kh-head"><h3 id="keyHelpT">조작 가이드</h3><span><kbd>?</kbd></span><button class="xbtn" id="keyHelpClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="kh-cols kh-touch">
+    <section><h4>3D 화면</h4><p><b>끌기</b> 둘러보기</p><p><b>두 손가락</b> 가까이 · 멀리</p><p><b>한 번 누르기</b> 고르기</p></section>
+    <section><h4>모니터</h4><p><b>끌기</b> 카메라 방향 (팬 · 틸트)</p><p><b>두 손가락 벌리기</b> 렌즈 줌</p><p><b>두 손가락 위아래</b> 앞뒤로 이동 (달리)</p></section>
+  </div>
+  <button class="kh-more" id="khMore" type="button" aria-expanded="false" aria-controls="khKeys">키보드 · 게임패드</button>
+  <div class="kh-cols" id="khKeys">
     <section><h4>이동 (게임처럼)</h4>
       <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 앞 · 왼쪽 · 뒤 · 오른쪽</p><p><kbd>Q</kbd><kbd>E</kbd> 아래 · 위 (붐)</p>
       <p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> 둘러보기 (팬 · 틸트)</p><p><kbd>Shift</kbd> 빠르게 · <kbd>Alt</kbd> 천천히</p></section>
@@ -526,10 +531,8 @@
     <section><h4>게임패드</h4>
       <p>왼쪽 스틱 이동 · 오른쪽 스틱 둘러보기</p><p>LT · RT 아래 · 위 (붐)</p><p>LB · RB 이전 · 다음 샷</p><p>십자 ↑↓ 렌즈 · ←→ 화면 바꾸기</p>
       <p>A 이 샷 재생 · B 닫기 · X 구도 · Y 새 샷</p><p>Start 전체 재생 · Select 이 가이드</p></section>
-    <section><h4>터치 · 마우스</h4>
-      <p>모니터 끌기 · 팬 / 틸트</p><p>모니터 두 손가락 벌리기 · 렌즈 줌</p><p>두 손가락 위아래 · 앞뒤 달리 (휠도)</p><p>3D 끌기 · 둘러보기 · 한 번 누르기 · 고르기</p></section>
   </div>
-  <div class="kh-foot"><button class="btn sm" id="keyHelpPrint">인쇄 · PDF</button><button class="btn sm primary" id="keyHelpClose">닫기</button></div>
+  <div class="kh-foot"><button class="btn sm" id="keyHelpPrint">인쇄 · PDF</button></div>
 </div></div>
 <div class="questcard glass" id="questCard" role="dialog" aria-labelledby="questT" hidden><div class="qc-head"><b id="questT">튜토리얼 · 씬 만들기</b><span id="questSum"></span><button class="btn sm ghost" id="questClose" aria-label="닫기">✕</button></div><label class="qc-sw"><input type="checkbox" id="tutSwitch" role="switch"><span>튜토리얼 안내</span><em aria-hidden="true"></em></label><ol id="questList"></ol><button class="btn sm primary qc-go" id="tutRestart">튜토리얼 씬에서 처음부터</button></div>
 <input type="file" id="photoIn" accept="image/*" hidden>

@@ -1467,12 +1467,12 @@ function techRows(s) {
   const kit = s.move === 'steadi' ? '스테디캠 · 짐벌' : Math.abs(rise) > 0.4 ? `지브 · 크레인 (높이 ${rise > 0 ? '+' : ''}${fmt(rise, 2)}m)` : track > 0.05 ? (s.move === 'arc' ? '돌리 + 커브 트랙' : '돌리 + 직선 트랙') : '삼각대 (헤드만)';
   rows.push(['장비', kit, '']);
   if (track > 0.05) rows.push(['이동 거리 · 트랙', `${fmt(track, 2)}m 이동 · 트랙 ${fmt(Math.ceil((track + 0.6) * 2) / 2, 1)}m 이상`, '양끝 여유 30cm씩'],
-    ['이동 속도', `${fmt(sp, 2)}m/s (${len}초)`, sp > 1.5 ? '아주 빠름 — 그립과 안전 확인' : sp > 0.8 ? '빠른 편' : sp < 0.08 ? '아주 느림 — 슬라이더 · 모터 돌리 추천' : '']);
+    ['이동 속도', `${fmt(sp, 2)}m/s (${len}초)`, sp > 1.5 ? '아주 빠름 · 그립과 안전 확인' : sp > 0.8 ? '빠른 편' : sp < 0.08 ? '아주 느림 · 슬라이더나 모터 돌리 추천' : '']);
   if (Math.abs(rise) > 0.05) rows.push(['높이 변화', `${fmt(s.cam.y, 2)} → ${fmt(e.cam.y, 2)}m`, '']);
   if (dir && Math.abs(dir.pan) > 1) rows.push(['팬', `${dir.pan > 0 ? '오른쪽' : '왼쪽'} ${Math.abs(Math.round(dir.pan))}° (${fmt(Math.abs(dir.pan) / len, 0)}°/초)`, Math.abs(dir.pan) / len > 60 ? '휘 팬 속도' : '']);
   if (Math.abs((e.f || s.f) - s.f) > 0.5) rows.push(['줌', `${Math.round(s.f)} → ${Math.round(e.f)}mm`, '']);
   const o1 = optics(v1), pull = Math.abs(o1.fd - o.fd);
-  if (pull > 0.05 || e.afT !== s.afT) rows.push(['포커스 풀', `${fmtM(o.fd)} → ${fmtM(o1.fd)}${e.afT !== s.afT ? ` (${castName(s.afT === 'auto' ? k : s.afT)} → ${castName(e.afT)})` : ''}`, pull > 1 && o.near > 0 && o.far - o.near < 0.6 ? '심도가 얕아 큰 풀 — 포커스 풀러 리허설' : '']);
+  if (pull > 0.05 || e.afT !== s.afT) rows.push(['포커스 풀', `${fmtM(o.fd)} → ${fmtM(o1.fd)}${e.afT !== s.afT ? ` (${castName(s.afT === 'auto' ? k : s.afT)} → ${castName(e.afT)})` : ''}`, pull > 1 && o.near > 0 && o.far - o.near < 0.6 ? '심도가 얕아 크게 당겨요 · 포커스 풀러 리허설' : '']);
   for (const a of Object.keys(e.actors || {})) { const p = s[a], q = e.actors[a]; if (!p || (a !== 'A' && !p.on)) continue; const w = Math.hypot(q.x - p.x, q.z - p.z); if (w < 0.05) continue;
     const ws = w / len; rows.push([`${castName(a)} 동선`, `${fmt(w, 1)}m · ${fmt(ws, 1)}m/s (${ws > 2.5 ? '뛰기' : ws > 1.6 ? '빠른 걸음' : '걷기'})`, '시작 · 끝 마크에 테이프']); }
   return rows; }
@@ -2776,10 +2776,10 @@ function shotOverlay(ctx, W, H, s, V, opt) {
   if (opt.labels !== false) { const fs = Math.max(9, Math.min(13, W / 48)); ctx.font = `600 ${fs}px "Pretendard Variable", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
     subjKeys(s).forEach(k => { const sb = s[k]; const q = toC({ x: sb.x, y: skeleton(k, sb).top + 0.2, z: sb.z }); if (q.z < 0.2) return; const p = scr(q); if (p.y < fs || p.y > H || p.x < 0 || p.x > W) return;
       ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(p.x - fs * .6, p.y - fs * 1.15, fs * 1.2, fs * 1.15); ctx.fillStyle = '#16202B'; ctx.fillText(k, p.x, p.y - 1); }); }
-  // AF frame: corner brackets around the target's face (red when the lens can't focus that close)
+  // AF frame: corner brackets around the target's face (in the warning colour when the lens can't focus that close)
   if (opt.af && s.focus !== 'M') { const k = afKey(s), sb = s[k], sk = skeleton(k, sb), q = toC({ x: sb.x, y: sk.eye, z: sb.z });
     if (q.z > 0.15) { const c = scr(q), r = clamp(sk.headR * 1.6 * V.fp / q.z, 10, H * 0.35), L = r * 0.45;
-      ctx.save(); ctx.strokeStyle = o.tooClose ? '#F05A4A' : '#4BE08A'; ctx.lineWidth = 1.5; ctx.beginPath();
+      ctx.save(); ctx.strokeStyle = o.tooClose ? C.warn : C.accent; ctx.lineWidth = 1.5; ctx.beginPath();
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = c.x + sx * r, y = c.y + sy * r; ctx.moveTo(x, y - sy * L); ctx.lineTo(x, y); ctx.lineTo(x - sx * L, y); }
       ctx.stroke(); if (!isPro()) { ctx.restore(); } else { ctx.font = '600 12px "Archivo Narrow", "Pretendard Variable", sans-serif'; ctx.fillStyle = ctx.strokeStyle; ctx.textAlign = 'left'; const below = c.y + r + 16 < H - 26; ctx.textBaseline = below ? 'top' : 'bottom'; ctx.fillText(`AF ${k}`, c.x - r, below ? c.y + r + 3 : Math.max(28, c.y - r - 3)); ctx.restore(); } } } // under the box, clear of the top readout; above it only near the bottom
   if (opt.lensGrid) { const tH = o.tanH * 1.1, tV = o.tanV * 1.1, pr = q => V.proj ? V.proj(q) : { x: W / 2 + q.x * V.fp, y: H / 2 - q.y * V.fp };
@@ -3196,7 +3196,7 @@ function drawWorld() {
       // lens height marker, only while the camera is picked
       if (camSel) { ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); seg(P, { x: P.x, y: 0, z: P.z }); ctx.stroke(); ctx.setLineDash([]);
       const g = toC({ x: P.x, y: 0, z: P.z });
-      if (g.z > 0.1) { const gp = scr(g); ctx.fillStyle = C.ink; ctx.font = '500 10.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(` ${fmt(P.y, 2)}m`, gp.x + 4, gp.y); } }
+      if (g.z > 0.1) { const gp = scr(g); ctx.fillStyle = C.ink; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(` ${fmt(P.y, 2)}m`, gp.x + 4, gp.y); } }
       // frustum through the real (distorted) image edges, out to the focus plane
       const L = clamp(o.fd, 0.4, 60), Lx = L * 1.25;
       const corner = (sx, sy, d) => { const q = o.dirAt(sx, sy), w = add(add({ x: SB.r.x * q.x, y: SB.r.y * q.x, z: SB.r.z * q.x }, SB.u, q.y), SB.f, q.z);
@@ -3209,7 +3209,7 @@ function drawWorld() {
       ctx.stroke();
       const fq = border.map(toC);
       if (camSel && fq.every(q => q.z > 0.05)) { ctx.globalAlpha = .05; ctx.fillStyle = C.accent; ctx.beginPath(); fq.map(scr).forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.fill();
-        const up = scr(toC(corner(-1, 1, L))); ctx.globalAlpha = 1; ctx.fillStyle = C.accent; ctx.font = '500 10.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(`초점면 ${fmtM(o.fd)}`, up.x + 2, up.y - 2); }
+        const up = scr(toC(corner(-1, 1, L))); ctx.globalAlpha = 1; ctx.fillStyle = C.accent; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(`초점면 ${fmtM(o.fd)}`, up.x + 2, up.y - 2); }
       ctx.globalAlpha = 1;
       drawLights(ctx, toC, scr, s, LC);
       if (placing) drawPlaceGrid(ctx, toC, scr, placing.o, !!placing.why);
@@ -3223,7 +3223,7 @@ function drawWorld() {
   if (!gl) return renderScene(ctx, W, H, V, s, opts);
   glWorld(ctx, W, H, s, V);
   const toC = p => { const d = sub3(p, V.P); return { x: dot(d, V.r), y: dot(d, V.u), z: dot(d, V.f) }; }, scr = V.proj;
-  ctx.font = '600 11px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   subjKeys(s).forEach(k => { const sb = s[k]; const q = toC({ x: sb.x, y: skeleton(k, sb).top + 0.25, z: sb.z }); if (q.z < 0.2) return; const p = scr(q);
     const t = castName(k) === k ? k : `${k} ${castName(k)}`, w = Math.max(18, ctx.measureText(t).width + 10);
     ctx.fillStyle = CAST_COL[k]; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(p.x - w / 2, p.y - 17, w, 16, 5) : ctx.rect(p.x - w / 2, p.y - 17, w, 16); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(t, p.x, p.y - 3); });
@@ -3260,7 +3260,7 @@ function glGrid(V, ex) {
     for (let u = cz - R; u <= cz + R + 1e-6; u += mi) line(false, +u.toFixed(4));
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); geo.setAttribute('aMinor', new THREE.Float32BufferAttribute(Mn, 1));
     const ls = new THREE.LineSegments(geo, gl.mats.grid); ls.frustumCulled = false; ls.renderOrder = 2; g.add(ls); }
-  gl.mats.grid.color.setScalar(Math.max(1.6 / ex, 0.06));
+  gl.mats.grid.color.setScalar(Math.max((roomInfo() ? 0.7 : 1.6) / ex, 0.05)); // round a room the lines lie on the dark stage and need far less light
   // moiré: lines fade with view depth, and the fine lines go before they get closer than a few pixels apart
   const m = gl.mats.grid; if (!m.userData.fade) { const u = m.userData.fade = { uNear: { value: 5 }, uFar: { value: 10 }, uMiFp: { value: 100 } };
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u);
@@ -3279,14 +3279,14 @@ function drawGridLabels(ctx, toC, scr, W, H) {
   const gi = gridInfo; if (!gi) return; const step = gi.ma * gi.ppm < 46 ? gi.ma * 2 : gi.ma;
   const tg = gridTarget(); if (!tg) return;
   const zRow = Math.round(tg.z / step) * step, xCol = Math.round(tg.x / step) * step, span = step * 2;
-  ctx.save(); ctx.font = '500 10.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.save(); ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   let last = null; const tag = (w, t, col) => { const q = toC(w); if (q.z < 0.3) return; const p = scr(q); if (p.x < 8 || p.x > W - 8 || p.y < 8 || p.y > H - 8) return;
     if (last && Math.hypot(p.x - last.x, p.y - last.y) < 40) return; last = p;
     const tw = ctx.measureText(t).width; ctx.fillStyle = 'rgba(7,9,12,.55)'; ctx.fillRect(p.x - tw / 2 - 4, p.y - 8, tw + 8, 16); ctx.fillStyle = col; ctx.fillText(t, p.x, p.y); };
   for (let u = xCol - span; u <= xCol + span + 1e-6; u += step) tag({ x: u, y: 0.01, z: zRow }, fmtGrid(u), Math.abs(u) < 1e-6 ? '#fff' : '#FF9B8F');
   last = null;
   for (let u = zRow - span; u <= zRow + span + 1e-6; u += step) if (Math.abs(u - zRow) > 1e-6) tag({ x: xCol, y: 0.01, z: u }, fmtGrid(u), '#9DB8FF');
-  const t = `격자 ${fmtGrid(gi.mi)} · 굵은 선 ${fmtGrid(gi.ma)}`; ctx.font = '600 11px "Pretendard Variable", sans-serif'; const tw = ctx.measureText(t).width;
+  const t = `격자 ${fmtGrid(gi.mi)} · 굵은 선 ${fmtGrid(gi.ma)}`; ctx.font = '600 12px "Pretendard Variable", sans-serif'; const tw = ctx.measureText(t).width;
   ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(7,9,12,.6)'; ctx.fillRect(12, 112, tw + 14, 20); ctx.fillStyle = '#fff'; ctx.fillText(t, 19, 122); ctx.restore();
 }
 // the chosen light's beam edges, ring and name (all lights while the light panel is open, and on the plan); the model itself is drawn with the scene
@@ -3302,7 +3302,7 @@ function drawLights(ctx, toC, scr, s, L) {
     const rr = Math.max(12, 0.36 * worldV.fp / q.z);
     if (sel) selStroke(ctx, () => ctx.arc(p.x, p.y, rr, 0, Math.PI * 2), 2);
     if (!sel && rr < 20) { ctx.restore(); return; }
-    const t = lightLabel(li.l); ctx.font = '600 10.5px "Pretendard Variable", sans-serif'; const tw = ctx.measureText(t).width, lx = p.x + rr * 0.7 + 4, ly = p.y - rr * 0.7;
+    const t = lightLabel(li.l); ctx.font = '600 12px "Pretendard Variable", sans-serif'; const tw = ctx.measureText(t).width, lx = p.x + rr * 0.7 + 4, ly = p.y - rr * 0.7;
     ctx.fillStyle = C.sheet; ctx.globalAlpha = 0.85; ctx.fillRect(lx - 3, ly - 8, tw + 6, 16); ctx.globalAlpha = 1;
     ctx.fillStyle = sel ? SEL : C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, lx, ly); ctx.restore();
   });
@@ -3310,7 +3310,7 @@ function drawLights(ctx, toC, scr, s, L) {
 function drawHeatLegend(ctx) {
   const x = 20, y = 70; ctx.save(); ctx.fillStyle = C.sheet; ctx.globalAlpha = 0.88; ctx.fillRect(x - 8, y - 16, 164, 40); ctx.globalAlpha = 1;
   for (let i = 0; i < 140; i++) { ctx.fillStyle = heatCol(Math.pow(10, i / 140 * 4)); ctx.fillRect(x + i, y, 1.2, 8); }
-  ctx.fillStyle = C.ink; ctx.font = '500 10px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText('바닥 조도 (lux)', x, y - 4);
+  ctx.fillStyle = C.ink; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText('바닥 조도 (lux)', x, y - 4);
   ctx.textBaseline = 'top'; [[0, '1'], [35, '10'], [70, '100'], [105, '1k'], [136, '10k']].forEach(([o, t]) => ctx.fillText(t, x + o, y + 10)); ctx.restore();
 }
 function distSeg(p, a, b) { const vx = b.x - a.x, vy = b.y - a.y, l2 = vx * vx + vy * vy || 1; const t = clamp(((p.x - a.x) * vx + (p.y - a.y) * vy) / l2, 0, 1); return Math.hypot(p.x - a.x - vx * t, p.y - a.y - vy * t); }
@@ -3328,7 +3328,7 @@ function drawAxis(ctx, toC, scr, s) {
       ctx.stroke(); ctx.setLineDash([]);
       const cw = ctx.canvas.clientWidth, ch = ctx.canvas.clientHeight - viewCov, keep = [scr(toC({ x: s.cam.x, y: s.cam.y, z: s.cam.z })), ...subjKeys(s).map(k => P(s[k], headY(s, s[k]))), ...subjKeys(s).map(k => P(s[k], 0.4))].filter(Boolean); let lp = null, far = 0;
       for (let t = -R; t <= L + R; t += 0.25) { const p = P({ x: A.x + u.x * t, z: A.z + u.z * t }); if (!p || p.x < 48 || p.x > cw - 48 || p.y < 72 || p.y > ch - 28) continue; const d = Math.min(160, ...keep.map(k => Math.hypot(k.x - p.x, k.y - p.y))) - Math.abs(t - L - 1.5) * 4; if (d > far) { far = d; lp = p; } }
-      if (lp && far > 40) { ctx.font = '600 10.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = bad ? C.warn : SEL;
+      if (lp && far > 40) { ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = bad ? C.warn : SEL;
         ctx.fillText(`180° ${ax.a}–${ax.b}${bad ? ' · 넘었어요' : ''}`, lp.x, lp.y - 4); } } }
   // eyelines: where each person looks, from eye height, 1.2 m out
   subjKeys(s).forEach(k => { const sb = s[k], y = headY(s, sb), f = sb.face * DEG, h = P({ x: sb.x + Math.sin(f) * 0.22, z: sb.z + Math.cos(f) * 0.22 }, y), e = P({ x: sb.x + Math.sin(f) * 1.3, z: sb.z + Math.cos(f) * 1.3 }, y);
@@ -3359,7 +3359,7 @@ function drawMarks(ctx, toC, scr) { if (mode !== 'top') return;
   for (const m of marks) { const f = m.p.face * DEG, fx = Math.sin(f), fz = Math.cos(f), rx = Math.cos(f), rz = -Math.sin(f), cx = m.p.x + fx * 0.2, cz = m.p.z + fz * 0.2;
     const a = P(cx - rx * 0.18, cz - rz * 0.18), b = P(cx + rx * 0.18, cz + rz * 0.18), c = P(cx, cz), d = P(cx - fx * 0.2, cz - fz * 0.2); if (!a || !b || !c || !d) continue;
     ctx.strokeStyle = CAST_COL[m.k]; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
-    ctx.fillStyle = CAST_COL[m.k]; ctx.font = '700 10px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(`${m.k}${m.n}`, b.x + 4, b.y); }
+    ctx.fillStyle = CAST_COL[m.k]; ctx.font = '700 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(`${m.k}${m.n}`, b.x + 4, b.y); }
   ctx.restore(); }
 function drawTape(ctx, toC, scr) { if (mode !== 'top' || !tape.on || !tape.a || !tape.b) return;
   const pa = toC({ ...tape.a, y: 0.02 }), pb = toC({ ...tape.b, y: 0.02 }); if (pa.z < 0.05 || pb.z < 0.05) return; const a = scr(pa), b = scr(pb), L = Math.hypot(tape.b.x - tape.a.x, tape.b.z - tape.a.z);
@@ -3436,7 +3436,7 @@ function drawCrane(ctx, toC, scr, s, r, g, k) {
     { id: 'boom', col: AX.y, lab: '붐', pt: th => ({ x: P.x + Math.sin(a0) * g.L * Math.cos(th), y: P.y + g.L * Math.sin(th), z: P.z + Math.cos(a0) * g.L * Math.cos(th) }), from: -mx, to: mx, lt: mx },
   ];
   const active = id => wDrag && (wDrag.t === 'cring' || wDrag.t === 'clen') && wDrag.id === id;
-  ctx.font = '600 11px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const tag = (q, t, col) => { if (q.z < 0.1) return; const p = scr(q), tw = ctx.measureText(t).width; ctx.fillStyle = C.sheet; ctx.globalAlpha = .85; ctx.fillRect(p.x - tw / 2 - 4, p.y - 8, tw + 8, 16); ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.fillText(t, p.x, p.y); };
   curves.forEach(c => {
     const pts = []; for (let i = 0; i <= 72; i++) { const th = c.from + (c.to - c.from) * i / 72, q = toC(c.pt(th)); pts.push(q.z > 0.05 ? { ...scr(q), th } : null); }
@@ -3535,7 +3535,7 @@ function drawHandles(ctx, toC, scr, s, SB) {
     ctx.strokeStyle = C.sheet; ctx.lineWidth = active ? 6 : 4.5; ctx.stroke();
     ctx.strokeStyle = AX[rg.id]; ctx.lineWidth = active ? 3.5 : 2.2; ctx.stroke();
     const kq = toC(pt(rg.th0)); if (kq.z > 0.05) { const kp = scr(kq); ctx.fillStyle = AX[rg.id]; ctx.beginPath(); ctx.arc(kp.x, kp.y, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.font = '600 10.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(rg.lab, clamp(kp.x, 14, cw - 14), clamp(kp.y - 7, 18, ch - 4)); }
+      ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(rg.lab, clamp(kp.x, 14, cw - 14), clamp(kp.y - 7, 18, ch - 4)); }
     worldHandles.push({ t: 'ring', id: rg.id, pt, pts, hit: p => { let m = 99; for (let i = 1; i < pts.length; i++) if (pts[i] && pts[i - 1]) m = Math.min(m, distSeg(p, pts[i - 1], pts[i])); return m < 8 * k ? m + 1 : 99; } });
   });
   if (!crane) axes.forEach(ax => {
@@ -3544,7 +3544,7 @@ function drawHandles(ctx, toC, scr, s, SB) {
     ctx.lineCap = 'round'; ctx.strokeStyle = C.sheet; ctx.fillStyle = C.sheet; ctx.lineWidth = active ? 7 : 6; arrow(ctx, o0.x, o0.y, tp.x, tp.y, 15);
     ctx.strokeStyle = AX[ax.id]; ctx.fillStyle = AX[ax.id]; ctx.lineWidth = active ? 4 : 3; arrow(ctx, o0.x, o0.y, tp.x, tp.y, 12);
     const dx = tp.x - o0.x, dy = tp.y - o0.y, l = Math.hypot(dx, dy) || 1;
-    ctx.font = '600 11px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const tw = ctx.measureText(ax.lab).width, lx = clamp(tp.x + dx / l * 18, tw / 2 + 6, cw - tw / 2 - 6), ly = clamp(tp.y + dy / l * 14, 12, ch - 12);
     ctx.fillStyle = C.sheet; ctx.globalAlpha = .85; ctx.fillRect(lx - tw / 2 - 3, ly - 8, tw + 6, 16); ctx.globalAlpha = 1; ctx.fillStyle = AX[ax.id]; ctx.fillText(ax.lab, lx, ly);
     worldHandles.push({ t: 'axis', id: ax.id, v: ax.v, o0, tp, Lm, hit: p => { const d = distSeg(p, o0, tp); return d < 9 * k && Math.hypot(p.x - o0.x, p.y - o0.y) > 8 ? d : 99; } });
@@ -3554,20 +3554,20 @@ function drawHandles(ctx, toC, scr, s, SB) {
     ctx.strokeStyle = C.sheet; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath();
     [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const tx = o0.x + a * 10, ty = o0.y + b * 10; ctx.moveTo(o0.x + a * 3, o0.y + b * 3); ctx.lineTo(tx, ty);
       ctx.moveTo(tx - a * 3.5 + b * 3.5, ty - b * 3.5 + a * 3.5); ctx.lineTo(tx, ty); ctx.lineTo(tx - a * 3.5 - b * 3.5, ty - b * 3.5 - a * 3.5); }); ctx.stroke(); ctx.globalAlpha = 1;
-    ctx.font = '600 11px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; const lab = '끌어서 이동', tw = ctx.measureText(lab).width, lx = clamp(o0.x, tw / 2 + 6, cw - tw / 2 - 6), ly = clamp(o0.y + 20, 4, ch - 18);
+    ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; const lab = '끌어서 이동', tw = ctx.measureText(lab).width, lx = clamp(o0.x, tw / 2 + 6, cw - tw / 2 - 6), ly = clamp(o0.y + 20, 4, ch - 18);
     ctx.fillStyle = C.sheet; ctx.globalAlpha = .85; ctx.fillRect(lx - tw / 2 - 4, ly - 2, tw + 8, 16); ctx.globalAlpha = 1; ctx.fillStyle = C.accent; ctx.fillText(lab, lx, ly); return; }
   ctx.fillStyle = C.sheet; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(o0.x, o0.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 }
 function drawFocusPlanes(ctx, toC, scr, s, SB) { const o = optics(s), g = { x: SB.P.x, y: 0.02, z: SB.P.z }, cosT = Math.max(0.2, Math.cos(s.cam.tilt * DEG));
   const seg = (d, col, w, dash, lab) => { if (!(d > 0) || d > 60) return; const h = d / cosT, half = h * o.tanH, c = add(g, SB.fh, h), a = toC(add(c, SB.rh, -half)), b = toC(add(c, SB.rh, half));
     if (a.z < 0.1 || b.z < 0.1) return; const A = scr(a), B = scr(b); ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
-    ctx.setLineDash([]); ctx.fillStyle = col; ctx.font = '600 11px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(lab, B.x + 4, B.y - 2); ctx.restore(); };
+    ctx.setLineDash([]); ctx.fillStyle = col; ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(lab, B.x + 4, B.y - 2); ctx.restore(); };
   const fd = o.fd >= 999 ? Infinity : o.fd;
   // the band between near and far, faint, so the plane and the depth of field read as different things
   if (isFinite(o.near) && o.near < 60) { const far = Math.min(isFinite(o.far) ? o.far : 60, 60), pts = [[o.near, -1], [o.near, 1], [far, 1], [far, -1]].map(([d, sg]) => { const h = d / cosT; return toC(add(add(g, SB.fh, h), SB.rh, sg * h * o.tanH)); });
-    if (pts.every(q => q.z > 0.1)) { const Q = pts.map(scr); ctx.save(); ctx.fillStyle = 'rgba(139,156,255,.10)'; ctx.beginPath(); Q.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath(); ctx.fill(); ctx.restore(); } }
-  seg(o.near, 'rgba(139,156,255,.8)', 1.5, [5, 4], `심도 앞 ${fmtM(o.near)}`); if (isFinite(o.far)) seg(o.far, 'rgba(139,156,255,.8)', 1.5, [5, 4], `심도 뒤 ${fmtM(o.far)}`);
-  if (isFinite(fd)) seg(fd, '#8B9CFF', 2.5, [], `초점면 ${fmtM(fd)}`); }
+    if (pts.every(q => q.z > 0.1)) { const Q = pts.map(scr); ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.beginPath(); Q.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath(); ctx.fill(); ctx.restore(); } }
+  seg(o.near, 'rgba(255,255,255,.65)', 1.5, [5, 4], `심도 앞 ${fmtM(o.near)}`); if (isFinite(o.far)) seg(o.far, 'rgba(255,255,255,.65)', 1.5, [5, 4], `심도 뒤 ${fmtM(o.far)}`);
+  if (isFinite(fd)) seg(fd, '#fff', 2, [], `초점면 ${fmtM(fd)}`); }
 function wLocal(e) { const r = $('#world').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 function groundHit(p, V) {
   const d = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.cy) / V.fp);
@@ -3756,7 +3756,7 @@ function drawSunAndCompass(ctx, toC, scr) {
   if (!quiet && q0.z > 0.05 && q1.z > 0.05) { const a = scr(q0), b = scr(q1), ang = Math.atan2(b.y - a.y, b.x - a.x), cx = 34, cy = mode === 'top' ? 82 : 82;
     ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = 'rgba(17,21,27,.55)'; ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill(); ctx.rotate(ang + Math.PI / 2);
     ctx.fillStyle = '#E5483A'; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill();
-    ctx.rotate(-(ang + Math.PI / 2)); ctx.fillStyle = '#fff'; ctx.font = '700 9px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.rotate(-(ang + Math.PI / 2)); ctx.fillStyle = '#fff'; ctx.font = '700 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('N', Math.cos(ang) * 27 , Math.sin(ang) * 27); ctx.restore(); }
   if (!sn.on) return;
   const se = sunEnv(sn), up = se.el > 0, d = dirFrom(se.az, Math.max(se.el, -4)), Rr = clamp(viewer.dist * 0.42, 2.5, 22), Ps = add(T, d, Rr), qs = toC(Ps);
@@ -3764,7 +3764,7 @@ function drawSunAndCompass(ctx, toC, scr) {
   ctx.save(); ctx.strokeStyle = up ? 'rgba(255,200,90,.7)' : 'rgba(160,170,190,.6)'; ctx.setLineDash([4, 5]); ctx.lineWidth = 1.5; ctx.beginPath(); const qt = toC(T); if (qt.z > 0.05) { const pt = scr(qt); ctx.moveTo(pt.x, pt.y); ctx.lineTo(ps.x, ps.y); } ctx.stroke(); ctx.setLineDash([]);
   ctx.strokeStyle = up ? '#FFC24A' : '#9AA5B8'; ctx.lineWidth = 2.2; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ctx.moveTo(ps.x + Math.cos(a) * (r + 3), ps.y + Math.sin(a) * (r + 3)); ctx.lineTo(ps.x + Math.cos(a) * (r + 8), ps.y + Math.sin(a) * (r + 8)); } ctx.stroke();
   ctx.fillStyle = up ? '#FFC24A' : '#9AA5B8'; ctx.beginPath(); ctx.arc(ps.x, ps.y, r, 0, Math.PI * 2); ctx.fill(); if (sel) { ctx.strokeStyle = SEL; ctx.lineWidth = 2.5; ctx.stroke(); }
-  if (sel) { const t = `${hhmm(sn.hour)} · ${up ? '고도 ' + fmt(se.el, 0) + '°' : '해 짐'}`; ctx.font = '600 11px "Pretendard Variable", sans-serif'; const tw = ctx.measureText(t).width;
+  if (sel) { const t = `${hhmm(sn.hour)} · ${up ? '고도 ' + fmt(se.el, 0) + '°' : '해 짐'}`; ctx.font = '600 12px "Pretendard Variable", sans-serif'; const tw = ctx.measureText(t).width;
   ctx.fillStyle = 'rgba(17,21,27,.7)'; ctx.fillRect(ps.x - tw / 2 - 6, ps.y + r + 10, tw + 12, 18); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, ps.x, ps.y + r + 19); } ctx.restore();
   worldHandles.push({ t: 'sun', hit: m => Math.hypot(m.x - ps.x, m.y - ps.y) < r + 10 ? 0.5 : 99 }); }
 let twoMode = (() => { try { return localStorage.getItem('framecontis.two') || 'dolly'; } catch (e) { return 'dolly'; } })();
@@ -4010,7 +4010,7 @@ document.addEventListener('keydown', e => {
   if ((k === 'Delete' || k === 'Backspace') && selObj && selObj.kind !== 'subj' && !$('#objBar').hidden) { e.preventDefault(); $('#oDel').click(); return; } });
 document.addEventListener('keyup', e => { if (e.key === 'Shift') mvKeys.delete('fast'); if (e.key === 'Alt') mvKeys.delete('slow'); moveKey(e.key.length === 1 ? e.key.toLowerCase() : e.key, false); });
 addEventListener('blur', () => { mvKeys.clear(); document.querySelectorAll('#movePad .on').forEach(b => b.classList.remove('on')); });
-$('#keyHelpClose').onclick = () => keyHelp(false); $('#keyHelp').addEventListener('click', e => { if (e.target.id === 'keyHelp') keyHelp(false); });
+$('#keyHelpClose').onclick = () => keyHelp(false); $('#khMore').onclick = e => { const o = $('#keyHelp').classList.toggle('all'); e.currentTarget.setAttribute('aria-expanded', o); }; $('#keyHelp').addEventListener('click', e => { if (e.target.id === 'keyHelp') keyHelp(false); });
 $('#keysBtn').onclick = () => { xMenu(false); keyHelp(true); };
 $('#keyHelpPrint').onclick = () => { document.body.classList.add('print-keys'); const done = () => { document.body.classList.remove('print-keys'); removeEventListener('afterprint', done); };
   addEventListener('afterprint', done); setTimeout(() => { window.print(); addEventListener('pointerdown', done, { once: true }); }, 100); };
@@ -4170,8 +4170,8 @@ function syncHud() {
   $('#stageInfo').innerHTML = `<span class="chipi glass${pop ? ' pop' : ''}"><b>${sz || '—'}</b><span class="k">${sz ? SIZES[sz].ko : '인물이 카메라 뒤'}</span></span><span class="chipi glass"><b>${an.k}</b><span class="k">${an.ko}</span></span>` +
     (an.dutch ? `<span class="chipi glass"><b>DUTCH</b>${fmt(s.cam.roll, 0)}°</span>` : '') +
     `<span class="chipi glass mono">${fmt(s.f, s.f < 20 ? 1 : 0)}mm ${stopTxt(s.N)} · ↕${fmt(s.cam.y, 2)}m · ↔${fmtM(Math.hypot(s.cam.x - tg.x, s.cam.z - tg.z))}</span>` +
-    (o.tooClose ? `<span class="chipi glass bad">초점 불가 · 최소 ${fmtM(o.mod)}</span>` : '') +
-    ((ev => Math.abs(ev) > 2.5 ? `<button class="chipi glass bad act" data-autoexp="1">노출 ${ev > 0 ? '+' : ''}${fmt(ev, 1)}스톱</button>` : '')(faceLight(s).ev));
+    '<span class="stagewarn">' + (o.tooClose ? `<span class="chipi glass bad">초점 불가 · 최소 ${fmtM(o.mod)}</span>` : '') +
+    ((ev => Math.abs(ev) > 2.5 ? `<button class="chipi glass bad act" data-autoexp="1">노출 ${ev > 0 ? '+' : ''}${fmt(ev, 1)}스톱</button>` : '')(faceLight(s).ev)) + '</span>';
   $('#aimB').disabled = !s.B.on;
 }
 let vDrag = null;
@@ -4252,12 +4252,12 @@ $('#levelBtn').onclick = () => { cur().cam.roll = 0; changed(true); };
 // so an over-the-shoulder and its reverse can be checked for opposite looks
 function drawEyelines(ctx, W, H, s, o) {
   const B = shotBasis(s), pr = p => { const d = sub3(p, B.P), z = dot(d, B.f); return z > 0.1 ? { x: W / 2 + dot(d, B.r) / z / o.tanH * W / 2, y: H / 2 - dot(d, B.u) / z / o.tanV * H / 2 } : null; };
-  ctx.save(); ctx.font = '700 11px "Pretendard Variable", sans-serif'; ctx.textBaseline = 'middle';
+  ctx.save(); ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textBaseline = 'middle';
   subjKeys(s).forEach(k => { const sb = s[k], top = skeleton(k, sb).top + 0.08, f = sb.face * DEG, h = pr({ x: sb.x, y: top, z: sb.z }), e = pr({ x: sb.x + Math.sin(f) * 0.6, y: top, z: sb.z + Math.cos(f) * 0.6 });
     if (!h || !e || h.x < 8 || h.x > W - 8 || h.y < 14 || h.y > H - 8) return;
     const dx = e.x - h.x, toward = Math.abs(dx) < 6, lab = toward ? `${k} ●` : dx > 0 ? `${k} ▶` : `◀ ${k}`;
-    ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(0,0,0,.55)'; const w = ctx.measureText(lab).width + 8; ctx.fillRect(h.x - w / 2, h.y - 8, w, 16);
-    ctx.fillStyle = CAST_COL[k]; ctx.fillText(lab, h.x, h.y); });
+    ctx.textAlign = 'center'; const w = ctx.measureText(lab).width + 10; ctx.fillStyle = CAST_COL[k]; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(h.x - w / 2, h.y - 9, w, 18, 4) : ctx.rect(h.x - w / 2, h.y - 9, w, 18); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(lab, h.x, h.y + 0.5); });
   ctx.restore();
 }// the false-colour key stands outside the picture: in the left pillarbox (stops only when the gutter is narrow), or above the picture
 // on an upright phone, where the band over the frame is free
@@ -4561,7 +4561,7 @@ function addGrip(id) { const g = { id: 'G' + Date.now().toString(36), fx: id }; 
 document.addEventListener('click', e => { const g = e.target.closest('[data-goadd]'); if (g) paneTab(g.dataset.goadd, 'add'); });
 $('#lightList').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) { selObj = { id: b.dataset.id, kind: 'light' }; lightPage = b.dataset.id; syncSet(); syncBars(); renderWorld(); } });
 $('#propList').addEventListener('click', e => { const b = e.target.closest('button:not([data-goadd])'); if (b) { selObj = { id: b.dataset.id, kind: 'prop' }; syncSet(); syncBars(); renderWorld(); } });
-$('#roomSeg').innerHTML = [0, 3, 5, 10, 15, 20, 30].map(v => `<button data-py="${v}">${v ? v + '평' : '없음 (야외)'}</button>`).join('');
+$('#roomSeg').innerHTML = [0, 3, 5, 10, 15, 20, 30].map(v => `<button data-py="${v}" aria-label="${v ? v + '평' : '방 없음, 야외'}">${v || '야외'}</button>`).join('');
 $('#ceilSeg').innerHTML = [2.4, 2.7, 3.0, 3.6, 4.5].map(v => `<button data-h="${v}">${v}m</button>`).join('');
 $('#finSeg').innerHTML = Object.entries(FINISH).map(([k, v]) => `<button data-fin="${k}">${v.name}</button>`).join('');
 $('#roomSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const py = +b.dataset.py, r = state.set.room;
@@ -4661,7 +4661,8 @@ let editLock = null; // the edit pane whose slider is being dragged is not rebui
 });
 const BACK_BTN = '<button class="btn sm ghost" data-back aria-label="목록으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg><span class="labpro">목록</span></button>';
 // folds inside a page that is redrawn on every change remember that they are open
-$('#drawer').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.keep; if (!k) return; foldOpen[e.target.open ? 'add' : 'delete'](k); if (k === 'joints') renderWorld(); }, true);
+const keepFold = e => { const k = e.target.dataset && e.target.dataset.keep; if (!k) return; foldOpen[e.target.open ? 'add' : 'delete'](k); if (k === 'joints') renderWorld(); };
+$('#drawer').addEventListener('toggle', keepFold, true); $('#board').addEventListener('toggle', keepFold, true);
 const PROP_NONE = '<div class="empty"><b>아직 가구가 없어요</b><button class="btn sm" data-goadd="set">가구 추가</button></div>';
 // 간편: the placed lights as a dimmer board. A row for each light: its colour and name (they open its page), its dimmer, its level.
 // The rows stay where they are while a dimmer is held; only their values are written
@@ -5015,15 +5016,16 @@ function boardRow(s, i) { const sp = specList(s), n = `S${String(i + 1).padStart
       <button class="bmv" type="button" data-mv="-1" aria-label="${n} 위로"${i ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="bmv" type="button" data-mv="1" aria-label="${n} 아래로"${last ? ' disabled' : ''}><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
     <div class="bpics"><button class="bpic" type="button" aria-label="${n} 3D로 열기"><canvas data-i="${i}"></canvas></button>${s.ref ? `<figure class="bref"><img src="${s.ref.img}" alt="${n} 현장 사진"><figcaption>${esc(s.ref.lens)}${s.ref.dir != null ? ` · ${s.ref.dir}°` : ''}</figcaption><button class="bxref" type="button" aria-label="${n} 현장 사진 지우기">✕</button></figure>` : ''}</div>
     <div class="bmain">
-      <div class="binfo"><b>${esc(sp.text[0])} · ${esc(sp.text[1])} · ${Math.round(s.f)}mm</b><span>${esc(sp.mv.ko)} · ${s.dur}초${sp.cast ? ' · ' + esc(sp.cast) : ''}</span></div>
-      <div class="bedit">${ta('action', '액션', '인물이 하는 일')}${ta('dialogue', '대사', '대사')}${ta('note', '메모', '연출 메모')}</div>
-      <div class="bprompt"><div class="bph"><span>프롬프트 · ${aiKind === 'vid' ? '영상' : '이미지'}</span><button class="btn sm bcopy" type="button" aria-label="${n} 프롬프트 복사">복사</button></div><pre class="bptext">${esc(boardPrompt(i))}</pre></div>
+      <div class="binfo"><b>${esc(isPro() ? sp.text[0] : sp.text[0].replace(/^[A-Z0-9+]+ /, ''))} · ${esc(sp.text[1])} · ${Math.round(s.f)}mm</b><span>${esc(sp.mv.ko)} · ${s.dur}초${sp.cast ? ' · ' + esc(sp.cast) : ''}</span></div>
+      <div class="bedit">${ta('action', '액션', '인물이 하는 일')}${ta('dialogue', '대사', '인물이 하는 말')}${ta('note', '메모', '연출 메모')}</div>
+      <details class="fold bprompt" data-keep="bprompt"${isPro() || foldOpen.has('bprompt') ? ' open' : ''}><summary><span>AI 프롬프트</span></summary><pre class="bptext">${esc(boardPrompt(i))}</pre></details>
+      <button class="btn sm bcopy" type="button" aria-label="${n} 프롬프트 복사">프롬프트 복사</button>
       <div class="bprint">${boardPrintHtml(s, sp)}</div>
     </div></article>`; }
 function buildBoard() {
   const a = document.activeElement, keep = a && a.closest && a.closest('#board textarea[data-bf]') ? { id: a.closest('.brow').dataset.id, f: a.dataset.bf, s: a.selectionStart, e: a.selectionEnd } : null;
   const ids = new Set(state.shots.map(x => x.id)); [...boardPics.keys()].forEach(k => { if (!ids.has(k)) boardPics.delete(k); });
-  const asp = aspectV(); boardW = $('#board').clientWidth; $('#boardTitle').textContent = state.title || '제목 없는 씬'; $('#boardMeta').textContent = $('#sceneMeta').dataset.full;
+  const asp = aspectV(); boardW = $('#board').clientWidth; $('#boardTitle').textContent = state.title || '제목 없는 씬'; $('#boardMeta').textContent = isPro() ? $('#sceneMeta').dataset.full : `${state.shots.length}컷 · 총 ${mmss(state.shots.reduce((a, s) => a + s.dur, 0))}`;
   document.querySelectorAll('#bKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (aiKind === 'vid' ? 'vid' : 'img')));
   $('#board').innerHTML = state.shots.map((s, i) => boardRow(s, i)).join('') + '<button class="btn bnew" id="bAdd" type="button">＋ 샷 추가</button>';
   $('#board').querySelectorAll('textarea[data-bf]').forEach(boardFit);
@@ -5047,10 +5049,9 @@ addEventListener('beforeprint', () => { if (view === 'board') boardDrawAll(); })
 function boardEndInset(ctx, W, H, s) { const w = Math.round(W * 0.36), h = Math.round(H * 0.36), dpr = devicePixelRatio || 1, cv = document.createElement('canvas');
   cv.width = w * dpr; cv.height = h * dpr; const c2 = cv.getContext('2d'); c2.setTransform(dpr, 0, 0, dpr, 0, 0);
   renderShot(c2, w, h, shotAt(s, 1), { labels: false, move: false, lit: state.lit !== false, slot: 'boardEnd' });
-  const x = W - w - 6, y = H - h - 6; ctx.save(); ctx.fillStyle = '#E8A317'; ctx.fillRect(x - 2, y - 2, w + 4, h + 4); ctx.drawImage(cv, x, y, w, h);
-  ctx.font = '700 10px "Pretendard Variable", sans-serif'; ctx.textBaseline = 'top'; ctx.fillStyle = '#1a1300'; ctx.fillRect(x, y, 30, 14); ctx.fillStyle = '#fff'; ctx.fillText('END', x + 3, y + 2);
-  ctx.strokeStyle = '#E8A317'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x - 30, y + h / 2); ctx.lineTo(x - 8, y + h / 2); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x - 6, y + h / 2); ctx.lineTo(x - 13, y + h / 2 - 5); ctx.lineTo(x - 13, y + h / 2 + 5); ctx.fillStyle = '#E8A317'; ctx.fill(); ctx.restore(); }
+  const x = W - w - 8, y = H - h - 8; ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(x - 1.5, y - 1.5, w + 3, h + 3); ctx.drawImage(cv, x, y, w, h);
+  ctx.font = '600 12px "Pretendard Variable", Pretendard, sans-serif'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(16,17,19,.82)'; ctx.fillRect(x, y, 28, 18); ctx.fillStyle = '#fff'; ctx.fillText('끝', x + 8, y + 9.5);
+  ctx.restore(); }
 function updateBoardIfOpen() { if (view === 'board') buildBoard(); }
 function setView(v) { if (play) stopPlay(); if (v === 'board') kfReset(); view = v; $('.app').classList.toggle('boarding', v === 'board'); if (v === 'board') { openPane(null); craneOn = false; } $('#boardBtn').setAttribute('aria-pressed', v === 'board'); $('#editBtn').setAttribute('aria-pressed', v === 'edit'); $('#boardView').hidden = v !== 'board';
   if (v === 'board') buildBoard(); else { vsz = null; wsz = null; renderAll(); } }
@@ -5393,7 +5394,7 @@ function exportSetupMap() {
   const cv = document.createElement('canvas'); cv.width = 1500; cv.height = mh * 2; const mc = cv.getContext('2d'); mc.scale(2, 2); drawSetupMap(mc, 750, mh);
   const { of } = setupGroups(), rows = state.shots.map((s, i) => ({ s, i })).sort((a, b) => (a.s.order || 0) - (b.s.order || 0));
   const box = $('#mapPrint');
-  box.innerHTML = `<h1>${esc(state.title || 'PREVIO')} — 카메라 배치도</h1><p class="mp-meta">${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)}</p><img alt="카메라 배치도" src="${cv.toDataURL('image/png')}">
+  box.innerHTML = `<h1>${esc(state.title || 'PREVIO')} · 카메라 배치도</h1><p class="mp-meta">${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)}</p><img alt="카메라 배치도" src="${cv.toDataURL('image/png')}">
     <table><thead><tr><th>촬영 순서</th><th>샷</th><th>셋업</th><th>사이즈</th><th>렌즈</th><th>무빙</th><th>액션</th></tr></thead><tbody>${rows.map(({ s, i }, r) => `<tr><td>${r + 1}</td><td>S${String(i + 1).padStart(2, '0')}</td><td>${setupName(of[s.id])}</td><td>${autoSize(s, optics(s)) || '—'}</td><td>${fmt(s.f, s.f < 20 ? 1 : 0)}mm ${stopTxt(s.N)}</td><td>${(MOVES.find(m => m.k === s.move) || MOVES[0]).ko}</td><td>${esc(s.action || '')}</td></tr>`).join('')}</tbody></table>`;
   document.body.classList.add('print-map'); const done = () => { document.body.classList.remove('print-map'); removeEventListener('afterprint', done); };
   // back to the app after the print dialog; if a browser never reports it, the next touch brings the app back
@@ -5402,7 +5403,7 @@ function exportSetupMap() {
 
 function syncTech() { const t = $('#techTbl'); if (t) t.innerHTML = canon(() => techTable(cur())); }
 function exportTech() { kfReset(); if (play) stopPlay();
-  $('#techPrint').innerHTML = `<h1>${esc(state.title || 'PREVIO')} — 테크비즈 시트</h1><p class="mp-meta">${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)} · 거리와 높이는 미터, 높이는 바닥에서 렌즈 중심까지</p>`
+  $('#techPrint').innerHTML = `<h1>${esc(state.title || 'PREVIO')} · 테크비즈 시트</h1><p class="mp-meta">${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)} · 거리와 높이는 미터, 높이는 바닥에서 렌즈 중심까지</p>`
     + state.shots.map((s, i) => { const o = optics(s); return `<section><h2>S${String(i + 1).padStart(2, '0')} · ${autoSize(s, o) || '—'} · ${moveName(s)}${s.action ? ` — ${esc(s.action)}` : ''}</h2><table>${techTable(s)}</table></section>`; }).join('');
   document.body.classList.add('print-tech'); const done = () => { document.body.classList.remove('print-tech'); removeEventListener('afterprint', done); };
   addEventListener('afterprint', done); setTimeout(() => { window.print(); addEventListener('pointerdown', done, { once: true }); }, 200); }
@@ -5741,8 +5742,8 @@ function palTools() {
     { id: 'aimA', group: 'camera', name: 'A 바라보기', short: 'A 보기', key: 'U', icon: svgOf('#aimA'), run: press('#aimA') },
     { id: 'aimB', group: 'camera', name: 'B 바라보기', short: 'B 보기', icon: svgOf('#aimB'), run: press('#aimB'), on: () => !!(cur().B && cur().B.on), why: '인물 B가 이 샷에 나올 때 쓸 수 있어요' },
     { id: 'fit', group: 'camera', name: '맞춤', key: '0', icon: svgOf('#fitBtn'), run: press('#fitBtn'), on: () => mode !== 'mon', why: '모니터 화면에서는 쓸 수 없어요' },
-    { id: 'wider', group: 'camera', name: '렌즈 더 넓게', short: '렌즈 넓게', key: 'Z', icon: ic('<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>'), run: () => lensStep(-1) },
-    { id: 'narrower', group: 'camera', name: '렌즈 더 좁게', short: '렌즈 좁게', key: 'X', icon: ic('<path d="M4 12h16M8 8l4 4-4 4M16 8l-4 4 4 4"/>'), run: () => lensStep(1) },
+    { id: 'wider', pro: true, group: 'camera', name: '렌즈 더 넓게', short: '렌즈 넓게', key: 'Z', icon: ic('<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>'), run: () => lensStep(-1) },
+    { id: 'narrower', pro: true, group: 'camera', name: '렌즈 더 좁게', short: '렌즈 좁게', key: 'X', icon: ic('<path d="M4 12h16M8 8l4 4-4 4M16 8l-4 4 4 4"/>'), run: () => lensStep(1) },
     { id: 'cast', group: 'add', name: '인물', key: 'Y', icon: ic('<circle cx="12" cy="7" r="3"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>'), run: panel('person', 'cast') },
     { id: 'lightAdd', group: 'add', name: '조명 추가', key: 'L', icon: svgOf('#rail [data-pane="light"]'), run: panel('light', 'add') },
     { id: 'propAdd', group: 'add', name: '가구 추가', icon: svgOf('#rail [data-pane="set"]'), run: panel('set', 'add') },
@@ -6168,7 +6169,7 @@ function keepData() { if (keepAsked) return; keepAsked = true;
 // the hint waits until there is work worth keeping (a second shot), not the first seconds of a new project
 var keepWait = false;
 function keepTell() { if (!keepWait || !state || !state.shots || state.shots.length < 2) return; keepWait = false; lsSet('previo-keep-told', 1);
-  setTimeout(() => toast('공유 → 홈 화면에 추가를 하면 작업이 지워지지 않아요', { ms: 6000 }), 4000); }
+  setTimeout(() => toast('공유 버튼에서 홈 화면에 추가하면 작업이 지워지지 않아요', { ms: 6000 }), 4000); }
 function saveProject() { keepTell(); if (!projId) return; state.schema = SCHEMA;
   keepData();
   const row = { id: projId, title: state.title || '제목 없는 씬', shots: state.shots.length, updated: Date.now(), sensor: SENSOR().name.split(' (')[0],
@@ -6553,7 +6554,10 @@ function fpScene(lv) {
     set: skyOnly({ env: 'shade', room: null, sun: { on: false, month: 10, hour: 14, north: 0, wx: 'clear' }, bg: 'street', props, lights: [] }), cast: JSON.parse(JSON.stringify(CAST0)), meta: {} };
   const p0 = v.at(0), s = newShot({ f, N: Math.max(c.N || 2, maxT(k, f)), focus: 'M', fd: 1000, cam: { x: 0, y: 1.55, z: 0, pan: 0, tilt: -1.5, roll: 0 },
     A: { x: p0.A.x, z: p0.A.z, face: 180 }, B: p0.B ? { on: true, x: p0.B.x, z: p0.B.z, face: 180 } : { on: false, x: 1.1, z: 0, face: 270 } });
-  state.shots = [s]; normalizeState(); fitExposure(s); return { L, v };
+  state.shots = [s]; normalizeState();
+  // the stop is part of the exercise, so the light is cut with ND only (cur(): normalizeState puts a checked copy of the shot in the list)
+  const q = cur(), over = faceLight(q).ev + (q.nd || 0); q.nd = clamp(Math.round(over), 0, 7); if (over < -0.4) q.iso = isoNear(q.iso * Math.pow(2, -over));
+  return { L, v };
 }
 // --- the session ---
 function fpOpen(id) { if (fp) return; const keep = { state, projId, mode, home: !$('#startScreen').hidden };
@@ -6669,32 +6673,31 @@ function fpDraw(force) { const now = performance.now(); if (!force && now - (fpD
   { const w = $('#fpWheel'); w.setAttribute('aria-valuemax', Math.round(fp.lens.throw)); w.setAttribute('aria-valuenow', Math.round(fp.ring)); w.setAttribute('aria-valuetext', `${Math.round(fp.ring)}°, ${isFinite(F.fz) && F.fz < 999 ? F.fz.toFixed(2) + 'm' : '무한대'}`); }
   fpWheel(); fpMap(F); }
 function fpWheel() { const cv = $('#fpWheel'), r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), S = Math.round(Math.min(r.width, r.height) * dpr); if (!S) return;
-  if (cv.width !== S) { cv.width = cv.height = S; } const ctx = cv.getContext('2d'), c = S / 2, R0 = S * 0.46, L = fp.lens, rot = fp.ring;
-  ctx.clearRect(0, 0, S, S);
-  // the white marking disc of a follow focus; the index is the fixed notch at the top; the disc turns with the ring
-  ctx.fillStyle = '#ECEFF4'; ctx.beginPath(); ctx.arc(c, c, R0, 0, 7); ctx.fill(); ctx.strokeStyle = '#3A4252'; ctx.lineWidth = S * 0.025; ctx.stroke();
-  ctx.fillStyle = '#242B38'; ctx.beginPath(); ctx.arc(c, c, R0 * 0.36, 0, 7); ctx.fill();
-  const at = deg => -Math.PI / 2 + (deg - rot) * DEG; // disc angle on screen for a ring angle
-  ctx.save(); ctx.beginPath(); ctx.arc(c, c, R0, 0, 7); ctx.clip();
-  ctx.fillStyle = 'rgba(36,43,56,.18)'; ctx.beginPath(); ctx.moveTo(c, c); ctx.arc(c, c, R0, at(L.throw), at(360), false); ctx.closePath(); ctx.fill(); // beyond the stops
+  if (cv.width !== S) { cv.width = cv.height = S; } const ctx = cv.getContext('2d'), c = S / 2, R0 = S * 0.455, L = fp.lens, rot = fp.ring;
+  // a follow focus disc: the index is the fixed notch at the top; the disc turns with the ring
+  const at = a => (-90 + a - rot) * Math.PI / 180, num = '"Archivo Narrow","Pretendard Variable",sans-serif'; ctx.clearRect(0, 0, S, S);
+  for (let i = 0; i < 72; i++) { const a = at(i * 5), b = at(i * 5 + 3); ctx.beginPath(); ctx.arc(c, c, R0, a, b); ctx.arc(c, c, R0 * 0.93, b, a, true); ctx.closePath(); ctx.fillStyle = `rgba(255,255,255,${(0.1 + 0.14 * Math.max(0, -Math.sin((a + b) / 2))).toFixed(3)})`; ctx.fill(); }
+  const g = ctx.createLinearGradient(0, c - R0, 0, c + R0); g.addColorStop(0, '#26282B'); g.addColorStop(1, '#141517'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c, c, R0 * 0.93, 0, 7); ctx.fill();
+  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.beginPath(); ctx.moveTo(c, c); ctx.arc(c, c, R0 * 0.93, at(L.throw), at(360), false); ctx.closePath(); ctx.fill(); // beyond the stops
   const dists = [Infinity, 20, 10, 6, 4, 3, 2.5, 2, 1.7, 1.5, 1.3, 1.2, 1.1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.35, 0.3, 0.25, 0.2].filter(d => d >= L.mod - 1e-6);
   if (!dists.some(d => Math.abs(d - L.mod) < 1e-6)) dists.push(L.mod);
-  ctx.font = `600 ${Math.round(S * 0.05)}px "Archivo", system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; let lastA = -1e9;
-  for (const d of dists) { const a = RING.angle(L, d), th = at(a); ctx.strokeStyle = '#242B38'; ctx.lineWidth = S * 0.008; ctx.beginPath(); ctx.moveTo(c + Math.cos(th) * R0 * 0.97, c + Math.sin(th) * R0 * 0.97); ctx.lineTo(c + Math.cos(th) * R0 * 0.86, c + Math.sin(th) * R0 * 0.86); ctx.stroke();
-    if (a - lastA >= 13) { lastA = a; ctx.fillStyle = '#171B24'; ctx.fillText(isFinite(d) ? (d < 1 ? d.toFixed(d < 0.5 ? 2 : 1).replace(/^0/, '') : String(d)) : '∞', c + Math.cos(th) * R0 * 0.74, c + Math.sin(th) * R0 * 0.74); } }
+  ctx.font = `600 ${Math.round(S * 0.058)}px ${num}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; let lastA = -1e9;
+  for (const d of dists) { const a = RING.angle(L, d), th = at(a), big = a - lastA >= 13; ctx.strokeStyle = big ? '#ECEDEE' : 'rgba(255,255,255,.4)'; ctx.lineWidth = S * (big ? 0.007 : 0.005); ctx.beginPath(); ctx.moveTo(c + Math.cos(th) * R0 * 0.9, c + Math.sin(th) * R0 * 0.9); ctx.lineTo(c + Math.cos(th) * R0 * (big ? 0.8 : 0.84), c + Math.sin(th) * R0 * (big ? 0.8 : 0.84)); ctx.stroke();
+    if (big) { lastA = a; ctx.fillStyle = '#ECEDEE'; ctx.fillText(isFinite(d) ? (d < 1 ? d.toFixed(d < 0.5 ? 2 : 1).replace(/^0/, '') : String(d)) : '∞', c + Math.cos(th) * R0 * 0.67, c + Math.sin(th) * R0 * 0.67); } }
   ctx.restore();
-  ctx.fillStyle = '#E5484D'; ctx.beginPath(); ctx.moveTo(c, c - R0 - S * 0.02); ctx.lineTo(c - S * 0.03, c - R0 - S * 0.07); ctx.lineTo(c + S * 0.03, c - R0 - S * 0.07); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#8B9CFF'; ctx.font = `700 ${Math.round(S * 0.06)}px "Archivo", system-ui`; ctx.fillText(`${Math.round(rot)}°`, c, c); }
+  ctx.fillStyle = '#0D0E0F'; ctx.beginPath(); ctx.arc(c, c, R0 * 0.34, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = S * 0.004; ctx.stroke();
+  ctx.fillStyle = C.accent; ctx.fillRect(c - S * 0.006, c - R0 - S * 0.03, S * 0.012, S * 0.075);
+  const d0 = RING.dist(L, rot); ctx.fillStyle = '#fff'; ctx.font = `600 ${Math.round(S * 0.078)}px ${num}`; ctx.fillText(isFinite(d0) && d0 < 200 ? `${d0.toFixed(2)}m` : '∞', c, c + S * 0.004); }
 function fpMap(F) { const cv = $('#fpMap'), r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr); if (!W || !H) return;
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } const ctx = cv.getContext('2d'), s = cur(), zMax = 11, px = (H - 18 * dpr) / zMax, cx = W / 2, y = z => H - 10 * dpr - z * px;
-  ctx.clearRect(0, 0, W, H); ctx.fillStyle = 'rgba(23,27,36,.85)'; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; ctx.font = `${10 * dpr}px Inter, system-ui`; ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.textAlign = 'left';
+  ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#151618'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; ctx.font = `${10 * dpr}px "Pretendard Variable", sans-serif`; ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.textAlign = 'left';
   for (let z = 1; z <= zMax; z++) { ctx.beginPath(); ctx.moveTo(0, y(z)); ctx.lineTo(W, y(z)); ctx.stroke(); if (z % 2 === 0) ctx.fillText(z + 'm', 3 * dpr, y(z) - 2 * dpr); }
   // depth of field (acceptable for this screen) as a band, the focus plane as a line — two different things
   const n = F.dof.near / 1000, fz = F.fz, fr = isFinite(F.dof.far) ? F.dof.far / 1000 : zMax + 1;
-  if (isFinite(n)) { ctx.fillStyle = 'rgba(139,156,255,.22)'; ctx.fillRect(0, y(Math.min(fr, zMax + 1)), W, y(n) - y(Math.min(fr, zMax + 1))); }
-  if (fz < zMax + 1) { ctx.strokeStyle = '#8B9CFF'; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.moveTo(0, y(fz)); ctx.lineTo(W, y(fz)); ctx.stroke(); }
-  const dot = (sb, k) => { if (!sb || (k !== 'A' && !sb.on)) return; const X = cx + sb.x * px, Y = y(sb.z); ctx.fillStyle = k === F.cue.k ? (F.sharp ? '#34C759' : '#E5484D') : 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(X, Y, 5 * dpr, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(k, X, Y - 8 * dpr); };
+  if (isFinite(n)) { ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(0, y(Math.min(fr, zMax + 1)), W, y(n) - y(Math.min(fr, zMax + 1))); }
+  if (fz < zMax + 1) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.moveTo(0, y(fz)); ctx.lineTo(W, y(fz)); ctx.stroke(); }
+  const dot = (sb, k) => { if (!sb || (k !== 'A' && !sb.on)) return; const X = cx + sb.x * px, Y = y(sb.z); ctx.fillStyle = k === F.cue.k ? (F.sharp ? C.accent : C.warn) : 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(X, Y, 5 * dpr, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(k, X, Y - 8 * dpr); };
   dot(s.A, 'A'); dot(s.B, 'B'); ctx.fillStyle = '#ECEFF4'; ctx.beginPath(); ctx.moveTo(cx, y(0) - 6 * dpr); ctx.lineTo(cx - 6 * dpr, y(0) + 4 * dpr); ctx.lineTo(cx + 6 * dpr, y(0) + 4 * dpr); ctx.closePath(); ctx.fill(); }
 // --- the list: difficulty, lens, the challenge and every shot type ---
 function fpList() { fpChal = null; fpStop(); const kits = FP_KITS(), k = fpLens && KITS.find(x => x.id === fpLens.kit);
@@ -6761,9 +6764,9 @@ function fpGraph() { const cv = $('#fpGraph'); if (!cv || !fp) return; const T =
   [0.5, 0.7, 1, 1.5, 2, 3, 5, 8, 12].filter(m => 1 / m >= dLo && 1 / m <= dHi).forEach(m => { ctx.beginPath(); ctx.moveTo(pad, Y(m)); ctx.lineTo(W, Y(m)); ctx.stroke(); ctx.fillText(m + 'm', 2 * dpr, Y(m) + 3 * dpr); });
   for (let s = 1; s < t1; s++) ctx.fillText(s + 's', X(s) - 5 * dpr, H - 3 * dpr);
   (fp.v.cues || []).slice(1).forEach(([t]) => { ctx.strokeStyle = 'rgba(255,209,102,.5)'; ctx.setLineDash([4 * dpr, 4 * dpr]); ctx.beginPath(); ctx.moveTo(X(t), 0); ctx.lineTo(X(t), H - 14 * dpr); ctx.stroke(); ctx.setLineDash([]); });
-  ctx.fillStyle = 'rgba(139,156,255,.2)'; ctx.beginPath(); T.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[4]))); for (let i = T.length - 1; i >= 0; i--) ctx.lineTo(X(T[i][0]), Y(T[i][3])); ctx.closePath(); ctx.fill();
-  ctx.lineWidth = 2 * dpr; ctx.strokeStyle = '#8B9CFF'; ctx.beginPath(); T.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1]))); ctx.stroke();
-  for (let i = 1; i < T.length; i++) { ctx.strokeStyle = T[i][5] ? '#ECEFF4' : '#E5484D'; ctx.beginPath(); ctx.moveTo(X(T[i - 1][0]), Y(T[i - 1][2])); ctx.lineTo(X(T[i][0]), Y(T[i][2])); ctx.stroke(); } }
+  ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); T.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[4]))); for (let i = T.length - 1; i >= 0; i--) ctx.lineTo(X(T[i][0]), Y(T[i][3])); ctx.closePath(); ctx.fill();
+  ctx.lineWidth = 2 * dpr; ctx.strokeStyle = C.accent; ctx.beginPath(); T.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1]))); ctx.stroke();
+  for (let i = 1; i < T.length; i++) { ctx.strokeStyle = T[i][5] ? '#ECEDEE' : C.warn; ctx.beginPath(); ctx.moveTo(X(T[i - 1][0]), Y(T[i - 1][2])); ctx.lineTo(X(T[i][0]), Y(T[i][2])); ctx.stroke(); } }
 /* ---------- 촬영 계산기 (Cinematography Engine): camera & sensor, lens & optics, focus & depth, lighting & exposure ----------
    Opens with the current project's camera, lens and exposure. Edits stay in the calculator; nothing in the project changes
    until an 적용 button is pressed (each one can be undone). Maths: ENG / FOPT (02c-engine.js, 02b-focus.js). */
@@ -6844,7 +6847,7 @@ function engLensOut() { const k = engKit(), S = engSensor(eng.camA), fs = k.type
   if (!eng.cmp.length || eng.cmp.some(f => !fs.includes(f))) eng.cmp = [fs[0], fs[Math.floor(fs.length / 2)], fs[fs.length - 1]].filter((v, i, a) => a.indexOf(v) === i);
   const ph = LENS_PHYS[k.id], perLens = !!(ph && !ph.f.z && !ph.f.all);
   const rows = fs.map(f => { const L = lensSpec(k, f); return `<tr><td>${f}mm</td><td>${stopTxt(maxT(k, f), k)}</td><td>${L.front ? `렌즈 앞 ${Math.round(L.front * 1000)}mm` : `${engNum(L.mod)} m`} ${L.modKnown ? bdg('meas', '제조사') : bdg('est', '추정')}</td><td>${Math.round(L.throw)}° ${L.throwKnown ? bdg('meas', '공칭') : bdg('est', '기본값')}</td><td>${engNum(FOPT.fovDeg(S.w, f), 1)}°</td>${perLens ? `<td>${physCell(lensPhys(k, f), 'kg')}</td><td>${physCell(lensPhys(k, f), 'mm')}</td>` : ''}</tr>`; }).join('');
-  const cov = k.circle ? (k.circle >= diag - 0.05 ? `이미지 서클 ${k.circle}mm (공칭) ≥ 센서 대각선 ${engNum(diag, 1)}mm — 덮어요` : `<b class="warn">이미지 서클 ${k.circle}mm (공칭) &lt; 센서 대각선 ${engNum(diag, 1)}mm — 모서리가 어두워질 수 있어요</b>`) : '';
+  const cov = k.circle ? (k.circle >= diag - 0.05 ? `이미지 서클 ${k.circle}mm (공칭) ≥ 센서 대각선 ${engNum(diag, 1)}mm · 덮어요` : `<b class="warn">이미지 서클 ${k.circle}mm (공칭) &lt; 센서 대각선 ${engNum(diag, 1)}mm · 모서리가 어두워질 수 있어요</b>`) : '';
   const db = `<div class="ebox"><h4>${esc(k.name)} <small>${k.cover || ''}${k.sq > 1 ? ` · ${k.sq}× 아나모픽` : ''}</small></h4><p class="enote">${cov}</p>
     <div class="escroll"><table class="etab"><thead><tr><th>초점거리</th><th>최대</th><th>최소 초점</th><th>링 회전</th><th>가로 화각</th>${perLens ? '<th>무게</th><th>길이</th>' : ''}</tr></thead><tbody>${rows}</tbody></table></div>
     ${lensPhysNote(k)}</div>`;
@@ -6895,7 +6898,7 @@ function engLightOut() { const fx = FIXTURES.find(x => x.id === eng.fx), E1 = +e
   const dists = [0.5, 1, 1.5, 2, 3, 4, 6, 8].map(d => { const e = ENG.luxAt(E1, d1, d, out); return `<tr><td>${d} m</td><td>${engNum(e, 0)}</td><td>${engNum(ENG.fcOfLux(e), 1)}</td><td>${engNum(ENG.stops(E1, e), 2)}</td></tr>`; }).join('');
   const inv = `<div class="ebox"><h4>거리와 조도 ${srcB}</h4>${fx && eng.src === 'model' ? `` : ''}
     <div class="egrid">${er(`${d2} m에서 예상 조도`, `${engNum(E2, 0)} lux`, `${engNum(ENG.fcOfLux(E2), 1)} fc`)}${er('기준 대비 노출', `${engNum(ENG.stops(E1, E2), 2)} 스톱`, '')}
-    ${er(`${d2} m에서 기준 ${engNum(E1, 0)} lux 유지에 필요한 출력`, (() => { const r = ENG.outFor(E1, d1, d2, E1); return r > 1 ? `<b class="warn">${Math.round(r * 100)}% — 불가</b>` : `${Math.round(r * 100)}%`; })())}</div>
+    ${er(`${d2} m에서 기준 ${engNum(E1, 0)} lux 유지에 필요한 출력`, (() => { const r = ENG.outFor(E1, d1, d2, E1); return r > 1 ? `<b class="warn">${Math.round(r * 100)}% · 불가</b>` : `${Math.round(r * 100)}%`; })())}</div>
     <div class="escroll"><table class="etab"><thead><tr><th>거리</th><th>lux</th><th>fc</th><th>스톱</th></tr></thead><tbody>${dists}</tbody></table></div>
     <div class="eacts">${fx ? engAct('saveMeas', '기준 조도를 이 조명의 내 측정값으로 저장') : ''}${LIGHT_MEAS[eng.fx] ? engAct('clearMeas', '측정값 지우기') : ''}</div></div>`;
   // angle of incidence
@@ -6905,7 +6908,7 @@ function engLightOut() { const fx = FIXTURES.find(x => x.id === eng.fx), E1 = +e
     <div class="egrid">${er('광도 I (기준값에서)', `${engNum(I, 0)} cd`, '')}${er('표면 조도', `${engNum(Ei, 0)} lux`, `${engNum(ENG.fcOfLux(Ei), 1)} fc · 정면의 ${Math.round(Math.cos(a) * 100)}%`)}${er('정면 대비', `${engNum(ENG.stops(ENG.luxFromCd(I, r, 0), Ei), 2)} 스톱`)}</div></div>`;
   // several lights in the current shot
   const P = engLightParts(cur()), X = expo(cur());
-  const multi = !P ? '' : `<div class="ebox"><h4>이 샷의 조명 합산 — 인물 ${P.k} 얼굴 (카메라 쪽) ${bdg('est', '앱 모델 추정')}</h4>${P.parts.length ? `<div class="escroll"><table class="etab"><thead><tr><th>조명</th><th>거리</th><th>입사각</th><th>lux</th><th>비율</th></tr></thead><tbody>${P.parts.map((p, i) => `<tr><td>${esc(p.name)} <small>${p.K}K</small></td><td>${engNum(p.d)} m</td><td>${Math.round(p.th)}°</td><td>${engNum(p.E, 0)}</td><td>${Math.round(P.S.share[i] * 100)}%</td></tr>`).join('')}</tbody></table></div>` : ''}
+  const multi = !P ? '' : `<div class="ebox"><h4>이 샷의 조명 합산 · 인물 ${P.k} 얼굴 (카메라 쪽) ${bdg('est', '앱 모델 추정')}</h4>${P.parts.length ? `<div class="escroll"><table class="etab"><thead><tr><th>조명</th><th>거리</th><th>입사각</th><th>lux</th><th>비율</th></tr></thead><tbody>${P.parts.map((p, i) => `<tr><td>${esc(p.name)} <small>${p.K}K</small></td><td>${engNum(p.d)} m</td><td>${Math.round(p.th)}°</td><td>${engNum(p.E, 0)}</td><td>${Math.round(P.S.share[i] * 100)}%</td></tr>`).join('')}</tbody></table></div>` : ''}
     <div class="egrid">${er('조명 합 (E₁ + E₂ + …)', `${engNum(P.S.total, 0)} lux`, `${engNum(ENG.fcOfLux(P.S.total), 1)} fc`)}${er('해 · 하늘 · 반사광', `${engNum(P.rest, 0)} lux`)}${er('얼굴이 받는 전체', `${engNum(P.all, 0)} lux`)}</div>
     </div>`;
   // exposure
@@ -7632,7 +7635,7 @@ $('.cform').addEventListener('click', e => { const b = e.target.closest('[data-c
 for (const [id, k] of Object.entries(CALL_IN)) { const el = $('#' + id);
   el.addEventListener('input', () => { const c = callData(); c[k] = el.type === 'number' ? clamp(+el.value || 0, 0, 240) : el.value; save(); callC2(); $('#callPrev').innerHTML = callHtml(); });
   el.addEventListener('change', () => histCommit()); }
-function printCall() { const { c } = callPlan(); $('#callSheet').innerHTML = `<h1>${esc(state.title || 'PREVIO')} — 콜시트</h1><p class="mp-meta">${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)}</p>${callHtml()}`;
+function printCall() { const { c } = callPlan(); $('#callSheet').innerHTML = `<h1>${esc(state.title || 'PREVIO')} · 콜시트</h1><p class="mp-meta">${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)}</p>${callHtml()}`;
   document.body.classList.add('print-call'); const done = () => { document.body.classList.remove('print-call'); removeEventListener('afterprint', done); };
   addEventListener('afterprint', done); setTimeout(() => { window.print(); addEventListener('pointerdown', done, { once: true }); }, 200); }
 $('#callBtn').onclick = () => { xMenu(false); openCall(); };

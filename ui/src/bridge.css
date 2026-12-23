@@ -9,10 +9,10 @@
 .ax-row{display:flex;flex-wrap:wrap;gap:4px;width:100%}
 .ax-select,.ax-slider{display:contents}
 /* tool rail: icon over a short word, like the app's rail */
-#rail .ax-rail button{flex-direction:column;height:auto;min-height:52px;width:100%;gap:2px;padding:6px 2px;font-size:11px}
+#rail .ax-rail button{flex-direction:column;height:auto;min-height:52px;width:100%;gap:2px;padding:6px 2px;font-size:12px}
 #rail .ax-rail .ax-ic,#rail .ax-rail .ax-ic svg{width:20px;height:20px}
 .ax-rail-t{display:flex;flex-direction:column;align-items:center;line-height:1.2}
-.ax-rail-b{font-family:var(--f-num,inherit);color:var(--ink2,#45484D);font-size:11px}
+.ax-rail-b{font-family:var(--f-num,inherit);color:var(--ink2,#45484D);font-size:12px}
 /* the view switch: three marks on one dark plate in the picture's corner; the open view is white over a short index line */
 .ov-tl > .ax-host > .astryx-segmented-control{gap:0;padding:0;border:0;border-radius:0;background:rgba(16,17,19,.82);box-shadow:none}
 .ov-tl .astryx-segmented-control-item{width:44px;height:40px;min-width:44px;padding:0;border-radius:0;background:transparent;box-shadow:none;color:var(--ink2)}
@@ -43,11 +43,11 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button::after{content:"";p
   color:var(--ink2);font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:0;justify-content:center;white-space:nowrap;transition:color 120ms}
 :is(.drawer,.dock) :is(.ax-chips button[aria-pressed="true"],.astryx-segmented-control-item[aria-checked="true"]){color:var(--on);font-weight:600;
   background:linear-gradient(var(--on),var(--on)) 50% 0/3px 11px no-repeat,linear-gradient(var(--line-strong),var(--line-strong)) 0 0/100% 1px no-repeat}
-.app.inspx .drawer .ax-chips button{padding-inline:7px;min-width:36px}
+.app.inspx .drawer .ax-chips button{flex:1 1 auto;padding-inline:5px;min-width:30px}
 @media (hover:hover){ :is(.drawer,.dock) :is(.ax-chips button,.astryx-segmented-control-item):hover{color:var(--on)} }
 :is(.drawer,.dock) :is(.ax-chips button,.astryx-segmented-control-item):disabled{opacity:.4}
-.drawer .astryx-segmented-control,.dock .astryx-segmented-control{display:flex;gap:0;padding:0;border-radius:0;overflow:visible;background:transparent;box-shadow:none;width:100%}
-.drawer .astryx-segmented-control-item,.dock .astryx-segmented-control-item{flex:1;min-width:0;padding-inline:4px}
+.drawer .astryx-segmented-control,.dock .astryx-segmented-control{display:flex;gap:0;padding:0;border-radius:0;overflow-x:auto;scrollbar-width:none;background:transparent;box-shadow:none;width:100%}
+.drawer .astryx-segmented-control-item,.dock .astryx-segmented-control-item{flex:1 0 auto;min-width:max-content;padding-inline:6px}
 .ax-choice,:is(.drawer,.dock) :is(.lh,.xrow):has(> .ax-host > :is(.ax-chips,.astryx-segmented-control)):not([hidden]){display:grid!important;grid-template-columns:72px minmax(0,1fr)!important;column-gap:12px!important;row-gap:0!important;align-items:start!important;width:100%;min-height:0!important}
 :is(.drawer,.dock) :is(.ax-choice-name,:is(.lh,.xrow):has(> .ax-host > :is(.ax-chips,.astryx-segmented-control)) > :is(.mini,label,span:not(.ax-host):not(.ax-c1-x))){min-width:0;padding-top:12px;font:500 13px/18px var(--f-body)!important;color:var(--ink2)!important}
 
@@ -55,20 +55,26 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button::after{content:"";p
 .drawer .ax-host:has(+ .ptabs) .astryx-segmented-control{gap:20px;padding:0 16px;box-sizing:border-box}
 .drawer .ax-host:has(+ .ptabs) .astryx-segmented-control-item{flex:none;min-width:0;height:auto;min-height:44px;padding:0;background:none;color:var(--muted);font-size:15px!important;font-weight:500!important}
 .drawer .ax-host:has(+ .ptabs) .astryx-segmented-control-item[aria-checked="true"]{color:var(--on);font-weight:600!important;background:linear-gradient(var(--on),var(--on)) 0 100%/100% 2px no-repeat}
+/* a catalogue's shelves are places, not values: words with the same white line, never on a scale */
+.drawer .ax-host:has(+ .gtabs) .ax-chips{gap:0 4px} .drawer .ax-host:has(+ .gtabs) .ax-chips button,.app.inspx .drawer .ax-host:has(+ .gtabs) .ax-chips button{flex:none;height:32px;min-height:32px;min-width:0;padding:0 8px;background:none}
+.drawer .ax-host:has(+ .gtabs) .ax-chips button[aria-pressed="true"],.app.inspx .drawer .ax-host:has(+ .gtabs) .ax-chips button[aria-pressed="true"]{background:linear-gradient(var(--on),var(--on)) 50% 100%/calc(100% - 16px) 2px no-repeat}
+/* the row of shots: ＋ 샷 is the action, the others are quiet plates */
+.shots .ax-host:not([data-for="addBtn"]) .astryx-button{border-color:transparent;box-shadow:none;background:var(--fill)} .shots .ax-host[data-for="seqBtn"] .astryx-button{background:transparent}
+@media (hover:hover){ .shots .ax-host:not([data-for="addBtn"]) .astryx-button:not(:disabled):hover{background:var(--fill-hover)} }
 /* drop-downs fill the row at the row height */
 .drawer .astryx-selector{min-height:36px}
 .drawer .astryx-selector[data-variant="input"]{border-color:transparent;border-radius:6px;background:var(--fill);box-shadow:none}
 @media (hover:hover){ .drawer .astryx-selector[data-variant="input"]:hover{background:var(--fill-hover)} }
 
 /* ---- actions: a filled plate; danger is its colour alone; a link is words ---- */
-.drawer .ptab .ax-button > button:not([aria-pressed]):not(.astryx-button-primary),.drawer .edit .ax-button > button:not([aria-pressed]){height:36px;min-height:36px;width:auto;padding:0 14px;border:0;border-radius:6px;background:var(--fill);box-shadow:none;
+.drawer .ptab .ax-button > button:not([aria-pressed],.astryx-button-primary,.ax-switch),.drawer .edit .ax-button > button:not([aria-pressed],.ax-switch){height:36px;min-height:36px;width:auto;padding:0 14px;border:0;border-radius:6px;background:var(--fill);box-shadow:none;
   color:var(--ink);font-size:14px;font-weight:600;justify-content:center;transition:background-color 120ms,transform 100ms}
 .drawer .ax-button > button:active{transform:scale(.98)}
-@media (hover:hover){ .drawer .ptab .ax-button > button:not([aria-pressed]):hover{background:var(--fill-hover)} }
+@media (hover:hover){ .drawer .ptab .ax-button > button:not([aria-pressed],.ax-switch):hover{background:var(--fill-hover)} }
 .drawer .ax-host:has(+ .warn) > .ax-button > button,.drawer .ax-host:has(+ .btn.warn) button{color:var(--danger-ink)!important}
 .drawer .ldel{margin-top:16px}
 /* calculators and other side doors: a quiet link line */
-.drawer .ax-host:has(+ .engopen) button,.dock .ax-host:has(+ .engopen) button{width:100%;height:44px;min-height:44px;justify-content:flex-start;padding:0;border:0!important;background:transparent!important;color:var(--ink2);font-size:13px;font-weight:500}
+:is(.drawer,.dock) .ax-host:has(+ .engopen) .ax-button > button:not([aria-pressed],.ax-switch){width:100%;height:44px;min-height:44px;justify-content:flex-start;padding:0;border:0!important;background:transparent!important;color:var(--ink2);font-size:14px;font-weight:500}
 .drawer .ax-host:has(+ .engopen) button::after,.dock .ax-host:has(+ .engopen) button::after{content:"›";margin-left:6px;color:var(--ink2)}
 @media (hover:hover){ .drawer .ax-host:has(+ .engopen) button:hover{color:var(--ink)} }
 /* "← 목록": a text button */
@@ -197,7 +203,7 @@ html.simple .app.docked .drawer .csub[data-tab="lens"] .bigval::before{align-sel
   :is(.drawer,.dock) .ax-chips{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y;margin-right:calc(var(--sheet-pad,16px)*-1);padding-right:var(--sheet-pad,16px);width:auto;box-sizing:border-box;
     -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent)}
   /* a catalogue's categories have no name beside them: the scale starts at the sheet's edge */
-  .drawer .ax-host:has(+ .gtabs) .ax-chips{margin-left:calc(var(--sheet-pad,16px)*-1);padding-left:2px}
+  .drawer .ax-host:has(+ .gtabs) .ax-chips{margin-left:calc(var(--sheet-pad,16px)*-1);padding-left:8px} .drawer .ax-host:has(+ .gtabs) .ax-chips button{height:44px;min-height:44px}
   :is(.drawer,.dock) .ax-chips::-webkit-scrollbar{display:none}
   :is(.drawer,.dock) .ax-chips button{flex:1 0 auto}
 }
