@@ -1389,7 +1389,7 @@ const scWxAt = () => { const w = sc.wx; if (!w || w.none) return null; const i =
 const lookDB = () => new Promise((ok, no) => { const r = indexedDB.open('previo-looks', 1); r.onupgradeneeded = () => r.result.createObjectStore('looks', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const lookTx = (mode, fn) => lookDB().then(db => new Promise((ok, no) => { const t = db.transaction('looks', mode), q = fn(t.objectStore('looks')); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }));
 // the tool rail folds away to leave the whole picture
-const scSideShow = on => { sc.opt.side = on; scKeep(); $('#scout').classList.toggle('sideoff', !on); if (!on) scTool(null); };
+const scSideShow = on => { sc.opt.side = on; scKeep(); $('#scout').classList.toggle('sideoff', !on); sc.L = null; if (!on) scTool(null); };
 // like a director's viewfinder app: the phone lens changes by itself to the narrowest one that still sees the whole frame
 const scVirt = lab => /dual|triple|듀얼|트리플|이중/i.test(lab || '');
 // the picker: brand on the left, its cameras (or lens sets) on the right; formats as chips under the chosen camera

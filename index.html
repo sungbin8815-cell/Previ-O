@@ -377,16 +377,20 @@
   <div class="sc-view" id="scView"><video id="scVid" playsinline muted autoplay></video><canvas id="scGL" aria-hidden="true"></canvas><canvas id="scCv" aria-hidden="true"></canvas>
     <p class="sc-msg" id="scMsg" hidden></p><p class="sc-sun" id="scSun" aria-live="polite"></p><span class="sc-rec" id="scRec" hidden>● 0:00</span></div>
   <button type="button" class="sc-sideopen" id="scSideOpen" aria-label="도구 줄 열기">›</button>
-  <footer class="sc-bar">
+  <div class="sc-lens">
     <button type="button" class="sc-rig" id="scRigBtn" aria-expanded="false" aria-controls="scRig"><b id="scRig1"></b><small id="scRig2"></small></button>
     <div class="sc-zoom"><button type="button" class="sc-round" id="scFm" aria-label="더 넓게"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
       <output class="sc-f" id="scF" tabindex="0" role="slider" aria-label="초점거리 (좌우로 끌기, 눌러서 직접 입력)">35mm</output>
       <button type="button" class="sc-round" id="scFp" aria-label="더 좁게"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
-    <label class="sc-round sc-nat" id="scNat" aria-label="폰 카메라 앱으로 사진 찍기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="9" r="2.6"/><path d="M10 17.5h4"/></svg><input type="file" id="scNatIn" accept="image/*" capture="environment" hidden></label>
+  </div>
+  <footer class="sc-bar">
     <div class="sc-modes" role="radiogroup" aria-label="찍기 방식"><button type="button" role="radio" data-m="photo" aria-checked="true" aria-label="사진"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button type="button" role="radio" data-m="video" aria-checked="false" aria-label="동영상"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="12.5" height="10" rx="1.5"/><path d="M15.5 10.5L21 7.5v9l-5.5-3"/></svg></button></div>
-    <button type="button" class="sc-round sc-galbtn" id="scGalBtn" aria-label="갤러리" aria-expanded="false" aria-controls="scGal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 16l5-5 4 4 3-3 5 5"/></svg><img id="scGalTh" alt="" hidden></button>
     <button type="button" class="sc-shutter" id="scShot" aria-label="사진 찍기"><i></i></button>
+    <div class="sc-bargrp">
+      <button type="button" class="sc-round sc-galbtn" id="scGalBtn" aria-label="갤러리" aria-expanded="false" aria-controls="scGal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 16l5-5 4 4 3-3 5 5"/></svg><img id="scGalTh" alt="" hidden></button>
+      <label class="sc-round sc-nat" id="scNat" aria-label="폰 카메라 앱으로 사진 찍기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="9" r="2.6"/><path d="M10 17.5h4"/></svg><input type="file" id="scNatIn" accept="image/*" capture="environment" hidden></label>
+    </div>
   </footer>
   <div class="sc-rigpop" id="scRig" hidden role="group" aria-label="카메라 · 렌즈 · 화면비">
     <div class="sc-rtabs" role="tablist"><button type="button" role="tab" data-rt="cam" aria-selected="true"><small>카메라</small><b id="scRtCam"></b></button><button type="button" role="tab" data-rt="lens" aria-selected="false"><small>렌즈</small><b id="scRtLens"></b></button><button type="button" role="tab" data-rt="asp" aria-selected="false"><small>화면비</small><b id="scRtAsp"></b></button></div>

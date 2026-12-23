@@ -3224,7 +3224,7 @@ function drawWorld() {
   glWorld(ctx, W, H, s, V);
   const toC = p => { const d = sub3(p, V.P); return { x: dot(d, V.r), y: dot(d, V.u), z: dot(d, V.f) }; }, scr = V.proj;
   ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-  subjKeys(s).forEach(k => { const sb = s[k]; const q = toC({ x: sb.x, y: skeleton(k, sb).top + 0.25, z: sb.z }); if (q.z < 0.2) return; const p = scr(q);
+  subjKeys(s).forEach(k => { const sb = s[k]; const q = toC({ x: sb.x, y: skeleton(k, sb).top + 0.25, z: sb.z }); if (q.z < 0.2) return; const p = scr(q); if (p.y > 0) p.y = Math.max(p.y, topRow() + 20);
     const t = castName(k) === k ? k : `${k} ${castName(k)}`, w = Math.max(18, ctx.measureText(t).width + 10);
     ctx.fillStyle = CAST_COL[k]; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(p.x - w / 2, p.y - 17, w, 16, 5) : ctx.rect(p.x - w / 2, p.y - 17, w, 16); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(t, p.x, p.y - 3); });
   if (showGrid && wDrag && wDrag.moved && !['orbit', 'pan', 'two'].includes(wDrag.t)) drawGridLabels(ctx, toC, scr, W, H);
@@ -3290,6 +3290,8 @@ function drawGridLabels(ctx, toC, scr, W, H) {
   ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(7,9,12,.6)'; ctx.fillRect(12, 112, tw + 14, 20); ctx.fillStyle = '#fff'; ctx.fillText(t, 19, 122); ctx.restore();
 }
 // the chosen light's beam edges, ring and name (all lights while the light panel is open, and on the plan); the model itself is drawn with the scene
+// the height of the row that lies over the top of an upright phone's 3D view
+const topRow = () => phone.matches ? 44 : 0, ly0 = (p, rr) => p.y - rr * 0.7;
 function drawLights(ctx, toC, scr, s, L) {
   const all = paneOn('light') || mode === 'top';
   L.lights.forEach(li => { const q = toC(li.P), sel = selObj && selObj.id === li.l.id; if (q.z < 0.1 || (!sel && !all)) return; const p = scr(q);
@@ -3302,7 +3304,8 @@ function drawLights(ctx, toC, scr, s, L) {
     const rr = Math.max(12, 0.36 * worldV.fp / q.z);
     if (sel) selStroke(ctx, () => ctx.arc(p.x, p.y, rr, 0, Math.PI * 2), 2);
     if (!sel && rr < 20) { ctx.restore(); return; }
-    const t = lightLabel(li.l); ctx.font = '600 12px "Pretendard Variable", sans-serif'; const tw = ctx.measureText(t).width, lx = p.x + rr * 0.7 + 4, ly = p.y - rr * 0.7;
+    if (ly0(p, rr) < topRow() + 10) { ctx.restore(); return; }
+    const t = lightLabel(li.l); ctx.font = '600 12px "Pretendard Variable", sans-serif'; const tw = ctx.measureText(t).width, lx = p.x + rr * 0.7 + 4, ly = ly0(p, rr);
     ctx.fillStyle = C.sheet; ctx.globalAlpha = 0.85; ctx.fillRect(lx - 3, ly - 8, tw + 6, 16); ctx.globalAlpha = 1;
     ctx.fillStyle = sel ? SEL : C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, lx, ly); ctx.restore();
   });
@@ -4692,7 +4695,7 @@ function syncSet() {
     (ev.ok ? '' : `<span class="warn-t">${ev.why.join(' · ')}</span>`) + `</div><div class="row">` +
     (isCrane(ev.r) ? `<button class="btn sm primary" id="rigCrane" aria-pressed="${craneOn}">${craneOn ? '크레인 조작 끝' : '크레인 움직이기'}</button>` : '') +
     (ev.ok ? '' : `<button class="btn sm" id="rigFit">높이 맞추기</button>`) + (auto ? '' : `<button class="btn sm" id="rigAuto">자동</button>`) + `</div>`;
-  const rigBtn = r => { const e = rigEval(r, s); return `<button data-rig="${r.id}" class="${e.ok ? 'ok' : 'no'}" aria-pressed="${!auto && s.rig === r.id}" title="${esc(r.name)}${e.ok ? '' : ' — ' + esc(e.why.join(' · '))}"><i class="pthumb" data-rpic="${r.id}" aria-hidden="true"></i><b>${r.name.replace('텔레스코픽 크레인 ', '텔레크레인 ').replace(/ \(.*\)$/, '')}</b><small>${fmt(e.rg.min, 2)}–${fmt(e.rg.max, r.kind === 'drone' || r.kind === 'cable' ? 0 : 2)}m</small></button>`; };
+  const rigBtn = r => { const e = rigEval(r, s); return `<button data-rig="${r.id}" class="${e.ok ? 'ok' : 'no'}" aria-pressed="${!auto && s.rig === r.id}" title="${esc(r.name)}${e.ok ? '' : ' · ' + esc(e.why.join(' · '))}"><i class="pthumb" data-rpic="${r.id}" aria-hidden="true"></i><b>${r.name.replace('텔레스코픽 크레인 ', '텔레크레인 ').replace(/ \(.*\)$/, '')}</b><small>${fmt(e.rg.min, 2)}–${fmt(e.rg.max, r.kind === 'drone' || r.kind === 'cable' ? 0 : 2)}m</small></button>`; };
   $('#rigList').innerHTML = RIG_GROUPS.map(([t, ids]) => `<div class="cat">${t}</div><div class="riglist thumbs">${ids.map(id => rigBtn(RIG(id))).join('')}</div>`).join('');
   paintPics($('#rigList')); groupTabs($('#rigList'), (RIG_GROUPS.find(([, ids]) => ids.includes(ev.r.id)) || [])[0]);
   // lights
@@ -5404,7 +5407,7 @@ function exportSetupMap() {
 function syncTech() { const t = $('#techTbl'); if (t) t.innerHTML = canon(() => techTable(cur())); }
 function exportTech() { kfReset(); if (play) stopPlay();
   $('#techPrint').innerHTML = `<h1>${esc(state.title || 'PREVIO')} · 테크비즈 시트</h1><p class="mp-meta">${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)} · 거리와 높이는 미터, 높이는 바닥에서 렌즈 중심까지</p>`
-    + state.shots.map((s, i) => { const o = optics(s); return `<section><h2>S${String(i + 1).padStart(2, '0')} · ${autoSize(s, o) || '—'} · ${moveName(s)}${s.action ? ` — ${esc(s.action)}` : ''}</h2><table>${techTable(s)}</table></section>`; }).join('');
+    + state.shots.map((s, i) => { const o = optics(s); return `<section><h2>S${String(i + 1).padStart(2, '0')} · ${autoSize(s, o) || '-'} · ${moveName(s)}${s.action ? ` · ${esc(s.action)}` : ''}</h2><table>${techTable(s)}</table></section>`; }).join('');
   document.body.classList.add('print-tech'); const done = () => { document.body.classList.remove('print-tech'); removeEventListener('afterprint', done); };
   addEventListener('afterprint', done); setTimeout(() => { window.print(); addEventListener('pointerdown', done, { once: true }); }, 200); }
 $('#techPrintBtn').onclick = exportTech; $('#techMenuBtn').onclick = () => { xMenu(false); exportTech(); };
@@ -7155,15 +7158,18 @@ function scLens(f = sc.f) { const S = scS(), k = scK(), sq = k.sq || 1, ia = ima
   const hw = ia.iw / 2, hh = ia.ih / 2, d = Math.hypot(hw, hh), Td = tanAt(d);
   return { ia, v, tD, k: kk, rc: cv.rc, fish, tanAt, rAt, nx: Math.max(tanAt(hw), Td * hw / d), ny: Math.max(tanAt(hh), Td * hh / d) }; }
 function scLayout() { const v = $('#scView'), W = v.clientWidth, H = v.clientHeight; if (!W || !H) return;
-  const asp = sc.asp; let fw = W, fh = fw / asp; if (fh > H) { fh = H; fw = fh * asp; } // the frame fills the screen; the tools float over it
+  // the frame is as large as the room between the tools and the shutter allows; it moves up when that keeps it clear of the lens plate
+  const side = $('#scSide'), railW = $('#scout').classList.contains('sideoff') ? 0 : 60 + (parseFloat(getComputedStyle(side).paddingLeft) || 0), room = W - railW - $('.sc-bar').offsetWidth;
+  const asp = sc.asp; let fw = room, fh = fw / asp; if (fh > H) { fh = H; fw = fh * asp; }
+  const cx = railW + room / 2, cy = Math.min(H / 2, Math.max(fh / 2, H - 48 - fh / 2));
   const S = scS(), k = scK(), Ln = scLens(), mm = fw / Ln.ia.iw; // screen px per mm on the sensor
   const vid = $('#scVid'), vw = vid.videoWidth || 4, vh = vid.videoHeight || 3, [tH, tV] = scPhoneTan(scEq(), vw, vh);
   // wider than the phone can see: the phone's whole picture fills the frame instead of leaving black
   const z = Math.max(1, Ln.nx / tH, Ln.ny / tV), dw = 2 * Ln.v * tH / z * mm, dh = dw * vh / vw, gc = $('#scGL'), dpr = devicePixelRatio || 1;
-  vid.style.width = dw + 'px'; vid.style.height = dh + 'px'; gc.style.width = fw + 'px'; gc.style.height = fh + 'px';
+  for (const el of [vid, gc]) { el.style.left = cx + 'px'; el.style.top = cy + 'px'; } vid.style.width = dw + 'px'; vid.style.height = dh + 'px'; gc.style.width = fw + 'px'; gc.style.height = fh + 'px';
   const gw = Math.round(Math.min(fw * dpr, 2560)), gh = Math.round(gw * fh / fw); if (gc.width !== gw || gc.height !== gh) { gc.width = gw; gc.height = gh; }
   const hfT = 2 * Math.atan(Ln.nx);
-  sc.L = { W, H, fw, fh, mm, cx: W / 2, cy: H / 2, dw, dh, hfT, tH, tV, z, lens: Ln, nx: Ln.nx, ny: Ln.ny, wide: z > 1.01 };
+  sc.L = { W, H, fw, fh, mm, cx, cy, x0: railW, x1: railW + room, dw, dh, hfT, tH, tV, z, lens: Ln, nx: Ln.nx, ny: Ln.ny, wide: z > 1.01 };
   $('#scF').textContent = scFmtF(sc.f); const fl = scFocals(); for (const [k, v] of [['valuetext', scFmtF(sc.f)], ['valuenow', sc.f], ['valuemin', fl[0]], ['valuemax', fl[fl.length - 1]]]) $('#scF').setAttribute('aria-' + k, v);
   $('#scFm').disabled = sc.f <= fl[0]; $('#scFp').disabled = sc.f >= fl[fl.length - 1];
   $('#scRig1').textContent = `${S.name} · ${sc.aspK}`;
@@ -7233,38 +7239,38 @@ function scDraw() { if (!sc.on) return; sc.raf = requestAnimationFrame(scDraw); 
   // other focal lengths of the set as frames of their own, two wider and two narrower; a tap on the number switches to it
   sc.marks = [];
   if (g.lenses) { const fl = scFocals(), i0 = fl.findIndex(x => x >= sc.f - 0.01), near = [...fl.slice(Math.max(0, i0 - 2), i0), ...fl.slice(i0 + (Math.abs(fl[i0] - sc.f) < 0.01 ? 1 : 0), i0 + 3)];
-    c.setLineDash([6, 4]); c.lineWidth = 1.5; c.font = '700 12px sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.setLineDash([6, 4]); c.lineWidth = 1.5; c.font = '600 13px "Archivo Narrow", "Pretendard Variable", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
     for (const f of near) { const n = scLens(f), hw = L.lens.rAt(n.tanAt(n.ia.iw / 2) / L.z) * L.mm, hh = L.lens.rAt(n.tanAt(n.ia.ih / 2) / L.z) * L.mm;
       if (hw > L.W / 2 + 4 && hh > L.H / 2 + 4) continue; const x = L.cx - hw, y = L.cy - hh;
       c.lineWidth = 3.5; c.strokeStyle = 'rgba(0,0,0,.55)'; c.strokeRect(x, y, hw * 2, hh * 2); c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.strokeRect(x, y, hw * 2, hh * 2);
-      const lx = clamp(x + 6, 6, L.W - 54), ly = clamp(y + 14, 14, L.H - 14), t = scFmtF(f), tw = c.measureText(t).width + 12;
+      const lx = clamp(x + 6, L.x0 + 6, L.x1 - 54), ly = clamp(y + 14, 14, L.H - 14), t = scFmtF(f), tw = c.measureText(t).width + 12;
       c.setLineDash([]); c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(lx - 2, ly - 10, tw, 20); c.fillStyle = '#fff'; c.fillText(t, lx + 4, ly); c.setLineDash([6, 4]);
       sc.marks.push({ x: lx - 2, y: ly - 10, w: tw, h: 20, f }); }
     c.setLineDash([]); c.textBaseline = 'alphabetic'; }
   if (g.safe) { c.setLineDash([5, 4]); c.beginPath(); for (const s of [0.9, 0.8]) c.rect(L.cx - L.fw * s / 2, L.cy - L.fh * s / 2, L.fw * s, L.fh * s); c.stroke(); c.setLineDash([]); }
   const live = sc.R && performance.now() - sc.oriT < 2000, roll = live ? scRoll() : null;
-  if (g.level && roll != null) { const t = -roll * DEG, r = L.fw * 0.18, ok = Math.abs(roll) < 0.5; c.strokeStyle = ok ? '#4ade80' : '#fff'; c.lineWidth = 2; c.beginPath();
+  if (g.level && roll != null) { const t = -roll * DEG, r = L.fw * 0.18, ok = Math.abs(roll) < 0.5; c.strokeStyle = ok ? C.ok : '#fff'; c.lineWidth = 2; c.beginPath();
     line(L.cx - Math.cos(t) * r, L.cy - Math.sin(t) * r, L.cx + Math.cos(t) * r, L.cy + Math.sin(t) * r); c.stroke();
-    c.fillStyle = ok ? '#4ade80' : '#fff'; c.font = '600 11px sans-serif'; c.textAlign = 'center'; c.fillText(`${fmt(roll, 1)}°`, L.cx, L.cy - 10); }
+    c.fillStyle = ok ? C.ok : '#fff'; c.font = '600 13px "Archivo Narrow", "Pretendard Variable", sans-serif'; c.textAlign = 'center'; c.fillText(`${fmt(roll, 1)}°`, L.cx, L.cy - 10); }
   const s = sunAt(sc.lat, sc.lon, scTime()), lk = scLook(), wx = scWxAt(), cloudy = wx && (wx.c >= 85 || wx.w >= 45);
   sc.sunXY = null;
   if (sc.opt.sun && live && sc.abs) {
     // the horizon with the compass points, then the day's path with the hours, then the sun at the chosen time
     c.setLineDash([4, 4]); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1; c.beginPath(); let on = false;
     for (let a = -100; a <= 100; a += 2) { const q = scProj(lk.yaw + a, 0); if (!q || q.z <= 0.05) { on = false; continue; } on ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); on = true; } c.stroke(); c.setLineDash([]);
-    c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '600 14px sans-serif'; c.textAlign = 'center';
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '600 14px "Pretendard Variable", sans-serif'; c.textAlign = 'center';
     for (let a = 0; a < 360; a += 45) { const q = scProj(a, 0); if (q && q.z > 0.1 && q.x > 0 && q.x < L.W) c.fillText(['북', '북동', '동', '남동', '남', '남서', '서', '북서'][a / 45], q.x, q.y - 8); }
     if (sc.day) { c.lineWidth = 2; let prev = null; const marks = [];
       for (let m = 0; m <= 1440; m += 6) { const p = sunAt(sc.lat, sc.lon, sc.t0 + m * 6e4), q = p.el < -8 ? null : scProj(p.az, p.el);
         if (q && q.z > 0.05 && prev) { c.strokeStyle = p.el < -4 ? '#5b7cfa' : p.el < 6 ? '#F5A524' : '#FFD34D'; c.beginPath(); c.moveTo(prev.x, prev.y); c.lineTo(q.x, q.y); c.stroke(); }
         prev = q && q.z > 0.05 ? q : null; if (prev && m % 60 === 0) marks.push([q, m / 60]); }
-      c.font = '600 11px sans-serif'; c.fillStyle = '#fff'; for (const [q, h] of marks) { c.beginPath(); c.arc(q.x, q.y, 3, 0, 7); c.fill(); c.fillText(`${h}시`, q.x + 18, q.y + 4); } }
+      c.font = '600 12px "Archivo Narrow", "Pretendard Variable", sans-serif'; c.fillStyle = '#fff'; for (const [q, h] of marks) { c.beginPath(); c.arc(q.x, q.y, 3, 0, 7); c.fill(); c.fillText(`${h}시`, q.x + 18, q.y + 4); } }
     const q = scProj(s.az, s.el);
-    if (q && q.z > 0.05 && q.x > -20 && q.x < L.W + 20 && q.y > -20 && q.y < L.H + 20) { sc.sunXY = { x: q.x, y: q.y };
+    if (q && q.z > 0.05 && q.x > L.x0 - 4 && q.x < L.x1 + 4 && q.y > -20 && q.y < L.H + 20) { sc.sunXY = { x: q.x, y: q.y };
       c.beginPath(); c.arc(q.x, q.y, 16, 0, 7); c.fillStyle = s.el < 0 ? 'rgba(91,124,250,.35)' : cloudy ? 'rgba(200,200,200,.35)' : 'rgba(255,211,77,.9)'; c.fill(); c.lineWidth = 3; c.strokeStyle = s.el < 0 ? '#5b7cfa' : '#fff'; c.stroke();
-      c.fillStyle = '#fff'; c.font = '700 12px sans-serif'; c.fillText(hhmm(sc.hour), q.x, q.y - 22); }
+      c.fillStyle = '#fff'; c.font = '600 13px "Archivo Narrow", "Pretendard Variable", sans-serif'; c.fillText(hhmm(sc.hour), q.x, q.y - 22); }
     else if (q) { // off screen: an arrow at the edge, the way to turn
-      const ang = Math.atan2(-q.dy, q.dx), ca = Math.cos(ang), sa = Math.sin(ang), r = Math.min((L.W / 2 - 30) / Math.max(Math.abs(ca), 1e-3), (L.H / 2 - 30) / Math.max(Math.abs(sa), 1e-3)), ex = L.cx + ca * r, ey = L.cy + sa * r;
+      const ang = Math.atan2(-q.dy, q.dx), ca = Math.cos(ang), sa = Math.sin(ang), r = Math.min((L.fw / 2 - 30) / Math.max(Math.abs(ca), 1e-3), (L.fh / 2 - 30) / Math.max(Math.abs(sa), 1e-3)), ex = L.cx + ca * r, ey = L.cy + sa * r;
       c.save(); c.translate(ex, ey); c.rotate(ang); c.fillStyle = '#F5A524'; c.beginPath(); c.moveTo(16, 0); c.lineTo(-6, -10); c.lineTo(-6, 10); c.fill(); c.restore();
       c.beginPath(); c.arc(ex - Math.cos(ang) * 24, ey - Math.sin(ang) * 24, 12, 0, 7); c.fillStyle = 'rgba(245,165,36,.9)'; c.fill(); } }
   const txt = (live && sc.abs ? `보는 방향 ${compass(lk.yaw)} ${Math.round(lk.yaw)}° · ` : '') + `해 ${hhmm(sc.hour)} 높이 ${Math.round(s.el)}° ${compass(s.az)} ${Math.round(s.az)}°`
@@ -7278,7 +7284,7 @@ function scDrawTrack() { const el = $('#scTrack'), cv = $('#scTrackCv'), W = el.
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); const x0 = 14, y = scTrackY;
   for (let m = 0; m < 1440; m += 10) { const e = sunAt(sc.lat, sc.lon, sc.t0 + (m + 5) * 6e4).el; c.fillStyle = e < -6 ? '#2a2e36' : e < -4 ? '#3b5bd6' : e < 6 ? '#F5A524' : '#e6e6e6'; c.fillRect(x0 - 3, y(m / 60), 6, y((m + 10) / 60) - y(m / 60) + 0.6); }
   const w = sc.wx && !sc.wx.none ? sc.wx : null; if (w) for (let h = 0; h < 24; h++) { c.fillStyle = `rgba(160,175,195,${(w.c[h] || 0) / 100})`; c.fillRect(x0 + 6, y(h), 5, y(h + 1) - y(h) - 0.6); }
-  c.fillStyle = '#8a909a'; c.font = '500 10px sans-serif'; c.textAlign = 'left'; for (let h = 0; h <= 24; h += 3) c.fillText(String(h), x0 + 14, y(h) + 3.5);
+  c.fillStyle = C.muted; c.font = '500 12px "Archivo Narrow", "Pretendard Variable", sans-serif'; c.textAlign = 'left'; for (let h = 0; h <= 24; h += 3) c.fillText(String(h), x0 + 14, y(h) + 3.5);
   const d = sc.day; if (d) for (const t of [d.rise, d.set]) if (t != null) { c.fillStyle = '#F5A524'; c.beginPath(); c.arc(x0, y(t), 5, 0, 7); c.fill(); }
   $('#scTime').style.top = y(sc.hour) + 'px'; $('#scTime').textContent = hhmm(sc.hour);
   const nh = (Date.now() - sc.t0) / 36e5, nb = $('#scNow'); nb.style.top = (nh >= 0 && nh <= 24 ? y(nh) : y(sc.hour) + 30) + 'px'; nb.classList.toggle('off', !(nh >= 0 && nh <= 24)); }
@@ -7334,7 +7340,7 @@ function scMenuDots() { const on = { sun: sc.opt.sun, guide: Object.values(sc.op
   document.querySelectorAll('#scMenu [data-tool]').forEach(b => b.classList.toggle('on', !!on[b.dataset.tool]));
   document.querySelectorAll('#scout [data-on]').forEach(b => b.setAttribute('aria-pressed', !!sc.opt[b.dataset.on]));
   document.querySelectorAll('#scout [data-g]').forEach(b => b.setAttribute('aria-pressed', !!sc.opt.g[b.dataset.g])); }
-function scTool(t) { sc.tool = t; $('#scMenu').hidden = !!t; $('#scSide').classList.toggle('tool', !!t); document.querySelectorAll('#scSide .sc-tool').forEach(s => { s.hidden = s.dataset.tool !== t; });
+function scTool(t) { sc.tool = t; $('#scMenu').hidden = !!t; $('#scSide').classList.toggle('tool', !!t); $('#scout').classList.toggle('panel', !!t); document.querySelectorAll('#scSide .sc-tool').forEach(s => { s.hidden = s.dataset.tool !== t; });
   if (t === 'sun') requestAnimationFrame(scDrawTrack); if (t === 'phone') scDevList(); const f = t ? $(`#scSide .sc-tool[data-tool="${t}"] .sc-back`) : $(`#scMenu [data-tool]`); if (f) f.focus(); }
 $('#scSide').addEventListener('click', e => { const m = e.target.closest('#scMenu [data-tool]'); if (m) return scTool(m.dataset.tool);
   if (e.target.closest('[data-back]')) { const t = sc.tool; scTool(null); const b = $(`#scMenu [data-tool="${t}"]`); if (b) b.focus(); return; }
