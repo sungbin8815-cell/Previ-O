@@ -277,8 +277,9 @@ function wallHit(R, ok = () => true) { let best = null; if (steep(R)) return nul
   return best; }
 // the wall nearest to a spot of the plan, no farther than `far`
 function wallNear(g, far, ok = () => true) { let best = null, bd = far; for (const W of wallFaces()) { if (!ok(W)) continue; const { u, v } = uvOf(W, g.x, g.z); if (v < (W.w ? -propDims(W.w).d / 2 - 0.001 : -far) || Math.abs(v) >= bd || Math.abs(u) > W.half + 0.3) continue; bd = Math.abs(v); best = { W, u, v }; } return best; }
-// how high the ceiling is over a spot: the room's, or a drawn one's underside
-function ceilAt(x, z) { const rm = roomInfo(); let h = rm && inRoom({ x, y: 1, z }, rm) ? rm.h : Infinity; for (const o of state.set.props) if (o.type === 'ceil' && yOf(o) > 1.2) { const l = toBox({ cx: o.x, cz: o.z, cy: 0, yaw: o.yaw || 0 }, { x, y: 0, z }), dm = propDims(o); if (Math.abs(l.x) <= dm.w / 2 && Math.abs(l.z) <= dm.d / 2) h = Math.min(h, yOf(o)); } return h < 1e6 ? h : 2.6; }
+// how high the ceiling is over a spot: the room's, or a drawn one's underside. Infinity under the open sky
+function ceilOver(x, z) { const rm = roomInfo(); let h = rm && inRoom({ x, y: 1, z }, rm) ? rm.h : Infinity; for (const o of state.set.props) if ((o.type === 'ceil' || o.type === 'roof') && yOf(o) > 1.2) { const l = toBox({ cx: o.x, cz: o.z, cy: 0, yaw: o.yaw || 0 }, { x, y: 0, z }), dm = propDims(o); if (Math.abs(l.x) <= dm.w / 2 && Math.abs(l.z) <= dm.d / 2) h = Math.min(h, yOf(o) + (o.type === 'ceil' ? 0 : dm.h * (o.form === 'shed' ? 0.5 - l.z / dm.d : 1 - Math.abs(l.z) * 2 / dm.d))); } return h; }
+const ceilAt = (x, z) => { const h = ceilOver(x, z); return h < 1e6 ? h : 2.6; }; // a piece hung where there is no ceiling hangs from this height
 const dropOf = o => o.drop ?? PROPS[o.type].drop ?? 0; // how long the cord of a hanging piece is
 // a piece's surface as triangles in its own unscaled frame: the model when it is here, else its flat faces
 const triSrc = new Map();
@@ -426,7 +427,7 @@ const floorLift = o => { let n = 0; for (const p of state.set.props) { if (p.id 
 function pieceKey(o) { const { x, z, y, yaw, of, id, ...own } = o, d = PROPS[o.type], S = propSrc[o.type], pic = k => { const T = surfOf(k, d.wall); return T && (T.tex || T.m) ? (surfPic(k, T) ? 1 : 0) : ''; }; let k = JSON.stringify(own) + (S ? S.state : '') + (gl.mats.wood ? 1 : 0) + (envA ? 1 : 0) + pic(o.fin) + pic(o.finB) + pic(o.mat || MAT0[o.type]);
   if (o.type === 'wall') k += JSON.stringify(wallHoles(o).map(h => [h.u, h.half, h.y0, h.y1].map(v => +v.toFixed(3)))); else if (o.type === 'floor') k += floorLift(o); else if (WALLED[o.type]) { const H = hostOf(o); k += H ? [H.t, H.z.toFixed(3), hostFins(o, H).map(f => f + pic(f))].join() : 'alone'; } if (GREENS.has(o.type)) k += id; return k; }
 // the wall a piece is set in or hangs on, however many pieces between: { wi } a room's, { id } a drawn one
-function hostWall(o, n = 0) { if (WALLED[o.type] || o.type === 'curtain') { const w = freeWallOf(o); if (w) return { id: w.id }; const i = wallOfPiece(o); return i < 0 ? null : { wi: i }; } if (!o.of || n > 5) return null; if (/^w[0-3]$/.test(o.of)) return { wi: +o.of[1] }; const p = findPiece(o.of); return !p ? null : p.type === 'wall' || p.type === 'flat' ? { id: p.id } : hostWall(p, n + 1); }
+function hostWall(o, n = 0) { if (WALLED[o.type] || (o.type === 'curtain' && !o.of)) { const w = freeWallOf(o); if (w) return { id: w.id }; const i = wallOfPiece(o); return i < 0 ? null : { wi: i }; } if (!o.of || n > 5) return null; if (/^w[0-3]$/.test(o.of)) return { wi: +o.of[1] }; const p = findPiece(o.of); return !p ? null : p.type === 'wall' || p.type === 'flat' ? { id: p.id } : hostWall(p, n + 1); }
 const spotGL = (G, o) => { G.position.set(o.x, yOf(o), o.z); G.rotation.y = (o.yaw || 0) * DEG; };
 function glBuildStatic() { const rm = roomInfo(); let S = gl.set; if (!S) { S = gl.set = { ground: new THREE.Group(), room: new THREE.Group(), all: new THREE.Group(), pcs: new Map() }; gl.parts.stat.add(S.ground, S.room, S.all); }
   if (!envA) envLoad(); const kg = JSON.stringify([bgOf(), backdropOn(), !!rm, !!envA, envA ? Object.values(envA.ground).map(g => g.ready ? 1 : 0).join('') : '']); if (S.kg !== kg) { clearGroup(S.ground); glGround(S.ground, rm); S.kg = kg; }
@@ -438,7 +439,7 @@ function glGround(g, rm) { const m = new THREE.MeshStandardMaterial({ map: gl.gr
   if (G) { m.map = G.map; m.normalMap = G.nrm; m.normalScale = new THREE.Vector2(0.6, 0.6); const n = 160 / G.m; G.map.repeat.set(n, n); G.nrm.repeat.set(n, n); if (bgOf() === 'city') m.roughness = 0.85; }
   // cut into 4 m tiles: across one 160 m triangle the depth was off by more than the 3 mm between the ground and a floor on it, so the paving showed through indoors
   const gp = gl.gp = new THREE.Mesh(new THREE.PlaneGeometry(160, 160, 40, 40), m); gp.rotation.x = -Math.PI / 2; gp.position.y = rm ? -0.05 : -0.002; gp.receiveShadow = true; g.add(gp); gl.litWin = null;
-  if (backdropOn()) { const n = g.children.length; glBackdrop(g); g.children.slice(n).forEach(o => o.traverse(q => [].concat(q.material || []).forEach(outMat))); } }
+  m.userData.land = true; gl.back = null; if (backdropOn()) { const b = gl.back = new THREE.Group(); glBackdrop(b); b.traverse(q => [].concat(q.material || []).forEach(outMat)); g.add(b); } }
 // the room: its floor, ceiling and four walls in their finishes
 function glRoom(g, rm) { const box = (b, rgb, o = {}) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.85, ...o }); m.color.setRGB(...rgb); const q = new THREE.Mesh(gl.geo.box, m); q.scale.set(b.hx * 2, b.hy * 2, b.hz * 2); q.position.set(b.cx, b.cy, b.cz); q.receiveShadow = true; g.add(q); return q; };
   // Walls, ceiling and floor keep light out by a thin closed shell inside them: shadows from the visible faces let a line of sun in where two of them meet
@@ -463,9 +464,10 @@ function showCuts(room, ids, low, keep) { for (const w of gl.walls) { const c = 
 // 3D view: what stands between the eye and the point the view turns round drops to its foot, like in a building game
 function cutView(V) { const c = cutsOf(V); showCuts(c.room, c.ids, true, selObj ? selObj.id : build.id); }
 function cutsOf(V) { const rm = roomInfo(), ids = {}, E = V.P, T = { x: viewer.tx, y: 1, z: viewer.tz }, ex = T.x - E.x, ez = T.z - E.z;
+  const rr = clamp(viewer.dist * 0.28, 0.6, 4), round = [[0, 0], ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [Math.cos(i * Math.PI / 4) * rr, Math.sin(i * Math.PI / 4) * rr])]; // what stands before the ground round that point counts too
   for (const w of state.set.props) { if (!CUTS.has(w.type)) continue; if (w.type !== 'wall') { if (pieceBoxes(w).some(b => segBox(b, E, T) !== null) || (w.type === 'ceil' && E.y > yOf(w))) ids[w.id] = 1; continue; } if (Math.hypot(ex, ez) < 0.3) continue;
-    const [a0, a1] = wallEnds(w), ax = wallAxis(w), k = 0.5, p = { x: a0.x - ax.x * k, z: a0.z - ax.z * k }, q = { x: a1.x + ax.x * k, z: a1.z + ax.z * k }, dx = q.x - p.x, dz = q.z - p.z, den = ex * dz - ez * dx; if (Math.abs(den) < 1e-9) continue;
-    const t = ((p.x - E.x) * dz - (p.z - E.z) * dx) / den, u = ((p.x - E.x) * ez - (p.z - E.z) * ex) / den; if (t > 0 && t < 1.05 && u >= 0 && u <= 1) ids[w.id] = 1; }
+    const [a0, a1] = wallEnds(w), ax = wallAxis(w), k = 0.5, p = { x: a0.x - ax.x * k, z: a0.z - ax.z * k }, q = { x: a1.x + ax.x * k, z: a1.z + ax.z * k }, dx = q.x - p.x, dz = q.z - p.z, side = P => (P.x - p.x) * dz - (P.z - p.z) * dx, sE = side(E), sT = side(T), L = Math.hypot(dx, dz); if (sE * sT > 0 && Math.abs(sT) > 0.05 * Math.hypot(ex, ez) * L) continue; // it has to part the eye from that point
+    if (round.some(([ox, oz]) => { const fx = ex + ox, fz = ez + oz, den = fx * dz - fz * dx; if (Math.abs(den) < 1e-9) return false; const t = ((p.x - E.x) * dz - (p.z - E.z) * dx) / den, u = ((p.x - E.x) * fz - (p.z - E.z) * fx) / den; return t > 0 && t < 1.05 && u >= 0 && u <= 1; })) ids[w.id] = 1; }
   return { room: wildWalls(E, rm), ids }; }
 // a drawn wall, ceiling or roof that stands between the camera and the person in focus, at the start and at the end of the shot, is left out of its picture
 // like a wild wall on a stage. shot.walls holds what was decided by hand: 0 = it stays, 1 = it is out

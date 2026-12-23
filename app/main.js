@@ -1057,8 +1057,8 @@ function fitCheck(base, rad, pts, topY) {
   if (rm) {
     if (base.x - rad < rm.x0 || base.x + rad > rm.x1 || base.z - rad < rm.z0 || base.z + rad > rm.z1) return '베이스가 벽에 걸려요';
     if (pts.some(p => p.x < rm.x0 + 0.05 || p.x > rm.x1 - 0.05 || p.z < rm.z0 + 0.05 || p.z > rm.z1 - 0.05)) return '암이나 카운터웨이트가 벽에 걸려요';
-    if (topY > rm.h) return `천장 높이 부족 (필요 ${fmt(topY, 2)}m, 천장 ${fmt(rm.h, 1)}m)`;
   }
+  const up = ceilOver(base.x, base.z); if (topY > up) return `천장 높이 부족 (필요 ${fmt(topY, 2)}m, 천장 ${fmt(up, 1)}m)`;
   // a rug, a floor piece or a painted crossing is something to stand on, not something in the way
   for (const b of setBoxes().filter(b => (b.kind === 'prop' || b.kind === 'flat') && b.cy + b.hy > 0.08)) {
     const p = toBox(b, { x: base.x, y: 0.5, z: base.z });
@@ -1078,7 +1078,7 @@ function craneLive(s, r) {
   const g = craneGeo(r, cr); return Math.hypot(g.tip.x - s.cam.x, g.tip.y - HEAD_DROP - s.cam.y, g.tip.z - s.cam.z) < 0.02 ? g : null;
 }
 function rigEval(r, s) {
-  const rg = rigRange(r), c = s.cam, why = [], rm = roomInfo();
+  const rg = rigRange(r), c = s.cam, why = [], up = ceilOver(c.x, c.z), rm = roomInfo() || up < 1e6;
   if (c.y < rg.min - 0.005) why.push(`렌즈 높이 ${fmt(c.y, 2)}m가 최저 ${fmt(rg.min, 2)}m보다 낮아요`);
   if (c.y > rg.max + 0.005) why.push(`렌즈 높이 ${fmt(c.y, 2)}m가 최고 ${fmt(rg.max, 2)}m보다 높아요`);
   let geo = null;
@@ -1106,7 +1106,7 @@ function rigEval(r, s) {
     const f = fitCheck({ x: c.x, z: c.z }, r.foot / 2, [], c.y + 0.3); if (f) why.push(f);
     geo = { base: { x: c.x, z: c.z } };
   } else if (r.kind === 'drone' && rm) why.push('실내라 일반 드론은 어렵고 소형 FPV만 가능해요');
-  else if (rm && c.y + 0.2 > rm.h) why.push('천장에 닿아요');
+  else if (c.y + 0.2 > up) why.push('천장에 닿아요');
   return { r, rg, ok: why.length === 0, why, geo };
 }
 // the first support that reaches the lens height and fits where it has to stand; when none fits (a camera set into a wall, say), the one a crew would bring for that height, with what is in its way
@@ -1276,8 +1276,11 @@ function lightCtx(s) {
     if (Eday > 0) { indCol = [0, 1, 2].map(i => (indCol[i] * Eind + envCol[i] * Eday) / (Eind + Eday)); Eind += Eday; } }
   const ceil = rm ? [{ id: 'ceil', kind: 'ceil', cx: 0, cz: 0, cy: rm.h + 0.06, hx: rm.side / 2 + 0.12, hy: 0.06, hz: rm.side / 2 + 0.12, yaw: 0 }] : [];
   // a set drawn piece by piece with something over it: the sky and the lamps' bounce by the map in sky.js
-  const F = rm ? null : skyField(), ind = F && skyLamps(F, lights), at = F && skyAt({ F }, { x: s.A.x, y: 1.2, z: s.A.z }, UP); if (at && ind) { const e = [0, 1, 2].map(i => ind.reduce((m, v, k) => m + v[i] * F.w[k][at.i], 0)); Eind = lumRgb(e); if (Eind > 0) indCol = e.map(v => v / Eind); }
-  return { F, ind, lights, grips, boxes: setBoxes().concat(figBoxes(s), ceil, solid), rm, env, envCol, sunCol: wbf(env0.sunK || env0.K, WB), sunDir: env.sun ? dirFrom(env0.az, env0.el) : null, Eind, indCol, rho, Atot, nWin, DF, Eday, X: expo(s), fc: false };
+  const F = rm ? null : skyField(), ind = F && skyLamps(F, lights), sf = s[afKey(s)] || s.A, ins = F && skyIns(F, { x: sf.x, y: footY(sf) + 1.2, z: sf.z });
+  if (ins && ins.R) { const q = env.sky * skyE(F.c, ins.i * 4, 0, 1, 0), e = [0, 1, 2].map(i => q * envCol[i] + (ind ? ind.reduce((m, v, k) => m + v[i] * F.w[k][ins.i], 0) : 0)); Eind = lumRgb(e); if (Eind > 0) indCol = e.map(v => v / Eind); }
+  // what a mirror in there shows on the whole (lux per channel): the light of the room, or of the covered space the person stands in
+  const refl = rm ? indCol.map(c => c * Eind) : ins && ins.R ? [0, 1, 2].map(i => ins.R.sky * env.sky * envCol[i] + (ind ? ind.reduce((m, v, k) => m + v[i] * F.w[k][ins.i], 0) : 0)) : null;
+  return { F, ind, ins, refl, lights, grips, boxes: setBoxes().concat(figBoxes(s), ceil, solid), rm, env, envCol, sunCol: wbf(env0.sunK || env0.K, WB), sunDir: env.sun ? dirFrom(env0.az, env0.el) : null, Eind, indCol, rho, Atot, nWin, DF, Eday, X: expo(s), fc: false };
 }
 function blocked(boxes, a, b, ex) { for (const bx of boxes) { if (bx.id === ex) continue; const t = segBox(bx, a, b); if (t !== null && t > 0.0005 && t < 0.999) return true; } return false; }
 // irradiance (lux per colour channel, white-balanced) at P with surface normal n: inverse-square + Lambert cosine + shadows
@@ -1954,7 +1957,7 @@ function gripFaces(g) {
   return out;
 }
 function fixtureFaces(li) {
-  const l = li.l, fx = FIX(l.fx), kind = fixKind(fx.id), P = li.P, out = [], em = { emit: li.K, col: li.col }, md = modOf(l, fx), mid = md ? md.id : '', rm = roomInfo();
+  const l = li.l, fx = FIX(l.fx), kind = fixKind(fx.id), P = li.P, out = [], em = { emit: li.K, col: li.col }, md = modOf(l, fx), mid = md ? md.id : '', up = ceilOver(P.x, P.z), roof = up < 1e6 && P.y < up;
   // how the front looks: barn doors / reflector bare, a diffusion frame, or a box; a lantern is a glowing ball
   const df = /^(chimera|dome|domegrid|pbox)$/.test(mid) ? 'box' : mid === 'fdiff' ? 'diff' : mid === 'lantern' ? 'lantern' : 'none';
   if (kind === 'bulb') { // a practical lamp: bulb under a shade, stem down to the table or floor it stands on
@@ -1962,13 +1965,13 @@ function fixtureFaces(li) {
     const F0 = yawFrame({ x: P.x, y: 0, z: P.z }, 0), surf = surfaceBelow(P.x, P.z, P.y - 0.1);
     mCyl(out, F0, 'y', [0, P.y - 0.035, 0], 0.035, 0.035, 0.07, 10, em);
     mCyl(out, F0, 'y', [0, P.y - 0.1, 0], 0.15, 0.085, 0.2, 18, { emit: li.K, col: li.col, dim: 0.35, two: true }, 0);
-    if (rm && inRoom(P, rm) && P.y > 1.7) mCyl(out, F0, 'y', [0, P.y + 0.1, 0], 0.005, 0.005, rm.h - P.y - 0.1, 6, MAT.black, 0); // up there it is a pendant on its cord
+    if (roof && P.y > 1.7) mCyl(out, F0, 'y', [0, P.y + 0.1, 0], 0.005, 0.005, Math.max(0.01, up - P.y - 0.1), 6, MAT.black, 0); // up there it is a pendant on its cord
     else if (P.y - 0.1 - surf > 0.05) { mCyl(out, F0, 'y', [0, surf, 0], 0.085, 0.07, 0.025, 14, MAT.black); mCyl(out, F0, 'y', [0, surf + 0.025, 0], 0.009, 0.009, P.y - 0.135 - surf, 6, MAT.metal, 0); }
     return out; }
-  if (kind === 'china' || kind === 'balloon') { const Rr = kind === 'china' ? 0.3 : 0.8, hang = rm && inRoom(P, rm);
+  if (kind === 'china' || kind === 'balloon') { const Rr = kind === 'china' ? 0.3 : 0.8, hang = roof;
     mSphere(out, P, Rr, { emit: li.K, col: li.col, dim: kind === 'china' ? 0.55 : 0.4 }, kind === 'china' ? 8 : 10);
     if (kind === 'china') { const top = { x: P.x, y: P.y + Rr + 0.35, z: P.z }; mRod(out, { x: P.x, y: P.y + Rr, z: P.z }, top, 0.008, MAT.black);
-      if (hang && rm.h - top.y < 0.5) mRod(out, top, { x: P.x, y: rm.h, z: P.z }, 0.008, MAT.black);
+      if (hang && up - top.y < 0.5) mRod(out, top, { x: P.x, y: up, z: P.z }, 0.008, MAT.black);
       else { const sx = P.x + 1.6, mt = { x: sx, y: top.y, z: P.z }; mRod(out, top, mt, 0.025, MAT.metal); standFaces(out, sx, P.z, top.y); } }
     else { mRod(out, { x: P.x, y: 0.5, z: P.z }, { x: P.x, y: P.y - Rr, z: P.z }, 0.06, MAT.metal); standFaces(out, P.x, P.z, 0.55); }
     return out; }
@@ -2018,11 +2021,11 @@ function fixtureFaces(li) {
     mQuad(out, [Q(-h, -h), Q(h, -h), Q(h, h), Q(-h, h)], { emit: li.K, col: li.col, dim: 0.5, alpha: 0.85 });
     for (const [a, b] of [[[-h, -h], [h, -h]], [[h, -h], [h, h]], [[h, h], [-h, h]], [[-h, h], [-h, -h]]]) mRod(out, Q(a[0], a[1]), Q(b[0], b[1]), 0.02, MAT.black); }
   // yoke, then a stand from the floor or a pipe from the ceiling
-  const hang = rm && inRoom(P, rm) && rm.h - P.y < 0.7, sg = hang ? 1 : -1, arm = R + 0.08, side = R + 0.03;
+  const hang = roof && up - P.y < 0.7, sg = hang ? 1 : -1, arm = R + 0.08, side = R + 0.03;
   for (const sx of [-side, side]) mRod(out, fp3(yf, sx, 0, 0), fp3(yf, sx, sg * arm, 0), 0.025, MAT.black);
   mRod(out, fp3(yf, -side, sg * arm, 0), fp3(yf, side, sg * arm, 0), 0.03, MAT.black);
   const yy = P.y + sg * arm;
-  if (hang) { mRod(out, { x: P.x, y: yy, z: P.z }, { x: P.x, y: rm.h, z: P.z }, 0.03, MAT.metal); mBox(out, yawFrame({ x: P.x, y: 0, z: P.z }, 0), -0.04, rm.h - 0.06, -0.04, 0.04, rm.h, 0.04, MAT.black); }
+  if (hang) { mRod(out, { x: P.x, y: yy, z: P.z }, { x: P.x, y: up, z: P.z }, 0.03, MAT.metal); mBox(out, yawFrame({ x: P.x, y: 0, z: P.z }, 0), -0.04, up - 0.06, -0.04, 0.04, up, 0.04, MAT.black); }
   else standFaces(out, P.x, P.z, yy);
   if ((/^hmi/.test(fx.id) && fx.w >= 1200 || fx.id === 'cob1200') && !hang && !G('f_ballast', yawFrame({ x: P.x + 0.55, y: 0, z: P.z + 0.2 }, 20))) mBox(out, yawFrame({ x: P.x + 0.55, y: 0, z: P.z + 0.2 }, 20), -0.17, 0, -0.12, 0.17, 0.22, 0.12, MAT.grey); // ballast
   return out;
@@ -2623,13 +2626,13 @@ function glSync(s, world) {
   gl.parts.cam.visible = world;
   // white balance of this shot on every source
   L.lights.forEach((li, i) => { if (gl.lights[i]) gl.lights[i].color.setRGB(...li.col); if (gl.glows[i]) gl.glows[i].material.color.setRGB(...li.col.map(c => c * gl.glows[i].userData.k)); });
-  const ev = L.env, sk = L.rm ? 0 : ev.sky; gl.hemi.color.setRGB(...L.envCol.map(c => c * sk)); gl.hemi.groundColor.setRGB(...L.envCol.map(c => c * sk * 0.2));
-  OUT_U.outOn.value = L.rm ? 1 : 0; for (const [k, v] of [['outHi', 1], ['outLo', 0.2]]) (OUT_U[k].value = OUT_U[k].value || new THREE.Color()).setRGB(...L.envCol.map(c => c * ev.sky * v));
-  gl.amb.color.setRGB(...L.indCol.map(c => c * L.Eind)); skyGL(L, 0);
-  gl.mats.paper.color.setRGB(...L.envCol.map((c, i) => (c * ev.sky * 0.5 * 0.4 + L.indCol[i] * L.Eind * 0.7) / Math.PI)); // paper in a window: the sky through it, and the room's own light on it
+  const ev = L.env, map = skyGL(L, 0), inn = !!L.rm || (!map && !!L.ins && !!L.ins.R), sk = inn ? 0 : ev.sky; gl.hemi.color.setRGB(...L.envCol.map(c => c * sk)); gl.hemi.groundColor.setRGB(...L.envCol.map(c => c * sk * 0.2));
+  OUT_U.outOn.value = inn ? 1 : 0; for (const [k, v] of [['outHi', 1], ['outLo', 0.2]]) (OUT_U[k].value = OUT_U[k].value || new THREE.Color()).setRGB(...L.envCol.map(c => c * ev.sky * v));
+  gl.amb.color.setRGB(...L.indCol.map(c => inn ? c * L.Eind : 0));
+  gl.mats.paper.color.setRGB(...L.envCol.map((c, i) => (c * ev.sky * 0.5 * 0.4 + (L.refl ? L.refl[i] : 0) * 0.7) / Math.PI)); // paper in a window: the sky through it, and the room's own light on it
   if (gl.litWin) { gl.litWin.visible = !L.sunDir && ev.sky > 0 && ev.sky < 60; const c = wbf(3200, s.wb || 5600).map(v => v * 14); gl.litWin.children.forEach(m => m.material.color.setRGB(...c)); } // rooms at about 14 cd/m² through the glass
-  // the sun's shadow map covers the room, or 14 m round the person outdoors; its edge is as soft as the sun's half degree makes it a few metres on
-  if (L.sunDir) { const rm = roomInfo(), t = rm ? v3(0, rm.h / 2, 0) : v3(s.A.x, 0, s.A.z), R = rm ? Math.hypot(rm.side * Math.SQRT1_2 + 0.17, rm.h / 2 + 0.1) : 14, sc = gl.sun.shadow.camera;
+  // the sun's shadow map covers the room or the covered set the person stands in, or 14 m round them outdoors; its edge is as soft as the sun's half degree makes it a few metres on
+  if (L.sunDir) { const rm = roomInfo(), c = L.ins && L.ins.R && L.F, t = rm ? v3(0, rm.h / 2, 0) : c ? v3(c.x0 + c.W / 2, 1.5, c.z0 + c.D / 2) : v3(s.A.x, 0, s.A.z), R = rm ? Math.hypot(rm.side * Math.SQRT1_2 + 0.17, rm.h / 2 + 0.1) : c ? clamp(Math.hypot(c.W / 2 - SKY.margin, c.D / 2 - SKY.margin, 1.8) + 0.2, 3, 40) : 14, sc = gl.sun.shadow.camera;
     if (Math.abs(sc.right - R) > 0.01) { sc.right = sc.top = R; sc.left = sc.bottom = -R; sc.updateProjectionMatrix(); gl.sun.shadow.radius = clamp(0.014 / (2 * R / 2048), 1, 3); }
     gl.sun.target.position.copy(t); gl.sun.position.set(t.x + L.sunDir.x * 40, t.y + L.sunDir.y * 40, t.z + L.sunDir.z * 40); gl.sun.color.setRGB(...L.sunCol); gl.sun.intensity = ev.sun; }
   else gl.sun.intensity = 0;
@@ -2685,26 +2688,27 @@ function glShot(ctx, W, H, s, opt) {
   ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H);
   return V;
 }
-// In the 3D view a room stands in a dark stage: no sky and no street round it, only a dark floor and a lit panel behind each window, the way a set is built.
+// In the 3D view a room, or a closed set of one's own, stands in a dark stage: no sky and no street round it, only a dark floor and a lit panel behind each window, the way a set is built.
 // (The picture itself still sees the real sky and ground outside.) Colours are given as they should look, so they are divided by the exposure.
 function stageOut(rm, L, ex) {
-  const bare = !rm && !!L && !backdropOn() && !(L.env.sky > 0), dark = !!rm || bare; // bare: a studio or a stage with nothing round it and no sky light keeps its own floor
-  if (gl.sky) gl.sky.visible = !dark; if (gl.gp) gl.gp.visible = rm ? false : gl.gp.userData.on !== false; if (gl.stage) gl.stage.visible = dark; if (!dark) return;
+  const shut = !rm && !!L && !!L.ins && L.ins.shut, bare = !rm && !shut && !!L && !backdropOn() && !(L.env.sky > 0), dark = !!rm || bare || shut; // bare: a studio or a stage with nothing round it and no sky light keeps its own floor
+  if (gl.sky) gl.sky.visible = !dark; if (gl.back) gl.back.visible = !shut; if (gl.gp) gl.gp.visible = rm ? false : shut || gl.gp.userData.on !== false; if (gl.stage) gl.stage.visible = dark; if (!dark) return;
   if (!gl.stage) { const S = gl.stage = new THREE.Group(), col = (g, f) => { const p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) c.push(...f(p.getX(i), p.getY(i), p.getZ(i))); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; };
     const near = [0.026, 0.0275, 0.031], far = [0.0085, 0.009, 0.0102], mix = t => near.map((v, i) => v + (far[i] - v) * t), mat = o => { const m = new THREE.MeshBasicMaterial({ vertexColors: true, ...o }); m.userData.shared = true; return m; };
     const dome = new THREE.Mesh(col(new THREE.SphereGeometry(180, 32, 24), (x, y) => mix(1 - 0.55 * Math.pow(clamp(y / 180, 0, 1), 0.7))), mat({ side: THREE.BackSide, depthWrite: false })); dome.frustumCulled = false; dome.renderOrder = -1;
     const fl = new THREE.Mesh(col(new THREE.CircleGeometry(1, 72, 0, Math.PI * 2), () => [1, 1, 1]), mat({})); fl.geometry.dispose(); fl.geometry = col(new THREE.RingGeometry(0.001, 60, 64, 24), (x, y) => mix(clamp(Math.hypot(x, y) / 26, 0, 1))); fl.rotation.x = -Math.PI / 2; fl.position.y = -0.06;
     S.userData = { dome, fl, win: new THREE.Group(), key: '' }; S.add(dome, fl, S.userData.win); gl.root.add(S); }
-  const U = gl.stage.userData; U.dome.material.color.setScalar(1 / ex); U.fl.material.color.setScalar(1 / ex); U.fl.visible = U.win.visible = !!rm; if (!rm) return;
-  const ws = roomWindows(rm), key = JSON.stringify([rm.side, ws]); if (U.key !== key) { U.key = key; clearGroup(U.win); const t = 0.12 + 0.02;
-    ws.forEach(w => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w.half * 2 + 0.3, w.y1 - w.y0 + 0.3), new THREE.MeshBasicMaterial()), y = (w.y0 + w.y1) / 2, at = [[w.u, rm.z1 + t, Math.PI], [w.u, rm.z0 - t, 0], [rm.x1 + t, w.u, -Math.PI / 2], [rm.x0 - t, w.u, Math.PI / 2]][w.i]; p.position.set(at[0], y, at[1]); p.rotation.y = at[2]; U.win.add(p); }); }
+  const U = gl.stage.userData; U.dome.material.color.setScalar(1 / ex); U.fl.material.color.setScalar(1 / ex); U.fl.visible = U.win.visible = !!rm || shut; if (!rm && !shut) return; const F = L.F; U.fl.position.set(rm ? 0 : F.x0 + F.W / 2, -0.06, rm ? 0 : F.z0 + F.D / 2);
+  const ws = rm ? roomWindows(rm) : F.holes.filter(h => h.inn && h.see > 0), key = rm ? JSON.stringify([rm.side, ws]) : 'own' + F.v; if (U.key !== key) { U.key = key; clearGroup(U.win); const t = 0.12 + 0.02, put = (w, h, x, y, z, yaw) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.3, h + 0.3), new THREE.MeshBasicMaterial()); p.position.set(x, y, z); p.rotation.y = yaw; U.win.add(p); };
+    if (rm) ws.forEach(w => { const at = [[w.u, rm.z1 + t, Math.PI], [w.u, rm.z0 - t, 0], [rm.x1 + t, w.u, -Math.PI / 2], [rm.x0 - t, w.u, Math.PI / 2]][w.i]; put(w.half * 2, w.y1 - w.y0, at[0], (w.y0 + w.y1) / 2, at[1], at[2]); });
+    else ws.forEach(h => { const d = -h.inn * (h.t / 2 + 0.05); put(h.q.w, h.q.h, h.m.x + h.f.x * d, h.m.y, h.m.z + h.f.z * d, ((h.p.yaw || 0) + (h.inn < 0 ? 180 : 0)) * DEG); }); }
   const k = Math.max(domeL(L.env), 0.03 / ex), c = L.env.sky ? L.envCol : [0.5, 0.6, 0.8]; U.win.children.forEach(m => m.material.color.setRGB(...c.map(v => v * k))); }
 // the 3D set view: same lights and exposure as the shot, plus a dim work light so unlit corners stay readable
 function glWorld(ctx, W, H, s, V) {
   const L = glSync(s, true), X = L.X, ex = 0.18 * X.nd / X.Lmg, dpr = ctx.getTransform().a || 1, ow = Math.round(W * dpr), oh = Math.round(H * dpr), rm = roomInfo();
   cutView(V); gl.mats.cut.color.setScalar(0.09 / ex); ceilingShown(false);
   gl.work.intensity = 0.05 * Math.PI / (0.4 * ex); emitScale(8, ex);
-  const skyL = Math.max(domeL(L.env), 0.03 / ex); sunDisc(L, V.P, ex); gl.sky.position.set(V.P.x, 0, V.P.z); gl.sky.material.color.setRGB(...(L.env.sky ? L.envCol : [0.5, 0.6, 0.8]).map(c => c * skyL)); stageOut(rm, L, ex); if (rm) gl.sunSpr.visible = false;
+  const skyL = Math.max(domeL(L.env), 0.03 / ex); sunDisc(L, V.P, ex); gl.sky.position.set(V.P.x, 0, V.P.z); gl.sky.material.color.setRGB(...(L.env.sky ? L.envCol : [0.5, 0.6, 0.8]).map(c => c * skyL)); stageOut(rm, L, ex); if (rm || (L.ins && L.ins.shut)) gl.sunSpr.visible = false; if (L.ins && L.ins.shut) skyGL(L, 0.01 * Math.PI / (0.4 * ex));
   // floor illuminance heat map
   if (showHeat) { const cells = floorCells(L, s), key = cellCache.key;
     if (gl.keys.heat !== key) { gl.keys.heat = key; clearGroup(gl.parts.heat); const p = [], c = [], col = new THREE.Color();
@@ -2714,7 +2718,7 @@ function glWorld(ctx, W, H, s, V) {
       const mesh = new THREE.Mesh(gg, gl.mats.heat); mesh.material.side = THREE.DoubleSide; gl.parts.heat.add(mesh); }
     gl.mats.heat.color.setScalar(1.3 / ex); }
   gl.parts.heat.visible = showHeat;
-  gridInfo = glGrid(V, ex);
+  gridInfo = glGrid(V, ex, !!rm || !!(L.ins && L.ins.shut));
   ghostGL(); gl.mats.ghostBad.color.setRGB(0.9 / ex, 0.2 / ex, 0.15 / ex);
   const near = 0.05, far = 400, tx = W / 2 / V.fp, ty = H / 2 / V.fp, sc = Math.min(1.5, Math.max(1, 1.5 / dpr));
   glCamera(V, tx, ty, near, far, (H / 2 - V.cy) / V.fp);
@@ -2937,7 +2941,7 @@ function propGL(o, g) {
 function propEnvSet(L) {
   const sk = envA && gl.sky && gl.sky.material.map;
   let pm = null; if (sk) { pm = propEnv[sk.uuid]; if (!pm) { try { const G = new THREE.PMREMGenerator(gl.R); pm = propEnv[sk.uuid] = G.fromEquirectangular(sk).texture; G.dispose(); } catch (e) { pm = null; } } }
-  const avg = c => (c[0] + c[1] + c[2]) / 3, I = L.rm ? avg(L.indCol) * L.Eind / Math.PI : avg(L.envCol) * L.env.sky / Math.PI * ((gl.sky.material.userData.k) || 1);
+  const avg = c => (c[0] + c[1] + c[2]) / 3, I = L.refl ? avg(L.refl) / Math.PI : avg(L.envCol) * L.env.sky / Math.PI * ((gl.sky.material.userData.k) || 1);
   { const m = gl.mats.glass; if (m.envMap !== pm) { m.envMap = pm; m.needsUpdate = true; } m.envMapIntensity = pm ? 2 * I : 0; } // both faces of the pane mirror
   propMetal.forEach(m => { if (m.envMap !== pm) { m.envMap = pm; m.needsUpdate = true; } m.envMapIntensity = pm ? I : 0;
     if (m.userData.met0 === undefined) m.userData.met0 = m.metalness; m.metalness = pm ? m.userData.met0 : Math.min(0.5, m.userData.met0); }); }
@@ -3179,12 +3183,12 @@ let camMove = (() => { try { return localStorage.getItem('previo.cammove') || 'f
 function syncCamMove() { const b = $('#moveModeBtn'); if (!b) return; b.setAttribute('aria-pressed', camMove === 'free'); $('#moveModeT').textContent = camMove === 'free' ? '끌기' : '축'; }
 function setCamMove(m) { camMove = m; try { localStorage.setItem('previo.cammove', m); } catch (e) {} syncCamMove(); renderWorld();
   toast(m === 'free' ? '카메라를 잡고 끌어서 옮겨요 · 높이는 그대로예요' : '화살표 축을 따라 옮겨요 · 붐(높이)도 여기서'); }
-function glGrid(V, ex) {
+function glGrid(V, ex, dark) {
   const moving = placing || build.on || (wDrag && wDrag.moved && !['orbit', 'pan', 'two'].includes(wDrag.t));
   const g = gl.parts.grid; g.visible = showGrid && (isPro() || !roomInfo() || mode === 'top' || !!moving); if (!g.visible) return null;
   const ppm = V.fp / Math.max(0.5, viewer.dist), [mi, ma] = GRID_STEPS.find(([m]) => m * ppm >= 18) || GRID_STEPS[GRID_STEPS.length - 1];
-  const R = Math.min(clamp(viewer.dist * 1.8, 6, 160), mi * 180), cx = Math.round(viewer.tx / ma) * ma, cz = Math.round(viewer.tz / ma) * ma, y = 0.004;
-  const key = [mi, ma, Math.round(R), cx, cz].join();
+  const R = Math.min(clamp(viewer.dist * 1.8, 6, 160), mi * 180), cx = Math.round(viewer.tx / ma) * ma, cz = Math.round(viewer.tz / ma) * ma, y = state.set.props.some(p => p.type === 'floor' && yOf(p) < 0.05) ? 0.02 : 0.004; // over a floor of one's own
+  const key = [mi, ma, Math.round(R), cx, cz, y].join();
   if (gl.keys.grid !== key) { gl.keys.grid = key; clearGroup(g); const P = [], Cc = [], Mn = [], K = 10;
     const line = (along, u) => { const w = Math.sqrt(Math.max(0, R * R - (u - (along ? cx : cz)) ** 2)); if (w <= 0) return;
       const onMajor = Math.abs(u / ma - Math.round(u / ma)) < 1e-6, minor = onMajor || Math.abs(u) < 1e-6 ? 0 : 1, axis = Math.abs(u) < 1e-6, base = axis ? (along ? [0.25, 0.45, 1] : [1, 0.3, 0.28]) : onMajor ? [0.7, 0.72, 0.76] : [0.32, 0.33, 0.36];
@@ -3194,7 +3198,7 @@ function glGrid(V, ex) {
     for (let u = cz - R; u <= cz + R + 1e-6; u += mi) line(false, +u.toFixed(4));
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); geo.setAttribute('aMinor', new THREE.Float32BufferAttribute(Mn, 1));
     const ls = new THREE.LineSegments(geo, gl.mats.grid); ls.frustumCulled = false; ls.renderOrder = 2; g.add(ls); }
-  gl.mats.grid.color.setScalar(Math.max((roomInfo() ? 0.7 : moving ? 5 : 1.6) / ex, 0.05)); // round a room the lines lie on the dark stage and need far less light; on a street in the sun they have to stand out from the paving while something is being set down
+  gl.mats.grid.color.setScalar(Math.max((dark ? 0.7 : moving ? 5 : 1.6) / ex, 0.05)); // round a room the lines lie on the dark stage and need far less light; on a street in the sun they have to stand out from the paving while something is being set down
   // moiré: lines fade with view depth, and the fine lines go before they get closer than a few pixels apart
   const m = gl.mats.grid; if (!m.userData.fade) { const u = m.userData.fade = { uNear: { value: 5 }, uFar: { value: 10 }, uMiFp: { value: 100 } };
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u);
@@ -3992,7 +3996,7 @@ function syncHud() {
     ((ev => Math.abs(ev) > 2.5 ? `<button class="chipi glass bad act" data-autoexp="1">노출 ${ev > 0 ? '+' : ''}${fmt(ev, 1)}스톱</button>` : '')(faceLight(s).ev)) + '</span>';
   $('#aimB').disabled = !s.B.on;
   // the first time the camera goes out through a wall: why the wall is not in the picture (then the monitor's 「벽 뗌」 says so)
-  const wild = wildWalls(s.cam, roomInfo()).some(Boolean); if (wild && syncHud.wild === false && !syncHud.told) { syncHud.told = true; toast('카메라가 방 밖이라 그쪽 벽을 떼고 보여요'); } syncHud.wild = wild;
+  const wild = wildAny(s); if (wild && syncHud.wild === false && !syncHud.told) { syncHud.told = true; toast('카메라와 인물 사이를 가리는 벽을 떼고 보여요'); } syncHud.wild = wild;
 }
 let vDrag = null;
 vcv.addEventListener('pointerdown', e => { const s = cur(); capture(vcv, e.pointerId); vptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -4116,7 +4120,7 @@ $('#ticks').addEventListener('click', e => { const b = e.target.closest('button'
 $('#keepSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.keepSize = b.dataset.keep === '1'; keepMsg = null; changed(true); });
 // distance from the subject to the wall behind it along the camera's heading (the background it is shot against); outdoors it is far away
 function bgDistance(s, sb) {
-  const rm = roomInfo(); if (!rm) return backdropDistance(s, sb);
+  const rm = roomInfo(); if (!rm) { const y = headY(s, sb), h = shotBasis(s).fh, a = { x: sb.x, y, z: sb.z }, b = { x: sb.x + h.x * 60, y, z: sb.z + h.z * 60 }, t = Math.min(...setBoxes().filter(b => b.kind === 'flat').map(q => segBox(q, a, b) ?? 9)) * 60; return t > 0.3 && t <= 60 ? t : backdropDistance(s, sb); }
   const h = shotBasis(s).fh, tx = h.x > 1e-6 ? (rm.x1 - sb.x) / h.x : h.x < -1e-6 ? (rm.x0 - sb.x) / h.x : Infinity, tz = h.z > 1e-6 ? (rm.z1 - sb.z) / h.z : h.z < -1e-6 ? (rm.z0 - sb.z) / h.z : Infinity;
   const t = Math.min(tx, tz); return t > 0.3 ? t : Infinity;
 }
@@ -4963,9 +4967,9 @@ async function saveCsv() {
 
 function rentalText() {
   const groups = {}; state.shots.forEach((sh, i) => { const e = shotRig(sh); (groups[e.r.id] = groups[e.r.id] || { r: e.r, shots: [] }).shots.push(`S${String(i + 1).padStart(2, '0')}`); });
-  const rm = roomInfo(), env = envNow();
+  const q = placeOf(lightCtx(cur())), env = envNow();
   return `\n\n카메라 장비\n` + Object.values(groups).map(g => `${g.r.name}\t${g.shots.join(', ')}`).join('\n') +
-    `\n\n조명 (${rm ? `${rm.py}평 실내, 천장 ${rm.h}m, ${roomFin(rm, 0).name}` : `야외 · ${env.name}`})\n` +
+    `\n\n조명 (${q ? `${q.own ? `실내 세트 약 ${Math.round(q.area)}㎡` : `${q.py}평 실내`}, 천장 ${q.h}m, ${finWord(q.fin, true)} 벽` : `야외 · ${env.name}`})\n` +
     [...new Map(state.shots.flatMap(sh => shotLights(sh).filter(l => !isGrip(l))).map(l => [l.id, l])).values()].map(l => `${FIX(l.fx).name}\t${Math.round((l.dim ?? 1) * 100)}%\t${(modOf(l) || { name: '—' }).name}\t높이 ${fmt(l.y, 2)}m`).join('\n') +
     (state.set.props.length ? `\n\n세트 · 소품\n` + state.set.props.map(o => PROPS[o.type].name).join(', ') : '');
 }
@@ -5010,6 +5014,8 @@ function lookWords(k, ko) { const c = castOf(k);
   const who = f ? (age === 'child' ? 'girl' : 'woman') : (age === 'child' ? 'boy' : 'man');
   return [age === 'senior' ? 'an elderly' : age === 'teen' ? 'a teenage' : age === 'child' ? 'a young' : 'an adult', BUILD_EN[b], who].filter(Boolean).join(' ');
 }
+// where a shot plays, for the papers and prompts: the ready-made room, or a set of one's own that shuts out the sky; null outdoors
+function placeOf(L) { const rm = L.rm, R = !rm && L.ins && L.ins.shut ? L.ins.R : null; return rm ? { py: rm.py, area: rm.area, h: rm.h, fin: rm.fin, n: L.nWin || 0 } : R ? { own: 1, area: R.area, h: +R.h.toFixed(1), fin: R.fin, n: R.wins } : null; }
 function promptParts(s, lang = 'en') {
   const ko = lang === 'ko', o = optics(s), B = shotBasis(s), L = lightCtx(s), sz = autoSize(s, o), an = autoAngle(s), keys = subjKeys(s), WB = s.wb || 5600;
   const scr = p => { const d = sub3(p, B.P), z = dot(d, B.f); return z > 0.1 ? { x: dot(d, B.r) / z / o.tanH, y: dot(d, B.u) / z / o.tanV, z } : null; };
@@ -5022,15 +5028,15 @@ function promptParts(s, lang = 'en') {
     const out = !q || Math.abs(q.x) > 1.05, pose = ko ? KO_POSE[sb.pose || 'stand'] : EN_POSE[sb.pose || 'stand'];
     return { k, out, look: lookWords(k, ko), line: `${k}${nm ? ` (${nm})` : ''}: ${lookWords(k, ko)}, ${pose}${c.who !== 'dog' && EXPRS[sb.expr] ? ', ' + (ko ? EXPR_KO : EXPR_EN)[sb.expr] : ''}, ${facing}, ${out ? (ko ? '화면 밖' : 'outside the frame') : third(q.x)}` }; });
   // the place, and the time of day — only from the time-of-day field and the weather
-  const rm = roomInfo(), t = todOf(), wx = state.set.sun.wx || 'clear', daylight = t !== 'night' && t !== 'studio';
-  const place = ko ? (rm ? `실내: 약 ${Math.round(rm.area)}㎡ 방, ${roomFin(rm, 0).name.replace(/ 벽$/, '')} 벽, 천장 ${rm.h}m${L.nWin ? `, 창 ${L.nWin}개` : ''}` : `야외${backdropOn() ? ': ' + BG_KO[bgOf()] : ''}`)
-    : (rm ? `Interior: a room of about ${Math.round(rm.area)} m² with ${EN_FIN[rm.fin] || 'plain'} walls and a ${rm.h} m ceiling${L.nWin ? `, ${L.nWin} window${L.nWin > 1 ? 's' : ''}` : ''}` : `Exterior${backdropOn() ? ': ' + BG_EN[bgOf()] : ': an open outdoor location'}`);
+  const q = placeOf(L), t = todOf(), wx = state.set.sun.wx || 'clear', daylight = t !== 'night' && t !== 'studio';
+  const place = ko ? (q ? `실내: 약 ${Math.round(q.area)}㎡ ${q.own ? '세트' : '방'}, ${finWord(q.fin, true)} 벽, 천장 ${q.h}m${q.n ? `, 창 ${q.n}개` : ''}` : `야외${backdropOn() ? ': ' + BG_KO[bgOf()] : ''}`)
+    : (q ? `Interior: a room of about ${Math.round(q.area)} m² with ${finWord(q.fin)} walls and a ${q.h} m ceiling${q.n ? `, ${q.n} window${q.n > 1 ? 's' : ''}` : ''}` : `Exterior${backdropOn() ? ': ' + BG_EN[bgOf()] : ': an open outdoor location'}`);
   const time = ko ? `${TODS[t]}${daylight ? `, ${WEATHER[wx]}` : ''}` : `${TOD_EN[t]}${daylight ? { clear: ', clear sky', partly: ', scattered clouds', overcast: ', overcast sky' }[wx] : ''}`;
   const props = [...new Set(state.set.props.filter(p => { const d = propDims(p), q = scr({ x: p.x, y: d.h / 2, z: p.z }); return q && Math.abs(q.x) < 1.1 && Math.abs(q.y) < 1.2 && q.z < 25; }).map(p => ko ? PROPS[p.type].name : EN_PROP[p.type]).filter(Boolean))];
   // lights, from the placed fixtures and the sun the time of day sets: role, fixture, direction, quality, colour
   const fk = afKey(s), T = { x: s[fk].x, y: headY(s, s[fk]), z: s[fk].z };
   const lit = L.lights.map(li => { const d = sub3(li.P, T), E = li.I0 / Math.max(0.2, dot(d, d)); return { li, E, dw: dirWords(s, li.P, T, ko) }; }).sort((a, b) => b.E - a.E);
-  const ambient = (L.env.sky || 0) * 0.5 + (L.Eind || 0), key = lit[0];
+  const ambient = (L.ins && L.ins.R ? 0 : L.env.sky || 0) * 0.5 + (L.Eind || 0), key = lit[0];
   const lights = lit.map((x, i) => { const l = x.li.l, fx = FIX(l.fx), md = modOf(l, fx), si = x.li.size >= 0.5 ? 0 : x.li.size >= 0.2 ? 1 : 2;
     const coloured = fx.rgb ? (l.cmode === 'rgb' || l.cmode === 'gel') : GELS[l.gel] && GELS[l.gel].t, hw = coloured && hueWord(x.li.col);
     const practical = /^(bulb|china|street)$/.test(fixKind(l.fx)), ri = practical ? 4 : x.dw.a > 115 ? 3 : i === 0 ? 0 : x.E > key.E * 0.4 ? 1 : 2;
@@ -5181,7 +5187,7 @@ $('#orderMap').onclick = () => exportSetupMap();
 // everything the plan shows, with 0.8 m of margin
 function mapBounds(lights) { const sh = state.shots, rm = roomInfo(), pts = [];
   sh.forEach(s => { pts.push(s.cam); subjKeys(s).forEach(k => pts.push(s[k])); if (s.end) { if (s.end.cam) pts.push(s.end.cam); Object.values(s.end.actors || {}).forEach(a => pts.push(a)); } });
-  (lights || []).forEach(l => pts.push(l)); state.set.props.forEach(p => pts.push(p)); if (rm) pts.push({ x: rm.x0, z: rm.z0 }, { x: rm.x1, z: rm.z1 });
+  (lights || []).forEach(l => pts.push(l)); state.set.props.forEach(p => pts.push(...footprint(p))); if (rm) pts.push({ x: rm.x0, z: rm.z0 }, { x: rm.x1, z: rm.z1 });
   return { x0: Math.min(...pts.map(p => p.x)) - 0.8, x1: Math.max(...pts.map(p => p.x)) + 0.8, z0: Math.min(...pts.map(p => p.z)) - 0.8, z1: Math.max(...pts.map(p => p.z)) + 0.8 }; }
 function drawSetupMap(ctx, W, H) {
   const sh = state.shots, { of } = setupGroups(), rank = shootRank(), rm = roomInfo(), ax = axisOf(), lights = mapLights(), { x0, x1, z0, z1 } = mapBounds(lights);
@@ -5774,6 +5780,7 @@ let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { vsz
    made ready first · test when it is done, against q, the shot as it was when the step began. */
 let tutHits = new Set(); const tutHeld = new Set(); // buttons pressed since the step began (for "press this"); fingers and mouse buttons held down now
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[id]'); if (b) tutHits.add(b.id); }, true);
+addEventListener('pointerdown', () => skyHold(true), true); for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, () => skyHold(false), true); // a light map that takes long waits until the drag is over (sky.js)
 addEventListener('pointerdown', e => tutHeld.add(e.pointerId), true); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => tutHeld.delete(e.pointerId), true);
 // the scene it is done in: a plain room with a window and one light, so the monitor shows a lit picture from the first moment
 const TUT_SET = { k: 'tut', name: '튜토리얼 씬', room: [12, 2.6, 'white'], tod: 'afternoon', ie: 'INT', props: [pP('flatwin', 0, 3.1, 180), pP('rug', 0, 0.8), pP('armchair', -1.7, 2.3, 140), pP('floorlamp', 1.7, 2.7), pP('plant', -2.7, 2.7)],
@@ -6337,12 +6344,12 @@ $('#homeBtn').onclick = () => { if (sharedView) toast('공유받은 프로젝트
 // how dark an outdoor shot is meant to be when only the sky lights the face: a night exterior is exposed two and a half stops under, the blue
 // hour one. As lamps take over the face, the face comes back up to normal and the rest falls into the dark
 const UNDER = { night: -2.5, blue: -1.2, dawn: -0.7 };
-function darkAim(s) { const u = roomInfo() ? 0 : UNDER[todOf()]; if (!u) return 0; const k = afKey(s), sb = s[k], L = lightCtx(s), P = { x: sb.x, y: headY(s, sb), z: sb.z }, n = norm(sub3({ x: s.cam.x, y: s.cam.y, z: s.cam.z }, P));
+function darkAim(s) { const u = roomInfo() ? 0 : UNDER[todOf()]; if (!u) return 0; const k = afKey(s), sb = s[k], L = lightCtx(s), P = { x: sb.x, y: headY(s, sb), z: sb.z }, n = norm(sub3({ x: s.cam.x, y: s.cam.y, z: s.cam.z }, P)); if (L.ins && L.ins.shut) return 0;
   const at = l => lux(irr(l, add(P, n, HEAD_R), n, 'fig' + k)), all = at(L); return u * (1 - clamp(at({ ...L, env: { ...L.env, sky: 0, sun: 0 } }) / Math.max(1e-6, all), 0, 1)); }
 const aimOf = s => (evAim.get(s.id) || 0) + darkAim(s);
 // the colour a camera is set to for a night outdoors: under city light a 5600 K picture goes yellow, at 3400 K the night reads blue and lamps stay warm
 const NIGHT_WB = 3400;
-function fitAll(fresh) { const wb = !roomInfo() && todOf() === 'night' ? NIGHT_WB : 0; state.shots.forEach(s => { if (wb && (s.wb || 5600) === 5600) s.wb = wb; else if (!wb && s.wb === NIGHT_WB) s.wb = 5600; if (fresh) { evAim.set(s.id, 0); s.iso = isoInfo().native[0] || 800; } fitExposure(s, aimOf(s)); }); }
+function fitAll(fresh) { const nite = !roomInfo() && todOf() === 'night'; state.shots.forEach(s => { const wb = nite && !indoors(s) ? NIGHT_WB : 0; if (wb && (s.wb || 5600) === 5600) s.wb = wb; else if (!wb && s.wb === NIGHT_WB) s.wb = 5600; if (fresh) { evAim.set(s.id, 0); s.iso = isoInfo().native[0] || 800; } fitExposure(s, aimOf(s)); }); }
 function fitExposure(s, aim = 0) {
   if (!isPro()) { const b0 = isoInfo().native[0] || 800, ov = faceLight(s).ev + (s.nd || 0) - aim; if (s.iso > b0 && ov > 0.7) s.iso = isoNear(Math.max(b0, s.iso / Math.pow(2, ov))); } // an ISO raised for the dark goes back down before any ND is put in
   const over = faceLight(s).ev + (s.nd || 0) - aim, st = stopsFor(s), all = Array.from({ length: (st.length - 1) * 3 + 1 }, (_, i) => nAtThird(st, i));

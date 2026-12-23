@@ -599,9 +599,9 @@ const BMATS = { oak: { name: '원목', rgb: [0.5, 0.36, 0.22], tex: 'floor_oak',
   carpet: { name: '카펫', rgb: [0.34, 0.3, 0.3] }, white: { name: '흰색', rgb: [0.82, 0.81, 0.78] }, dark: { name: '검정', rgb: [0.06, 0.06, 0.07] } };
 // paints and coverings beside the first ones (FINISH for walls, BMATS for floors): rho = how much light they give back, worked out from the colour when left out
 const SURFS = {
-  sage: { name: '세이지', g: '페인트', rgb: [0.3, 0.38, 0.27] }, navy: { name: '네이비', g: '페인트', rgb: [0.035, 0.055, 0.12] }, terra: { name: '테라코타', g: '페인트', rgb: [0.5, 0.2, 0.11] }, mustard: { name: '머스터드', g: '페인트', rgb: [0.6, 0.38, 0.06] },
-  pinkp: { name: '연핑크', g: '페인트', rgb: [0.72, 0.42, 0.4] }, skyp: { name: '하늘색', g: '페인트', rgb: [0.32, 0.5, 0.64] }, wine: { name: '와인', g: '페인트', rgb: [0.16, 0.02, 0.035] }, black: { name: '무광 검정', g: '페인트', rgb: [0.018, 0.018, 0.02] },
-  grey18: { name: '18% 그레이', g: '페인트', rgb: [0.18, 0.18, 0.18] }, chromag: { name: '크로마 그린', g: '페인트', rgb: [0.045, 0.42, 0.075] }, chromab: { name: '크로마 블루', g: '페인트', rgb: [0.02, 0.09, 0.5] },
+  sage: { name: '세이지', en: 'sage green', g: '페인트', rgb: [0.3, 0.38, 0.27] }, navy: { name: '네이비', en: 'navy blue', g: '페인트', rgb: [0.035, 0.055, 0.12] }, terra: { name: '테라코타', en: 'terracotta', g: '페인트', rgb: [0.5, 0.2, 0.11] }, mustard: { name: '머스터드', en: 'mustard yellow', g: '페인트', rgb: [0.6, 0.38, 0.06] },
+  pinkp: { name: '연핑크', en: 'pale pink', g: '페인트', rgb: [0.72, 0.42, 0.4] }, skyp: { name: '하늘색', en: 'light blue', g: '페인트', rgb: [0.32, 0.5, 0.64] }, wine: { name: '와인', en: 'wine red', g: '페인트', rgb: [0.16, 0.02, 0.035] }, black: { name: '무광 검정', en: 'matte black', g: '페인트', rgb: [0.018, 0.018, 0.02] },
+  grey18: { name: '18% 그레이', en: 'mid-grey', g: '페인트', rgb: [0.18, 0.18, 0.18] }, chromag: { name: '크로마 그린', en: 'chroma green', g: '페인트', rgb: [0.045, 0.42, 0.075] }, chromab: { name: '크로마 블루', en: 'chroma blue', g: '페인트', rgb: [0.02, 0.09, 0.5] },
 };
 const lumRgb = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 // a surface by its key: a wall reads the wall paints first, everything else the floor coverings; '#rrggbb' is a colour of one's own
@@ -1124,7 +1124,9 @@ const EN_PROP = { ottoman: 'a leather ottoman', rocking: 'a wooden rocking chair
   winbig: 'a large picture window', wingrid: 'a black grid window', windouble: 'a sliding window', winblind: 'a window with venetian blinds', winhanok: 'a Korean lattice paper window', winround: 'a round window', steps: 'a flight of steps', roof: 'a roof', cyc: 'a white cyclorama', rail: 'a railing',
   armchair: 'an armchair', counter: 'a bar counter', stool: 'a bar stool', kitchen: 'a kitchen counter with sink', fridge: 'a fridge', tv: 'a TV on a low cabinet', plant: 'a potted plant', rug: 'a rug', car: 'a parked car', apple: 'an apple box',
   tree: 'a tree', bush: 'a bush', rock: 'a rock', fence: 'a wooden fence', parasol: 'a patio umbrella', picnic: 'a picnic table', bench: 'a park bench', lamp: 'a street lamp', bike: 'a bicycle', cone: 'a traffic cone', bin: 'a trash bin', hydrant: 'a fire hydrant' };
-const EN_FIN = { white: 'white', beige: 'beige', gray: 'grey', dark: 'dark' };
+const EN_FIN = { white: 'white', beige: 'beige', gray: 'grey', dark: 'dark', oak: 'wood-panelled', tile: 'tiled', concrete: 'bare concrete', carpet: 'fabric-covered' };
+// the finish of a wall in words, for prompts and papers
+const finWord = (key, ko) => { const S = surfOf(key, true) || FINISH.white; return ko ? S.name.replace(/ 벽$/, '') : EN_FIN[key] || S.en || (S.own ? 'painted' : 'plain'); };
 const EN_GOBO = { win: 'a window-pane pattern', blind: 'venetian-blind stripes', leaf: 'dappled leaf shadows', break: 'a broken-up breakup pattern', none: 'a clean round spot' };
 const EN_MOD = { barn: '', fdiff: 'through a diffusion frame', chimera: 'through a softbox', refl: '', hyper: 'with a narrow reflector', fresatt: 'with a fresnel lens', dome: 'through a large softbox', domegrid: 'through a gridded softbox',
   lantern: 'through a lantern that spreads light all around', open: '', grid: 'with a honeycomb grid', pbox: 'through a softbox' };
