@@ -1056,7 +1056,7 @@ const boardPrompt = i => (aiKind === 'vid' ? promptVideo : promptImage)(state.sh
 const boardIdx = row => row ? state.shots.findIndex(x => x.id === row.dataset.id) : -1; // rows find their shot by id, never by a position that may have moved
 const boardFit = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
 const boardPics = new Map();
-const boardDrawAll = () => document.querySelectorAll('#board canvas').forEach(boardDraw);
+const boardDrawAll = () => document.querySelectorAll('#board canvas').forEach(cv => boardDraw(cv));
 /* ---------- AI prompts: each shot written out for an image (ChatGPT) or video (Higgsfield) generator; the style is left to the user (no photoreal wording) ---------- */
 // Everything comes from the shot as planned: framing, lens, camera height, who stands where and faces which way, the set,
 // and every light by role, direction, quality and colour. Prompts are in English (what these models follow best); the

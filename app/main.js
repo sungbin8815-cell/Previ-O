@@ -2797,11 +2797,13 @@ function glWorld(ctx, W, H, s, V) {
   ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H);
 }
 // guides drawn over a GL shot: subject tags, lens chart, thirds, camera move
+// a person's name tag over the head, in the colour of their joints
+function nameTag(ctx, k, text, p, W) { const fs = clamp(W / 44, 9, 12), h = fs + 6, y = Math.max(h / 2 + 2, p.y - h / 2); ctx.save(); ctx.font = `600 ${fs}px "Pretendard Variable", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const w = Math.max(h, ctx.measureText(text).width + fs * 0.9), x = clamp(p.x, w / 2 + 2, W - w / 2 - 2); ctx.fillStyle = CAST_COL[k]; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - h / 2, w, h, 3) : ctx.rect(x - w / 2, y - h / 2, w, h); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(text, x, y + 0.5); ctx.restore(); }
 function shotOverlay(ctx, W, H, s, V, opt) {
   const o = V.o, toC = p => { const d = sub3(p, V.P); return { x: dot(d, V.r), y: dot(d, V.u), z: dot(d, V.f) }; }, scr = V.proj || (q => ({ x: W / 2 + q.x / q.z * V.fp, y: H / 2 - q.y / q.z * V.fp }));
-  if (opt.labels !== false) { const fs = Math.max(9, Math.min(13, W / 48)); ctx.font = `600 ${fs}px "Pretendard Variable", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    subjKeys(s).forEach(k => { const sb = s[k]; const q = toC({ x: sb.x, y: skeleton(k, sb).top + 0.2, z: sb.z }); if (q.z < 0.2) return; const p = scr(q); if (p.y < fs || p.y > H || p.x < 0 || p.x > W) return;
-      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(p.x - fs * .6, p.y - fs * 1.15, fs * 1.2, fs * 1.15); ctx.fillStyle = '#16202B'; ctx.fillText(k, p.x, p.y - 1); }); }
+  // who is who, when more than one person is in the shot
+  if (opt.labels !== false && subjKeys(s).length > 1) subjKeys(s).forEach(k => { const sb = s[k], q = toC({ x: sb.x, y: skeleton(k, sb).top + 0.06, z: sb.z }); if (q.z < 0.2) return; const p = scr(q); if (p.y > 0 && p.y < H && p.x > 0 && p.x < W) nameTag(ctx, k, k, p, W); });
   // AF frame: corner brackets around the target's face (in the warning colour when the lens can't focus that close)
   if (opt.af && s.focus !== 'M') { const k = afKey(s), sb = s[k], sk = skeleton(k, sb), q = toC({ x: sb.x, y: sk.eye, z: sb.z });
     if (q.z > 0.15) { const c = scr(q), r = clamp(sk.headR * 1.6 * V.fp / q.z, 10, H * 0.35), L = r * 0.45;
@@ -4018,6 +4020,7 @@ function lensStep(dir) { const s = cur(), list = isPro() ? kitFocals() : F_PRESE
   setF(next); keepDone(); changed(true); toast(`${fmt(next, next < 20 ? 1 : 0)}mm (35mm 환산 ${Math.round(optics(cur()).eq)}mm)`); }
 document.addEventListener('keydown', e => {
   if (e.key === 'Shift') mvKeys.add('fast'); if (e.key === 'Alt') mvKeys.add('slow');
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'p' && $('#startScreen').hidden) { e.preventDefault(); if (!e.repeat) $('#printBtn').click(); return; } // print = the storyboard
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd' && $('#startScreen').hidden) { e.preventDefault(); $('#dupBtn').click(); return; }
   if (keysOff(e)) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (!$('#keyHelp').hidden) { if (k === 'Escape' || k === '?') { keyHelp(false); e.preventDefault(); } return; }
@@ -4047,8 +4050,11 @@ document.addEventListener('keyup', e => { if (e.key === 'Shift') mvKeys.delete('
 addEventListener('blur', () => { mvKeys.clear(); document.querySelectorAll('#movePad .on').forEach(b => b.classList.remove('on')); });
 $('#keyHelpClose').onclick = () => keyHelp(false); $('#khMore').onclick = e => { const o = $('#keyHelp').classList.toggle('all'); e.currentTarget.setAttribute('aria-expanded', o); }; $('#keyHelp').addEventListener('click', e => { if (e.target.id === 'keyHelp') keyHelp(false); });
 $('#keysBtn').onclick = () => { xMenu(false); keyHelp(true); };
-$('#keyHelpPrint').onclick = () => { document.body.classList.add('print-keys'); const done = () => { document.body.classList.remove('print-keys'); removeEventListener('afterprint', done); };
-  addEventListener('afterprint', done); setTimeout(() => { window.print(); addEventListener('pointerdown', done, { once: true }); }, 100); };
+// a paper document: the app steps aside while the browser prints and is back afterwards (at the next touch where a browser never says it is done)
+function printDoc(cls) { document.body.classList.add(cls); const done = () => { document.body.classList.remove(cls); removeEventListener('afterprint', done); };
+  addEventListener('afterprint', done); setTimeout(() => { window.print(); addEventListener('pointerdown', done, { once: true }); }, 200); }
+const docHead = (name, more = '') => `<header class="phead"><h1>${esc(state.title || 'PREVIO')}</h1><b>${name}</b><p>${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)}${more}</p></header>`;
+$('#keyHelpPrint').onclick = () => printDoc('print-keys');
 function gpPoll() { const pad = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(Boolean); if (!pad) { gp.raf = 0; return; } gp.raf = requestAnimationFrame(gpPoll);
   const B = i => pad.buttons[i] && (pad.buttons[i].pressed || pad.buttons[i].value > 0.5), hit = i => B(i) && !gp.prev[i];
   const idle = view !== 'edit' || !$('#startScreen').hidden || placing || !$('#keyHelp').hidden;
@@ -4123,7 +4129,7 @@ function drawMonitor() {
   if (mode !== 'mon' && !multi()) return;
   if (!vsz) vsz = sizeView();
   const ctx = $('#view').getContext('2d'); ctx.setTransform(vsz.dpr, 0, 0, vsz.dpr, 0, 0);
-  const s = cur(), V = renderShot(ctx, vsz.W, vsz.H, s, { af: true, thirds: showThirds, guideFlip, blur: state.blur, lensGrid: showLensGrid, lit: state.lit !== false, fc: showFC, slot: 'mon' }), o = V.o;
+  const s = cur(), V = renderShot(ctx, vsz.W, vsz.H, s, { af: true, labels: !axisOf().show, thirds: showThirds, guideFlip, blur: state.blur, lensGrid: showLensGrid, lit: state.lit !== false, fc: showFC, slot: 'mon' }), o = V.o;
   const sz = autoSize(s, o), an = autoAngle(s), n = String(state.sel + 1).padStart(2, '0');
   // status line above the picture, as on a camera monitor
   const mf = (k, v) => `<span class="mf"><i>${k}</i><b>${v}</b></span>`, sg = (v, w) => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(1).padStart(w, '0');
@@ -4287,16 +4293,13 @@ $('#levelBtn').onclick = () => { cur().cam.roll = 0; changed(true); };
 
 // eyelines on the monitor: a small arrow over each visible person's head pointing the way they look on screen,
 // so an over-the-shoulder and its reverse can be checked for opposite looks
-function drawEyelines(ctx, W, H, s, o) {
+function drawEyelines(ctx, W, H, s, o) { if (subjKeys(s).length < 2) return;
   const B = shotBasis(s), pr = p => { const d = sub3(p, B.P), z = dot(d, B.f); return z > 0.1 ? { x: W / 2 + dot(d, B.r) / z / o.tanH * W / 2, y: H / 2 - dot(d, B.u) / z / o.tanV * H / 2 } : null; };
-  ctx.save(); ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textBaseline = 'middle';
-  subjKeys(s).forEach(k => { const sb = s[k], top = skeleton(k, sb).top + 0.08, f = sb.face * DEG, h = pr({ x: sb.x, y: top, z: sb.z }), e = pr({ x: sb.x + Math.sin(f) * 0.6, y: top, z: sb.z + Math.cos(f) * 0.6 });
-    if (!h || !e || h.x < 8 || h.x > W - 8 || h.y < 14 || h.y > H - 8) return;
-    const dx = e.x - h.x, toward = Math.abs(dx) < 6, lab = toward ? `${k} ●` : dx > 0 ? `${k} ▶` : `◀ ${k}`;
-    ctx.textAlign = 'center'; const w = ctx.measureText(lab).width + 10; ctx.fillStyle = CAST_COL[k]; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(h.x - w / 2, h.y - 9, w, 18, 4) : ctx.rect(h.x - w / 2, h.y - 9, w, 18); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.fillText(lab, h.x, h.y + 0.5); });
-  ctx.restore();
-}// the false-colour key stands outside the picture: in the left pillarbox (stops only when the gutter is narrow), or above the picture
+  subjKeys(s).forEach(k => { const sb = s[k], top = skeleton(k, sb).top + 0.06, f = sb.face * DEG, h = pr({ x: sb.x, y: top, z: sb.z }), e = pr({ x: sb.x + Math.sin(f) * 0.6, y: top, z: sb.z + Math.cos(f) * 0.6 });
+    if (!h || !e || h.x < 8 || h.x > W - 8 || h.y < 0 || h.y > H - 8) return;
+    const dx = e.x - h.x; nameTag(ctx, k, Math.abs(dx) < 6 ? `${k} ●` : dx > 0 ? `${k} ▶` : `◀ ${k}`, h, W); });
+}
+// the false-colour key stands outside the picture: in the left pillarbox (stops only when the gutter is narrow), or above the picture
 // on an upright phone, where the band over the frame is free
 function placeLegend() { const lg = $('#fcLegend'); if (lg.hidden) return;
   const st = $('#vf').getBoundingClientRect(), fr = $('#view').getBoundingClientRect(), gut = fr.left - st.left, band = fr.top - st.top;
@@ -5061,8 +5064,10 @@ function specList(s) { const o = optics(s), sz = autoSize(s, o), an = autoAngle(
   const cast = subjKeys(s).map(k => castName(k)).join('·');
   return { o, mv, dist, cp, text, cast }; }
 let boardGen = 0, boardW = 0; // boardGen: bumped by every full redraw elsewhere, so cached pictures never outlive a change
-function boardPrintHtml(s, sp) { return `<div class="specs"><span class="mv">${esc(sp.cast)}</span>${sp.text.map(t => `<span>${esc(t)}</span>`).join('')}<span>${s.dur}초</span>${s.move !== 'static' ? `<span class="mv">${esc(sp.mv.ko)}</span>` : ''}${s.end ? `<span class="mv">${esc(kfSummary(s))}</span>` : ''}</div>
-        ${s.action ? `<p>${esc(s.action)}</p>` : ''}${s.dialogue ? `<p class="dl">${esc(s.dialogue)}</p>` : ''}${s.note ? `<p class="hint">${esc(s.note)}</p>` : ''}`; }
+// a storyboard frame on paper: size, angle and move with the length on the first line, the camera's numbers under it, then what happens
+function boardPrintHtml(s, sp) { const [size, angle, ...nums] = sp.text;
+  return `<p class="bp1"><b>${esc([size, angle, sp.mv.ko].join(' · '))}</b><span>${s.dur}초</span></p><p class="bp2">${esc([...nums, sp.cast].filter(Boolean).join(' · '))}</p>${s.end ? `<p class="bp2">${esc(kfSummary(s))}</p>` : ''}`
+    + `${s.action ? `<p>${esc(s.action)}</p>` : ''}${s.dialogue ? `<p class="dl">${esc(s.dialogue)}</p>` : ''}${s.note ? `<p class="hint">${esc(s.note)}</p>` : ''}`; }
 function boardRow(s, i) { const sp = specList(s), n = `S${String(i + 1).padStart(2, '0')}`, last = i === state.shots.length - 1;
   const ta = (k, lab, ph) => `<label class="bfield"><span>${lab}</span><textarea data-bf="${k}" rows="1" placeholder="${ph}">${esc(s[k] || '')}</textarea></label>`;
   return `<article class="bcard brow" data-i="${i}" data-id="${esc(s.id)}">
@@ -5082,6 +5087,7 @@ function buildBoard() {
   const ids = new Set(state.shots.map(x => x.id)); [...boardPics.keys()].forEach(k => { if (!ids.has(k)) boardPics.delete(k); });
   const asp = aspectV(); boardW = $('#board').clientWidth; $('#boardTitle').textContent = state.title || '제목 없는 씬'; $('#boardMeta').textContent = isPro() ? $('#sceneMeta').dataset.full : `${state.shots.length}컷 · 총 ${mmss(state.shots.reduce((a, s) => a + s.dur, 0))}`;
   document.querySelectorAll('#bKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (aiKind === 'vid' ? 'vid' : 'img')));
+  $('#board').style.setProperty('--pc', asp < 0.8 ? 5 : asp < 1.5 ? 4 : 3); // frames in a row on paper: two rows fit an A4 page
   $('#board').innerHTML = state.shots.map((s, i) => boardRow(s, i)).join('') + '<button class="btn bnew" id="bAdd" type="button">＋ 샷 추가</button>';
   $('#board').querySelectorAll('textarea[data-bf]').forEach(boardFit);
   // pictures are drawn as their rows come into view (a long board opens at once) and reused while the shot and set are unchanged
@@ -5089,7 +5095,7 @@ function buildBoard() {
   const cvs = [...$('#board').querySelectorAll('canvas')]; cvs.forEach(cv => { cv.style.aspectRatio = String(asp); cv.style.height = 'auto'; });
   if (keep) { const t = $(`#board .brow[data-id="${CSS.escape(keep.id)}"] textarea[data-bf="${keep.f}"]`); if (t) { t.focus(); try { t.setSelectionRange(keep.s, keep.e); } catch (er) {} } }
   if (window.IntersectionObserver) { boardIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { boardIO.unobserve(e.target); boardDraw(e.target); } }), { root: $('#boardView'), rootMargin: '400px 0px' }); cvs.forEach(cv => boardIO.observe(cv)); }
-  else cvs.forEach(boardDraw);
+  else cvs.forEach(cv => boardDraw(cv));
 }
  let boardIO = null;
 function boardDraw(cv) { if (!cv.isConnected || cv.dataset.drawn) return; const s = state.shots[+cv.dataset.i]; if (!s) return;
@@ -5099,9 +5105,13 @@ function boardDraw(cv) { if (!cv.isConnected || cv.dataset.drawn) return; const 
   if (hit && hit.key === key) { ctx.drawImage(hit.cv, 0, 0); return; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); renderShot(ctx, W, H, s, { blur: state.blur, lit: state.lit !== false, slot: 'board' }); if (s.end) boardEndInset(ctx, W, H, s);
   const keep = document.createElement('canvas'); keep.width = cv.width; keep.height = cv.height; keep.getContext('2d').drawImage(cv, 0, 0); boardPics.set(s.id, { key, cv: keep }); }
-addEventListener('beforeprint', () => { if (view === 'board') boardDrawAll(); });
+addEventListener('beforeprint', () => { if (/print-/.test(document.body.className)) return; if (view !== 'board') { $('#boardView').hidden = false; buildBoard(); } boardDrawAll(); }); // the browser's own print menu gives the storyboard from any screen
+addEventListener('afterprint', () => { $('#boardView').hidden = view !== 'board'; });
+// a frame for paper: about 1,100 dots wide whatever the screen, as a picture (browsers print a canvas unevenly)
+function paperPic(s, W = 420, k = 2.6) { const H = Math.round(W / aspectV()), cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k); const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0);
+  renderShot(c, W, H, s, { blur: state.blur, lit: state.lit !== false, slot: 'board' }); if (s.end) boardEndInset(c, W, H, s, k); return cv.toDataURL('image/jpeg', 0.9); }
 // a moving or blocked shot's card: the end frame as an inset in the corner, with an arrow from start to end
-function boardEndInset(ctx, W, H, s) { const w = Math.round(W * 0.36), h = Math.round(H * 0.36), dpr = devicePixelRatio || 1, cv = document.createElement('canvas');
+function boardEndInset(ctx, W, H, s, dpr = devicePixelRatio || 1) { const w = Math.round(W * 0.36), h = Math.round(H * 0.36), cv = document.createElement('canvas');
   cv.width = w * dpr; cv.height = h * dpr; const c2 = cv.getContext('2d'); c2.setTransform(dpr, 0, 0, dpr, 0, 0);
   renderShot(c2, w, h, shotAt(s, 1), { labels: false, move: false, lit: state.lit !== false, slot: 'boardEnd' });
   const x = W - w - 8, y = H - h - 8; ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(x - 1.5, y - 1.5, w + 3, h + 3); ctx.drawImage(cv, x, y, w, h);
@@ -5146,7 +5156,9 @@ document.addEventListener('pointerdown', e => { if (!$('#appMenu').hidden && !e.
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#appMenu').hidden) { e.stopPropagation(); appMenu(false); $('#appMenuBtn').focus(); } }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#xMenu').hidden) { e.stopPropagation(); xMenu(false); $('#exportBtn').focus(); } }, true); // Esc closes the export menu before the panel
 $('#csvBtn').onclick = () => saveCsv();
-$('#printBtn').onclick = () => { if (view !== 'board') setView('board'); openPane(null); boardDrawAll(); setTimeout(() => window.print(), 350); };
+$('#printBtn').onclick = async () => { if (view !== 'board') setView('board'); openPane(null); const pics = [...document.querySelectorAll('#board .bpic')];
+  for (const b of pics) { const im = b.querySelector('img') || b.appendChild(new Image()); im.alt = ''; im.src = paperPic(state.shots[boardIdx(b.closest('.brow'))]); await im.decode().catch(() => {}); } // one at a time, so a long board does not freeze the screen
+  setTimeout(() => window.print(), 100); };
 
 /* ---------- copy / reset ---------- */
 // the shot list as rows: shared by the clipboard copy (tab separated) and the CSV file
@@ -5397,71 +5409,66 @@ $('#orderAuto').onclick = () => { suggestOrder(); changed(true, true); toast('�
 $('#orderMap').onclick = () => exportSetupMap();
 
 /* ---------- the setup map on paper: one A4 page, plan + shooting order ---------- */
-// a clean plan drawn for print: room walls, furniture footprints, every light with its aim, people with their facing, the 180° line,
-// each camera numbered in shooting order with its view wedge, a 1 m / 5 m scale bar and north
-// everything the plan shows, with 1.5 m of margin
+// a plan for the crew: walls with their real doors and windows, furniture footprints, every light with its aim, people with their facing, the 180° line,
+// each camera numbered in shooting order with its view and its move, a scale bar and north
+// everything the plan shows, with 0.8 m of margin
 function mapBounds(lights) { const sh = state.shots, rm = roomInfo(), pts = [];
-  sh.forEach(s => { pts.push(s.cam); subjKeys(s).forEach(k => pts.push(s[k])); if (s.end) Object.values(s.end.actors || {}).forEach(a => pts.push(a)); });
+  sh.forEach(s => { pts.push(s.cam); subjKeys(s).forEach(k => pts.push(s[k])); if (s.end) { if (s.end.cam) pts.push(s.end.cam); Object.values(s.end.actors || {}).forEach(a => pts.push(a)); } });
   (lights || []).forEach(l => pts.push(l)); state.set.props.forEach(p => pts.push(p)); if (rm) pts.push({ x: rm.x0, z: rm.z0 }, { x: rm.x1, z: rm.z1 });
-  return { x0: Math.min(...pts.map(p => p.x)) - 1.5, x1: Math.max(...pts.map(p => p.x)) + 1.5, z0: Math.min(...pts.map(p => p.z)) - 1.5, z1: Math.max(...pts.map(p => p.z)) + 1.5 }; }
+  return { x0: Math.min(...pts.map(p => p.x)) - 0.8, x1: Math.max(...pts.map(p => p.x)) + 0.8, z0: Math.min(...pts.map(p => p.z)) - 0.8, z1: Math.max(...pts.map(p => p.z)) + 0.8 }; }
 function drawSetupMap(ctx, W, H) {
-  const sh = state.shots, { of } = setupGroups(), rank = shootRank(), rm = roomInfo(), ax = axisOf();
-  const lights = [...new Map(sh.flatMap(s => shotLights(s)).map(l => [l.id, l])).values()];
-  const { x0, x1, z0, z1 } = mapBounds(lights);
-  const k = Math.min((W - 40) / (x1 - x0), (H - 70) / (z1 - z0)), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, X = x => W / 2 + (x - cx) * k, Y = z => (H - 30) / 2 + 10 - (z - cz) * k;
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-  // 1 m grid
-  ctx.strokeStyle = '#eceef1'; ctx.lineWidth = 1; for (let x = Math.ceil(x0); x <= x1; x++) { ctx.beginPath(); ctx.moveTo(X(x), Y(z0)); ctx.lineTo(X(x), Y(z1)); ctx.stroke(); }
-  for (let z = Math.ceil(z0); z <= z1; z++) { ctx.beginPath(); ctx.moveTo(X(x0), Y(z)); ctx.lineTo(X(x1), Y(z)); ctx.stroke(); }
-  if (rm) { ctx.strokeStyle = '#333'; ctx.lineWidth = 3; ctx.strokeRect(X(rm.x0), Y(rm.z1), (rm.x1 - rm.x0) * k, (rm.z1 - rm.z0) * k); }
-  // furniture
-  state.set.props.forEach(p => { const d = propDims(p), a = (p.yaw || 0) * DEG, c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => { const lx = u * d.w / 2, lz = v * d.d / 2; return [X(p.x + lx * Math.cos(a) + lz * Math.sin(a)), Y(p.z - lx * Math.sin(a) + lz * Math.cos(a))]; });
-    ctx.fillStyle = '#e4e1da'; ctx.strokeStyle = '#8a857b'; ctx.lineWidth = 1; ctx.beginPath(); c.forEach(([u, v], i) => i ? ctx.lineTo(u, v) : ctx.moveTo(u, v)); ctx.closePath(); ctx.fill(); ctx.stroke(); });
-  // 180° line
+  const sh = state.shots, { of } = setupGroups(), rank = shootRank(), rm = roomInfo(), ax = axisOf(), lights = mapLights(), { x0, x1, z0, z1 } = mapBounds(lights);
+  const k = Math.min((W - 24) / (x1 - x0), (H - 40) / (z1 - z0)), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, X = x => W / 2 + (x - cx) * k, Y = z => (H - 26) / 2 - (z - cz) * k, T = '"Pretendard Variable", Pretendard, sans-serif', N = '"Archivo Narrow", sans-serif', DARK = '#26282B', used = [];
+  const path = pts => { ctx.beginPath(); pts.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.closePath(); }, line = (...p) => { ctx.beginPath(); p.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.stroke(); };
+  const at = (p, u, v) => { const a = (p.yaw || 0) * DEG; return [X(p.x + u * Math.cos(a) + v * Math.sin(a)), Y(p.z - u * Math.sin(a) + v * Math.cos(a))]; }, box = (p, w, d) => path([at(p, -w / 2, -d / 2), at(p, w / 2, -d / 2), at(p, w / 2, d / 2), at(p, -w / 2, d / 2)]);
+  const text = (t, x, y, font, col, al) => { ctx.font = font; ctx.textAlign = al || 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y); };
+  // a name beside its mark, on the side with the most room
+  const label = (t, x, y, r, font, col) => { ctx.font = font; const w = ctx.measureText(t).width, over = q => used.reduce((s, u) => s + Math.max(0, Math.min(q.x1, u.x1) - Math.max(q.x0, u.x0)) * Math.max(0, Math.min(q.y1, u.y1) - Math.max(q.y0, u.y0)), 0) + (q.x0 < 2 || q.x1 > W - 2 || q.y0 < 2 ? 1e4 : 0);
+    const q = [[x + r, y, 0], [x - r - w, y, 0], [x - w / 2, y - r - 5, 0], [x - w / 2, y + r + 5, 0]].map(([a, b]) => ({ x0: a, x1: a + w, y0: b - 6, y1: b + 6 })).reduce((a, b) => over(b) < over(a) - 0.5 ? b : a); used.push(q); text(t, q.x0, (q.y0 + q.y1) / 2, font, col); };
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = '#EDEEF0'; ctx.lineWidth = 1; // 1 m grid over the whole sheet
+  for (let i = Math.ceil(cx - W / 2 / k); X(i) < W; i++) line([X(i), 0], [X(i), H - 26]); for (let i = Math.ceil(cz - H / k); Y(i) > 0; i++) if (Y(i) < H - 26) line([0, Y(i)], [W, Y(i)]);
+  const props = state.set.props, wallish = p => !!(PROPS[p.type] || {}).wall || p.type === 'wall', low = p => propDims(p).h < 0.05;
+  [...props.filter(p => !wallish(p) && low(p)), ...props.filter(p => !wallish(p) && !low(p))].forEach(p => { const d = propDims(p); box(p, d.w, d.d); if (!low(p)) { ctx.fillStyle = '#F1F0EC'; ctx.fill(); } ctx.strokeStyle = low(p) ? '#CFCDC6' : '#99958B'; ctx.lineWidth = 1; ctx.stroke(); });
+  if (rm) { const t = 0.12; ctx.fillStyle = DARK; ctx.beginPath(); ctx.rect(X(rm.x0 - t), Y(rm.z1 + t), (rm.x1 - rm.x0 + 2 * t) * k, (rm.z1 - rm.z0 + 2 * t) * k); ctx.rect(X(rm.x0), Y(rm.z1), (rm.x1 - rm.x0) * k, (rm.z1 - rm.z0) * k); ctx.fill('evenodd'); }
+  // drawn walls and flats are solid; a window is a gap with its glass, a door a gap with the leaf and its swing
+  props.filter(p => wallish(p) && !WALLED[p.type]).forEach(p => { const d = propDims(p); box(p, d.w, Math.max(d.d, 2.5 / k)); ctx.fillStyle = DARK; ctx.fill(); });
+  props.filter(p => WALLED[p.type]).forEach(p0 => { const d = propDims(p0), wi = wallOfPiece(p0), p = wi < 0 ? p0 : { ...p0, x: wi === 2 ? rm.x1 + 0.06 : wi === 3 ? rm.x0 - 0.06 : p0.x, z: wi === 0 ? rm.z1 + 0.06 : wi === 1 ? rm.z0 - 0.06 : p0.z, yaw: wi > 1 ? 90 : 0 }, th = wi < 0 ? Math.max(d.d, 2.5 / k) : 0.13, op = d.ww || d.dw;
+    if (wi < 0) { box(p, d.w, th); ctx.fillStyle = DARK; ctx.fill(); } box(p, op, th * 1.15); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = DARK; ctx.lineWidth = 1;
+    if (d.ww) { box(p, op, th); ctx.stroke(); line(at(p, -op / 2, 0), at(p, op / 2, 0)); } else { const s = wi === 0 || wi === 2 ? -1 : 1, h = at(p, -op / 2, 0), e = at(p, op / 2, 0), l = at(p, -op / 2, s * op); line(h, l); ctx.beginPath(); for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI / 2, q = at(p, -op / 2 + Math.cos(a) * op, s * Math.sin(a) * op); i ? ctx.lineTo(...q) : ctx.moveTo(...e); } ctx.stroke(); } });
   const s0 = sh.find(s => s.id === ax.master) || sh[0];
   if (s0 && s0[ax.a] && s0[ax.b] && (ax.b === 'A' || s0[ax.b].on)) { const A = s0[ax.a], B = s0[ax.b], L = Math.hypot(B.x - A.x, B.z - A.z) || 1, u = { x: (B.x - A.x) / L, z: (B.z - A.z) / L };
-    ctx.strokeStyle = '#E8A317'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(X(A.x - u.x * 6), Y(A.z - u.z * 6)); ctx.lineTo(X(B.x + u.x * 6), Y(B.z + u.z * 6)); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = '#b07a00'; ctx.font = '600 10px sans-serif'; ctx.fillText(`180° ${ax.a}–${ax.b}`, X(B.x + u.x * 2.2) + 4, Y(B.z + u.z * 2.2) - 4); }
-  // camera wedges and numbers
-  const tri = (s, col) => { const o = optics(s), sb = s[afKey(s)], L = clamp(Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z) * 1.1, 1, 7), p = s.cam.pan * DEG, h = o.hf / 2;
-    ctx.fillStyle = col + '22'; ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(s.cam.x), Y(s.cam.z)); ctx.lineTo(X(s.cam.x + Math.sin(p - h) * L), Y(s.cam.z + Math.cos(p - h) * L)); ctx.lineTo(X(s.cam.x + Math.sin(p + h) * L), Y(s.cam.z + Math.cos(p + h) * L)); ctx.closePath(); ctx.fill(); ctx.stroke(); };
-  sh.forEach(s => tri(s, SETUP_COL[of[s.id] % SETUP_COL.length]));
-  // lights
-  lights.forEach(l => { ctx.fillStyle = GRIPS[l.fx] ? '#666' : '#f2b705'; ctx.strokeStyle = '#7a5b00'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(X(l.x), Y(l.z), 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#5a4300'; ctx.font = '9px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(fixName(l.fx).replace(/ \(.*\)/, ''), X(l.x) + 7, Y(l.z) + 3); });
-  // people (where they start in the first shot that has them)
-  castKeys().forEach(k => { const s = sh.find(x => k === 'A' || (x[k] && x[k].on)); if (!s) return; const p = s[k], f = p.face * DEG;
-    ctx.fillStyle = CAST_COL[k]; ctx.beginPath(); ctx.arc(X(p.x), Y(p.z), 7, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = CAST_COL[k]; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(p.x), Y(p.z)); ctx.lineTo(X(p.x + Math.sin(f) * 0.7), Y(p.z + Math.cos(f) * 0.7)); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.font = '700 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(k, X(p.x), Y(p.z) + 0.5); ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.fillText(castName(k) !== k ? castName(k) : '', X(p.x) + 9, Y(p.z) - 8); });
-  sh.forEach(s => { const col = SETUP_COL[of[s.id] % SETUP_COL.length]; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(s.cam.x), Y(s.cam.z), 9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(rank(s.id), X(s.cam.x), Y(s.cam.z) + 0.5); ctx.textBaseline = 'alphabetic'; });
-  // scale bar (1 m and 5 m) and north
-  const by = H - 16, bx = 20; ctx.fillStyle = '#222'; ctx.fillRect(bx, by, k, 4); ctx.fillRect(bx, by - 8, 1.5, 12); ctx.fillRect(bx + k, by - 8, 1.5, 12); ctx.fillRect(bx + 5 * k, by - 8, 1.5, 12);
-  ctx.strokeStyle = '#222'; ctx.lineWidth = 1; ctx.strokeRect(bx, by, 5 * k, 4); ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('0', bx, by - 10); ctx.fillText('1 m', bx + k, by - 10); ctx.fillText('5 m', bx + 5 * k, by - 10);
-  const n = (state.set.sun.north || 0) * DEG, nx = W - 30, ny = 34; ctx.save(); ctx.translate(nx, ny); ctx.rotate(-n); ctx.fillStyle = '#C2412D'; ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(7, 8); ctx.lineTo(0, 3); ctx.lineTo(-7, 8); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#222'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('N', 0, -20); ctx.restore();
+    ctx.strokeStyle = '#C98A00'; ctx.lineWidth = 1.2; ctx.setLineDash([7, 4]); line([X(A.x - u.x * 4), Y(A.z - u.z * 4)], [X(B.x + u.x * 4), Y(B.z + u.z * 4)]); ctx.setLineDash([]); label(`180° ${ax.a}–${ax.b}`, X(B.x + u.x * 3), Y(B.z + u.z * 3), 4, `600 11px ${N}`, '#8A5F00'); }
+  const col = s => SETUP_COL[of[s.id] % SETUP_COL.length];
+  sh.forEach(s => { const o = optics(s), sb = s[afKey(s)], L = clamp(Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z) * 1.1, 1, 7), p = s.cam.pan * DEG, h = o.hf / 2; // what each camera sees
+    path([[X(s.cam.x), Y(s.cam.z)], [X(s.cam.x + Math.sin(p - h) * L), Y(s.cam.z + Math.cos(p - h) * L)], [X(s.cam.x + Math.sin(p + h) * L), Y(s.cam.z + Math.cos(p + h) * L)]]); ctx.fillStyle = col(s) + '14'; ctx.fill(); ctx.strokeStyle = col(s) + '99'; ctx.lineWidth = 1; ctx.stroke();
+    const e = s.end && s.end.cam; if (e && Math.hypot(e.x - s.cam.x, e.z - s.cam.z) > 0.15) { const a = [X(s.cam.x), Y(s.cam.z)], b = [X(e.x), Y(e.z)], g = Math.atan2(b[1] - a[1], b[0] - a[0]); ctx.strokeStyle = col(s); ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]); line(a, b); ctx.setLineDash([]);
+      path([b, [b[0] - Math.cos(g - 0.45) * 9, b[1] - Math.sin(g - 0.45) * 9], [b[0] - Math.cos(g + 0.45) * 9, b[1] - Math.sin(g + 0.45) * 9]]); ctx.fillStyle = col(s); ctx.fill(); } });
+  const dot2 = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); used.push({ x0: x - r, x1: x + r, y0: y - r, y1: y + r }); };
+  lights.forEach(l => { const x = X(l.x), y = Y(l.z), grip = isGrip(l), bm = grip ? 0 : beamOf(l).beam; if (!grip && bm < 360 && Math.abs(l.tilt || 0) < 80) { const p = (l.pan || 0) * DEG, h = clamp(bm / 2, 8, 40) * DEG, L = Math.max(16, k * 0.8); // sin of the pan runs with +x, cos with +z (up the sheet)
+      path([[x, y], [x + Math.sin(p - h) * L, y - Math.cos(p - h) * L], [x + Math.sin(p + h) * L, y - Math.cos(p + h) * L]]); ctx.fillStyle = '#F2B70555'; ctx.fill(); }
+    dot2(x, y, 4.5); ctx.fillStyle = grip ? '#8A8D92' : '#F2B705'; ctx.fill(); ctx.strokeStyle = grip ? '#4A4C50' : '#7A5B00'; ctx.lineWidth = 1; ctx.stroke(); });
+  const folk = castKeys().map(k => ({ k, p: (sh.find(x => k === 'A' || (x[k] && x[k].on)) || {})[k] })).filter(c => c.p); // where they start in the first shot that has them
+  folk.forEach(({ k: c, p }) => { const f = p.face * DEG, x = X(p.x), y = Y(p.z); ctx.fillStyle = CAST_COL[c]; path([[x + Math.sin(f) * 14, y - Math.cos(f) * 14], [x + Math.sin(f + 1.1) * 8, y - Math.cos(f + 1.1) * 8], [x + Math.sin(f - 1.1) * 8, y - Math.cos(f - 1.1) * 8]]); ctx.fill(); dot2(x, y, 8); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `700 10px ${T}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(c, x, y + 0.5); });
+  sh.forEach(s => { const x = X(s.cam.x), y = Y(s.cam.z); dot2(x, y, 9); ctx.fillStyle = col(s); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = `700 12px ${N}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(rank(s.id), x, y + 0.5); });
+  lights.forEach(l => label(fixName(l.fx).replace(/ \(.*\)/, ''), X(l.x), Y(l.z), 8, `500 10px ${T}`, '#5A4300')); folk.forEach(({ k: c, p }) => { if (castName(c) !== c) label(castName(c), X(p.x), Y(p.z), 12, `600 11px ${T}`, '#222'); });
+  // scale bar and north
+  const m = [5, 2, 1].find(v => v * k < W * 0.3) || 1, by = H - 9, bx = 1; ctx.strokeStyle = ctx.fillStyle = '#222'; ctx.lineWidth = 1; line([bx, by], [bx + m * k, by]); [0, 1, m].forEach(v => { line([bx + v * k, by - 5], [bx + v * k, by]); text(v + (v ? ' m' : ''), bx + v * k + (v ? 0 : 1), by - 11, `500 10px ${N}`, '#222', v ? 'center' : 'left'); });
+  ctx.save(); ctx.translate(W - 16, 26); ctx.rotate(-(state.set.sun.north || 0) * DEG); path([[0, -13], [6, 7], [0, 3], [-6, 7]]); ctx.fillStyle = '#C2412D'; ctx.fill(); text('N', 0, -19, `700 11px ${N}`, '#222', 'center'); ctx.restore();
 }
-function exportSetupMap() {
-  kfReset(); if (play) stopPlay();
-  // drawn at 750 × 450 and doubled, so labels and markers are a readable size on the page
-  const b = mapBounds([...new Map(state.shots.flatMap(s => shotLights(s)).map(l => [l.id, l])).values()]), mh = Math.round(clamp(750 * (b.z1 - b.z0) / (b.x1 - b.x0), 320, 760));
-  const cv = document.createElement('canvas'); cv.width = 1500; cv.height = mh * 2; const mc = cv.getContext('2d'); mc.scale(2, 2); drawSetupMap(mc, 750, mh);
-  const { of } = setupGroups(), rows = state.shots.map((s, i) => ({ s, i })).sort((a, b) => (a.s.order || 0) - (b.s.order || 0));
-  const box = $('#mapPrint');
-  box.innerHTML = `<h1>${esc(state.title || 'PREVIO')} · 카메라 배치도</h1><p class="mp-meta">${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)}</p><img alt="카메라 배치도" src="${cv.toDataURL('image/png')}">
-    <table><thead><tr><th>촬영 순서</th><th>샷</th><th>셋업</th><th>사이즈</th><th>렌즈</th><th>무빙</th><th>액션</th></tr></thead><tbody>${rows.map(({ s, i }, r) => `<tr><td>${r + 1}</td><td>S${String(i + 1).padStart(2, '0')}</td><td>${setupName(of[s.id])}</td><td>${autoSize(s, optics(s)) || '—'}</td><td>${fmt(s.f, s.f < 20 ? 1 : 0)}mm ${stopTxt(s.N)}</td><td>${(MOVES.find(m => m.k === s.move) || MOVES[0]).ko}</td><td>${esc(s.action || '')}</td></tr>`).join('')}</tbody></table>`;
-  document.body.classList.add('print-map'); const done = () => { document.body.classList.remove('print-map'); removeEventListener('afterprint', done); };
-  // back to the app after the print dialog; if a browser never reports it, the next touch brings the app back
-  addEventListener('afterprint', done); setTimeout(() => { window.print(); addEventListener('pointerdown', done, { once: true }); }, 200);
-}
+const mapLights = () => [...new Map(state.shots.flatMap(s => shotLights(s)).map(l => [l.id, l])).values()];
+function exportSetupMap() { kfReset(); if (play) stopPlay();
+  // drawn at the size it has on the page (273 mm wide, up to 118 mm high), three dots to a pixel
+  const W = 1032, L = mapLights(), b = mapBounds(L), H = Math.round(clamp((W - 24) * (b.z1 - b.z0) / (b.x1 - b.x0) + 40, 260, 446)), cv = document.createElement('canvas'); cv.width = W * 3; cv.height = H * 3; const mc = cv.getContext('2d'); mc.scale(3, 3); drawSetupMap(mc, W, H);
+  const { of } = setupGroups(), rows = state.shots.map((s, i) => ({ s, i })).sort((a, b) => (a.s.order || 0) - (b.s.order || 0)), n = new Map(); L.forEach(l => { const t = fixName(l.fx); n.set(t, (n.get(t) || 0) + 1); });
+  $('#mapPrint').innerHTML = `${docHead('카메라 배치도')}<img alt="카메라 배치도" src="${cv.toDataURL('image/png')}">
+    <table><thead><tr><th>촬영 순서</th><th>샷</th><th>셋업</th><th>사이즈</th><th>렌즈</th><th>높이</th><th>무빙</th><th>액션</th></tr></thead><tbody>${rows.map(({ s, i }, r) => `<tr><td><span style="color:${SETUP_COL[of[s.id] % SETUP_COL.length]}">●</span> ${r + 1}</td><td>S${String(i + 1).padStart(2, '0')}</td><td>${setupName(of[s.id])}</td><td>${autoSize(s, optics(s)) || '—'}</td><td>${fmt(s.f, s.f < 20 ? 1 : 0)}mm ${stopTxt(s.N)}</td><td>${fmt(s.cam.y, 2)}m</td><td>${esc(moveName(s))}</td><td>${esc(s.action || '')}</td></tr>`).join('')}</tbody></table>
+    ${n.size ? `<p class="mlights"><b>조명 · 그립</b>${[...n].map(([t, c]) => `${esc(t)}${c > 1 ? ` ×${c}` : ''}`).join(' · ')}</p>` : ''}`;
+  printDoc('print-map'); }
 
 function syncTech() { const t = $('#techTbl'); if (t) t.innerHTML = canon(() => techTable(cur())); }
 function exportTech() { kfReset(); if (play) stopPlay();
-  $('#techPrint').innerHTML = `<h1>${esc(state.title || 'PREVIO')} · 테크비즈 시트</h1><p class="mp-meta">${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)} · 거리와 높이는 미터, 높이는 바닥에서 렌즈 중심까지</p>`
-    + state.shots.map((s, i) => { const o = optics(s); return `<section><h2>S${String(i + 1).padStart(2, '0')} · ${autoSize(s, o) || '-'} · ${moveName(s)}${s.action ? ` · ${esc(s.action)}` : ''}</h2><table>${techTable(s)}</table></section>`; }).join('');
-  document.body.classList.add('print-tech'); const done = () => { document.body.classList.remove('print-tech'); removeEventListener('afterprint', done); };
-  addEventListener('afterprint', done); setTimeout(() => { window.print(); addEventListener('pointerdown', done, { once: true }); }, 200); }
+  $('#techPrint').innerHTML = docHead('테크비즈 시트', '<br>거리와 높이는 미터, 높이는 바닥에서 렌즈 중심까지') + state.shots.map((s, i) => `<section><h2><b>S${String(i + 1).padStart(2, '0')}</b>${autoSize(s, optics(s)) || '-'} · ${moveName(s)}${s.action ? ` · ${esc(s.action)}` : ''}</h2><img alt="" src="${paperPic(s, 420, 2)}"><table>${techTable(s)}</table></section>`).join('');
+  printDoc('print-tech'); }
 $('#techPrintBtn').onclick = exportTech; $('#techMenuBtn').onclick = () => { xMenu(false); exportTech(); };
 /* ---------- shot placement ---------- */
 // placed the way a DP would describe it (size, height angle, bearing, full-frame focal length), then converted to this sensor so the framing matches
@@ -7695,9 +7702,7 @@ $('.cform').addEventListener('click', e => { const b = e.target.closest('[data-c
 for (const [id, k] of Object.entries(CALL_IN)) { const el = $('#' + id);
   el.addEventListener('input', () => { const c = callData(); c[k] = el.type === 'number' ? clamp(+el.value || 0, 0, 240) : el.value; save(); callC2(); $('#callPrev').innerHTML = callHtml(); });
   el.addEventListener('change', () => histCommit()); }
-function printCall() { const { c } = callPlan(); $('#callSheet').innerHTML = `<h1>${esc(state.title || 'PREVIO')} · 콜시트</h1><p class="mp-meta">${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)}</p>${callHtml()}`;
-  document.body.classList.add('print-call'); const done = () => { document.body.classList.remove('print-call'); removeEventListener('afterprint', done); };
-  addEventListener('afterprint', done); setTimeout(() => { window.print(); addEventListener('pointerdown', done, { once: true }); }, 200); }
+function printCall() { $('#callSheet').innerHTML = docHead('콜시트') + callHtml(); printDoc('print-call'); }
 $('#callBtn').onclick = () => { xMenu(false); openCall(); };
 $('#callClose').onclick = () => { $('#callModal').hidden = true; };
 $('#callPrintBtn').onclick = printCall;
