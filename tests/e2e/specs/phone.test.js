@@ -36,7 +36,7 @@ test('portrait panel floats low over the picture, just above the bottom bar', { 
   await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('cam'); }); await p.waitForTimeout(500);
   const d = await rectOf(p, '#drawer'), rail = await rectOf(p, '#rail');
   assert.ok(rail.t - d.b >= 0 && rail.t - d.b <= 8, JSON.stringify([d, rail])); assert.ok(d.h <= 300, 'a low panel ' + d.h); // the camera's: its values and one dial
-  await p.evaluate(() => openPane('light')); await p.waitForTimeout(400); assert.ok((await rectOf(p, '#drawer')).h <= 210, 'the others stay lower');
+  for (const k of ['light', 'set', 'person', 'shot']) { await p.evaluate(k => openPane(k), k); await p.waitForTimeout(400); assert.ok(Math.abs((await rectOf(p, '#drawer')).h - d.h) <= 10, k + ': the same height, so the picture does not jump'); }
   assert.equal(await p.evaluate(() => $('#app').dataset.sheet), 'peek');
   await p.screenshot({ path: path.join(OUT, 'ph7-port-sheet.png') });
 });

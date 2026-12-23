@@ -3381,7 +3381,7 @@ function drawLights(ctx, toC, scr, s, L) {
   const all = paneOn('light') || mode === 'top';
   L.lights.forEach(li => { const q = toC(li.P), sel = selObj && selObj.id === li.l.id; if (q.z < 0.1 || (!sel && !all)) return; const p = scr(q);
     ctx.save();
-    if (!li.omni) { const ax = norm(cross(li.D, Math.abs(li.D.y) > 0.95 ? { x: 1, y: 0, z: 0 } : UP)), ay = cross(ax, li.D), Lb = 1.6;
+    if (!li.omni && (sel || isPro())) { const ax = norm(cross(li.D, Math.abs(li.D.y) > 0.95 ? { x: 1, y: 0, z: 0 } : UP)), ay = cross(ax, li.D), Lb = 1.6;
       ctx.strokeStyle = kelvinCss(li.K); ctx.globalAlpha = 0.7; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.beginPath();
       for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2, d = add(add(li.D, ax, Math.tan(li.a) * Math.cos(a)), ay, Math.tan(li.a) * Math.sin(a)), e = toC(add(li.P, norm(d), Lb));
         if (e.z > 0.05) { const ep = scr(e); ctx.moveTo(p.x, p.y); ctx.lineTo(ep.x, ep.y); } }
@@ -3396,7 +3396,7 @@ function drawLights(ctx, toC, scr, s, L) {
   });
 }
 function drawHeatLegend(ctx) {
-  const x = 70, y = 82; ctx.save(); ctx.fillStyle = C.sheet; // right of the compass ctx.globalAlpha = 0.88; ctx.fillRect(x - 8, y - 16, 164, 40); ctx.globalAlpha = 1;
+  const up = phone.matches, x = up ? 20 : 70, y = up ? 132 : 82; ctx.save(); ctx.fillStyle = C.sheet; ctx.globalAlpha = 0.88; ctx.fillRect(x - 8, y - 16, 176, 40); ctx.globalAlpha = 1; // right of the compass; on a phone under it, clear of the small picture
   for (let i = 0; i < 140; i++) { ctx.fillStyle = heatCol(Math.pow(10, i / 140 * 4)); ctx.fillRect(x + i, y, 1.2, 8); }
   ctx.fillStyle = C.ink; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText('바닥 조도 (lux)', x, y - 4);
   ctx.textBaseline = 'top'; [[0, '1'], [35, '10'], [70, '100'], [105, '1k'], [136, '10k']].forEach(([o, t]) => ctx.fillText(t, x + o, y + 10)); ctx.restore();
@@ -3416,7 +3416,7 @@ function drawAxis(ctx, toC, scr, s) {
       ctx.stroke(); ctx.setLineDash([]);
       const cw = ctx.canvas.clientWidth, ch = ctx.canvas.clientHeight - viewCov, keep = [scr(toC({ x: s.cam.x, y: s.cam.y, z: s.cam.z })), ...subjKeys(s).map(k => P(s[k], headY(s, s[k]))), ...subjKeys(s).map(k => P(s[k], 0.4))].filter(Boolean); let lp = null, far = 0;
       for (let t = -R; t <= L + R; t += 0.25) { const p = P({ x: A.x + u.x * t, z: A.z + u.z * t }); if (!p || p.x < 48 || p.x > cw - 48 || p.y < 72 || p.y > ch - 28) continue; const d = Math.min(160, ...keep.map(k => Math.hypot(k.x - p.x, k.y - p.y))) - Math.abs(t - L - 1.5) * 4; if (d > far) { far = d; lp = p; } }
-      if (lp && far > 40) { ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = bad ? C.warn : SEL;
+      if (lp && far > 40 && !focusOpen()) { ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = bad ? C.warn : SEL;
         ctx.fillText(`180° ${ax.a}–${ax.b}${bad ? ' · 넘었어요' : ''}`, lp.x, lp.y - 4); } } }
   // eyelines: where each person looks, from eye height, 1.2 m out
   subjKeys(s).forEach(k => { const sb = s[k], y = headY(s, sb), f = sb.face * DEG, h = P({ x: sb.x + Math.sin(f) * 0.22, z: sb.z + Math.cos(f) * 0.22 }, y), e = P({ x: sb.x + Math.sin(f) * 1.3, z: sb.z + Math.cos(f) * 1.3 }, y);
@@ -3597,7 +3597,7 @@ function drawHandles(ctx, toC, scr, s, SB) {
   if (craneOn && !crane) { craneOn = false; setTimeout(syncBars); }
   if (crane) drawCrane(ctx, toC, scr, s, rev.r, crane, k);
   // while focus is being set: the focus plane (solid) and the near / far limits of the depth of field (dashed) on the floor, across the picture's width
-  if (inspX ? inspSecShown('cam', 'focus') : (pane === 'cam' && paneTabSel.cam === 'focus')) drawFocusPlanes(ctx, toC, scr, s, SB);
+  if (focusOpen()) drawFocusPlanes(ctx, toC, scr, s, SB);
   // camera gizmo: arrows truck / boom / dolly along the camera's floor heading, rings pan / tilt / roll
   const P = SB.P, q0 = toC(P); if (q0.z < 0.2) return;
   const o0 = scr(q0), ppm = worldV.fp / q0.z, Lm = 78 / ppm, cw = ctx.canvas.clientWidth || 1e4, ch = ctx.canvas.clientHeight || 1e4;
@@ -3646,16 +3646,19 @@ function drawHandles(ctx, toC, scr, s, SB) {
     ctx.fillStyle = C.sheet; ctx.globalAlpha = .85; ctx.fillRect(lx - tw / 2 - 4, ly - 2, tw + 8, 16); ctx.globalAlpha = 1; ctx.fillStyle = C.accent; ctx.fillText(lab, lx, ly); return; }
   ctx.fillStyle = C.sheet; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(o0.x, o0.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 }
+const focusOpen = () => inspX ? inspSecShown('cam', 'focus') : pane === 'cam' && paneTabSel.cam === 'focus';
 function drawFocusPlanes(ctx, toC, scr, s, SB) { const o = optics(s), g = { x: SB.P.x, y: 0.02, z: SB.P.z }, cosT = Math.max(0.2, Math.cos(s.cam.tilt * DEG));
   const seg = (d, col, w, dash, lab) => { if (!(d > 0) || d > 60) return; const h = d / cosT, half = h * o.tanH, c = add(g, SB.fh, h), a = toC(add(c, SB.rh, -half)), b = toC(add(c, SB.rh, half));
     if (a.z < 0.1 || b.z < 0.1) return; const A = scr(a), B = scr(b); ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
-    ctx.setLineDash([]); ctx.fillStyle = col; ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(lab, B.x + 4, B.y - 2); ctx.restore(); };
+    ctx.setLineDash([]); if (lab) { ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; // its name on a plate under the lower end of the line
+      const tw = ctx.measureText(lab).width, e = A.y > B.y ? A : B, x = clamp(e.x - tw / 2, 10, Math.max(10, ctx.canvas.clientWidth - tw - 10)), y = clamp(e.y + 18, topRow() + 14, ctx.canvas.clientHeight - viewCov - 16);
+      ctx.fillStyle = C.sheet; ctx.globalAlpha = .85; ctx.fillRect(x - 5, y - 9, tw + 10, 18); ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.fillText(lab, x, y); } ctx.restore(); };
   const fd = o.fd >= 999 ? Infinity : o.fd;
   // the band between near and far, faint, so the plane and the depth of field read as different things
   if (isFinite(o.near) && o.near < 60) { const far = Math.min(isFinite(o.far) ? o.far : 60, 60), pts = [[o.near, -1], [o.near, 1], [far, 1], [far, -1]].map(([d, sg]) => { const h = d / cosT; return toC(add(add(g, SB.fh, h), SB.rh, sg * h * o.tanH)); });
     if (pts.every(q => q.z > 0.1)) { const Q = pts.map(scr); ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.beginPath(); Q.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath(); ctx.fill(); ctx.restore(); } }
-  seg(o.near, 'rgba(255,255,255,.65)', 1.5, [5, 4], `심도 앞 ${fmtM(o.near)}`); if (isFinite(o.far)) seg(o.far, 'rgba(255,255,255,.65)', 1.5, [5, 4], `심도 뒤 ${fmtM(o.far)}`);
-  if (isFinite(fd)) seg(fd, '#fff', 2, [], `초점면 ${fmtM(fd)}`); }
+  seg(o.near, 'rgba(255,255,255,.65)', 1.5, [5, 4]); if (isFinite(o.far)) seg(o.far, 'rgba(255,255,255,.65)', 1.5, [5, 4]);
+  if (isFinite(fd)) seg(fd, '#fff', 2, [], `초점 ${fmtM(fd)} · 심도 ${fmtM(o.near)}–${isFinite(o.far) ? fmtM(o.far) : '∞'}`); }
 function wLocal(e) { const r = $('#world').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 function groundHit(p, V) {
   const d = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.cy) / V.fp);
@@ -5748,7 +5751,12 @@ document.querySelectorAll('.pane[data-pane]').forEach(sec => { const p = sec.dat
   if (!tabs.length) mk(p + ':*', p === 'rig' ? '장비' : PANES[p], sec);
   tabs.forEach(b => { const el = sec.querySelector(`.ptab[data-tab="${b.dataset.tab}"]`); if (el) mk(`${p}:${b.dataset.tab}`, cmdLabel(b), el); }); });
 // scroll the inspector itself (scrollIntoView would also move the page, which must never scroll)
-function inspScrollTo(h) { const db = $('#drawer .db'); if (!db || !h) return; db.scrollTop += h.getBoundingClientRect().top - db.getBoundingClientRect().top; if (scrollX || scrollY) scrollTo(0, 0); }
+// the section just opened goes to the top and stays there while the parts above it are still being drawn, until the person takes over
+var inspHold = null;
+function inspScrollTo(h) { const db = $('#drawer .db'), host = h && h.parentElement; if (!db || !host) return; if (inspHold) inspHold();
+  const go = () => { db.scrollTop += host.getBoundingClientRect().top - db.getBoundingClientRect().top; }; go(); if (scrollX || scrollY) scrollTo(0, 0); // the section itself is measured: its head sticks
+  const mine = ['wheel', 'pointerdown', 'keydown'], ro = new ResizeObserver(go), off = () => { ro.disconnect(); clearTimeout(t); db.style.overflowAnchor = ''; mine.forEach(k => db.removeEventListener(k, off, true)); inspHold = null; }, t = setTimeout(off, 1800);
+  document.querySelectorAll('#drawer .psh').forEach(x => ro.observe(x.parentElement)); mine.forEach(k => db.addEventListener(k, off, { capture: true, passive: true })); db.style.overflowAnchor = 'none'; inspHold = off; }
 function inspSecShown(p, t) { const box = secOf(p, t); if (box !== t && camPartOf(camCv) !== t) return false;
   const h = document.querySelector(`.psh[data-sec="${p}:${box}"]`), host = h && h.parentElement; return !!host && host.classList.contains('insp-on') && !host.classList.contains('pcollapsed') && host.getBoundingClientRect().height > 0; }
 function inspFold(key, open, keep = true) { const h = document.querySelector(`.psh[data-sec="${key}"]`); if (!h) return; const host = h.parentElement, c = open === undefined ? !host.classList.contains('pcollapsed') : !open;
@@ -5797,7 +5805,7 @@ function sheetStage(st) { const app = $('#app'); if (!st) return app.dataset.she
   g.addEventListener('pointerup', e => { if (!d) return; const moved = d.moved; d = null;
     if (!moved) { const ss = sheetSteps(); return sheetStage(ss[(ss.indexOf(sheetStage()) + 1) % ss.length]); }
     const a = $('#app').getBoundingClientRect(), size = $('#rail').getBoundingClientRect().top - e.clientY, total = a.height;
-    const want = phone.matches ? [Math.min(parseFloat(getComputedStyle($('#app')).getPropertyValue('--sheet-h')) || 200, total * 0.3), total * 0.5] : [total * 0.34, total * 0.55, total * 0.92]; let bi = 0; want.forEach((w, i) => { if (Math.abs(w - size) < Math.abs(want[bi] - size)) bi = i; }); sheetStage(SHEET_STEPS[bi]); });
+    const want = phone.matches ? [Math.min(parseFloat(getComputedStyle($('#app')).getPropertyValue('--sheet-h')) || 284, total * 0.38), total * 0.58] : [total * 0.34, total * 0.55, total * 0.92]; let bi = 0; want.forEach((w, i) => { if (Math.abs(w - size) < Math.abs(want[bi] - size)) bi = i; }); sheetStage(SHEET_STEPS[bi]); });
   g.addEventListener('pointercancel', () => { d = null; });
   // a tap that moves the sheet must not also click whatever slides under the finger
   g.addEventListener('touchend', e => e.preventDefault(), { passive: false });

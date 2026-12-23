@@ -105,10 +105,12 @@ html.simple .vfbox .hud.b{display:none}
 .ov-bc{left:50%;transform:translateX(-50%);bottom:12px;max-width:calc(100% - 24px);justify-content:center}
 .ov-bc .toolbar{align-items:center;flex-wrap:nowrap;overflow-x:auto}
 /* 짓기 bar: one row at every size, so the floor above it stays free to tap */
+/* the build bar: tools and heights, then what to press next with 되돌리기 and 완료; a narrow stage gets them in two rows */
+#buildBar .toolbar{flex-wrap:wrap} #buildBar .bgo{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0} #buildBar :is(.ax-host,#bUndo){flex:none}
 #buildBar .seg{flex-direction:row;flex-wrap:nowrap;flex:none}
 #buildBar .seg button{white-space:nowrap;writing-mode:horizontal-tb}
-#buildBar .pstat{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;max-width:22ch}
-@media (max-width:719px),(max-height:520px){ #buildBar .toolbar{gap:4px;padding:4px} #buildBar .seg button{padding:4px 8px;font-size:var(--fs-2)} #buildBar .pstat{display:none} #buildBar .tsep{display:none} }
+#buildBar .pstat{flex:1 1 auto;min-width:14ch;padding-left:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:719px),(max-height:520px){ #buildBar .toolbar{gap:4px;padding:4px} #buildBar .seg button{padding:4px 8px;font-size:var(--fs-2)} }
 .pname{font-weight:600;font-size:var(--fs-2);white-space:nowrap;}
 .pstat{font-size:var(--fs-1);padding-right:4px;white-space:nowrap}
 .pstat.ok{color:var(--ok)} .pstat.bad{color:var(--warn)}
@@ -147,7 +149,8 @@ html.simple .vfbox .hud.b{display:none}
 .fld input:focus,.cname:focus{outline:none;border-color:var(--on);box-shadow:0 0 0 3px var(--accent-soft)}
 .hist{display:flex;gap:4px}  .btn.icon:disabled{opacity:.35}
 .sharedbar{position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:var(--r-3);font-size:var(--fs-2);white-space:nowrap;max-width:calc(100% - 20px)}
-@media (max-width:719px){ .hist{gap:4px} .hist .btn.icon{padding:4px 4px} .sharedbar{top:auto;bottom:118px} }
+@media (max-width:719px){ .hist{gap:4px} .hist .btn.icon{padding:4px 4px} }
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){ .sharedbar{top:auto;bottom:118px} } /* clear of the small picture at the top */
 /* panes: a row of tabs, then one card that fits the drawer without scrolling */
 .ptabs{display:flex;width:100%;flex-wrap:nowrap}
 .ptabs button,.gtabs button{flex:1;padding:8px 4px;font-family:var(--f-body);font-size:var(--fs-2);font-weight:600;white-space:nowrap}
@@ -1126,6 +1129,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .bar{min-height:52px;padding:0 8px 0 4px;gap:4px}
   .title-in{margin:0;padding:0 8px;font-size:16px}
   .bar .meta{padding-left:8px} .bar .meta:not(:has(.bad)),.bar #sceneMeta{display:none}
+  @media (max-width:344px){ .bar,.actions,.hist{gap:0} .scene{min-width:64px} } /* the narrowest phones: 내보내기 stays whole */
 }
 .vsep{background:var(--line)}
 .shots{background:var(--body,#D4D5D7)!important;border-top:0!important}
@@ -1352,8 +1356,8 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
   .app.docked,.app.docked[data-sheet]{grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"bar" "stage" "shots" "rail"}
   .app.docked .shots{display:flex}
   @media (min-width:720px){ .app.docked{--sheet-h:360px} } /* a tablet held upright has the height for a taller sheet */
-  .app.docked .drawer,.app.docked[data-sheet] .drawer{grid-row:2/4;grid-column:1/-1;align-self:end;height:min(var(--sheet-h,200px),32%);z-index:20;border:0;border-radius:0;overflow:hidden;overflow:clip;}
-  .app.docked[data-sheet="half"] .drawer,.app.docked[data-sheet="full"] .drawer{height:58%}
+  .app.docked .drawer,.app.docked[data-sheet] .drawer{grid-row:2/4;grid-column:1/-1;align-self:end;height:min(var(--sheet-h,284px),46%);z-index:20;border:0;border-radius:0;overflow:hidden;overflow:clip;}
+  .app.docked[data-sheet="half"] .drawer,.app.docked[data-sheet="full"] .drawer{height:70%}
   /* the grip: a slim bar across the top of the sheet; tap or drag it to pull the sheet to half and back */
   .app.docked .sheetgrip{display:block;top:0;height:22px;width:120px;z-index:5;touch-action:none} .app.docked .sheetgrip span{margin:8px auto 0;width:36px}
   .app.docked .drawer .dh{top:16px!important}
@@ -1610,6 +1614,8 @@ html.scouting .rothint{display:none!important}
 .pkclear svg{width:16px;height:16px;stroke:currentColor;fill:none}
 .pkc-short,.pkclose{display:none}
 .pkcount{margin:0;font:500 var(--fs-1)/16px var(--f-body);color:var(--muted);min-height:16px;font-variant-numeric:tabular-nums}
+/* the count shows while something is being looked for; before that the chosen tab says what is listed (it is still read aloud) */
+.pkhead:has(.pkclear[hidden]) .pkcount{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip:rect(0 0 0 0)}
 .pkres{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:var(--sp-2)}
 .pickpanel button.pki{display:grid;grid-template-columns:minmax(0,1fr) 16px;column-gap:var(--sp-2);row-gap:2px;align-items:center;width:100%;min-height:36px;padding:var(--sp-2) var(--sp-3);border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
 .pki .pkt{font:600 var(--fs-2)/1.35 var(--f-body);word-break:keep-all;overflow-wrap:break-word}
@@ -1838,13 +1844,10 @@ html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled),html.lite .shots:not(.folded) #
   /* 8. plain words in 간편 */
 }
 @layer app {
-  /* 간편 on a phone: the camera sheet opens a little taller, so the lens shortcuts (18–135) clear the tabs; each is 44px tall */
-  html.lite .app.docked:not([data-sheet="half"]):not([data-sheet="full"]) .drawer{height:min(var(--sheet-h,284px),46%)}
   /* 프로: tall enough for the board of values and the control under it */
   html:not(.simple) .app.docked:not([data-sheet="half"]):not([data-sheet="full"]):has(.pane[data-pane="cam"]:not([hidden])) .drawer{height:min(var(--sheet-h,292px),52%)}
   html:not(.simple) .app.docked .drawer .ptab[data-tab="shoot"]{padding-top:2px}
   html:not(.simple) .app.docked.mondock:has(.pane[data-pane="cam"]:not([hidden])) .vfbox .hud{visibility:hidden} /* the board has these values */
-  html:not(.simple) .app.docked[data-sheet="half"]:has(.pane[data-pane="cam"]:not([hidden])) .drawer{height:70%}
 }
 
 /* ---------- 프로 정리 (2026-12): one place for each control (unlayered, like the 간편 rules above) ---------- */

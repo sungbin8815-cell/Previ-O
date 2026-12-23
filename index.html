@@ -113,9 +113,10 @@
     </div></div>
     <div class="ov ov-bc" id="buildBar" hidden><div class="toolbar glass">
       <div class="seg kr" id="bTool" role="group" aria-label="짓기 도구"><button data-bt="wall">벽</button><button data-bt="floor">바닥</button><button data-bt="block">블록</button></div>
-      <div class="seg kr" id="bSize" role="group"></div><span class="pstat" id="buildStat" aria-live="polite"></span><span class="tsep"></span>
+      <div class="seg kr" id="bSize" role="group"></div>
+      <div class="bgo"><span class="pstat" id="buildStat" aria-live="polite"></span>
       <button class="fab" id="bUndo" title="방금 지은 것 되돌리기 (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-      <button class="btn sm primary" id="bDone">완료</button></div></div>
+      <button class="btn sm primary" id="bDone">완료</button></div></div></div>
     <div class="ov ov-bc" id="placeBar" hidden><div class="toolbar glass">
       <span class="pname" id="placeName"></span><span class="pstat" id="placeStat"></span><span class="tsep"></span>
       <button class="fab" id="pRotL" title="왼쪽으로 90° (Shift+R)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1 1.5 7.5"/><path d="M4 4v5h5"/></svg></button><button class="fab" id="pRotR" title="오른쪽으로 90° (R)"><svg class="i" viewBox="0 0 24 24"><path d="M20 9a8 8 0 1 0-1.5 7.5"/><path d="M20 4v5h-5"/></svg><span class="lablite">돌리기</span></button>

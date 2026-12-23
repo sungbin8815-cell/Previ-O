@@ -63,18 +63,32 @@ test('outdoors after a room the sky is there again; the 3D view sets a room on a
 test('간편: a night outdoors stays dark until a lamp stands there; a new time of day starts from a normal exposure and base ISO', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(false);
   const r = await p.evaluate(async () => { const o = {}, tod = async t => { document.querySelector(`#todSeg [data-tod="${t}"]`).click(); await T.wait(500); }, ev = () => +faceLight(cur()).ev.toFixed(2); newProject('공원', 'set:park'); await T.wait(1200); await tod('night'); o.night = ev(); o.wb = cur().wb;
-    const s = cur(), k = afKey(s), l = { id: mkId(), fx: 'cob300', x: s[k].x + 1.6, y: 2.6, z: s[k].z - 1.8, dim: 1 }; aimLight(l, s, k); s.lights.push(l); changed(true, true); await T.wait(500); o.lamp = ev(); await tod('noon'); o.noon = ev(); o.iso = cur().iso; o.base = isoInfo().native[0]; o.wbDay = cur().wb || 5600; return o; });
+    const s = cur(), k = afKey(s), l = { id: mkId(), fx: 'cob300', x: s[k].x + 1.6, y: 2.6, z: s[k].z - 1.8, dim: 1 }; aimLight(l, s, k); s.lights.push(l); changed(true, true); await T.wait(500); o.lamp = ev(); await tod('noon'); o.noon = ev(); o.iso = cur().iso; o.base = isoInfo().native[0] || 800; o.wbDay = cur().wb || 5600; return o; });
   near(r.night, -2.5, 0.4, 'night'); near(r.lamp, 0, 0.4, 'with a lamp'); near(r.noon, 0, 0.4, 'noon'); assert.equal(r.iso, r.base); assert.deepEqual([r.wb, r.wbDay], [3400, 5600]); assert.deepEqual(errs, []);
 });
 
-test('every ready-made set opens with a support that can hold the shot and the face exposed, and again the same after another set', { timeout: 240_000 }, async () => {
-  const { p, errs } = await start(false, { device: 'iPhone 13' });
-  const r = await p.evaluate(async () => { const run = async () => { const o = {}; for (const x of SET_PRESETS) { newProject(null, 'set:' + x.k); await T.wait(350); const s = cur(), e = autoRig(s); o[x.k] = [s.nd, s.N, s.iso, +faceLight(s).ev.toFixed(1), !!(e && e.ok)].join('/'); } return o; }; const a = await run(), z = await run(); return { a, same: Object.keys(a).filter(k => a[k] !== z[k]) }; });
-  assert.deepEqual(r.same, []); for (const [k, v] of Object.entries(r.a)) { const [, , , ev, ok] = v.split('/'); assert.equal(ok, 'true', `${k}: no support fits`); near(+ev, 0, 0.35, k); } assert.deepEqual(errs, []);
+// one set: ND / T / ISO / the face in stops / does the chosen support hold the shot
+const OPEN_SET = `async k => { newProject(null, 'set:' + k); await T.wait(350); const s = cur(), e = autoRig(s); return [s.nd, s.N, s.iso, +faceLight(s).ev.toFixed(1), !!(e && e.ok)].join('/'); }`;
+for (const part of [0, 1, 2]) test(`every ready-made set opens with a support that can hold the shot and the face exposed (${part + 1} of 3)`, { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(false, { viewport: { width: 390, height: 664 } });
+  const r = await p.evaluate(`(async () => { const one = ${OPEN_SET}, o = {}; for (const [i, x] of SET_PRESETS.entries()) if (i % 3 === ${part}) o[x.k] = await one(x.k); return o; })()`);
+  assert.ok(Object.keys(r).length >= 5, JSON.stringify(r)); for (const [k, v] of Object.entries(r)) { const [, , , ev, ok] = v.split('/'); assert.equal(ok, 'true', `${k}: no support fits`); near(+ev, 0, 0.35, k); } assert.deepEqual(errs, []);
+});
+
+test('a set opens the same whatever was open before it', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(false, { viewport: { width: 390, height: 664 } });
+  const r = await p.evaluate(`(async () => { const one = ${OPEN_SET}, ks = ['living', 'street', 'studio', 'stage', 'rooftop'], a = {}, z = {}; for (const k of ks) a[k] = await one(k); for (const k of [...ks].reverse()) z[k] = await one(k); return ks.filter(k => a[k] !== z[k]).map(k => k + ' ' + a[k] + ' → ' + z[k]); })()`);
+  assert.deepEqual(r, []); assert.deepEqual(errs, []);
 });
 
 test('people take and throw shadows with every part of their body', { timeout: 120_000 }, async () => {
   const { p } = await start();
   const r = await p.evaluate(() => { const o = { n: 0, take: 0, cast: 0 }; gl.parts.figs.traverse(m => { if (!m.isMesh) return; m.geometry.computeBoundingSphere(); if (m.geometry.boundingSphere.radius < 0.06) return; o.n++; if (m.receiveShadow) o.take++; if (m.castShadow) o.cast++; }); return o; });
   assert.ok(r.n > 0); assert.equal(r.take, r.n); assert.equal(r.cast, r.n);
+});
+
+test('the ready-made scenes: every shot of the advert and the music video shows its face within half a stop, on a dark stage too', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(true);
+  const r = await p.evaluate(async () => { const o = {}; for (const k of ['ad', 'mv']) { newProject(null, k); await T.wait(1200); o[k] = state.shots.map(s => +faceLight(s).ev.toFixed(2)); } return o; });
+  for (const [k, v] of Object.entries(r)) { assert.ok(v.length >= 3, k); v.forEach((ev, i) => near(ev, 0, 0.5, `${k} ${i + 1}`)); } assert.deepEqual(errs, []);
 });

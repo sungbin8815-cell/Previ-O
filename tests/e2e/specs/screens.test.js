@@ -40,10 +40,12 @@ test('놓인 가구를 고르면 목록 대신 그 가구의 칸이 서고 「�
 
 test('가구는 몸통을 눌러 고르고, 처음 끌기로는 움직이지 않는다', { timeout: 180_000 }, async () => {
   const { p, errs } = await go({ viewport: { width: 1000, height: 760 } }, true); // one view, the 3D scene
-  const at = await p.evaluate(async () => { setVp('1'); setMode('3d'); state.set.props = [{ id: 'f1', type: 'table', x: 1.6, z: 0.4, yaw: 0 }]; cur().A.x = -1.6; propDirty(); changed(true); renderAll(); await new Promise(r => setTimeout(r, 1200)); const q = viewer.scr ? null : null, h = document.querySelector('#world').getBoundingClientRect(), v = wProj({ x: 1.6, y: 0.6, z: 0.4 }); return { x: h.left + v.x, y: h.top + v.y }; });
+  await p.evaluate(async () => { setVp('1'); setMode('3d'); state.set.props = [{ id: 'f1', type: 'table', x: 1.6, z: 0.4, yaw: 0 }]; cur().A.x = -1.6; propDirty(); changed(true); renderAll(); await new Promise(r => setTimeout(r, 1200)); });
+  // where the table's body stands on the page now
+  const body = () => p.evaluate(() => { renderWorld(); flushWorld(); const h = document.querySelector('#world').getBoundingClientRect(), v = worldHandles.find(x => x.t === 'obj' && x.id === 'f1'); return { x: h.left + v.x, y: h.top + v.y }; }), at = await body();
   const pos = () => p.evaluate(() => { const o = state.set.props[0]; return [o.x, o.z].map(v => +v.toFixed(2)).join(); }), p0 = await pos();
   await p.mouse.move(at.x, at.y); await p.mouse.down(); await p.mouse.move(at.x + 60, at.y + 10, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(300); assert.equal(await pos(), p0, 'a drag on something not picked turns the view');
-  const at2 = await p.evaluate(() => { const h = document.querySelector('#world').getBoundingClientRect(), v = wProj({ x: 1.6, y: 0.6, z: 0.4 }); return { x: h.left + v.x, y: h.top + v.y }; });
+  const at2 = await body(); assert.ok(Math.hypot(at2.x - at.x, at2.y - at.y) > 8, 'the view turned');
   await p.mouse.click(at2.x, at2.y); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => selObj && selObj.id), 'f1'); assert.deepEqual(errs, []);
 });
 
@@ -159,4 +161,20 @@ test('현장 카메라: 촬영 틀은 도구 줄과 셔터 줄 사이에 있다'
   for (const [w, h] of [[844, 390], [667, 375], [1024, 768]]) { await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => { sc.ang = 90; sc.L = null; scLayout(); }); await p.waitForTimeout(500);
     const r = await p.evaluate(() => { const q = e => e.getBoundingClientRect(), L = sc.L, side = q($('#scSide')), bar = q($('.sc-bar')), v = q($('#scView')); return { l: v.left + L.cx - L.fw / 2 - side.right, r: bar.left - (v.left + L.cx + L.fw / 2), t: L.cy - L.fh / 2, b: v.height - (L.cy + L.fh / 2) }; });
     assert.ok(r.l >= -2 && r.r >= -2 && r.t >= -2 && r.b >= -2, `${w}×${h} ${JSON.stringify(r)}`); }
+});
+
+test('가장 좁은 휴대폰에서도 위 막대의 버튼이 화면 안에 있고, 짓기의 완료 버튼은 잘리지 않는다', { timeout: 180_000 }, async () => {
+  for (const pro of [true, false]) { const { p } = await go({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true }, pro);
+    const out = await p.evaluate(() => [...document.querySelectorAll('.bar button')].filter(e => e.offsetWidth > 6 && !e.closest('.ax-legacy')).map(e => [(e.getAttribute('aria-label') || e.textContent).trim(), e.getBoundingClientRect()]).filter(([, r]) => r.width > 6 && (r.left < 0 || r.right > innerWidth)).map(([n, r]) => n + ' ' + Math.round(r.right)));
+    assert.deepEqual(out, []); }
+  for (const o of [IPHONE, { viewport: { width: 1280, height: 800 } }]) { const { p, errs } = await go(o, true); await p.evaluate(() => buildToggle(true));
+    await p.waitForFunction(() => { const h = PREVIO_UI.reg.get($('#bDone')); return h && h.host && h.host.querySelector('button'); }, null, { timeout: 20000 }); await p.waitForTimeout(300);
+    const r = await p.evaluate(() => { const b = PREVIO_UI.reg.get($('#bDone')).host.querySelector('button'), q = b.getBoundingClientRect(), s = $('#world').getBoundingClientRect(); return { w: Math.round(q.width), h: Math.round(q.height), in: q.left >= s.left && q.right <= s.right && q.bottom <= s.bottom, text: b.textContent.trim(), cut: [...b.querySelectorAll('*')].some(e => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0) }; });
+    assert.equal(r.in, true, JSON.stringify(r)); assert.equal(r.cut, false, JSON.stringify(r)); assert.ok(r.w >= 44, JSON.stringify(r)); assert.deepEqual(errs, []); }
+});
+
+test('컴퓨터: 바로 연 묶음은 위쪽이 늦게 그려져도 패널 맨 위에 서고, 굴리면 놓아준다', { timeout: 180_000 }, async () => {
+  const { p, errs } = await go(PC, true, 'set:cafe'); const top = () => p.evaluate(() => Math.round(document.querySelector('.psh[data-sec="set:add"]').parentElement.getBoundingClientRect().top - document.querySelector('.drawer .db').getBoundingClientRect().top));
+  await p.evaluate(() => { openPane('set'); paneTab('set', 'add'); }); await p.waitForTimeout(2200); assert.ok(Math.abs(await top()) <= 8, 'top ' + await top());
+  await p.evaluate(() => { openPane('light'); }); await p.waitForTimeout(500); await p.evaluate(() => { openPane('set'); paneTab('set', 'add'); }); await p.waitForTimeout(500); await p.mouse.move(1300, 600); await p.mouse.wheel(0, 260); await p.waitForTimeout(1600); assert.ok(await top() < -150, 'the wheel wins'); assert.deepEqual(errs, []);
 });
