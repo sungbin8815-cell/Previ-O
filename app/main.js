@@ -3485,7 +3485,9 @@ function buildTap(g) { const p = buildSnap(g); if (!p) return; const pts = build
   if (w < 0.2 || d < 0.2) { toast('두 모서리를 20cm 넘게 떨어뜨려 눌러 주세요'); syncBuild(); return; }
   const o = { id: buildId(), type: build.tool, x: +((a.x + p.x) / 2).toFixed(3), z: +((a.z + p.z) / 2).toFixed(3), yaw: 0, sx: +w.toFixed(3), sd: +d.toFixed(3), mat: build.tool === 'floor' ? 'oak' : 'white' };
   if (build.tool === 'block') o.sh = build.h.block; buildAdd(o); syncBuild(); }
-function buildToggle(on = !build.on) { if (on && mode === 'mon') setMode('3d'); if (on && placing) cancelPlace(); build.on = on; build.pts = []; build.hover = null;
+// in the three-view layout the view being built in takes the whole stage until 완료: a small one has no room for the drawing and the bar
+function buildToggle(on = !build.on) { if (on && mode === 'mon') setMode('3d'); if (on && placing) cancelPlace(); const was = build.on; build.on = on; build.pts = []; build.hover = null;
+  if (on && !was) { build.big = multi() && VP.max === null; if (build.big) vpMax(VP.act); } else if (was && !on && build.big) { build.big = false; if (multi() && VP.max !== null) vpMax(VP.max); }
   if (on) { selObj = null; camSel = false; craneOn = false; build.made = []; if (small()) openPane(null); toast(coarse.matches ? '바닥을 눌러 점을 찍어요 · 끌면 화면이 돌아가요' : '바닥을 클릭해 점을 찍어요 · 끌면 화면이 돌아가요 · Esc 끝'); }
   $('#buildBtn').setAttribute('aria-pressed', on); syncBuild(); syncBars(); renderWorld(); }
 function syncBuild() { const bar = $('#buildBar'); bar.hidden = !build.on; if (!build.on) return;
