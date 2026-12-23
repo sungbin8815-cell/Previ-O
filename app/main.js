@@ -2853,7 +2853,7 @@ function propTexLoad() {
   const t = (f, srgb, tile) => new Promise((res, rej) => TL.load('props/' + f + '.jpg' + PROP_V, x => { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(1 / tile, 1 / tile);
     if ('colorSpace' in x) x.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; else x.encoding = srgb ? THREE.sRGBEncoding : THREE.LinearEncoding;
     x.anisotropy = Math.min(8, gl.R.capabilities.getMaxAnisotropy()); x._keep = true; res(x); }, undefined, rej));
-  return propTexP = Promise.all([t('tex_wood', true, 0.5), t('tex_wood_n', false, 0.5), t('tex_fabric', true, 0.1), t('tex_fabric_n', false, 0.1), t('tex_brush_n', false, 0.5)])
+  return propTexP = Promise.all([t('tex_wood', true, 1), t('tex_wood_n', false, 1), t('tex_fabric', true, 0.1), t('tex_fabric_n', false, 0.1), t('tex_brush_n', false, 0.5)])
     .then(([w, wn, f, fn, bn]) => ({ w, wn, f, fn, bn })); }
 // materials by role (the Blender material name's prefix): wood and fabric get their grain / weave, metals a brushed finish and the sky's reflection
 function propMat(m, T) {
