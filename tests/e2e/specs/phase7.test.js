@@ -28,9 +28,9 @@ test('2. changes are saved and come back after closing and reopening', { timeout
   await p.reload(); await p.waitForTimeout(2500); await hideCoach(p);
   assert.deepEqual(await p.evaluate(() => ({ id: projId, n: state.shots.length, f: state.shots[1].f })), { id: before.id, n: before.n, f: before.f });
   assert.equal(await p.evaluate(() => state.shots[1].action), '저장 확인용 액션');
-  // from Home as well: the recent list opens the same project
+  // from Home as well: the large picture on top opens the same project
   await p.goto(p.url().split('#')[0]); await p.waitForTimeout(2500);
-  await p.click('#mcRecent .hm-prow:first-child [data-open]'); await p.waitForTimeout(2000);
+  await p.click('#mcResume'); await p.waitForTimeout(2000);
   assert.equal(await p.evaluate(() => projId), before.id); assert.equal(await p.evaluate(() => state.shots.length), before.n);
   assert.deepEqual(errs, []);
 });

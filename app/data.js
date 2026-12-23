@@ -418,7 +418,7 @@ const RIGS = [
 ];
 const RIG_GROUPS = [['손 · 바닥', ['hand', 'shoulder', 'hihat', 'baby', 'legs', 'slider']], ['이동', ['steadi', 'dolly', 'dollyc', 'ped', 'carc']],
   ['지미집 · 크레인', ['jib3', 'jib6', 'jib9', 'jib12', 'tc15', 'tc30', 'tc50']], ['공중', ['drone', 'cable']]];
-const AUTO_RIGS = ['legs', 'baby', 'hihat', 'dolly', 'dollyc', 'jib3', 'jib6', 'tc15', 'jib9', 'tc30', 'jib12', 'tc50', 'drone'];
+const AUTO_RIGS = ['legs', 'baby', 'hihat', 'dolly', 'dollyc', 'hand', 'jib3', 'jib6', 'tc15', 'jib9', 'tc30', 'jib12', 'tc50', 'drone'];
 const ARM_MAX = { jib: 55 * DEG, tele: 50 * DEG }, HEAD_DROP = 0.35; // max arm angle; an underslung remote head hangs the lens below the arm tip
 const RIG = id => RIGS.find(r => r.id === id);
 // a crane set up by hand: the base stays on the floor, the arm swings (heading, °), booms (angle, °) and, on a telescopic crane, runs in and out (m).
@@ -811,7 +811,7 @@ const GUIDES = [['thirds', '3분할'], ['phi', '황금비'], ['diag', '대각선
 const PHI = (1 + Math.sqrt(5)) / 2;
 // how the guide lines look: colour and strength (연하게 / 보통 / 진하게), so they read on a bright or a dark picture
 const GUIDE_COLS = [['#FFFFFF', '흰색'], ['#111111', '검정'], ['#FFD43B', '노랑'], ['#3BE8FF', '청록'], ['#FF4FD8', '분홍'], ['#5CFF6A', '초록']];
-const GUIDE_STR = [[0.45, 1, '연하게'], [0.75, 1.4, '보통'], [1, 2.2, '진하게']];
+const GUIDE_STR = [[0.34, 1, '연하게'], [0.6, 1, '보통'], [1, 1.8, '진하게']];
 const POST_VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
 const POST_FS = `
 precision highp float;
@@ -914,6 +914,7 @@ const endW = e => { ptrs.delete(e.pointerId); if (!wDrag) return; const d = wDra
   if (d.t === 'build') { buildTap(groundHit(d.p, d.V)); if (e.pointerType !== 'mouse') build.hover = null; renderWorld(); return; }
   if (d.t === 'arm' && !d.moved) { craneToggle(); return; }
   if ((d.t === 'camtap' || d.t === 'camfree') && !d.moved) { camSel = !camSel; selObj = null; syncSet(); syncBars(); renderWorld(); return; }
+  if (d.tap && !d.moved) { selObj = { id: d.tap, kind: 'prop' }; camSel = false; syncSet(); followPane('set'); syncBars(); renderWorld(); return; }
   if (d.t === 'orbit' && !d.moved && (camSel || selObj)) { camSel = false; selObj = null; syncSet(); syncBars(); }
   if (d.t === 'subj' && !d.moved) { selObj = { id: 'SUBJ_' + d.k, kind: 'subj', k: d.k }; if (pane === 'person') poseK = d.k; syncSet(); }
   if (!d.moved && (d.t === 'subj' || d.t === 'objmove')) followPane(d.t === 'subj' ? 'person' : selObj && selObj.kind === 'light' ? 'light' : 'set');
@@ -1163,7 +1164,7 @@ const vcamOK = () => coarse.matches && !!window.DeviceOrientationEvent;
 const RAIL = p => `#rail [data-pane="${p}"]`, TAB = (p, t) => `.pane[data-pane="${p}"] .ptabs [data-tab="${t}"], .app.inspx .psh[data-sec="${p}:${t}"]`;
 const onPane = p => () => pane === p, onTab = (p, t) => () => (pane === p || (inspX && inspSecShown(p, t))) && paneTabSel[p] === t;
 const eqNow = () => optics(cur()).eq, sizeNow = () => autoSize(cur(), optics(cur())), angNow = () => autoAngle(cur()).k;
-const lensEl = () => isPro() ? '#fRange' : '#fPresets';
+const lensEl = () => '#fRange';
 // the tutorial builds one scene, chapter by chapter: an empty room → furniture and people → five shots (wide, two-shot, low close-up, dolly in, crane up) → animatic
 const TUT_SET = { k: 'tut', name: '튜토리얼 씬', room: [10, 2.7, 'white'], tod: 'afternoon', ie: 'INT', props: [], lights: [], shot: { size: 'FS', ff: 35, A: { x: 0, z: 0.8, face: 180 } } };
 const tutHit = id => tutHits.has(id);
@@ -1171,7 +1172,7 @@ const stepEl = st => { const q = st.elFn ? st.elFn() : st.el, all = q ? [...docu
   // when the camera tools are in the camera sheet: point at the copy there (and open that sheet)
   if (!e.getBoundingClientRect().width && typeof q === 'string') { const px = document.querySelector(`.ctools [data-proxy="${q}"]`); if (px) { if (pane !== 'cam') openPane('cam'); return px; } }
   return e; };
-const syncUiMode = () => { $('#uiModeBtn').textContent = isPro() ? '간편 모드로 바꾸기' : '프로 모드로 바꾸기 (렌즈 · 노출 · 장비)'; };
+const syncUiMode = () => { $('#uiModeBtn').textContent = isPro() ? '간편 모드로 바꾸기' : '프로 모드로 바꾸기'; };
 /* ---------- projects: each scene is saved on its own; an index lists them for the start screen ---------- */
 const IDX = 'framecontis.projects', PK = id => 'framecontis.p.' + id;
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
@@ -1325,7 +1326,7 @@ const physCell = (p, q) => p && p[q] != null ? (q === 'kg' ? `${engNum(p.kg, p.k
 const PHYS_LEN = { mf: '마운트면에서 렌즈 앞까지', all: '제조사 표기 전체 길이', cap: '캡을 뺀 길이', na: '제조사가 측정 기준을 밝히지 않음' };
 // save status beside the title: what the store actually did, not a guess
 const shellHM = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-const saveState = (t, cls = '') => { const el = $('#saveState'); if (!el) return; el.textContent = t; el.className = 'savest ' + cls; };
+const saveState = (t, cls = '') => { const el = $('#saveState'); if (!el) return; el.textContent = t; el.className = 'savest ' + cls; $('#savedAt').textContent = t; };
 // upright phones: 샷 and 스토리보드 sit in the top bar, so the bottom bar keeps only the tools
 const syncPhTop = () => { $('#topBoard').hidden = !phone.matches; $('#topShot').hidden = true; }; // phones: 보드 is always on the top bar; 샷 is a bottom tab now
 // two marked points (head top, lowest visible point) and what that point is → the same shape

@@ -1050,7 +1050,8 @@ function fitCheck(base, rad, pts, topY) {
     if (pts.some(p => p.x < rm.x0 + 0.05 || p.x > rm.x1 - 0.05 || p.z < rm.z0 + 0.05 || p.z > rm.z1 - 0.05)) return '암이나 카운터웨이트가 벽에 걸려요';
     if (topY > rm.h) return `천장 높이 부족 (필요 ${fmt(topY, 2)}m, 천장 ${fmt(rm.h, 1)}m)`;
   }
-  for (const b of setBoxes().filter(b => b.kind === 'prop' || b.kind === 'flat')) {
+  // a rug, a floor piece or a painted crossing is something to stand on, not something in the way
+  for (const b of setBoxes().filter(b => (b.kind === 'prop' || b.kind === 'flat') && b.cy + b.hy > 0.08)) {
     const p = toBox(b, { x: base.x, y: 0.5, z: base.z });
     if (Math.abs(p.x) < b.hx + rad && Math.abs(p.z) < b.hz + rad) return `베이스가 ${josa(b.name, '과', '와')} 겹쳐요`;
     if (pts.some(q => { const l = toBox(b, q); return Math.abs(l.x) < b.hx && Math.abs(l.z) < b.hz && Math.abs(l.y) < b.hy; })) return `암이 ${b.name}에 닿아요`;
@@ -1099,7 +1100,9 @@ function rigEval(r, s) {
   else if (rm && c.y + 0.2 > rm.h) why.push('천장에 닿아요');
   return { r, rg, ok: why.length === 0, why, geo };
 }
-function autoRig(s) { for (const id of AUTO_RIGS) { const e = rigEval(RIG(id), s); if (e.ok) return e; } return rigEval(RIG('tc50'), s); }
+// the first support that reaches the lens height and fits where it has to stand; when none fits (a camera set into a wall, say), the one a crew would bring for that height, with what is in its way
+function autoRig(s) { for (const id of AUTO_RIGS) { const e = rigEval(RIG(id), s); if (e.ok) return e; }
+  const y = s.cam.y, id = AUTO_RIGS.find(id => { const g = rigRange(RIG(id)); return y >= g.min - 0.005 && y <= g.max + 0.005; }) || 'tc50'; return rigEval(RIG(id), s); }
 // take the crane in hand where it stands now; the shot is pinned to this crane so the automatic choice can't swap it mid-move
 function craneTake(s) {
   const ev = shotRig(s), r = ev.r; if (!isCrane(r)) return null; s.rig = r.id;
@@ -1170,6 +1173,8 @@ function wallPieces(o) { const dm = propDims(o), W = dm.w / 2, H = dm.h, out = [
   let u = -W; for (const h of holes) { const a = Math.max(u, h.u - h.half), b = Math.min(W, h.u + h.half); if (b <= a) continue;
     if (a - u > 0.01) out.push([u, a, 0, H]); if (H - h.top > 0.01) out.push([a, b, h.top, H]); u = b; }
   if (W - u > 0.01) out.push([u, W, 0, H]); return out; }
+// a window or door flat standing in one of the room's own walls
+function inRoomWall(o) { const rm = roomInfo(); return !!rm && !!WALLED[o.type] && Math.min(Math.abs(Math.abs(o.x) - rm.side / 2), Math.abs(Math.abs(o.z) - rm.side / 2)) < 0.45; }
 function roomWindows(rm) { const t = 0.12, out = [], half = rm.side / 2;
   const walls = [[rm.z1 + t / 2, true], [rm.z0 - t / 2, true], [rm.x1 + t / 2, false], [rm.x0 - t / 2, false]];
   state.set.props.filter(p => p.type === 'flatwin').forEach(p => walls.forEach(([w, ax], i) => { const d = Math.abs((ax ? p.z : p.x) - w), u = ax ? p.x : p.z, dm = propDims(p), hw = dm.ww / 2;
@@ -1605,7 +1610,7 @@ function propFaces(o) {
         mQuad(out, [fp3(F, -a, y0, 0), fp3(F, a, y0, 0), fp3(F, a, y1, 0), fp3(F, -a, y1, 0)], { rgb: [0.55, 0.7, 0.85], alpha: 0.22 });
         for (let i = 1; i < Math.max(2, Math.round(dm.ww / 0.6)); i++) { const x = -a + 2 * a * i / Math.max(2, Math.round(dm.ww / 0.6)); B(x - 0.02, y0, -0.02, x + 0.02, y1, 0.02, wf); }
         B(-a, ym - 0.02, -0.02, a, ym + 0.02, 0.02, wf); B(-a - 0.05, y0 - 0.04, -D, a + 0.05, y0, D + 0.06, wf); }
-      if (o.id && !String(o.id).startsWith('thumb_') && freeWallOf(o)) break; // set into a drawn wall: no timber frame or braces behind it
+      if (o.id && !String(o.id).startsWith('thumb_') && (freeWallOf(o) || inRoomWall(o))) break; // set into a wall, drawn or of the room: no timber frame or braces behind it
       for (const [x0, x1, y0, y1] of [[-W, W, 0, 0.06], [-W, W, d.h - 0.06, d.h], [-W, -W + 0.06, 0, d.h], [W - 0.06, W, 0, d.h], [-W, W, d.h / 2 - 0.03, d.h / 2 + 0.03]]) B(x0, y0, -D - 0.02, x1, y1, -D, MAT.wood);
       for (const sx of [-0.35, 0.35]) { mRod(out, fp3(F, sx, 1.8, -D - 0.02), fp3(F, sx, 0.05, -D - 1.05), 0.035, MAT.wood); B(sx - 0.14, 0, -D - 1.25, sx + 0.14, 0.13, -D - 0.95, { rgb: [0.32, 0.29, 0.2] }); }
       break; }
@@ -2402,7 +2407,7 @@ function drawGuide(ctx, W, H, g, flip = 0) {
   const L = (x0, y0, x1, y1) => { ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); }, fx = flip & 1, fy = flip & 2;
   const X = x => fx ? W - x : x, Y = y => fy ? H - y : y; // mirrored corners for the turned versions
   ctx.beginPath();
-  if (g === 'thirds' || g === 'phi') { const a = g === 'phi' ? 1 / (PHI * PHI) : 1 / 3; ctx.setLineDash([4, 4]);
+  if (g === 'thirds' || g === 'phi') { const a = g === 'phi' ? 1 / (PHI * PHI) : 1 / 3;
     for (const t of [a, 1 - a]) { L(W * t, 0, W * t, H); L(0, H * t, W, H * t); } }
   if (g === 'diag') { const r = H * H / W; L(0, 0, W, H); L(W, 0, 0, H); ctx.stroke(); ctx.beginPath(); ctx.setLineDash([5, 4]);
     L(W, 0, W - r, H); L(0, H, r, 0); L(0, 0, r, H); L(W, H, W - r, 0); }
@@ -2628,7 +2633,7 @@ function glBackdrop(g) {
     if (it.k === 'peak') { const c = new THREE.Mesh(new THREE.ConeGeometry(it.rad, it.h, 7, 1), rockM[it.tint]); c.position.set(it.x, it.h / 2 - 0.5, it.z); c.rotation.y = it.x; g.add(c);
       if (it.snow) { const s = new THREE.Mesh(new THREE.ConeGeometry(it.rad * 0.34, it.h * 0.34, 7, 1), snowM); s.position.set(it.x, it.h * 0.83 - 0.3, it.z); s.rotation.y = it.x; s.scale.set(1.04, 1, 1.04); g.add(s); } continue; }
     if (it.k === 'hill') { const h = new THREE.Mesh(gl.geo.sph, hillM[it.tint]); h.scale.set(it.rad, it.h, it.rad); h.position.set(it.x, -0.3, it.z); g.add(h); continue; }
-    if (it.k === 'land') { const d = new THREE.Mesh(new THREE.RingGeometry(0, it.rad || 290, 48, 40), std(it.rgb)); d.rotation.x = -Math.PI / 2; d.position.y = roomInfo() ? -0.05 : -0.002; d.receiveShadow = true; g.add(d); if (gl.gp) gl.gp.visible = false; continue; }
+    if (it.k === 'land') { const d = new THREE.Mesh(new THREE.RingGeometry(0, it.rad || 290, 48, 40), std(it.rgb)); d.rotation.x = -Math.PI / 2; d.position.y = roomInfo() ? -0.05 : -0.002; d.receiveShadow = true; g.add(d); if (gl.gp) gl.gp.visible = gl.gp.userData.on = false; continue; }
     if (it.k === 'sea') { const d = new THREE.Mesh(new THREE.RingGeometry(it.r0, 290, 64), std([0.1, 0.3, 0.42], { roughness: 0.25, metalness: 0.1 })); d.rotation.x = -Math.PI / 2; d.position.y = 0.02; g.add(d); continue; }
     if (it.k === 'bldg') { const geo = new THREE.BoxGeometry(it.w, it.h, it.d), uv = geo.attributes.uv;
       // faces: ±x (depth wide), ±y (roof: one flat colour), ±z (width wide); 4 vertices each
@@ -2683,10 +2688,10 @@ function glSync(s, world) {
   return L;
 }
 function ceilingShown(on) { if (!gl.ceiling) return; const m = gl.ceiling.material; m.colorWrite = on; m.depthWrite = on; }
-function glCamera(B, tx, ty, near, far) {
+function glCamera(B, tx, ty, near, far, oy = 0) { // oy: how far the picture's middle sits above its centre, as a tangent
   const m = gl.cam.matrix; m.makeBasis(v3(-B.r.x, B.r.y, B.r.z), v3(-B.u.x, B.u.y, B.u.z), v3(B.f.x, -B.f.y, -B.f.z)).setPosition(-B.P.x, B.P.y, B.P.z);
   gl.cam.updateMatrixWorld(true);
-  gl.cam.projectionMatrix.makePerspective(-tx * near, tx * near, ty * near, -ty * near, near, far); gl.cam.projectionMatrixInverse.copy(gl.cam.projectionMatrix).invert();
+  gl.cam.projectionMatrix.makePerspective(-tx * near, tx * near, (ty - oy) * near, (-ty - oy) * near, near, far); gl.cam.projectionMatrixInverse.copy(gl.cam.projectionMatrix).invert();
 }
 let rtType = 0;
 function glRT(kind, w, h) { let rt = gl.rts[kind];
@@ -2712,7 +2717,7 @@ function glShot(ctx, W, H, s, opt) {
   let tx = o.tanH, ty = o.tanV;
   if (Math.abs(o.k) > 1e-4) { const cov = (x, y) => { const r = Math.hypot(x, y), t = Math.tan(o.inv(r)); return [x / r * t, y / r * t]; }, c1 = cov(hw, hh); tx = Math.max(c1[0], cov(hw, 1e-6)[0]) * 1.01; ty = Math.max(c1[1], cov(1e-6, hh)[1]) * 1.01; }
   const rm = roomInfo(), inside = rm && inRoom(s.cam, rm);
-  gl.walls.forEach(w => { w.mesh.scale.y = w.b.hy * 2; w.mesh.position.y = w.b.cy; }); ceilingShown(!!inside); freeCut(null);
+  gl.walls.forEach(w => { w.mesh.scale.y = w.b.hy * 2; w.mesh.position.y = w.b.cy; }); ceilingShown(!!inside); freeCut(null); stageOut(null);
   gl.parts.heat.visible = false; gl.parts.ghost.visible = false; gl.parts.grid.visible = false; gl.work.intensity = 0; emitScale(8, ex);
   sunDisc(L, s.cam, ex); gl.sky.position.set(s.cam.x, 0, s.cam.z); gl.sky.material.color.setRGB(...L.envCol.map(c => c * L.env.sky / Math.PI));
   const sc = Math.min(1.6, Math.max(1, 1.5 / dpr)), near = 0.05, far = 300;
@@ -2725,13 +2730,27 @@ function glShot(ctx, W, H, s, opt) {
   ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H);
   return V;
 }
+// In the 3D view a room stands in a dark stage: no sky and no street round it, only a dark floor and a lit panel behind each window, the way a set is built.
+// (The picture itself still sees the real sky and ground outside.) Colours are given as they should look, so they are divided by the exposure.
+function stageOut(rm, L, ex) {
+  const bare = !rm && L && !backdropOn() && !(L.env.sky > 0), dark = !!rm || bare; // bare: a studio or a stage with nothing round it and no sky light keeps its own floor
+  if (gl.sky) gl.sky.visible = !dark; if (gl.gp) gl.gp.visible = rm ? false : gl.gp.userData.on !== false; if (gl.stage) gl.stage.visible = dark; if (!dark) return;
+  if (!gl.stage) { const S = gl.stage = new THREE.Group(), col = (g, f) => { const p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) c.push(...f(p.getX(i), p.getY(i), p.getZ(i))); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; };
+    const near = [0.026, 0.0275, 0.031], far = [0.0085, 0.009, 0.0102], mix = t => near.map((v, i) => v + (far[i] - v) * t), mat = o => { const m = new THREE.MeshBasicMaterial({ vertexColors: true, ...o }); m.userData.shared = true; return m; };
+    const dome = new THREE.Mesh(col(new THREE.SphereGeometry(180, 32, 24), (x, y) => mix(1 - 0.55 * Math.pow(clamp(y / 180, 0, 1), 0.7))), mat({ side: THREE.BackSide, depthWrite: false })); dome.frustumCulled = false; dome.renderOrder = -1;
+    const fl = new THREE.Mesh(col(new THREE.CircleGeometry(1, 72, 0, Math.PI * 2), () => [1, 1, 1]), mat({})); fl.geometry.dispose(); fl.geometry = col(new THREE.RingGeometry(0.001, 60, 64, 24), (x, y) => mix(clamp(Math.hypot(x, y) / 26, 0, 1))); fl.rotation.x = -Math.PI / 2; fl.position.y = -0.06;
+    S.userData = { dome, fl, win: new THREE.Group(), key: '' }; S.add(dome, fl, S.userData.win); gl.root.add(S); }
+  const U = gl.stage.userData; U.dome.material.color.setScalar(1 / ex); U.fl.material.color.setScalar(1 / ex); U.fl.visible = U.win.visible = !!rm; if (!rm) return;
+  const ws = roomWindows(rm), key = JSON.stringify([rm.side, ws]); if (U.key !== key) { U.key = key; clearGroup(U.win); const t = 0.12 + 0.02;
+    ws.forEach(w => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w.half * 2 + 0.3, w.y1 - w.y0 + 0.3), new THREE.MeshBasicMaterial()), y = (w.y0 + w.y1) / 2, at = [[w.u, rm.z1 + t, Math.PI], [w.u, rm.z0 - t, 0], [rm.x1 + t, w.u, -Math.PI / 2], [rm.x0 - t, w.u, Math.PI / 2]][w.i]; p.position.set(at[0], y, at[1]); p.rotation.y = at[2]; U.win.add(p); }); }
+  const k = Math.max(L.env.sky / Math.PI, 0.03 / ex), c = L.env.sky ? L.envCol : [0.5, 0.6, 0.8]; U.win.children.forEach(m => m.material.color.setRGB(...c.map(v => v * k))); }
 // the 3D set view: same lights and exposure as the shot, plus a dim work light so unlit corners stay readable
 function glWorld(ctx, W, H, s, V) {
   const L = glSync(s, true), X = L.X, ex = 0.18 * X.nd / X.Lmg, dpr = ctx.getTransform().a || 1, ow = Math.round(W * dpr), oh = Math.round(H * dpr), rm = roomInfo();
   gl.walls.forEach(w => { const cut = rm && [V.P.z > rm.z1, V.P.z < rm.z0, V.P.x > rm.x1, V.P.x < rm.x0][w.b.wi]; w.mesh.scale.y = cut ? 0.12 : w.b.hy * 2; w.mesh.position.y = cut ? 0.06 : w.b.cy; });
   ceilingShown(false); freeCut(V);
   gl.work.intensity = 0.05 * Math.PI / (0.4 * ex); emitScale(8, ex);
-  const skyL = Math.max(L.env.sky / Math.PI, 0.03 / ex); sunDisc(L, V.P, ex); gl.sky.position.set(V.P.x, 0, V.P.z); gl.sky.material.color.setRGB(...(L.env.sky ? L.envCol : [0.5, 0.6, 0.8]).map(c => c * skyL));
+  const skyL = Math.max(L.env.sky / Math.PI, 0.03 / ex); sunDisc(L, V.P, ex); gl.sky.position.set(V.P.x, 0, V.P.z); gl.sky.material.color.setRGB(...(L.env.sky ? L.envCol : [0.5, 0.6, 0.8]).map(c => c * skyL)); stageOut(rm, L, ex); if (rm) gl.sunSpr.visible = false;
   // floor illuminance heat map
   if (showHeat) { const cells = floorCells(L, s), key = cellCache.key;
     if (gl.keys.heat !== key) { gl.keys.heat = key; clearGroup(gl.parts.heat); const p = [], c = [], col = new THREE.Color();
@@ -2746,7 +2765,7 @@ function glWorld(ctx, W, H, s, V) {
   gridInfo = glGrid(V, ex);
   gl.parts.ghost.visible = !!placing; gl.mats.ghostOk.color.setRGB(0.15 / ex, 0.75 / ex, 0.45 / ex); gl.mats.ghostBad.color.setRGB(0.9 / ex, 0.2 / ex, 0.15 / ex);
   const near = 0.05, far = 400, tx = W / 2 / V.fp, ty = H / 2 / V.fp, sc = Math.min(1.5, Math.max(1, 1.5 / dpr));
-  glCamera(V, tx, ty, near, far);
+  glCamera(V, tx, ty, near, far, (H / 2 - V.cy) / V.fp);
   glDraw('world', Math.round(ow * sc), Math.round(oh * sc), ow, oh, { renTan: [tx, ty], area: [2 * tx, 2 * ty], v: 1, tD: 1, k: 0, rc: 3, distort: 0, expo: ex, fc: 0, nearZ: near, farZ: far, blur: 0, fmm: 50, Nst: 2, smm: 1000, pxmm: 1, maxR: 0, vig: 0.28, circR: 1e4, sq: 1, circOn: 0 });
   ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H);
 }
@@ -2759,9 +2778,9 @@ function shotOverlay(ctx, W, H, s, V, opt) {
   // AF frame: corner brackets around the target's face (red when the lens can't focus that close)
   if (opt.af && s.focus !== 'M') { const k = afKey(s), sb = s[k], sk = skeleton(k, sb), q = toC({ x: sb.x, y: sk.eye, z: sb.z });
     if (q.z > 0.15) { const c = scr(q), r = clamp(sk.headR * 1.6 * V.fp / q.z, 10, H * 0.35), L = r * 0.45;
-      ctx.save(); ctx.strokeStyle = o.tooClose ? '#F05A4A' : '#4BE08A'; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.save(); ctx.strokeStyle = o.tooClose ? '#F05A4A' : '#4BE08A'; ctx.lineWidth = 1.5; ctx.beginPath();
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = c.x + sx * r, y = c.y + sy * r; ctx.moveTo(x, y - sy * L); ctx.lineTo(x, y); ctx.lineTo(x - sx * L, y); }
-      ctx.stroke(); ctx.font = '600 10px "Pretendard Variable", sans-serif'; ctx.fillStyle = ctx.strokeStyle; ctx.textAlign = 'left'; const below = c.y + r + 16 < H - 26; ctx.textBaseline = below ? 'top' : 'bottom'; ctx.fillText(`AF ${k}`, c.x - r, below ? c.y + r + 3 : Math.max(28, c.y - r - 3)); ctx.restore(); } } // under the box, clear of the top readout; above it only near the bottom
+      ctx.stroke(); if (!isPro()) { ctx.restore(); } else { ctx.font = '600 12px "Archivo Narrow", "Pretendard Variable", sans-serif'; ctx.fillStyle = ctx.strokeStyle; ctx.textAlign = 'left'; const below = c.y + r + 16 < H - 26; ctx.textBaseline = below ? 'top' : 'bottom'; ctx.fillText(`AF ${k}`, c.x - r, below ? c.y + r + 3 : Math.max(28, c.y - r - 3)); ctx.restore(); } } } // under the box, clear of the top readout; above it only near the bottom
   if (opt.lensGrid) { const tH = o.tanH * 1.1, tV = o.tanV * 1.1, pr = q => V.proj ? V.proj(q) : { x: W / 2 + q.x * V.fp, y: H / 2 - q.y * V.fp };
     ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.beginPath();
     const line = fn => { for (let i = 0; i <= 32; i++) { const [a, b] = fn(i / 16 - 1), p = pr({ x: a, y: b, z: 1 }); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); } };
@@ -2846,7 +2865,7 @@ function glassTex(k) { const F = envA.facade[k]; if (F.lit) return F.lit; const 
         geo.clearGroups(); [0, 1, 2, 3, 4, 5].forEach(f => geo.addGroup(f * 6, 6, f === 2 || f === 3 ? 1 : 0));
         const fm = facM[it.tint % facM.length]; const m = new THREE.Mesh(geo, [fm, roofM]); m.position.set(it.x, it.h / 2, it.z); m.rotation.y = it.yaw; m.receiveShadow = true; g.add(m); litBays(it, it.tint % facM.length); continue; }
       if (it.k === 'land') { const G = envA.ground[bgOf() === 'sea' ? 'ground_sand' : 'ground_grass'], mat = new THREE.MeshStandardMaterial({ map: G.map, normalMap: G.nrm, roughness: 0.95 });
-        const d = new THREE.Mesh(new THREE.RingGeometry(0, it.rad || 290, 64, 40), mat); d.rotation.x = -Math.PI / 2; d.position.y = roomInfo() ? -0.05 : -0.002; d.receiveShadow = true; g.add(d); if (gl.gp) gl.gp.visible = false;
+        const d = new THREE.Mesh(new THREE.RingGeometry(0, it.rad || 290, 64, 40), mat); d.rotation.x = -Math.PI / 2; d.position.y = roomInfo() ? -0.05 : -0.002; d.receiveShadow = true; g.add(d); if (gl.gp) gl.gp.visible = gl.gp.userData.on = false;
         // the disc's UVs span 0..1 over its whole width: repeat so one tile covers its own metres
         const n = 2 * (it.rad || 290) / G.m; G.map.repeat.set(n, n); G.nrm.repeat.set(n, n); continue; }
       if (it.k === 'sea') { const d = new THREE.Mesh(new THREE.RingGeometry(it.r0, 290, 96), new THREE.MeshStandardMaterial({ roughness: 0.12, metalness: 0.0, color: new THREE.Color(0.04, 0.16, 0.24) })); d.rotation.x = -Math.PI / 2; d.position.y = 0.02; g.add(d); continue; }
@@ -3127,11 +3146,14 @@ if (window.visualViewport) { visualViewport.addEventListener('resize', fitApp); 
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // two fingers anywhere (a key held + a drag on the picture) must never turn into a page zoom: that would cancel the drag
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+let viewCov = 0; // px of the 3D view under the open sheet, eased toward the measured value (syncSheetCover)
 function viewerBasis(W, H) {
   const el = viewer.el * DEG, az = viewer.az * DEG, T = { x: viewer.tx, y: viewer.ty, z: viewer.tz };
   const P = { x: T.x + viewer.dist * Math.cos(el) * Math.sin(az), y: T.y + viewer.dist * Math.sin(el), z: T.z + viewer.dist * Math.cos(el) * Math.cos(az) };
   const la = lookAngles(P, T), B = basis(P, la.pan, la.tilt, 0), tanH = Math.tan((viewer.fov || 30) * DEG);
-  return Object.assign(B, { tanH, fp: Math.max(W, H * 0.8) / 2 / tanH, W, H });
+  // cy: the middle of the part of the picture that can be seen. On a phone an open sheet covers the bottom of it, so what is being worked on stays above the sheet
+  const cy = (H - (worldCv ? 0 : clamp(viewCov, 0, H * 0.7))) / 2, fp = Math.max(W, H * 0.8) / 2 / tanH;
+  return Object.assign(B, { tanH, fp, W, H, cy, proj: q => ({ x: W / 2 + q.x / q.z * fp, y: cy - q.y / q.z * fp }) });
 }
 function sizeWorld() {
   const cv = worldCv || $('#world'), st = cv.parentElement, dpr = devicePixelRatio || 1, W = Math.max(50, st.clientWidth), H = Math.max(50, st.clientHeight);
@@ -3180,7 +3202,7 @@ function drawWorld() {
         return add(P, w, q.z > 0.15 ? d / q.z : d); };
       const cs = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
       const border = []; cs.forEach(([a, b], i) => { const [c2, d2] = cs[(i + 1) % 4]; for (let j = 0; j < 12; j++) { const t = j / 12; border.push(corner(a + (c2 - a) * t, b + (d2 - b) * t, L)); } });
-      ctx.strokeStyle = C.accent; ctx.lineWidth = 1; ctx.globalAlpha = camSel ? .6 : .32; ctx.beginPath();
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 1; ctx.globalAlpha = camSel ? .6 : .26; ctx.beginPath();
       cs.forEach(([a, b]) => seg(P, corner(a, b, Lx)));
       border.forEach((p, i) => seg(p, border[(i + 1) % border.length]));
       ctx.stroke();
@@ -3192,14 +3214,14 @@ function drawWorld() {
       if (placing) drawPlaceGrid(ctx, toC, scr, placing.o, !!placing.why);
       else if (wDrag && wDrag.t === 'objmove' && wDrag.ghost) drawPlaceGrid(ctx, toC, scr, wDrag.ghost, !!wDrag.why);
       if (showHeat) drawHeatLegend(ctx);
-      if (axisOf().show) drawAxis(ctx, toC, scr, s);
+      if (axisOf().show || paneOn('shot', 'axis')) drawAxis(ctx, toC, scr, s);
       drawPaths(ctx, toC, scr); drawSetups(ctx, toC, scr); drawMarks(ctx, toC, scr); drawTape(ctx, toC, scr); drawBuild(ctx, toC, scr);
       drawHandles(ctx, toC, scr, s, SB);
     },
   };
   if (!gl) return renderScene(ctx, W, H, V, s, opts);
   glWorld(ctx, W, H, s, V);
-  const toC = p => { const d = sub3(p, V.P); return { x: dot(d, V.r), y: dot(d, V.u), z: dot(d, V.f) }; }, scr = q => ({ x: W / 2 + q.x / q.z * V.fp, y: H / 2 - q.y / q.z * V.fp });
+  const toC = p => { const d = sub3(p, V.P); return { x: dot(d, V.r), y: dot(d, V.u), z: dot(d, V.f) }; }, scr = V.proj;
   ctx.font = '600 11px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   subjKeys(s).forEach(k => { const sb = s[k]; const q = toC({ x: sb.x, y: skeleton(k, sb).top + 0.25, z: sb.z }); if (q.z < 0.2) return; const p = scr(q);
     const t = castName(k) === k ? k : `${k} ${castName(k)}`, w = Math.max(18, ctx.measureText(t).width + 10);
@@ -3208,6 +3230,14 @@ function drawWorld() {
   opts.after(ctx, toC, scr);
 }
 let showHeat = false, showLensGrid = false, selObj = null, craneOn = false, camSel = false;
+// What the 3D picture carries besides the set: the camera and its frame (lime), what is chosen (white), and what the open panel is about.
+// Everything else stays a clean picture. paneOn: that panel (and tab) is the one being worked in.
+const paneOn = (p, t) => pane === p && view === 'edit' && (!t || (inspX ? inspSecShown(p, t) : paneTabSel[p] === t));
+const SEL = '#FFFFFF', SEL_BACK = 'rgba(0,0,0,.5)';
+// a white line with a dark edge under it, so it reads on a bright floor as well as in the dark
+function selStroke(ctx, draw, w = 1.5) { ctx.save(); ctx.lineJoin = 'round'; ctx.strokeStyle = SEL_BACK; ctx.lineWidth = w + 2; ctx.beginPath(); draw(); ctx.stroke(); ctx.strokeStyle = SEL; ctx.lineWidth = w; ctx.beginPath(); draw(); ctx.stroke(); ctx.restore(); }
+// a round grab point
+function selKnob(ctx, p, r = 6) { ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fillStyle = SEL; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = SEL_BACK; ctx.stroke(); }
 let showGrid = true; let gridInfo = null, gizmoSpot = null;
 // how the camera is moved in the 3D and top views: 'free' = grab it and drag it over the floor (height kept), 'axis' = along the arrows
 let camMove = (() => { try { return localStorage.getItem('previo.cammove') || 'free'; } catch (e) { return 'free'; } })();
@@ -3215,7 +3245,8 @@ function syncCamMove() { const b = $('#moveModeBtn'); if (!b) return; b.setAttri
 function setCamMove(m) { camMove = m; try { localStorage.setItem('previo.cammove', m); } catch (e) {} syncCamMove(); renderWorld();
   toast(m === 'free' ? '카메라를 잡고 끌어서 옮겨요 · 높이는 그대로예요' : '화살표 축을 따라 옮겨요 · 붐(높이)도 여기서'); }
 function glGrid(V, ex) {
-  const g = gl.parts.grid; g.visible = showGrid; if (!showGrid) return null;
+  const moving = placing || build.on || (wDrag && wDrag.moved && !['orbit', 'pan', 'two'].includes(wDrag.t));
+  const g = gl.parts.grid; g.visible = showGrid && (isPro() || !roomInfo() || mode === 'top' || !!moving); if (!g.visible) return null;
   const ppm = V.fp / Math.max(0.5, viewer.dist), [mi, ma] = GRID_STEPS.find(([m]) => m * ppm >= 18) || GRID_STEPS[GRID_STEPS.length - 1];
   const R = Math.min(clamp(viewer.dist * 1.8, 6, 160), mi * 180), cx = Math.round(viewer.tx / ma) * ma, cz = Math.round(viewer.tz / ma) * ma, y = 0.004;
   const key = [mi, ma, Math.round(R), cx, cz].join();
@@ -3257,9 +3288,10 @@ function drawGridLabels(ctx, toC, scr, W, H) {
   const t = `격자 ${fmtGrid(gi.mi)} · 굵은 선 ${fmtGrid(gi.ma)}`; ctx.font = '600 11px "Pretendard Variable", sans-serif'; const tw = ctx.measureText(t).width;
   ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(7,9,12,.6)'; ctx.fillRect(12, 112, tw + 14, 20); ctx.fillStyle = '#fff'; ctx.fillText(t, 19, 122); ctx.restore();
 }
-// beam edges and a name tag for each fixture; the model itself is drawn with the scene
+// the chosen light's beam edges, ring and name (all lights while the light panel is open, and on the plan); the model itself is drawn with the scene
 function drawLights(ctx, toC, scr, s, L) {
-  L.lights.forEach(li => { const q = toC(li.P); if (q.z < 0.1) return; const p = scr(q), sel = selObj && selObj.id === li.l.id;
+  const all = paneOn('light') || mode === 'top';
+  L.lights.forEach(li => { const q = toC(li.P), sel = selObj && selObj.id === li.l.id; if (q.z < 0.1 || (!sel && !all)) return; const p = scr(q);
     ctx.save();
     if (!li.omni) { const ax = norm(cross(li.D, Math.abs(li.D.y) > 0.95 ? { x: 1, y: 0, z: 0 } : UP)), ay = cross(ax, li.D), Lb = 1.6;
       ctx.strokeStyle = kelvinCss(li.K); ctx.globalAlpha = 0.7; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.beginPath();
@@ -3267,11 +3299,11 @@ function drawLights(ctx, toC, scr, s, L) {
         if (e.z > 0.05) { const ep = scr(e); ctx.moveTo(p.x, p.y); ctx.lineTo(ep.x, ep.y); } }
       ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
     const rr = Math.max(12, 0.36 * worldV.fp / q.z);
-    if (sel) { ctx.strokeStyle = C.accent; ctx.lineWidth = 2.5; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+    if (sel) selStroke(ctx, () => ctx.arc(p.x, p.y, rr, 0, Math.PI * 2), 2);
     if (!sel && rr < 20) { ctx.restore(); return; }
     const t = lightLabel(li.l); ctx.font = '600 10.5px "Pretendard Variable", sans-serif'; const tw = ctx.measureText(t).width, lx = p.x + rr * 0.7 + 4, ly = p.y - rr * 0.7;
     ctx.fillStyle = C.sheet; ctx.globalAlpha = 0.85; ctx.fillRect(lx - 3, ly - 8, tw + 6, 16); ctx.globalAlpha = 1;
-    ctx.fillStyle = sel ? C.accent : C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, lx, ly); ctx.restore();
+    ctx.fillStyle = sel ? SEL : C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, lx, ly); ctx.restore();
   });
 }
 function drawHeatLegend(ctx) {
@@ -3289,12 +3321,12 @@ function drawAxis(ctx, toC, scr, s) {
   if (on(ax.a) && on(ax.b)) { const A = s[ax.a], B = s[ax.b], dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz);
     if (L > 0.05) { const u = { x: dx / L, z: dz / L }, n = { x: -u.z, z: u.x }, M = { x: (A.x + B.x) / 2, z: (A.z + B.z) / 2 }, R = Math.max(4.5, L * 2.5), bad = chk.state === 'cross';
       if (chk.want) { const pts = []; for (let i = 0; i <= 28; i++) { const t = i / 28 * Math.PI; pts.push(P({ x: M.x + u.x * R * Math.cos(t) + n.x * chk.want * R * Math.sin(t), z: M.z + u.z * R * Math.cos(t) + n.z * chk.want * R * Math.sin(t) })); }
-        if (pts.every(Boolean)) { ctx.fillStyle = bad ? C.warn : C.ok || '#2FA36B'; ctx.globalAlpha = bad ? 0.16 : 0.15; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; } }
-      ctx.strokeStyle = bad ? C.warn : '#E8A317'; ctx.lineWidth = 2; ctx.setLineDash([7, 5]); ctx.beginPath();
+        if (pts.every(Boolean)) { ctx.fillStyle = bad ? C.warn : SEL; ctx.globalAlpha = bad ? 0.16 : mode === 'top' ? 0.09 : 0.05; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; } }
+      ctx.strokeStyle = bad ? C.warn : 'rgba(255,255,255,.75)'; ctx.lineWidth = bad ? 2 : 1.25; ctx.setLineDash([8, 6]); ctx.beginPath();
       for (let t = -R; t < L + R; t += 0.25) { const p1 = P({ x: A.x + u.x * t, z: A.z + u.z * t }), p2 = P({ x: A.x + u.x * (t + 0.25), z: A.z + u.z * (t + 0.25) }); if (p1 && p2) { ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); } }
       ctx.stroke(); ctx.setLineDash([]);
       const lp = P({ x: B.x + u.x * Math.min(R * 0.6, 2.2), z: B.z + u.z * Math.min(R * 0.6, 2.2) });
-      if (lp) { ctx.font = '600 10.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = bad ? C.warn : '#E8A317';
+      if (lp) { ctx.font = '600 10.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = bad ? C.warn : SEL;
         ctx.fillText(`180° ${ax.a}–${ax.b}${bad ? ' · 넘었어요' : ''}`, lp.x, lp.y - 4); } } }
   // eyelines: where each person looks, from eye height, 1.2 m out
   subjKeys(s).forEach(k => { const sb = s[k], y = headY(s, sb), f = sb.face * DEG, h = P({ x: sb.x + Math.sin(f) * 0.22, z: sb.z + Math.cos(f) * 0.22 }, y), e = P({ x: sb.x + Math.sin(f) * 1.3, z: sb.z + Math.cos(f) * 1.3 }, y);
@@ -3312,8 +3344,8 @@ function drawPaths(ctx, toC, scr) {
     ps.forEach(p => { if (!p) { on = false; return; } on ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); on = true; }); ctx.stroke(); ctx.setLineDash([]);
     const a = ps[ps.length - 1], b = ps[ps.length - 2]; if (a && b) { const t = Math.atan2(a.y - b.y, a.x - b.x); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x - 9 * Math.cos(t - 0.45), a.y - 9 * Math.sin(t - 0.45)); ctx.lineTo(a.x - 9 * Math.cos(t + 0.45), a.y - 9 * Math.sin(t + 0.45)); ctx.closePath(); ctx.fill(); }
     return ps; };
-  const tag = (p, txt, col) => { if (!p) return; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 9.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, p.x, p.y + 0.5); };
-  const cp = line(d.cams, C.accent, [], 2.2); if (cp) { tag(cp[0], 'S', C.accent); tag(cp[cp.length - 1], 'E', '#E8A317'); }
+  const tag = (p, txt, col) => { if (!p) return; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#0D0E0F'; ctx.font = '700 9.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, p.x, p.y + 0.5); };
+  const cp = line(d.cams, C.accent, [], 2.2); if (cp) { tag(cp[0], 'S', C.accent); tag(cp[cp.length - 1], 'E', SEL); }
   for (const k of Object.keys(d.acts)) { const ap = line(d.acts[k], CAST_COL[k], [5, 4], 2); if (ap) { tag(ap[0], 'S', CAST_COL[k]); tag(ap[ap.length - 1], 'E', CAST_COL[k]); } }
 }
 // actor marks: a tape T on the floor where each person starts (and ends, when they walk) — toes on the bar, as the crew lays them. Top view.
@@ -3422,36 +3454,51 @@ function drawCrane(ctx, toC, scr, s, r, g, k) {
 function drawJointDots(ctx, toC, scr, s, k) { const { k: key, o, c } = poseWho(); if (c.who === 'dog' || !s[key]) return; const sk = skeleton(key, o), lie = o.pose === 'lie';
   for (const [j, part] of JOINT_DOTS) { if (lie && part !== 'head' && part !== 'torso') continue; const w = jointWorld(o, sk.J[j]), q = toC(w); if (q.z < 0.15) continue;
     const p = scr(q), on = posePart === part, r = on ? 8 : 6;
-    ctx.lineWidth = 2; ctx.strokeStyle = '#0b0c0e'; ctx.fillStyle = on ? C.accent : '#f4f4f2'; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    if (on) { ctx.strokeStyle = C.accent; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, r + 4, 0, Math.PI * 2); ctx.stroke(); }
+    if (on) { selKnob(ctx, p, r - 1); selStroke(ctx, () => ctx.arc(p.x, p.y, r + 5, 0, Math.PI * 2)); }
+    else { ctx.lineWidth = 1.5; ctx.strokeStyle = SEL; ctx.fillStyle = 'rgba(16,17,19,.7)'; ctx.beginPath(); ctx.arc(p.x, p.y, r - 1, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
     worldHandles.push({ t: 'joint', k: key, part, j, w, p, hit: m => Math.hypot(m.x - p.x, m.y - p.y) < 14 * k ? 0.1 : 99 }); } }
+// pieces that make up the walls and the ground rather than stand in the set
+const propBack = t => t === 'wall' || t === 'floor' || t === 'rug' || !!PROPS[t].flat || !!PROPS[t].wall;
+// how far along the view ray through a point of the picture a piece's box is met (Infinity: missed)
+function rayBox(m, V, o, dm = propDims(o)) { const r = add(add(V.f, V.r, (m.x - V.W / 2) / V.fp), V.u, -(m.y - V.cy) / V.fp), c = Math.cos((o.yaw || 0) * DEG), sn = Math.sin((o.yaw || 0) * DEG), px = V.P.x - o.x, pz = V.P.z - o.z;
+  const O = [px * c - pz * sn, V.P.y, px * sn + pz * c], D = [r.x * c - r.z * sn, r.y, r.x * sn + r.z * c], B = [[-dm.w / 2, dm.w / 2], [0, dm.h], [-dm.d / 2, dm.d / 2]]; let t0 = 0.05, t1 = 1e6;
+  for (let i = 0; i < 3; i++) { if (Math.abs(D[i]) < 1e-9) { if (O[i] < B[i][0] || O[i] > B[i][1]) return Infinity; continue; } let a = (B[i][0] - O[i]) / D[i], b = (B[i][1] - O[i]) / D[i]; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return Infinity; }
+  return t0; }
+// the chosen piece's box: its outline on the floor, and lighter lines up its sides and round its top
+function drawSelBox(ctx, toC, scr, o, dm) { const f = footprint(o), lo = f.map(q => toC({ ...q, y: 0.01 })), hi = f.map(q => toC({ ...q, y: Math.max(dm.h, 0.02) })); if ([...lo, ...hi].some(q => q.z < 0.05)) return; const L = lo.map(scr), H = hi.map(scr);
+  const loop = R => { R.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); };
+  if (dm.h > 0.05) { ctx.save(); ctx.globalAlpha = 0.55; selStroke(ctx, () => { loop(H); L.forEach((p, i) => { ctx.moveTo(p.x, p.y); ctx.lineTo(H[i].x, H[i].y); }); }, 1); ctx.restore(); }
+  selStroke(ctx, () => loop(L)); }
 function drawHandles(ctx, toC, scr, s, SB) {
   worldHandles = []; const k = pad();
   // lights: grab the head to move it on the floor plan (height in the light panel)
   shotLights(s).forEach(l => { const q = toC(l); if (q.z < 0.1) return; const p = scr(q), rr = Math.max(13, 0.3 * worldV.fp / q.z) * k;
     worldHandles.push({ t: 'light', id: l.id, hit: m => Math.hypot(m.x - p.x, m.y - p.y) < rr ? 1 : 99, near: m => Math.hypot(m.x - p.x, m.y - p.y) / rr }); });
-  // furniture and flats: grab the top, the dot in front rotates the selected one
-  state.set.props.forEach(o => { const d = propDims(o), q = toC({ x: o.x, y: d.h, z: o.z }); if (q.z < 0.1) return; const p = scr(q), sel = selObj && selObj.id === o.id;
-    ctx.fillStyle = sel ? C.accent : C.sheet; ctx.strokeStyle = sel ? C.accent : C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, sel ? 6 : 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    worldHandles.push({ t: 'obj', id: o.id, hit: m => Math.hypot(m.x - p.x, m.y - p.y) < 14 * k ? 2 : 99, near: m => Math.hypot(m.x - p.x, m.y - p.y) / (14 * k) });
-    if (sel) { const th = (o.yaw || 0) * DEG, rq = toC({ x: o.x + Math.sin(th) * (d.d / 2 + 0.6), y: 0.02, z: o.z + Math.cos(th) * (d.d / 2 + 0.6) }), cq = toC({ x: o.x, y: 0.02, z: o.z });
-      if (rq.z > 0.1 && cq.z > 0.1) { const rp = scr(rq), cp = scr(cq); ctx.strokeStyle = C.accent; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(cp.x, cp.y); ctx.lineTo(rp.x, rp.y); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = C.sheet; ctx.beginPath(); ctx.arc(rp.x, rp.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // furniture and flats: the body itself is what is pressed. The chosen piece stands in a thin white box, with a knob in front that turns it.
+  // Walls, floors, rugs and window / door flats fill the picture, so they answer only while the set panel is open (or once chosen).
+  const setOpen = paneOn('set');
+  state.set.props.forEach(o => { const sel = selObj && selObj.id === o.id; if (!sel && !setOpen && propBack(o.type)) return;
+    const d = propDims(o), q = toC({ x: o.x, y: d.h, z: o.z }), p = q.z > 0.1 ? scr(q) : null, V = worldV, at = m => p && Math.hypot(m.x - p.x, m.y - p.y) < 14 * k ? 0.5 : rayBox(m, V, o, d);
+    worldHandles.push({ t: 'obj', id: o.id, sel, hit: m => at(m) < 1e6 ? 2 : 99, near: m => 1.2 + Math.min(6, at(m) * 0.02) });
+    if (sel) { drawSelBox(ctx, toC, scr, o, d); const th = (o.yaw || 0) * DEG, rq = toC({ x: o.x + Math.sin(th) * (d.d / 2 + 0.6), y: 0.02, z: o.z + Math.cos(th) * (d.d / 2 + 0.6) }), cq = toC({ x: o.x + Math.sin(th) * d.d / 2, y: 0.02, z: o.z + Math.cos(th) * d.d / 2 });
+      if (rq.z > 0.1 && cq.z > 0.1) { const rp = scr(rq), cp = scr(cq); selStroke(ctx, () => { ctx.moveTo(cp.x, cp.y); ctx.lineTo(rp.x, rp.y); }, 1); selKnob(ctx, rp);
         worldHandles.push({ t: 'objrot', id: o.id, hit: m => Math.hypot(m.x - rp.x, m.y - rp.y) < 12 * k ? 0 : 99, near: m => Math.hypot(m.x - rp.x, m.y - rp.y) / (12 * k) }); } }
   });
   // subjects: body + facing dot
   subjKeys(s).forEach(key => { const sb = s[key], skh = skeleton(key, sb);
     const bq = toC({ x: sb.x, y: skh.top * 0.55, z: sb.z }); if (bq.z < 0.2) return;
     const bp = scr(bq), rr = Math.max(14, (skh.dog ? 0.3 : 0.32 * skh.top / 1.7) * worldV.fp / bq.z);
-    worldHandles.push({ t: 'subj', k: key, hit: p => Math.hypot(p.x - bp.x, (p.y - bp.y) * 0.5) < rr ? 50 : 99, near: p => Math.hypot(p.x - bp.x, (p.y - bp.y) * 0.5) / rr });
-    const th = sb.face * DEG, fq = toC({ x: sb.x + Math.sin(th) * 0.8, y: 0.01, z: sb.z + Math.cos(th) * 0.8 }), gq = toC({ x: sb.x + Math.sin(th) * 0.28, y: 0.01, z: sb.z + Math.cos(th) * 0.28 }); // from the edge of the body, not through it
+    worldHandles.push({ t: 'subj', k: key, x: bp.x, y: bp.y, hit: p => Math.hypot(p.x - bp.x, (p.y - bp.y) * 0.5) < rr ? 50 : 99, near: p => Math.hypot(p.x - bp.x, (p.y - bp.y) * 0.5) / rr });
+    // which way they face: a ring at the feet and a knob to turn them, for the chosen person (for everyone on the plan)
+    const sel = selObj && selObj.kind === 'subj' && selObj.k === key; if (!sel && mode !== 'top') return;
+    if (sel) { const ring = []; for (let i = 0; i <= 28; i++) { const t = i / 28 * Math.PI * 2, q = toC({ x: sb.x + Math.cos(t) * 0.42, y: 0.01, z: sb.z + Math.sin(t) * 0.42 }); if (q.z < 0.1) return; ring.push(scr(q)); } selStroke(ctx, () => ring.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); }
+    const th = sb.face * DEG, fq = toC({ x: sb.x + Math.sin(th) * 0.8, y: 0.01, z: sb.z + Math.cos(th) * 0.8 }), gq = toC({ x: sb.x + Math.sin(th) * 0.42, y: 0.01, z: sb.z + Math.cos(th) * 0.42 }); // from the ring, not through the body
     if (fq.z > 0.1 && gq.z > 0.1) { const a = scr(gq), b = scr(fq);
-      ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = C.sheet; ctx.beginPath(); ctx.arc(b.x, b.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      selStroke(ctx, () => { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }, 1); selKnob(ctx, b, sel ? 6 : 4.5);
       worldHandles.push({ t: 'face', k: key, hit: p => Math.hypot(p.x - b.x, p.y - b.y) < 13 * k ? 0 : 99, near: p => Math.hypot(p.x - b.x, p.y - b.y) / (13 * k) }); }
   });
   // the joints only while 동작 is open: otherwise a press on a person moves the person
-  if (pane === 'person' && view === 'edit' && (inspX ? inspSecShown('person', 'pose') : paneTabSel.person === 'pose')) drawJointDots(ctx, toC, scr, s, k);
+  if (paneOn('person', 'pose')) drawJointDots(ctx, toC, scr, s, k);
   drawSunAndCompass(ctx, toC, scr);
   // crane: a tap on the arm takes it in hand; then the ring at the tip swings it, the arc booms it, the arrow runs a telescopic arm in and out
   const rev = shotRig(s), cg = isCrane(rev.r) && rev.geo && rev.geo.pivot ? rev.geo : null;
@@ -3521,12 +3568,12 @@ function drawFocusPlanes(ctx, toC, scr, s, SB) { const o = optics(s), g = { x: S
   if (isFinite(fd)) seg(fd, '#8B9CFF', 2.5, [], `초점면 ${fmtM(fd)}`); }
 function wLocal(e) { const r = $('#world').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 function groundHit(p, V) {
-  const d = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.H / 2) / V.fp);
+  const d = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.cy) / V.fp);
   if (d.y > -1e-4) return null; const t = -V.P.y / d.y; return t > 0 && t < 400 ? add(V.P, d, t) : null;
 }
-function planeHit(p, V, y) { const d = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.H / 2) / V.fp);
+function planeHit(p, V, y) { const d = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.cy) / V.fp);
   if (Math.abs(d.y) < 1e-4) return null; const t = (y - V.P.y) / d.y; return t > 0 && t < 400 ? add(V.P, d, t) : null; }
-function projW(V, w) { const d = sub3(w, V.P), z = dot(d, V.f); return { x: V.W / 2 + dot(d, V.r) / z * V.fp, y: V.H / 2 - dot(d, V.u) / z * V.fp }; }
+function projW(V, w) { const d = sub3(w, V.P), z = dot(d, V.f); return { x: V.W / 2 + dot(d, V.r) / z * V.fp, y: V.cy - dot(d, V.u) / z * V.fp }; }
 let placing = null;
 function footprint(o) { const dm = propDims(o), c = Math.cos((o.yaw || 0) * DEG), sn = Math.sin((o.yaw || 0) * DEG), hw = dm.w / 2, hd = dm.d / 2;
   return [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([x, z]) => ({ x: o.x + x * c + z * sn, z: o.z - x * sn + z * c })); }
@@ -3590,7 +3637,10 @@ function syncCrane() {
 // phones: the panel sheet sits over the bottom of the 3D view; how much of the view it covers lifts the small monitor above it
 function syncSheetCover() { const app = $('#app'), d = $('#drawer'), st = $('#stage'); if (!app || !d || !st) return;
   const cov = d.hidden || !app.classList.contains('docked') ? 0 : Math.max(0, st.getBoundingClientRect().bottom - d.getBoundingClientRect().top);
-  app.style.setProperty('--sheetcov', Math.round(cov) + 'px'); }
+  app.style.setProperty('--sheetcov', Math.round(cov) + 'px'); coverTo(cov); }
+let covRaf = 0, covEnd = 0;
+function coverTo(c) { if (Math.abs(c - covEnd) < 1) return; covEnd = c; cancelAnimationFrame(covRaf); const a = viewCov, t0 = performance.now(), ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 240;
+  const step = t => { const k = ms ? Math.min(1, (t - t0) / ms) : 1; viewCov = a + (c - a) * (1 - Math.pow(1 - k, 3)); if (worldV) drawWorld(); if (k < 1) covRaf = requestAnimationFrame(step); }; covRaf = requestAnimationFrame(step); }
 if (window.ResizeObserver) { const ro = new ResizeObserver(syncSheetCover); ['#drawer', '#stage'].forEach(q => $(q) && ro.observe($(q))); }
 new MutationObserver(syncSheetCover).observe($('#drawer'), { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
 new MutationObserver(syncSheetCover).observe($('#app'), { attributes: true, attributeFilter: ['class'] });
@@ -3708,7 +3758,7 @@ function drawSunAndCompass(ctx, toC, scr) {
   if (qs.z < 0.2) return; const ps = scr(qs), r = 13 * pad(), sel = selObj && selObj.id === 'SUN';
   ctx.save(); ctx.strokeStyle = up ? 'rgba(255,200,90,.7)' : 'rgba(160,170,190,.6)'; ctx.setLineDash([4, 5]); ctx.lineWidth = 1.5; ctx.beginPath(); const qt = toC(T); if (qt.z > 0.05) { const pt = scr(qt); ctx.moveTo(pt.x, pt.y); ctx.lineTo(ps.x, ps.y); } ctx.stroke(); ctx.setLineDash([]);
   ctx.strokeStyle = up ? '#FFC24A' : '#9AA5B8'; ctx.lineWidth = 2.2; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ctx.moveTo(ps.x + Math.cos(a) * (r + 3), ps.y + Math.sin(a) * (r + 3)); ctx.lineTo(ps.x + Math.cos(a) * (r + 8), ps.y + Math.sin(a) * (r + 8)); } ctx.stroke();
-  ctx.fillStyle = up ? '#FFC24A' : '#9AA5B8'; ctx.beginPath(); ctx.arc(ps.x, ps.y, r, 0, Math.PI * 2); ctx.fill(); if (sel) { ctx.strokeStyle = C.accent; ctx.lineWidth = 3; ctx.stroke(); }
+  ctx.fillStyle = up ? '#FFC24A' : '#9AA5B8'; ctx.beginPath(); ctx.arc(ps.x, ps.y, r, 0, Math.PI * 2); ctx.fill(); if (sel) { ctx.strokeStyle = SEL; ctx.lineWidth = 2.5; ctx.stroke(); }
   if (sel) { const t = `${hhmm(sn.hour)} · ${up ? '고도 ' + fmt(se.el, 0) + '°' : '해 짐'}`; ctx.font = '600 11px "Pretendard Variable", sans-serif'; const tw = ctx.measureText(t).width;
   ctx.fillStyle = 'rgba(17,21,27,.7)'; ctx.fillRect(ps.x - tw / 2 - 6, ps.y + r + 10, tw + 12, 18); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, ps.x, ps.y + r + 19); } ctx.restore();
   worldHandles.push({ t: 'sun', hit: m => Math.hypot(m.x - ps.x, m.y - ps.y) < r + 10 ? 0.5 : 99 }); }
@@ -3774,6 +3824,7 @@ wcv.addEventListener('pointerdown', e => {
   else if (best && best.t === 'face') wDrag = { t: 'face', k: best.k, V };
   else if (best && best.t === 'joint') { const sb = s[best.k], th = sb.face * DEG, a = projW(V, best.w), b = projW(V, { x: best.w.x + Math.cos(th) * 0.1, y: best.w.y, z: best.w.z - Math.sin(th) * 0.1 });
     posePart = best.part; poseSig = ''; wDrag = { t: 'joint', k: best.k, part: best.part, j: best.j, w0: best.w, base, V, side: Math.sign(b.x - a.x) || 1, v0: poseVals(sb, best.part) }; syncPose(); }
+  else if (best && best.t === 'obj' && !best.sel) wDrag = { t: mode === 'top' ? 'pan' : 'orbit', tap: best.id, base, v0: { ...viewer }, V }; // a tap chooses the piece; a drag that starts on it turns the view
   else if (best && (best.t === 'light' || best.t === 'obj')) { const o = findObj(best.id), g = groundHit(p, V);
     selObj = { id: best.id, kind: best.t === 'light' ? 'light' : 'prop' }; syncSet();
     wDrag = { t: 'objmove', id: best.id, V, off: g ? { x: o.x - g.x, z: o.z - g.z } : { x: 0, z: 0 } }; }
@@ -3826,7 +3877,7 @@ function jointDrag(s, d, p, e) { const sb = s[d.k]; if (!sb) return; const part 
   const put = (i, v) => poseSet(sb, part, i, Math.round(clamp(v, rows[i][2], rows[i][3])));
   if (!limbPart(part)) { put(0, d.v0[0] + dx * 0.4 * d.side); put(1, d.v0[1] + (part === 'head' ? -dy : dy) * 0.4); return; }
   // a hand or a foot follows the pointer on the plane through where it was, facing the view
-  const V = d.V, ray = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.H / 2) / V.fp), den = dot(ray, V.f); if (Math.abs(den) < 1e-6) return;
+  const V = d.V, ray = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.cy) / V.fp), den = dot(ray, V.f); if (Math.abs(den) < 1e-6) return;
   const t = dot(sub3(d.w0, V.P), V.f) / den; if (!(t > 0)) return; const w = add(V.P, ray, t), th = sb.face * DEG, fw = { x: Math.sin(th), z: Math.cos(th) }, rg = { x: Math.cos(th), z: -Math.sin(th) };
   const ex = w.x - sb.x, ez = w.z - sb.z, T = [ex * rg.x + ez * rg.z, w.y, ex * fw.x + ez * fw.z], sk = skeleton(d.k, sb);
   const v = rigReach(sk.J, sb.pose || 'stand', sb.rig || {}, part[0], part[1], T); v.forEach((x, i) => put(i, x)); }
@@ -3850,9 +3901,18 @@ function tweenViewer(to, ms = 460) {
     renderWorld(); if (t < 1) tw = requestAnimationFrame(step); };
   tw = requestAnimationFrame(step);
 }
+// The opening 3D view: from behind the camera and to one side, a little above, close enough that the camera and everyone it films just fill the picture.
+// The camera and the people are measured as bodies, not points, and are kept out from under the row of buttons and the small monitor at the top.
 function fitViewer(instant) {
-  const s = cur(), { c, r3 } = framePts(s, false), st = wsz || sizeWorld(), k = Math.min(st.W, st.H) / Math.max(st.W, st.H * 0.8) * Math.tan(30 * DEG);
-  const to = { tx: c.x, ty: Math.max(0.9, c.y), tz: c.z, el: 8, az: s.cam.pan + 180 + 35, dist: (r3 * 0.8 + 0.4) / k, fov: 30 };
+  const s = cur(), { c } = framePts(s, false), st = wsz || sizeWorld(), tall = st.H > st.W * 1.05, el = tall ? 20 : 14, az = s.cam.pan + 180 + (tall ? 46 : 42), fov = 30;
+  const pts = [], body = (x, z, y0, y1, r) => { for (const [a, b] of [[-r, -r], [r, -r], [r, r], [-r, r]]) pts.push({ x: x + a, y: y0, z: z + b }, { x: x + a, y: y1, z: z + b }); };
+  body(s.cam.x, s.cam.z, s.cam.y * 0.5, s.cam.y + 0.2, 0.35); subjKeys(s).forEach(k => body(s[k].x, s[k].z, 0, skeleton(k, s[k]).top, 0.3));
+  const fp = Math.max(st.W, st.H * 0.8) / 2 / Math.tan(fov * DEG), x1 = st.W / 2 * 0.9, top = st.H / 2 - (tall ? 104 : st.H * 0.12), low = -st.H / 2 * 0.88, T = { x: c.x, y: 1, z: c.z }; let d = 6;
+  for (let i = 0; i < 14; i++) { const e = el * DEG, a = az * DEG, P = { x: T.x + d * Math.cos(e) * Math.sin(a), y: T.y + d * Math.sin(e), z: T.z + d * Math.cos(e) * Math.cos(a) }, la = lookAngles(P, T), B = basis(P, la.pan, la.tilt, 0);
+    let l = 1e9, r = -1e9, lo = 1e9, hi = -1e9, near = 1e9; for (const p of pts) { const q = sub3(p, P), z = Math.max(0.3, dot(q, B.f)), x = dot(q, B.r) / z * fp, y = dot(q, B.u) / z * fp; near = Math.min(near, dot(q, B.f)); l = Math.min(l, x); r = Math.max(r, x); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    const k = Math.max((r - l) / (2 * x1), (hi - lo) / (top - low)); d = clamp(d * clamp(near < 0.6 ? 1.4 : k, 0.7, 1.4), 2.4, 120);
+    const mx = (l + r) / 2 * d / fp, my = ((lo + hi) / 2 - (top + low) / 2) * d / fp; T.x += B.rh.x * mx * 0.8; T.z += B.rh.z * mx * 0.8; T.y = clamp(T.y + my * 0.8, -1.5, 4); }
+  const to = { tx: +T.x.toFixed(3), ty: +T.y.toFixed(3), tz: +T.z.toFixed(3), el, az, dist: +d.toFixed(3), fov };
   if (instant) { Object.assign(viewer, to); renderWorld(); } else tweenViewer(to);
 }
 // top view: straight down with a long lens so the floor plan reads nearly to scale
@@ -3986,28 +4046,36 @@ $('#kfSeg').addEventListener('click', e => { const b = e.target.closest('[data-k
 $('#playBtn').onclick = () => playShot();
 $('#kfAdd').onclick = () => { const s = cur(); if (!s.end) s.end = autoEnd(s, s.move) || endFrom(s); setKf('end'); changed(true, true); toast('끝 위치를 만들었어요 — [끝]에서 인물을 옮기고 ▶로 확인하세요'); };
 /* ---------- monitor ---------- */
+// upright phone, from the top: the view switch, one line of readouts, the picture, and the control band (pad · guide buttons · height). With a
+// sheet open the band is gone, and the picture goes up only as far as the sheet makes it
+function sizeViewPhone(st, cv, dh, asp, dpr) {
+  const box = $('#vfbox'), pro = isPro(), sh = st.clientHeight, mw = st.clientWidth, top = 52 + (pro ? 38 : 26), foot = pro ? 24 : 0; // foot: the second line of 프로
+  const pad = Math.round(clamp(sh - top - foot - mw / asp - 32, 104, 132)), band = pad + 24, fit = b => Math.min(mw / asp, Math.max(50, sh - top - foot - b));
+  const H0 = fit(band), rest = top + (sh - top - foot - band - H0) / 2, H = Math.floor(dh ? fit(dh + 8) : H0), W = Math.floor(Math.max(80, H * asp)), y = dh ? Math.max(top, Math.min(rest, sh - dh - 8 - foot - H)) : rest;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; box.style.width = W + 'px'; st.style.paddingBottom = '';
+  box.style.transform = `translateY(${Math.round(y - (sh - H) / 2)}px)`; $('#movePad').style.setProperty('--pad', pad + 'px');
+  const vt = $('.vfbox .vf-tools'); vt.classList.remove('edge'); vt.style.right = ''; vt.style.top = Math.round(sh - 12 - pad - y + (pad - vt.offsetHeight) / 2) + 'px';
+  return { W, H, dpr };
+}
 function sizeView() {
   const st = $('#vf'), cv = $('#view'), asp = aspectV(), dpr = devicePixelRatio || 1;
-  // phone: full width, with room for the move pad underneath.
   // with a panel open on a phone, the monitor moves into the space the panel leaves, so lens and exposure changes show at once
   const dr = $('#drawer'), dock = phone.matches && !dr.hidden, dh = dock ? Math.max(0, st.getBoundingClientRect().bottom - dr.getBoundingClientRect().top) : 0; // what the sheet covers
   $('#app').classList.toggle('mondock', dock); // not 'dock': that is the floating window's class (.dock is position:fixed)
+  if (phone.matches) return sizeViewPhone(st, cv, dh, asp, dpr);
   // the frame is as large as the stage allows at the shot's aspect ratio; the controls float over the edges
   // the readouts (shot, lens, focus, depth of field…) run in a strip above and one below the picture, never on it: keep room for both
   const hudH = 25 + 19; // status line above + readout line below
   // the quick shot row sits under the picture, never on it: the picture gives up the room it takes
   const qb = $('#quickBar'), qbH = qb && !qb.hidden ? qb.offsetHeight + 10 : 0; st.style.paddingBottom = qbH ? qbH + 'px' : '';
-  const maxW = st.clientWidth - (phone.matches ? 0 : 16), maxH = (dock ? st.clientHeight - dh - 12 : st.clientHeight - (phone.matches ? 150 : 16)) - hudH - qbH;
+  const maxW = st.clientWidth - 16, maxH = st.clientHeight - 16 - hudH - qbH;
   // with false colour on, keep a gutter on each side wide enough for its key, so the key never sits on the picture
-  const fcPad = showFC && !phone.matches && !dock ? 2 * 84 : 0;
+  const fcPad = showFC ? 2 * 84 : 0;
   let W = Math.min(maxW, st.clientWidth - fcPad), H = W / asp; if (H > maxH) { H = maxH; W = H * asp; }
   const lift = (19 - 25) / 2; // a taller line above than below: shift so the picture stays centred between them
     W = Math.floor(Math.max(80, W)); H = Math.floor(Math.max(50, H));
   cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; $('#vfbox').style.width = W + 'px';
-  // the picture stays where it is unless the sheet would cover its foot: then it goes up just that much
-  const box = $('#vfbox'); let tf = `translateY(${-lift}px)`; box.style.transform = tf;
-  if (dh) { const over = Math.ceil(cv.getBoundingClientRect().bottom - dr.getBoundingClientRect().top); if (over > 0) box.style.transform = tf = `translateY(${-lift - over}px)`; }
-  box.dataset.t = tf;
+  $('#vfbox').style.transform = `translateY(${-lift}px)`;
   return { W, H, dpr };
 }
 let vsz = null, hudForms = null;
@@ -4019,11 +4087,13 @@ function drawMonitor() {
   const sz = autoSize(s, o), an = autoAngle(s), n = String(state.sel + 1).padStart(2, '0');
   // status line above the picture, as on a camera monitor
   const mf = (k, v) => `<span class="mf"><i>${k}</i><b>${v}</b></span>`, sg = (v, w) => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(1).padStart(w, '0');
-  // 간편 모드: what the shot is (size, lens by name, angle, height, length) instead of exposure numbers
+  // 간편 모드: what the shot is (size, lens, angle, height, length) as plain values in one row, instead of exposure numbers
   const fName = (F_PRESETS.find(([f]) => Math.abs(f - o.eq) < 1.5) || [0, ''])[1];
   $('#hudTop').innerHTML = isPro() ? mf('FPS', fpsNow().toFixed(3)) + mf('SHUTTER', fmt(s.shutter ?? 180, 1)) + mf('IRIS', stopTxt(s.N)) + mf(isoInfo().ei ? 'EI' : 'ISO', s.iso ?? 800)
     + mf('ND', ((s.nd || 0) * 0.3).toFixed(1)) + mf('WB', `${s.wb || 5600} K`) + `<span class="mcam">S${n}</span>`
-    : mf('샷', sz ? SIZES[sz].ko : '—') + mf('렌즈', `${Math.round(o.eq)}mm${fName ? ' ' + fName : ''}`) + mf('앵글', an.ko) + mf('높이', fmt(s.cam.y, 2) + 'm') + mf('길이', s.dur + '초') + `<span class="mcam">S${n}</span>`;
+    : o.tooClose ? `<span class="mf warn"><b>너무 가까워서 초점이 안 맞아요</b></span><span class="mf warn"><i>최소</i><b>${fmtM(o.mod)}</b></span>`
+    : axisOf().show && axisCheck(s).state === 'cross' ? '<span class="mf warn"><b>가상선을 넘었어요</b></span>'
+    : [sz ? SIZES[sz].ko : '—', `${fmt(s.f, s.f < 20 ? 1 : 0)}mm${fName ? `<em> ${fName}</em>` : ''}`, an.ko, `<i>높이</i>${fmt(s.cam.y, 2)}m`, s.dur + '초'].map(v => `<span class="mf"><b>${v}</b></span>`).join('');
   // under the picture: framing, focus, camera angles
   // each readout in a long and shorter forms; placeHud uses the longest that fits the width
   const lens = `${sz || '—'} · ${fmt(s.f, s.f < 20 ? 1 : 0)}mm`, dutch = an.dutch ? ' · DUTCH' : '', cross = axisOf().show && axisCheck(s).state === 'cross';
@@ -4032,10 +4102,8 @@ function drawMonitor() {
   if (axisOf().show) drawEyelines(ctx, vsz.W, vsz.H, s, o);
   { const af = `${s.focus === 'M' ? 'MF' : 'AF ' + afKey(s)} ${fmtM(o.fd)}`, dof = `${fmtM(o.near)}–${fmtM(o.far)}`, bad = `초점 불가 · 최소 ${fmtM(o.mod)}`;
     hudForms.I = o.tooClose ? [`초점 불가 · ${fmtM(o.want)} < 최소 ${fmtM(o.mod)}`, bad, bad] : [`${af} · 심도 ${dof}`, `${af} · ${dof}`, `심도 ${dof}`]; }
-  // phone 간편: the line under the picture keeps the shot and lens; focus range and angles are 프로 numbers
-  if (document.documentElement.classList.contains('lite')) { if (!o.tooClose) hudForms.I = ['', '', '']; hudForms.B = ['', '', '']; }
   $('#monInfo').classList.toggle('warn', o.tooClose);
-  drawSurround(s, o); placeVfTools(); placeKfBar(); placeLegend(); placeHud();
+  drawSurround(s, o); placeVfTools(); placeLegend(); placeHud();
 }
 // like a camera monitor, the lines run across the whole monitor, not just the picture: each stretches from the stage edge (or whatever
 // floats at its height — the view switch, the keys, the guide buttons) on one side to the same on the other. A status line still too
@@ -4050,14 +4118,7 @@ function placeHud() { const v = $('#view').getBoundingClientRect(), st = $('#vf'
   top.classList.remove('tight'); if (top.scrollWidth > top.clientWidth + 1) top.classList.add('tight');
   if (hudForms) { const bot = $('.vfbox .hud.b'), cut = () => [...bot.children].some(c => c.scrollWidth > c.clientWidth + 1);
     for (let i = 0; i < 3; i++) { $('#hudL').textContent = hudForms.L[i]; $('#monInfo').textContent = hudForms.I[i]; $('#hudB').textContent = hudForms.B[i];
-      if (hudForms.cross) $('#hudL').insertAdjacentHTML('beforeend', '<span class="hudwarn">가상선을 넘었어요</span>'); if (!cut()) break; } }
-  // upright phones: the keys sit under the picture; when the readouts would reach them, move the picture up (not under the top chips)
-  if (phone.matches && !pad.hidden) { const box = $('#vfbox'), base = box.dataset.t || ''; box.style.transform = base;
-    const hb = $('.vfbox .hud.b').getBoundingClientRect(), p = pad.getBoundingClientRect(), st = $('#vf').getBoundingClientRect(), top = box.getBoundingClientRect().top;
-    const over = hb.bottom + 6 - p.top, room = top - 25 - (st.top + 84); /* 25: the status line above the picture */ if (over > 0 && room > 0) box.style.transform = `${base} translateY(${-Math.min(over, room)}px)`; } }
-// upright phones: the start/end bar takes the free left end of the guide-button row under the picture
-function placeKfBar() { const bar = $('#kfBar'); if (!phone.matches || mode !== 'mon') { bar.style.top = ''; return; }
-  const vt = $('.vfbox .vf-tools').getBoundingClientRect(), st = $('#vf').getBoundingClientRect(); bar.style.top = Math.round(vt.top - st.top + (vt.height - bar.offsetHeight) / 2) + 'px'; }
+      if (hudForms.cross) $('#hudL').insertAdjacentHTML('beforeend', '<span class="hudwarn">가상선을 넘었어요</span>'); if (!cut()) break; } } }
 // surround view, as on a cine monitor: the stage around the frame shows, dimmed, what lies just outside it, so the monitor fills the screen.
 // Rendered at half resolution through a sensor stretched to the stage, with the same focal length, so the frame sits exactly in its middle.
 function drawSurround(s, o) {
@@ -4084,7 +4145,7 @@ function drawPip() {
   $('#camBar').style.maxWidth = Math.max(120, st.clientWidth - W - 34) + 'px';
   const ctx = cv.getContext('2d'), s = cur(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   renderShot(ctx, W, H, s, { labels: false, move: false, lit: state.lit !== false, blur: state.blur, slot: 'pip' });
-  if (document.documentElement.classList.contains('lite')) { ctx.fillStyle = 'rgba(13,14,15,.82)'; ctx.fillRect(0, H - 20, W, 20); ctx.fillStyle = '#ECEDEE'; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('찍히는 화면', 8, H - 9.5); }
+  if (document.documentElement.classList.contains('lite')) { const g = ctx.createLinearGradient(0, H - 34, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.72)'); ctx.fillStyle = g; ctx.fillRect(0, H - 34, W, 34); ctx.fillStyle = '#fff'; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('찍히는 화면', 8, H - 11); }
   cv.classList.toggle('bad', optics(s).tooClose);
 }
 $('#pip').onclick = () => setMode('mon');
@@ -4204,7 +4265,7 @@ function placeLegend() { const lg = $('#fcLegend'); if (lg.hidden) return;
   lg.style.right = ''; lg.style.top = ($('#modeSeg').getBoundingClientRect().bottom - st.top + 4) + 'px'; lg.style.left = Math.max(6, (gut - lg.offsetWidth) / 2) + 'px'; }
 // 3×3 / false-colour buttons: in the right pillarbox when it is wide enough, so they never cover the composition; otherwise small and
 // see-through on the frame's edge. Upright phones keep them in the row under the picture.
-function placeVfTools() { const vt = $('.vfbox .vf-tools'); if (phone.matches) { vt.style.right = ''; vt.classList.remove('edge'); return; }
+function placeVfTools() { const vt = $('.vfbox .vf-tools'); if (phone.matches) return; // sizeViewPhone has placed them
   const st = $('#vf').getBoundingClientRect(), fr = $('#view').getBoundingClientRect(), gut = st.right - fr.right, w = 46;
   if (gut >= w + 10) { vt.classList.remove('edge'); vt.style.right = -Math.round((gut + w) / 2) + 'px';
     const si = $('#stageInfo').getBoundingClientRect(); vt.style.top = Math.max(6, si.height && si.right > fr.right ? si.bottom - fr.top + 6 : 6) + 'px'; } // below the shot chips when they share the corner
@@ -4230,8 +4291,6 @@ $('#fRange').addEventListener('input', e => { lensView(); setF(roundF(r2f(+e.tar
 $('#fRange').addEventListener('change', () => { keepDone(); changed(true); });
 $('#ticks').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { lensView(); setF(+b.dataset.f); keepDone(); changed(true); } });
 // 간편 모드: no lens kits, just a handful of views by name (full-frame focal lengths)
-$('#fPresets').innerHTML = F_PRESETS.map(([f, n]) => `<button data-f="${f}" aria-label="${n} ${f}mm"><b>${f}</b><small>${n}</small></button>`).join('');
-$('#fPresets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { lensView(); setF(roundF(kitF(+b.dataset.f * imageArea().iw / imageArea({ w: 36, h: 24 }).iw))); keepDone(); changed(true); } });
 $('#keepSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.keepSize = b.dataset.keep === '1'; keepMsg = null; changed(true); });
 // distance from the subject to the wall behind it along the camera's heading (the background it is shot against); outdoors it is far away
 function bgDistance(s, sb) {
@@ -4693,11 +4752,13 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
   $('#fOut').textContent = `${fmt(s.f, s.f < 10 ? 2 : s.f < 100 ? 1 : 0).replace(/\.0+$/, '')}mm`;
   { const fl = [...document.querySelectorAll('#ticks button')].map(b => +b.dataset.f).filter(x => x > 0), kt = KIT();
     $('#fRange').min = kt.id === 'free' || !fl.length ? 0 : f2r(fl[0]); $('#fRange').max = kt.id === 'free' || !fl.length ? 1000 : f2r(fl[fl.length - 1]);
-    $('#fRange').dataset.marks = JSON.stringify(fl.map(x => [f2r(x), String(x)])); $('#fRange').dataset.span = kt.id === 'free' ? 3.4 : Math.max(1.2, fl.length / 4.5); }
+    // 간편 engraves the six usual views with their names (as this sensor and this lens set give them); 프로 every length of the set
+    const eq = imageArea().iw / imageArea({ w: 36, h: 24 }).iw, named = isPro() ? [] : F_PRESETS.map(([f, n]) => [roundF(kitF(f * eq)), n]).filter(([f], i, a) => a.findIndex(x => x[0] === f) === i);
+    $('#fRange').dataset.marks = JSON.stringify(isPro() ? fl.map(x => [f2r(x), String(x)]) : named.map(([f, n]) => [f2r(f), String(f), n]));
+    $('#fRange').dataset.span = !isPro() ? 2.4 : kt.id === 'free' ? 3.4 : Math.max(1.2, fl.length / 4.5); }
   $('#fRange').value = f2r(s.f);
   $('#eqOut').textContent = `35mm 환산 ${Math.round(o.eq)}mm · 수평 ${fmt(o.hf / DEG)}°${state.squeeze > 1 ? ` · 스퀴즈 ${state.squeeze}x` : ''}`;
   document.querySelectorAll('#ticks button').forEach(b => b.setAttribute('aria-pressed', Math.abs(+b.dataset.f - s.f) < 0.01));
-  document.querySelectorAll('#fPresets button').forEach(b => b.setAttribute('aria-pressed', Math.abs(+b.dataset.f - o.eq) < 1.5));
   document.querySelectorAll('#keepSeg button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.keep === '1') === (state.keepSize === true)));
   const st = stopsFor(s), nv = thirdOfN(st, s.N); $('#nRange').max = (st.length - 1) * 3; $('#nRange').value = nv; $('#nOut').textContent = stopTxt(s.N);
   $('#nRange').dataset.marks = JSON.stringify(st.map((x, i) => [i * 3, String(x)])); $('#nRange').dataset.span = Math.max(1.2, st.length / 4);
@@ -4980,15 +5041,17 @@ $('#bKind').addEventListener('click', e => { const b = e.target.closest('button'
 if (window.Sortable) Sortable.create($('#board'), { animation: 150, handle: '.bgrip', draggable: '.brow', ghostClass: 'sortable-ghost',
   onEnd(ev) { if (ev.oldIndex === ev.newIndex) return; const order = [...$('#board').querySelectorAll('.brow')].map(el => el.dataset.id), id = cur().id;
     state.shots.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)); state.sel = state.shots.findIndex(x => x.id === id); save(); histCommit(); buildStrip(); buildBoard(); } });
-// one menu for everything that leaves the app: copy, CSV, print, link, files, plus help and reset
-function xMenu(open = $('#xMenu').hidden) { if (open) { if (typeof appMenu === 'function' && !$('#appMenu').hidden) appMenu(false); if (play) stopPlay(); kfReset(); syncKfBar(); } $('#xMenu').hidden = !open; $('#exportBtn').setAttribute('aria-expanded', open); if (!open) $('#copyFallback').hidden = true; }
+// 더 보기 in a menu (간편): the less used rows open in place under it
+function menuMore(b, on = b.getAttribute('aria-expanded') !== 'true') { b.setAttribute('aria-expanded', on); $('#' + b.getAttribute('aria-controls')).classList.toggle('open', on); }
+// one menu for everything that leaves the app: copy, CSV, print, link, files
+function xMenu(open = $('#xMenu').hidden) { if (open) { if (typeof appMenu === 'function' && !$('#appMenu').hidden) appMenu(false); if (play) stopPlay(); kfReset(); syncKfBar(); menuMore($('#xMore'), false); } $('#xMenu').hidden = !open; $('#exportBtn').setAttribute('aria-expanded', open); if (!open) $('#copyFallback').hidden = true; }
 $('#exportBtn').onclick = e => { e.stopPropagation(); xMenu(); };
-$('#xMenu').addEventListener('click', e => { if (e.target.closest('button') && !['resetBtn'].includes(e.target.closest('button').id)) setTimeout(() => { if ($('#copyFallback').hidden) xMenu(false); }, 0); });
+$('#xMenu').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.id === 'xMore') menuMore(b); else if (b) setTimeout(() => { if ($('#copyFallback').hidden) xMenu(false); }, 0); });
 document.addEventListener('pointerdown', e => { if (!$('#xMenu').hidden && !e.target.closest('#xMenu,#exportBtn')) xMenu(false); });
 // app menu: mode, tutorial, focus practice, calculators and key help (moved out of the export menu, which keeps only export)
-function appMenu(open = $('#appMenu').hidden) { $('#appMenu').hidden = !open; $('#appMenuBtn').setAttribute('aria-expanded', open); if (open) { xMenu(false); const r = $('#appMenuBtn').getBoundingClientRect(); Object.assign($('#appMenu').style, { left: Math.round(r.left) + 'px', right: 'auto' }); } }
+function appMenu(open = $('#appMenu').hidden) { $('#appMenu').hidden = !open; $('#appMenuBtn').setAttribute('aria-expanded', open); if (open) { xMenu(false); menuMore($('#appMore'), false); const r = $('#appMenuBtn').getBoundingClientRect(); Object.assign($('#appMenu').style, { left: Math.max(8, Math.round(r.left)) + 'px', right: 'auto' }); } }
 $('#appMenuBtn').onclick = () => appMenu();
-$('#appMenu').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.id !== 'resetBtn') setTimeout(() => appMenu(false), 0); });
+$('#appMenu').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.id === 'appMore') menuMore(b); else if (b && b.id !== 'resetBtn') setTimeout(() => appMenu(false), 0); });
 $('#appHome').onclick = () => $('#homeBtn').click(); $('#appScout').onclick = () => { appMenu(false); $('#scoutOpen').click(); };
 document.addEventListener('pointerdown', e => { if (!$('#appMenu').hidden && !e.target.closest('#appMenu,#appMenuBtn')) appMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#appMenu').hidden) { e.stopPropagation(); appMenu(false); $('#appMenuBtn').focus(); } }, true);
@@ -5719,11 +5782,11 @@ function cmdItems() { const out = [], add = it => { try { if (!it.on || it.on())
   add({ id: 'shot:next', group: 'shot', name: '다음 샷', words: '뒤 샷', on: () => state.sel < state.shots.length - 1, run: () => select(state.sel + 1) });
   add({ id: 'shot:photo', group: 'shot', name: '사진으로 구도', on: edit ? undefined : () => false, run: click('#photoIn') });
   // export menu and app menu
-  const menu = (root, group) => root && root.querySelectorAll('button').forEach(b => { const id = b.id || (b.dataset.engtab ? 'calc' : ''); if (!id || id === 'uiModeBtn' || id === 'appSearch' || !cmdUsable(b, root)) return;
+  const menu = (root, group) => root && root.querySelectorAll('button').forEach(b => { const id = b.id || (b.dataset.engtab ? 'calc' : ''); if (!id || ['uiModeBtn', 'appSearch', 'appMore', 'xMore'].includes(id) || !cmdUsable(b, root)) return;
     const g = ['resetBtn', 'updBtn'].includes(id) ? 'settings' : group, k = id === 'keysBtn' ? '?' : undefined;
     const name = id === 'resetBtn' ? '처음부터 새로 시작' : cmdLabel(b).replace(/\s*\(\?\)$/, '');
     // reset asks to be pressed twice (inside ☰) and copy can fall back to a text box (inside 내보내기): their menu opens first
-    const run = id === 'resetBtn' ? () => { appMenu(true); b.click(); b.focus(); } : id === 'copyBtn' ? () => { xMenu(true); b.click(); setTimeout(() => { if ($('#copyFallback').hidden) xMenu(false); }, 400); } : () => b.click();
+    const run = id === 'resetBtn' ? () => { appMenu(true); menuMore($('#appMore'), true); b.click(); b.focus(); } : id === 'copyBtn' ? () => { xMenu(true); b.click(); setTimeout(() => { if ($('#copyFallback').hidden) xMenu(false); }, 400); } : () => b.click();
     add({ id: 'btn:' + id, group: g, name, key: k, run }); });
   menu($('#xMenu'), 'export'); menu($('#appMenu'), 'settings');
   add({ id: 'btn:uiModeBtn', group: 'settings', name: pro ? '간편 모드로 바꾸기' : '프로 모드로 바꾸기', words: '간편 프로 모드', run: click('#uiModeBtn') });
@@ -5867,7 +5930,7 @@ function lessons() { const touch = coarse.matches, pro = isPro(), CLOSE = () => 
     { id: 'c4', t: '샷 2 · 투샷', steps: [
       { t: '샷 추가', p: '「＋ 샷」을 눌러 다음 컷을 만들어요.' + (touch ? '' : ' (N)'), el: '#addBtn', go: () => { CLOSE(); if (mode !== '3d') setMode('3d'); }, test: q => state.shots.length > q.shots },
       { t: '모니터로', p: '「모니터」를 눌러요.', el: '#modeSeg [data-mode="mon"]', test: () => mode === 'mon' },
-      touch ? { t: '이동 키', p: '「앞」 키를 누르고 있어 인물에게 다가가요.', el: '#movePad', go: TMON, test: q => lessonSnap().cam !== q.cam }
+      touch ? { t: '이동 패드', p: '「이동」 패드의 위쪽을 누르고 있어 인물에게 다가가요.', el: '#movePad', go: TMON, test: q => lessonSnap().cam !== q.cam }
         : { t: '키보드 이동', p: 'W를 누르고 있어 인물에게 다가가요. (S 뒤 · A D 좌우 · Q E 위아래)', el: '#vfbox', go: TMON, test: q => lessonSnap().cam !== q.cam },
       { t: '표준 렌즈', p: touch ? '모니터를 두 손가락으로 벌리거나 오므려 50mm 근처로 맞춰요.' : 'Z · X로 렌즈를 50mm 근처로 맞춰요.', el: '#hudTop', go: TMON, test: () => eqNow() >= 40 && eqNow() <= 62 },
       { t: '미디엄', p: '다가가거나 물러나서 샷 정보가 MS가 되게 해요.', el: '#stageInfo', go: TMON, test: () => ['MS', 'MLS', 'MCU'].includes(sizeNow()) },
@@ -5879,7 +5942,7 @@ function lessons() { const touch = coarse.matches, pro = isPro(), CLOSE = () => 
     { id: 'c5', t: '샷 3 · 로우 클로즈업', steps: [
       { t: '샷 추가', p: '「＋ 샷」으로 세 번째 컷을 만들어요.', el: '#addBtn', go: CLOSE, test: q => state.shots.length > q.shots },
       { t: '망원 렌즈', p: touch ? '모니터에서 두 손가락을 벌려 85mm 이상으로 좁혀요.' : 'X를 눌러 85mm 이상으로 좁혀요.', el: '#hudTop', go: TMON, test: () => eqNow() >= 70 },
-      { t: '카메라 낮추기', p: touch ? '붐 ↓ 키로 카메라를 허리 아래로 내려요.' : 'Q 키로 카메라를 허리 아래로 내려요.', el: touch ? '#movePad' : '#vfbox', go: TMON, test: () => cur().cam.y < 1.15 },
+      { t: '카메라 낮추기', p: touch ? '「높이」의 아래쪽을 눌러 카메라를 허리 아래로 내려요.' : 'Q 키로 카메라를 허리 아래로 내려요.', el: touch ? '#movePad' : '#vfbox', go: TMON, test: () => cur().cam.y < 1.15 },
       { t: '올려다보기', p: touch ? '모니터를 아래로 끌어 위를 보게 해요. 앵글이 LOW가 되면 성공!' : '↑ 키로 위를 보게 해요. 앵글이 LOW가 되면 성공!', el: '#stageInfo', go: TMON, test: () => ['LOW', 'WORM'].includes(angNow()) },
       { t: '클로즈업', p: '얼굴이 크게 차도록(CU) 다가가요.', el: '#stageInfo', go: TMON, test: () => ['CU', 'MCU', 'ECU'].includes(sizeNow()) } ] },
     { id: 'c6', t: '조명', steps: [
@@ -5914,7 +5977,7 @@ function lessons() { const touch = coarse.matches, pro = isPro(), CLOSE = () => 
       { t: '보드', p: '재생이 끝나면 「보드」를 눌러요.', el: '#boardBtn', test: () => view === 'board' },
       { t: '편집으로', p: '「편집」을 눌러 돌아와요.', el: '#editBtn', test: () => view === 'edit' },
       { t: '내보내기', p: '「내보내기」를 눌러요.', el: '#exportBtn', test: () => !$('#xMenu').hidden },
-      { t: '샷 리스트', p: '「샷 리스트 복사」를 눌러요. PDF · 링크 공유 · AI 프롬프트도 여기 있어요.', el: '#copyBtn', test: () => tutHit('copyBtn') } ] },
+      { t: '샷 리스트', p: '「샷 리스트 복사」를 눌러요. PDF · 링크 공유 · AI 프롬프트도 여기 있어요.', el: '#copyBtn', go: () => { if (!$('#xMenu').hidden) menuMore($('#xMore'), true); }, test: () => tutHit('copyBtn') } ] },
   ]; }
 let lessonDone = new Set(); try { lessonDone = new Set(JSON.parse(localStorage.getItem('previo.lessons') || '[]')); } catch (e) {}
 let lessonCur = null;
@@ -6176,7 +6239,7 @@ const SET_PRESETS = [
     lights: [pL('bulb', -1.4, 1.45, 2.8, { dim: 1 }), pKEY(-1.6, -1.2)], shot: { size: 'FS', ff: 24, A: { x: 0.4, z: 0.6, face: 180 } } },
   { k: 'bedroom', name: '침실', desc: '침대 · 협탁 · 옷장', room: [8, 2.5, 'white'], tod: 'morning', ie: 'INT',
     props: [pP('bed', 0, 1.42, 180), pP('nightstand', -1.15, 2.3, 180), pP('nightstand', 1.15, 2.3, 180), pP('wardrobe', -2.25, -0.4, 90), pP('dresser', 2.3, 0.2, 270), pP('rug', 0, -0.3), pP('flatwin', 2.5, 1.2, 270)],
-    lights: [pL('bulb40', -1.15, 0.85, 2.3, { dim: 1 }), pKEY(-1.4, -1.6, { dim: 0.17 })], shot: { size: 'FS', ff: 24, A: { x: 0.5, z: -0.2, face: 200 } } },
+    lights: [pL('bulb40', -1.15, 0.85, 2.3, { dim: 1 }), pKEY(-1.4, -1.6, { dim: 0.17 })], shot: { size: 'MLS', ff: 24, A: { x: 0.5, z: -0.05, face: 200 } } },
   { k: 'kitchen', name: '주방 · 식탁', desc: '싱크대 · 냉장고 · 식탁', room: [10, 2.5, 'white'], tod: 'noon', ie: 'INT',
     props: [pP('kitchen', -0.4, 2.55, 180), pP('fridge', 1.75, 2.5, 180), pP('table', 0, 0.5), pP('chair', -0.8, 0.5, 90), pP('chair', 0.8, 0.5, 270), pP('chair', 0, 1.15, 180), pP('plant', -2.5, -2.4), pP('flatwin', -2.85, 0.6, 90)],
     lights: [pTOP(0, 0.5, { fx: 'china', mod: undefined, dim: 0.57, y: 2.0 })], shot: { size: 'FS', ff: 18, A: { x: 0, z: -0.25, face: 180 } } },
@@ -6232,7 +6295,8 @@ function presetSet(pr) { const set = { env: 'studio', room: pr.room ? { py: pr.r
   if (set.room) set.lights.forEach(l => { l.y = Math.min(l.y, set.room.h - 0.12); }); /* a light hung above a low ceiling would be shut out by it */
   if (pr.tod === 'studio') { set.sun.on = false; set.env = 'studio'; } else skyOnly(set, pr.tod); return set; }
 /* a new scene should never open blown out or black: after metering the face, the whole frame is checked and the exposure moved a stop at a time
-   (ND first, then the stop, then ISO) until almost nothing clips, letting the face go at most about 2 stops off */
+   (ND first, then the stop, then ISO) until almost nothing clips, letting the face go at most about 2 stops off. A step down is kept only if it brings
+   part of the white back: a window in the picture is many stops over, stays white either way, and would only drag the face into the dark */
 function frameClip(s) { const cv = document.createElement('canvas'); cv.width = 160; cv.height = 90; const ctx = cv.getContext('2d');
   renderShot(ctx, 160, 90, s, { labels: false, lit: true, slot: 'thumb' }); const px = ctx.getImageData(0, 0, 160, 90).data; let bl = 0, bk = 0, n = 0;
   for (let i = 0; i < px.length; i += 8, n++) { const y = px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11; if (y > 245) bl++; else if (y < 14) bk++; } return { bl: bl / n, bk: bk / n }; }
@@ -6242,7 +6306,7 @@ function nudgeExposure(s, dir) { const nd = s.nd || 0, iso = s.iso || 800, st = 
   if (nd > 0) { s.nd = nd - 1; return true; } const pv = st.filter(x => x < s.N / 1.3); if (pv.length) { s.N = Math.max(...pv); return true; }
   const hi = isoNear(iso * 2); if (hi > iso) { s.iso = hi; return true; } return false; }
 function fitFrame(s) { try { for (let i = 0; i < 6; i++) { const c = frameClip(s), ev = faceLight(s).ev;
-    if (c.bl > 0.06 && ev > -1) { if (!nudgeExposure(s, 1)) break; } else if (c.bk > 0.5 && c.bl < 0.02 && ev < 2) { if (!nudgeExposure(s, -1)) break; } else break; } } catch (e) {} }
+    if (c.bl > 0.06 && ev > -1) { const was = { nd: s.nd, N: s.N, iso: s.iso }; if (!nudgeExposure(s, 1)) break; if (frameClip(s).bl > c.bl * 0.7) { Object.assign(s, was); break; } } else if (c.bk > 0.5 && c.bl < 0.02 && ev < 2) { if (!nudgeExposure(s, -1)) break; } else break; } } catch (e) {} }
 function newProject(title, kind) {
   const pr = typeof kind === 'string' && kind.startsWith('set:') && SET_PRESETS.find(x => 'set:' + x.k === kind);
   if (pr) return newFromPreset(pr, title);
@@ -6252,7 +6316,7 @@ function newProject(title, kind) {
   state.shots = t.shots ? t.shots() : firstShots();
   state.meta = { sceneNo: '', location: '', ...t.meta };
   state.shots[0].iso = 800;
-  normalizeState();
+  normalizeState(); if (!isPro()) state.axis.show = false;
   if (t !== TEMPLATES.blank) state.shots.forEach(s => { s.f = roundF(kitF(s.f)); s.N = Math.max(s.N, maxT(KIT(), s.f)); fitExposure(s); fitFrame(s); });
   projId = newId(); sharedView = false; hideStart(); afterLoad(); saveProject(); setHash('#/p/' + projId); fitViewer('fit');
   maybeTour(); }
@@ -6333,7 +6397,7 @@ function presetState(pr, title) {
   if (sh.A.pose === 'sit') state.shots[0].cam.y = +(state.shots[0].cam.y - 0.42).toFixed(2); // seated: the lens comes down with their eyes
   state.meta = { sceneNo: '', location: pr.name, ie: pr.ie, dn: pr.dn || (pr.tod === 'night' ? 'NIGHT' : 'DAY') }; normalizeState();
   state.shots.forEach(s => { s.f = roundF(kitF(s.f)); s.N = Math.max(s.N, maxT(KIT(), s.f)); fitExposure(s); fitFrame(s); }); return state; }
-function newFromPreset(pr, title) { presetState(pr, title); projId = newId(); sharedView = false; hideStart(); afterLoad(); saveProject(); setHash('#/p/' + projId); fitViewer('fit'); maybeTour(); }
+function newFromPreset(pr, title) { presetState(pr, title); if (!isPro()) state.axis = { ...axisOf(), show: false }; projId = newId(); sharedView = false; hideStart(); afterLoad(); saveProject(); setHash('#/p/' + projId); fitViewer('fit'); maybeTour(); }
 /* ---------- start screens: the first visit, home (the last project large, then new / open / recent), the place picker, the project list ----------
    Every picture here is a file made with the app's own 3D (props/sets), so nothing is drawn while the screen is open. */
 const SET_ORDER = ['cafe', 'living', 'interrogation', 'street', 'office', 'studio', 'bedroom', 'kitchen', 'classroom', 'store', 'hospital', 'bathroom', 'park', 'playground', 'camping', 'rooftop', 'stage'];
@@ -6393,12 +6457,13 @@ $('#mcCopy').onclick = () => { const done = () => { $('#mcCopy').textContent = '
 $('#homeBtn').onclick = () => { if (sharedView) toast('공유받은 프로젝트는 저장하지 않으면 사라져요', { label: '저장', action: () => $('#saveSharedBtn').click(), ms: 5000 }); else saveProject(); openPane(null); showStart(); };
 
 /* ---------- one-tap exposure: ND first (keeps the stop), then the stop, then ISO ---------- */
-// iris first (within the lens), then ND in 0.3 steps, then ISO for what is left; returns nothing, changes the shot in place
+// ND in 0.3 steps first, so the chosen stop stays; the iris trims what is left in thirds; ISO moves only when the two together cannot do it
+// (a camera is never pushed above its set ISO while a filter is taking light away). Changes the shot in place
 function fitExposure(s) {
-  const ev = faceLight(s).ev, nd0 = s.nd || 0, nd = clamp(Math.round(ev + nd0), 0, 7); let r = ev - (nd - nd0); s.nd = nd;
-  const st = stopsFor(s), want = s.N * Math.pow(2, r / 2), N = st.reduce((b, x) => Math.abs(Math.log(x / want)) < Math.abs(Math.log(b / want)) ? x : b, st[0]);
-  r -= 2 * Math.log2(N / s.N); s.N = N;
-  if (Math.abs(r) > 0.4) { const want2 = (s.iso || 800) / Math.pow(2, r); s.iso = isoNear(want2); } }
+  const over = faceLight(s).ev + (s.nd || 0), st = stopsFor(s), all = Array.from({ length: (st.length - 1) * 3 + 1 }, (_, i) => nAtThird(st, i));
+  const pick = r => { const want = s.N * Math.pow(2, r / 2); return all.reduce((b, x) => Math.abs(Math.log(x / want)) < Math.abs(Math.log(b / want)) ? x : b, all[0]); }, left = (nd, N) => over - nd - 2 * Math.log2(N / s.N);
+  let nd = clamp(Math.round(over), 0, 7), N = pick(over - nd); if (left(nd, N) < -0.2 && nd > 0) N = pick(over - --nd);
+  const r = left(nd, N); s.nd = nd; s.N = N; if (Math.abs(r) > 0.4) s.iso = isoNear((s.iso || 800) / Math.pow(2, r)); }
 function autoExpose(s = cur()) { fitExposure(s);
   changed(true); toast(`${stopTxt(s.N)} · ISO ${s.iso} · ND${(s.nd * 0.3).toFixed(1)}로 맞췄어요`); }
 $('#autoExpBtn').onclick = () => autoExpose();
@@ -7619,18 +7684,21 @@ $('#shotMenu').addEventListener('click', e => { const b = e.target.closest('[dat
 $('#shotMenu').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); shotMenu(false); $('#shotMore').focus(); } });
 document.addEventListener('pointerdown', e => { if (!$('#shotMenu').hidden && !e.target.closest('#shotMenu, #shotMore, [data-for="shotMore"]')) shotMenu(false); }, true);
 
-/* ---------- the first time, on every screen and in both modes: one checklist 「처음 시작하기」 ----------
-   A small chip on the picture opens the list; each item ticks itself off when it is done, and a one-line toast says what comes
-   next. When all four are done the card offers the 9-chapter tutorial. It takes the place of the old five-stop guide
-   (previo.guide1) and the phone-only list (previo.start3): anyone with either record, or who has started the tutorial
-   (framecontis.tour2), is not asked again. (var: syncLite may ask before this block has run.) */
-var START_KEY = 'previo.start4', startSt = null, startBase = null, startIv = 0;
+/* ---------- the first time, on every screen and in both modes: one checklist, one step at a time ----------
+   One line over the picture says what to do now and a white ring marks where. A step ticks itself off when it is done and the next
+   one takes its place; the whole list opens only on a tap. When all four are done the line offers the 9-chapter tutorial. It takes
+   the place of the old five-stop guide (previo.guide1) and the phone-only list (previo.start3): anyone with either record, or who
+   has started the tutorial (framecontis.tour2), is not asked again. (var: syncLite may ask before this block has run.) */
+var START_KEY = 'previo.start4', startSt = null, startBase = null, startIv = 0, startLoop = false;
 const startMonPane = () => multi() && vpCamPane() >= 0; // the monitor is already one of the panes on a wide screen
+const startTwin = id => document.querySelector(`.ax-host[data-for="${id}"] button`) || $('#' + id);
+// t: its name in the list · s: the line over the picture · p: one sentence more, in the list · at: what the ring stands on
 var START = [
-  { k: 'subj', t: '인물 옮기기', p: () => '3D에서 인물을 끌어 원하는 자리에 놓아요.' },
-  { k: 'mon', t: '모니터 보기', p: () => startMonPane() ? '모니터 칸이 카메라에 찍히는 화면이에요. 카메라를 끌어 구도를 바꿔 봐요.' : `위의 ${phone.matches ? '화면 모양 ' : ''}「모니터」 단추로 카메라에 찍히는 화면을 봐요.` },
-  { k: 'shot', t: '샷 추가', p: () => `마음에 들면 「${liteOn() ? '＋ 다음 컷' : '＋ 샷'}」으로 다음 컷을 더해요.` },
-  { k: 'board', t: '보드 보기', p: () => liteOn() ? '왼쪽 위 ☰ 메뉴의 「스토리보드」에서 컷들을 모아 봐요.' : `${phone.matches ? '맨 위의 네 칸 모양 ' : ''}「보드」에서 컷들을 콘티처럼 모아 봐요.` } ];
+  { k: 'subj', t: '인물 옮기기', s: () => '인물을 끌어 옮겨 보세요', p: () => '3D에서 인물을 끌어 원하는 자리에 놓아요.', at: () => 'A' },
+  { k: 'mon', t: '모니터 보기', s: () => startMonPane() ? '카메라를 끌어 구도를 바꿔 보세요' : '모니터로 바꿔 보세요', p: () => startMonPane() ? '모니터 칸이 카메라에 찍히는 화면이에요.' : '카메라에 찍히는 화면이 나와요.', at: () => startMonPane() ? 'cam' : document.querySelectorAll('.ov-tl .astryx-segmented-control-item')[1] || $('#modeSeg [data-mode="mon"]') },
+  { k: 'shot', t: '샷 추가', s: () => `「${liteOn() ? '＋ 다음 컷' : '＋ 샷'}」을 눌러 보세요`, p: () => '지금 구도에서 이어지는 컷이 생겨요.', at: () => startTwin('addBtn') },
+  { k: 'board', t: '보드 보기', s: () => liteOn() ? '메뉴에서 스토리보드를 열어 보세요' : '보드를 열어 보세요', p: () => '만든 컷이 콘티 한 장에 모여요.', at: () => liteOn() ? ($('#appMenu').hidden ? startTwin('appMenuBtn') : $('#appBoard')) : phone.matches ? startTwin('topBoard') : startTwin('boardBtn') } ];
+const startStep = () => START.find(x => !startSt.done.includes(x.k));
 function startLoad() { let raw = null; try { raw = localStorage.getItem(START_KEY); startSt = JSON.parse(raw || 'null'); } catch (e) {}
   if (!startSt || !Array.isArray(startSt.done)) { let seen = false; try { seen = ['previo.guide1', 'previo.start3', 'framecontis.tour2'].some(k => localStorage.getItem(k) != null); } catch (e) {}
     startSt = { done: [], off: seen }; if (seen) startSave(); } }
@@ -7643,15 +7711,23 @@ function startBaseline() { const s = cur(); startBase = s ? { a: [s.A.x, s.A.z],
 function startRender() { const box = $('#startList'); if (!box) return; const live = startOnNow(), on = live && view === 'edit'; box.hidden = !on; document.documentElement.classList.toggle('startlist', on);
   if (live) { if (!startIv) startIv = setInterval(startCheck, 500); } else { clearInterval(startIv); startIv = 0; }
   if (!on) { startOpen(false); return; }
-  const d = startSt.done, now = (START.find(x => !d.includes(x.k)) || {}).k, fin = startAll(); $('#startN').textContent = `${d.length}/${START.length}`;
-  $('#startCard').classList.toggle('fin', fin);
-  $('#startItems').innerHTML = START.map(x => `<li class="${d.includes(x.k) ? 'ok' : x.k === now ? 'now' : ''}"><i aria-hidden="true"></i><span><b>${x.t}</b><small>${x.p()}</small></span></li>`).join('');
-  $('#startFin').hidden = !fin; $('#startOff').textContent = fin ? '닫기' : '다 알아요 · 닫기'; }
+  const d = startSt.done, now = startStep(), say = now ? now.s() : '기본은 다 익혔어요'; $('#startN').textContent = `${d.length}/${START.length}`; $('#startN').hidden = !now;
+  if ($('#startNow').textContent !== say) $('#startNow').textContent = say; // said aloud only when it changes
+  $('#startTut').hidden = !!now; $('#startList').classList.toggle('fin', !now);
+  $('#startItems').innerHTML = START.map(x => `<li class="${d.includes(x.k) ? 'ok' : x === now ? 'now' : ''}"><i aria-hidden="true"></i><span><b>${x.t}</b>${x === now ? `<small>${x.p()}</small>` : ''}</span></li>`).join('');
+  if (!startLoop) { startLoop = true; requestAnimationFrame(startPoint); } }
+// the ring follows what the step points at; it steps aside while something covers the picture
+function startPoint() { const dot = $('#startDot'), st = startActive() && !startAll() ? startStep() : null; if (!st) { dot.hidden = true; startLoop = false; return; }
+  const covered = !$('#startCard').hidden || !$('#xMenu').hidden || (!$('#appMenu').hidden && st.k !== 'board') || (pane && phone.matches) || wDrag || document.querySelector('.modal:not([hidden]),.cmdk:not([hidden])');
+  let r = null; if (!covered) { const at = st.at(), w = $('#world').getBoundingClientRect();
+    if (at === 'A' || at === 'cam') { const h = mode !== 'mon' && worldHandles.find(x => at === 'A' ? x.t === 'subj' && x.k === 'A' : x.t === 'cam'), p = at === 'A' ? h : h && gizmoSpot; if (p && p.x > 0 && p.y > 0 && p.x < w.width && p.y < w.height) r = { x: w.left + p.x, y: w.top + p.y }; }
+    else { const b = at && at.getBoundingClientRect(); if (b && b.width) r = { x: b.left + (st.k === 'board' && liteOn() && !$('#appMenu').hidden ? b.width - 28 : b.width / 2), y: b.top + b.height / 2 }; } }
+  dot.hidden = !r; dot.classList.toggle('drag', !!r && (st.at() === 'A' || st.at() === 'cam')); if (r) dot.style.transform = `translate(${Math.round(r.x)}px,${Math.round(r.y)}px)`;
+  requestAnimationFrame(startPoint); }
 function startCheck() { if (fp) return; /* the focus practice puts a scene of its own in place: nothing in it counts */ if (!startOnNow()) return startRender();
-  if ($('#startList').hidden !== (view !== 'edit')) { startRender(); if (startAll() && view === 'edit') startOpen(true); } // back from the board: the finish card opens here
+  if ($('#startList').hidden !== (view !== 'edit')) startRender(); // back from the board: the line says it is finished and offers the tutorial
   if (startAll()) return; const s = cur(); if (!s) return; const d = startSt.done;
-  const tick = k => { if (d.includes(k)) return; d.push(k); startSave(); const nx = START.find(x => !d.includes(x.k));
-    if (nx) toast(`좋아요! 다음: ${nx.t}`); else if (view === 'edit') setTimeout(() => startOpen(true), 400); else toast('처음 시작하기를 다 했어요', { action: () => $('#startTut').click(), label: '튜토리얼 이어 하기' }); startRender(); };
+  const tick = k => { if (d.includes(k)) return; d.push(k); startSave(); if (startAll() && view !== 'edit') toast('기본은 다 익혔어요', { action: () => $('#startTut').click(), label: '튜토리얼 이어 하기' }); startRender(); };
   if (Math.hypot(s.A.x - startBase.a[0], s.A.z - startBase.a[1]) > 0.2) tick('subj');
   const camMoved = Math.hypot(s.cam.x - startBase.c[0], s.cam.z - startBase.c[1]) > 0.2 || Math.abs(s.cam.pan - startBase.c[2]) > 3 || Math.abs(s.cam.tilt - startBase.c[3]) > 3;
   if ((view === 'edit' && mode === 'mon' && !multi()) || (startMonPane() && camMoved)) tick('mon');
@@ -7659,13 +7735,13 @@ function startCheck() { if (fp) return; /* the focus practice puts a scene of it
   if (view === 'board') tick('board'); }
 function startOpen(o) { const c = $('#startCard'); if (!c) return; c.hidden = !o; $('#startChip').setAttribute('aria-expanded', String(o)); document.documentElement.classList.toggle('startopen', o); }
 $('#startChip').addEventListener('click', () => { startRender(); startOpen($('#startCard').hidden); });
-$('#startOff').addEventListener('click', () => { const fin = startAll(); startSt.off = true; startSave(); startRender(); if (!fin) toast('처음 시작하기를 닫았어요. 튜토리얼은 ☰ 메뉴에 있어요'); });
+$('#startOff').addEventListener('click', () => { const fin = startAll(); startSt.off = true; startSave(); startRender(); if (!fin) toast('튜토리얼은 ☰ 메뉴에 있어요'); });
 $('#startTut').addEventListener('click', () => { startSt.off = true; startSave(); startRender(); startCourse(); });
 $('#startCard').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); startOpen(false); $('#startChip').focus(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#startCard').hidden) { e.preventDefault(); e.stopImmediatePropagation(); startOpen(false); } }, true);
 document.addEventListener('pointerdown', e => { if (!$('#startCard').hidden && !e.target.closest('#startList')) startOpen(false); }, true);
 startLoad();
-maybeTour = function () { startLoad(); if (startAll() && !startSt.off) { startSt.off = true; startSave(); } startBase = null; startRender(); // finished last time: the finish card does not come back
-  if (!startSt.off && !isTutScene() && !sharedView) setTimeout(() => { startBaseline(); startRender(); if (startActive() && !startSt.done.length) startOpen(true); }, 700); };
+maybeTour = function () { startLoad(); if (startAll() && !startSt.off) { startSt.off = true; startSave(); } startBase = null; startRender(); // finished last time: the last line does not come back
+  if (!startSt.off && !isTutScene() && !sharedView) setTimeout(() => { startBaseline(); startRender(); }, 700); };
 
 
