@@ -1,5 +1,9 @@
 // PREVIO data: cameras, lenses, lights, props, sets and other fixed tables. Loaded before app/main.js; plain constants only, nothing runs here.
 const $ = s => document.querySelector(s);
+// a part of a panel that is written again on every step of a drag: rewritten only when what it says has changed.
+// Whatever a hand does inside it (typing, a slider) makes the next writing go through, so a refused value is put right
+function putHTML(el, html) { if (el._put === html) return false; el.innerHTML = el._put = html; return true; }
+for (const ev of ['input', 'change']) document.addEventListener(ev, e => { for (let n = e.target; n && n.nodeType === 1; n = n.parentElement) if (n._put !== undefined) n._put = undefined; }, true);
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d);
@@ -711,7 +715,7 @@ const MOD_SETS = { fresnel: ['barn', 'fdiff', 'chimera'], cob: ['refl', 'hyper',
 const modsFor = fx => MOD_SETS[fixKind(fx.id)] || [];
 // illuminance on a horizontal surface (lux) from the sky and sun
 const ENVS = {
-  studio: { name: '암전', sky: 0, sun: 0, K: 5600 }, night: { name: '도심 야간', sky: 5, sun: 0, K: 4000 },
+  studio: { name: '암전', sky: 0, sun: 0, K: 5600 }, night: { name: '도심 야간', sky: 5, sun: 0, K: 4000, dome: 0.15 }, // 5 lx is what lamps and windows around scatter; the city's sky itself is only about 0.15 cd/m²
   magic: { name: '매직아워', sky: 250, sun: 0, K: 4200 }, overcast: { name: '흐린 낮', sky: 12000, sun: 0, K: 6500 },
   blue: { name: '블루아워', sky: 40, sun: 0, K: 9000 }, shade: { name: '그늘', sky: 5000, sun: 0, K: 7500 },
   sun: { name: '맑은 낮', sky: 15000, sun: 90000, K: 5600, az: 140, el: 45 },
@@ -974,7 +978,7 @@ const ringSet = (s, P, t) => { const d = RING.dist(P, t); s.focus = 'M'; s.fd = 
 /* ---------- exposure ---------- */
 const segFill = (id, list, lab, attr) => { $(id).innerHTML = list.map(v => `<button data-${attr}="${v}">${lab(v)}</button>`).join(''); };
 // daylight changes by stops between presets: offer to re-meter every shot, but never touch a chosen stop unasked
-const todDone = () => { changed(true, true); toast(`${josa(todLabel(), '으로', '로')} 바꿨어요`, { label: '전체 노출 맞추기', action: () => { state.shots.forEach(fitExposure); changed(true, true); toast('모든 샷의 노출을 다시 맞췄어요'); }, ms: 6000 }); };
+const todDone = fresh => { if (!isPro()) { fitAll(fresh); changed(true, true); return toast(`${josa(todLabel(), '으로', '로')} 바꿨어요`); } changed(true, true); toast(`${josa(todLabel(), '으로', '로')} 바꿨어요`, { label: '전체 노출 맞추기', action: () => { state.shots.forEach(fitExposure); changed(true, true); toast('모든 샷의 노출을 다시 맞췄어요'); }, ms: 6000 }); };
 const lmTxt = lm => lm >= 1000 ? (lm >= 10000 ? Math.round(lm / 1000) : Math.round(lm / 100) / 10) + 'k lm' : lm + ' lm';
 const PROP_GROUPS = [['거실 · 침실', ['sofa', 'armchair', 'coffee', 'table', 'bed', 'nightstand', 'wardrobe', 'dresser', 'tv', 'shelf', 'piano', 'floorlamp', 'mirror', 'curtain', 'rug', 'plant', 'dining', 'bunkbed', 'crib', 'vanity', 'fireplace', 'beanbag', 'fan', 'aquarium', 'easel', 'ottoman', 'rocking', 'lounge', 'modernarm', 'sofa2', 'sofa3', 'sidetable', 'coffeeround', 'cabinet', 'vcabinet', 'woodshelves', 'grandclock', 'daybed', 'ironbed', 'screenpanel', 'bigplant']],
   ['카페 · 주방', ['cafe', 'chair', 'counter', 'stool', 'kitchen', 'fridge', 'booth', 'coffeebar', 'showcase', 'stove', 'menuboard', 'roundtable', 'barchair', 'diningchair', 'metalstool', 'monobloc', 'coffeecart', 'chalkboard']], ['사무실 · 학교', ['desk', 'officechair', 'cubicle', 'printer', 'watercooler', 'schooldesk', 'schoolchair', 'whiteboard', 'locker', 'filing', 'podium', 'meeting', 'projscreen', 'serverrack', 'metaldesk', 'drawers']],

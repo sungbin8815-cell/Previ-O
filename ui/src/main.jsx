@@ -293,6 +293,7 @@ function App() {
     function go() { raf = 0; if (scan()) all = true; if (all) for (const [, r] of reg) r.v = (r.v || 0) + 1; else for (const el of dirty) { const r = reg.get(el); if (r) r.v = (r.v || 0) + 1; } all = false; dirty.clear(); tick(); }
     const mo = new MutationObserver(recs => { let now = false;
       for (const r of recs) {
+        if (r.type === 'attributes' && r.oldValue === r.target.getAttribute(r.attributeName)) continue; // the app writes every value on every step: most are the same as before
         const t = r.target.nodeType === 1 ? r.target : r.target.parentElement; if (!t || t.closest('.ax-host, #ax-root, .ax-c1-x')) continue;
         if (r.type === 'attributes' && (t === document.body || t === document.documentElement || t.matches('.drawer, .ptab, .csub, .app, #rail, .bar, .stage, .shots, .ov, .toolbar, [data-pane]'))) { all = true; kick(); continue; }
         const o = owner(t); if (o) { dirty.add(o); kick(); continue; }
@@ -302,7 +303,7 @@ function App() {
       // controls the app just built are swapped before the browser paints, so the panel never shows them for a frame or jumps
       if (now) { if (raf) { cancelAnimationFrame(raf); raf = 0; } flushSync(go); }
     });
-    mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true, attributeFilter: ['aria-pressed', 'aria-selected', 'aria-expanded', 'disabled', 'hidden', 'class', 'title', 'aria-label'] });
+    mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeOldValue: true, characterData: true, attributeFilter: ['aria-pressed', 'aria-selected', 'aria-expanded', 'disabled', 'hidden', 'class', 'title', 'aria-label'] });
     // values the app sets from code fire no event and change no attribute: re-read sliders and selects a few times a second
     const iv = setInterval(() => { for (const [el, r] of reg) if ((r.kind === 'slider' || r.kind === 'select') && r.last !== el.value) { r.last = el.value; dirty.add(el); kick(); } }, 250);
     go(); return () => { mo.disconnect(); clearInterval(iv); };
