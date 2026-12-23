@@ -26,7 +26,8 @@ test('lens ring: → and ↑ make the focal length longer, Shift is the finest s
   const r2 = await r(); await p.keyboard.press('PageUp'); await p.waitForTimeout(150); log.push(Math.round(await r() - r2));
   await p.keyboard.press('Home'); await p.waitForTimeout(150); log.push(await r() === await p.evaluate(() => +$('#fRange').min));
   await p.keyboard.press('End'); await p.waitForTimeout(150); log.push(await r() === await p.evaluate(() => +$('#fRange').max));
-  // the slider says what the row shows
+  // the slider says what the row shows (the row is redrawn a moment after the picture)
+  await p.waitForTimeout(400);
   log.push(await ring.getAttribute('aria-valuetext') === await p.evaluate(() => $('#fOut').textContent.trim().replace(/\u2212/g, '-')));
   // the app's own shortcuts do not also fire while the ring has the keys
   assert.deepEqual(log, [true, 1, 100, true, true, true]); assert.deepEqual(errs, []);
@@ -82,12 +83,12 @@ test('choices: 2–4 are one segmented row, 5 or more wrap as chips, the floor h
   await p.evaluate(() => { paneTab('cam', 'fmt'); }); await p.waitForTimeout(400);
   assert.equal(await p.locator('.ax-host[data-for="aspectSeg"] .ax-chips').count(), 1, '화면비 (many) are chips');
   assert.equal(await p.evaluate(() => document.querySelectorAll('#drawer .ax-step').length), 0);
-  await addLight(p);
-  const sw = p.locator('.ax-host[data-for="heatBtn"] button[role=switch]');
+  await p.evaluate(() => { openPane('light'); paneTab('light', 'placed'); }); const sw = p.locator('.ax-host[data-for="heatBtn"] button[role=switch]'); await sw.waitFor({ state: 'visible', timeout: 8000 });
   assert.equal(await sw.getAttribute('aria-checked'), 'false');
   await sw.click(); await p.waitForTimeout(300);
   assert.deepEqual([await p.evaluate(() => showHeat), await sw.getAttribute('aria-checked')], [true, 'true']);
-  // the delete sits at the bottom of the editor, and undo is one press away
+  // the delete sits at the bottom of the light's own page, and undo is one press away
+  await addLight(p);
   const n = await p.evaluate(() => shotLights().length);
   await p.evaluate(() => document.querySelector('#lightEdit .ldel [data-del]').click()); await p.waitForTimeout(400);
   assert.equal(await p.evaluate(() => shotLights().length), n - 1);
@@ -133,7 +134,7 @@ test('a touch screen on a computer gets the 44 px targets too (any pointer is co
   await p.evaluate(() => { shotLights().at(-1).dim = 0.5; changed(true, true); }); await p.waitForTimeout(700);
   const r = await p.evaluate(() => { const h = q => { const e = [...document.querySelectorAll(q)].find(e => e.getBoundingClientRect().width); return e ? Math.round(e.getBoundingClientRect().height) : 0; };
     return [matchMedia('(any-pointer:coarse)').matches, h('#lightEdit .ax-c1-reset'), h('#lightEdit .ax-host:has(+ [data-aim]) button'), h('#lightEdit .ax-host:has(+ [data-back]) button')]; });
-  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'expo'); }); await p.waitForTimeout(600);
+  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'expo'); }); await p.waitForFunction(() => [...document.querySelectorAll('#drawer .ax-host:has(+ .engopen) button')].some(e => e.getBoundingClientRect().width), null, { timeout: 8000 });
   r.push(await p.evaluate(() => { const e = [...document.querySelectorAll('#drawer .ax-host:has(+ .engopen) button')].find(e => e.getBoundingClientRect().width); return e ? Math.round(e.getBoundingClientRect().height) : 0; }));
   assert.deepEqual(r, [true, 44, 44, 44, 44]); assert.deepEqual(errs, []);
 });

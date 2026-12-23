@@ -62,7 +62,7 @@ test('secondary buttons and fields are filled plates without a line, undo is a b
   const { b, p } = await open(); after(() => b.close());
   await blank(p, true);
   const s = await p.evaluate(() => { const clear = c => /, 0\)$/.test(c) || c === 'transparent', of = el => { const cs = getComputedStyle(el); return { bg: cs.backgroundColor, line: parseFloat(cs.borderTopWidth) > 0 && !clear(cs.borderTopColor) }; }, tw = id => PREVIO_UI.reg.get(document.getElementById(id)).host.querySelector('button');
-    return { exp: of(tw('exportBtn')), undo: of(tw('undoBtn')), memo: of(document.querySelector('.timebar input[type=text], #sNote, .timebar input')) }; });
+    return { exp: of(tw('exportBtn')), undo: of(tw('undoBtn')), memo: of($('#tlNote')) }; });
   assert.deepEqual(s.exp, { bg: 'rgba(255, 255, 255, 0.07)', line: false }); assert.deepEqual(s.undo, { bg: 'rgba(0, 0, 0, 0)', line: false }); assert.equal(s.memo.line, false); assert.notEqual(s.memo.bg, 'rgba(0, 0, 0, 0)');
 });
 

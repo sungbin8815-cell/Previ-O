@@ -11,7 +11,7 @@ test('인물 → 동작: the tool picks a person, a part and turns its joints on
   const { p, errs } = await start({ viewport: { width: 1280, height: 860 } });
   await setup(p); await p.click('#rail button[data-pane="person"]'); await p.waitForTimeout(400);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#drawer .psh')].filter(h => h.getBoundingClientRect().height > 0).map(h => h.textContent.trim())), ['인물', '동작'], '인물 holds the cast and 동작');
-  await p.click('#drawer .psh[data-sec="person:pose"]'); await p.waitForTimeout(300);
+  if (await p.evaluate(() => $('#drawer .psh[data-sec="person:pose"]').getAttribute('aria-expanded') !== 'true')) await p.click('#drawer .psh[data-sec="person:pose"]'); await p.waitForTimeout(300);
   assert.ok(await p.evaluate(() => $('#poseBody').getBoundingClientRect().height > 100), '동작 opens');
   await p.evaluate(() => document.querySelector('#poseBody [data-pk="B"]').click()); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => pane), 'person', 'picking a person keeps the panel');

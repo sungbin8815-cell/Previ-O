@@ -110,12 +110,12 @@ test('upright phones get no turn hint, on the storyboard or the editor', { timeo
   assert.equal(await p.evaluate(() => getComputedStyle($('#rotHint')).display), 'none');
 });
 
-test('print keeps the two-column board', { timeout: 180_000 }, async () => {
+test('print: three frames across, without the editing controls', { timeout: 180_000 }, async () => {
   const { p } = await board(3);
   await p.evaluate(() => { state.shots[0].action = '걷는다'; buildBoard(); });
   await p.emulateMedia({ media: 'print' }); await p.waitForTimeout(300);
   const r = await p.evaluate(() => ({ edit: getComputedStyle(document.querySelector('.bedit')).display, pr: getComputedStyle(document.querySelector('.bprompt')).display, pt: getComputedStyle(document.querySelector('.bprint')).display, cols: getComputedStyle($('#board')).gridTemplateColumns.split(' ').length, txt: document.querySelector('.bprint').textContent }));
-  assert.equal(r.edit, 'none'); assert.equal(r.pr, 'none'); assert.equal(r.pt, 'block'); assert.equal(r.cols, 2); assert.ok(r.txt.includes('걷는다'));
+  assert.equal(r.edit, 'none'); assert.equal(r.pr, 'none'); assert.equal(r.pt, 'block'); assert.equal(r.cols, 3); assert.ok(r.txt.includes('걷는다'));
 });
 
 // ---- review fixes ----

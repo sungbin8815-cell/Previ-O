@@ -1,22 +1,24 @@
 // Stage 4: one first-visit checklist in all four cases, old records carried over, search on the phone, other words, one-tap empty states
 const { test, after } = require('node:test'), assert = require('node:assert/strict'), { open } = require('../lib/harness'), { blank } = require('../lib/start');
-const begin = async (p, pro) => { await p.getByText(pro ? '프로' : '간편 모드', { exact: true }).click(); await p.waitForTimeout(600); await p.getByRole('button', { name: /^빈 프로젝트/ }).click(); };
+const begin = async (p, pro) => { await p.getByRole('button', { name: pro ? '프로 모드로 시작' : '시작하기', exact: true }).click(); await p.waitForTimeout(600); await p.getByRole('button', { name: /^빈 프로젝트/ }).click(); };
 const T = { timeout: 180_000 };
 
 for (const [name, opt] of [['PC', {}], ['휴대폰', { device: 'iPhone 13' }]]) for (const pro of [false, true])
-  test(`첫 방문 (${name} · ${pro ? '프로' : '간편'}): 체크리스트 하나만 뜨고 네 가지를 하면 튜토리얼로 이어진다`, T, async () => {
+  test(`첫 방문 (${name} · ${pro ? '프로' : '간편'}): 한 줄 안내 하나만 뜨고 네 가지를 하면 튜토리얼로 이어진다`, T, async () => {
     const { b, p, errs } = await open(opt); after(() => b.close()); await begin(p, pro);
-    await p.waitForFunction(() => !$('#startCard').hidden, null, { timeout: 8000 });
-    assert.deepEqual(await p.evaluate(() => [$('#coach').hidden, [...document.querySelectorAll('#startItems b')].map(e => e.textContent), $('#startN').textContent]), [true, ['인물 옮기기', '모니터 보기', '샷 추가', '보드 보기'], '0/4']);
-    assert.equal(await p.evaluate(() => { const r = $('#startCard').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }), true, 'the card fits the screen');
+    await p.waitForFunction(() => !$('#startList').hidden && !$('#startDot').hidden, null, { timeout: 8000 });
+    assert.deepEqual(await p.evaluate(() => [$('#coach').hidden, $('#startCard').hidden, $('#startNow').textContent, $('#startN').textContent, $('#startTut').hidden]), [true, true, '인물을 끌어 옮겨 보세요', '0/4', true], 'one line, one thing to do');
+    assert.ok(await p.evaluate(() => { const d = $('#startDot').getBoundingClientRect(), a = setSpot('A'), l = $('#startList').getBoundingClientRect(); return a && Math.hypot(d.left + d.width / 2 - a.x, d.top + d.height / 2 - a.y) < 40 && l.left >= 0 && l.right <= innerWidth; }), 'the ring stands on the person, the line fits the screen');
+    await p.click('#startChip'); await p.waitForTimeout(200);
+    assert.deepEqual(await p.evaluate(() => { const r = $('#startCard').getBoundingClientRect(); return [[...document.querySelectorAll('#startItems b')].map(e => e.textContent), r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight]; }), [['인물 옮기기', '모니터 보기', '샷 추가', '보드 보기'], true], 'the line opens the four steps, inside the screen');
     assert.equal(await p.evaluate(() => { if (innerWidth >= 1000) setVp('1'); const r = $('#startOff').getBoundingClientRect(), hit = x => !!document.elementFromPoint(x, r.top + r.height / 2)?.closest('#startOff'); const ok = hit(r.left + 8) && hit(r.right - 8); if (innerWidth >= 1000) setVp('3'); return ok; }), true, 'nothing covers the close button');
     const n = t => p.waitForFunction(t => $('#startN').textContent === t, t, { timeout: 5000 });
     await p.keyboard.press('Escape'); await p.evaluate(() => { cur().A.x += 1; changed(true, true); }); await n('1/4');
     await p.evaluate(() => { if (multi()) { cur().cam.pan += 15; changed(true, true); } else setMode('mon'); }); await n('2/4');
     await p.evaluate(() => $('#addBtn').click()); await n('3/4');
     await p.evaluate(() => setView('board')); await p.waitForFunction(() => startAll(), null, { timeout: 5000 });
-    await p.evaluate(() => setView('edit')); await p.waitForFunction(() => !$('#startList').hidden && !$('#startFin').hidden, null, { timeout: 5000 });
-    await p.evaluate(() => { if ($('#startCard').hidden) $('#startChip').click(); }); await p.locator('#startTut').click();
+    await p.evaluate(() => setView('edit')); await p.waitForFunction(() => !$('#startList').hidden && !$('#startTut').hidden, null, { timeout: 5000 }); assert.equal(await p.evaluate(() => $('#startNow').textContent), '기본은 다 익혔어요');
+    await p.locator('#startTut').click();
     await p.waitForFunction(() => isTutScene() && !$('#coach').hidden, null, { timeout: 10000 });
     assert.equal(await p.evaluate(() => $('#startList').hidden), true); assert.deepEqual(errs, []); });
 

@@ -7,19 +7,20 @@ const OUT = path.resolve(__dirname, '../out'); fs.mkdirSync(OUT, { recursive: tr
 const MIME = { '.html': 'text/html', '.mjs': 'application/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.js': 'application/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.vrm': 'model/gltf-binary',
   '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.hdr': 'application/octet-stream', '.webmanifest': 'application/manifest+json' };
 
-let srv = null, port = 0, down = false;
+let srv = null, up = null, down = false, users = 0; // one server for all browsers a file has open at the same time
 // the network goes away (and comes back): the server drops every request, the browser keeps what it has
 const cut = off => { down = off; };
 // loopback only: the whole repo (with .git) is served while the tests run
-function serve(withServer) { if (srv) return Promise.resolve(withServer ? { srv, port } : port);
+function serve(withServer) { if (!up) {
   srv = http.createServer((q, r) => { if (down) return q.destroy(); const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? 'index.html' : u);
     if (!(f + path.sep).startsWith(ROOT + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
-  return new Promise(res => srv.listen(0, '127.0.0.1', () => { port = srv.address().port; res(withServer ? { srv, port } : port); })); }
+  up = new Promise(res => srv.listen(0, '127.0.0.1', () => res(srv.address().port))); }
+  return up.then(port => withServer ? { srv, port } : port); }
 
-const stopServer = () => { if (srv) { srv.close(); srv = null; } down = false; };
+const stopServer = () => { if (--users > 0) return; users = 0; if (srv) { srv.close(); srv = up = null; } down = false; };
 async function open(opts = {}) {
-  const at = await serve(); let b;
+  users++; const at = await serve(); let b;
   try { b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }); } catch (e) { stopServer(); throw e; }
   try { return await start(b, at, opts); } catch (e) { await b.close().catch(() => {}); stopServer(); throw e; } }
 async function start(b, at, opts) {
@@ -43,7 +44,7 @@ async function start(b, at, opts) {
   const click0 = p.click.bind(p); p.click = async (sel, o) => { if (/^[#.\[a-z]/i.test(sel)) await drawn(sel); const t = await axTarget(sel);
     if (await t.evaluate(x => !!(x && x.step))) { await p.waitForSelector(sel, { state: 'attached' }); return p.evaluate(sel => document.querySelector(sel).click(), sel); }
     const h = t.asElement(); if (h && await h.evaluate(e => !!e.closest('.ax-host'))) return h.click(o); return click0(sel, o); };
-  const close = b.close.bind(b); b.close = async () => { await close(); stopServer(); };
+  const close = b.close.bind(b); let shut = false; b.close = async () => { await close(); if (!shut) { shut = true; stopServer(); } };
   return { b, p, errs, outside }; }
 
 module.exports = { open, serve, cut, OUT };

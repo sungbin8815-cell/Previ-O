@@ -20,7 +20,7 @@ test('three views: 3D left at full height, top right, camera bottom right', { ti
   assert.ok(inside(await rect(p, '#worldwrap'), f0), '3D in pane 0');
   assert.ok(inside(await rect(p, '#world2wrap'), f1), 'top in pane 1');
   assert.ok(inside(await rect(p, '#vf'), f2), 'camera in pane 2');
-  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.vpframe[data-vpi="0"]')).borderTopColor), 'rgb(201, 221, 79)');
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.vpframe[data-vpi="0"]')).borderTopColor), 'rgb(255, 255, 255)', 'the view in hand has a white edge');
   assert.equal(await p.evaluate(() => document.querySelector('.vpframe[data-vpi="1"] .vphead button[data-vview="top"]').getAttribute('aria-pressed')), 'true');
   // full playback keeps the layout and lights the red frame only while it plays
   await p.evaluate(() => { $('#addBtn').click(); }); await p.waitForTimeout(300);
@@ -212,11 +212,11 @@ test('camera keys work after pressing the camera pane', { timeout: 180_000 }, as
   assert.notEqual(await p.evaluate(() => JSON.stringify(cur().cam)), c0);
 });
 
-test('a lesson runs in one view and the three views come back after it', { timeout: 180_000 }, async () => {
+test('the tutorial keeps the three views, and the saved layout as it was', { timeout: 180_000 }, async () => {
   const { p } = await three();
-  await p.evaluate(() => startLesson('c1')); // opens the tutorial scene first, the lesson starts a moment later
-  await p.waitForFunction(() => lessonCur && lessonCur.id === 'c1', null, { timeout: 8000 }); await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(() => $('#app').classList.contains('vpm')), false);
+  await p.evaluate(() => startCourse(true)); // opens the tutorial's own scene first, the lesson starts a moment later
+  await p.waitForFunction(() => lessonCur && isTutScene() && !$('#coach').hidden, null, { timeout: 10000 }); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => $('#app').classList.contains('vp3')), true);
   await p.evaluate(() => tutStop()); await p.waitForTimeout(500);
   assert.equal(await p.evaluate(() => $('#app').classList.contains('vp3')), true);
   assert.equal(await p.evaluate(() => localStorage.getItem('previo.vp')), null, 'the lesson does not rewrite the saved layout');

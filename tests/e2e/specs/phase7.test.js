@@ -56,12 +56,10 @@ test('4. the lens changes from the panel and the picture follows', { timeout: 24
   assert.ok(f1 > f0, `${f0} → ${f1}`);
   assert.ok(await p.evaluate(() => optics(cur()).hf) < fov0, 'a longer lens sees less');
   assert.ok(Math.abs(parseFloat(await p.evaluate(() => $('#fOut').textContent)) - f1) < 0.06, 'the panel shows the new focal length');
-  // the simple-mode presets too
+  // 간편 has the same one dial, with the lengths called by name
   await p.evaluate(() => setUiMode('simple')); await p.waitForTimeout(500);
-  const pre = await p.evaluate(() => [...document.querySelectorAll('#fPresets button')].map(b => b.textContent));
-  assert.ok(pre.length >= 3, pre.join());
-  await p.click('#fPresets button:first-child'); await p.waitForTimeout(400);
-  assert.ok((await shot(p)).f < f1); assert.deepEqual(errs, []);
+  await nudge(p, '#fRange', 'PageDown', 3); await p.waitForTimeout(200); const f2 = (await shot(p)).f; assert.ok(f2 < f1, `${f1} → ${f2}`);
+  assert.equal(await shown(p, '#fPresets'), false, 'no second row of lens buttons'); assert.deepEqual(errs, []);
 });
 
 test('5. focus: target, manual ring, and the distance in the panel', { timeout: 240_000 }, async () => {

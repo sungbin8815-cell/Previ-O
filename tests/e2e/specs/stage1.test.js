@@ -13,7 +13,7 @@ const seen = (p, s) => p.evaluate(s => { const e = document.querySelector(s); re
 test('computer: five panels on the rail, no top-bar window, 장비 inside 카메라, 대본→컷 on the shot row', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(DESK, true);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#rail > button[data-pane]')].map(b => b.dataset.pane)), ['cam', 'light', 'set', 'person', 'shot']);
-  assert.equal(await p.evaluate(() => !!document.querySelector('#infoBtn, #infoPop, #axisPop, #navMore, #moreSheet, #modeOpen')), false);
+  assert.equal(await p.evaluate(() => !!document.querySelector('#infoPop, #axisPop, #navMore, #moreSheet, #modeOpen')), false);
   await p.keyboard.press('r'); await p.waitForTimeout(400); // the old 장비 key opens the camera's 장비 section
   assert.deepEqual(await p.evaluate(() => [pane, inspSecShown('cam', 'rig'), !!$('#rigList').getBoundingClientRect().height]), ['cam', true, true]);
   assert.equal(await seen(p, '.ax-host[data-for="scriptBtn"] button'), true, '대본→컷 on the shot row');
@@ -25,11 +25,11 @@ test('the menus split by what they do: ☰ the app, 내보내기 only results', 
   const { p, errs } = await start(DESK, true);
   await p.locator('.ax-host[data-for="exportBtn"] button').click(); await p.waitForTimeout(300);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#xMenu button')].filter(x => x.getBoundingClientRect().width).map(x => x.id)),
-    ['aiBtn', 'copyBtn', 'csvBtn', 'printBtn', 'techMenuBtn', 'callBtn', 'shareLinkBtn', 'expFileBtn', 'shareFileBtn']);
+    ['aiBtn', 'printBtn', 'techMenuBtn', 'shareLinkBtn', 'callBtn', 'copyBtn', 'csvBtn', 'expFileBtn', 'shareFileBtn'], 'what is used most stands first');
   await p.keyboard.press('Escape'); await p.mouse.click(700, 450); await p.waitForTimeout(200);
   await p.locator('.ax-host[data-for="appMenuBtn"] button').click(); await p.waitForTimeout(300);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#appMenu button')].filter(x => x.getBoundingClientRect().width).map(x => x.id || x.textContent.trim().slice(0, 5))),
-    ['appHome', 'uiModeBtn', 'impFileBtn', 'appScout', '촬영 계산', 'fpMenuBtn', 'tourBtn', 'keysBtn', 'resetBtn', 'updBtn']);
+    ['appHome', 'appScout', '촬영 계산', 'fpMenuBtn', 'tourBtn', 'uiModeBtn', 'appFull', 'impFileBtn', 'keysBtn', 'updBtn', 'infoBtn', 'resetBtn']);
   assert.match(await p.evaluate(() => $('#appMenu .ver').textContent), /버전/);
   assert.deepEqual(errs, []);
 });
@@ -41,8 +41,7 @@ test('phone: five tabs, 보드 on the top bar, the scout opens from 카메라 an
   assert.equal(await seen(p, '.ax-host[data-for="topBoard"] button'), true, '보드 is always on the top bar');
   await p.locator('.ax-host[data-for="topBoard"] button').click(); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => view), 'board');
   await p.locator('.ax-host[data-for="topBoard"] button').click(); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => view), 'edit');
-  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.waitForTimeout(400);
-  assert.equal(await seen(p, '.ax-host[data-for="scoutOpen"] button'), true);
+  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.locator('.ax-host[data-for="scoutOpen"] button').waitFor({ state: 'visible', timeout: 8000 });
   await p.locator('.ax-host[data-for="scoutOpen"] button').click(); await p.waitForTimeout(900);
   assert.equal(await p.evaluate(() => sc.on), true);
   await p.evaluate(() => scClose()); await p.waitForTimeout(500);

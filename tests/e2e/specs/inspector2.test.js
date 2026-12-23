@@ -26,7 +26,7 @@ test('each tool on the index has its own sections, no 샷 | 씬 tabs', { timeout
 
 test('one address: memo, order, tech and the 180° line are sections of 샷, the camera body one of 카메라 (no windows)', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(true);
-  assert.equal(await p.evaluate(() => !!document.querySelector('#infoBtn, #infoPop, #axisPop')), false, 'no top-bar window');
+  assert.equal(await p.evaluate(() => !!document.querySelector('#infoPop, #axisPop')), false, 'no top-bar window');
   await p.evaluate(() => { openPane('shot'); paneTab('shot', 'memo'); }); await p.waitForTimeout(400);
   await p.locator('#fAction').fill('서랍에서 쓴 액션'); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => cur().action), '서랍에서 쓴 액션');
@@ -66,9 +66,9 @@ test('picking switches to the picked thing and back', { timeout: 180_000 }, asyn
   await p.waitForTimeout(400);
   await p.evaluate(() => { selObj = null; camSel = false; syncBars(); }); await p.waitForTimeout(200);
   await p.evaluate(() => { selObj = { id: shotLights()[0].id, kind: 'light' }; syncBars(); }); await p.waitForTimeout(300);
-  assert.deepEqual(await secs(p), ['배치된 조명']);
-  await p.evaluate(() => { selObj = null; camSel = false; syncBars(); }); await p.waitForTimeout(300);
-  assert.deepEqual(await secs(p), ['배치된 조명', '조명 추가', '시간 · 날씨'], 'back to the whole 조명 panel');
+  assert.deepEqual([await secs(p), await shown(p, '#lightEdit h4'), await shown(p, '#lightList')], [[], true, false], 'the picked light has the panel to itself');
+  await p.click('.pane[data-pane="light"] [data-back]'); await p.waitForTimeout(300); // 「목록」
+  assert.deepEqual(await secs(p), ['배치된 조명', '조명 추가', '시간 · 날씨'], 'back to the whole 조명 panel'); assert.equal(await p.evaluate(() => selObj), null);
 });
 
 test('sections open and close on their own, and what is open is remembered', { timeout: 180_000 }, async () => {
@@ -114,10 +114,12 @@ test('the title follows the shot', { timeout: 180_000 }, async () => {
 test('a lesson step that asks for a tab can be done on a computer', { timeout: 180_000 }, async () => {
   const { p } = await start(true);
   await p.evaluate(() => { openPane('set'); }); await p.waitForTimeout(300);
-  const t = await p.evaluate(() => { const st = { el: TAB('set', 'room') }, e = stepEl(st); return e ? e.className + ':' + (e.dataset.sec || '') : null; });
-  assert.equal(t, 'psh:set:room');
-  await p.click('#drawer .psh[data-sec="set:room"]'); await p.click('#drawer .psh[data-sec="set:room"]'); await p.waitForTimeout(200);
-  assert.equal(await p.evaluate(() => onTab('set', 'room')()), true);
+  // the lead shows the tool on the index, then the section's title, then the control itself
+  const lead = () => p.evaluate(() => tutLead('set', 'room', '#roomSeg')());
+  if (await lead() === '#roomSeg') { await p.click('#drawer .psh[data-sec="set:room"]'); await p.waitForTimeout(200); }
+  assert.equal(await lead(), '.psh[data-sec="set:room"]');
+  await p.click('#drawer .psh[data-sec="set:room"]'); await p.waitForTimeout(200); assert.equal(await lead(), '#roomSeg');
+  await p.evaluate(() => openPane('cam')); await p.waitForTimeout(200); assert.equal(await lead(), '#rail [data-pane="set"]');
 });
 
 test('the focus planes show while the 초점 section is open', { timeout: 180_000 }, async () => {

@@ -5384,7 +5384,7 @@ function promptCheck(s, i, p, text) {
 let aiKind = 'img', aiSel = 0, aiLang = 'en';
 function openAi() { if (play) stopPlay(); kfReset(); syncKfBar(); aiSel = state.sel; $('#aiModal').hidden = false; syncAi(); }
 function syncAi() {
-  if ($('#aiModal').hidden) return; if (view === 'board') document.querySelectorAll('#board .brow').forEach(r => { const i = boardIdx(r); if (i >= 0) r.querySelector('.bptext').textContent = boardPrompt(i); r.querySelector('.bph span').textContent = '프롬프트 · ' + (aiKind === 'vid' ? '영상' : '이미지'); }), document.querySelectorAll('#bKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (aiKind === 'vid' ? 'vid' : 'img'))); aiSel = Math.min(aiSel, state.shots.length - 1);
+  if ($('#aiModal').hidden) return; if (view === 'board') document.querySelectorAll('#board .brow').forEach(r => { const i = boardIdx(r); if (i >= 0) r.querySelector('.bptext').textContent = boardPrompt(i); }), document.querySelectorAll('#bKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (aiKind === 'vid' ? 'vid' : 'img'))); aiSel = Math.min(aiSel, state.shots.length - 1);
   document.querySelectorAll('#aiKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === aiKind));
   document.querySelectorAll('#aiLang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === aiLang));
   $('#aiShots').innerHTML = state.shots.map((s, i) => `<button data-i="${i}" aria-pressed="${i === aiSel}">S${String(i + 1).padStart(2, '0')}</button>`).join('');

@@ -1839,7 +1839,8 @@ html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled),html.lite .shots:not(.folded) #
   /* 간편 on a phone: the camera sheet opens a little taller, so the lens shortcuts (18–135) clear the tabs; each is 44px tall */
   html.lite .app.docked:not([data-sheet="half"]):not([data-sheet="full"]) .drawer{height:min(284px,46%)}
   /* 프로: tall enough for the board of values and the control under it */
-  html:not(.simple) .app.docked:not([data-sheet="half"]):not([data-sheet="full"]):has(.pane[data-pane="cam"]:not([hidden])) .drawer{height:min(284px,50%)}
+  html:not(.simple) .app.docked:not([data-sheet="half"]):not([data-sheet="full"]):has(.pane[data-pane="cam"]:not([hidden])) .drawer{height:min(292px,52%)}
+  html:not(.simple) .app.docked .drawer .ptab[data-tab="shoot"]{padding-top:2px}
   html:not(.simple) .app.docked.mondock:has(.pane[data-pane="cam"]:not([hidden])) .vfbox .hud{visibility:hidden} /* the board has these values */
   html:not(.simple) .app.docked[data-sheet="half"]:has(.pane[data-pane="cam"]:not([hidden])) .drawer{height:70%}
 }
@@ -1869,7 +1870,7 @@ html:not(.simple) .app.docked .ctools{padding-right:44px}
 html:not(.simple) .tlhead{display:none}
 @media (min-width:720px),(orientation:landscape) and (min-width:520px){
   :is(#dupBtn,#delBtn){display:none}
-  html:not(.simple) .shotmenu [data-go="#seqBtn"]{display:none} /* on screen already */
+  .shotmenu [data-go="#seqBtn"]{display:none} /* on screen already */
 }
 /* the picture's 3분할 / 폴스 become one 「표시」 (the guide menu with 폴스컬러 in it); with the views' title bars it sits there */
 html:not(.simple) :is(#gThirds,#gFC){display:none}
