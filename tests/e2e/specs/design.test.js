@@ -7,9 +7,9 @@ test('every Astryx control is drawn with the lens theme', { timeout: 180_000 }, 
   const { b, p, errs } = await open(); after(() => b.close());
   await blank(p, true); await p.waitForTimeout(600);
   const themes = await p.evaluate(() => [...document.querySelectorAll('.ax-host')].map(h => h.dataset.astryxTheme));
-  const primaryBg = await p.evaluate(() => { const r = PREVIO_UI.reg.get(document.getElementById('exportBtn')); return getComputedStyle(r.host.querySelector('button')).backgroundColor; });
+  const bg = id => p.evaluate(id => getComputedStyle(PREVIO_UI.reg.get(document.getElementById(id)).host.querySelector('button')).backgroundColor, id);
   assert.deepEqual([...new Set(themes)], ['lens']);
-  assert.equal(primaryBg, 'rgb(201, 221, 79)');
+  assert.equal(await bg('addBtn'), 'rgb(201, 221, 79)', 'the main action of the edit view'); assert.equal(await bg('exportBtn'), 'rgba(255, 255, 255, 0.07)', 'the rest are quiet plates');
   assert.deepEqual(errs, []);
 });
 
@@ -17,7 +17,7 @@ test('app surfaces and text use the lens tokens', { timeout: 180_000 }, async ()
   const { b, p, errs } = await open(); after(() => b.close());
   await blank(p, true);
   const s = await p.evaluate(() => { const bs = getComputedStyle(document.body); return { bg: bs.backgroundColor, ink: bs.color, font: bs.fontFamily, bar: getComputedStyle(document.querySelector('.bar')).backgroundColor }; });
-  assert.equal(s.bg, 'rgb(13, 14, 15)'); assert.equal(s.bar, 'rgb(21, 22, 24)'); assert.equal(s.ink, 'rgb(236, 237, 238)'); assert.match(s.font, /^"?Pretendard/);
+  assert.equal(s.bg, 'rgb(13, 14, 15)'); assert.equal(s.bar, 'rgb(13, 14, 15)', 'the bar is one surface with the page'); assert.equal(s.ink, 'rgb(236, 237, 238)'); assert.match(s.font, /^"?Pretendard/);
   assert.deepEqual(errs, []);
 });
 
@@ -30,7 +30,7 @@ test('canvas colours stay light on the dark stage', { timeout: 180_000 }, async 
 test('simple mode uses the same tokens', { timeout: 180_000 }, async () => {
   const { b, p } = await open(); after(() => b.close());
   await blank(p, false);
-  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.bar')).backgroundColor), 'rgb(21, 22, 24)');
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.bar')).backgroundColor), 'rgb(13, 14, 15)');
 });
 
 test('phone bars are dark', { timeout: 180_000 }, async () => {
@@ -58,12 +58,25 @@ test('focus ring is 2px ink', { timeout: 180_000 }, async () => {
   assert.equal(f.w, '2px'); assert.equal(f.c, 'rgb(236, 237, 238)');
 });
 
-test('secondary buttons are raised with a line', { timeout: 180_000 }, async () => {
+test('secondary buttons and fields are filled plates without a line, undo is a bare icon', { timeout: 180_000 }, async () => {
   const { b, p } = await open(); after(() => b.close());
   await blank(p, true);
-  const s = await p.evaluate(() => { const r = PREVIO_UI.reg.get(document.getElementById('undoBtn')); const cs = getComputedStyle(r.host.querySelector('button')); return { bg: cs.backgroundColor, bw: cs.borderTopWidth, bc: cs.borderTopColor }; });
-  assert.deepEqual(s, { bg: 'rgb(28, 29, 32)', bw: '1px', bc: 'rgb(104, 107, 112)' });
+  const s = await p.evaluate(() => { const clear = c => /, 0\)$/.test(c) || c === 'transparent', of = el => { const cs = getComputedStyle(el); return { bg: cs.backgroundColor, line: parseFloat(cs.borderTopWidth) > 0 && !clear(cs.borderTopColor) }; }, tw = id => PREVIO_UI.reg.get(document.getElementById(id)).host.querySelector('button');
+    return { exp: of(tw('exportBtn')), undo: of(tw('undoBtn')), memo: of(document.querySelector('.timebar input[type=text], #sNote, .timebar input')) }; });
+  assert.deepEqual(s.exp, { bg: 'rgba(255, 255, 255, 0.07)', line: false }); assert.deepEqual(s.undo, { bg: 'rgba(0, 0, 0, 0)', line: false }); assert.equal(s.memo.line, false); assert.notEqual(s.memo.bg, 'rgba(0, 0, 0, 0)');
 });
+
+// every element that carries the lime by its own surface or its own words; the index of a ring and the drawn camera are not elements of this kind
+const limes = p => p.evaluate(() => { const lime = c => { const m = c.match(/[\d.]+/g); if (!m) return false; const [r, g, b, a = 1] = m.map(Number); return a > 0.5 && r > 160 && g > 180 && b < 130; };
+  const seen = e => { const r = e.getBoundingClientRect(); if (r.width < 6 || r.height < 6 || r.right < 2 || r.bottom < 2 || r.left > innerWidth - 2 || r.top > innerHeight - 2) return false; const t = document.elementFromPoint(Math.min(innerWidth - 2, Math.max(1, r.left + r.width / 2)), Math.min(innerHeight - 2, Math.max(1, r.top + r.height / 2))); return !!t && (e.contains(t) || t.contains(e)); };
+  return [...document.querySelectorAll('body *')].filter(e => !e.closest('.ax-ring, svg, .fdisc') && (lime(getComputedStyle(e).backgroundColor) || ([...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && lime(getComputedStyle(e).color))) && seen(e)).map(e => (e.closest('button') || e).textContent.trim().slice(0, 20) || e.id || String(e.className)); });
+for (const [name, opts, pro] of [['computer, 프로', { viewport: { width: 1440, height: 900 } }, true], ['computer, 간편', { viewport: { width: 1440, height: 900 } }, false], ['phone, 프로', { device: 'iPhone 13' }, true], ['phone, 간편', { device: 'iPhone 13' }, false]])
+  test(`${name}: lime marks one main action at most, what is chosen is white`, { timeout: 240_000 }, async () => {
+    const { b, p, errs } = await open(opts); after(() => b.close()); await blank(p, pro); await p.evaluate(() => { startSt.off = true; startRender(); newProject('카페', 'set:cafe'); }); await p.waitForTimeout(2500); await p.evaluate(() => { const c = $('#coach'); if (c) c.hidden = true; });
+    for (const [pn, tab] of [['cam', 'shoot'], ['light', 'placed'], ['light', 'sky'], ['set', 'room'], ['set', 'placed'], ['person', 'cast'], ['person', 'pose'], ['shot', 'move']]) { await p.evaluate(([pn, tab]) => { openPane(pn); paneTab(pn, tab); }, [pn, tab]); await p.waitForTimeout(450);
+      const l = [...new Set(await limes(p))]; assert.ok(l.length <= 1, `${pn}:${tab} ${l.join(' | ')}`); }
+    assert.deepEqual(errs, []);
+  });
 
 test('shot thumbnails have 4px corners', { timeout: 180_000 }, async () => {
   const { b, p } = await open(); after(() => b.close());

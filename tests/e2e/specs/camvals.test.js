@@ -23,7 +23,7 @@ for (const [name, opts] of [['컴퓨터', { viewport: { width: 1440, height: 900
   });
 
 test('휴대폰: 시트를 열면 값 판과 다이얼이 스크롤 없이 보인다', { timeout: 180_000 }, async () => {
-  const { p } = await start({ device: 'iPhone 13' });
+  const { p } = await start({ device: 'iPhone 13' }); await p.waitForSelector('.csub[data-tab="lens"] .ax-ring');
   assert.ok(await p.evaluate(() => { const d = $('#drawer').getBoundingClientRect(), r = document.querySelector('.csub[data-tab="lens"] .ax-ring').getBoundingClientRect(), b = $('#camVals').getBoundingClientRect(); return b.top >= d.top && r.bottom <= d.bottom && document.documentElement.scrollWidth <= innerWidth; }));
 });
 

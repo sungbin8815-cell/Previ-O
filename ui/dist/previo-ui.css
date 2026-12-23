@@ -3956,9 +3956,8 @@
 .bar .ax-host .astryx-button{border-color:transparent;box-shadow:none}
 .bar .ax-host:not([data-for="exportBtn"]) .astryx-button{background:transparent}
 .bar .ax-host[data-for="exportBtn"] .astryx-button:not(.astryx-button-primary){background:var(--fill);color:var(--ink);font-weight:600}
-@media (hover:hover){ .bar .ax-host .astryx-button:not(.astryx-button-primary):not(:disabled):hover{background:var(--fill-hover)} }
-html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:36px;min-height:36px;padding-inline:14px} html.lite .bar .ax-host[data-for="exportBtn"] :is(.ax-ic,span:has(> .ax-ic)){display:none}
-html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button::after{content:"";position:absolute;inset:-4px} /* 36 px to look at, 44 px to press */
+@media (hover:hover){ .bar .ax-host .astryx-button:not(.astryx-button-primary):not(:disabled):hover{background-color:var(--fill-hover)} }
+html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:44px;min-height:44px;padding-inline:14px;margin-inline-end:-4px;border:4px solid transparent;border-radius:10px;background-clip:padding-box} html.lite .bar .ax-host[data-for="exportBtn"] :is(.ax-ic,span:has(> .ax-ic)){display:none} /* 36 px to look at, 44 px to press */
 .ax-dot{display:inline-block;flex:none}
 
 /* the shot strip's delete reads as danger, without a filled block */
