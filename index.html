@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0A0D11">
-<meta name="description" content="버튼과 드래그만으로 샷별 카메라·렌즈·장비·조명·세트·인물을 짜는 3D 콘티 앱">
+<meta name="theme-color" content="#0D0E0F">
+<meta name="description" content="3D 세트에 인물과 조명, 카메라를 놓고 촬영을 미리 해 보는 프리비즈 앱">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,10 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="PREVIO">
 <title>PREVIO</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Archivo+Narrow:wght@400..700&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
 <style>@layer reset, app, astryx-base, astryx-theme; /* the app's own sheet sits above Astryx's page reset but under its components, so Astryx components draw as designed and the rest of the page is unchanged */</style>
 <link rel="stylesheet" href="ui/dist/previo-ui.css">
 <link rel="stylesheet" href="app/app.css">
@@ -48,7 +46,7 @@
     <hr data-pro><button id="appScout" role="menuitem" data-pro>현장 카메라</button><button role="menuitem" data-engtab="cam" data-pro>촬영 계산기</button><button id="fpMenuBtn" role="menuitem" class="litenot">포커스 연습</button>
     <hr><button id="tourBtn" role="menuitem">튜토리얼</button><button id="uiModeBtn" role="menuitem"></button>
     <hr><button id="appMore" class="more" role="menuitem" data-simple aria-expanded="false" aria-controls="appMoreBox">더 보기</button>
-    <div class="morebox" id="appMoreBox" role="group" aria-label="더 보기"><button id="appFull" role="menuitem">전체 화면</button><button id="impFileBtn" role="menuitem">파일 가져오기</button><button id="keysBtn" role="menuitem">조작키 보기</button><button id="updBtn" role="menuitem">최신 버전 확인</button><button id="resetBtn" role="menuitem" class="danger">처음부터 새로 시작</button></div>
+    <div class="morebox" id="appMoreBox" role="group" aria-label="더 보기"><button id="appFull" role="menuitem">전체 화면</button><button id="impFileBtn" role="menuitem">파일 가져오기</button><button id="keysBtn" role="menuitem">조작키 보기</button><button id="updBtn" role="menuitem">최신 버전 확인</button><button id="infoBtn" role="menuitem">앱 정보</button><button id="resetBtn" role="menuitem" class="danger">처음부터 새로 시작</button></div>
     <p class="mfoot"><span id="savedAt"></span><span class="ver">버전 2026.11.14 01:36</span></p>
   </div>
   <div class="xmenu glass" id="xMenu" role="menu" aria-label="내보내기" hidden>
@@ -474,6 +472,7 @@
       <div class="hm-pop" id="mcMenu" role="menu" hidden>
         <button class="hm-link" id="mcModeBtn" role="menuitem"></button>
         <button class="hm-link" id="mcAsk" role="menuitem">문의하기</button>
+        <button class="hm-link" id="mcInfo" role="menuitem">앱 정보</button>
         <p class="hm-ver">버전 2026.11.14 01:36</p>
       </div>
     </header>
@@ -511,6 +510,20 @@
     <div class="hm-actions"><a class="hm-act primary" id="mcSend" target="_blank" rel="noopener">메일 앱으로 보내기</a><button class="hm-act" id="mcCopy">주소 복사</button></div>
   </section>
 </div>
+
+<div class="modal" id="infoModal" hidden role="dialog" aria-modal="true" aria-labelledby="infoT"><div class="msheet infosheet">
+  <div class="aihead"><h2 id="infoT">앱 정보</h2><button class="xbtn" id="infoClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="info-v"><b class="wordmark">PREVIO</b><span class="ver"></span></p>
+  <h3>내 자료</h3>
+  <p>프로젝트와 사진, 영상은 이 기기에만 저장돼요. 브라우저 기록을 지우면 함께 지워지니, 중요한 프로젝트는 파일로 저장해 두세요.</p>
+  <p>공유 링크에는 프로젝트가 그대로 들어 있어요. 링크가 있는 사람은 누구나 볼 수 있어요.</p>
+  <p data-pro>현장 카메라는 날씨를 받을 때만 약 1km 단위로 줄인 위치를 Open-Meteo에 보내요.</p>
+  <h3>값의 출처</h3>
+  <p>카메라, 렌즈, 조명 값은 제조사가 공개한 자료를 따랐어요. 자료가 없는 기구는 출력으로 계산했어요. 제품 이름과 상표는 각 회사의 것이고, PREVIO는 그 회사들과 관계가 없어요.</p>
+  <h3>함께 쓴 것</h3>
+  <dl class="info-l"><dt>글꼴</dt><dd>Pretendard, Archivo · OFL 1.1</dd><dt>3D</dt><dd>three.js · MIT</dd><dt>화면</dt><dd>Astryx, React, Sortable, lz-string · MIT</dd><dt>모델과 질감</dt><dd>Poly Haven · CC0</dd><dt>사진 구도</dt><dd>MediaPipe · Apache 2.0</dd><dt>날씨</dt><dd>Open-Meteo · CC BY 4.0</dd></dl>
+  <p><a href="vendor/licenses.txt" target="_blank" rel="noopener">라이선스 전문</a></p>
+</div></div>
 
 <div class="keyhelp" id="keyHelp" role="dialog" aria-modal="true" aria-labelledby="keyHelpT" hidden><div class="kh-box glass">
   <div class="kh-head"><h3 id="keyHelpT">조작 가이드</h3><span><kbd>?</kbd></span><button class="xbtn" id="keyHelpClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -557,10 +570,10 @@
 <div class="cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="도구 검색" data-ax-skip hidden><div class="cmdbox"><input id="cmdInput" type="text" role="combobox" aria-expanded="true" aria-controls="cmdList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="도구, 가구, 조명 찾기"><div id="cmdList" role="listbox" aria-label="찾은 것"></div></div></div>
 <input type="file" id="fileIn" accept=".previo,.frameconti,application/json" hidden>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js" integrity="sha384-eeLEhtwdMwD3X9y+8P3Cn7Idl/M+w8H4uZqkgD/2eJVkWIN1yKzEj6XegJ9dL3q0" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.4.4/lz-string.min.js" integrity="sha384-+pWnyi8LtZx+cgXfD2arWgUX7pHIaEL215cEPPk9WrsegNlgvDL9DNjaqsceQq6o" crossorigin="anonymous"></script>
-<script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" integrity="sha384-BTO8nLHukFlPxTSib9wgQyLgd2oYLxp24Goxje82QeHp7cwyUtgx4Z32PCEb3Q09" crossorigin="anonymous"></script>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script src="vendor/sortable/Sortable.min.js"></script>
+<script src="vendor/lz-string/lz-string.min.js"></script>
+<script async src="vendor/es-module-shims/es-module-shims.js"></script>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }</script>
 <script type="module">import * as THREE from 'three'; window.THREE = THREE; dispatchEvent(new Event('three-ready'));</script>
 <script src="app/data.js"></script>
 <script src="app/main.js"></script>

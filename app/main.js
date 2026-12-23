@@ -2470,13 +2470,18 @@ function drawMove(ctx, W, H, k, s) {
 /* ---------- WebGL renderer (three.js): the 3D set and the monitor drawn with real depth, physically scaled lights and shadow maps ---------- */
 // Units match the canvas renderer: spot / point intensity in candela, ambient and sky in lux, inverse-square falloff,
 // HDR render then the same exposure (N²/t = L·S/K) and tone curve in a post pass, which also applies the lens distortion and depth of field.
-let gl = null;
+let gl = null, glTry = 0, glT = 0;
+// a phone may take the graphics away while the app is in the background: the last picture stays, a new engine is made, and everything is drawn again
+function glBack() { clearTimeout(glT); glT = setTimeout(() => { if (gl || document.hidden) return; gl = initGL(); if (!gl) { if (glTry++ < 6) glBack(); return; }
+  for (const k in propEnv) delete propEnv[k]; wsz = null; vsz = null; renderAll(); }, 250 << Math.min(glTry, 4)); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !gl && window.THREE) { glTry = 0; glBack(); } });
 function initGL() {
   if (!window.THREE) return null;
   const rev = +THREE.REVISION; // r152+ manages colour spaces itself: keep r128's behaviour (values are already linear)
   if (THREE.ColorManagement && 'enabled' in THREE.ColorManagement) THREE.ColorManagement.enabled = false;
   try {
     const canvas = document.createElement('canvas'), R = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (gl && gl.canvas === canvas) { gl = null; glTry = 0; glBack(); } });
     // HDR render target: half float where the GPU can draw into it, otherwise plain 8-bit (some older Android and iOS GPUs) rather than a black frame
     const hdr = R.capabilities.isWebGL2 ? (R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float')) : !!R.extensions.get('EXT_color_buffer_half_float');
     rtType = hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
@@ -3047,11 +3052,12 @@ let gearA = null, gearBusy = false;
 function gearLoad() {
   if (gearA || gearBusy || !gl || !PROPS_ON) return; gearBusy = true;
   Promise.all([gltfLoadLib(), propTexLoad()]).then(async ([L, T]) => {
-    const parts = {};
-    for (const f of ['gear', 'fixtures']) { const glb = await new L.GLTFLoader().loadAsync('props/' + f + '.glb' + PROP_V); glb.scene.updateMatrixWorld(true);
+    const parts = {}; let lost = null;
+    for (const f of ['gear', 'fixtures']) { let glb; try { glb = await new L.GLTFLoader().loadAsync('props/' + f + '.glb' + PROP_V); } catch (e) { lost = e; continue; } glb.scene.updateMatrixWorld(true); // one missing file does not take the other along
       glb.scene.traverse(o => { if (!o.isMesh) return; let top = o; while (top.parent && top.parent !== glb.scene) top = top.parent;
         const m = top.name.match(/^([gf])_(\w+)/); if (!m) return; const k = m[1] === 'g' ? m[2] : 'f_' + m[2]; const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g.userData.shared = true;
         propMat(o.material, T); (parts[k] = parts[k] || []).push({ geo: g, mat: o.material, emit: /^emit|^glass_lens/.test(o.material.name || '') }); }); }
+    if (!Object.keys(parts).length) throw lost;
     gearA = parts; if (gl) { gl.keys.cam = null; gl.keys.fix = null; } renderAll();
   }).catch(e => console.warn('camera gear', e)).finally(() => { gearBusy = false; });
 }
@@ -3339,7 +3345,7 @@ function drawLights(ctx, toC, scr, s, L) {
   });
 }
 function drawHeatLegend(ctx) {
-  const x = 20, y = 70; ctx.save(); ctx.fillStyle = C.sheet; ctx.globalAlpha = 0.88; ctx.fillRect(x - 8, y - 16, 164, 40); ctx.globalAlpha = 1;
+  const x = 70, y = 82; ctx.save(); ctx.fillStyle = C.sheet; // right of the compass ctx.globalAlpha = 0.88; ctx.fillRect(x - 8, y - 16, 164, 40); ctx.globalAlpha = 1;
   for (let i = 0; i < 140; i++) { ctx.fillStyle = heatCol(Math.pow(10, i / 140 * 4)); ctx.fillRect(x + i, y, 1.2, 8); }
   ctx.fillStyle = C.ink; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText('바닥 조도 (lux)', x, y - 4);
   ctx.textBaseline = 'top'; [[0, '1'], [35, '10'], [70, '100'], [105, '1k'], [136, '10k']].forEach(([o, t]) => ctx.fillText(t, x + o, y + 10)); ctx.restore();
@@ -4111,20 +4117,20 @@ function sizeView() {
   if (phone.matches) return sizeViewPhone(st, cv, dh, asp, dpr);
   // the frame is as large as the stage allows at the shot's aspect ratio; the controls float over the edges
   // the readouts (shot, lens, focus, depth of field…) run in a strip above and one below the picture, never on it: keep room for both
-  const hudH = 25 + (isPro() ? 19 : 0); // status line above + readout line below (프로)
+  const up = hudTight ? 38 : 25, dn = isPro() ? 19 : 0, hudH = up + dn; // status line above (names over values when it is narrow) + readout line below (프로)
   // the quick shot row sits under the picture, never on it: the picture gives up the room it takes
   const qb = $('#quickBar'), qbH = qb && !qb.hidden ? qb.offsetHeight + 10 : 0; st.style.paddingBottom = qbH ? qbH + 'px' : '';
   const maxW = st.clientWidth - 16, maxH = st.clientHeight - 16 - hudH - qbH;
   // with false colour on, keep a gutter on each side wide enough for its key, so the key never sits on the picture
   const fcPad = showFC ? 2 * 84 : 0;
   let W = Math.min(maxW, st.clientWidth - fcPad), H = W / asp; if (H > maxH) { H = maxH; W = H * asp; }
-  const lift = (hudH - 50) / 2; // a taller line above than below: shift so the picture stays centred between them
-    W = Math.floor(Math.max(80, W)); H = Math.floor(Math.max(50, H));
+  const lift = (dn - up) / 2; // a taller line above than below: shift so the picture stays centred between them
+  W = Math.floor(Math.max(80, W)); H = Math.floor(Math.max(50, H));
   cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; $('#vfbox').style.width = W + 'px';
   $('#vfbox').style.transform = `translateY(${-lift}px)`;
   return { W, H, dpr };
 }
-let vsz = null, hudForms = null;
+let vsz = null, hudForms = null, hudTight = false;
 function drawMonitor() {
   if (mode !== 'mon' && !multi()) return;
   if (!vsz) vsz = sizeView();
@@ -4161,7 +4167,8 @@ function placeHud() { const v = $('#view').getBoundingClientRect(), st = $('#vf'
       if (b.left + b.right < 2 * cx) L = Math.max(L, b.right + 8); else R = Math.min(R, b.left - 8); });
     h.style.left = Math.round(L - v.left) + 'px'; h.style.right = Math.round(v.right - R) + 'px'; };
   const top = $('.vfbox .hud.t'); span(top); span($('.vfbox .hud.b'));
-  top.classList.remove('tight'); if (top.scrollWidth > top.clientWidth + 1) top.classList.add('tight');
+  top.classList.remove('tight'); const tight = top.scrollWidth > top.clientWidth + 1; if (tight) top.classList.add('tight');
+  if ((tight && isPro()) !== hudTight && !phone.matches) { hudTight = tight && isPro(); vsz = null; requestAnimationFrame(() => { if (!vsz) drawMonitor(); }); } // the taller line gets its room
   if (hudForms) { const bot = $('.vfbox .hud.b'), cut = () => [...bot.children].some(c => c.scrollWidth > c.clientWidth + 1);
     for (let i = 0; i < 3; i++) { $('#hudL').textContent = hudForms.L[i]; $('#monInfo').textContent = hudForms.I[i]; $('#hudB').textContent = hudForms.B[i];
       if (hudForms.cross) $('#hudL').insertAdjacentHTML('beforeend', '<span class="hudwarn">가상선을 넘었어요</span>'); if (!cut()) break; } } }
@@ -6072,7 +6079,8 @@ function lessons() { const pro = isPro(), three = multi(), pad = !matchMedia('(h
     { id: 'p5', t: '장비와 무빙', steps: [S.shot,
       { t: '달리', p: '장비에서 달리를 골라요.', el: tutLead('cam', 'rig', '#rigList'), test: () => /^dolly/.test(cur().rig || '') }, S.dolly,
       // the end of a move is the shot's own camera while it is being set, so the drag is measured from where the end stood
-      { t: '끝 위치', p: () => kf === 'end' ? '카메라를 끌어요. 여기까지 움직여요.' : '「끝」을 눌러요. 움직임이 끝나는 자리예요.', el: () => kf === 'end' ? null : '#kfSeg [data-kf="end"]', at: () => kf === 'end' ? 'cam' : null, go: () => { end0 = null; tut3d(); },
+      { t: '끝 위치', p: () => kf !== 'end' ? '「끝」을 눌러요. 움직임이 끝나는 자리예요.' : mode !== 'mon' || three ? '카메라를 끌어요. 여기까지 움직여요.' : pad ? '패드로 카메라를 옮겨요. 여기까지 움직여요.' : 'W A S D로 카메라를 옮겨요. 여기까지 움직여요.',
+        el: () => kf !== 'end' ? '#kfSeg [data-kf="end"]' : mode === 'mon' && !three ? (pad ? '#movePad' : '#view') : null, at: () => kf === 'end' && (mode !== 'mon' || three) ? 'cam' : null, go: () => { end0 = null; tut3d(); },
         test: () => { const c = cur().cam; if (kf !== 'end') { end0 = null; return false; } if (!end0) { end0 = { x: c.x, z: c.z }; camSel = true; renderWorld(); return false; } return Math.hypot(c.x - end0.x, c.z - end0.z) > 0.2; } }, S.play] },
     { id: 'p6', t: '콘티와 내보내기', steps: [
       { t: '전체 재생', p: '「전체 재생」을 눌러 처음부터 봐요.', el: () => tutSeen('#seqBtn') || ($('#shotMenu').hidden ? '#shotMore' : '#shotMenu [data-go="#seqBtn"]'), go: tutClear, test: () => !!seq }, S.board, S.out] }]; }
@@ -6200,7 +6208,7 @@ const store = (() => {
       // the localStorage backup goes too, or init would copy the scene back in
       try { localStorage.removeItem(PK(id)); } catch (e) {} const li = lsGet(IDX); if (!db || (li && li.some(p => p.id === id))) lsSet(IDX, (li || []).filter(p => p.id !== id)); },
     fail(e) { if (failed) return; failed = true; const q = e && (e.name === 'QuotaExceededError' || /quota/i.test(e.message || ''));
-      toast(q ? '저장 공간이 부족해 저장하지 못했어요. 설정 → 프로젝트 파일로 저장해 두세요' : '저장하지 못했어요. 프로젝트 파일로 저장해 두세요', { ms: 6000 }); },
+      toast(q ? '저장 공간이 부족해 저장하지 못했어요' : '저장하지 못했어요', { action: exportFile, label: '파일로 저장', ms: 12000 }); },
     backend: () => db ? 'IndexedDB' : 'localStorage',
   };
 })();
@@ -6531,6 +6539,9 @@ $('#mcAll').onclick = $('#mcLoad').onclick = () => { mcRowMenu = null; mcRecent(
 $('#mcMenuBtn').onclick = e => { e.stopPropagation(); mcMenu($('#mcMenu').hidden); };
 document.addEventListener('click', e => { if (!$('#mcMenu').hidden && !e.target.closest('#mcMenu')) mcMenu(false); });
 $('#mcHelp').onclick = () => keyHelp(true);
+const infoOpen = on => { $('#infoModal').hidden = !on; if (on) $('#infoClose').focus({ preventScroll: true }); };
+$('#mcInfo').onclick = () => { mcMenu(false); infoOpen(true); }; $('#infoBtn').onclick = () => { xMenu(false); infoOpen(true); }; $('#infoClose').onclick = () => infoOpen(false);
+$('#infoModal').addEventListener('click', e => { if (e.target.id === 'infoModal') infoOpen(false); });
 // the last project fills the top of home; before there is one, the picture of the first visit stands there and starts a new project
 function mcSync() { const list = projects(), p = list[0]; mcMenu(false); mcRecent();
   const b = $('#mcResume'), im = $('#mcResumeI'), src = p ? p.thumb || '' : 'props/sets/hero-l.webp'; b.dataset.id = p ? p.id : ''; b.classList.toggle('none', !p); if (src) im.src = src; else im.removeAttribute('src');
@@ -6575,7 +6586,8 @@ if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]
   const hadSW = !!navigator.serviceWorker.controller;
   addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { swReg = r; r.update().catch(() => {}); }).catch(() => {}));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && swReg) swReg.update().catch(() => {}); });
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadSW) return;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadSW) { const c = navigator.serviceWorker.controller; if (c) c.postMessage({ keep: [...new Set(performance.getEntriesByType('resource').map(x => x.name.split('#')[0]).filter(u => u.startsWith(location.origin)))] }); return; } // first visit: what is already on the page works without a network next time
     if (!$('#startScreen').hidden) location.reload(); else toast('새 버전이 도착했어요', { action: () => location.reload(), label: '새로고침', ms: 15000 }); });
 }
 $('#updBtn').onclick = () => { xMenu(false);
@@ -6736,7 +6748,7 @@ function fpDraw(force) { const now = performance.now(); if (!force && now - (fpD
   { const w = $('#fpWheel'); w.setAttribute('aria-valuemax', Math.round(fp.lens.throw)); w.setAttribute('aria-valuenow', Math.round(fp.ring)); w.setAttribute('aria-valuetext', `${Math.round(fp.ring)}°, ${isFinite(F.fz) && F.fz < 999 ? F.fz.toFixed(2) + 'm' : '무한대'}`); }
   fpWheel(); fpMap(F); }
 function fpWheel() { const cv = $('#fpWheel'), r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), S = Math.round(Math.min(r.width, r.height) * dpr); if (!S) return;
-  if (cv.width !== S) { cv.width = cv.height = S; } const ctx = cv.getContext('2d'), c = S / 2, R0 = S * 0.455, L = fp.lens, rot = fp.ring;
+  if (cv.width !== S || cv.height !== S) { cv.width = cv.height = S; } const ctx = cv.getContext('2d'), c = S / 2, R0 = S * 0.455, L = fp.lens, rot = fp.ring;
   // a follow focus disc: the index is the fixed notch at the top; the disc turns with the ring
   const at = a => (-90 + a - rot) * Math.PI / 180, num = '"Archivo Narrow","Pretendard Variable",sans-serif'; ctx.clearRect(0, 0, S, S);
   for (let i = 0; i < 72; i++) { const a = at(i * 5), b = at(i * 5 + 3); ctx.beginPath(); ctx.arc(c, c, R0, a, b); ctx.arc(c, c, R0 * 0.93, b, a, true); ctx.closePath(); ctx.fillStyle = `rgba(255,255,255,${(0.1 + 0.14 * Math.max(0, -Math.sin((a + b) / 2))).toFixed(3)})`; ctx.fill(); }
@@ -6750,7 +6762,7 @@ function fpWheel() { const cv = $('#fpWheel'), r = cv.getBoundingClientRect(), d
   ctx.restore();
   ctx.fillStyle = '#0D0E0F'; ctx.beginPath(); ctx.arc(c, c, R0 * 0.34, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = S * 0.004; ctx.stroke();
   ctx.fillStyle = C.accent; ctx.fillRect(c - S * 0.006, c - R0 - S * 0.03, S * 0.012, S * 0.075);
-  const d0 = RING.dist(L, rot); ctx.fillStyle = '#fff'; ctx.font = `600 ${Math.round(S * 0.078)}px ${num}`; ctx.fillText(isFinite(d0) && d0 < 200 ? `${d0.toFixed(2)}m` : '∞', c, c + S * 0.004); }
+  const d0 = RING.dist(L, rot); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `600 ${Math.round(S * 0.078)}px ${num}`; ctx.fillText(isFinite(d0) && d0 < 200 ? `${d0.toFixed(2)}m` : '∞', c, c + S * 0.004); }
 function fpMap(F) { const cv = $('#fpMap'), r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr); if (!W || !H) return;
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } const ctx = cv.getContext('2d'), s = cur(), zMax = 11, px = (H - 18 * dpr) / zMax, cx = W / 2, y = z => H - 10 * dpr - z * px;
   ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#151618'; ctx.fillRect(0, 0, W, H);
@@ -7760,7 +7772,7 @@ $('#scriptText').addEventListener('input', scriptInfo);
 $('#scriptGo').onclick = () => { const b = parseScript($('#scriptText').value); if (!b.some(x => x.kind !== 'scene')) return;
   const r = scriptShots(b, $('#scriptReplace').checked); $('#scriptModal').hidden = true; if (view === 'board') updateBoardIfOpen();
   toast(`대본으로 컷 ${r.n}개를 만들었어요${r.people ? ` · 인물 ${r.people}명` : ''}`, { label: '되돌리기', action: undo }); };
-document.addEventListener('keydown', e => { if (e.key !== 'Escape' || (e.target.matches && e.target.matches('.numedit'))) return; for (const id of ['#callModal', '#scriptModal', '#questCard']) if (!$(id).hidden) { e.preventDefault(); e.stopImmediatePropagation(); $(id).hidden = true; } }, true);
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || (e.target.matches && e.target.matches('.numedit'))) return; for (const id of ['#infoModal', '#callModal', '#scriptModal', '#questCard']) if (!$(id).hidden) { e.preventDefault(); e.stopImmediatePropagation(); $(id).hidden = true; } }, true);
 
 /* ---------- 간편 모드 on a phone: a quieter 3D view ----------
    Only the view switch (three pictures: 3D · 모니터 · 탑) and the camera preview stay on the picture; full screen and the
@@ -7794,13 +7806,13 @@ document.addEventListener('pointerdown', e => { if (!$('#shotMenu').hidden && !e
    has started the tutorial (framecontis.tour2), is not asked again. (var: syncLite may ask before this block has run.) */
 var START_KEY = 'previo.start4', startSt = null, startBase = null, startIv = 0, startLoop = false;
 const startMonPane = () => multi() && vpCamPane() >= 0; // the monitor is already one of the panes on a wide screen
-const startTwin = id => document.querySelector(`.ax-host[data-for="${id}"] button`) || $('#' + id);
+const startTwin = id => seenOf($('#' + id)) || $('#' + id);
 // t: its name in the list · s: the line over the picture · p: one sentence more, in the list · at: what the ring stands on
 var START = [
   { k: 'subj', t: '인물 옮기기', s: () => '인물을 끌어 옮겨 보세요', p: () => '3D에서 인물을 끌어 원하는 자리에 놓아요.', at: () => 'A' },
   { k: 'mon', t: '모니터 보기', s: () => startMonPane() ? '카메라를 끌어 구도를 바꿔 보세요' : '모니터로 바꿔 보세요', p: () => startMonPane() ? '모니터 칸이 카메라에 찍히는 화면이에요.' : '카메라에 찍히는 화면이 나와요.', at: () => startMonPane() ? 'cam' : document.querySelectorAll('.ov-tl .astryx-segmented-control-item')[1] || $('#modeSeg [data-mode="mon"]') },
   { k: 'shot', t: '샷 추가', s: () => `「${liteOn() ? '＋ 다음 컷' : '＋ 샷'}」을 눌러 보세요`, p: () => '지금 구도에서 이어지는 컷이 생겨요.', at: () => startTwin('addBtn') },
-  { k: 'board', t: '보드 보기', s: () => liteOn() ? '메뉴에서 스토리보드를 열어 보세요' : '보드를 열어 보세요', p: () => '만든 컷이 콘티 한 장에 모여요.', at: () => liteOn() ? ($('#appMenu').hidden ? startTwin('appMenuBtn') : $('#appBoard')) : phone.matches ? startTwin('topBoard') : startTwin('boardBtn') } ];
+  { k: 'board', t: '보드 보기', s: () => liteOn() ? '스토리보드를 열어 보세요' : '보드를 열어 보세요', p: () => '만든 컷이 콘티 한 장에 모여요.', at: () => liteOn() ? ($('#appMenu').hidden ? startTwin('appMenuBtn') : $('#appBoard')) : phone.matches ? startTwin('topBoard') : startTwin('boardBtn') } ];
 const startStep = () => START.find(x => !startSt.done.includes(x.k));
 function startLoad() { let raw = null; try { raw = localStorage.getItem(START_KEY); startSt = JSON.parse(raw || 'null'); } catch (e) {}
   if (!startSt || !Array.isArray(startSt.done)) { let seen = false; try { seen = ['previo.guide1', 'previo.start3', 'framecontis.tour2'].some(k => localStorage.getItem(k) != null); } catch (e) {}
@@ -7828,7 +7840,7 @@ function startPoint() { const dot = $('#startDot'), st = startActive() && !start
   dot.hidden = !r; dot.classList.toggle('drag', !!r && (st.at() === 'A' || st.at() === 'cam')); if (r) dot.style.transform = `translate(${Math.round(r.x)}px,${Math.round(r.y)}px)`;
   requestAnimationFrame(startPoint); }
 function startCheck() { if (fp) return; /* the focus practice puts a scene of its own in place: nothing in it counts */ if (!startOnNow()) return startRender();
-  if ($('#startList').hidden !== (view !== 'edit')) startRender(); // back from the board: the line says it is finished and offers the tutorial
+  if ($('#startList').hidden !== (view !== 'edit')) { startRender(); if (view === 'edit' && startAll()) toastClear(); } // back from the board: the line says it is finished and offers the tutorial, so the message goes
   if (startAll()) return; const s = cur(); if (!s) return; const d = startSt.done;
   const tick = k => { if (d.includes(k)) return; d.push(k); startSave(); if (startAll() && view !== 'edit') toast('기본은 다 익혔어요', { action: () => $('#startTut').click(), label: '튜토리얼 이어 하기' }); startRender(); };
   if (Math.hypot(s.A.x - startBase.a[0], s.A.z - startBase.a[1]) > 0.2) tick('subj');
