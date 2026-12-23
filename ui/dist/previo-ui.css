@@ -3943,11 +3943,15 @@
 #rail .ax-rail .ax-ic,#rail .ax-rail .ax-ic svg{width:20px;height:20px}
 .ax-rail-t{display:flex;flex-direction:column;align-items:center;line-height:1.2}
 .ax-rail-b{font-family:var(--f-num,inherit);color:var(--ink2,#45484D);font-size:12px}
+/* the computer's index of tools at the right edge: the open one is white behind the same thin line as the palette at the left */
+.app.inspx #rail .ax-rail button{border-radius:0;background:none;color:var(--ink2)} .app.inspx #rail .ax-rail button[aria-pressed="true"]{color:var(--on);box-shadow:inset 2px 0 0 var(--on)}
+@media (hover:hover){ .app.inspx #rail .ax-rail button:hover{color:var(--on)} }
 /* the view switch: three marks on one dark plate in the picture's corner; the open view is white over a short index line */
 .ov-tl > .ax-host > .astryx-segmented-control{gap:0;padding:0;border:0;border-radius:0;background:rgba(16,17,19,.82);box-shadow:none}
 .ov-tl .astryx-segmented-control-item{width:44px;height:40px;min-width:44px;padding:0;border-radius:0;background:transparent;box-shadow:none;color:var(--ink2)}
 .ov-tl .astryx-segmented-control-item[aria-checked="true"]{color:var(--on);background:linear-gradient(var(--on),var(--on)) 50% 100%/20px 2px no-repeat}
 @media (hover:hover){ .ov-tl .astryx-segmented-control-item:hover{color:var(--on)} }
+@media (min-width:1000px) and (min-height:560px){ .ov-tl .astryx-segmented-control-item{width:auto;padding:0 12px} } /* a wide stage has room for the words */
 /* the top bar: plain icon buttons, and 내보내기 as a quiet filled plate (the screen's one lime button is ＋ 샷) */
 .bar .ax-host .astryx-button{border-color:transparent;box-shadow:none}
 .bar .ax-host:not([data-for="exportBtn"]) .astryx-button{background:transparent}

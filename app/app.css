@@ -505,7 +505,6 @@ input[type=range].hue{background:linear-gradient(90deg,#f00,#ff0 17%,#0f0 33%,#0
 .ptab .lh > .seg button:hover,.edit .seg button:hover{opacity:1;background:var(--raise)}
 .ptab .lh > .seg button[aria-pressed="true"],.edit .seg button[aria-pressed="true"]{background:var(--on);color:#111;opacity:1;box-shadow:none;font-weight:600}
 .seg button:disabled{opacity:.3!important;cursor:default}
-.modrow{gap:8px} .modrow .seg{flex:none!important} .modrow .seg button{flex:none!important;padding:4px 8px!important}
 .modal[hidden]{display:none}
 .aisheet{max-width:820px;height:100%;max-height:640px;gap:8px;padding:12px 16px;overflow:hidden}
 .aihead{display:flex;align-items:center;gap:8px 20px} .aihead h2{font-size:var(--fs-3);flex:none} .aihead .xbtn{flex:none;margin-left:auto} .aisub{display:flex;align-items:center;gap:20px;min-width:0} .aisub .aishots{flex:1 1 auto;min-width:0} #aiLang{flex:none}
@@ -761,8 +760,6 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
 .chips button[aria-pressed="true"]{border-color:var(--on);background:var(--accent-soft);color:var(--ink);font-weight:600}
 .chips button small{font:500 var(--fs-1) var(--f-mono);color:var(--muted);margin-left:4px} 
 .plist{display:flex;flex-direction:column;gap:8px} 
-.pname{flex:1;min-width:0;min-height:48px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line);border-radius:var(--r-3);background:var(--soft);color:inherit;padding:8px 12px}
-.pname b,.pname small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pname b{font-size:var(--fs-3)} .pname small{font-size:var(--fs-2);color:var(--muted)}
 @media (any-pointer:coarse){ .chips button,.looktabs button,.lookhead .btn {min-height:44px} .lookhead .xbtn{width:44px;height:44px}    .looktabs{gap:0} .looktabs button{min-width:44px} }
 /* v66 audit: the skin / height row wraps instead of clipping, and phone touch targets are finger sized */
 @media (any-pointer:coarse) and (min-height:521px){
@@ -1211,11 +1208,12 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .vpsplit:hover,.vpsplit.on,.vpsplit:focus-visible{background:var(--line-strong);outline:0}
 .vphead [data-vgrid],.vphead [data-vrig]{font-size:12px} .vphead [data-vrig]{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app.vpm .ov-bl{left:calc(var(--aw-l) + 12px);bottom:auto;top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translateY(-100%)}
-.app.vpm .ov-bc{left:calc(var(--aw-l) + var(--aw-w) / 2);bottom:auto;top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translate(-50%,-100%);max-width:calc(var(--aw-w) - 24px)}.app.vpm #objBar.ov-bc{left:calc(var(--ob-l) + var(--ob-w) / 2);top:calc(var(--ob-t) + var(--ob-h) - 12px);max-width:calc(var(--ob-w) - 24px)}#objBar .toolbar{max-width:100%;flex-wrap:wrap;justify-content:center}
+.app.vpm .ov-bc{left:calc(var(--aw-l) + var(--aw-w) / 2);bottom:auto;top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translate(-50%,-100%);max-width:calc(var(--aw-w) - 24px)}.app.vpm #objBar.ov-bc{left:calc(var(--ob-l) + var(--ob-w) / 2);top:calc(var(--ob-t) + var(--ob-h) - 12px);max-width:calc(var(--ob-w) - 24px)}#objBar .toolbar{max-width:100%;justify-content:center}
 .app.vpm .ov-tc{left:calc(var(--aw-l) + var(--aw-w) / 2);top:calc(var(--aw-t) + 12px);max-width:calc(var(--aw-w) - 24px)}
 .app.vpm .pip{right:auto;bottom:auto;left:calc(var(--aw-l) + var(--aw-w) - 12px);top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translate(-100%,-100%)}
 .app.vpm.vpcam .pip{display:none}
-.app.vpm .ov .toolbar.glass,.app.vpm .ov .modeseg.glass,.app.vpm .ov .chip{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.app.vpm .ov .modeseg.glass,.app.vpm .ov .chip{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.app.vpm #objBar .lab{display:none}
 .vplay{display:none}
 @media (min-width:1000px) and (min-height:560px){ .vplay{display:inline-flex} }
 /* ---------- desktop workspace (step 3) ---------- */
@@ -1353,7 +1351,8 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
 .mixnone{margin:4px 0 0}
 /* a light's settings sit on the panel itself, not in a box inside it */
 :is(.app.inspx,.app.docked) .drawer .edit{background:transparent;border:0;box-shadow:none;padding:0;gap:6px}
-:is(.app.inspx,.app.docked) .drawer .edit h4{min-height:36px;margin:0 0 4px;border-bottom:1px solid var(--line)}
+:is(.app.inspx,.app.docked) .drawer .ptab.editing > :is(.psh,.objlist,.pagehd,#fxSimple,.engopen,.ax-host:not(.edit .ax-host)){display:none!important}
+:is(.app.inspx,.app.docked) .drawer .edit h4{min-height:48px;margin:0;border:0;font:600 15px var(--f-body);color:var(--ink)} .app.inspx .drawer .edit h4 .ax-host button{margin-left:-10px;color:var(--ink2);font-weight:500}
 :is(.app.inspx,.app.docked) .drawer .edit .xrow{grid-template-columns:68px minmax(0,1fr) 52px;min-height:36px}
 :is(.app.inspx,.app.docked) .drawer .edit .xrow label{font-size:12px;color:var(--ink2)} :is(.app.inspx,.app.docked) .drawer .edit .xrow output{font:500 12px var(--f-num)}
 :is(.app.inspx,.app.docked) .drawer .lh.stoprow{grid-template-columns:minmax(0,1fr) auto} :is(.app.inspx,.app.docked) .drawer .lh.stoprow > .mini{font-size:12px;color:var(--muted)}
@@ -1369,7 +1368,6 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
 .app.inspx .dh .tt{position:static;width:auto;height:auto;overflow:visible;clip:auto;flex:1;display:flex;align-items:center;padding-left:6px}
 .app.inspx .dh h3{font:600 13px var(--f-body);color:var(--ink)}
 .app.inspx .insptarget{display:none}
-.app.inspx #rail button[aria-pressed="true"],.app.inspx #rail .ax-host button[aria-pressed="true"]{box-shadow:inset 2px 0 0 var(--on)}
 
 /* rings take the whole row: the name and the value on one line, the ring under them */
 .drawer #nRuler,.drawer #ticks,.dock #nRuler,.dock #ticks{display:none}
@@ -1400,7 +1398,6 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
   .app.docked .drawer .ptab .lh:not(.meter){min-height:32px}
   /* a page inside the sheet (one light, one piece, what is placed): its name and the way back take the place of the tabs */
   .app.docked .pane:has(> .ptab.editing:not([hidden])) > :is(.ptabs,.ax-host:has(+ .ptabs)),html.lite .app.docked .pane:has(> .ptab[data-tab="props"]:not([hidden])) > :is(.ptabs,.ax-host:has(+ .ptabs)){display:none!important}
-  .app.docked .drawer .ptab.editing > :is(.objlist,.pagehd,#fxSimple,.engopen,.ax-host:not(.edit .ax-host)){display:none!important}
   .app.docked .drawer .edit h4,.app.docked .drawer .pagehd{display:flex;align-items:center;gap:2px;height:44px;min-height:44px;margin:0 40px 4px -10px;padding:0;border:0;font:600 15px var(--f-body);color:var(--ink)}
   .app.docked .drawer .edit h4 .ax-host button{width:44px;min-width:44px;padding:0;font-size:0;gap:0} .app.docked .drawer .edit h4 .ax-ic,.app.docked .drawer .edit h4 .ax-ic svg{width:22px;height:22px}
   .pageback{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer} .pageback svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -1526,7 +1523,12 @@ html.scouting .rothint{display:none!important}
 :is(.app.inspx,.app.docked) .drawer .kit{margin-top:2px}
 /* ---------- lens design system (first design meeting, rules 1 and 2): solid panels, three button kinds, one focus ring ---------- */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.glass,.toolbar.glass{background:var(--raise);border:1px solid var(--line-strong);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.glass,.toolbar.glass{background:var(--plate);border:0;border-radius:6px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.ov-bc .toolbar{gap:0;padding:0 4px} .toolbar .pname{padding:0 12px;font:600 14px/44px var(--f-body);color:var(--ink)} .toolbar .pstat{padding:0 12px 0 0;font:400 13px/44px var(--f-body);color:var(--ink2);white-space:nowrap} .toolbar .pstat.bad{color:var(--warn)} .ov-bc .tsep{display:none}
+/* what the shot is, in the corner of a single view: words on one plate, no boxes */
+#stageInfo > .chipi{height:44px;align-items:center;gap:6px;padding:0 10px;border:0;border-radius:0;background:none;box-shadow:none;font-size:13px} #stageInfo > .chipi b{font-size:14px} #stageInfo > .chipi.mono{font-size:13px}
+@media (min-width:1000px) and (min-height:560px){ .app:not(.vpm) .pip{top:64px;bottom:auto} .ov-tr{gap:0;flex-wrap:nowrap;background:var(--plate)} .fab.fsbtn{width:44px;height:44px;border:0;border-radius:0;background:var(--plate);box-shadow:none} .ov-tr{right:56px} }
+@container stage (max-width:760px){ #stageInfo > .chipi.mono{display:none} }
 .xmenu,.toast,.guidemenu{background:var(--raise);color:var(--ink);border:0;border-radius:6px;box-shadow:var(--sh-float);backdrop-filter:none;-webkit-backdrop-filter:none}
 .btn{background:var(--fill);border:0;border-radius:6px;color:var(--ink)}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
@@ -1558,7 +1560,7 @@ html.scouting .rothint{display:none!important}
   #rail .ax-rail button[aria-pressed="true"]{color:var(--on)!important;background:linear-gradient(var(--on),var(--on)) 50% 0/24px 2px no-repeat!important}
   .rail{border-top:0;background:var(--paper)}
   /* one status row across the top: the view switch, what the shot is, full screen. Lens, stop and distance are on the shot card and in the camera sheet */
-  #stageInfo > .chipi{min-height:0;border:0;padding:0 9px;background:none;box-shadow:none;border-radius:0} #stageInfo > .chipi b{font-size:14px} #stageInfo > .chipi.mono{display:none}
+  #stageInfo > .chipi{padding:0 9px} #stageInfo > .chipi.mono{display:none}
   .stagewarn .chipi{min-height:32px;border:0;padding:0 10px;align-items:center;border-radius:4px;background:var(--plate);box-shadow:none}
   .ov-fs{top:0;right:0} .ov-tr{right:44px} .fab.fsbtn{width:44px;height:44px;min-height:44px;border-radius:0;box-shadow:none;border:0;background:none}
   html:not(.lite) .stage::before{content:"";position:absolute;z-index:5;left:0;right:0;top:0;height:44px;background:var(--plate);pointer-events:none}
@@ -1754,7 +1756,7 @@ html.lite .app.docked .ctools{padding-right:44px} /* the sheet's close button si
 }
 /* 간편 on a phone: what is chosen gets a small sheet along the bottom of the picture: its name and what a drag does, a close
    button, then only the things it can do, in words. A person's poses and faces open from 자세 / 표정. */
-.lablite{display:none} html:not(.lite) .liteonly{display:none!important}
+.lablite,.labph{display:none} html:not(.lite) .liteonly{display:none!important}
 html.lite .ptabs button[data-tab="props"]{display:none}
 html.lite #propFind .pkcount{display:none} html.lite #propAdd .addgrid small{display:none}
 html.lite .app.docked #propFind{flex-direction:row;align-items:center;gap:14px;padding:0 0 4px;margin:0} html.lite #propFind .pkfind{flex:1;min-width:0} html.lite .app.kb #propPlaced{display:none}
@@ -1763,13 +1765,14 @@ html.lite .app.docked #propFind{flex-direction:row;align-items:center;gap:14px;p
 html.lite .lablite{display:inline} html.lite .labpro{display:none}
 html.lite .liteonly{display:flex} html.lite hr.liteonly{display:block}
 @media (max-width:719px) and (orientation:portrait),(max-width:519px){
+html:root .app.paneon #objBar{display:none} /* an open sheet says what is picked */
 html:root #objBar.ov-bc{left:0;right:0;bottom:0!important;transform:none;max-width:none;align-items:stretch;gap:0;background:var(--sheet)}
 html:root #objBar .toolbar{width:100%;flex-wrap:wrap;gap:8px;padding:4px 12px 12px;border:0;background:transparent;box-shadow:none;border-radius:0;max-width:none}
 html:root #objBar #objName{display:block;flex:1 1 calc(100% - 60px);order:-2;max-width:none;padding:0;border:0;background:transparent;box-shadow:none;font:600 var(--fs-3)/44px var(--f-body);color:var(--ink);white-space:nowrap}
 html:root #objBar #objName::after{content:"끌면 자리를 옮겨요";margin-left:10px;font:400 var(--fs-2) var(--f-body);color:var(--ink2)}
 html:root #objBar[data-sun] #objName::after{content:"좌우로 끌면 시간이 바뀌어요"}
 html:root #objBar .tsep,html:root #oRotL,html:root #pRotL{display:none}
-html:root #objBar .lab{display:inline}
+html:root #objBar :is(.lab,.labph){display:inline}
 html:root #objBar .ax-host > *{flex:1 1 0;min-width:44px;min-height:46px;height:auto;padding:4px 2px;font-size:var(--fs-3);background:var(--raise)}
 html:root #objBar .ax-host > [aria-pressed="true"]{background:var(--accent-soft);color:var(--on);box-shadow:inset 0 0 0 1px var(--on)}
 html:root #objBar .ax-host[data-for="oClose"] > *{flex:none;order:-1;background:transparent;min-height:44px} html:root #objBar .ax-host:not([data-for="oClose"]) :is(.ax-ic,span:has(> .ax-ic)){display:none}
@@ -1960,6 +1963,7 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 @media (any-pointer:coarse){ .c2rs{width:44px;height:44px;margin-left:8px} }
 /* C6 gel swatches: 44 px cells, a 24 px colour, the chosen one ringed and ticked */
 .drawer .sw.gels{display:grid;grid-template-columns:repeat(auto-fill,44px);gap:0;flex-wrap:wrap}
+.app.inspx .drawer .lh:has(> .sw.gels){grid-template-columns:minmax(0,1fr);row-gap:4px} .app.inspx .drawer .sw.gels{grid-template-columns:repeat(9,minmax(0,1fr));margin:0 -10px}
 .drawer .sw.gels button{position:relative;width:44px;height:44px;border:0;border-radius:0;background:transparent!important;box-shadow:none}
 .drawer .sw.gels button::before{content:"";position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:50%;background:var(--c,currentColor);box-shadow:0 0 0 1px var(--line)}
 .drawer .sw.gels button[aria-pressed="true"]::before{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
