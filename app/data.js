@@ -912,10 +912,10 @@ const GRID_STEPS = [[0.05, 0.5], [0.1, 1], [0.25, 1], [0.5, 2], [1, 5], [2, 10],
 const fmtGrid = v => { v = Math.round(v * 100) / 100; return v === 0 ? '0' : (Math.abs(v) < 1 ? Math.round(Math.abs(v) * 100) + 'cm' : +Math.abs(v).toFixed(2) + 'm'); };
 // the measuring tape (top view): drag between two points on the floor; the length stays until the tape is put away
 const tape = { on: false, a: null, b: null };
-const build = { on: false, tool: 'wall', pts: [], hover: null, made: [], h: { wall: 2.6, block: 0.4 } };
-const BUILD_H = { wall: [[2.4, '2.4m'], [2.6, '2.6m'], [3.0, '3m'], [1.1, '난간 1.1m']], block: [[0.2, '20cm'], [0.4, '40cm'], [0.8, '80cm'], [1.2, '1.2m']] };
+// 짓기 (app/build.js): the tool in hand, the corners set so far, and what the next piece will be. id: the last piece drawn, whose numbers and knobs show
+const build = { on: false, tool: 'pick', pts: [], hover: null, typed: '', id: null, shape: 'block', key: 'sage', g: '페인트', all: false, mats: {}, h: { wall: 2.7, rail: 1.1, block: 0.4, cyl: 0.8, steps: 0.6, ramp: 0.6, roof: 1.2, cyc: 3.6 } };
+const BUILD_H = Object.fromEntries(Object.entries({ wall: [1.1, 2.4, 2.7, 3, 3.6], rail: [0.9, 1.1, 1.2], block: [0.2, 0.4, 0.8, 1.2, 2.4], cyl: [0.2, 0.45, 0.8, 1.2, 2.7], steps: [0.3, 0.6, 0.9, 1.8, 2.7], ramp: [0.2, 0.4, 0.6, 1, 1.5], roof: [0.8, 1.2, 1.8, 2.5], cyc: [2.4, 3, 3.6, 4.5] }).map(([k, v]) => [k, v.map(h => [h, h + 'm'])]));
 const BUILD_T = 0.12; // wall thickness
-const buildId = () => 'P' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
 // 인물 동작 open: dots on the person's head, chest, hands and feet; the picked part's dot is lime. Dragging a hand or a foot pulls it
 // where the pointer goes (the arm or leg bends to reach), dragging the head or the chest turns and tips it.
 const JOINT_DOTS = [['hd', 'head'], ['ch', 'torso'], ['haR', 'aR'], ['haL', 'aL'], ['anR', 'lR'], ['anL', 'lL']];
@@ -951,7 +951,8 @@ const wcv = $('#world');
 const endW = e => { ptrs.delete(e.pointerId); if (!wDrag) return; const d = wDrag; wDrag = null; wcv.classList.remove('grabbing');
   // a tap on a light or a piece of furniture opens its panel; a drag only moves it
   if (d.t === 'place') { if (!d.moved) confirmPlace(); return; }
-  if (d.t === 'build') { buildTap(groundHit(d.p, d.V)); if (e.pointerType !== 'mouse') build.hover = null; renderWorld(); return; }
+  if (d.t === 'build') { if (build.tool === 'paint') paintAt(rayAt(d.p, d.V), d.V); else buildTap(buildAt(d.p, d.V)); if (e.pointerType !== 'mouse') build.hover = null; syncBuild(); renderWorld(); return; }
+  if (d.t === 'pull') { if (d.moved) changed(true, true); else renderWorld(); return; }
   if (d.t === 'arm' && !d.moved) { craneToggle(); return; }
   if ((d.t === 'camtap' || d.t === 'camfree') && !d.moved) { camSel = !camSel; selObj = null; syncSet(); syncBars(); renderWorld(); return; }
   if (d.tap && !d.moved) { selObj = { id: d.tap, kind: 'prop' }; camSel = false; syncSet(); followPane('set'); syncBars(); renderWorld(); return; }
@@ -1166,7 +1167,7 @@ const openList = x => Array.isArray(x) ? x : x ? [x] : [];
 const inspOpenSet = (v, key, on = true) => { const l = openList(inspOpenK[v]).filter(k => k !== key); if (on && key) l.push(key); inspOpenK[v] = l; try { localStorage.setItem('previo.inspopen3', JSON.stringify(inspOpenK)); } catch (e) {} };
 // computers: the panel shows the sections of the tool picked on the right index (which stays on screen to switch at once);
 // each section lives in one place, the same on a phone and a computer (no windows of their own)
-const INSP_PANE = { cam: ['cam:dist', 'cam:shoot', 'cam:rig'], light: ['light:placed', 'light:add', 'light:sky'], set: ['set:room', 'set:props', 'set:add'], person: ['person:cast', 'person:pose'], shot: ['shot:move', 'shot:axis', 'shot:memo', 'shot:order', 'shot:tech'] };
+const INSP_PANE = { cam: ['cam:dist', 'cam:shoot', 'cam:rig'], light: ['light:placed', 'light:add', 'light:sky'], set: ['set:room', 'set:build', 'set:add', 'set:props'], person: ['person:cast', 'person:pose'], shot: ['shot:move', 'shot:axis', 'shot:memo', 'shot:order', 'shot:tech'] };
 const inspBase = () => pane || 'cam', inspList = () => inspFocus ? [inspFocus] : (INSP_PANE[pane] || []);
 const inspTabBtn = (p, t) => document.querySelector(`.pane[data-pane="${p}"] .ptabs button[data-tab="${t}"]`);
 const inspOk = (p, t) => { const rb = $(`#rail button[data-pane="${p}"]`); if (rb && rb.hasAttribute('data-pro') && !isPro()) return false; if (t === '*') return true; const b = inspTabBtn(p, t); return !!b && !(b.hasAttribute('data-pro') && !isPro()); };
@@ -1189,10 +1190,10 @@ const CMD_SYN = [[/가상선/, '180도 180° 180 이매지너리 라인 액션�
   [/새로 시작/, '초기화 리셋 지우기'], [/포커스 연습/, '초점 포커스풀러 훈련 게임'], [/모니터/, '뷰파인더 찍히는 화면 미리보기'], [/탑 보기/, '평면도 부감 위에서'], [/무빙/, '달리 팬 틸트 크레인 트래킹 줌 카메라 움직임 흔들림 핸드헬드'],
   [/카메라 › 카메라/, '센서 바디 기종 알렉사 소니 레드'], [/렌즈/, '화각 밀리 mm 초점거리 줌 단렌즈 망원 광각 표준 확대 넓게 좁게'], [/샷 크기|렌즈 · 화면비/, '클로즈업 풀샷 풀 샷 와이드 미디엄 바스트 웨이스트 니 샷 cu ms fs ws 앵글 하이 로우 버즈아이 더치 높이 각도 크기'],
   [/초점/, '포커스 심도 흐림 아웃포커스 보케'], [/노출/, '조리개 iso 감도 셔터 nd 밝기 밝게 어둡게'], [/장비/, '삼각대 짐벌 지미집 달리 슬라이더 그립 드론 크레인 스테디캠'],
-  [/조명/, '라이트 불 빛 밝기 밝게 어둡게 색 컬러'], [/시간|날씨/, '해 태양 햇빛 계절 낮 밤 저녁 아침 노을 구름 비 눈 밝게 어둡게'], [/가구 추가|배치된 가구/, '소품 의자 책상'], [/세트 › 공간/, '방 크기 넓이 평 벽 색 천장 배경 야외 실내'], [/짓기/, '벽 바닥 블록 건물 문 창문'],
+  [/조명/, '라이트 불 빛 밝기 밝게 어둡게 색 컬러'], [/시간|날씨/, '해 태양 햇빛 계절 낮 밤 저녁 아침 노을 구름 비 눈 밝게 어둡게'], [/세트 › (놓은 )?소품/, '가구 의자 책상 물건 배치'], [/세트 › 짓기|^짓기/, '벽 문 창문 바닥 천장 지붕 계단 난간 블록 그리기 만들기 세트 건축 스케치업 칠하기 페인트 도배'], [/세트 › 공간/, '방 크기 넓이 평 벽 색 천장 배경 야외 실내'], [/짓기/, '벽 바닥 블록 건물 문 창문'],
   [/인물/, '배우 사람 캐릭터 등장인물 연기자 강아지 키 나이'], [/동작/, '자세 포즈 표정 앉기 서기 관절'], [/메모/, '대사 지문 노트 액션'], [/재생/, '애니매틱 플레이 영상 동영상 미리보기'], [/줄자/, '측정 거리 재기 길이'],
   [/홈으로/, '처음 화면 프로젝트 목록 문의 새 프로젝트'], [/최신 버전/, '업데이트 새로고침']];
-const CMD_GROUPS = [['tool', '도구'], ['view', '보기'], ['shot', '샷'], ['export', '내보내기'], ['settings', '설정'], ['prop', '가구 놓기'], ['fx', '조명 놓기']];
+const CMD_GROUPS = [['tool', '도구'], ['view', '보기'], ['shot', '샷'], ['export', '내보내기'], ['settings', '설정'], ['prop', '소품 놓기'], ['fx', '조명 놓기']];
 const PANE_NAME = { cam: '카메라', rig: '장비', light: '조명', set: '세트', person: '인물', shot: '샷' };
 const cmdOk = () => $('#startScreen').hidden && $('#keyHelp').hidden && !fp && !seq && !placing;
 const vcamOK = () => coarse.matches && !!window.DeviceOrientationEvent;

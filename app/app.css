@@ -104,13 +104,36 @@ html.simple .vfbox .hud.b{display:none}
 .pip.dim{opacity:0;pointer-events:none}
 .ov-bc{left:50%;transform:translateX(-50%);bottom:12px;max-width:calc(100% - 24px);justify-content:center}
 .ov-bc .toolbar{align-items:center;flex-wrap:nowrap;overflow-x:auto}
-/* 짓기 bar: one row at every size, so the floor above it stays free to tap */
-/* the build bar: tools and heights, then what to press next with 되돌리기 and 완료; a narrow stage gets them in two rows */
-#buildBar .toolbar{flex-wrap:wrap} #buildBar .bgo{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0} #buildBar :is(.ax-host,#bUndo){flex:none}
-#buildBar .seg{flex-direction:row;flex-wrap:nowrap;flex:none}
-#buildBar .seg button{white-space:nowrap;writing-mode:horizontal-tb}
-#buildBar .pstat{flex:1 1 auto;min-width:14ch;padding-left:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:719px),(max-height:520px){ #buildBar .toolbar{gap:4px;padding:4px} #buildBar .seg button{padding:4px 8px;font-size:var(--fs-2)} }
+/* 짓기: the tools in one row (a picture over its word, as in the bottom bar), what the tool in hand asks for, the numbers of the last piece, and what to press next */
+#buildBar{display:flex;flex-direction:column;gap:8px}
+#bTool{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0 -8px}
+.bquick{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -8px} .bquick::-webkit-scrollbar{display:none} .bquick button{flex:1 0 52px}
+:is(#bTool,.bquick) button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;height:52px;padding:2px 0 6px;border:0;border-radius:0;background:none;color:var(--ink2);font:500 12px/16px var(--f-body);white-space:nowrap;cursor:pointer}
+:is(#bTool,.bquick) svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+:is(#bTool,.bquick) button[aria-pressed="true"]{color:var(--on);font-weight:600;background:linear-gradient(var(--on),var(--on)) 50% 100%/28px 2px no-repeat}
+@media (hover:hover){ :is(#bTool,.bquick) button:hover{color:var(--on)} }
+#bInfo{display:flex;gap:16px} #bInfo[hidden]{display:none}
+.bn{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;height:44px;font:500 13px var(--f-body);color:var(--ink2)} .bn span{flex:none} .bn i{flex:none;font:500 12px var(--f-num);color:var(--muted)}
+.bn input{flex:1 1 0;width:0;min-width:0;height:36px;padding:0 8px;border:0;border-radius:var(--r-1);background:var(--fill);color:var(--ink);font:600 16px var(--f-num);font-variant-numeric:tabular-nums;text-align:right}
+.bn input:focus{outline:2px solid var(--on);outline-offset:-2px}
+#buildBar .bgo{display:flex;align-items:center;gap:8px;min-height:44px} #buildBar .bgo :is(.ax-host,.btn){flex:none}
+/* on a phone the tab fills the sheet: the tools on top, the next step at its foot whatever is between them, which scrolls when the sheet is too low for it */
+.app.docked .drawer .db:has(#buildBar):has(.ptab[data-tab="build"]:not([hidden])){display:flex;flex-direction:column} .app.docked .drawer .pane:has(> .ptab[data-tab="build"]:not([hidden])):not([hidden]){flex:1 0 auto}
+.app.docked .drawer .ptab[data-tab="build"]:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column;padding:0 16px} .app.docked #buildBar{flex:1 0 auto;gap:0}
+.app.docked #buildBar .bgo{position:sticky;bottom:0;z-index:2;margin-top:auto;background:var(--sheet)} .app.docked #bTool{margin-bottom:auto} .app.docked :is(#bTool,.bquick) button{height:48px;padding:0 0 4px} .app.docked #bOpt .surf{gap:0} .app.docked #bOpt .sws{padding-top:3px;padding-bottom:3px}
+#buildBar .pstat{flex:1 1 0;min-width:0;padding:0;font:500 14px/20px var(--f-body);color:var(--ink);white-space:normal}
+/* finishes to press: a small picture each, the chosen one ringed and named above */
+.surfbox,#finSeg,.surf{display:flex;flex-direction:column;gap:8px} #finSeg[hidden]{display:none} .surf{gap:4px}
+.surf .lh .swn{font:600 13px/20px var(--f-body);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.surf .gtabs{margin:0}
+.sws{position:relative;display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -16px;padding:4px 16px} .sws::-webkit-scrollbar{display:none}
+.sws :is(button,.own){position:relative;flex:none;width:44px;height:44px;padding:0;border:0;border-radius:var(--r-1);background:none;cursor:pointer}
+.sws i{display:block;width:100%;height:100%;border-radius:var(--r-1)}
+.sws button[aria-pressed="true"],.sws .own.on{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--on)}
+.sws :is(button:focus-visible,.own:focus-within){outline:2px solid var(--on);outline-offset:3px}
+.sws .own i{box-shadow:inset 0 0 0 1px var(--line-strong);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B6B8BC' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.5 6.500l4 4M5 19l1-4 8.500-8.500 3 3L9 18zM15.500 5.500l1.300-1.300a1.900 1.900 0 0 1 2.700 0l.3.300a1.900 1.900 0 0 1 0 2.700l-1.300 1.300z'/%3E%3C/svg%3E") center/24px no-repeat}
+.sws .own input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.app.inspx .sws{flex-wrap:wrap;gap:6px;margin:0;padding:2px;overflow:visible} .app.inspx .sws :is(button,.own){width:38px;height:38px}
 .pname{font-weight:600;font-size:var(--fs-2);white-space:nowrap;}
 .pstat{font-size:var(--fs-1);padding-right:4px;white-space:nowrap}
 .pstat.ok{color:var(--ok)} .pstat.bad{color:var(--warn)}
@@ -1369,7 +1392,7 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
   .app.docked .drawer .ptab{padding:10px 16px 16px;gap:8px}
   .app.docked .drawer .ptab .lh:not(.meter){min-height:32px}
   /* a page inside the sheet (one light, one piece, what is placed): its name and the way back take the place of the tabs */
-  .app.docked .pane:has(> .ptab.editing:not([hidden])) > :is(.ptabs,.ax-host:has(+ .ptabs)),html.lite .app.docked .pane:has(> .ptab[data-tab="props"]:not([hidden])) > :is(.ptabs,.ax-host:has(+ .ptabs)){display:none!important}
+  .app.docked .pane:has(> .ptab.editing:not([hidden])) > :is(.ptabs,.ax-host:has(+ .ptabs)),.app.docked .pane:has(> .ptab[data-tab="props"]:not([hidden])) > :is(.ptabs,.ax-host:has(+ .ptabs)){display:none!important}
   .app.docked .drawer .edit h4,.app.docked .drawer .pagehd{display:flex;align-items:center;gap:2px;height:40px;min-height:40px;margin:-10px -16px 6px -10px;padding:0 48px 0 0;border:0;font:600 15px var(--f-body);color:var(--ink)}
   .app.docked .drawer .edit h4 .ax-host button{width:44px;min-width:44px;padding:0;font-size:0;gap:0} .app.docked .drawer .edit h4 .ax-ic,.app.docked .drawer .edit h4 .ax-ic svg{width:22px;height:22px}
   .pageback{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer} .pageback svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -1724,10 +1747,10 @@ html.lite .app.docked .ctools{padding-right:44px} /* the sheet's close button si
 }
 /* 간편 on a phone: what is chosen gets a small sheet along the bottom of the picture: its name and what a drag does, a close
    button, then only the things it can do, in words. A person's poses and faces open from 자세 / 표정. */
-.lablite,.labph{display:none} html:not(.lite) .liteonly{display:none!important}
-html.lite .ptabs button[data-tab="props"]{display:none}
-html.lite #propFind .pkcount{display:none} html.lite #propAdd .addgrid small{display:none}
-html.lite .app.docked #propFind{flex-direction:row;align-items:center;gap:14px;padding:0 0 4px;margin:0} html.lite #propFind .pkfind{flex:1;min-width:0} html.lite .app.kb #propPlaced{display:none}
+.lablite,.labph,.phonly{display:none} html:not(.lite) .liteonly{display:none!important}
+html.lite #propAdd .addgrid small{display:none}
+.app.docked #propFind .pkcount{display:none} .app.docked .ptabs button[data-tab="props"]{display:none} .app.docked .phonly{display:flex}
+.app.docked #propFind{flex-direction:row;align-items:center;gap:14px;padding:0 0 4px;margin:0} .app.docked #propFind .pkfind{flex:1;min-width:0} .app.kb #propPlaced{display:none}
 .drawer .objlist button:has(.pthumb){display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:52px;padding:0;border:0!important;background:none!important;box-shadow:none!important;text-align:left} .objlist .pthumb{flex:none;width:56px;height:40px}
 .objlist button[aria-pressed="true"] .nm{font-weight:600;color:var(--on)} .objlist button[aria-pressed="true"] .pthumb{box-shadow:0 0 0 1px var(--on)}
 html.lite .lablite{display:inline} html.lite .labpro{display:none}
@@ -2012,6 +2035,7 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 
 /* 10. [폰-6, r3 값] 서랍 끝 여백 */
 .drawer .db{padding-bottom:16px;scroll-padding-bottom:16px}
+.app.docked .drawer .db:has(.ptab[data-tab="build"]:not([hidden])){padding-bottom:0;scroll-padding-bottom:0} /* 짓기: 맨 아래 줄이 서랍 바닥에 붙어 선다 */
 
 /* 11. [감사-4] 움직임 */
 @media (prefers-reduced-motion:reduce){

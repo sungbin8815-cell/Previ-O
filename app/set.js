@@ -461,11 +461,12 @@ function glRoom(g, rm) { const box = (b, rgb, o = {}) => { const m = new THREE.M
 function showCuts(room, ids, low, keep) { for (const w of gl.walls) { const c = !!room[w.wi]; w.full.visible = !c; w.low.visible = c && low; if (w.skirt) w.skirt.visible = !c; }
   for (const r of gl.set.pcs.values()) { if (r.cut) { const c = !!ids[r.id] && r.id !== keep; r.cut.full.forEach(m => { m.visible = !c; }); if (r.cut.low) r.cut.low.visible = c && low; } const h = r.host, off = r.id !== keep && ((!!h && !!(h.wi === undefined ? ids[h.id] : room[h.wi])) || (!r.cut && !!ids[r.id])); if (off !== !!r.off) { r.off = off; r.G.traverse(m => { if (!m.isMesh) return; if (off) { if (m.material !== gl.mats.hid) { m.userData.seen = m.material; m.material = gl.mats.hid; } } else if (m.userData.seen) { m.material = m.userData.seen; m.userData.seen = null; } }); } } }
 // 3D view: what stands between the eye and the point the view turns round drops to its foot, like in a building game
-function cutView(V) { const rm = roomInfo(), ids = {}, E = V.P, T = { x: viewer.tx, y: 1, z: viewer.tz }, ex = T.x - E.x, ez = T.z - E.z;
+function cutView(V) { const c = cutsOf(V); showCuts(c.room, c.ids, true, selObj ? selObj.id : build.id); }
+function cutsOf(V) { const rm = roomInfo(), ids = {}, E = V.P, T = { x: viewer.tx, y: 1, z: viewer.tz }, ex = T.x - E.x, ez = T.z - E.z;
   for (const w of state.set.props) { if (!CUTS.has(w.type)) continue; if (w.type !== 'wall') { if (pieceBoxes(w).some(b => segBox(b, E, T) !== null) || (w.type === 'ceil' && E.y > yOf(w))) ids[w.id] = 1; continue; } if (Math.hypot(ex, ez) < 0.3) continue;
     const [a0, a1] = wallEnds(w), ax = wallAxis(w), k = 0.5, p = { x: a0.x - ax.x * k, z: a0.z - ax.z * k }, q = { x: a1.x + ax.x * k, z: a1.z + ax.z * k }, dx = q.x - p.x, dz = q.z - p.z, den = ex * dz - ez * dx; if (Math.abs(den) < 1e-9) continue;
     const t = ((p.x - E.x) * dz - (p.z - E.z) * dx) / den, u = ((p.x - E.x) * ez - (p.z - E.z) * ex) / den; if (t > 0 && t < 1.05 && u >= 0 && u <= 1) ids[w.id] = 1; }
-  showCuts(wildWalls(E, rm), ids, true, selObj && selObj.id); }
+  return { room: wildWalls(E, rm), ids }; }
 // a drawn wall, ceiling or roof that stands between the camera and the person in focus, at the start and at the end of the shot, is left out of its picture
 // like a wild wall on a stage. shot.walls holds what was decided by hand: 0 = it stays, 1 = it is out
 function wildFree(s) { const src = play && s === play.view ? play.orig : s, hand = src.walls || {}, ids = {}, W = state.set.props.filter(w => CUTS.has(w.type) || w.type === 'flat'); if (!W.length) return ids;
@@ -482,7 +483,7 @@ const pieceId = () => 'P' + Date.now().toString(36) + (pieceId.n = (pieceId.n ||
 // where on itself a piece is held: its foot, or its middle when it hangs or is set into a wall
 const gripOf = o => { const k = landOf(o.type), b = boxOf(o); return k === 'floor' || k === 'top' ? { x: o.x, y: yOf(o), z: o.z } : { x: b.x, y: b.y + b.h / 2, z: b.z }; };
 function startPlace(type, src, copy) {
-  if (mode === 'mon') setMode('3d'); if (small()) openPane(null); if (build.on) buildToggle(false);
+  const tab = build.tool === 'open' && !src && !copy && buildSeen(); if (mode === 'mon') setMode('3d'); if (!tab) { if (small()) openPane(null); if (build.on || build.tool !== 'pick') buildTool('pick'); }
   const s = cur(), a = s.A.face * DEG, from = src || copy; let o, r0 = from ? ridersOf(from.id).map(p => ({ ...p })) : [];
   if (src) o = { ...src }; else if (copy) { o = { ...copy, id: pieceId() }; const ids = { [copy.id]: o.id }; r0.forEach(p => { ids[p.id] = pieceId(); }); r0 = r0.map(p => ({ ...p, id: ids[p.id], ...(p.of && ids[p.of] ? { of: ids[p.of] } : {}) })); }
   else o = { id: pieceId(), type, x: s.A.x + Math.sin(a) * 1.6, z: s.A.z + Math.cos(a) * 1.6, yaw: Math.round(((s.A.face + 180) % 360) / 90) * 90 % 360, ...(PROPS[type].wall ? { fin: 'white' } : {}) };
@@ -499,7 +500,7 @@ function placeRay(R) { if (!placing || !R) return; putAt(R); syncBars(); renderW
 function rotPlace(d) { if (!placing) return; const o = placing.o, k = landOf(o.type); if (k === 'wall') return; if (k === 'open' && hostOf(o)) { if (o.back) delete o.back; else o.back = 1; o.yaw = ((o.yaw || 0) + 180) % 360; } else o.yaw = ((o.yaw || 0) + d + 360) % 360; placing.turned = true; placing.riders = placing.r0.map(p => carried(p, placing.base, spotOf(o))); placing.why = placeCheck(o, placing.src); syncBars(); renderWorld(); }
 function confirmPlace() { if (!placing) return; if (placing.why) { toast(`${placing.why} · 다른 곳을 골라 주세요`); if (navigator.vibrate) navigator.vibrate(30); return; }
   const { o, src, riders } = placing, L = state.set.props; placing = null; if (src) for (const p of [o, ...riders]) { const q = findPiece(p.id); if (q) { putAs(q, p); if (p.back) q.back = 1; else delete q.back; } } else L.push(o, ...riders);
-  selObj = { id: o.id, kind: 'prop' }; if (navigator.vibrate) navigator.vibrate(12); changed(true, true); syncBars(); }
+  if (build.tool === 'open') build.id = o.id; else selObj = { id: o.id, kind: 'prop' }; if (navigator.vibrate) navigator.vibrate(12); changed(true, true); syncBars(); }
 function cancelPlace() { placing = null; syncBars(); changed(false, true); }
 // the chosen piece turned by d degrees, with what stands on it
 function turnPiece(o, d) { const k = landOf(o.type), R = ridersOf(o.id), a = spotOf(o); if (k === 'wall') return false; if (k === 'open' && hostOf(o)) { if (o.back) delete o.back; else o.back = 1; o.yaw = ((o.yaw || 0) + 180) % 360; return true; } o.yaw = +((((o.yaw || 0) + d) % 360 + 360) % 360).toFixed(1); for (const r of R) putAs(r, carried(r, a, spotOf(o))); return true; }
@@ -527,10 +528,10 @@ function selTag(ctx, p, t) { ctx.save(); ctx.font = '600 12px "Archivo Narrow", 
 // what a press on the picture can take hold of: the pieces themselves, and the turning knob in front of the chosen one.
 // Walls, floors, rugs, windows and doors fill the picture, so they answer only while the set panel is open (or once chosen)
 const propBack = t => t === 'rug' || !!PROPS[t].flat || !!PROPS[t].wall || CUTS.has(t);
-function pieceHandles(ctx, toC, scr, k) { const open = paneOn('set') || build.on, V = worldV;
+function pieceHandles(ctx, toC, scr, k) { const open = paneOn('set'), V = worldV; if (build.on) return;
   state.set.props.forEach(o => { const sel = selObj && selObj.id === o.id; if (!sel && !open && propBack(o.type)) return; const b = boxOf(o), q = toC({ x: b.x, y: b.y + b.h, z: b.z }), p = q.z > 0.1 ? scr(q) : null, at = m => p && Math.hypot(m.x - p.x, m.y - p.y) < 14 * k ? 0.5 : rayBox(m, V, o);
     worldHandles.push({ t: 'obj', id: o.id, sel, x: p ? p.x : -1, y: p ? p.y : -1, hit: m => at(m) < 1e6 ? 2 : 99, near: m => 1.2 + Math.min(6, at(m) * 0.02) });
-    if (!sel) return; drawSelBox(ctx, toC, scr, o); if (['wall', 'open'].includes(landOf(o.type)) && (hostOf(o) || PROPS[o.type].on)) return;
+    if (!sel) return; drawSelBox(ctx, toC, scr, o); drawPulls(ctx, toC, scr, k, o); if ((['wall', 'open'].includes(landOf(o.type)) && (hostOf(o) || PROPS[o.type].on)) || (o.type === 'wall' && jointsOf(o).length)) return; // what hangs in a wall, and a wall joined to others, does not turn by itself
     const th = (o.yaw || 0) * DEG, y = b.y + 0.02, far = b.d / 2 + (PROPS[o.type].top ? 0.3 : 0.6), rq = toC({ x: o.x + Math.sin(th) * far, y, z: o.z + Math.cos(th) * far }), cq = toC({ x: o.x + Math.sin(th) * b.d / 2, y, z: o.z + Math.cos(th) * b.d / 2 });
     if (rq.z > 0.1 && cq.z > 0.1) { const rp = scr(rq), cp = scr(cq); selStroke(ctx, () => { ctx.moveTo(cp.x, cp.y); ctx.lineTo(rp.x, rp.y); }, 1); selKnob(ctx, rp);
       worldHandles.push({ t: 'objrot', id: o.id, hit: m => Math.hypot(m.x - rp.x, m.y - rp.y) < 12 * k ? 0 : 99, near: m => Math.hypot(m.x - rp.x, m.y - rp.y) / (12 * k) }); } }); }

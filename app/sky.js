@@ -1,0 +1,139 @@
+/* Light inside a set that was built piece by piece. As soon as something covers it (a ceiling, a roof) the sky reaches its inside only by what is open, and
+   what the lamps throw on its walls comes back from them. The sky's part is found with rays from a grid of points and spread over a fine map of the floor plan
+   that no wall lets light through; the lamps' part from how much surface shuts them in. The picture (3D) and the meter (irr) read the same map.
+   A ready-made room keeps its own, simpler sums (lightCtx), and a set with nothing over it stands under the open sky as before.
+   Loaded after build.js and before main.js; the scripts share their globals, and this file only declares things at load. */
+
+const SKY = { dirs: 160, pass: 4, glass: 0.58, open: [0.6, 0, 0.4, 0], margin: 2.5, tex: 256, cells: 640, regions: 3 };
+// glass: what a pane lets through with its frame and the dust on it · open: the light under a free sky, E(n) = 0.6 + 0.4 n.y of what falls on level ground
+let skyF = null, skyBusy = false, skyT = 0; // the last map · someone is dragging · a redraw that waits for them to let go
+const skyCover = p => p.type === 'ceil' || p.type === 'roof', skySolid = p => !!(PROPS[p.type].free || PROPS[p.type].wall || WALLED[p.type]);
+
+// light on a surface that faces n, from [all round, and its lean along x, y, z]. A strongly one-sided light falls off faster than a straight line would
+function skyE(c, i, nx, ny, nz) { const a = c[i], x = c[i + 1], y = c[i + 2], z = c[i + 3], lin = a + x * nx + y * ny + z * nz, b = Math.sqrt(x * x + y * y + z * z), r = a > 1e-9 ? Math.min(1, b / (2 * a)) : 0; if (r <= 0.5) return Math.max(0, lin);
+  const q = 0.5 + 0.5 * (x * nx + y * ny + z * nz) / b, k = (1 - r) / (1 + r), p = 1 + 2 * r, t = 2 * r - 1; return Math.max(0, lin * (1 - t) + a * (k + (1 - k) * (p + 1) * Math.pow(q, p)) * t); }
+
+// the map for the set as it stands; null when nothing covers it. While something is dragged a slow one waits until it is let go
+function skyField() {
+  if (!state.set || state.set.room) return null; const S = inHand(skySolid); if (!S.some(skyCover)) return null;
+  const key = JSON.stringify(S.map(p => [p.type, p.x, p.z, p.y, p.yaw, p.sx, p.sd, p.sh, p.fin, p.finB, p.mat, p.form, p.open, p.ww, p.wh, p.dw, p.dh, p.sill]));
+  if (skyF && skyF.key === key) return skyF; if (skyF && skyBusy && skyF.ms > 14) { skyF.late = true; return skyF; }
+  const t = performance.now(), F = skyMake(S); F.key = key; F.ms = performance.now() - t; return skyF = F; }
+// a finger or the mouse is down: called by main.js
+function skyHold(on) { skyBusy = on; if (!on && skyF && skyF.late) { clearTimeout(skyT); skyT = setTimeout(() => renderAll(), 0); } }
+
+function skyMake(S) {
+  /* the plan, cut into small squares: what covers each, which are wall */
+  const covers = S.filter(skyCover), cb = covers.flatMap(footprint), xs = cb.map(q => q.x), zs = cb.map(q => q.z), G = SKY.margin;
+  const x0 = Math.min(...xs) - G, z0 = Math.min(...zs) - G, W = Math.max(...xs) + G - x0, D = Math.max(...zs) + G - z0, a = Math.max(0.05, Math.max(W, D) / SKY.tex), nx = Math.ceil(W / a), nz = Math.ceil(D / a), N = nx * nz;
+  const walls = S.filter(p => p.type === 'wall' || p.type === 'flat' || (WALLED[p.type] && !hostOf(p))), base = walls.length ? Math.min(...walls.map(yOf)) : 0;
+  const at = (x, z) => { const i = Math.floor((x - x0) / a), j = Math.floor((z - z0) / a); return i < 0 || j < 0 || i >= nx || j >= nz ? -1 : j * nx + i; };
+  // every square whose middle lies in a turned rectangle, with where it lies in it
+  const fill = (cx, cz, yaw, hx, hz, f) => { const c = Math.cos(yaw * DEG), s = Math.sin(yaw * DEG), ex = Math.abs(hx * c) + Math.abs(hz * s), ez = Math.abs(hx * s) + Math.abs(hz * c);
+    for (let j = Math.max(0, Math.floor((cz - ez - z0) / a)); j <= Math.min(nz - 1, (cz + ez - z0) / a); j++) for (let i = Math.max(0, Math.floor((cx - ex - x0) / a)); i <= Math.min(nx - 1, (cx + ex - x0) / a); i++) {
+      const dx = x0 + (i + 0.5) * a - cx, dz = z0 + (j + 0.5) * a - cz, u = dx * c - dz * s, v = dx * s + dz * c; if (Math.abs(u) <= hx && Math.abs(v) <= hz) f(j * nx + i, u, v); } };
+  const top = new Float32Array(N), wall = new Int16Array(N), side = new Int8Array(N); // how high its cover is (0: none) · the wall that stands on it + 1 · which half of that wall
+  for (const p of covers) { const d = propDims(p), y = yOf(p); fill(p.x, p.z, p.yaw || 0, d.w / 2, d.d / 2, (i, u, v) => { const h = p.type === 'ceil' ? d.h * 0.5 : p.form === 'shed' ? d.h * clamp((d.d / 2 - v) / d.d, 0, 1) : d.h * clamp(1 - Math.abs(v) / (d.d / 2), 0, 1); top[i] = Math.max(top[i], y + h + (p.type === 'roof' ? 0.05 : 0)); }); }
+  walls.forEach((p, k) => { const d = propDims(p), ht = Math.max(d.d / 2, a * 0.72); fill(p.x, p.z, p.yaw || 0, d.w / 2 + 0.01, ht, (i, u, v) => { if (top[i] && yOf(p) + d.h < base + (top[i] - base) * 0.7) return; wall[i] = k + 1; side[i] = v < 0 ? -1 : 1; }); });
+  /* what stands in the light's way, as boxes; a window or an open door on the outside is a pane of its own */
+  const boxes = [], panes = [], add = (b, rho, pane) => { const c = Math.cos(b.yaw * DEG), s = Math.sin(b.yaw * DEG); boxes.push({ x: b.cx, y: b.cy, z: b.cz, hx: b.hx, hy: b.hy, hz: b.hz, c, s, rho, id: b.id, pane: !!pane }); };
+  for (const p of S) { if (p.type === 'rail' || (p.type === 'floor' && yOf(p) < base + 0.3)) continue; for (const b of pieceBoxes(p)) add(b, clamp(lumRgb(b.rgb), 0.03, 0.9)); }
+  const holes = S.filter(p => WALLED[p.type]).map(p => { const q = holeOf(p), H = hostOf(p), see = seeOf(p), F = yawFrame({ x: p.x, y: yOf(p), z: p.z }, p.yaw || 0), m = fp3(F, 0, q.y + q.h / 2, H ? H.z : 0), f = { x: Math.sin((p.yaw || 0) * DEG), z: Math.cos((p.yaw || 0) * DEG) }, cv = s => { const i = at(m.x + f.x * s * 0.4, m.z + f.z * s * 0.4); return i >= 0 && top[i] > 0; }, A = cv(1), B = cv(-1); return { p, q, see, m, f, inn: A === B ? 0 : A ? 1 : -1 }; });
+  for (const h of holes) if (h.inn && h.see > 0) { const nu = clamp(Math.ceil(h.q.w / 0.45), 1, 5), nv = clamp(Math.ceil(h.q.h / 0.45), 1, 5), glass = OPENINGS[h.p.type].see !== undefined, P = [];
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const u = ((i + 0.5) / nu - 0.5) * h.q.w; P.push([h.m.x + h.f.z * u, h.m.y + ((j + 0.5) / nv - 0.5) * h.q.h, h.m.z - h.f.x * u]); }
+    panes.push({ id: h.p.id, P, dA: h.q.w * h.q.h / (nu * nv), n: [h.f.x * h.inn, h.f.z * h.inn], T: h.see * (glass ? SKY.glass : 1) }); add({ cx: h.m.x, cy: h.m.y, cz: h.m.z, hx: h.q.w / 2, hy: h.q.h / 2, hz: 0.02, yaw: h.p.yaw || 0, id: h.p.id }, 0, true); }
+  // is there a box on the way from o along d (a unit vector), nearer than `far`? The panes and the boxes of one piece are left out
+  const hit = (ox, oy, oz, dx, dy, dz, far, skip) => { for (const b of boxes) { if (b.pane || b.id === skip) continue; const X = ox - b.x, Y = oy - b.y, Z = oz - b.z; let lo = 1e-3, hi = far, p = Y, q = dy, h = b.hy;
+      for (let k = 0; ; k++) { if (q > -1e-9 && q < 1e-9) { if (p > h || p < -h) { hi = -1; break; } } else { const u = (-h - p) / q, v = (h - p) / q; if (u < v) { if (u > lo) lo = u; if (v < hi) hi = v; } else { if (v > lo) lo = v; if (u < hi) hi = u; } if (lo > hi) break; } if (k === 2) break; if (k) { p = X * b.s + Z * b.c; q = dx * b.s + dz * b.c; h = b.hz; } else { p = X * b.c - Z * b.s; q = dx * b.c - dz * b.s; h = b.hx; } }
+      if (lo <= hi) return true; } return false; };
+  /* the points light is gathered at: a coarser grid, 1.2 m up. Each one reaches the squares round it that no wall cuts off */
+  const g = Math.max(0.4, Math.sqrt(W * D / SKY.cells)), gx = Math.ceil(W / g), gz = Math.ceil(D / g), M = gx * gz, ok = new Uint8Array(M), own = new Int32Array(N).fill(-1), most = new Float32Array(N), sum = new Float32Array(N), lk = new Int32Array(N * 4).fill(-1), lw = new Float32Array(N * 4), O = new Float32Array(M * 3), R = Math.ceil(g / a), stamp = new Int32Array(N), Q = new Int32Array((2 * R + 1) ** 2 + 4);
+  for (let j = 0; j < gz; j++) for (let i = 0; i < gx; i++) { const m = j * gx + i, x = x0 + (i + 0.5) * W / gx, z = z0 + (j + 0.5) * D / gz, s0 = at(x, z); if (s0 < 0 || wall[s0]) continue; const y = base + (top[s0] ? Math.min(1.2, (top[s0] - base) * 0.55) : 1.2);
+    if (boxes.some(b => { const X = x - b.x, Z = z - b.z; return Math.abs(X * b.c - Z * b.s) < b.hx + 0.03 && Math.abs(y - b.y) < b.hy + 0.03 && Math.abs(X * b.s + Z * b.c) < b.hz + 0.03; })) continue;
+    ok[m] = 1; O.set([x, y, z], m * 3); let n = 0, h = 0; Q[n++] = s0; stamp[s0] = m + 1;
+    while (h < n) { const s = Q[h++], sx = s % nx, sz = (s - sx) / nx, wx = 1 - Math.abs(x0 + (sx + 0.5) * a - x) / (W / gx), wz = 1 - Math.abs(z0 + (sz + 0.5) * a - z) / (D / gz); if (wx <= 0 || wz <= 0) continue; const w = wx * wz; sum[s] += w; for (let k = s * 4; k < s * 4 + 4; k++) if (lk[k] < 0) { lk[k] = m; lw[k] = w; break; } if (w > most[s]) { most[s] = w; own[s] = m; }
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = sx + dx, Z = sz + dz, t = Z * nx + X; if (X < 0 || Z < 0 || X >= nx || Z >= nz || wall[t] || stamp[t] === m + 1 || n >= Q.length) continue; stamp[t] = m + 1; Q[n++] = t; } } }
+  // squares no point reaches take after their neighbours; the inside of a wall after the side it is on, and after the covered side where only one is
+  const from = new Int32Array(N); for (let i = 0; i < N; i++) from[i] = sum[i] > 1e-4 ? i : -1;
+  const spread = thru => { let F = []; for (let i = 0; i < N; i++) if (from[i] >= 0 && (thru || !wall[i])) F.push(i); while (F.length) { const E = []; for (const s of F) { const sx = s % nx, sz = (s - sx) / nx; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = sx + dx, Z = sz + dz, t = Z * nx + X; if (X < 0 || Z < 0 || X >= nx || Z >= nz || from[t] >= 0 || (!thru && wall[t])) continue; from[t] = from[s]; E.push(t); } } F = E; } };
+  spread(false); walls.forEach((p, k) => { const d = propDims(p), ht = Math.max(d.d / 2, a * 0.72) + a * 0.8, c = Math.cos((p.yaw || 0) * DEG), s = Math.sin((p.yaw || 0) * DEG); fill(p.x, p.z, p.yaw || 0, d.w / 2 + 0.01, Math.max(d.d / 2, a * 0.72), (i, u, v) => { if (wall[i] !== k + 1) return; const look = q => at(p.x + u * c + q * ht * s, p.z - u * s + q * ht * c), A = look(1), B = look(-1), cA = A >= 0 && !wall[A] && from[A] >= 0, cB = B >= 0 && !wall[B] && from[B] >= 0; if (!cA && !cB) return; const iA = cA && top[A] > 0, iB = cB && top[B] > 0, pick = iA !== iB ? (iA ? A : B) : side[i] > 0 ? (cA ? A : B) : cB ? B : A; from[i] = from[pick]; }); }); spread(true);
+  /* rays: where each ends, and the sky it meets */
+  const K = SKY.dirs, dir = new Float32Array(K * 3), w1 = 4 * Math.PI / K; for (let k = 0; k < K; k++) { const y = 1 - 2 * (k + 0.5) / K, r = Math.sqrt(1 - y * y), t = k * 2.399963229728653; dir.set([r * Math.cos(t), y, r * Math.sin(t)], k * 3); }
+  const nb = boxes.length, ld = new Float32Array(nb * K * 3); boxes.forEach((b, q) => { for (let k = 0; k < K; k++) { const x = dir[k * 3], y = dir[k * 3 + 1], z = dir[k * 3 + 2], inv = v => 1 / (Math.abs(v) < 1e-7 ? (v < 0 ? -1e-7 : 1e-7) : v); ld.set([inv(x * b.c - z * b.s), inv(y), inv(x * b.s + z * b.c)], (q * K + k) * 3); } });
+  const floors = S.filter(p => p.type === 'floor' && yOf(p) < base + 0.3).map(p => { const d = propDims(p); return { b: { cx: p.x, cz: p.z, cy: 0, yaw: p.yaw || 0 }, w: d.w / 2, d: d.d / 2, rho: rhoOf(bmatOf(p)) }; }).reverse(), rhoAt = (x, z) => { for (const f of floors) { const l = toBox(f.b, { x, y: 0, z }); if (Math.abs(l.x) < f.w && Math.abs(l.z) < f.d) return f.rho; } return 0.2; };
+  const direct = new Float32Array(M * 4), hc = new Int32Array(M * K).fill(-1), hn = new Float32Array(M * K * 3), hr = new Float32Array(M * K), tn = new Float32Array(K), hb = new Int16Array(K), ha = new Int8Array(K);
+  const put = (C, m, L, w, x, y, z) => { const i = m * 4, v = L * w; C[i] += v / 4; C[i + 1] += v * x / 2; C[i + 2] += v * y / 2; C[i + 3] += v * z / 2; };
+  for (let m = 0; m < M; m++) { if (!ok[m]) continue; const ox = O[m * 3], oy = O[m * 3 + 1], oz = O[m * 3 + 2];
+    for (let k = 0; k < K; k++) { const dy = dir[k * 3 + 1]; tn[k] = dy < 0 ? (base - oy) / dy : 1e9; hb[k] = dy < 0 ? -1 : -2; }
+    for (let q = 0; q < nb; q++) { const b = boxes[q], X = ox - b.x, Y = oy - b.y, Z = oz - b.z, px = X * b.c - Z * b.s, pz = X * b.s + Z * b.c; let e = q * K * 3;
+      for (let k = 0; k < K; k++, e += 3) { const ix = ld[e], iy = ld[e + 1], iz = ld[e + 2], ax = (ix > 0 ? -b.hx - px : b.hx - px) * ix, ay = (iy > 0 ? -b.hy - Y : b.hy - Y) * iy, az = (iz > 0 ? -b.hz - pz : b.hz - pz) * iz; let lo = ax, c = 0; if (ay > lo) { lo = ay; c = 1; } if (az > lo) { lo = az; c = 2; } if (lo <= 1e-4 || lo >= tn[k]) continue;
+        if (lo > (ix > 0 ? b.hx - px : -b.hx - px) * ix || lo > (iy > 0 ? b.hy - Y : -b.hy - Y) * iy || lo > (iz > 0 ? b.hz - pz : -b.hz - pz) * iz) continue; tn[k] = lo; hb[k] = q; ha[k] = c; } }
+    for (let k = 0; k < K; k++) { const dx = dir[k * 3], dy = dir[k * 3 + 1], dz = dir[k * 3 + 2]; if (hb[k] === -2) { put(direct, m, 1 / Math.PI, w1, dx, dy, dz); continue; } const b = hb[k] < 0 ? null : boxes[hb[k]]; if (b && b.pane) continue;
+      const t = tn[k], hx = ox + dx * t, hz = oz + dz * t; let X = 0, Y = 1, Z = 0; if (b) { if (ha[k] === 1) Y = dy > 0 ? -1 : 1; else { Y = 0; const l = ha[k] ? [b.s, b.c] : [b.c, -b.s], sg = dx * l[0] + dz * l[1] > 0 ? -1 : 1; X = l[0] * sg; Z = l[1] * sg; } }
+      const s = at(hx + X * g * 0.6, hz + Z * g * 0.6), r = m * K + k, cell = s < 0 || from[s] < 0 ? -1 : own[from[s]]; hr[r] = b ? b.rho : rhoAt(hx, hz); hn[r * 3] = X; hn[r * 3 + 1] = Y; hn[r * 3 + 2] = Z; hc[r] = cell; if (cell < 0) put(direct, m, hr[r] * (0.6 + 0.4 * Y) / Math.PI, w1, dx, dy, dz); } }
+  // a pane sends in the sky, or the ground outside, from every part of it that a point can see
+  for (const q of panes) for (const p of q.P) { const ground = 0.2 / Math.PI; for (let m = 0; m < M; m++) { if (!ok[m]) continue; const dx = p[0] - O[m * 3], dy = p[1] - O[m * 3 + 1], dz = p[2] - O[m * 3 + 2], n = -(dx * q.n[0] + dz * q.n[1]); if (n < 0.02) continue; const d = Math.sqrt(dx * dx + dy * dy + dz * dz), ux = dx / d, uy = dy / d, uz = dz / d, w = q.dA * (n / d) / (d * d + q.dA / Math.PI); if (w < 2e-5 || hit(O[m * 3], O[m * 3 + 1], O[m * 3 + 2], ux, uy, uz, d - 0.01, q.id)) continue;
+      const L = hit(p[0], p[1], p[2], ux, uy, uz, 14, q.id) ? 0.15 / Math.PI : uy > 0 ? 1 / Math.PI : ground; put(direct, m, L * q.T, w, ux, uy, uz); } }
+  /* what the surfaces hand on, a few times over */
+  let C = direct.slice(); for (let t = 0; t < SKY.pass; t++) { const E = direct.slice(); for (let m = 0; m < M; m++) { if (!ok[m]) continue; for (let k = 0; k < K; k++) { const r = m * K + k, c = hc[r]; if (c < 0 || !hr[r]) continue; put(E, m, hr[r] * skyE(C, c * 4, hn[r * 3], hn[r * 3 + 1], hn[r * 3 + 2]) / Math.PI, w1, dir[k * 3], dir[k * 3 + 1], dir[k * 3 + 2]); } } C = E; }
+  /* spread over the plan. Outside, the map gives way to the open sky towards its edge */
+  const c = new Float32Array(N * 4), Z = new Float32Array(4); for (let i = 0; i < N; i++) { const s = from[i]; if (s < 0 || !(sum[s] > 0)) { c.set(SKY.open, i * 4); continue; } Z.fill(0); for (let k = 0; k < 4; k++) { const m = lk[s * 4 + k]; if (m < 0) break; for (let q = 0; q < 4; q++) Z[q] += C[m * 4 + q] * lw[s * 4 + k]; }
+    const x = i % nx, z = (i - x) / nx, e = Math.min(x, z, nx - 1 - x, nz - 1 - z) * a / (G * 0.6), t = top[i] || e >= 1 ? 1 : e * e * (3 - 2 * e); for (let q = 0; q < 4; q++) c[i * 4 + q] = SKY.open[q] + (Z[q] / sum[s] - SKY.open[q]) * t; }
+  const F = { x0, z0, a, nx, nz, W, D, base, c, top, wall, from, at, covers, holes, panes, v: ++skyMake.n }; F.rooms = skyRooms(F, walls, holes); return F; }
+skyMake.n = 0;
+
+// the covered spaces walls keep apart, each with how much surface shuts it in and how much of the light that surface hands back: { area, all, rho, open, h, x, z }
+function skyRooms(F, walls, holes) { const { nx, nz, a, top, wall, at, base } = F, N = nx * nz, lab = F.lab = new Uint8Array(N), out = [null];
+  for (let i = 0; i < N; i++) { if (lab[i] || !top[i] || wall[i]) continue; const id = out.length; if (id > 250) break; const q = [i]; lab[i] = id; let edge = 0, h = 0, sx = 0, sz = 0; for (let k = 0; k < q.length; k++) { const s = q[k], x = s % nx, z = (s - x) / nx; h += top[s] - base; sx += x; sz += z;
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Z = z + dz, t = Z * nx + X; if (X < 0 || Z < 0 || X >= nx || Z >= nz) continue; if (wall[t]) continue; if (!top[t]) { edge++; continue; } if (!lab[t]) { lab[t] = id; q.push(t); } } }
+    out.push({ id, area: q.length * a * a, h: h / q.length, x: F.x0 + (sx / q.length + 0.5) * a, z: F.z0 + (sz / q.length + 0.5) * a, free: edge * a, walls: 0, sum: 0, open: 0, wins: 0 }); }
+  // walls, side by side: what is behind them does not matter, only what they face
+  walls.forEach(p => { const d = propDims(p), c = Math.cos((p.yaw || 0) * DEG), s = Math.sin((p.yaw || 0) * DEG), ht = Math.max(d.d / 2, a * 0.72) + a * 0.8, n = Math.max(1, Math.round(d.w / 0.1)); for (const g of [1, -1]) { const rho = rhoOf(surfOf(g < 0 && p.finB || p.fin, true) || FINISH.white); for (let k = 0; k < n; k++) { const u = ((k + 0.5) / n - 0.5) * d.w, i = at(p.x + u * c + g * ht * s, p.z - u * s + g * ht * c), R = i >= 0 && out[lab[i]]; if (!R) continue; const H = Math.max(0, top[i] - base), h = Math.min(H, d.h), L = d.w / n; R.walls += L * H; R.sum += L * h * rho; R.open += L * (H - h); } } });
+  for (const h of holes) if (h.see > 0) for (const g of [1, -1]) { const i = at(h.m.x + h.f.x * g * 0.4, h.m.z + h.f.z * g * 0.4), R = i >= 0 && out[lab[i]]; if (!R) continue; const A = h.q.w * h.q.h * Math.min(1, h.see); R.sum -= A * 0.5; R.open += A; if (OPENINGS[h.p.type].sill !== undefined) R.wins++; }
+  for (const R of out) if (R) { const side = R.free * R.h * 0.8, fl = skyRho(R, F); R.open += side; R.all = 2 * R.area + R.walls + side; R.rho = clamp((Math.max(0, R.sum) + R.area * (fl.floor + fl.ceil)) / R.all, 0, 0.92); }
+  return out; }
+function skyRho(R, F) { let n = 0, f = 0, c = 0; const fl = state.set.props.filter(p => p.type === 'floor'), pick = (L, x, z) => { let v = null; for (const p of L) { const d = propDims(p), l = toBox({ cx: p.x, cz: p.z, cy: 0, yaw: p.yaw || 0 }, { x, y: 0, z }); if (Math.abs(l.x) < d.w / 2 && Math.abs(l.z) < d.d / 2) v = p; } return v; };
+  for (let i = 0; i < F.lab.length; i += 37) { if (F.lab[i] !== R.id) continue; const x = F.x0 + (i % F.nx + 0.5) * F.a, z = F.z0 + (Math.floor(i / F.nx) + 0.5) * F.a, p = pick(fl, x, z), q = pick(F.covers, x, z); n++; f += p ? rhoOf(bmatOf(p)) : 0.2; c += q ? rhoOf(q.type === 'roof' ? BMATS.white : bmatOf(q)) : 0.8; } return n ? { floor: f / n, ceil: c / n } : { floor: 0.3, ceil: 0.8 }; }
+
+// the square a point stands on, given what it faces; −1 where the open sky counts (beside the map, or above the cover)
+function skyIdx(F, P, n) { const i = F.at(P.x + (n ? n.x : 0) * F.a, P.z + (n ? n.z : 0) * F.a); return i < 0 || (F.top[i] && P.y > F.top[i]) ? -1 : i; }
+const skyRoomAt = (F, P) => { const i = skyIdx(F, P); if (i < 0) return null; return F.rooms[F.lab[i]] || F.rooms[F.lab[F.from[i]]] || null; };
+// the lamps' bounce in the covered spaces that hold the brightest of them: E = Φ·ρ / (A·(1 − ρ)), and how it fades out through an open side
+function skyLamps(F, lights) { const T = new Map(); for (const x of lights) { const R = skyRoomAt(F, x.P); if (!R || !(x.flux > 0)) continue; const k = R.rho / (R.all * (1 - R.rho)), e = T.get(R.id) || T.set(R.id, [0, 0, 0]).get(R.id); for (let i = 0; i < 3; i++) e[i] += x.flux * k * x.col[i]; }
+  const L = [...T].sort((p, q) => lumRgb(q[1]) - lumRgb(p[1])).slice(0, SKY.regions); if (!L.length) return null; const ids = L.map(q => q[0]).join(); if (F.ids !== ids) { F.ids = ids; F.wv = (F.wv || 0) + 1; F.w = L.map(q => skySpill(F, q[0])); } return L.map(q => q[1]); }
+// 1 inside a space, fading over about a metre where it is open to the outside
+function skySpill(F, id) { const { nx, nz, a, lab, wall, top, from } = F, N = nx * nz, w = new Float32Array(N), step = Math.exp(-a / 0.9); let q = []; for (let i = 0; i < N; i++) if (lab[i] === id) { w[i] = 1; q.push(i); }
+  for (let v = 1; q.length && v > 0.02; v *= step) { const e = []; for (const s of q) { const x = s % nx, z = (s - x) / nx; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Z = z + dz, t = Z * nx + X; if (X < 0 || Z < 0 || X >= nx || Z >= nz || w[t] || wall[t] || lab[t]) continue; w[t] = v * step; e.push(t); } } q = e; }
+  for (let i = 0; i < N; i++) if (wall[i] && from[i] >= 0) w[i] = w[from[i]]; return w; }
+// sky and bounce at a point: { k: share of the open sky, w: the squares' weights } · null under the open sky
+function skyAt(L, P, n) { const F = L.F; if (!F) return null; const i = skyIdx(F, P, n); return i < 0 ? null : { k: skyE(F.c, i * 4, n.x, n.y, n.z), i }; }
+
+/* ---------- the same map for the 3D picture ---------- */
+// every lit material reads it: added once to the engine's own shader, switched on by skyOn. A material with changes of its own calls skyShade first
+const SKY_U = { skyOn: { value: 0 }, skyMap: { value: null }, skyBox: { value: null }, skyA: { value: 0.05 }, skyIn: { value: null }, skyOut: { value: null }, skyLit: { value: null } };
+const SKY_GLSL = `uniform float skyOn, skyA; uniform sampler2D skyMap; uniform vec4 skyBox; uniform vec3 skyIn, skyOut, skyLit[ 3 ];
+float skyFace( vec4 c, vec3 n ) { float a = c.x, li = a + dot( c.yzw, n ), b = length( c.yzw ), r = a > 1e-6 ? min( 1., b / ( 2. * a ) ) : 0.; if ( r <= .5 ) return max( 0., li );
+  float q = .5 + .5 * dot( c.yzw, n ) / b, k = ( 1. - r ) / ( 1. + r ), p = 1. + 2. * r, t = 2. * r - 1.; return max( 0., mix( li, a * ( k + ( 1. - k ) * ( p + 1. ) * pow( max( q, 0. ), p ) ), t ) ); }`;
+const SKY_MAIN = `#if defined( RE_IndirectDiffuse )
+  if ( skyOn > .5 ) { vec3 sp = ( vec4( - vViewPosition, 0. ) * viewMatrix ).xyz + cameraPosition, sn = ( vec4( geometryNormal, 0. ) * viewMatrix ).xyz; sp.x = - sp.x; sn.x = - sn.x;
+    vec2 q = ( sp.xz + sn.xz * skyA - skyBox.xy ) * skyBox.zw, tx = skyA * skyBox.zw; vec3 e = skyOut * ( .6 + .4 * sn.y );
+    if ( q.x > 0. && q.y > 0. && q.x < 1. && q.y < 1. ) { vec2 s = ( floor( q / tx ) + .5 ) * tx; vec4 w = texture2D( skyMap, vec2( s.x, .5 + s.y * .5 ) );
+      if ( w.a <= 0. || sp.y < w.a ) { vec2 l = clamp( q, tx * .5, 1. - tx * .5 ); e = ( w.a > 0. ? skyIn : skyOut ) * skyFace( texture2D( skyMap, vec2( l.x, l.y * .5 ) ), sn ) + skyLit[ 0 ] * w.r + skyLit[ 1 ] * w.g + skyLit[ 2 ] * w.b; } }
+    irradiance = e;
+    #if NUM_HEMI_LIGHTS > 1
+      irradiance += getHemisphereLightIrradiance( hemisphereLights[ 1 ], geometryNormal );
+    #endif
+  }
+#endif`;
+function skyInstall() { const P = THREE.MeshStandardMaterial.prototype; if (P.skyShade) return; P.skyShade = true; P.onBeforeCompile = function (sh) { skyShade(sh, this); };
+  P.customProgramCacheKey = function () { return (this.userData.out ? 'sky out ' : 'sky ') + (Object.prototype.hasOwnProperty.call(this, 'onBeforeCompile') ? this.onBeforeCompile.toString() : ''); }; }
+function skyShade(sh, m) { const out = !!(m && m.userData.out); Object.assign(sh.uniforms, SKY_U, out ? OUT_U : {}); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + SKY_GLSL + (out ? '\nuniform vec3 outHi, outLo; uniform float outOn;' : ''))
+  .replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n' + SKY_MAIN + (out ? '\n#if defined( RE_IndirectDiffuse ) && ( NUM_HEMI_LIGHTS > 0 )\n  if (outOn > .5) irradiance = mix(outLo, outHi, .5 * dot(geometryNormal, hemisphereLights[0].direction) + .5);\n#endif' : '')); }
+// the map as one picture: its lower half the sky's four numbers, its upper half the lamps' weights and the height of the cover
+function skyTexture(F) { const T = F.T; if (T && T.v === F.v && T.wv === F.wv) return T.t; const n = F.nx * F.nz, half = THREE.DataUtils.toHalfFloat, d = T && T.v === F.v ? T.d : new Uint16Array(n * 8); if (!T || T.v !== F.v) for (let i = 0; i < n * 4; i++) d[i] = half(F.c[i]);
+  for (let i = 0; i < n; i++) { const o = (n + i) * 4; for (let k = 0; k < 3; k++) d[o + k] = F.ids && F.w[k] ? half(F.w[k][i]) : 0; d[o + 3] = half(F.top[i]); }
+  const t = T && T.v === F.v ? T.t : new THREE.DataTexture(d, F.nx, F.nz * 2, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; F.T = { v: F.v, wv: F.wv, d, t }; return t; }
+// hand the map to the shaders for this shot. stage: in the 3D view of a closed set what lies outside it stays as dim as an unlit stage
+function skyGL(L, stage) { const U = SKY_U, F = L.F, on = !!F && gl.R.capabilities.isWebGL2; U.skyOn.value = on ? 1 : 0; if (!U.skyBox.value) { U.skyBox.value = new THREE.Vector4(0, 0, 1, 1); for (const k of ['skyIn', 'skyOut']) U[k].value = new THREE.Color(0, 0, 0); U.skyLit.value = [0, 1, 2].map(() => new THREE.Color(0, 0, 0)); } if (!on) return false;
+  const tex = skyTexture(F); if (gl.skyT && gl.skyT !== tex) gl.skyT.dispose(); gl.skyT = tex; U.skyMap.value = tex; U.skyA.value = F.a; U.skyBox.value.set(F.x0, F.z0, 1 / (F.nx * F.a), 1 / (F.nz * F.a));
+  const c = L.envCol.map(v => v * L.env.sky); U.skyIn.value.setRGB(...c); U.skyOut.value.setRGB(...(stage ? [stage, stage, stage] : c)); U.skyLit.value.forEach((v, i) => v.setRGB(...((L.ind && L.ind[i]) || [0, 0, 0]))); return true; }

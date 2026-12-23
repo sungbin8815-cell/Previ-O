@@ -1,7 +1,7 @@
 const CACHE = 'frameconti-safe26'; // bumped: the app carries its own libraries and fonts
 // models, surfaces and their pictures, by version: they stay when only the app changes. The number goes with PROP_V and ENV_V in the app
 const MODELS = 'previo-models-4';
-const CORE = ['./', './index.html', './app/app.css', './app/home.css', './app/data.js', './app/set.js', './app/main.js', './ui/dist/previo-ui.js', './ui/dist/previo-ui.css',
+const CORE = ['./', './index.html', './app/app.css', './app/home.css', './app/data.js', './app/set.js', './app/build.js', './app/sky.js', './app/main.js', './ui/dist/previo-ui.js', './ui/dist/previo-ui.css',
   './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './props/sets/hero-l.webp', './props/sets/hero-p.webp', './props/gear.glb?v=4', './props/fixtures.glb?v=4',
   './vendor/fonts/fonts.css', './vendor/fonts/archivo.woff2', './vendor/fonts/archivo-narrow.woff2',
   './vendor/sortable/Sortable.min.js', './vendor/lz-string/lz-string.min.js', './vendor/es-module-shims/es-module-shims.js',

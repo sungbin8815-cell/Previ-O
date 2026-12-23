@@ -111,12 +111,6 @@
       <button class="fab" id="buildBtn" aria-pressed="false" title="짓기 (B)"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 6h17v12.5h-17zM3.5 12.2h17M12 6v6.2M7.8 12.2v6.3M16.2 12.2v6.3"/></svg><span class="lab">짓기</span></button>
       <button class="fab" id="fitBtn" title="카메라와 인물이 다 보이게"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="lab">맞춤</span></button>
     </div></div>
-    <div class="ov ov-bc" id="buildBar" hidden><div class="toolbar glass">
-      <div class="seg kr" id="bTool" role="group" aria-label="짓기 도구"><button data-bt="wall">벽</button><button data-bt="floor">바닥</button><button data-bt="block">블록</button></div>
-      <div class="seg kr" id="bSize" role="group"></div>
-      <div class="bgo"><span class="pstat" id="buildStat" aria-live="polite"></span>
-      <button class="fab" id="bUndo" title="방금 지은 것 되돌리기 (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-      <button class="btn sm primary" id="bDone">완료</button></div></div></div>
     <div class="ov ov-bc" id="placeBar" hidden><div class="toolbar glass">
       <span class="pname" id="placeName"></span><span class="pstat" id="placeStat"></span><span class="tsep"></span>
       <button class="fab" id="pRotL" title="왼쪽으로 90° (Shift+R)"><svg class="i" viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1 1.5 7.5"/><path d="M4 4v5h5"/></svg></button><button class="fab" id="pRotR" title="오른쪽으로 90° (R)"><svg class="i" viewBox="0 0 24 24"><path d="M20 9a8 8 0 1 0-1.5 7.5"/><path d="M20 4v5h-5"/></svg><span class="lablite">돌리기</span></button>
@@ -248,16 +242,23 @@
       </section>
 
       <section class="pane" data-pane="set" hidden>
-        <div class="ptabs seg kr" role="tablist"><button data-tab="room">공간</button><button data-tab="props">배치된 가구</button><button data-tab="add" data-lite="가구">가구 추가</button></div>
+        <div class="ptabs seg kr" role="tablist"><button data-tab="room">공간</button><button data-tab="build">짓기</button><button data-tab="add">소품</button><button data-tab="props">놓은 소품</button></div>
         <div class="ptab" data-tab="room">
           <div class="lh"><span class="mini">방 크기 <small>평</small></span><div class="seg kr" id="roomSeg"></div></div>
           <div class="lh"><span class="mini">배경</span><div class="seg kr" id="bgSeg"><button data-bg="street">거리</button><button data-bg="city">도심</button><button data-bg="forest">숲</button><button data-bg="mountain">산</button><button data-bg="sea">바다</button><button data-bg="field">들판</button><button data-bg="none">없음</button></div></div>
           <div class="lh"><span class="mini">천장</span><div class="seg" id="ceilSeg"></div></div>
-          <div class="lh"><span class="mini">벽 마감</span><div class="seg kr" id="finSeg"></div></div>
+          <div id="finSeg"></div>
           <div class="roominfo" id="roomInfo"></div>
-          <div class="lh"><span class="mini">직접 짓기</span><button class="btn sm" id="buildOpen">벽 · 바닥 · 블록 그리기</button></div>
         </div>
-        <div class="ptab" data-tab="props"><h4 class="pagehd liteonly"><button type="button" class="pageback" data-toadd aria-label="가구 고르기로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><span>놓은 가구</span></h4><div class="objlist" id="propList"></div><div id="propEdit"></div></div>
+        <div class="ptab" data-tab="build"><div id="buildBar">
+          <div id="bTool" role="group" aria-label="짓기 도구"></div>
+          <div class="lh" id="bSizeRow"><span class="mini">높이</span><div class="seg kr" id="bSize" role="group"></div></div>
+          <div id="bInfo" hidden></div>
+          <div id="bOpt"></div>
+          <div class="bgo"><span class="pstat" id="buildStat" aria-live="polite"></span>
+            <button class="btn sm" id="bAll" aria-pressed="false" hidden>이어진 벽 모두</button><button class="btn sm" id="bCut" hidden>여기서 끊기</button><button class="btn sm primary" id="bDone">완료</button></div>
+        </div></div>
+        <div class="ptab" data-tab="props"><h4 class="pagehd phonly"><button type="button" class="pageback" data-toadd aria-label="소품 고르기로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><span>놓은 소품</span></h4><div class="objlist" id="propList"></div><div id="propEdit"></div></div>
         <div class="ptab" data-tab="add"><div id="propAdd"></div></div>
       </section>
 
@@ -544,7 +545,7 @@
       <p><kbd>Z</kbd> 더 넓게 · <kbd>X</kbd> 더 좁게 (렌즈)</p><p><kbd>U</kbd> A 인물 바라보기</p><p><kbd>J</kbd> 카메라 이동: 끌기 ↔ 축</p><p><kbd>O</kbd> 수평 맞추기 (롤 0°)</p></section>
     <section><h4>도구 패널</h4>
       <p><kbd>C</kbd> 카메라 <span data-pro>· <kbd>R</kbd> 카메라 › 장비</span></p><p><kbd>L</kbd> 조명 · <kbd>T</kbd> 세트 · <kbd>Y</kbd> 인물 · <kbd>H</kbd> 샷</p>
-      <p><kbd>Delete</kbd> 고른 가구 · 조명 지우기</p><p><kbd>Esc</kbd> 패널 닫기</p></section>
+      <p><kbd>Delete</kbd> 고른 소품 · 조명 지우기</p><p><kbd>Esc</kbd> 패널 닫기</p></section>
     <section><h4>샷 · 재생</h4>
       <p><kbd>[</kbd><kbd>]</kbd> 이전 · 다음 샷</p><p><kbd>N</kbd> 새 샷 · <kbd>⌘</kbd><kbd>D</kbd> 복제</p><p><kbd>,</kbd><kbd>.</kbd> 샷 길이 −1 · +1초</p>
       <p><kbd>M</kbd> 무빙 시작 ↔ 끝 편집</p><p><kbd>Space</kbd> 이 샷 재생 · <kbd>P</kbd> 전체 재생</p><p><kbd>⌘</kbd><kbd>Z</kbd> 실행 취소 · <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> 다시</p></section>
@@ -568,7 +569,7 @@
   <div class="pmparts" role="group" aria-label="아래 점은 몸의 어디인가요"><span>아래 점:</span><button type="button" data-pmpart="feet" aria-pressed="true">발</button><button type="button" data-pmpart="knee" aria-pressed="false">무릎</button><button type="button" data-pmpart="waist" aria-pressed="false">허리</button><button type="button" data-pmpart="chest" aria-pressed="false">가슴</button><button type="button" data-pmpart="chin" aria-pressed="false">턱</button></div>
   <div class="pmbtns"><button type="button" class="btn sm ghost" id="pmCancel">취소</button><button type="button" class="btn sm" id="pmReset">다시 찍기</button><button type="button" class="btn sm primary" id="pmApply" disabled>적용</button></div>
 </div></div>
-<div class="cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="도구 검색" data-ax-skip hidden><div class="cmdbox"><input id="cmdInput" type="text" role="combobox" aria-expanded="true" aria-controls="cmdList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="도구, 가구, 조명 찾기"><div id="cmdList" role="listbox" aria-label="찾은 것"></div></div></div>
+<div class="cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="도구 검색" data-ax-skip hidden><div class="cmdbox"><input id="cmdInput" type="text" role="combobox" aria-expanded="true" aria-controls="cmdList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="도구, 소품, 조명 찾기"><div id="cmdList" role="listbox" aria-label="찾은 것"></div></div></div>
 <input type="file" id="fileIn" accept=".previo,.frameconti,application/json" hidden>
 
 <script src="vendor/sortable/Sortable.min.js"></script>
@@ -578,6 +579,8 @@
 <script type="module">import * as THREE from 'three'; window.THREE = THREE; dispatchEvent(new Event('three-ready'));</script>
 <script src="app/data.js"></script>
 <script src="app/set.js"></script>
+<script src="app/build.js"></script>
+<script src="app/sky.js"></script>
 <script src="app/main.js"></script>
 
 <script type="module" src="ui/dist/previo-ui.js"></script>

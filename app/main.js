@@ -1275,7 +1275,9 @@ function lightCtx(s) {
   if (rm && nWin) { DF = 0.8 * wins.reduce((m, w) => m + 2 * w.half * (w.y1 - w.y0) * w.see, 0) * 65 / (Atot * (1 - rho * rho)); Eday = env0.sky * DF / 100;
     if (Eday > 0) { indCol = [0, 1, 2].map(i => (indCol[i] * Eind + envCol[i] * Eday) / (Eind + Eday)); Eind += Eday; } }
   const ceil = rm ? [{ id: 'ceil', kind: 'ceil', cx: 0, cz: 0, cy: rm.h + 0.06, hx: rm.side / 2 + 0.12, hy: 0.06, hz: rm.side / 2 + 0.12, yaw: 0 }] : [];
-  return { lights, grips, boxes: setBoxes().concat(figBoxes(s), ceil, solid), rm, env, envCol, sunCol: wbf(env0.sunK || env0.K, WB), sunDir: env.sun ? dirFrom(env0.az, env0.el) : null, Eind, indCol, rho, Atot, nWin, DF, Eday, X: expo(s), fc: false };
+  // a set drawn piece by piece with something over it: the sky and the lamps' bounce by the map in sky.js
+  const F = rm ? null : skyField(), ind = F && skyLamps(F, lights), at = F && skyAt({ F }, { x: s.A.x, y: 1.2, z: s.A.z }, UP); if (at && ind) { const e = [0, 1, 2].map(i => ind.reduce((m, v, k) => m + v[i] * F.w[k][at.i], 0)); Eind = lumRgb(e); if (Eind > 0) indCol = e.map(v => v / Eind); }
+  return { F, ind, lights, grips, boxes: setBoxes().concat(figBoxes(s), ceil, solid), rm, env, envCol, sunCol: wbf(env0.sunK || env0.K, WB), sunDir: env.sun ? dirFrom(env0.az, env0.el) : null, Eind, indCol, rho, Atot, nWin, DF, Eday, X: expo(s), fc: false };
 }
 function blocked(boxes, a, b, ex) { for (const bx of boxes) { if (bx.id === ex) continue; const t = segBox(bx, a, b); if (t !== null && t > 0.0005 && t < 0.999) return true; } return false; }
 // irradiance (lux per colour channel, white-balanced) at P with surface normal n: inverse-square + Lambert cosine + shadows
@@ -1293,7 +1295,9 @@ function irr(L, P, n, ex, skipL) {
   }
   const ev = L.env;
   if (ev.sun && L.sunDir) { const c = dot(n, L.sunDir); if (c > 0 && !blocked(L.boxes, Po, add(P, L.sunDir, 80), ex)) for (let i = 0; i < 3; i++) out[i] += ev.sun * c * L.sunCol[i]; }
-  if (ev.sky && !(L.rm && inRoom(P, L.rm))) { const E = ev.sky * (0.5 + 0.5 * n.y) + ev.sky * 0.2 * (0.5 - 0.5 * n.y); for (let i = 0; i < 3; i++) out[i] += E * L.envCol[i]; }
+  const q = skyAt(L, P, n); // in a covered set of one's own
+  if (ev.sky && !(L.rm && inRoom(P, L.rm))) { const E = ev.sky * (q ? q.k : 0.6 + 0.4 * n.y); for (let i = 0; i < 3; i++) out[i] += E * L.envCol[i]; }
+  if (q && L.ind) L.ind.forEach((e, k) => { const w = L.F.w[k][q.i]; for (let i = 0; i < 3; i++) out[i] += e[i] * w; });
   if (L.Eind && inRoom(P, L.rm)) for (let i = 0; i < 3; i++) out[i] += L.Eind * L.indCol[i];
   return out;
 }
@@ -2392,7 +2396,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !g
 function initGL() {
   if (!window.THREE) return null;
   const rev = +THREE.REVISION; // r152+ manages colour spaces itself: keep r128's behaviour (values are already linear)
-  if (THREE.ColorManagement && 'enabled' in THREE.ColorManagement) THREE.ColorManagement.enabled = false;
+  if (THREE.ColorManagement && 'enabled' in THREE.ColorManagement) THREE.ColorManagement.enabled = false; skyInstall();
   try {
     const canvas = document.createElement('canvas'), R = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (gl && gl.canvas === canvas) { gl = null; glTry = 0; glBack(); } });
@@ -2520,10 +2524,7 @@ function glMeshes(faces, cast) {
 // what lies outside a room is lit by the sky; the room's own bounce light (one ambient light for the whole scene) must not reach it,
 // or a street seen through a window at night would be as grey as the wall beside it
 const OUT_U = { outHi: { value: null }, outLo: { value: null }, outOn: { value: 0 } };
-function outMat(m) { if (!m || !m.isMeshStandardMaterial || m.userData.out) return; m.userData.out = true;
-  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, OUT_U); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 outHi, outLo; uniform float outOn;')
-    .replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n#if defined( RE_IndirectDiffuse ) && ( NUM_HEMI_LIGHTS > 0 )\n  if (outOn > .5) irradiance = mix(outLo, outHi, .5 * dot(geometryNormal, hemisphereLights[0].direction) + .5);\n#endif'); };
-  m.customProgramCacheKey = () => 'out'; m.needsUpdate = true; }
+function outMat(m) { if (!m || !m.isMeshStandardMaterial || m.userData.out) return; m.userData.out = true; m.needsUpdate = true; } // see skyShade
 // gobo slides drawn once each: white passes light, black blocks it; the round gate edge comes from the spot's cone
 function goboTex(id) {
   gl.gobos = gl.gobos || {}; if (gl.gobos[id]) return gl.gobos[id];
@@ -2624,7 +2625,7 @@ function glSync(s, world) {
   L.lights.forEach((li, i) => { if (gl.lights[i]) gl.lights[i].color.setRGB(...li.col); if (gl.glows[i]) gl.glows[i].material.color.setRGB(...li.col.map(c => c * gl.glows[i].userData.k)); });
   const ev = L.env, sk = L.rm ? 0 : ev.sky; gl.hemi.color.setRGB(...L.envCol.map(c => c * sk)); gl.hemi.groundColor.setRGB(...L.envCol.map(c => c * sk * 0.2));
   OUT_U.outOn.value = L.rm ? 1 : 0; for (const [k, v] of [['outHi', 1], ['outLo', 0.2]]) (OUT_U[k].value = OUT_U[k].value || new THREE.Color()).setRGB(...L.envCol.map(c => c * ev.sky * v));
-  gl.amb.color.setRGB(...L.indCol.map(c => c * L.Eind));
+  gl.amb.color.setRGB(...L.indCol.map(c => c * L.Eind)); skyGL(L, 0);
   gl.mats.paper.color.setRGB(...L.envCol.map((c, i) => (c * ev.sky * 0.5 * 0.4 + L.indCol[i] * L.Eind * 0.7) / Math.PI)); // paper in a window: the sky through it, and the room's own light on it
   if (gl.litWin) { gl.litWin.visible = !L.sunDir && ev.sky > 0 && ev.sky < 60; const c = wbf(3200, s.wb || 5600).map(v => v * 14); gl.litWin.children.forEach(m => m.material.color.setRGB(...c)); } // rooms at about 14 cd/m² through the glass
   // the sun's shadow map covers the room, or 14 m round the person outdoors; its edge is as soft as the sun's half degree makes it a few metres on
@@ -2777,7 +2778,7 @@ function envLoad() {
       const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g.userData.shared = true; const m = o.material; m.userData.shared = true;
       if (m.map) { m.alphaTest = 0.28; m.transparent = false; m.depthWrite = true; /* the file calls the leaves see-through, and a house behind them was painted over the crown */ m.side = THREE.DoubleSide; m.map._keep = true; m.map.wrapS = m.map.wrapT = THREE.ClampToEdgeWrapping; /* else the stems at the foot of the picture show as crumbs along the top of every card */ } // low cut-off: far trees keep their leaves as the mipmaps thin the alpha
       // scenery right in front of a viewpoint (the 3-D view orbiting through a tree line) is skipped instead of filling the screen
-      m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'void main() {\n  if (length(vViewPosition) < 2.5) discard;'); };
+      m.onBeforeCompile = sh => { skyShade(sh, m); sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'void main() {\n  if (length(vViewPosition) < 2.5) discard;'); };
       if (g.attributes.color) m.vertexColors = true; m.roughness = 0.9; m.metalness = 0;
       (scen[key] = scen[key] || []).push({ geo: g, mat: m }); });
     envA = { sky, ground, facade, scen }; gl.keys.stat = null; renderAll();
@@ -2887,7 +2888,7 @@ function flameGL(P, w, h, g) { for (let i = 0; i < 3; i++) { const m = new THREE
 /* trees, bushes, hedges, beds and palms with real leaves: the backdrop's own trees at the piece's spot and size, and cards cut from the same leaf picture for the
    rest. Until the picture is here (or with ?env=0) the piece is drawn from its faces like any other. */
 function leafMat() { if (gl.mats.leaf) return gl.mats.leaf; const m = new THREE.MeshStandardMaterial({ map: envA.scen.tree_0.find(p => p.mat.map).mat.map, alphaTest: 0.35, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85 });
-  m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;'); }; // both sides of a card are lit as the outside of the bush
+  m.onBeforeCompile = sh => { skyShade(sh, m); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;'); }; // both sides of a card are lit as the outside of the bush
   m.userData.shared = true; return gl.mats.leaf = m; }
 const LEAF = [0.03, 0.505, 0.345, 1], SPRAY = i => [0.523, 0.13 + i * 0.147, 0.98, 0.268 + i * 0.147]; // u0, v0, u1, v1: the broad leaves, and one of the five needle sprays
 function leafMesh(Q) { const p = [], n = [], c = [], t = []; for (const q of Q) for (const i of [0, 1, 2, 0, 2, 3]) { p.push(q.p[i].x, q.p[i].y, q.p[i].z); const v = q.n[i] || q.n; n.push(v.x, v.y, v.z); c.push(q.c[0], q.c[1], q.c[2]); t.push(q.t[i][0], q.t[i][1]); }
@@ -3149,7 +3150,7 @@ function drawWorld() {
       else if (wDrag && wDrag.t === 'objmove' && wDrag.ghost) drawPlaceGrid(ctx, toC, scr, wDrag.ghost, !!wDrag.why, wDrag.lines);
       if (showHeat) drawHeatLegend(ctx);
       if (axisOf().show) drawAxis(ctx, toC, scr, s);
-      drawPaths(ctx, toC, scr); drawSetups(ctx, toC, scr); drawMarks(ctx, toC, scr); drawTape(ctx, toC, scr); drawBuild(ctx, toC, scr);
+      drawPaths(ctx, toC, scr); drawSetups(ctx, toC, scr); drawMarks(ctx, toC, scr); drawTape(ctx, toC, scr);
       drawHandles(ctx, toC, scr, s, SB);
     },
   };
@@ -3193,7 +3194,7 @@ function glGrid(V, ex) {
     for (let u = cz - R; u <= cz + R + 1e-6; u += mi) line(false, +u.toFixed(4));
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); geo.setAttribute('aMinor', new THREE.Float32BufferAttribute(Mn, 1));
     const ls = new THREE.LineSegments(geo, gl.mats.grid); ls.frustumCulled = false; ls.renderOrder = 2; g.add(ls); }
-  gl.mats.grid.color.setScalar(Math.max((roomInfo() ? 0.7 : 1.6) / ex, 0.05)); // round a room the lines lie on the dark stage and need far less light
+  gl.mats.grid.color.setScalar(Math.max((roomInfo() ? 0.7 : moving ? 5 : 1.6) / ex, 0.05)); // round a room the lines lie on the dark stage and need far less light; on a street in the sun they have to stand out from the paving while something is being set down
   // moiré: lines fade with view depth, and the fine lines go before they get closer than a few pixels apart
   const m = gl.mats.grid; if (!m.userData.fade) { const u = m.userData.fade = { uNear: { value: 5 }, uFar: { value: 10 }, uMiFp: { value: 100 } };
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u);
@@ -3304,69 +3305,7 @@ function drawTape(ctx, toC, scr) { if (mode !== 'top' || !tape.on || !tape.a || 
   const t = `${fmt(L, 2)}m`, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; ctx.font = '700 12.5px "Pretendard Variable", sans-serif'; const w = ctx.measureText(t).width;
   ctx.fillStyle = 'rgba(10,12,16,.85)'; ctx.fillRect(mx - w / 2 - 6, my - 20, w + 12, 18); ctx.fillStyle = '#F2B22E'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, mx, my - 11); ctx.restore(); }
 $('#tapeBtn').onclick = () => { tape.on = !tape.on; tape.a = tape.b = null; $('#tapeBtn').setAttribute('aria-pressed', tape.on); renderWorld(); if (tape.on) toast('바닥에서 두 점 사이를 끌어 거리를 재요'); };
-/* ---------- 짓기 (build mode): walls, floors and blocks drawn straight onto the floor, like a building game ----------
-   Walls: tap a start point, then each next corner; the line goes on from the last corner until 완료, Esc, a tap on the same point again,
-   or a tap back on the first corner (which closes the room). Floors and blocks: tap two opposite corners.
-   Points snap to the ends of walls already drawn (35 cm), then along 15° steps from the last corner, then to a 10 cm grid.
-   A drag still turns (3D) or pans (top view) the view, so you can look around between taps. Each piece is an ordinary set piece:
-   select it later to move, turn, resize or delete it; doors and windows from the catalogue snap into a drawn wall and cut their opening. */
-function buildEnds() { const out = []; for (const w of state.set.props) if (w.type === 'wall') out.push(...wallEnds(w)); if (build.tool === 'wall' && build.pts.length > 2) out.push(build.pts[0]); return out; }
-function buildSnap(g) { if (!g) return null; const last = build.tool === 'wall' && build.pts[build.pts.length - 1];
-  let best = null, bd = 0.35; for (const q of buildEnds()) { const d = Math.hypot(q.x - g.x, q.z - g.z); if (d < bd) { bd = d; best = q; } }
-  if (best) return { x: best.x, z: best.z, snap: 'end' };
-  if (last) { const dx = g.x - last.x, dz = g.z - last.z, L = Math.hypot(dx, dz), a = Math.atan2(dz, dx) / DEG, n = Math.round(a / 15) * 15;
-    if (L > 0.05 && Math.abs(a - n) < 6) { const Ls = Math.round(L / 0.05) * 0.05; return { x: +(last.x + Math.cos(n * DEG) * Ls).toFixed(3), z: +(last.z + Math.sin(n * DEG) * Ls).toFixed(3), snap: n % 90 === 0 ? 'right' : 'angle' }; } }
-  return { x: Math.round(g.x / 0.1) * 0.1, z: Math.round(g.z / 0.1) * 0.1, snap: null }; }
-function buildAdd(o, what) { const why = placeCheck(o, null); if (why) { toast(`${why} · 다른 곳에 그려 주세요`); if (navigator.vibrate) navigator.vibrate(30); return false; }
-  state.set.props.push(o); build.made.push(o.id); if (navigator.vibrate) navigator.vibrate(10); changed(true, true); return true; }
-function buildTap(g) { const p = buildSnap(g); if (!p) return; const pts = build.pts;
-  if (!pts.length) { pts.push(p); syncBuild(); return; }
-  const a = pts[pts.length - 1], dx = p.x - a.x, dz = p.z - a.z, L = Math.hypot(dx, dz);
-  if (build.tool === 'wall') {
-    if (L < 0.1) { build.pts = []; syncBuild(); return; } // the same point again: this line is finished
-    const o = { id: buildId(), type: 'wall', x: +((a.x + p.x) / 2).toFixed(3), z: +((a.z + p.z) / 2).toFixed(3), yaw: +(((Math.atan2(-dz, dx) / DEG) % 360 + 360) % 360).toFixed(2), sx: +(L + BUILD_T).toFixed(3), sd: BUILD_T, sh: build.h.wall, fin: 'white' };
-    const same = (u, v) => Math.hypot(u.x - v.x, u.z - v.z) < 0.05;
-    if (state.set.props.some(w => { if (w.type !== 'wall') return false; const [e0, e1] = wallEnds(w); return (same(e0, a) && same(e1, p)) || (same(e0, p) && same(e1, a)); })) { toast('여기엔 이미 벽이 있어요'); return; }
-    if (!buildAdd(o)) { syncBuild(); return; }
-    const closed = pts.length > 2 && Math.hypot(p.x - pts[0].x, p.z - pts[0].z) < 0.01; if (closed) { build.pts = []; toast('벽을 이어 공간을 닫았어요'); } else pts.push(p); syncBuild(); return; }
-  const w = Math.abs(dx), d = Math.abs(dz); build.pts = [];
-  if (w < 0.2 || d < 0.2) { toast('두 모서리를 20cm 넘게 떨어뜨려 눌러 주세요'); syncBuild(); return; }
-  const o = { id: buildId(), type: build.tool, x: +((a.x + p.x) / 2).toFixed(3), z: +((a.z + p.z) / 2).toFixed(3), yaw: 0, sx: +w.toFixed(3), sd: +d.toFixed(3), mat: build.tool === 'floor' ? 'oak' : 'white' };
-  if (build.tool === 'block') o.sh = build.h.block; buildAdd(o); syncBuild(); }
-// in the three-view layout the view being built in takes the whole stage until 완료: a small one has no room for the drawing and the bar
-function buildToggle(on = !build.on) { if (on && mode === 'mon') setMode('3d'); if (on && placing) cancelPlace(); const was = build.on; build.on = on; build.pts = []; build.hover = null;
-  if (on && !was) { build.big = multi() && VP.max === null; if (build.big) vpMax(VP.act); } else if (was && !on && build.big) { build.big = false; if (multi() && VP.max !== null) vpMax(VP.max); }
-  if (on) { selObj = null; camSel = false; craneOn = false; build.made = []; if (small()) openPane(null); toast(coarse.matches ? '바닥을 눌러 점을 찍어요 · 끌면 화면이 돌아가요' : '바닥을 클릭해 점을 찍어요 · 끌면 화면이 돌아가요 · Esc 끝'); }
-  $('#buildBtn').setAttribute('aria-pressed', on); syncBuild(); syncBars(); renderWorld(); }
-function syncBuild() { const bar = $('#buildBar'); bar.hidden = !build.on; if (!build.on) return;
-  document.querySelectorAll('#bTool button').forEach(b => b.setAttribute('aria-pressed', b.dataset.bt === build.tool));
-  const H = BUILD_H[build.tool]; $('#bSize').hidden = !H; if (H) $('#bSize').innerHTML = H.map(([v, n]) => `<button data-bh="${v}" aria-pressed="${build.h[build.tool] === v}">${n}</button>`).join('');
-  const n = build.pts.length, hv = build.hover, last = build.pts[n - 1], L = hv && last ? Math.hypot(hv.x - last.x, hv.z - last.z) : 0;
-  $('#buildStat').textContent = build.tool === 'wall' ? (n ? (L ? `${fmt(L, 2)}m${hv.snap === 'end' ? ' · 끝점에 붙음' : hv.snap === 'right' ? ' · 직각' : hv.snap === 'angle' ? ' · 15° 단위' : ''}` : '다음 모서리를 누르세요') : '시작점을 누르세요')
-    : n ? (hv && last ? `${fmt(Math.abs(hv.x - last.x), 2)} × ${fmt(Math.abs(hv.z - last.z), 2)}m` : '반대쪽 모서리를 누르세요') : '첫 모서리를 누르세요';
-  $('#bUndo').disabled = !build.made.length; }
-$('#buildBtn').onclick = () => buildToggle(); $('#buildOpen').onclick = () => { openPane(null); buildToggle(true); }; $('#bDone').onclick = () => buildToggle(false);
-$('#bTool').addEventListener('click', e => { const b = e.target.closest('[data-bt]'); if (!b) return; build.tool = b.dataset.bt; build.pts = []; syncBuild(); renderWorld(); });
-$('#bSize').addEventListener('click', e => { const b = e.target.closest('[data-bh]'); if (!b) return; build.h[build.tool] = +b.dataset.bh; syncBuild(); });
-$('#bUndo').onclick = () => { const id = build.made.pop(), i = state.set.props.findIndex(o => o.id === id); if (i < 0) return syncBuild();
-  const o = state.set.props[i]; state.set.props.splice(i, 1);
-  if (o.type === 'wall' && build.pts.length) { build.pts.pop(); if (build.pts.length === 1) build.pts = []; } changed(true, true); syncBuild(); };
-function drawBuild(ctx, toC, scr) { if (!build.on) return; const C1 = '#F2B22E', at = (q, y = 0.02) => { const c = toC({ x: q.x, y, z: q.z }); return c.z > 0.05 ? scr(c) : null; };
-  ctx.save(); ctx.lineWidth = 1.5;
-  for (const q of buildEnds()) { const s = at(q); if (s) { ctx.strokeStyle = 'rgba(242,178,46,.7)'; ctx.beginPath(); ctx.arc(s.x, s.y, 4, 0, Math.PI * 2); ctx.stroke(); } }
-  const pts = build.pts, hv = build.hover, last = pts[pts.length - 1];
-  const quad = (cs, fill, stroke) => { const ss = cs.map(q => at(q, q.y)); if (ss.some(v => !v)) return; ctx.beginPath(); ss.forEach((v, i) => i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y)); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = stroke; ctx.stroke(); };
-  const label = (a, b, t) => { const sa = at(a), sb = at(b); if (!sa || !sb) return; const mx = (sa.x + sb.x) / 2, my = (sa.y + sb.y) / 2; ctx.font = '700 12px "Pretendard Variable", sans-serif'; const w = ctx.measureText(t).width;
-    ctx.fillStyle = 'rgba(10,12,16,.85)'; ctx.fillRect(mx - w / 2 - 6, my - 22, w + 12, 18); ctx.fillStyle = C1; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, mx, my - 13); };
-  if (build.tool === 'wall') { const H = build.h.wall;
-    for (let i = 1; i < pts.length; i++) { const a = at(pts[i - 1]), b = at(pts[i]); if (a && b) { ctx.strokeStyle = C1; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } }
-    if (last && hv) { quad([{ ...last, y: 0 }, { ...hv, y: 0 }, { ...hv, y: H }, { ...last, y: H }], 'rgba(242,178,46,.18)', C1); const L = Math.hypot(hv.x - last.x, hv.z - last.z); if (L > 0.05) label(last, hv, `${fmt(L, 2)}m`); } }
-  else if (last && hv) { const y = build.tool === 'block' ? build.h.block : 0.03, c = [[last.x, last.z], [hv.x, last.z], [hv.x, hv.z], [last.x, hv.z]].map(([x, z]) => ({ x, z, y }));
-    quad(c, 'rgba(242,178,46,.22)', C1); if (build.tool === 'block') c.forEach(q => { const a = at(q, 0), b = at(q, y); if (a && b) { ctx.strokeStyle = C1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } });
-    label({ x: last.x, z: last.z }, { x: hv.x, z: last.z }, `${fmt(Math.abs(hv.x - last.x), 2)}m`); label({ x: hv.x, z: last.z }, { x: hv.x, z: hv.z }, `${fmt(Math.abs(hv.z - last.z), 2)}m`); }
-  ctx.fillStyle = C1; for (const q of pts) { const s = at(q); if (s) { ctx.beginPath(); ctx.arc(s.x, s.y, 5.5, 0, Math.PI * 2); ctx.fill(); } }
-  if (hv) { const s = at(hv); if (s) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, hv.snap === 'end' ? 9 : 6, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = C1; ctx.beginPath(); ctx.arc(s.x, s.y, 3, 0, Math.PI * 2); ctx.fill(); } }
-  ctx.restore(); }
+buildInit();
 function drawCrane(ctx, toC, scr, s, r, g, k) {
   const cr = s.crane, P = g.pivot, a0 = cr.swing * DEG, rh = g.L * Math.cos(g.phi), mx = ARM_MAX[r.kind];
   const curves = [
@@ -3402,7 +3341,7 @@ function drawHandles(ctx, toC, scr, s, SB) {
   // lights: grab the head to move it on the floor plan (height in the light panel)
   shotLights(s).forEach(l => { const q = toC(l); if (q.z < 0.1) return; const p = scr(q), rr = Math.max(13, 0.3 * worldV.fp / q.z) * k;
     worldHandles.push({ t: 'light', id: l.id, x: p.x, y: p.y, hit: m => Math.hypot(m.x - p.x, m.y - p.y) < rr ? 1 : 99, near: m => Math.hypot(m.x - p.x, m.y - p.y) / rr }); });
-  pieceHandles(ctx, toC, scr, k); // furniture, walls, doors: the body itself is what is pressed (set.js)
+  pieceHandles(ctx, toC, scr, k); drawBuild(ctx, toC, scr, k); // furniture, walls, doors: the body itself is what is pressed (set.js); what is being drawn (build.js)
   // subjects: body + facing dot
   subjKeys(s).forEach(key => { const sb = s[key], skh = skeleton(key, sb);
     const fy = footY(sb), tall = skh.top - fy, bq = toC({ x: sb.x, y: fy + tall * 0.55, z: sb.z }); if (bq.z < 0.2) return;
@@ -3576,7 +3515,7 @@ $('#poseBody').addEventListener('input', e => { const el = e.target.closest('inp
   poseSet(o, posePart, +el.dataset.jk, Math.round(+el.value)); el.nextElementSibling.textContent = `${Math.round(+el.value)}°`; changed(false); });
 $('#poseBody').addEventListener('change', e => { if (e.target.closest('input[data-jk]')) changed(true); });
 function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget(); syncCtools();
-  const pb = $('#placeBar'), ob = $('#objBar'), cb = $('#camBar'), mk = mvSubj(); pb.hidden = !placing; if (build.on) { selObj = null; } cb.hidden = !!placing || build.on || craneOn || mode === 'mon' || !!mk || (small() && isPro() && !camSel);
+  const pb = $('#placeBar'), ob = $('#objBar'), cb = $('#camBar'), mk = mvSubj(); pb.hidden = !placing || build.tool === 'open'; if (build.on) selObj = null; cb.hidden = !!placing || build.on || craneOn || mode === 'mon' || !!mk || (small() && isPro() && !camSel);
   // 간편 on a phone: a chosen person shows one bar; the poses and the joystick open from it (자세 / 움직이기), one at a time
   const lite = document.documentElement.classList.contains('lite') || (small() && isPro()), sid = selObj && selObj.id; if (sid !== liteSel) { liteSel = sid; litePose = liteWalk = liteExpr = false; }
   const lite1 = document.documentElement.classList.contains('lite'); // 간편 phone: 자세 and 표정 are two buttons, each with its own row
@@ -3596,7 +3535,7 @@ function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget(
     $('#oRotL').disabled = $('#oRotR').disabled = isP && landOf(o.type) === 'wall'; ob.style.bottom = $('#app').classList.contains('vpm') ? '' : (cb.offsetHeight + 22) + 'px'; } // three views place it by the pane (app.css)
   // on a phone the person's joystick sits just above the object bar (and its pose row), never on top of them
   const mp = $('#movePad'); mp.style.bottom = small() && mk && !mp.hidden && !ob.hidden && !$('#app').classList.contains('vpm') ? (ob.offsetHeight + (parseFloat(ob.style.bottom) || 12) + 8) + 'px' : '';
-  $('#pip').classList.toggle('dim', !phone.matches && (!pb.hidden || build.on || (small() && !ob.hidden))); } // held upright, the small picture stands up where nothing covers it
+  $('#pip').classList.toggle('dim', !phone.matches && (!pb.hidden || (small() && !ob.hidden))); } // held upright, the small picture stands up where nothing covers it
 $('#pRotL').onclick = () => rotPlace(-90); $('#pRotR').onclick = () => rotPlace(90); $('#pOk').onclick = confirmPlace; $('#pCancel').onclick = cancelPlace;
 $('#oRotL').onclick = () => rotObj(-90); $('#oRotR').onclick = () => rotObj(90);
 $('#oMove').onclick = () => { const o = selObj && findObj(selObj.id); if (o) startPlace(o.type, o); };
@@ -3659,7 +3598,8 @@ wcv.addEventListener('pointerdown', e => {
   if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], t = twoState(a, b); if (placing) cancelPlaceDrag(); wDrag = { t: 'two', d0: t.d, c0: t.c, a0: a, b0: b, v0: { ...viewer }, V: worldV, cam0: { ...cur().cam }, lock: null }; return; }
   if (ptrs.size > 2) return;
   if (tape.on && mode === 'top') { const g = groundHit(wLocal(e), worldV); if (g) { tape.a = g; tape.b = g; wDrag = { t: 'tape' }; renderWorld(); return; } }
-  if (build.on && e.button === 0 && !e.shiftKey) { const p = wLocal(e); build.hover = buildSnap(groundHit(p, worldV)); wDrag = { t: 'build', p, base: { x: e.clientX, y: e.clientY }, down: { x: e.clientX, y: e.clientY }, v0: { ...viewer }, V: worldV }; renderWorld(); return; }
+  { const p = wLocal(e), k = !placing && e.button === 0 && worldHandles.filter(h => h.t === 'pull' && h.hit(p) < 98).sort((a, b) => a.near(p) - b.near(p))[0]; if (k) { const base = { x: e.clientX, y: e.clientY }; wDrag = { ...startPull(k, p, worldV, base), down: base }; wcv.classList.add('grabbing'); return; } } // a knob comes before everything under it
+  if (build.on && e.button === 0 && !e.shiftKey) { const p = wLocal(e); build.hover = drawType() ? buildSnap(buildAt(p, worldV)) : null; wDrag = { t: 'build', p, base: { x: e.clientX, y: e.clientY }, down: { x: e.clientX, y: e.clientY }, v0: { ...viewer }, V: worldV }; renderWorld(); return; }
   if (placing && e.button !== 2 && !e.shiftKey) { placeRay(rayAt(wLocal(e), worldV)); wDrag = { t: 'place', down: { x: e.clientX, y: e.clientY }, V: worldV }; return; }
   const p = wLocal(e), s = cur();
   let best = null, bd = 98; worldHandles.forEach(h => { const d = h.hit(p); if (d < bd) { bd = d; best = h; } });
@@ -3704,7 +3644,7 @@ wcv.addEventListener('pointerdown', e => {
   wcv.classList.add('grabbing'); renderWorld();
 });
 wcv.addEventListener('pointermove', e => {
-  if (!wDrag) { if (build.on && e.pointerType === 'mouse') { build.hover = buildSnap(groundHit(wLocal(e), worldV)); syncBuild(); renderWorld(); return; }
+  if (!wDrag) { if (build.on && e.pointerType === 'mouse') { const p = wLocal(e), k = worldHandles.some(h => h.t === 'pull' && h.hit(p) < 98); wcv.style.cursor = k ? 'pointer' : 'crosshair'; if (!drawType()) return; build.hover = k ? null : buildSnap(buildAt(p, worldV)); syncBuild(); renderWorld(); return; }
     if (placing && e.pointerType === 'mouse') { placeRay(rayAt(wLocal(e), worldV)); return; } if (e.pointerType === 'mouse') { const p = wLocal(e); wcv.style.cursor = worldHandles.some(h => h.hit(p) < 98) ? 'pointer' : mode === 'top' ? 'move' : 'grab'; } return; }
   if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (wDrag.t === 'tape') { const g = groundHit(wLocal(e), worldV); if (g) { tape.b = g; renderWorld(); } return; }
@@ -3720,6 +3660,7 @@ wcv.addEventListener('pointermove', e => {
   if (wDrag.t === 'sun') { state.set.sun.hour = +clamp(wDrag.h0 + (e.clientX - wDrag.base.x) * 0.012, 4, 21).toFixed(3); changed(false); return; }
   const dx = wDrag.base ? e.clientX - wDrag.base.x : 0, dy = wDrag.base ? e.clientY - wDrag.base.y : 0;
   if (wDrag.t === 'build') { wDrag.t = mode === 'top' ? 'pan' : 'orbit'; build.hover = null; }
+  if (wDrag.t === 'pull') { dragPull(wDrag, p); changed(false); return; }
   if (wDrag.t === 'arm' || wDrag.t === 'camtap') wDrag.t = 'orbit'; // dragging the arm turns the view; a tap takes the crane in hand
   if (wDrag.t === 'cring') { const dth = (dx * wDrag.tg.x + dy * wDrag.tg.y) / wDrag.tl2 / DEG; craneMove(s, { [wDrag.id]: wDrag.cr0[wDrag.id] + dth }); changed(false); return; }
   if (wDrag.t === 'clen') { craneMove(s, { len: wDrag.cr0.len + (dx * wDrag.unit.x + dy * wDrag.unit.y) / wDrag.ppm }); changed(false); return; }
@@ -4322,7 +4263,7 @@ function pkCount(head, text, short) { clearTimeout(head._ct); head._ct = setTime
 const pkMoreHtml = (shown, total) => total > shown ? `<button type="button" class="pkmorebtn" data-more>${total - shown > 80 ? `80개 더 보기 · 남은 ${total - shown}개` : `남은 ${total - shown}개 보기`}</button>` : '';
 const pkEmptyHtml = msg => `<p class="pkempty">${msg}</p><button type="button" class="pkmorebtn" data-clearq>찾기 지우기</button>`;
 const PK_EMPTY = { 카메라: q => `'${esc(q)}'에 맞는 카메라가 없어요. 모델 이름 일부(ALEXA, FX)나 브랜드로 찾아 보세요.`, 렌즈: q => `'${esc(q)}'에 맞는 렌즈가 없어요. 라인 이름(Master, S4)이나 브랜드(쿡)로 찾아 보세요.`,
-  조명: q => `'${esc(q)}'에 맞는 조명이 없어요. 와트 수(600)나 종류(프레넬)로 찾아 보세요.`, 가구: q => `'${esc(q)}'에 맞는 가구가 없어요. 짧은 이름(의자)이나 영어 이름(chair)으로 찾아 보세요.` };
+  조명: q => `'${esc(q)}'에 맞는 조명이 없어요. 와트 수(600)나 종류(프레넬)로 찾아 보세요.`, 소품: q => `'${esc(q)}'에 맞는 소품이 없어요. 짧은 이름(의자)이나 영어 이름(chair)으로 찾아 보세요.` };
 const pkSearchCount = (q, noun, n, shown) => n ? `'${q}' ${noun} ${n > shown ? `${n}개 중 ${shown}개` : n + '개'}` : `맞는 ${noun} 없음`;
 // keys and pointer for one list: ↑↓ (a grid of pictures: ↑↓ by position, ←→ one by one), Home/End, Enter picks, the mouse points too
 function pkNav(input, o) { let act = null;
@@ -4441,7 +4382,6 @@ $('#lightList').addEventListener('click', e => { const b = e.target.closest('but
 $('#propList').addEventListener('click', e => { const b = e.target.closest('button:not([data-goadd])'); if (b) { selObj = { id: b.dataset.id, kind: 'prop' }; syncSet(); syncBars(); renderWorld(); } });
 $('#roomSeg').innerHTML = [0, 3, 5, 10, 15, 20, 30].map(v => `<button data-py="${v}" aria-label="${v ? v + '평' : '방 없음, 야외'}">${v || '야외'}</button>`).join('');
 $('#ceilSeg').innerHTML = [2.4, 2.7, 3.0, 3.6, 4.5].map(v => `<button data-h="${v}">${v}m</button>`).join('');
-$('#finSeg').innerHTML = Object.entries(FINISH).map(([k, v]) => `<button data-fin="${k}">${v.name}</button>`).join('');
 // the room changes size: what stands at a wall (a window, a sofa with its back to it) goes with that wall, and so does a light at it, behind it or in
 // a lamp that moved. On a smaller floor people and the camera are brought inside too: a camera behind a wall films the wall. Returns how many were
 function roomResize(py) { const r0 = roomInfo(), was = state.set.room; state.set.room = py ? { ...(was || {}), py, h: was ? was.h : 2.7, fin: was ? was.fin : 'white' } : null; const r1 = roomInfo(); if (!r0 || !r1) return 0;
@@ -4464,7 +4404,7 @@ $('#roomSeg').addEventListener('click', e => { const b = e.target.closest('butto
   changed(true, true); frameViewer(); if (n) toast('방이 작아져 카메라와 인물도 안으로 옮겼어요', { label: '되돌리기', action: undo }); });
 $('#bgSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.set.bg = b.dataset.bg; changed(true, true); } });
 $('#ceilSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && state.set.room) { state.set.room.h = +b.dataset.h; hangAll(); changed(true, true); } });
-$('#finSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && state.set.room) { state.set.room.fin = b.dataset.fin; changed(true, true); } });
+surfWire($('#finSeg'), (attr, key) => { const R = state.set.room; if (!R) return; if (attr === 'fin') { R.fin = key; delete R.fins; } else R.floor = key; });
 // the catalogue shows each piece as a little 3D picture, like a building game's catalogue: drawn once, from its own model, when first seen
 function propThumb(type) { let faces = []; try { faces = propFaces({ id: 'thumb_' + type, type, x: 0, z: 0, yaw: 0, fin: 'white' }); } catch (e) { return ''; } return facesPic(faces); }
 // a small picture of a list of faces seen from above at an angle, lit from the upper left; glowing faces are drawn warm white
@@ -4499,7 +4439,7 @@ function paintPics(root) { root.querySelectorAll('[data-lpic],[data-rpic]').forE
 const propSize = v => `${+v.w.toFixed(2)}×${+v.d.toFixed(2)}×${+v.h.toFixed(2)}m`;
 $('#propAdd').innerHTML = PROP_GROUPS.map(([t, ids]) => `<div class="cat">${t}</div><div class="addgrid thumbs" role="listbox" aria-label="${t}">${ids.map(k => { const v = PROPS[k];
   return `<button data-prop="${k}" role="option" tabindex="-1" aria-selected="false"><i class="pthumb" data-thumb="${k}" aria-hidden="true"></i><span><b><span class="nm">${v.name}</span></b><small>${propSize(v)}</small></span></button>`; }).join('')}</div>`).join('')
-  + '<div class="addgrid thumbs pkresgrid" role="listbox" id="propRes" aria-label="찾은 가구" hidden></div><div class="pkresfoot"></div>';
+  + '<div class="addgrid thumbs pkresgrid" role="listbox" id="propRes" aria-label="찾은 소품" hidden></div><div class="pkresfoot"></div>';
 // thumbnails are drawn as their buttons come into view (a few per frame), so opening the catalogue stays instant
 const thumbIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; thumbIO.unobserve(e.target);
   requestAnimationFrame(() => { thumbInto(e.target, e.target.dataset.thumb); }); }), { rootMargin: '120px' }) : null;
@@ -4508,17 +4448,17 @@ paintThumbs($('#propAdd'));
 groupTabs($('#propAdd'));
 // the search box over the catalogue: typing lists every group's pieces that fit (Korean, initial sounds, the English names)
 const propItems = PROP_GROUPS.flatMap(([g, ids]) => ids.map(k => ({ id: k, b: g, f: [PROPS[k].name, (EN_PROP[k] || '').replace(/^(an?|the) /, ''), g, k], cho: PROPS[k].name })));
-const propHead = pkHead({ id: 'propRes', noun: '가구', hint: '가구 찾기 · 소파, desk' }); propHead.id = 'propFind'; $('#propAdd').before(propHead);
-propHead.querySelector('.pkfind').insertAdjacentHTML('afterend', '<button type="button" class="pkside liteonly" id="propPlaced" hidden>놓은 가구 <b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg></button>');
+const propHead = pkHead({ id: 'propRes', noun: '소품', hint: '소품 찾기 · 소파, desk' }); propHead.id = 'propFind'; $('#propAdd').before(propHead);
+propHead.querySelector('.pkfind').insertAdjacentHTML('afterend', '<button type="button" class="pkside phonly" id="propPlaced" hidden>놓은 소품 <b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg></button>');
 $('#propPlaced').onclick = () => { selObj = null; paneTab('set', 'props'); syncSet(); syncBars(); renderWorld(); }; document.querySelector('[data-toadd]').onclick = () => paneTab('set', 'add');
 let propQ = '', propShow = 80;
 const propNav = pkNav(propHead.querySelector('.pkq'), { box: $('#propAdd'), head: propHead, grid: () => true, more: () => { if (!propQ.trim()) return false; const n = propShow; propShow += 80; propFind(true); return propShow > n; } });
 function propFind(keep) { const box = $('#propAdd'), res = $('#propRes'), foot = box.querySelector('.pkresfoot'), q = propQ.trim(); box.classList.toggle('searching', !!q); res.hidden = !q;
-  if (!q) { foot.innerHTML = ''; res.innerHTML = ''; const g = box.dataset.g, n = (PROP_GROUPS.find(x => x[0] === g) || [0, []])[1].length; pkCount(propHead, `${g} 가구 ${n}개`, ''); propNav.reset(); return; }
+  if (!q) { foot.innerHTML = ''; res.innerHTML = ''; const g = box.dataset.g, n = (PROP_GROUPS.find(x => x[0] === g) || [0, []])[1].length; pkCount(propHead, `${g} 소품 ${n}개`, ''); propNav.reset(); return; }
   const r = pkSearch(q, propItems, PK_ALIAS.prop), sh = r.slice(0, propShow), act = keep && propNav.act && propNav.act.dataset.prop;
   res.innerHTML = sh.map(({ it, txt }) => `<button data-prop="${it.id}" role="option" tabindex="-1" aria-selected="false"><i class="pthumb" data-thumb="${it.id}" aria-hidden="true"></i><span><b><span class="nm">${pkMark(PROPS[it.id].name, txt)}</span></b><small>${propSize(PROPS[it.id])}</small></span></button>`).join('');
-  foot.innerHTML = r.length ? pkMoreHtml(sh.length, r.length) : pkEmptyHtml(PK_EMPTY.가구(q)); paintThumbs(res);
-  pkCount(propHead, pkSearchCount(q, '가구', r.length, sh.length), r.length + '개'); propNav.reset(act ? res.querySelector(`[data-prop="${act}"]`) : null); }
+  foot.innerHTML = r.length ? pkMoreHtml(sh.length, r.length) : pkEmptyHtml(PK_EMPTY.소품(q)); paintThumbs(res);
+  pkCount(propHead, pkSearchCount(q, '소품', r.length, sh.length), r.length + '개'); propNav.reset(act ? res.querySelector(`[data-prop="${act}"]`) : null); }
 const propBox = pkWire(propHead, { box: $('#propAdd'), query: v => { propQ = v; propShow = 80; propFind(); }, focus: () => { pickSheet(true); propNav.reset(propNav.act); },
   close: () => { propBox.input.blur(); pickSheet(false); } });
 $('#propAdd').addEventListener('click', e => { if (e.target.closest('[data-more]')) { propShow += 80; propFind(true); } else if (e.target.closest('.gtabs [data-g], .ax-host')) setTimeout(() => propFind(), 0); });
@@ -4538,9 +4478,9 @@ addEventListener('pointerup', () => { const d = dragProp; dragProp = null; if (!
 let editLock = null; // the edit pane whose slider is being dragged is not rebuilt mid-drag
 ['#lightEdit', '#propEdit'].forEach(id => {
   $(id).addEventListener('input', e => { const el = e.target.closest('[data-k]'); if (!el || !selObj) return; const o = findObj(selObj.id); if (!o) return;
-    const k = el.dataset.k, v = +el.value, pct = ['dim', 'sx', 'sd', 'sh'].includes(k), MK = { mx: 'sx', md: 'sd', mh: 'sh' }[k]; editLock = id;
+    const k = el.dataset.k, v = +el.value, pct = ['dim', 'sx', 'sd', 'sh'].includes(k), MK = { mx: o.type === 'wall' ? 'len' : 'w', md: 'd', mh: 'h', my: 'y' }[k]; editLock = id;
     const piece = selObj.kind === 'prop', was = piece && propDims(o), a = piece && spotOf(o), R = piece && k === 'yaw' ? ridersOf(o.id).map(r => ({ ...r })) : null;
-    if (MK) { o[MK] = v; reseat(o, was); el.nextElementSibling.textContent = fmt(v, 2) + 'm'; changed(false); return; } o[k] = pct ? v / 100 : v; if (R) R.forEach(r => putAs(findPiece(r.id), carried(r, a, spotOf(o)))); else if (piece && pct) reseat(o, was); if (k === 'drop') hangUp(o);
+    if (MK) { setNum(o, MK, v); el.nextElementSibling.textContent = fmt(v, 2) + 'm'; changed(false); return; } if (k === 'sz') { o.sx = o.sd = o.sh = v / 100; reseat(o, was); el.nextElementSibling.textContent = v + '%'; changed(false); return; } o[k] = pct ? v / 100 : v; if (R) R.forEach(r => putAs(findPiece(r.id), carried(r, a, spotOf(o)))); else if (piece && pct) reseat(o, was); if (k === 'drop') hangUp(o);
     el.nextElementSibling.textContent = k === 'hour' ? hhmm(v) : k === 'month' ? v + '월' : v + ({ dim: '%', sx: '%', sd: '%', sh: '%', y: 'm', K: 'K', ww: 'm', wh: 'm', sat: '%', sill: 'm', dw: 'm', dh: 'm', open: '%', drop: 'm' }[k] || '°'); changed(false); });
   $(id).addEventListener('change', e => { const el = e.target.closest('[data-k]'); if (el) { editLock = null; if (el.dataset.k === 'dim') dimmed = true; changed(true); } });
   $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !selObj) return;
@@ -4552,7 +4492,7 @@ let editLock = null; // the edit pane whose slider is being dragged is not rebui
     if (d.del) { const lt = selObj.kind === 'light'; if (lt) { const arr = shotLights(); arr.splice(arr.indexOf(o), 1); } else removePiece(o.id); selObj = null; changed(true, true);
       if (lt) toast(isGrip(o) ? '그립을 삭제했어요' : '조명을 삭제했어요', { action: undo, label: '실행 취소' }); return; }
     if (d.diff) o.diff = d.diff; if (d.gobo) o.gobo = d.gobo; if (d.gel) o.gel = d.gel; if (d.gripfit) gripPlace(o); if (d.cmode) o.cmode = d.cmode; if (d.aim) aimLight(o, cur()); if (d.track !== undefined) { o.track = d.track || null; if (!o.track) { const L = lightCtx(cur()), li = L.lights.find(x => x.l === o); if (li) { o.pan = +(Math.atan2(li.D.x, li.D.z) / DEG).toFixed(1); o.tilt = +(Math.asin(li.D.y) / DEG).toFixed(1); } } }
-    if (d.fin) o.fin = d.fin; if (d.mat) o.mat = d.mat; if (d.rot) turnPiece(o, 90); if (d.flip) { if (o.flip) delete o.flip; else o.flip = 1; }
+    if (d.surfg || d.fin || d.mat) return; /* the finishes have their own handler (surfWire) */ if (d.dup) { startPlace(o.type, null, o); return; } if (d.oneside) { build.key = o.fin || 'white'; build.g = (surfOf(build.key, true) || {}).g || '페인트'; selObj = null; syncSet(); buildToggle(true); buildTool('paint'); return; } if (d.rot) turnPiece(o, 90); if (d.flip) { if (o.flip) delete o.flip; else o.flip = 1; }
     if (d.snap) landOn(o, downAt(o), { skip: p => p.id === o.id });
     changed(true, true); });
 });
@@ -4560,7 +4500,7 @@ const BACK_BTN = '<button class="btn sm ghost" data-back aria-label="목록으�
 // folds inside a page that is redrawn on every change remember that they are open
 const keepFold = e => { const k = e.target.dataset && e.target.dataset.keep; if (!k) return; foldOpen[e.target.open ? 'add' : 'delete'](k); if (k === 'joints') renderWorld(); };
 $('#drawer').addEventListener('toggle', keepFold, true); $('#board').addEventListener('toggle', keepFold, true);
-const PROP_NONE = '<div class="empty"><b>아직 가구가 없어요</b><button class="btn sm" data-goadd="set">가구 추가</button></div>';
+const PROP_NONE = '<div class="empty"><b>아직 놓은 소품이 없어요</b><button class="btn sm" data-goadd="set">소품 고르기</button></div>';
 // 간편: the placed lights as a dimmer board. A row for each light: its colour and name (they open its page), its dimmer, its level.
 // The rows stay where they are while a dimmer is held; only their values are written
 let mixSig = '', lightPage = '';
@@ -4576,11 +4516,12 @@ function syncMix(L, sn, se) { const box = $('#lightList'), tot = {}, nth = {}, s
     row.querySelector('i').style.background = r.css; row.querySelector('.mixname').setAttribute('aria-pressed', sel === r.id); if (i && +i.value !== r.v) i.value = r.v; if (o.textContent !== t) o.textContent = t; }); }
 $('#lightList').addEventListener('input', e => { const el = e.target.closest('[data-ldim]'), l = el && shotLights().find(x => x.id === el.dataset.ldim); if (!l) return; l.dim = +el.value / 100; el.nextElementSibling.textContent = el.value + '%'; changed(false); });
 $('#lightList').addEventListener('change', e => { if (e.target.closest('[data-ldim]')) { dimmed = true; changed(true); } });
-let lastSel = null;
+let lastSel = null, setFrom = '';
 function syncSet() {
   const s = cur(), set = state.set;
   // picking something in 3D brings up its tab
-  const sid = selObj && selObj.id; if (sid !== lastSel) { lastSel = sid;
+  const sid = selObj && selObj.id; if (sid !== lastSel) { const was = lastSel; lastSel = sid; surfTab = {}; if (paneTabSel.set !== 'props') setFrom = paneTabSel.set || 'room';
+    if (!selObj && was && small() && pane === 'set' && paneTabSel.set === 'props' && setFrom) paneTab('set', setFrom); // the tab the piece was picked from comes back
     if (selObj && selObj.kind === 'light') paneTab('light', 'placed'); else if (selObj && selObj.kind === 'prop') paneTab('set', 'props'); else if (selObj && selObj.kind === 'subj') { poseK = castK = selObj.k; syncPose(); syncCast(); } }
   // equipment
   const ev = shotRig(s), auto = !s.rig || s.rig === 'auto', g = ev.geo;
@@ -4637,8 +4578,7 @@ function syncSet() {
   const rm = roomInfo();
   document.querySelectorAll('#roomSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.py === (rm ? rm.py : 0)));
   document.querySelectorAll('#ceilSeg button').forEach(b => { b.setAttribute('aria-pressed', !!rm && +b.dataset.h === rm.h); b.disabled = !rm; });
-  document.querySelectorAll('#finSeg button').forEach(b => { b.setAttribute('aria-pressed', !!rm && b.dataset.fin === rm.fin); b.disabled = !rm; });
-  $('#ceilSeg').parentElement.hidden = $('#finSeg').parentElement.hidden = !rm; $('#bgSeg').parentElement.hidden = !!rm;
+  $('#ceilSeg').parentElement.hidden = $('#finSeg').hidden = !rm; if (rm) surfBox($('#finSeg'), [['fin', rm.fin || 'white', '벽', SURF_WALL], ['floor', state.set.room.floor || 'oak', '바닥', SURF_FLOOR]]); $('#bgSeg').parentElement.hidden = !!rm;
   document.querySelectorAll('#bgSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.bg === bgOf()));
   if (rm) { const camIn = inRoom(s.cam, rm), outL = L.lights.filter(x => !x.inRoom).length;
     $('#roomInfo').innerHTML = `${rm.py}평 · ${fmt(rm.side, 2)} × ${fmt(rm.side, 2)}m · 천장 ${rm.h}m · 창 ${L.nWin || 0}개` +
@@ -4649,21 +4589,10 @@ function syncSet() {
     $('#propList').querySelectorAll('button[data-id]').forEach(b => b.setAttribute('aria-pressed', !!selObj && selObj.id === b.dataset.id)); }
   $('#propPlaced').hidden = !set.props.length; $('#propPlaced b').textContent = set.props.length;
   const sp = selObj && selObj.kind === 'prop' && set.props.find(o => o.id === selObj.id);
-  if (editLock === '#propEdit') {} else if (sp) { const d = PROPS[sp.type], dm = propDims(sp), M = v => fmt(v, 2) + 'm', P = k => Math.round((sp[k] ?? 1) * 100);
-    const MR = (k, lab, min, max, v) => rangeRow(k, lab, min, max, 0.05, v, M(v));
-    const size = d.free ? (sp.type === 'wall' ? MR('mx', '길이', 0.2, 30, dm.w) + MR('mh', '높이', 0.3, 6, dm.h) + MR('md', '두께', 0.05, 0.6, dm.d)
-        : MR('mx', '폭', 0.2, 30, dm.w) + MR('md', '깊이', 0.2, 30, dm.d) + (sp.type === 'block' ? MR('mh', '높이', 0.05, 6, dm.h) : ''))
-        + (sp.type === 'wall' ? '' : `<div class="lh"><span>재질</span><div class="seg kr wrap">${Object.entries(BMATS).map(([k, v]) => `<button data-mat="${k}" aria-pressed="${bmatOf(sp) === v}">${v.name}</button>`).join('')}</div></div>`)
-      : WALLED[sp.type] ? openRows(sp)
-      : rangeRow('sx', '폭', 50, 200, 5, P('sx'), P('sx') + '%', 100) + rangeRow('sd', '깊이', 50, 200, 5, P('sd'), P('sd') + '%', 100) + rangeRow('sh', '높이', 50, 200, 5, P('sh'), P('sh') + '%', 100) +
-        '';
-    putHTML($('#propEdit'), `<div class="edit"><h4>${BACK_BTN}${d.name} <span class="hint">${fmt(dm.w, 2)}×${fmt(dm.d, 2)}×${fmt(dm.h, 2)}m</span></h4>
-      ${size}
-      ${rangeRow('yaw', '방향', 0, 345, 15, sp.yaw || 0, (sp.yaw || 0) + '°')}
-      ${d.wall ? `<div class="lh"><span>마감</span><div class="seg kr">${Object.entries(FINISH).map(([k, v]) => `<button data-fin="${k}" aria-pressed="${(sp.fin || 'white') === k}">${v.name}</button>`).join('')}</div></div>` : ''}
-      <div class="row">${d.wall && rm ? '<button class="btn sm" data-snap="1">가까운 벽에 붙이기</button>' : ''}<button class="btn sm warn" data-del="1">삭제</button></div></div>`); }
+  if (editLock === '#propEdit') {} else if (sp) { putHTML($('#propEdit'), piecePage(sp, rm)); const L = pieceSurf(sp); if (L.length) surfBox($('#propEdit .surfbox'), L); }
   else putHTML($('#propEdit'), '');
   document.querySelectorAll('.ptab').forEach(t => t.classList.toggle('editing', !!t.querySelector('.edit')));
+  if (buildSeen()) syncBuild();
 }
 $('#rigList').addEventListener('click', e => { const b = e.target.closest('button[data-rig]'); if (b) { cur().rig = b.dataset.rig; changed(true); } });
 $('#rigStat').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = cur();
@@ -5038,7 +4967,7 @@ function rentalText() {
   return `\n\n카메라 장비\n` + Object.values(groups).map(g => `${g.r.name}\t${g.shots.join(', ')}`).join('\n') +
     `\n\n조명 (${rm ? `${rm.py}평 실내, 천장 ${rm.h}m, ${roomFin(rm, 0).name}` : `야외 · ${env.name}`})\n` +
     [...new Map(state.shots.flatMap(sh => shotLights(sh).filter(l => !isGrip(l))).map(l => [l.id, l])).values()].map(l => `${FIX(l.fx).name}\t${Math.round((l.dim ?? 1) * 100)}%\t${(modOf(l) || { name: '—' }).name}\t높이 ${fmt(l.y, 2)}m`).join('\n') +
-    (state.set.props.length ? `\n\n세트 가구\n` + state.set.props.map(o => PROPS[o.type].name).join(', ') : '');
+    (state.set.props.length ? `\n\n세트 · 소품\n` + state.set.props.map(o => PROPS[o.type].name).join(', ') : '');
 }
 // the shot strip folds down to one slim row so the stage gets the height back; remembered per device
 function stripFold(fold) {
@@ -5461,7 +5390,7 @@ let tt, tEnd = 0, tLeft = 0, tHold = false; function toast(m, o = {}) { const t 
 // pad in the monitor, else above the row of shots
 function toastPlace(t) { const d = $('#drawer'), app = $('.app'), at = q => { const e = $(q), r = e && e.offsetParent && e.getBoundingClientRect(); return r && r.height ? r.top : 0; };
   const on = app && app.classList.contains('docked') && matchMedia('(any-pointer:coarse)').matches && d && !d.hidden && d.getBoundingClientRect().height > 0; let top = 0;
-  if (on) { top = d.getBoundingClientRect().top; if (top < 120) top = at('.rail') || top; } else if (phone.matches && view === 'edit' && $('#startScreen').hidden) top = Math.min(...[mode === 'mon' && at('#movePad'), at('#placeBar'), at('#objBar'), at('#craneBar'), at('#buildBar'), at('.shots') || at('.rail')].filter(Boolean)); if (!isFinite(top)) top = 0;
+  if (on) { top = d.getBoundingClientRect().top; if (top < 120) top = at('.rail') || top; } else if (phone.matches && view === 'edit' && $('#startScreen').hidden) top = Math.min(...[mode === 'mon' && at('#movePad'), at('#placeBar'), at('#objBar'), at('#craneBar'), at('.shots') || at('.rail')].filter(Boolean)); if (!isFinite(top)) top = 0;
   t.classList.toggle('insheet', !!top); if (top) t.style.setProperty('--toast-b', Math.max(8, innerHeight - top + 8) + 'px'); }
 { const ro = new ResizeObserver(() => { const t = $('#toast'); if (t.classList.contains('on')) toastPlace(t); }); ['#objBar', '#placeBar', '#drawer'].forEach(q => ro.observe($(q))); } // a bar that is drawn after the message lifts it
 { const t = $('#toast'), hold = () => { if (!t.classList.contains('act') || !t.classList.contains('on') || tLeft) return; tHold = true; clearTimeout(tt); tLeft = Math.max(1200, tEnd - Date.now()); },
@@ -5486,7 +5415,7 @@ function paneTab(p, t) { pickSheet(false);
   const box = secOf(p, t); paneTabSel[p] = t; // a pro-only tab never stays open in 간편 모드
   sec.querySelectorAll('.ptabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === box));
   sec.querySelectorAll('.ptab').forEach(x => x.hidden = x.dataset.tab !== box);
-  if (inspReady && pane) inspShow(p, t);
+  if (inspReady) { if (pane) inspShow(p, t); buildCheck(); }
 }
 // 촬영: which value has the control (간편 shows the lens and the picture shape together, with no board)
 function camPart() { const pro = isPro(), part = camPartOf(camCv); if (camCv !== 'fmt') camCvLast = camCv;
@@ -5559,7 +5488,7 @@ function inspSelect() { if (!inspOn()) return; const k = selObj ? (selObj.kind =
 $('#inspTabs').addEventListener('click', e => { const b = e.target.closest('[data-insp]'); if (!b) return; inspFocus = null; inspFocusSel = false; openPane(b.dataset.insp === 'scene' ? 'set' : 'cam'); inspRender(); requestAnimationFrame(() => { const db = $('#drawer .db'); if (db) db.scrollTop = 0; }); }); // a tab starts at its top
 $('#drawer').addEventListener('click', e => { const h = e.target.closest('.psh'); if (!h) return; const key = h.dataset.sec, wasOpen = h.getAttribute('aria-expanded') === 'true';
   if (inspFocus) inspFold(key); else { inspOpenSet(inspBase(), key, !wasOpen); inspRender(); if (!wasOpen) requestAnimationFrame(() => inspScrollTo(h)); }
-  const [p, t] = key.split(':'); if (t !== '*') paneTabSel[p] = t === 'shoot' ? camPartOf(camCv) : t; if (t === 'shoot') renderWorld(); });
+  const [p, t] = key.split(':'); if (t !== '*') paneTabSel[p] = t === 'shoot' ? camPartOf(camCv) : t; if (t === 'shoot') renderWorld(); buildCheck(); });
 deskQ.addEventListener('change', () => inspRender());
 var inspReady = true; // var: paneTab runs at start-up, before this block
 // installed on a phone: keep it upright (browsers that cannot lock just show the turn-back wall)
@@ -5588,7 +5517,7 @@ function openPane(p) { pickSheet(false); if (p === 'rig') { openPane('cam'); pan
   // asking for a panel (C / L / T / H, a tab, the palette) beats the picked thing's view; autoInspect re-applies the picked view after this
   if (!p || (inspFocus && !inspFocus.startsWith(p + ':'))) { inspFocus = null; inspFocusSel = false; } inspRender();
   if (p && inspX && !inspFocus) { const first = inspList().find(k => k.startsWith(p + ':')), h = first && document.querySelector(`.psh[data-sec="${first}"]`); if (h) requestAnimationFrame(() => { inspScrollTo(h); }); }
-  try { if (state && state.shots && state.shots.length) syncShotPick(); } catch (e) {}
+  try { if (state && state.shots && state.shots.length) syncShotPick(); } catch (e) {} buildCheck();
   if (mode === 'mon') { vsz = null; drawMonitor(); } else if (state && state.shots && state.shots.length && $('#startScreen').hidden) renderWorld(); }
 $('#rail').addEventListener('click', e => { const b = e.target.closest('button[data-pane]'); if (b) openPane(pane === b.dataset.pane ? null : b.dataset.pane); });
 $('#drawerClose').onclick = () => openPane(null);
@@ -5607,7 +5536,7 @@ function changed(commit, all) {
 }
 document.addEventListener('keydown', e => {
   const inField = e.target instanceof Element && !!e.target.closest('input,textarea,select');
-  if (build.on && !inField) { if (e.key === 'Escape') { if (build.pts.length) { build.pts = []; syncBuild(); renderWorld(); } else buildToggle(false); return; } if (e.key === 'Enter') { buildToggle(false); return; } }
+  if ((build.on || build.tool === 'open') && !placing && !inField) { if (e.key === 'Escape') { if (build.pts.length) { build.pts = []; build.typed = ''; syncBuild(); renderWorld(); } else buildToggle(false); return; } if (e.key === 'Enter') { buildToggle(false); return; } }
   if (placing && !inField) { if (e.key === 'Escape') { cancelPlace(); return; } if (e.key === 'r' || e.key === 'R') { rotPlace(e.shiftKey ? -90 : 90); return; } if (e.key === 'Enter') { confirmPlace(); return; } }
   if ((e.metaKey || e.ctrlKey) && !inField && $('#startScreen').hidden) {
     if (e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; } if (e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; } }
@@ -5625,7 +5554,7 @@ function inspTargetName() { try {
   if (selObj.id === 'SUN') return '햇빛';
   const o = findObj(selObj.id); if (!o) return '카메라';
   if (selObj.kind === 'subj') return '인물 ' + castLabel(selObj.k);
-  if (selObj.kind === 'prop') return (PROPS[o.type] && PROPS[o.type].name) || '가구';
+  if (selObj.kind === 'prop') return (PROPS[o.type] && PROPS[o.type].name) || '소품';
   if (selObj.kind === 'light') return lightLabel(o);
   return '고른 것'; } catch (e) { return '카메라'; } }
 function syncInspTarget() { const el = $('#inspTarget'), t = inspX && pane ? inspTitle() : inspTargetName(); if (inspX && pane && $('#drawerTitle').textContent !== t) $('#drawerTitle').textContent = t; if (el && el.textContent !== t) el.textContent = t; }
@@ -5649,11 +5578,11 @@ function palTools() {
     { id: 'narrower', pro: true, group: 'camera', name: '렌즈 더 좁게', short: '렌즈 좁게', key: 'X', icon: ic('<path d="M4 12h16M8 8l4 4-4 4M16 8l-4 4 4 4"/>'), run: () => lensStep(1) },
     { id: 'cast', group: 'add', name: '인물', key: 'Y', icon: ic('<circle cx="12" cy="7" r="3"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>'), run: panel('person', 'cast') },
     { id: 'lightAdd', group: 'add', name: '조명 추가', key: 'L', icon: svgOf('#rail [data-pane="light"]'), run: panel('light', 'add') },
-    { id: 'propAdd', group: 'add', name: '가구 추가', icon: svgOf('#rail [data-pane="set"]'), run: panel('set', 'add') },
+    { id: 'propAdd', group: 'add', name: '소품 추가', icon: svgOf('#rail [data-pane="set"]'), run: panel('set', 'add') },
     { id: 'dup', group: 'object', name: '복제', icon: svgOf('#oDup'), run: press('#oDup'), on: () => objSel() && !$('#oDup').hidden, why: '물체를 먼저 고르세요' },
     { id: 'del', group: 'object', name: '삭제', key: 'Delete', icon: svgOf('#oDel'), run: press('#oDel'), on: () => objSel() && !$('#oDel').hidden, why: '물체를 먼저 고르세요' },
     { id: 'edit', group: 'object', name: '편집', icon: svgOf('#oEdit'), run: press('#oEdit'), on: () => objSel() && !$('#oEdit').hidden, why: '물체를 먼저 고르세요' },
-    { id: 'build', group: 'measure', name: '짓기 (벽 · 바닥 · 블록)', short: '짓기', icon: svgOf('#buildBtn'), run: press('#buildBtn'), on: () => mode !== 'mon', why: '모니터 화면에서는 쓸 수 없어요', active: () => build.on },
+    { id: 'build', group: 'measure', name: '짓기 (벽 · 문 · 바닥 · 블록)', short: '짓기', icon: svgOf('#buildBtn'), run: press('#buildBtn'), active: () => build.on },
     { id: 'tape', group: 'measure', name: '줄자 (탑 화면)', short: '줄자', icon: svgOf('#tapeBtn'), run: press('#tapeBtn'), on: () => mode === 'top', why: '탑 화면에서 쓸 수 있어요', active: () => !!(tape && tape.on) },
     { id: 'axis', group: 'measure', name: '가상선', icon: ic('<path d="M2.5 16h3.4M10.1 16h3.8M18.1 16h3.4M3.5 11.5a8.7 8.7 0 0 1 17 0"/><circle cx="8" cy="16" r="2.1"/><circle cx="16" cy="16" r="2.1"/>'), run: () => { openPane('shot'); paneTab('shot', 'axis'); }, active: () => pane === 'shot' && (inspOn() ? inspSecShown('shot', 'axis') : paneTabSel.shot === 'axis') },
     { id: 'path', group: 'measure', name: '인물 동선', short: '동선', icon: ic('<path d="M4 18c3-6 5 2 8-4s5-4 8-8"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="6" r="1.5"/>'), run: press('#kfAdd') },
@@ -5876,7 +5805,7 @@ function lessons() { const pro = isPro(), three = multi(), pad = !matchMedia('(h
     lift: { t: '높이 바꾸기', p: pad ? '높이 레버의 아래쪽을 눌러 카메라를 낮춰요.' : 'Q를 눌러 카메라를 낮춰요. E는 올려요.', el: pad ? '#movePad .mp-d svg' : '#view', go: tutMon, test: q => Math.abs(cur().cam.y - q.cam.y) > 0.2 },
     look: { t: '방향 돌리기', p: '화면을 끌어 인물을 가운데에 놓아요.', el: '#view', go: tutMon, test: q => Math.abs(cur().cam.pan - q.cam.pan) + Math.abs(cur().cam.tilt - q.cam.tilt) > 2 },
     room: { t: '방 크기', p: '방을 15평으로 넓혀요. 벽에 붙은 창도 따라가요.', el: tutLead('set', 'room', '#roomSeg'), go: tut3d, test: q => (state.set.room ? state.set.room.py : 0) !== q.py },
-    prop: { t: '가구 놓기', p: () => !placing ? '목록에서 의자나 탁자를 하나 골라요.' : pad ? '놓을 자리를 누르고 「놓기」를 눌러요.' : '놓을 자리를 클릭해요. R을 누르면 돌아가요.', el: () => placing ? '#placeBar' : tutLead('set', 'add', '#propAdd')(), test: q => state.set.props.length > q.props },
+    prop: { t: '소품 놓기', p: () => !placing ? '목록에서 의자나 탁자를 하나 골라요.' : pad ? '놓을 자리를 누르고 「놓기」를 눌러요.' : '놓을 자리를 클릭해요. R을 누르면 돌아가요.', el: () => placing ? '#placeBar' : tutLead('set', 'add', '#propAdd')(), test: q => state.set.props.length > q.props },
     tod: { t: '시간 바꾸기', p: '시간대를 바꿔요. 창밖의 빛이 달라져요.', el: tutLead('light', 'sky', '#todSeg'), test: q => todOf() !== q.tod },
     shot: { t: '다음 컷', p: `「${liteOn() ? '＋ 다음 컷' : '＋ 샷'}」을 눌러요. 지금 구도에서 이어져요.`, el: '#addBtn', go: tut3d, test: q => state.shots.length > q.shots },
     dolly: { t: '움직임 고르기', p: '「달리 인」을 골라요. 카메라가 인물에게 다가가요.', el: tutLead('shot', 'move', '#moves [data-move="dollyin"]'), test: () => cur().move === 'dollyin' },
@@ -5906,7 +5835,7 @@ function lessons() { const pro = isPro(), three = multi(), pad = !matchMedia('(h
       { t: '자동 노출', p: '「자동 노출」을 눌러 인물 얼굴에 밝기를 맞춰요.', el: tutValue('iris', '#autoExpBtn'), test: () => tutHits.has('autoExpBtn') }] },
     { id: 'p3', t: '세트와 인물', steps: [S.room,
       { t: '인물 추가', p: '인물을 한 사람 더해요.', el: tutLead('person', 'cast', '#castList'), test: q => subjKeys(cur()).length > q.n }, S.prop,
-      { t: '가구 옮기기', p: '안락의자를 눌러 고른 뒤 끌어 옮겨요.', el: '#world', at: () => (state.set.props.find(o => o.type === 'armchair' && setSpot(o.id)) || {}).id, go: () => { tut3d(); selObj = null; syncSet(); syncBars(); }, test: q => propsAt() !== q.at }] },
+      { t: '소품 옮기기', p: '안락의자를 눌러 고른 뒤 끌어 옮겨요.', el: '#world', at: () => (state.set.props.find(o => o.type === 'armchair' && setSpot(o.id)) || {}).id, go: () => { tut3d(); selObj = null; syncSet(); syncBars(); }, test: q => propsAt() !== q.at }] },
     { id: 'p4', t: '조명', steps: [
       { t: '조명 놓기', p: () => placing ? '놓을 자리와 비출 곳을 차례로 눌러요.' : '조명 기구를 하나 골라요.', el: () => placing ? '#placeBar' : tutLead('light', 'add', '#fxAdd')(), go: tut3d, test: q => shotLights(cur()).length > q.lights },
       { t: '조명 밝기', p: '놓은 조명의 밝기를 바꿔요.', el: tutLead('light', 'placed', '#lightEdit,#lightList'), test: q => dimsNow() !== q.dim },
@@ -6273,8 +6202,8 @@ function histReset() { undoS = []; redoS = []; lastSnap = snapOf(); syncUndo(); 
 function histCommit() { if (holdHist) { holdHist = 2; return; } /* a held −/+ is one undo step, written when it is let go */ if (lastSnap === null) return; const now = snapOf(); if (now === lastSnap) return;
   undoS.push(lastSnap); if (undoS.length > 50) undoS.shift(); redoS = []; lastSnap = now; syncUndo(); }
 function histRestore(snap) { const sel = state.sel; evAim.clear(); if (play) stopPlay(); kf = 'start'; kfId = null; state = JSON.parse(snap); normalizeState(); state.sel = clamp(sel, 0, state.shots.length - 1);
-  selObj = null; placing = null; if (gl) gl.keys = {}; cellCache = { key: '', cells: null }; buildTicks(); buildStrip(); renderAll(); updateBoardIfOpen(); save(); lastSnap = snapOf(); syncUndo(); }
-function undo() { histCommit(); if (!undoS.length) return toast('되돌릴 작업이 없어요'); redoS.push(lastSnap); histRestore(undoS.pop()); toast('되돌렸어요'); }
+  selObj = null; placing = null; while (build.pts.length > 1 && !findPiece(build.pts[build.pts.length - 1].id)) build.pts.pop(); if (gl) gl.keys = {}; cellCache = { key: '', cells: null }; buildTicks(); buildStrip(); renderAll(); updateBoardIfOpen(); save(); lastSnap = snapOf(); syncUndo(); }
+function undo() { if (build.on && build.pts.length === 1) { build.pts = []; build.hover = null; syncBuild(); renderWorld(); return; } histCommit(); if (!undoS.length) return toast('되돌릴 작업이 없어요'); redoS.push(lastSnap); histRestore(undoS.pop()); toast('되돌렸어요'); }
 function redo() { if (!redoS.length) return; undoS.push(lastSnap); histRestore(redoS.pop()); toast('다시 했어요'); }
 function syncUndo() { $('#undoBtn').disabled = !undoS.length; $('#redoBtn').disabled = !redoS.length; }
 $('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo;
@@ -6812,7 +6741,7 @@ function engFocusOut() { const S = engSensor(eng.camA), f = +eng.f, N = +eng.N, 
 // each light's direct contribution at the subject's face toward the camera (the app's point-source model), and the rest (sun, sky, bounce)
 function engLightParts(s) { const k = afKey(s), sb = s[k]; if (!sb) return null; const L = lightCtx(s), P = { x: sb.x, y: headY(s, sb), z: sb.z }, n = norm(sub3({ x: s.cam.x, y: s.cam.y, z: s.cam.z }, P)), Q = add(P, n, HEAD_R);
   const parts = L.lights.map(li => { const dv = sub3(li.P, Q), d = Math.hypot(dv.x, dv.y, dv.z), th = Math.acos(clamp(dot(n, { x: dv.x / d, y: dv.y / d, z: dv.z / d }), -1, 1)) / DEG;
-    return { name: lightLabel(li.l), K: li.K, d, th, E: lux(irr({ ...L, lights: [li], env: { ...L.env, sun: 0, sky: 0 }, Eind: 0 }, Q, n, 'fig' + k)) }; });
+    return { name: lightLabel(li.l), K: li.K, d, th, E: lux(irr({ ...L, lights: [li], env: { ...L.env, sun: 0, sky: 0 }, Eind: 0, ind: null }, Q, n, 'fig' + k)) }; });
   const all = lux(irr(L, Q, n, 'fig' + k)), S = ENG.sum(parts.map(p => p.E)); return { k, parts, S, all, rest: Math.max(0, all - S.total), X: L.X }; }
 function engLightOut() { const fx = FIXTURES.find(x => x.id === eng.fx), E1 = +eng.E1, d1 = +eng.d1, out = clamp(+eng.out, 0, 100) / 100, d2 = +eng.d2, E2 = ENG.luxAt(E1, d1, d2, out);
   const srcB = eng.src === 'meas' ? bdg('meas', '내 측정값') : eng.src === 'model' ? bdg('est', '앱 모델 추정') : bdg('user', '직접 입력');

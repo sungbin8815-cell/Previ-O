@@ -19,7 +19,7 @@ test('each tool on the index has its own sections, no 샷 | 씬 tabs', { timeout
   await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['무빙', '가상선', '메모', '촬영 순서', '테크비즈']);
   await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['배치된 조명', '조명 추가', '시간 · 날씨']);
   await p.click('#rail [data-pane="set"]'); await p.waitForTimeout(300); const set = await secs(p);
-  for (const n of ['공간', '배치된 가구', '가구 추가']) assert.ok(set.includes(n), set.join());
+  for (const n of ['공간', '짓기', '소품', '놓은 소품']) assert.ok(set.includes(n), set.join());
   await p.click('#rail [data-pane="person"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['인물', '동작']);
   await p.screenshot({ path: path.join(OUT, 'insp2-scene.png') }); assert.deepEqual(errs, []);
 });
@@ -150,7 +150,7 @@ test('a short choice, a catalogue\'s groups and a long list are all chips', { ti
   assert.equal(await p.evaluate(() => state.aspect), '4:3', 'one press picks it');
   await p.keyboard.press('Escape'); await p.evaluate(() => { openPane('set'); paneTab('set', 'add'); }); await p.waitForTimeout(600);
   // a catalogue's groups are chips however many there are: one press shows that group
-  const gch = '#propAdd .ax-chips'; assert.equal(await shown(p, gch), true, '가구 분류 shows every group');
+  const gch = '#propAdd .ax-chips'; assert.equal(await shown(p, gch), true, '소품 분류 shows every group');
   await p.locator(`${gch} button`, { hasText: '카페 · 주방' }).click(); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => $('#propAdd').dataset.g), '카페 · 주방');
   // any other long list keeps ‹ value ›

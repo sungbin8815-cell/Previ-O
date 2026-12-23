@@ -169,7 +169,7 @@ test('가장 좁은 휴대폰에서도 위 막대의 버튼이 화면 안에 있
     assert.deepEqual(out, []); }
   for (const o of [IPHONE, { viewport: { width: 1280, height: 800 } }]) { const { p, errs } = await go(o, true); await p.evaluate(() => buildToggle(true));
     await p.waitForFunction(() => { const h = PREVIO_UI.reg.get($('#bDone')); return h && h.host && h.host.querySelector('button'); }, null, { timeout: 20000 }); await p.waitForTimeout(300);
-    const r = await p.evaluate(() => { const b = PREVIO_UI.reg.get($('#bDone')).host.querySelector('button'), q = b.getBoundingClientRect(), s = $('#world').getBoundingClientRect(); return { w: Math.round(q.width), h: Math.round(q.height), in: q.left >= s.left && q.right <= s.right && q.bottom <= s.bottom, text: b.textContent.trim(), cut: [...b.querySelectorAll('*')].some(e => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0) }; });
+    const r = await p.evaluate(() => { const b = PREVIO_UI.reg.get($('#bDone')).host.querySelector('button'), q = b.getBoundingClientRect(), s = $('.drawer').getBoundingClientRect(); return { w: Math.round(q.width), h: Math.round(q.height), in: q.left >= s.left && q.right <= s.right && q.bottom <= Math.min(s.bottom, innerHeight), text: b.textContent.trim(), cut: [...b.querySelectorAll('*')].some(e => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0) }; });
     assert.equal(r.in, true, JSON.stringify(r)); assert.equal(r.cut, false, JSON.stringify(r)); assert.ok(r.w >= 44, JSON.stringify(r)); assert.deepEqual(errs, []); }
 });
 
