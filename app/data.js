@@ -885,7 +885,7 @@ const jointWorld = (sb, j) => { const th = sb.face * DEG, fw = { x: Math.sin(th)
 const findObj = id => id === 'SUN' ? state.set.sun : id && id.startsWith('SUBJ_') ? cur()[id.slice(5)] : shotLights().find(o => o.id === id) || state.set.props.find(o => o.id === id);
 /* ---------- placing furniture like a room-decorating game: catalogue → ghost on a 25 cm grid → tap to put it down ---------- */
 // Korean particle after a word: 받침 → first form (과·을·이), otherwise the second (와·를·가)
-const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b); };
+const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1), t = c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 : 0; return w + (t && !(a === '으로' && t === 8) ? a : b); }; // 노을로, 밤으로
 const GRID = 0.25, WALLED = { flatwin: 1, flatdoor: 1 };
 const rigCan = o => { const c = selObj && selObj.kind === 'subj' && castOf(selObj.k); return !!o && !!c && c.who !== 'dog'; };
 /* ---------- 인물 동작: the pose, the face and every joint of one person in this shot, on rings in the panel and on dots in 3D ---------- */
@@ -954,8 +954,8 @@ const vcam = { on: false, base: null, f: null, t: 0 };
 /* ---------- lens panel ---------- */
 const F_MIN = 2, F_MAX = 800;
 const f2r = f => Math.round(Math.log(f / F_MIN) / Math.log(F_MAX / F_MIN) * 1000), r2f = r => F_MIN * Math.pow(F_MAX / F_MIN, r / 1000);
-const keepDone = () => { const R = keepRef; keepRef = null; if (!R || state.keepSize !== true) return; const s = cur(), d = Math.hypot(s.cam.x - R.h.x, s.cam.z - R.h.z), rm = roomInfo(), sb = s[afKey(s)];
-  keepMsg = d > 0.05 ? { s, t: `카메라 ${s.f > R.f ? '뒤로' : '앞으로'} ${fmt(d, 1)}m · 피사체까지 ${fmt(Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z), 1)}m` + (rm && !inRoom(s.cam, rm) ? ' · 방 밖이에요' : ''), warn: !!(rm && !inRoom(s.cam, rm)) } : null; };
+const keepDone = () => { const R = keepRef; keepRef = null; if (!R || state.keepSize !== true) return; const s = cur(), d = Math.hypot(s.cam.x - R.h.x, s.cam.z - R.h.z), rm = roomInfo(), sb = s[afKey(s)]; if (d > 0.05) camFollow();
+  keepMsg = d > 0.05 ? { s, t: `카메라 ${s.f > R.f ? '뒤로' : '앞으로'} ${fmt(d, 1)}m · 피사체까지 ${fmt(Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z), 1)}m` + (rm && !inRoom(s.cam, rm) ? ' · 벽을 떼고 봐요' : ''), warn: !!(rm && !inRoom(s.cam, rm)) } : null; };
 // changing the lens shows the picture right away: the monitor opens beside the panel
 const lensView = () => { if (mode !== 'mon' && view === 'edit') setMode('mon'); };
 // lenses are picked by brand, then set: the brand list only browses, the lens changes when a set is picked (as with the camera)
@@ -974,7 +974,7 @@ const ringSet = (s, P, t) => { const d = RING.dist(P, t); s.focus = 'M'; s.fd = 
 /* ---------- exposure ---------- */
 const segFill = (id, list, lab, attr) => { $(id).innerHTML = list.map(v => `<button data-${attr}="${v}">${lab(v)}</button>`).join(''); };
 // daylight changes by stops between presets: offer to re-meter every shot, but never touch a chosen stop unasked
-const todDone = () => { changed(true, true); toast(`${todLabel()}로 바꿨어요`, { label: '전체 노출 맞추기', action: () => { state.shots.forEach(fitExposure); changed(true, true); toast('모든 샷의 노출을 다시 맞췄어요'); }, ms: 6000 }); };
+const todDone = () => { changed(true, true); toast(`${josa(todLabel(), '으로', '로')} 바꿨어요`, { label: '전체 노출 맞추기', action: () => { state.shots.forEach(fitExposure); changed(true, true); toast('모든 샷의 노출을 다시 맞췄어요'); }, ms: 6000 }); };
 const lmTxt = lm => lm >= 1000 ? (lm >= 10000 ? Math.round(lm / 1000) : Math.round(lm / 100) / 10) + 'k lm' : lm + ' lm';
 const PROP_GROUPS = [['거실 · 침실', ['sofa', 'armchair', 'coffee', 'table', 'bed', 'nightstand', 'wardrobe', 'dresser', 'tv', 'shelf', 'piano', 'floorlamp', 'mirror', 'curtain', 'rug', 'plant', 'dining', 'bunkbed', 'crib', 'vanity', 'fireplace', 'beanbag', 'fan', 'aquarium', 'easel', 'ottoman', 'rocking', 'lounge', 'modernarm', 'sofa2', 'sofa3', 'sidetable', 'coffeeround', 'cabinet', 'vcabinet', 'woodshelves', 'grandclock', 'daybed', 'ironbed', 'screenpanel', 'bigplant']],
   ['카페 · 주방', ['cafe', 'chair', 'counter', 'stool', 'kitchen', 'fridge', 'booth', 'coffeebar', 'showcase', 'stove', 'menuboard', 'roundtable', 'barchair', 'diningchair', 'metalstool', 'monobloc', 'coffeecart', 'chalkboard']], ['사무실 · 학교', ['desk', 'officechair', 'cubicle', 'printer', 'watercooler', 'schooldesk', 'schoolchair', 'whiteboard', 'locker', 'filing', 'podium', 'meeting', 'projscreen', 'serverrack', 'metaldesk', 'drawers']],

@@ -763,21 +763,27 @@ function shotPlace(want = {}) { const s = cur(), k = afKey(s), sb = s[k], o = op
   const place = (d, a, phiDeg) => { const phi = phiDeg * DEG, y = a === 'EYE' ? Math.max(0.12, eye - 0.05) : Math.max(0.12, T.y + d * Math.sin(phi)), h = a === 'EYE' ? d : Math.max(0.05, d * Math.cos(phi));
     s.cam.x = +(T.x + dx * h).toFixed(3); s.cam.z = +(T.z + dz * h).toFixed(3); s.cam.y = +y.toFixed(3); const la = lookAngles(s.cam, T); s.cam.pan = +la.pan.toFixed(2); s.cam.tilt = +la.tilt.toFixed(2); s.cam.roll = roll; };
   const ds = []; for (let d = 0.25; d < 150; d *= 1.035) ds.push(d);
-  // a size only counts with the head whole in the picture and the eyes in its upper half (ECU: the eyes in the picture), and inside the room
-  const room = roomInfo(), E = { x: sb.x, y: eye, z: sb.z };
+  // a size only counts with the head whole in the picture and the eyes in its upper half (ECU: the eyes in the picture), and inside the room; when the room is too
+  // small the camera may stand behind a wall taken out for the shot, as long as both edges of the frame still look into the set
+  const rm = roomInfo(), wild = !!rm && (want.wild || wildWalls(s.cam, rm).some(Boolean)), E = { x: sb.x, y: eye, z: sb.z }; let room = rm;
+  const intoSet = B => [-1, 1].every(e => { let t0 = 0, t1 = 1e9; for (const [p, v, a, b] of [[B.P.x, B.f.x + B.r.x * o.tanH * e, rm.x0, rm.x1], [B.P.z, B.f.z + B.r.z * o.tanH * e, rm.z0, rm.z1]]) {
+    if (Math.abs(v) < 1e-6) { if (p < a || p > b) return false; continue; } const u = (a - p) / v, w = (b - p) / v; t0 = Math.max(t0, Math.min(u, w)); t1 = Math.min(t1, Math.max(u, w)); } return t0 < t1; });
   const framed = () => { if (room && (s.cam.x < room.x0 + 0.2 || s.cam.x > room.x1 - 0.2 || s.cam.z < room.z0 + 0.2 || s.cam.z > room.z1 - 0.2)) return false;
     if (subjKeys(s).some(j => j !== k && Math.hypot(s.cam.x - s[j].x, s.cam.z - s[j].z) < 0.42 && s.cam.y < headY(s, s[j]) + 0.25)) return false; // never inside another person
     const B = shotBasis(s), q = sub3(E, B.P), z = dot(q, B.f); if (z <= 0.05) return false; const ey = 0.5 - dot(q, B.u) / z / o.tanV / 2, ex = 0.5 + dot(q, B.r) / z / o.tanH / 2;
-    if (ex < 0.05 || ex > 0.95) return false; if (size === 'ECU') return ey > 0.1 && ey < 0.9; const v = bodyInFrame(s, k, o); return !!v && v.t1 >= SIZE_RULES.crown && ey > 0.06 && ey < 0.52; };
+    if (ex < 0.05 || ex > 0.95 || (rm && !room && !intoSet(B))) return false; if (size === 'ECU') return ey > 0.1 && ey < 0.9; const v = bodyInFrame(s, k, o); return !!v && v.t1 >= SIZE_RULES.crown && ey > 0.06 && ey < 0.52; };
   // the run of distances that read right: a quarter of the way in from the near end keeps wide shots close to the set
   const pick = (a, phiDeg, test) => { let best = null, run = []; const flush = () => { if (run.length && (!best || run.length > best.length)) best = run.slice(); run = []; };
     ds.forEach(d => { place(d, a, phiDeg); if (test() && framed()) run.push(d); else flush(); }); flush(); return best && best[Math.floor((best.length - 1) * 0.25)]; };
   // the pressed angle at its usual steepness, then steeper / flatter; if no distance reads both, the size wins at eye level
   // looking down shows more below the aim point (and up, more above): the aim height is tried a little higher and lower too
-  for (const ph of ANG_PHI[ang]) for (const da of [0, 0.08, -0.08, 0.16, -0.16]) { T.y = Math.max(0.1, eye * Math.min(1.02, aim0 + da)); const d = pick(ang, ph, () => autoSize(s, o, k) === size && autoAngle(s, k).k === ang); if (d != null) { place(d, ang, ph); if (autoSize(s, o, k) === size && autoAngle(s, k).k === ang) { commit(); return true; } } }
-  T.y = Math.max(0.1, eye * aim0); const d = pick('EYE', 0, () => autoSize(s, o, k) === size);
-  if (d == null) { Object.assign(s.cam, keep); toast(room ? '방 안에서는 이 렌즈로 그 크기를 만들 수 없어요 · 렌즈를 바꿔 보세요' : sb.pose === 'lie' ? '누운 자세로는 그 크기를 만들 수 없어요' : '이 렌즈로는 그 크기를 만들 수 없어요'); return false; }
-  place(d, 'EYE', 0); if (want.angle || ang !== 'EYE') toast(`${SIZES[size].ko}에서는 ${SHOT_ANGLES.find(x => x[0] === ang)[1]} 앵글을 만들 수 없어 크기만 맞췄어요`);
+  const find = () => { for (const ph of ANG_PHI[ang]) for (const da of [0, 0.08, -0.08, 0.16, -0.16]) { T.y = Math.max(0.1, eye * Math.min(1.02, aim0 + da)); const d = pick(ang, ph, () => autoSize(s, o, k) === size && autoAngle(s, k).k === ang); if (d != null) { place(d, ang, ph); if (autoSize(s, o, k) === size && autoAngle(s, k).k === ang) return 'both'; } }
+    T.y = Math.max(0.1, eye * aim0); const d = pick('EYE', 0, () => autoSize(s, o, k) === size); if (d == null) return null; place(d, 'EYE', 0); return 'size'; };
+  let got = find(); if (!got && rm) { room = null; got = find();
+    if (got && !wild) { Object.assign(s.cam, keep); toast('방이 좁아 이 렌즈로는 그 크기가 안 나와요', { label: '벽 떼고 찍기', action: () => { syncHud.told = true; shotPlace({ ...want, wild: true }); syncShotPick(); } }); return false; } }
+  if (!got) { Object.assign(s.cam, keep); toast(sb.pose === 'lie' ? '누운 자세로는 그 크기를 만들 수 없어요' : rm ? '방이 좁아 이 렌즈로는 그 크기가 안 나와요 · 더 넓은 렌즈로 바꿔 보세요' : '이 렌즈로는 그 크기를 만들 수 없어요'); return false; }
+  if (want.commit !== false) camFollow(); if (got === 'both') { commit(); return true; }
+  if (want.angle || ang !== 'EYE') toast(`${SIZES[size].ko}에서는 ${SHOT_ANGLES.find(x => x[0] === ang)[1]} 앵글을 만들 수 없어 크기만 맞췄어요`);
   commit(); return false; }
 var spMore = false; // 프로: the rare angles (버즈아이 · 웜즈아이 · 더치) wait behind ⋯
 function shotPickHtml(pro) { const sizes = SIZE_ORDER; // every size in both modes (user: 간편 모드에도 익스트림 와이드)
@@ -1176,6 +1182,10 @@ function wallPieces(o) { const dm = propDims(o), W = dm.w / 2, H = dm.h, out = [
   if (W - u > 0.01) out.push([u, W, 0, H]); return out; }
 // a window or door flat standing in one of the room's own walls
 function inRoomWall(o) { const rm = roomInfo(); return !!rm && !!WALLED[o.type] && Math.min(Math.abs(Math.abs(o.x) - rm.side / 2), Math.abs(Math.abs(o.z) - rm.side / 2)) < 0.45; }
+// the room's walls (+z, −z, +x, −x) that a point outside looks in through. On a stage that wall is taken out for the shot (a wild wall), so the picture leaves it out too
+const wildWalls = (P, rm) => rm ? [P.z > rm.z1, P.z < rm.z0, P.x > rm.x1, P.x < rm.x0] : [];
+// the wall of the room a window, a door or a curtain belongs to (−1: none)
+function wallOfPiece(o) { const rm = roomInfo(); if (!rm || !(WALLED[o.type] || o.type === 'curtain')) return -1; const d = [rm.z1 - o.z, o.z - rm.z0, rm.x1 - o.x, o.x - rm.x0].map(Math.abs), i = d.indexOf(Math.min(...d)); return d[i] < 0.45 ? i : -1; }
 function roomWindows(rm) { const t = 0.12, out = [], half = rm.side / 2;
   const walls = [[rm.z1 + t / 2, true], [rm.z0 - t / 2, true], [rm.x1 + t / 2, false], [rm.x0 - t / 2, false]];
   state.set.props.filter(p => p.type === 'flatwin').forEach(p => walls.forEach(([w, ax], i) => { const d = Math.abs((ax ? p.z : p.x) - w), u = ax ? p.x : p.z, dm = propDims(p), hw = dm.ww / 2;
@@ -2587,7 +2597,7 @@ function glMeshes(faces, cast) {
 }
 // room, floor, walls and furniture (shared by every shot)
 function glBuildStatic() {
-  const g = gl.parts.stat, rm = roomInfo(); clearGroup(g); gl.walls = []; gl.freeWalls = []; gl.ceiling = null;
+  const g = gl.parts.stat, rm = roomInfo(); clearGroup(g); gl.walls = []; gl.wallBits = []; gl.freeWalls = []; gl.ceiling = null;
   const gm = new THREE.MeshStandardMaterial({ map: gl.ground, roughness: 0.95 }); gm.map.repeat.set(160, 160); gm.map._keep = true;
   // cut into 4 m tiles: across one 160 m triangle the depth was off by more than the 3 mm between the ground and a floor on it, so the paving showed through indoors
   const gp = new THREE.Mesh(new THREE.PlaneGeometry(160, 160, 40, 40), gm); gp.rotation.x = -Math.PI / 2; gp.position.y = rm ? -0.05 : -0.002; gp.receiveShadow = true; g.add(gp); gl.gp = gp;
@@ -2607,10 +2617,11 @@ function glBuildStatic() {
     const R = rm.side / 2 + 0.12; shell(0, rm.h + 0.075, 0, R, 0.025, R); shell(0, -0.04, 0, R, 0.012, R); }
   if (backdropOn()) glBackdrop(g);
   setBoxes().forEach(b => {
-    if (b.kind === 'wall') { const mesh = box(b, b.rgb); gl.walls.push({ mesh, b, mat: mesh.material }); wallShell(b); (() => { // skirting board along the inside face
+    if (b.kind === 'wall') { const mesh = box(b, b.rgb), wall = { mesh, b, mat: mesh.material }; gl.walls.push(wall); wallShell(b); (() => { // skirting board along the inside face
       if (b.cy - b.hy > 0.01) return; const i = b.wi, inward = [[0, -1], [0, 1], [-1, 0], [1, 0]][i], sk = { ...b, cy: 0.05, hy: 0.05, cx: b.cx + inward[0] * (b.hx + 0.008), cz: b.cz + inward[1] * (b.hz + 0.008), hx: inward[0] ? 0.008 : b.hx, hz: inward[1] ? 0.008 : b.hz };
-      box(sk, [0.6, 0.58, 0.55]); })(); }
-    else if (!b.part && !(typeof propGL === 'function' && propGL(b.obj, g))) glMeshes(propFaces(b.obj), true).forEach(m => g.add(m));
+      wall.skirt = box(sk, [0.6, 0.58, 0.55]); })(); }
+    else if (!b.part) { const wi = wallOfPiece(b.obj), G = wi < 0 ? g : new THREE.Group(); if (wi >= 0) { g.add(G); gl.wallBits.push({ G, wi }); } // what hangs in a wall goes with it
+      if (!(typeof propGL === 'function' && propGL(b.obj, G))) glMeshes(propFaces(b.obj), true).forEach(m => G.add(m)); }
   });
 }
 // gobo slides drawn once each: white passes light, black blocks it; the round gate edge comes from the spot's cone
@@ -2700,6 +2711,8 @@ function glSync(s, world) {
   else gl.sun.intensity = 0;
   return L;
 }
+// unseen, a piece in a wall still stands in the light's way
+function wallBitsShown(off) { gl.wallBits.forEach(({ G, wi }) => G.traverse(m => { if (!m.isMesh) return; if (off[wi]) { if (m.material !== gl.mats.hid) { m.userData.seen = m.material; m.material = gl.mats.hid; } } else if (m.userData.seen) { m.material = m.userData.seen; m.userData.seen = null; } })); }
 function ceilingShown(on) { if (!gl.ceiling) return; const m = gl.ceiling.material; m.colorWrite = on; m.depthWrite = on; }
 function glCamera(B, tx, ty, near, far, oy = 0) { // oy: how far the picture's middle sits above its centre, as a tangent
   const m = gl.cam.matrix; m.makeBasis(v3(-B.r.x, B.r.y, B.r.z), v3(-B.u.x, B.u.y, B.u.z), v3(B.f.x, -B.f.y, -B.f.z)).setPosition(-B.P.x, B.P.y, B.P.z);
@@ -2729,8 +2742,8 @@ function glShot(ctx, W, H, s, opt) {
   const ow = Math.round(W * dpr), oh = Math.round(H * dpr), hw = o.iw / 2, hh = o.ih / 2;
   let tx = o.tanH, ty = o.tanV;
   if (Math.abs(o.k) > 1e-4) { const cov = (x, y) => { const r = Math.hypot(x, y), t = Math.tan(o.inv(r)); return [x / r * t, y / r * t]; }, c1 = cov(hw, hh); tx = Math.max(c1[0], cov(hw, 1e-6)[0]) * 1.01; ty = Math.max(c1[1], cov(1e-6, hh)[1]) * 1.01; }
-  const rm = roomInfo(), inside = rm && inRoom(s.cam, rm);
-  gl.walls.forEach(w => { w.mesh.scale.y = w.b.hy * 2; w.mesh.position.y = w.b.cy; w.mesh.material = w.mat; }); ceilingShown(!!inside); freeCut(null); stageOut(null);
+  const rm = roomInfo(), off = wildWalls(s.cam, rm);
+  gl.walls.forEach(w => { w.mesh.scale.y = w.b.hy * 2; w.mesh.position.y = w.b.cy; w.mesh.material = off[w.b.wi] ? gl.mats.hid : w.mat; if (w.skirt) w.skirt.visible = !off[w.b.wi]; }); wallBitsShown(off); ceilingShown(!!rm && s.cam.y < rm.h); freeCut(null); stageOut(null);
   gl.parts.heat.visible = false; gl.parts.ghost.visible = false; gl.parts.grid.visible = false; gl.work.intensity = 0; emitScale(8, ex);
   sunDisc(L, s.cam, ex); gl.sky.position.set(s.cam.x, 0, s.cam.z); gl.sky.material.color.setRGB(...L.envCol.map(c => c * L.env.sky / Math.PI));
   const sc = Math.min(1.6, Math.max(1, 1.5 / dpr)), near = 0.05, far = 300;
@@ -2761,7 +2774,7 @@ function stageOut(rm, L, ex) {
 function glWorld(ctx, W, H, s, V) {
   const L = glSync(s, true), X = L.X, ex = 0.18 * X.nd / X.Lmg, dpr = ctx.getTransform().a || 1, ow = Math.round(W * dpr), oh = Math.round(H * dpr), rm = roomInfo();
   gl.walls.forEach(w => { const cut = rm && [V.P.z > rm.z1, V.P.z < rm.z0, V.P.x > rm.x1, V.P.x < rm.x0][w.b.wi]; w.mesh.scale.y = cut ? 0.12 : w.b.hy * 2; w.mesh.position.y = cut ? 0.06 : w.b.cy; w.mesh.material = cut ? gl.mats.cut : w.mat; });
-  gl.mats.cut.color.setScalar(0.09 / ex); ceilingShown(false); freeCut(V);
+  gl.walls.forEach(w => { if (w.skirt) w.skirt.visible = true; }); wallBitsShown([]); gl.mats.cut.color.setScalar(0.09 / ex); ceilingShown(false); freeCut(V);
   gl.work.intensity = 0.05 * Math.PI / (0.4 * ex); emitScale(8, ex);
   const skyL = Math.max(L.env.sky / Math.PI, 0.03 / ex); sunDisc(L, V.P, ex); gl.sky.position.set(V.P.x, 0, V.P.z); gl.sky.material.color.setRGB(...(L.env.sky ? L.envCol : [0.5, 0.6, 0.8]).map(c => c * skyL)); stageOut(rm, L, ex); if (rm) gl.sunSpr.visible = false;
   // floor illuminance heat map
@@ -3767,7 +3780,7 @@ function drawPlaceGrid(ctx, toC, scr, o, bad) {
 // the sun as a handle in the sky (drag sideways to change the time) and a compass
 function drawSunAndCompass(ctx, toC, scr) {
   const sn = state.set.sun, W = worldV.W, nDir = dirFrom(sn.north || 0, 0), T = { x: viewer.tx, y: 0, z: viewer.tz };
-  const q0 = toC(T), q1 = toC(add(T, nDir, 1)), quiet = document.documentElement.classList.contains('lite') && !sn.on; // 간편 on a phone: north matters only for the sun
+  const q0 = toC(T), q1 = toC(add(T, nDir, 1)), quiet = document.documentElement.classList.contains(small() ? 'lite' : 'tut') && !sn.on; // north matters only for the sun: not shown in 간편 on a phone, nor under a lesson's plate on a computer
   if (!quiet && q0.z > 0.05 && q1.z > 0.05) { const a = scr(q0), b = scr(q1), ang = Math.atan2(b.y - a.y, b.x - a.x), cx = 34, cy = mode === 'top' ? 82 : 82;
     ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = 'rgba(17,21,27,.55)'; ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill(); ctx.rotate(ang + Math.PI / 2);
     ctx.fillStyle = '#E5483A'; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill();
@@ -3923,8 +3936,9 @@ function tweenViewer(to, ms = 460) {
 }
 // The opening 3D view: from behind the camera and to one side, a little above, close enough that the camera and everyone it films just fill the picture.
 // The camera and the people are measured as bodies, not points, and are kept out from under the row of buttons and the small monitor at the top.
-function fitViewer(instant) {
-  const s = cur(), { c } = framePts(s, false), st = wsz || sizeWorld(), tall = st.H > st.W * 1.05, el = tall ? 20 : 14, az = s.cam.pan + 180 + (tall ? 46 : 42), fov = 30;
+function fitViewer(instant) { const to = fit3d(wsz || sizeWorld()); if (instant) { Object.assign(viewer, to); renderWorld(); } else tweenViewer(to); }
+function fit3d(st) {
+  const s = cur(), { c } = framePts(s, false), tall = st.H > st.W * 1.05, el = tall ? 20 : 14, az = s.cam.pan + 180 + (tall ? 46 : 42), fov = 30;
   const pts = [], body = (x, z, y0, y1, r) => { for (const [a, b] of [[-r, -r], [r, -r], [r, r], [-r, r]]) pts.push({ x: x + a, y: y0, z: z + b }, { x: x + a, y: y1, z: z + b }); };
   body(s.cam.x, s.cam.z, s.cam.y * 0.5, s.cam.y + 0.2, 0.35); subjKeys(s).forEach(k => body(s[k].x, s[k].z, 0, skeleton(k, s[k]).top, 0.3));
   const fp = Math.max(st.W, st.H * 0.8) / 2 / Math.tan(fov * DEG), x1 = st.W / 2 * 0.9, top = st.H / 2 - (tall ? 104 : st.H * 0.12), low = -st.H / 2 * 0.88, T = { x: c.x, y: 1, z: c.z }; let d = 6;
@@ -3932,9 +3946,14 @@ function fitViewer(instant) {
     let l = 1e9, r = -1e9, lo = 1e9, hi = -1e9, near = 1e9; for (const p of pts) { const q = sub3(p, P), z = Math.max(0.3, dot(q, B.f)), x = dot(q, B.r) / z * fp, y = dot(q, B.u) / z * fp; near = Math.min(near, dot(q, B.f)); l = Math.min(l, x); r = Math.max(r, x); lo = Math.min(lo, y); hi = Math.max(hi, y); }
     const k = Math.max((r - l) / (2 * x1), (hi - lo) / (top - low)); d = clamp(d * clamp(near < 0.6 ? 1.4 : k, 0.7, 1.4), 2.4, 120);
     const mx = (l + r) / 2 * d / fp, my = ((lo + hi) / 2 - (top + low) / 2) * d / fp; T.x += B.rh.x * mx * 0.8; T.z += B.rh.z * mx * 0.8; T.y = clamp(T.y + my * 0.8, -1.5, 4); }
-  const to = { tx: +T.x.toFixed(3), ty: +T.y.toFixed(3), tz: +T.z.toFixed(3), el, az, dist: +d.toFixed(3), fov };
-  if (instant) { Object.assign(viewer, to); renderWorld(); } else tweenViewer(to);
+  return { tx: +T.x.toFixed(3), ty: +T.y.toFixed(3), tz: +T.z.toFixed(3), el, az, dist: +d.toFixed(3), fov };
 }
+// the camera has jumped (a shot size, a lens that keeps the size): a top view it left widens to take it in, a 3D view it left frames the scene again
+function camFollow() { const c = cur().cam, i = multi() ? VP.panes.findIndex(q => q.view === '3d') : -1, live = mode === '3d' && (i < 0 || i === VP.act), r = i >= 0 && !live && vpRects()[i], sz = r ? { W: r.w, H: r.h } : wsz || sizeWorld(); topShow(c);
+  if (multi() && i < 0) return; const v = live ? viewer : r ? VP.panes[i].v['3d'] : multi() ? null : view3d; if (!v || !sz.W) return;
+  const keep = { ...viewer }; Object.assign(viewer, v); const B = viewerBasis(sz.W, sz.H); Object.assign(viewer, keep); const d = sub3(c, B.P), z = dot(d, B.f), p = z > 0.2 && B.proj({ x: dot(d, B.r), y: dot(d, B.u), z });
+  if (p && p.x > 20 && p.x < sz.W - 20 && p.y > 20 && p.y < sz.H - 20) return;
+  if (live) fitViewer(); else if (r) { VP.panes[i].v['3d'] = fit3d(sz); view3d = { ...VP.panes[i].v['3d'] }; drawPassive(true); } else view3d = null; }
 // top view: straight down with a long lens so the floor plan reads nearly to scale
 function topViewer() {
   const s = cur(), { c, r } = framePts(s, true), st = wsz || sizeWorld(), fov = 18, k = Math.min(st.W, st.H) / Math.max(st.W, st.H * 0.8) * Math.tan(fov * DEG);
@@ -3948,7 +3967,7 @@ function topShow(o) { if (!o || !Number.isFinite(o.x)) return; let v, i = -1, sz
   if (Math.max(Math.abs(o.x - v.tx), Math.abs(o.z - v.tz)) < v.dist * k - 0.5) return;
   // the box round what is shown now and the new thing, with a metre to spare
   const h0 = v.dist * k, x0 = Math.min(v.tx - h0, o.x), x1 = Math.max(v.tx + h0, o.x), z0 = Math.min(v.tz - h0, o.z), z1 = Math.max(v.tz + h0, o.z), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-  const to = { ...v, tx: cx, tz: cz, dist: (Math.max(x1 - x0, z1 - z0) / 2 + 0.6) / k };
+  const to = { ...v, tx: cx, tz: cz, dist: (Math.max(x1 - x0, z1 - z0) / 2 + 0.9) / k };
   if (v === viewer) tweenViewer(to, 400); else { VP.panes[i].v.top = to; drawPassive(true); } }
 // a new shot or project: passive panes drop their saved viewpoints and frame it again on their next draw
 function vpForget() { VP.panes.forEach((q, i) => { if (i !== VP.act) q.v = {}; }); }
@@ -4117,7 +4136,7 @@ function drawMonitor() {
     : [sz ? SIZES[sz].ko : '—', `${fmt(s.f, s.f < 20 ? 1 : 0)}mm${fName ? `<em> ${fName}</em>` : ''}`, an.ko, `<i>높이</i>${fmt(s.cam.y, 2)}m`, s.dur + '초'].map(v => `<span class="mf"><b>${v}</b></span>`).join('');
   // under the picture: framing, focus, camera angles
   // each readout in a long and shorter forms; placeHud uses the longest that fits the width
-  const lens = `${sz || '—'} · ${fmt(s.f, s.f < 20 ? 1 : 0)}mm`, dutch = an.dutch ? ' · DUTCH' : '', cross = axisOf().show && axisCheck(s).state === 'cross';
+  const lens = `${sz || '—'} · ${fmt(s.f, s.f < 20 ? 1 : 0)}mm${wildWalls(s.cam, roomInfo()).some(Boolean) ? ' · 벽 뗌' : ''}`, dutch = an.dutch ? ' · DUTCH' : '', cross = axisOf().show && axisCheck(s).state === 'cross';
   hudForms = { L: [`${lens} · H ${fmt(o.hf / DEG)}°${dutch}`, lens + dutch, lens + dutch], cross,
     B: [`PAN ${sg(s.cam.pan, 5)}°  TILT ${sg(s.cam.tilt, 4)}°  ROLL ${sg(s.cam.roll || 0, 4)}°`, `P ${sg(s.cam.pan, 5)}° T ${sg(s.cam.tilt, 4)}° R ${sg(s.cam.roll || 0, 4)}°`, `T ${sg(s.cam.tilt, 4)}°`] };
   if (axisOf().show) drawEyelines(ctx, vsz.W, vsz.H, s, o);
@@ -4189,6 +4208,8 @@ function syncHud() {
     '<span class="stagewarn">' + (o.tooClose ? `<span class="chipi glass bad">초점 불가 · 최소 ${fmtM(o.mod)}</span>` : '') +
     ((ev => Math.abs(ev) > 2.5 ? `<button class="chipi glass bad act" data-autoexp="1">노출 ${ev > 0 ? '+' : ''}${fmt(ev, 1)}스톱</button>` : '')(faceLight(s).ev)) + '</span>';
   $('#aimB').disabled = !s.B.on;
+  // the first time the camera goes out through a wall: why the wall is not in the picture (then the monitor's 「벽 뗌」 says so)
+  const wild = wildWalls(s.cam, roomInfo()).some(Boolean); if (wild && syncHud.wild === false && !syncHud.told) { syncHud.told = true; toast('카메라가 방 밖이라 그쪽 벽을 떼고 보여요'); } syncHud.wild = wild;
 }
 let vDrag = null;
 vcv.addEventListener('pointerdown', e => { const s = cur(); capture(vcv, e.pointerId); vptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -5490,7 +5511,7 @@ function syncSensorSel() { const S = SENSOR(), sel = $('#sensorSel'), bs = $('#c
   if (document.activeElement !== bs && bs.value !== b) bs.value = b;
   if (sel.dataset.b !== b + '|' + S.id) fillCamSel(b);
   if (document.activeElement !== sel) sel.value = sel.querySelector(`option[value="${CSS.escape(S.id)}"]`) ? S.id : '';
-  syncPicks(); $('#sensorSum').textContent = `센서 ${fmt(S.w, 2)}×${fmt(S.h, 2)}mm · 크롭 ${fmt(FF_DIAG / Math.hypot(S.w, S.h), 2)}x · ${S.mode}${S.approx ? ' · 이 모드의 실제 영역이 공개되지 않아 형식 크기로 근사' : ''}`; }
+  syncPicks(); $('#sensorSum').textContent = `센서 ${fmt(S.w, 2)}×${fmt(S.h, 2)}mm · 크롭 ${fmt(FF_DIAG / Math.hypot(S.w, S.h), 2)}x${S.approx ? ' · 이 모드의 실제 영역이 공개되지 않아 형식 크기로 근사' : ''}`; }
 // the camera and lens picker (C5): a search box, brand chips (전체 · this one · the three biggest · +N) and the models of the brand.
 // Picking one sets the hidden selects and fires their change, as the old lists did.
 const PK_OTHER = /^(기타|일반|일반 규격)$/;
@@ -7492,7 +7513,8 @@ function galGrid() { $('#scGalN').textContent = gal.list.length ? `${gal.list.le
 function galOpen(on) { const p = $('#scGal'); p.hidden = !on; $('#scGalBtn').setAttribute('aria-expanded', on); if (on) { galShow(null); galGrid(); $('#scGalBack').focus(); } else $('#scGalBtn').focus(); }
 async function galShow(r) { gal.cur = r; $('#scGalOne').hidden = !r; $('#scGalGrid').hidden = !!r; $('#scGalT').textContent = r ? new Date(r.t).toLocaleString('ko-KR') : '갤러리';
   const im = $('#scGalImg'); if (im.src.startsWith('blob:')) URL.revokeObjectURL(im.src); im.removeAttribute('src');
-  if (r) { const b = await galExport(r); if (gal.cur === r) im.src = URL.createObjectURL(b); } }
+  if (r) { im.src = r.thumb; // the small picture stands in until the full one with its bar is drawn
+     const b = await galExport(r); if (gal.cur === r) im.src = URL.createObjectURL(b); } }
 /* the downloaded picture: the photo over a white bar — app and time | camera, format, frame / lens, range, angles of view | focal length | tilt, heading, compass */
 async function galExport(r) { const im = await createImageBitmap(r.blob), w = im.width, h = im.height, m = r.meta, u = w / 2000, bh = Math.round(170 * u);
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h + bh; const c = cv.getContext('2d'); c.drawImage(im, 0, 0); if (im.close) im.close();
