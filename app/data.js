@@ -1225,14 +1225,8 @@ const packProject = () => JSON.stringify({ format: 'previo', schema: SCHEMA, exp
 const blobURL = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(b); });
 /* ---------- address bar: #/p/<id> follows the open project; #d=<compressed> carries a whole project in the link ---------- */
 const setHash = h => { try { history.replaceState(null, '', h || location.pathname + location.search); } catch (e) {} };
-// the preset seen from high in a corner (inside the room, or above the set outdoors) for its Home card; drawn once, kept on the device
-const PRESET_THUMB_V = 'previo.presetthumbs.5';
-// Home: templates to start from, then the recent projects as picture cards (first shot, saved with the project)
-const TPL_ICON = { blank: '<path d="M12 5v14M5 12h14"/>', film: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 8l3-4h4l-3 4M10 8l3-4h4l-3 4M17 8l2-4"/>',
-  ad: '<path d="M12 3l1.9 4.6L19 9l-4 3.3 1.2 5L12 14.8 7.8 17.3 9 12.3 5 9l5.1-1.4z"/>', mv: '<path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' };
-// the home's template line: the same templates in one row, starting a project the same way; the last chip opens the full 새 프로젝트 panel
-// 새로 시작: blank project, set presets, load. Ad and MV templates stay in the 새 프로젝트 panel.
-const HM_ICO = { sets: '<path d="M3.5 4.5h17v15h-17zM3.5 4.5L8 8.5h8l4.5-4M8 8.5V15h8V8.5M8 15l-4.5 4.5M16 15l4.5 4.5"/>', load: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>' };
+// pictures of the places used to be drawn and kept on the device; they come with the app now (props/sets), so the old copies are cleared
+try { Object.keys(localStorage).filter(k => k.startsWith('previo.presetthumbs')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
 const mcDate = t => { const d = new Date(t), now = new Date(); return d.toDateString() === now.toDateString() ? `오늘 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : `${d.getMonth() + 1}월 ${d.getDate()}일`; };
 // settings menu: mode and contact moved off the main screen
 const mcMenu = open => { if (open) mcTutSync(); $('#mcMenu').hidden = !open; $('#mcMenuBtn').setAttribute('aria-expanded', open); };

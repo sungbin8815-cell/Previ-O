@@ -994,14 +994,14 @@ function glCharacter(s, k) {
     return g; }
   // a wooden artist's mannequin in true human proportions: a chest block the shoulder balls sink into, a short waist, a pelvis
   // block, barrel limbs between ball joints, paddle hands and a short neck under an egg head with a drawn face (two dots and a
-  // mouth), which shows where the figure looks and how it feels. Head and hands are about as bright as skin and the body is dark
-  // like a plain suit, so the face reads first and exposure falls on it as it would on a person; the ball joints carry the cast
-  // member's colour. Body type from sex, age, height and build.
+  // mouth), which shows where the figure looks and how it feels. One matte clay all over, so light and shade read on the whole
+  // figure: head and hands about as bright as skin (exposure falls on them as it would on a person), the body a step darker so
+  // the face reads first; the ball joints carry the cast member's colour. Body type from sex, age, height and build.
   const child = sk.child, f = sk.f, build = BUILDS[c.build] ? c.build : 'normal', bw = { slim: 0.88, normal: 1, fit: 1.04, muscle: 1.12, big: 1.2 }[build];
   const ws = sk.wsh * bw, wh = sk.whp * bw, dz = 0.5 + bw / 2, tint = castRGB(k);
   const satin = (rgb, rough, key = '') => { const id = 'mq' + key + rgb.map(v => v.toFixed(3)).join(',') + rough; let m = gl.charMats[id];
     if (!m) { m = new THREE.MeshStandardMaterial({ roughness: rough, metalness: 0 }); m.color.setRGB(...rgb); m.userData.shared = true; gl.charMats[id] = m; } return m; };
-  const skin = satin([0.46, 0.44, 0.415], 0.6), shell = satin(tint.map(v => 0.1 + v * 0.03), 0.62), joint = satin(tint.map(v => 0.03 + v * 0.8), 0.45), ink = satin([0.018, 0.018, 0.02], 0.35, 'i');
+  const clay = [0.46, 0.44, 0.415], skin = satin(clay, 0.6), shell = satin(clay.map(v => v * 0.62), 0.6), joint = satin(tint.map(v => 0.03 + v * 0.8), 0.45), ink = satin([0.018, 0.018, 0.02], 0.35, 'i');
   const L0 = P('n0').distanceTo(P('pv')), uc = P('n0').sub(P('pv')).normalize(), up = P('ch').sub(P('pv')).normalize();
   // a block along an axis, its right side towards the line from a to b; ring widths are metres for an average man
   const block = (name, rings, from, to, ax, a, b, sx) => { const A = P('pv').addScaledVector(ax, from * L0), B = P('pv').addScaledVector(ax, to * L0);
@@ -6049,10 +6049,10 @@ async function fillThumbs() {
       finally { state = was; projId = wasId; thumbId = null; thumbURL = null; }
       try { if (url) await store.put(r.id, st, { ...r, thumb: url }); } catch (e) {} } }
   finally { thumbId = null; thumbURL = null; }
-  if (!$('#startScreen').hidden && !$('#mcLoadP').hidden) mcList(); }
+  if (!$('#startScreen').hidden) mcSync(); }
 function projectThumb() { const now = Date.now(); if (thumbId === projId && thumbURL && now - thumbT < 20000) return thumbURL;
-  try { const cv = document.createElement('canvas'); cv.width = 240; cv.height = 135; renderShot(cv.getContext('2d'), 240, 135, canon(() => state.shots[0]), { labels: false, lit: state.lit !== false, slot: 'thumb' });
-    thumbURL = cv.toDataURL('image/jpeg', 0.62); thumbT = now; thumbId = projId; } catch (e) {} return thumbURL; }
+  try { const w = phone.matches ? 640 : 960, h = w * 9 / 16, cv = document.createElement('canvas'); cv.width = w; cv.height = h; renderShot(cv.getContext('2d'), w, h, canon(() => state.shots[0]), { labels: false, lit: state.lit !== false, slot: 'thumb' });
+    thumbURL = cv.toDataURL('image/jpeg', 0.7); thumbT = now; thumbId = projId; } catch (e) {} return thumbURL; }
 // The version shown in the menus is the date this page was published (the server's Last-Modified), so it moves with every deploy.
 let appVer = '';
 { const d = new Date(document.lastModified); if (!isNaN(d)) { const z = n => String(n).padStart(2, '0'), v = `버전 ${d.getFullYear()}.${z(d.getMonth() + 1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;
@@ -6334,100 +6334,58 @@ function presetState(pr, title) {
   state.meta = { sceneNo: '', location: pr.name, ie: pr.ie, dn: pr.dn || (pr.tod === 'night' ? 'NIGHT' : 'DAY') }; normalizeState();
   state.shots.forEach(s => { s.f = roundF(kitF(s.f)); s.N = Math.max(s.N, maxT(KIT(), s.f)); fitExposure(s); fitFrame(s); }); return state; }
 function newFromPreset(pr, title) { presetState(pr, title); projId = newId(); sharedView = false; hideStart(); afterLoad(); saveProject(); setHash('#/p/' + projId); fitViewer('fit'); maybeTour(); }
-let presetThumbs = {}; try { presetThumbs = JSON.parse(localStorage.getItem(PRESET_THUMB_V) || '{}'); } catch (e) {}
-function presetThumb(pr) { if (presetThumbs[pr.k]) return presetThumbs[pr.k]; const keep = state, keepId = projId; let url = null;
-  try { presetState(pr); const s0 = state.shots[0], rm = roomInfo(), R = rm ? rm.side / 2 : 7.5, conv = imageArea().iw / imageArea({ w: 36, h: 24 }).iw;
-    const cam = rm ? { x: -R + 0.35, y: rm.h - 0.2, z: -R + 0.35 } : { x: -R * 0.95, y: R * 0.85, z: -R * 0.95 }, la = lookAngles(cam, { x: rm ? R * 0.2 : 0, y: 0.3, z: rm ? R * 0.2 : 0.5 });
-    const v = { ...s0, cam: { ...cam, pan: la.pan, tilt: la.tilt, roll: 0 }, f: roundF((rm ? 12 : 18) * conv), focus: 'M', fd: R * 2, N: 8, end: null }; fitExposure(v);
-    const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; const ctx = cv.getContext('2d'); renderShot(ctx, 320, 180, v, { labels: false, lit: true, slot: 'thumb' });
-    // metered for the person, a dark stage or a small white room can come out black or white as a whole: then show the set in even light instead
-    const px = ctx.getImageData(0, 0, 320, 180).data; let blown = 0, black = 0, n = 0; for (let i = 0; i < px.length; i += 16, n++) { const y = px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11; if (y > 245) blown++; else if (y < 22) black++; }
-    if (blown / n > 0.3 || black / n > 0.55) renderShot(ctx, 320, 180, v, { labels: false, lit: false, slot: 'thumb' }); url = cv.toDataURL('image/jpeg', 0.66); }
-  catch (e) {} finally { state = keep; projId = keepId; }
-  if (url) { presetThumbs[pr.k] = url; try { localStorage.setItem(PRESET_THUMB_V, JSON.stringify(presetThumbs)); } catch (e) {} } return url; }
-/* ---------- Home: the 3D set turning slowly behind the brand, templates and recent projects ---------- */
-let panoRaf = 0, panoA = 0, panoT = 0;
-function panoFrame(now) {
-  if ($('#startScreen').hidden || !$('#pano').getClientRects().length) return; // one still frame; the slow drift is a CSS move (drawing the set every frame made Home sluggish)
-  const cv = $('#pano'), W = Math.ceil(innerWidth / 2), H = Math.ceil(innerHeight / 2); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } // half resolution: it sits blurred under the Home screen
-  const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  if (!gl) { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1b2a44'); g.addColorStop(1, '#0b0f16'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); return; }
-  const s = cur(); panoA = 0;
-  const T = { x: s.A.x, y: 1.1, z: s.A.z }, el = 12 * DEG, az = (s.cam.pan + 200 + panoA) * DEG, dist = 6.5;
-  const P = { x: T.x + dist * Math.cos(el) * Math.sin(az), y: T.y + dist * Math.sin(el), z: T.z + dist * Math.cos(el) * Math.cos(az) };
-  const la = lookAngles(P, T), V = Object.assign(basis(P, la.pan, la.tilt, 0), { W, H }); V.fp = Math.max(W, H * 0.8) / 2 / Math.tan(34 * DEG);
-  try { glWorld(ctx, W, H, s, V); } catch (e) { cancelAnimationFrame(panoRaf); }
-}
-$('#mcTpls').innerHTML = Object.entries(TEMPLATES).map(([k, t]) => `<button class="hm-tpl" data-tpl="${k}"><i aria-hidden="true"><svg viewBox="0 0 24 24">${TPL_ICON[k]}</svg></i><b>${t.name}</b><small>${t.desc}</small></button>`).join('');
-$('#mcTpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (b) newProject(null, b.dataset.tpl); });
-$('#hmTpls').innerHTML = `<button class="hm-tchip" data-tpl="blank"><svg viewBox="0 0 24 24" aria-hidden="true">${TPL_ICON.blank || ''}</svg>${TEMPLATES.blank.name}</button>`
-  + `<button class="hm-tchip" data-tsets><svg viewBox="0 0 24 24" aria-hidden="true">${HM_ICO.sets}</svg>세트 프리셋</button>`
-  + `<button class="hm-tchip" data-tload><svg viewBox="0 0 24 24" aria-hidden="true">${HM_ICO.load}</svg>불러오기</button>`;
-$('#hmTpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (b) return newProject(null, b.dataset.tpl); if (e.target.closest('[data-tsets]')) return $('#mcSetsBtn').click(); if (e.target.closest('[data-tload]')) $('#mcLoad').click(); });
+/* ---------- start screens: the first visit, home (the last project large, then new / open / recent), the place picker, the project list ----------
+   Every picture here is a file made with the app's own 3D (props/sets), so nothing is drawn while the screen is open. */
+const SET_ORDER = ['cafe', 'living', 'interrogation', 'street', 'office', 'studio', 'bedroom', 'kitchen', 'classroom', 'store', 'hospital', 'bathroom', 'park', 'playground', 'camping', 'rooftop', 'stage'];
+{ const pic = k => `<img src="props/sets/${k}.webp" alt="" loading="lazy" decoding="async">`, sets = SET_ORDER.map(k => SET_PRESETS.find(p => p.k === k)).concat(SET_PRESETS.filter(p => !SET_ORDER.includes(p.k))).filter(Boolean);
+  const card = (at, img, name, desc) => `<button class="hm-card" ${at} title="${desc}">${img}<b>${name}</b></button>`;
+  const cells = sets.map(p => card(`data-set="${p.k}"`, pic(p.k), p.name, p.desc)).concat(Object.entries(TEMPLATES).filter(([k]) => k !== 'blank').map(([k, t]) => card(`data-tpl="${k}"`, pic(k), t.name, t.desc)));
+  cells.splice(1, 0, card('data-tpl="blank"', '<span class="hm-blank" aria-hidden="true"></span>', TEMPLATES.blank.name, TEMPLATES.blank.desc)); $('#mcSets').innerHTML = cells.join(''); }
+$('#mcSets').addEventListener('click', e => { const b = e.target.closest('[data-set],[data-tpl]'); if (b) newProject(null, b.dataset.tpl || 'set:' + b.dataset.set); });
 // tutorial on / off from the home's settings menu (the same switch as the tutorial card's)
 function mcTutSync() { const b = $('#mcTutOff'); if (b) b.textContent = tutOff ? '튜토리얼 켜기' : '튜토리얼 끄기'; } // a function: setTut may run before this line
 $('#mcTutOff').addEventListener('click', () => { setTut(tutOff); mcTutSync(); mcMenu(false); }); mcTutSync();
-// templates other than the blank project live with the set presets
-$('#mcSetTpls').innerHTML = Object.entries(TEMPLATES).filter(([k]) => k !== 'blank').map(([k, t]) => `<button class="hm-tpl" data-tpl="${k}"><i aria-hidden="true"><svg viewBox="0 0 24 24">${TPL_ICON[k] || ''}</svg></i><b>${t.name}</b><small>${t.desc}</small></button>`).join('');
-$('#mcSetTpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (b) newProject(null, b.dataset.tpl); });
-$('#mcSets').innerHTML = SET_PRESETS.map(pr => `<button class="hm-card" data-set="${pr.k}"><span class="hm-noimg" data-pthumb="${pr.k}" aria-hidden="true"></span><b>${pr.name}</b><small>${pr.desc}</small></button>`).join('');
-$('#mcSets').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (b) newProject(null, 'set:' + b.dataset.set); });
-// preset pictures: kept on the device after the first visit; the missing ones are drawn one per frame while Home is open
-let setThumbBusy = false;
-function fillSetThumbs() { if (setThumbBusy) return; setThumbBusy = true; const todo = SET_PRESETS.slice();
-  const step = () => { if ($('#startScreen').hidden || !todo.length) { setThumbBusy = false; return; } const pr = todo.shift(), el = document.querySelector(`[data-pthumb="${pr.k}"]`), url = presetThumb(pr);
-    if (el && url && el.tagName !== 'IMG') { const img = new Image(); img.alt = ''; img.src = url; el.replaceWith(img); } setTimeout(step, presetThumbs[todo[0] && todo[0].k] ? 0 : 40); };
-  setTimeout(step, 150); }
+// one project, one row, in both lists: tap to open, ⋯ to delete (asked twice)
 let mcRowMenu = null, mcRowDel = 0;
-function mcRecent() { const list = projects().slice(0, 8);
-  $('#mcRecentS').hidden = !list.length;
-  $('#mcRecent').innerHTML = list.map(p => `<div class="hm-prow" data-id="${p.id}"><button class="hm-popen" data-open="${p.id}">${p.thumb ? `<img alt="" src="${p.thumb}">` : `<span class="hm-noth">${esc((p.title || '?').trim().slice(0, 1))}</span>`}
-    <span class="hm-pt"><b>${esc(p.title || '제목 없는 씬')}</b><small>${p.shots || 0}컷 · ${mcDate(p.updated)}</small></span></button>
-    <button class="hm-dots" data-pmenu="${p.id}" aria-label="${esc(p.title || '프로젝트')} 메뉴" aria-expanded="${mcRowMenu === p.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
-    ${mcRowMenu === p.id ? `<div class="hm-rmenu" role="menu"><button role="menuitem" data-open="${p.id}">열기</button><button role="menuitem" class="warn" data-pdel="${p.id}">${mcRowDel ? '정말 삭제할까요?' : '삭제'}</button></div>` : ''}</div>`).join(''); }
-$('#mcRecent').addEventListener('keydown', e => { if (e.key !== 'Escape' || !mcRowMenu) return; e.stopPropagation(); const id = mcRowMenu; mcRowMenu = null; mcRecent(); const b = $(`#mcRecent [data-pmenu="${id}"]`); if (b) b.focus(); });
-$('#mcRecent').addEventListener('click', e => { const o = e.target.closest('[data-open]'), m = e.target.closest('[data-pmenu]'), d = e.target.closest('[data-pdel]');
-  if (o) return openProject(o.dataset.open);
-  if (m) { const id = m.dataset.pmenu; mcRowMenu = mcRowMenu === id ? null : id; clearTimeout(mcRowDel); mcRowDel = 0; mcRecent(); const f = mcRowMenu ? $('#mcRecent .hm-rmenu button') : $(`#mcRecent [data-pmenu="${id}"]`); if (f) f.focus(); return; }
-  if (d) { if (!mcRowDel) { mcRowDel = setTimeout(() => { mcRowDel = 0; mcRecent(); }, 3000); return mcRecent(); }
-    const gone = d.dataset.pdel; clearTimeout(mcRowDel); mcRowDel = 0; mcRowMenu = null; store.del(gone).catch(err => store.fail(err)).then(() => { if (projId === gone) projId = null; mcSync(); }); } });
-$('#mcAll').onclick = () => $('#mcLoad').click();
+const projName = p => p.title || '제목 없는 씬';
+const projRow = p => `<div class="hm-prow" data-id="${p.id}"><button class="hm-popen" data-open="${p.id}">${p.thumb ? `<img alt="" src="${p.thumb}">` : '<span class="hm-noth" aria-hidden="true"></span>'}
+    <span class="hm-pt"><b>${esc(projName(p))}</b><small>${p.shots || 0}컷 · ${mcDate(p.updated)}</small></span></button>
+    <button class="hm-dots" data-pmenu="${p.id}" aria-label="${esc(projName(p))} 메뉴" aria-expanded="${mcRowMenu === p.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+    ${mcRowMenu === p.id ? `<div class="hm-rmenu" role="menu"><button role="menuitem" class="warn" data-pdel="${p.id}">${mcRowDel ? '정말 삭제할까요?' : '삭제'}</button></div>` : ''}</div>`;
+function mcRecent() { const list = projects(), rest = list.slice(1, phone.matches ? 4 : 5);
+  $('#mcRecentS').hidden = !rest.length; $('#mcRecent').innerHTML = rest.map(projRow).join('');
+  $('#mcList').innerHTML = list.length ? list.map(projRow).join('') : '<p class="mc-note">아직 저장한 프로젝트가 없어요.</p>'; }
+for (const box of [$('#mcRecent'), $('#mcList')]) {
+  box.addEventListener('keydown', e => { if (e.key !== 'Escape' || !mcRowMenu) return; e.stopPropagation(); const id = mcRowMenu; mcRowMenu = null; mcRecent(); const b = box.querySelector(`[data-pmenu="${id}"]`); if (b) b.focus(); });
+  box.addEventListener('click', e => { const o = e.target.closest('[data-open]'), m = e.target.closest('[data-pmenu]'), d = e.target.closest('[data-pdel]');
+    if (o) return openProject(o.dataset.open);
+    if (m) { const id = m.dataset.pmenu; mcRowMenu = mcRowMenu === id ? null : id; clearTimeout(mcRowDel); mcRowDel = 0; mcRecent(); const f = box.querySelector(mcRowMenu ? '.hm-rmenu button' : `[data-pmenu="${id}"]`); if (f) f.focus(); return; }
+    if (d) { if (!mcRowDel) { mcRowDel = setTimeout(() => { mcRowDel = 0; mcRecent(); }, 3000); mcRecent(); const f = box.querySelector('.hm-rmenu button'); if (f) f.focus(); return; }
+      const gone = d.dataset.pdel; clearTimeout(mcRowDel); mcRowDel = 0; mcRowMenu = null; store.del(gone).catch(err => store.fail(err)).then(() => { if (projId === gone) projId = null; mcSync(); }); } }); }
+$('#mcAll').onclick = $('#mcLoad').onclick = () => { mcRowMenu = null; mcRecent(); mcShow('mcLoadP'); };
 $('#mcMenuBtn').onclick = e => { e.stopPropagation(); mcMenu($('#mcMenu').hidden); };
 document.addEventListener('click', e => { if (!$('#mcMenu').hidden && !e.target.closest('#mcMenu')) mcMenu(false); });
 $('#mcHelp').onclick = () => keyHelp(true);
+// the last project fills the top of home; before there is one, the picture of the first visit stands there and starts a new project
 function mcSync() { const list = projects(), p = list[0]; mcMenu(false); mcTutSync(); mcRecent();
-  $('#mcResume').hidden = !p; if (p) { $('#mcResumeT').textContent = `${p.title || '제목 없는 씬'} (${mcDate(p.updated)})`; $('#mcResume').dataset.id = p.id; }
-  $('#mcLoadT').textContent = list.length ? `저장한 프로젝트 ${list.length}개` : '파일에서 가져오기';
-  $('#mcModeBtn').textContent = `${isPro() ? '프로' : '간편'} 모드 · 바꾸기`; $('#mcStat').textContent = list.length ? `이 기기에 프로젝트 ${list.length}개` : '';
+  const b = $('#mcResume'), im = $('#mcResumeI'), src = p ? p.thumb || '' : 'props/sets/hero-l.webp'; b.dataset.id = p ? p.id : ''; b.classList.toggle('none', !p); if (src) im.src = src; else im.removeAttribute('src');
+  $('#mcResumeS').textContent = p ? '이어서' : ''; $('#mcResumeT').textContent = p ? projName(p) : '촬영을 미리 해 보세요'; $('#mcResumeD').textContent = p ? `${p.shots || 0}컷 · ${mcDate(p.updated)}` : '';
+  $('#mcModeBtn').textContent = isPro() ? '간편 모드로 바꾸기' : '프로 모드로 바꾸기';
   if (list.slice(0, 12).some(r => !r.thumb && !thumbTried.has(r.id))) setTimeout(fillThumbs, 300); }
-$('#mcResume').onclick = () => { const id = $('#mcResume').dataset.id; if (id) openProject(id); };
-$('#mcNew').onclick = () => mcShow('mcNewP');
+$('#mcResume').onclick = () => { const id = $('#mcResume').dataset.id; if (id) openProject(id); else mcShow('mcSetP'); };
+$('#mcNew').onclick = () => mcShow('mcSetP');
 // the tutorial from Home: a practice room (reused if it is still there), then the lesson list
 $('#mcTut').onclick = () => startCourse();
-$('#mcSetsBtn').onclick = () => { mcShow('mcSetP'); fillSetThumbs(); };
 $('#mcImport2').onclick = () => $('#fileIn').click();
 $('#mcBackup').onclick = exportBackup;
-document.querySelectorAll('[data-uimode]').forEach(b => b.onclick = () => { setUiMode(b.dataset.uimode, true); mcSync(); mcShow('mcMain'); });
-$('#mcModeBtn').onclick = () => mcShow('mcModeP');
-function showStart() { setHash(''); sharedView = false; syncShared(); const st = $('#startScreen'); st.hidden = false; mcSync(); mcShow(uiMode ? 'mcMain' : 'mcModeP'); // first visit: pick a mode first
-  cancelAnimationFrame(panoRaf); panoRaf = requestAnimationFrame(panoFrame); }
-function hideStart() { $('#startScreen').hidden = true; cancelAnimationFrame(panoRaf); if (/이 기기에 없는/.test($('#toast').textContent)) toastClear(); } // a project opened fine: drop the missing-project notice
-function mcShow(id) { ['mcMain', 'mcModeP', 'mcNewP', 'mcSetP', 'mcLoadP', 'mcAskP'].forEach(k => $('#' + k).hidden = k !== id); const f = id !== 'mcMain' && $('#' + id).querySelector('input,.hm-big,.hm-tpl,.hm-card,.mc-item,.sbtn:not([disabled])'); if (f && !matchMedia('(pointer:coarse)').matches) setTimeout(() => f.focus({ preventScroll: true }), 30); $('#' + id).scrollTop = 0; }
+// first visit: one button starts (간편) and goes straight to choosing a place; 프로 is a quiet second way in
+document.querySelectorAll('[data-uimode]').forEach(b => b.onclick = () => { setUiMode(b.dataset.uimode, true); mcSync(); mcShow(projects().length ? 'mcMain' : 'mcSetP'); });
+$('#mcModeBtn').onclick = () => { setUiMode(isPro() ? 'simple' : 'pro', true); mcSync(); };
+function showStart() { setHash(''); sharedView = false; syncShared(); $('#startScreen').hidden = false; mcSync(); mcShow(uiMode ? 'mcMain' : 'mcModeP'); }
+function hideStart() { $('#startScreen').hidden = true; if (/이 기기에 없는/.test($('#toast').textContent)) toastClear(); } // a project opened fine: drop the missing-project notice
+function mcShow(id) { ['mcMain', 'mcModeP', 'mcSetP', 'mcLoadP', 'mcAskP'].forEach(k => $('#' + k).hidden = k !== id);
+  const h = $('#' + id).querySelector('h1,h2'); if (h && id !== 'mcMain') { h.tabIndex = -1; h.focus({ preventScroll: true }); } $('#startScreen').scrollTop = 0; } // the keyboard goes on from the new screen's title
 document.querySelectorAll('#startScreen [data-back]').forEach(b => b.onclick = () => { mcSync(); mcShow('mcMain'); });
-let mcPick = null, mcDelArm = 0;
-function mcList() { const list = projects(), fmtD = t => { const d = new Date(t); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-  if (mcPick && !list.some(p => p.id === mcPick)) mcPick = null;
-  $('#mcList').innerHTML = list.length ? list.map(p => `<button class="mc-item" data-id="${p.id}" aria-pressed="${p.id === mcPick}">${p.thumb ? `<img class="ic" alt="" src="${p.thumb}">` : `<span class="ic">${esc((p.title || '?').trim().slice(0, 1))}</span>`}
-    <span><b>${esc(p.title || '제목 없는 씬')}</b><small>${p.shots || 0}컷 · ${p.sensor ? esc(p.sensor) + ' · ' : ''}${fmtD(p.updated)} 수정</small></span></button>`).join('')
-    : '<p class="mc-note" style="padding:22px 8px">아직 저장된 프로젝트가 없어요. "새 프로젝트"로 시작하세요.</p>';
-  $('#mcOpen').disabled = $('#mcDel').disabled = !mcPick; $('#mcDel').textContent = '삭제'; clearTimeout(mcDelArm); mcDelArm = 0; }
-$('#mcLoad').onclick = () => { mcPick = (projects()[0] || {}).id || null; mcList(); mcShow('mcLoadP'); };
-$('#mcList').addEventListener('click', e => { const b = e.target.closest('.mc-item'); if (!b) return; if (mcPick === b.dataset.id && e.detail > 1) return openProject(mcPick); mcPick = b.dataset.id; mcList(); });
-$('#mcList').addEventListener('dblclick', e => { const b = e.target.closest('.mc-item'); if (b) openProject(b.dataset.id); });
-$('#mcOpen').onclick = () => mcPick && openProject(mcPick);
-$('#mcDel').onclick = () => { if (!mcPick) return;
-  if (!mcDelArm) { $('#mcDel').textContent = '정말 삭제할까요?'; mcDelArm = setTimeout(() => { mcDelArm = 0; $('#mcDel').textContent = '삭제'; }, 3000); return; }
-  const gone = mcPick; store.del(gone).catch(e => store.fail(e)).then(() => { if (projId === gone) projId = null; mcPick = null; mcList(); }); };
 $('#mcAsk').onclick = () => { mcMail(); mcShow('mcAskP'); };
 $('#mcSubj').addEventListener('input', mcMail); $('#mcBody').addEventListener('input', mcMail);
 $('#mcCopy').onclick = () => { const done = () => { $('#mcCopy').textContent = '복사했어요'; setTimeout(() => $('#mcCopy').textContent = '주소 복사', 1600); };

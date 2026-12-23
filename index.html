@@ -16,11 +16,12 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Archivo+Narrow:wght@400..700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>@layer reset, app, astryx-base, astryx-theme; /* the app's own sheet sits above Astryx's page reset but under its components, so Astryx components draw as designed and the rest of the page is unchanged */</style>
 <link rel="stylesheet" href="ui/dist/previo-ui.css">
 <link rel="stylesheet" href="app/app.css">
+<link rel="stylesheet" href="app/home.css">
 </head>
 <body>
 <div class="app" id="app">
@@ -445,82 +446,61 @@
   <div class="engbody" id="engBody"></div>
 </div></div>
 <div class="mc" id="startScreen" hidden>
-  <canvas id="pano" aria-hidden="true"></canvas><div class="mc-shade"></div>
-  <div class="mc-main home v2" id="mcMain">
-    <aside class="hm-side">
-      <header class="hm-top">
-        <div class="hm-id"><span class="hm-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.8"/></svg></span><b>PREVIO</b></div>
-        <button class="hm-iconbtn" id="mcMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="설정 · 메뉴"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
-        <div class="hm-pop" id="mcMenu" role="menu" hidden>
-          <button class="hm-link" id="mcModeBtn" role="menuitem"></button>
-          <button class="hm-link" id="mcTutOff" role="menuitem"></button>
-          <button class="hm-link" id="mcAsk" role="menuitem">문의하기</button>
-          <p class="hm-ver">버전 2026.11.14 01:36</p>
-        </div>
-      </header>
-      <section class="hm-actions" aria-label="시작">
-        <button class="hm-act primary" id="mcNew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>새 프로젝트</b><small id="mcNewT">템플릿 · 세트 프리셋</small></button>
-        <button class="hm-act" id="mcLoad"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><b>불러오기</b><small id="mcLoadT">저장한 프로젝트</small></button>
-        <button class="hm-act hm-scout" id="msScout" data-pro><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>현장 카메라</b></button>
-        <button class="hm-act" id="mcFocus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M20.5 12h-3"/></svg><b>포커스 연습</b></button>
-      </section>
-      <section class="hm-sec hm-linksec" aria-label="배우기"><h2 class="hm-navh">배우기</h2>
-        <div class="hm-list hm-links">
-          <button class="hm-row" id="mcTut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5l9-4.5 9 4.5-9 4.5zM6.5 11.2v4.3c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5v-4.3"/></svg><span>튜토리얼</span><i aria-hidden="true">›</i></button>
-          <button class="hm-row" id="mcHelp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 16.8v.2"/></svg><span>도움말 · 조작 가이드</span><i aria-hidden="true">›</i></button>
-        </div>
-      </section>
-    </aside>
-    <div class="hm-body">
-      <section class="hm-sec" id="hmTplS">
-        <div class="hm-sec-h"><h2>새로 시작</h2></div>
-        <div class="hm-tline" id="hmTpls"></div>
-      </section>
-      <section class="hm-sec" id="mcRecentS">
-        <div class="hm-sec-h"><h2>최근 프로젝트</h2><button class="hm-more" id="mcAll">모두 보기</button></div>
-        <button class="hm-resume" id="mcResume" hidden>이어서 작업 · <b id="mcResumeT"></b></button>
-        <div class="hm-rows" id="mcRecent"></div>
-      </section>
+  <!-- first visit: what this is, and one way in -->
+  <section class="st-first" id="mcModeP" hidden>
+    <picture class="st-pic" aria-hidden="true"><source media="(min-aspect-ratio:1/1)" srcset="props/sets/hero-l.webp"><img src="props/sets/hero-p.webp" alt=""></picture>
+    <div class="st-say">
+      <b class="wordmark">PREVIO</b>
+      <h1>찍기 전에<br>먼저 찍어 보세요</h1>
+      <p>3D 세트에 인물과 조명, 카메라를 놓고<br>촬영을 미리 해 봅니다.</p>
+      <button class="st-go" data-uimode="simple">시작하기</button>
+      <button class="st-alt" data-uimode="pro">프로 모드로 시작</button>
     </div>
-  </div>
-  <div class="mc-panel mc-mode" id="mcModeP" hidden>
-    <div class="hm-id mc-brand" aria-hidden="true"><span class="hm-mark"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.8"/></svg></span><b>PREVIO</b></div>
-    <h2>어떻게 쓰실 건가요?</h2>
-    <div class="mc-modes">
-      <button class="mc-pick" data-uimode="simple"><b>간편 모드</b><span>앵글 · 위치 · 세트</span></button>
-      <button class="mc-pick" data-uimode="pro"><b>프로</b><span>렌즈 · 센서 · 노출 · 조명 · 촬영 순서</span></button>
+  </section>
+  <main class="mc-main home v2" id="mcMain">
+    <header class="hm-top">
+      <b class="wordmark">PREVIO</b>
+      <button class="hm-iconbtn" id="mcMenuBtn" aria-haspopup="menu" aria-expanded="false" aria-label="설정 · 메뉴"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+      <div class="hm-pop" id="mcMenu" role="menu" hidden>
+        <button class="hm-link" id="mcModeBtn" role="menuitem"></button>
+        <button class="hm-link" id="mcTutOff" role="menuitem"></button>
+        <button class="hm-link" id="mcAsk" role="menuitem">문의하기</button>
+        <p class="hm-ver">버전 2026.11.14 01:36</p>
+      </div>
+    </header>
+    <button class="hm-resume" id="mcResume"><img id="mcResumeI" alt=""><span><small id="mcResumeS">이어서</small><b id="mcResumeT"></b><i id="mcResumeD"></i></span></button>
+    <div class="hm-actions">
+      <button class="hm-act primary" id="mcNew">새 프로젝트</button>
+      <button class="hm-act" id="mcLoad">불러오기</button>
     </div>
-  </div>
-  <div class="mc-panel wide" id="mcNewP" hidden>
-    <h2>새 프로젝트</h2>
-    <div class="hm-tpls" id="mcTpls"></div>
-    <div class="hm-tpls hm-tpls2"><button class="hm-tpl" id="mcSetsBtn"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 4.5h17v15h-17zM3.5 4.5L8 8.5h8l4.5-4M8 8.5V15h8V8.5M8 15l-4.5 4.5M16 15l4.5 4.5"/></svg></i><b>세트 프리셋</b><small>공간 17가지</small></button></div>
-    <div class="mc-row"><button class="sbtn center" id="mcImport2"><b>파일에서 가져오기</b></button><button class="sbtn center" data-back><b>돌아가기</b></button></div>
-  </div>
-  <div class="mc-panel wide" id="mcSetP" hidden>
-    <h2>세트 프리셋</h2>
-    <h3 class="mc-subh">템플릿</h3>
-    <div class="hm-tpls" id="mcSetTpls"></div>
-    <h3 class="mc-subh">공간</h3>
-    <div class="hm-recent hm-sets" id="mcSets"></div>
-    <div class="mc-row"><button class="sbtn center" data-back><b>돌아가기</b></button></div>
-  </div>
-  <div class="mc-panel" id="mcLoadP" hidden>
-    <h2><span class="si"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="17" r="1.6"/><circle cx="7" cy="12" r="1.6"/><circle cx="17" cy="12" r="1.6"/></svg></span>프로젝트 불러오기</h2>
-    <div class="mc-list" id="mcList"></div>
-    <div class="mc-row"><button class="sbtn center" id="mcImport"><b>파일에서 가져오기</b></button><button class="sbtn center" id="mcBackup"><b>전체 백업 받기</b></button></div>
-    <div class="mc-row"><button class="sbtn center" id="mcDel" disabled><b>삭제</b></button><button class="sbtn primary center" id="mcOpen" disabled><b>열기</b></button></div>
-    <div class="mc-row"><button class="sbtn center" data-back><b>돌아가기</b></button></div>
-  </div>
-  <div class="mc-panel" id="mcAskP" hidden>
-    <h2><span class="si"><svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M16.5 9a4 4 0 0 1 0 6"/></svg></span>문의하기</h2>
+    <section class="hm-sec" id="mcRecentS">
+      <div class="hm-sec-h"><h2>최근 프로젝트</h2><button class="hm-more" id="mcAll">모두 보기</button></div>
+      <div class="hm-rows" id="mcRecent"></div>
+    </section>
+    <nav class="hm-links" aria-label="배우기와 연습">
+      <button class="hm-row" id="mcTut">튜토리얼</button>
+      <button class="hm-row" id="mcFocus">포커스 연습</button>
+      <button class="hm-row" id="msScout" data-pro>현장 카메라</button>
+      <button class="hm-row" id="mcHelp">조작 방법</button>
+    </nav>
+  </main>
+  <section class="mc-panel wide" id="mcSetP" aria-labelledby="mcSetT" hidden>
+    <header class="mc-head"><button class="mc-back" data-back aria-label="뒤로"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><h2 id="mcSetT">어디서 찍을까요?</h2></header>
+    <div class="hm-sets" id="mcSets"></div>
+    <div class="mc-quiet"><button id="mcImport2">파일에서 가져오기</button></div>
+  </section>
+  <section class="mc-panel" id="mcLoadP" aria-labelledby="mcLoadH" hidden>
+    <header class="mc-head"><button class="mc-back" data-back aria-label="뒤로"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><h2 id="mcLoadH">내 프로젝트</h2></header>
+    <div class="hm-rows" id="mcList"></div>
+    <div class="mc-quiet"><button id="mcImport">파일에서 가져오기</button><button id="mcBackup">전체 백업 받기</button></div>
+  </section>
+  <section class="mc-panel" id="mcAskP" aria-labelledby="mcAskH" hidden>
+    <header class="mc-head"><button class="mc-back" data-back aria-label="뒤로"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><h2 id="mcAskH">문의하기</h2></header>
     <label class="mc-lab" for="mcAddr">받는 사람</label><input class="mc-in" id="mcAddr" value="soungbin8815@naver.com" readonly>
     <label class="mc-lab" for="mcSubj">제목</label><input class="mc-in" id="mcSubj" value="[PREVIO] 문의">
     <label class="mc-lab" for="mcBody">내용</label><textarea class="mc-in" id="mcBody" rows="5" placeholder="버그, 원하는 기능, 장비 정보 정정 등 무엇이든 적어 주세요."></textarea>
-    <div class="mc-row"><button class="sbtn center" id="mcCopy"><b>주소 복사</b></button><a class="sbtn primary center" id="mcSend" target="_blank" rel="noopener"><b>메일 앱으로 보내기</b></a></div>
-    <div class="mc-row"><button class="sbtn center" data-back><b>돌아가기</b></button></div>
-  </div>
-  <div class="mc-foot"><span id="mcStat"></span><span class="ver">버전 2026.11.14 01:36</span></div>
+    <div class="hm-actions"><a class="hm-act primary" id="mcSend" target="_blank" rel="noopener">메일 앱으로 보내기</a><button class="hm-act" id="mcCopy">주소 복사</button></div>
+  </section>
 </div>
 
 <div class="keyhelp" id="keyHelp" role="dialog" aria-modal="true" aria-labelledby="keyHelpT" hidden><div class="kh-box glass">
