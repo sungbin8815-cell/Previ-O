@@ -3678,10 +3678,11 @@ $('#oWalk').onclick = () => { liteWalk = !liteWalk; if (liteWalk) litePose = fal
 $('#oClose').onclick = () => { selObj = null; syncSet(); syncBars(); renderWorld(); };
 // the sun as a handle, and a compass. Both belong to the light: the sun is there while the light panel is open or it is the thing chosen, so that a drag meant to turn
 // the view never moves the time of day; its whole way over the day, above a ring with the directions, while it is chosen or the time is being set. The compass stays in 프로
-const sunR = V => Math.min(0.36 * Math.min(V.W, V.cy * 2) / V.fp, 0.6) * viewer.dist, // the same part of the picture at every zoom
+// its ring lies round the middle of the floor that is seen, a little lower in a slanting view: the same part of the picture at every zoom
+const sunRing = V => { const { P, D } = rayAt({ x: V.W / 2, y: V.cy * (1 + 0.2 * Math.hypot(V.f.x, V.f.z)) }, V), t = Math.min(P.y > 0 && D.y < 0 ? -P.y / D.y : 1e9, 2 * viewer.dist); return { T: add(P, D, t), R: Math.min(0.36 * Math.min(V.W, V.cy * 2) / V.fp, 0.6) * t }; },
   sunDirAt = (sn, h) => { const p = sunPos(sn.month, h); return { ...dirFrom((sn.north || 0) + p.az, Math.max(p.el, -4)), el: p.el }; };
 // the hour whose place on that way lies nearest to a point of the picture, not far from the hour it is
-function sunHourAt(V, m, sn) { const T = { x: viewer.tx, y: 0, z: viewer.tz }, R = sunR(V); let best = null, bd = 1e9;
+function sunHourAt(V, m, sn) { const { T, R } = sunRing(V); let best = null, bd = 1e9;
   for (let h = Math.max(4, sn.hour - 2); h <= Math.min(21, sn.hour + 2); h += 0.05) { const w = add(T, sunDirAt(sn, h), R); if (dot(sub3(w, V.P), V.f) < 0.2) continue; const q = projW(V, w), d = Math.hypot(q.x - m.x, q.y - m.y); if (d < bd) { bd = d; best = h; } } return best; }
 const COMPASS = { x: 34, y: 82, r: 33 };
 // what there is of the sun to see: on = the light is what is being worked on, day = its way over the day. The compass steps back for that ring (it has its own directions) and for a lesson's plate
@@ -3694,7 +3695,7 @@ function drawSunAndCompass(ctx, toC, scr) {
     ctx.rotate(-(ang + Math.PI / 2)); ctx.fillStyle = '#fff'; ctx.font = '700 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('N', Math.cos(ang) * 27 , Math.sin(ang) * 27); ctx.restore(); }
   if (!sn.on || !on) return;
-  const V = worldV, R = sunR(V), at = (d, k = 1) => { const q = toC(add(T, d, R * k)); return q.z < 0.2 ? null : scr(q); }, se = sunDirAt(sn, sn.hour), up = se.el > 0, ps = at(se), mid = at({ x: 0, y: 0, z: 0 }), r = 9 * pad(), warm = 'rgba(255,214,130,.95)', dark = 'rgba(12,14,18,.45)';
+  const V = worldV, { T: C, R } = sunRing(V), at = (d, k = 1) => { const q = toC(add(C, d, R * k)); return q.z < 0.2 ? null : scr(q); }, se = sunDirAt(sn, sn.hour), up = se.el > 0, ps = at(se), mid = at({ x: 0, y: 0, z: 0 }), r = 9 * pad(), warm = 'rgba(255,214,130,.95)', dark = 'rgba(12,14,18,.45)';
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '600 12px "Pretendard Variable", sans-serif';
   const path = (n, f) => { ctx.beginPath(); let pen = false; for (let k = 0; k <= n; k++) { const p = at(f(k / n)); if (p) { if (pen) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); } pen = !!p; } }, two = (w, c) => { ctx.lineWidth = w + 2.5; ctx.strokeStyle = dark; ctx.stroke(); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); },
     word = (t, p, c) => { ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(12,14,18,.7)'; ctx.strokeText(t, p.x, p.y); ctx.fillStyle = c; ctx.fillText(t, p.x, p.y); };
@@ -4549,7 +4550,7 @@ $('#roomSeg').addEventListener('click', e => { const b = e.target.closest('butto
   changed(true, true); frameViewer(); if (n) toast('방이 작아져 카메라와 인물도 안으로 옮겼어요', { label: '되돌리기', action: undo }); });
 $('#bgSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.set.bg = b.dataset.bg; changed(true, true); } });
 $('#ceilSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && state.set.room) { state.set.room.h = +b.dataset.h; hangAll(); changed(true, true); } });
-surfWire($('#finSeg'), (attr, key) => { const R = state.set.room; if (!R) return; if (attr === 'fin') { R.fin = key; delete R.fins; } else R.floor = key; });
+surfWire($('#finSeg'), (attr, key) => { const R = state.set.room; if (!R) return; if (attr === 'fin') { R.fin = key; delete R.fins; } else if (attr === 'trim') { R.trim = key; delete R.trims; if (!key) delete R.tmat; } else if (attr === 'tmat' && !key) delete R.tmat; else R[attr] = key; });
 // the catalogue shows each piece as a little 3D picture, like a building game's catalogue: drawn once, from its own model, when first seen
 function propThumb(type) { let faces = []; try { faces = propFaces({ id: 'thumb_' + type, type, x: 0, z: 0, yaw: 0, fin: 'white' }); } catch (e) { return ''; } return facesPic(faces); }
 // a small picture of a list of faces seen from above at an angle, lit from the upper left; glowing faces are drawn warm white
@@ -4637,7 +4638,7 @@ let editLock = null; // the edit pane whose slider is being dragged is not rebui
     if (d.del) { const lt = selObj.kind === 'light'; let n = 1; if (lt) { const arr = shotLights(); arr.splice(arr.indexOf(o), 1); } else n = removeChosen(); selObj = null; changed(true, true); if (n > 1) toast(`소품 ${n}개를 지웠어요`, { action: undo, label: '실행 취소' });
       if (lt) toast(isGrip(o) ? '그립을 삭제했어요' : '조명을 삭제했어요', { action: undo, label: '실행 취소' }); return; }
     if (d.diff) o.diff = d.diff; if (d.gobo) o.gobo = d.gobo; if (d.gel) o.gel = d.gel; if (d.gripfit) gripPlace(o); if (d.cmode) o.cmode = d.cmode; if (d.aim) aimLight(o, cur()); if (d.track !== undefined) { o.track = d.track || null; if (!o.track) { const L = lightCtx(cur()), li = L.lights.find(x => x.l === o); if (li) { o.pan = +(Math.atan2(li.D.x, li.D.z) / DEG).toFixed(1); o.tilt = +(Math.asin(li.D.y) / DEG).toFixed(1); } } }
-    if (d.surfg || d.fin || d.mat) return; /* the finishes have their own handler (surfWire) */ if (d.dup) { startPlace(o.type, null, o); return; } if (d.whole) { const ids = wholeSet(o); chooseAll(ids, false); if (small()) openPane(null); syncSet(); syncBars(); renderWorld(); toast(`${ids.length}개를 함께 골랐어요 · 끌면 같이 움직여요`); return; } if (d.oneside) { build.key = o.fin || 'white'; build.g = (surfOf(build.key, true) || {}).g || '페인트'; selObj = null; syncSet(); buildToggle(true); buildTool('paint'); return; } if (d.rot) turnPiece(o, 90); if (d.flip) { if (o.flip) delete o.flip; else o.flip = 1; } if (d.form !== undefined) { if (d.form) o.form = d.form; else delete o.form; }
+    if (d.surfg || d.fin || d.mat) return; /* the finishes have their own handler (surfWire) */ if (d.dup) { startPlace(o.type, null, o); return; } if (d.whole) { const ids = wholeSet(o); chooseAll(ids, false); if (small()) openPane(null); syncSet(); syncBars(); renderWorld(); toast(`${ids.length}개를 함께 골랐어요 · 끌면 같이 움직여요`); return; } if (d.oneside) { const T = surfTab.fin === '몰딩' ? trimOf(o.trim, o.fin || 'white') || 'b' : null; build.key = o.fin || 'white'; selObj = null; syncSet(); build.trim = T; surfTab.paint = T === null ? '' : '몰딩'; buildToggle(true); buildTool('paint'); return; } if (d.rot) turnPiece(o, 90); if (d.flip) { if (o.flip) delete o.flip; else o.flip = 1; } if (d.form !== undefined) { if (d.form) o.form = d.form; else delete o.form; }
     if (d.snap) landOn(o, downAt(o), { skip: p => p.id === o.id });
     changed(true, true); });
 });
@@ -4727,7 +4728,7 @@ function syncSet() {
   const rm = roomInfo();
   document.querySelectorAll('#roomSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.py === (rm ? rm.py : 0)));
   document.querySelectorAll('#ceilSeg button').forEach(b => { b.setAttribute('aria-pressed', !!rm && +b.dataset.h === rm.h); b.disabled = !rm; });
-  $('#ceilSeg').parentElement.hidden = $('#finSeg').hidden = !rm; if (rm) surfBox($('#finSeg'), [['fin', rm.fin || 'white', '벽', SURF_WALL], ['floor', state.set.room.floor || 'oak', '바닥', SURF_FLOOR]]); $('#bgSeg').parentElement.hidden = !!rm;
+  $('#ceilSeg').parentElement.hidden = $('#finSeg').hidden = !rm; if (rm) { const t = roomTrim(rm, 0); surfBox($('#finSeg'), [['fin', rm.fin || 'white', '벽', SURF_WALL, undefined, t], ...trimCol('fin', t, rm.tmat, rm.fin), ['floor', state.set.room.floor || 'oak', '바닥', SURF_FLOOR]]); } $('#bgSeg').parentElement.hidden = !!rm;
   document.querySelectorAll('#bgSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.bg === bgOf()));
   if (rm) { const camIn = inRoom(s.cam, rm), outL = L.lights.filter(x => !x.inRoom && !x.prop).length;
     $('#roomInfo').innerHTML = `${rm.py}평 · ${fmt(rm.side, 2)} × ${fmt(rm.side, 2)}m · 천장 ${rm.h}m · 창 ${L.nWin || 0}개` +
@@ -5161,7 +5162,10 @@ function lookWords(k, ko) { const c = castOf(k);
   return [age === 'senior' ? 'an elderly' : age === 'teen' ? 'a teenage' : age === 'child' ? 'a young' : 'an adult', BUILD_EN[b], who].filter(Boolean).join(' ');
 }
 // where a shot plays, for the papers and prompts: the ready-made room, or a set of one's own that shuts out the sky; null outdoors
-function placeOf(L) { const rm = L.rm, R = !rm && L.ins && L.ins.shut ? L.ins.R : null; return rm ? { py: rm.py, area: rm.area, h: rm.h, fin: rm.fin, n: L.nWin || 0 } : R ? { own: 1, area: R.area, h: +R.h.toFixed(1), fin: R.fin, n: R.wins } : null; }
+function placeOf(L) { const rm = L.rm, R = !rm && L.ins && L.ins.shut ? L.ins.R : null; return rm ? { py: rm.py, area: rm.area, h: rm.h, fin: rm.fin, n: L.nWin || 0, trim: roomTrim(rm, 0), tmat: rm.tmat } : R ? { own: 1, area: R.area, h: +R.h.toFixed(1), fin: R.fin, n: R.wins, ...trimRound(L.F, R) } : null; }
+// the mouldings of a room in words; a plain skirting goes without saying
+const TRIM_WORD = { c: ['천장 몰딩', 'crown moulding'], r: ['허리 몰딩', 'a dado rail with a contrasting lower wall'], w: ['웨인스코팅', 'wainscoting'], f: ['벽 전체 웨인스코팅', 'full-height wainscot panelling'] };
+const trimWord = (q, ko) => { const w = TRIM_WORD[q.trim]; return !w ? '' : ko ? `, ${q.tmat ? finWord(q.tmat, true) + ' ' : ''}${w[0]}` : `, ${q.tmat && q.trim !== 'r' ? finWord(q.tmat) + ' ' : ''}${w[1]}`; };
 const WHEELS = new Set(['car', 'taxi', 'policecar', 'ambulance', 'van', 'bus', 'truck', 'kickboard']);
 // the English words for so many of a piece, without its article: 'floor lamp', 'floor lamps', 'candelabras with candles'
 function lampWord(t, n) { const w = (EN_PROP[t] || 'lamp').replace(/^(an?|the|some) /, ''); return n < 2 ? w : w.replace(/^.*?(?= (?:of|with|on) |$)/, m => /(lights|bras)$/.test(m) ? m : m + (/(s|x|ch|sh)$/.test(m) ? 'es' : 's')); }
@@ -5178,8 +5182,8 @@ function promptParts(s, lang = 'en') {
     return { k, out, look: lookWords(k, ko), line: `${k}${nm ? ` (${nm})` : ''}: ${lookWords(k, ko)}, ${pose}${c.who !== 'dog' && EXPRS[sb.expr] ? ', ' + (ko ? EXPR_KO : EXPR_EN)[sb.expr] : ''}, ${facing}, ${out ? (ko ? '화면 밖' : 'outside the frame') : third(q.x)}` }; });
   // the place, and the time of day — only from the time-of-day field and the weather
   const q = placeOf(L), t = todOf(), wx = state.set.sun.wx || 'clear', daylight = t !== 'night' && t !== 'studio';
-  const place = ko ? (q ? `실내: 약 ${Math.round(q.area)}㎡ ${q.own ? '세트' : '방'}, ${finWord(q.fin, true)} 벽, 천장 ${q.h}m${q.n ? `, 창 ${q.n}개` : ''}` : `야외${backdropOn() ? ': ' + BG_KO[bgOf()] : ''}`)
-    : (q ? `Interior: a room of about ${Math.round(q.area)} m² with ${finWord(q.fin)} walls and a ${q.h} m ceiling${q.n ? `, ${q.n} window${q.n > 1 ? 's' : ''}` : ''}` : `Exterior${backdropOn() ? ': ' + BG_EN[bgOf()] : ': an open outdoor location'}`);
+  const place = ko ? (q ? `실내: 약 ${Math.round(q.area)}㎡ ${q.own ? '세트' : '방'}, ${finWord(q.fin, true)} 벽${trimWord(q, true)}, 천장 ${q.h}m${q.n ? `, 창 ${q.n}개` : ''}` : `야외${backdropOn() ? ': ' + BG_KO[bgOf()] : ''}`)
+    : (q ? `Interior: a room of about ${Math.round(q.area)} m² with ${finWord(q.fin)} walls${trimWord(q)} and a ${q.h} m ceiling${q.n ? `, ${q.n} window${q.n > 1 ? 's' : ''}` : ''}` : `Exterior${backdropOn() ? ': ' + BG_EN[bgOf()] : ': an open outdoor location'}`);
   const time = ko ? `${TODS[t]}${daylight ? `, ${WEATHER[wx]}` : ''}` : `${TOD_EN[t]}${daylight ? { clear: ', clear sky', partly: ', scattered clouds', overcast: ', overcast sky' }[wx] : ''}`;
   const props = [...new Set(state.set.props.filter(p => { const d = propDims(p), q = scr({ x: p.x, y: d.h / 2, z: p.z }); return q && Math.abs(q.x) < 1.1 && Math.abs(q.y) < 1.2 && q.z < 25; }).map(p => propWord(p, ko)).filter(Boolean))];
   // lights, from the placed fixtures and the sun the time of day sets: role, fixture, direction, quality, colour
@@ -5594,7 +5598,7 @@ function syncCamVals() { const s = cur(), set = (k, t) => { const b = $(`#camVal
   $('#camVals [data-cv="iso"] small').textContent = $('#isoLab').textContent;
   const t = [SENSOR().name.replace(/\s*\(.*\)$/, ''), KIT().id === 'free' ? '자유 렌즈' : KIT().name, state.aspect, `${fpsNow()}fps`].join(' · '), l = $('#camSetup span'); if (l.textContent !== t) l.textContent = t; }
 document.querySelectorAll('.ptabs').forEach(tb => tb.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const p = tb.closest('.pane').dataset.pane; paneTab(p, b.dataset.tab);
-  if (p === 'cam' && mode !== 'mon') renderWorld(); })); // the focus planes in 3D show with the focus tab
+  if (['cam', 'light'].includes(p) && mode !== 'mon') renderWorld(); })); // the focus planes show with the focus tab, the sun's way with the time
 document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane));
 let pane = null;
 // ---- the computer's inspector: views made of the existing panel sections (nothing moves in the page; only what shows changes)
@@ -5649,7 +5653,7 @@ function inspSelect() { if (!inspOn()) return; const k = selObj ? (selObj.kind =
 $('#inspTabs').addEventListener('click', e => { const b = e.target.closest('[data-insp]'); if (!b) return; inspFocus = null; inspFocusSel = false; openPane(b.dataset.insp === 'scene' ? 'set' : 'cam'); inspRender(); requestAnimationFrame(() => { const db = $('#drawer .db'); if (db) db.scrollTop = 0; }); }); // a tab starts at its top
 $('#drawer').addEventListener('click', e => { const h = e.target.closest('.psh'); if (!h) return; const key = h.dataset.sec, wasOpen = h.getAttribute('aria-expanded') === 'true';
   if (inspFocus) inspFold(key); else { inspOpenSet(inspBase(), key, !wasOpen); inspRender(); if (!wasOpen) requestAnimationFrame(() => inspScrollTo(h)); }
-  const [p, t] = key.split(':'); if (t !== '*') paneTabSel[p] = t === 'shoot' ? camPartOf(camCv) : t; if (t === 'shoot') renderWorld(); buildCheck(); });
+  const [p, t] = key.split(':'); if (t !== '*') paneTabSel[p] = t === 'shoot' ? camPartOf(camCv) : t; if (t === 'shoot' || p === 'light') renderWorld(); buildCheck(); });
 deskQ.addEventListener('change', () => inspRender());
 var inspReady = true; // var: paneTab runs at start-up, before this block
 // installed on a phone: keep it upright (browsers that cannot lock just show the turn-back wall)
@@ -6144,14 +6148,15 @@ let thumbT = 0, thumbURL = null, thumbId = null;
 // older projects saved before cards had pictures get one drawn in the background; only the list row changes, the scene itself is written back as it was
 async function fillThumbs() {
   // the scene is swapped only inside one synchronous step and put back to what was open just then (a project opened during an await stays open)
-  try { for (const r of projects().slice(0, 12)) { if (r.thumb || thumbTried.has(r.id)) continue; thumbTried.add(r.id);
+  const busy = () => $('#startScreen').classList.contains('opening'); if (busy()) return; // not while a project is being opened
+  try { for (const r of projects().slice(0, 12)) { if (busy()) break; if (r.thumb || thumbTried.has(r.id)) continue; thumbTried.add(r.id);
       let st = null; try { st = await store.get(r.id); } catch (e) {} if (!st || !Array.isArray(st.shots)) continue;
       const was = state, wasId = projId; let url = null;
       try { state = JSON.parse(JSON.stringify(st)); normalizeState(); projId = r.id; thumbId = null; thumbURL = null; url = projectThumb(); } catch (e) {}
       finally { state = was; projId = wasId; thumbId = null; thumbURL = null; }
       try { if (url) await store.put(r.id, st, { ...r, thumb: url }); } catch (e) {} } }
   finally { thumbId = null; thumbURL = null; }
-  if (!$('#startScreen').hidden) mcSync(); }
+  if (!$('#startScreen').hidden && !busy()) mcSync(); }
 function projectThumb() { const now = Date.now(); if (thumbId === projId && thumbURL && now - thumbT < 20000) return thumbURL;
   try { const w = phone.matches ? 640 : 960, h = w * 9 / 16, cv = document.createElement('canvas'); cv.width = w; cv.height = h; renderShot(cv.getContext('2d'), w, h, canon(() => state.shots[0]), { labels: false, lit: state.lit !== false, slot: 'thumb' });
     thumbURL = cv.toDataURL('image/jpeg', 0.7); thumbT = now; thumbId = projId; } catch (e) {} return thumbURL; }
@@ -6444,7 +6449,10 @@ const SET_ORDER = ['cafe', 'living', 'interrogation', 'street', 'office', 'studi
   const card = (at, img, name, desc) => `<button class="hm-card" ${at} title="${desc}">${img}<b>${name}</b></button>`;
   const cells = sets.map(p => card(`data-set="${p.k}"`, pic(p.k), p.name, p.desc)).concat(Object.entries(TEMPLATES).filter(([k]) => k !== 'blank').map(([k, t]) => card(`data-tpl="${k}"`, pic(k), t.name, t.desc)));
   cells.splice(1, 0, card('data-tpl="blank"', '<span class="hm-blank" aria-hidden="true"></span>', TEMPLATES.blank.name, TEMPLATES.blank.desc)); $('#mcSets').innerHTML = cells.join(''); }
-$('#mcSets').addEventListener('click', e => { const b = e.target.closest('[data-set],[data-tpl]'); if (b) newProject(null, b.dataset.tpl || 'set:' + b.dataset.set); });
+// building a set takes a moment in which nothing can be drawn: the place or project that was pressed says so before it starts, and further presses do nothing
+function opening(b, f) { const S = $('#startScreen'), n = b.querySelector('b') || b, was = n.innerHTML; if (S.classList.contains('opening')) return; S.classList.add('opening'); b.classList.add('on'); n.innerHTML = `${was}<span class="hm-wait" role="status">여는 중</span>`;
+  let went = false; const go = async () => { if (went) return; went = true; try { await f(); } finally { S.classList.remove('opening'); b.classList.remove('on'); n.innerHTML = was; } }; requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go))); setTimeout(go, 250); }
+$('#mcSets').addEventListener('click', e => { const b = e.target.closest('[data-set],[data-tpl]'); if (b) opening(b, () => newProject(null, b.dataset.tpl || 'set:' + b.dataset.set)); });
 // one project, one row, in both lists: tap to open, ⋯ to delete (asked twice)
 let mcRowMenu = null, mcRowDel = 0;
 const projName = p => p.title || '제목 없는 씬';
@@ -6458,7 +6466,7 @@ function mcRecent() { const list = projects(), rest = list.slice(1, phone.matche
 for (const box of [$('#mcRecent'), $('#mcList')]) {
   box.addEventListener('keydown', e => { if (e.key !== 'Escape' || !mcRowMenu) return; e.stopPropagation(); const id = mcRowMenu; mcRowMenu = null; mcRecent(); const b = box.querySelector(`[data-pmenu="${id}"]`); if (b) b.focus(); });
   box.addEventListener('click', e => { const o = e.target.closest('[data-open]'), m = e.target.closest('[data-pmenu]'), d = e.target.closest('[data-pdel]');
-    if (o) return openProject(o.dataset.open);
+    if (o) return opening(o, () => openProject(o.dataset.open));
     if (m) { const id = m.dataset.pmenu; mcRowMenu = mcRowMenu === id ? null : id; clearTimeout(mcRowDel); mcRowDel = 0; mcRecent(); const f = box.querySelector(mcRowMenu ? '.hm-rmenu button' : `[data-pmenu="${id}"]`); if (f) f.focus(); return; }
     if (d) { if (!mcRowDel) { mcRowDel = setTimeout(() => { mcRowDel = 0; mcRecent(); }, 3000); mcRecent(); const f = box.querySelector('.hm-rmenu button'); if (f) f.focus(); return; }
       const gone = d.dataset.pdel; clearTimeout(mcRowDel); mcRowDel = 0; mcRowMenu = null; store.del(gone).catch(err => store.fail(err)).then(() => { if (projId === gone) projId = null; mcSync(); }); } }); }
@@ -6475,10 +6483,10 @@ function mcSync() { const list = projects(), p = list[0]; mcMenu(false); mcRecen
   $('#mcResumeS').textContent = p ? '이어서' : ''; $('#mcResumeT').textContent = p ? projName(p) : '촬영을 미리 해 보세요'; $('#mcResumeD').textContent = p ? `${p.shots || 0}컷 · ${mcDate(p.updated)}` : '';
   $('#mcModeBtn').textContent = isPro() ? '간편 모드로 바꾸기' : '프로 모드로 바꾸기';
   if (list.slice(0, 12).some(r => !r.thumb && !thumbTried.has(r.id))) setTimeout(fillThumbs, 300); }
-$('#mcResume').onclick = () => { const id = $('#mcResume').dataset.id; if (id) openProject(id); else mcShow('mcSetP'); };
+$('#mcResume').onclick = () => { const b = $('#mcResume'), id = b.dataset.id; if (id) opening(b, () => openProject(id)); else mcShow('mcSetP'); };
 $('#mcNew').onclick = () => mcShow('mcSetP');
 // the tutorial from Home: a practice room (reused if it is still there), then the lesson list
-$('#mcTut').onclick = () => startCourse();
+$('#mcTut').onclick = e => opening(e.currentTarget, () => startCourse());
 $('#mcImport2').onclick = () => $('#fileIn').click();
 $('#mcBackup').onclick = exportBackup;
 // first visit: one button starts (간편) and goes straight to choosing a place; 프로 is a quiet second way in

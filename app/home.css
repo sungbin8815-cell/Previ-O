@@ -81,6 +81,11 @@
 .mc-lab{display:block;margin:20px 0 8px;font-size:13px;color:var(--muted)}
 .mc-in{box-sizing:border-box;width:100%;min-height:48px;padding:12px 14px;border:0;border-radius:6px;background:var(--raise);color:var(--ink);font:400 16px/1.5 var(--f-body);resize:vertical}
 #mcAskP .hm-actions{margin-top:24px}
+/* being opened: the one that was pressed stays bright and says so; its line is drawn apart from the page, so it moves on while the set is built */
+.mc.opening{pointer-events:none} .opening .hm-card:not(.on),.opening .hm-prow:not(:has(.on)){opacity:.3}
+.on .hm-pt b{overflow:visible} .hm-wait{position:relative;margin-left:8px;font:500 13px/1.4 var(--f-body);letter-spacing:0;color:var(--ink2)} .hm-wait::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:1.5px;background:var(--ink);transform-origin:0 50%}
+@media (prefers-reduced-motion:no-preference){ .hm-wait::after{animation:hmWait 1.2s ease-in-out infinite} }
+@keyframes hmWait{0%{transform:scaleX(0)}70%,100%{transform:scaleX(1)}}
 @media (hover:hover){ .hm-card:hover img{filter:brightness(1.15)} .hm-resume:hover img{transform:scale(1.02)} }
 
 /* ---------- computers and tablets held sideways: a narrow column of actions beside the picture ---------- */

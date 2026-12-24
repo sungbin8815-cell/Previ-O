@@ -964,7 +964,7 @@ const fmtGrid = v => { v = Math.round(v * 100) / 100; return v === 0 ? '0' : (Ma
 // the measuring tape (top view): drag between two points on the floor; the length stays until the tape is put away
 const tape = { on: false, a: null, b: null };
 // 짓기 (app/build.js): the tool in hand, the corners set so far, and what the next piece will be. id: the last piece drawn, whose numbers and knobs show
-const build = { on: false, tool: 'pick', pts: [], hover: null, typed: '', id: null, shape: 'block', key: 'sage', g: '페인트', all: false, mats: {}, h: { wall: 2.7, rail: 1.1, block: 0.4, cyl: 0.8, steps: 0.6, ramp: 0.6, roof: 1.2, cyc: 3.6 } };
+const build = { on: false, tool: 'pick', pts: [], hover: null, typed: '', id: null, shape: 'block', key: 'sage', trim: null, all: false, mats: {}, h: { wall: 2.7, rail: 1.1, block: 0.4, cyl: 0.8, steps: 0.6, ramp: 0.6, roof: 1.2, cyc: 3.6 } };
 const BUILD_H = Object.fromEntries(Object.entries({ wall: [1.1, 2.4, 2.7, 3, 3.6], rail: [0.9, 1.1, 1.2], block: [0.2, 0.4, 0.8, 1.2, 2.4], cyl: [0.2, 0.45, 0.8, 1.2, 2.7], steps: [0.3, 0.6, 0.9, 1.8, 2.7], ramp: [0.2, 0.4, 0.6, 1, 1.5], roof: [0.8, 1.2, 1.8, 2.5], cyc: [2.4, 3, 3.6, 4.5] }).map(([k, v]) => [k, v.map(h => [h, h + 'm'])]));
 const BUILD_T = 0.12; // wall thickness
 // 인물 동작 open: dots on the person's head, chest, hands and feet; the picked part's dot is lime. Dragging a hand or a foot pulls it
@@ -1254,7 +1254,7 @@ const CMD_SYN = [[/가상선/, '180도 180° 180 이매지너리 라인 액션�
   [/새로 시작/, '초기화 리셋 지우기'], [/포커스 연습/, '초점 포커스풀러 훈련 게임'], [/모니터/, '뷰파인더 찍히는 화면 미리보기'], [/탑 보기/, '평면도 부감 위에서'], [/무빙/, '달리 팬 틸트 크레인 트래킹 줌 카메라 움직임 흔들림 핸드헬드'],
   [/카메라 › 카메라/, '센서 바디 기종 알렉사 소니 레드'], [/렌즈/, '화각 밀리 mm 초점거리 줌 단렌즈 망원 광각 표준 확대 넓게 좁게'], [/샷 크기|렌즈 · 화면비/, '클로즈업 풀샷 풀 샷 와이드 미디엄 바스트 웨이스트 니 샷 cu ms fs ws 앵글 하이 로우 버즈아이 더치 높이 각도 크기'],
   [/초점/, '포커스 심도 흐림 아웃포커스 보케'], [/노출/, '조리개 iso 감도 셔터 nd 밝기 밝게 어둡게'], [/장비/, '삼각대 짐벌 지미집 달리 슬라이더 그립 드론 크레인 스테디캠'],
-  [/조명/, '라이트 불 빛 밝기 밝게 어둡게 색 컬러'], [/시간|날씨/, '해 태양 햇빛 계절 낮 밤 저녁 아침 노을 구름 비 눈 밝게 어둡게'], [/세트 › (놓은 )?소품/, '가구 의자 책상 물건 배치'], [/세트 › 짓기|^짓기/, '벽 문 창문 바닥 천장 지붕 계단 난간 블록 그리기 만들기 세트 건축 스케치업 칠하기 페인트 도배'], [/세트 › 공간/, '방 크기 넓이 평 벽 색 천장 배경 야외 실내'], [/짓기/, '벽 바닥 블록 건물 문 창문'],
+  [/조명/, '라이트 불 빛 밝기 밝게 어둡게 색 컬러'], [/시간|날씨/, '해 태양 햇빛 계절 낮 밤 저녁 아침 노을 구름 비 눈 밝게 어둡게'], [/세트 › (놓은 )?소품/, '가구 의자 책상 물건 배치'], [/세트 › 짓기|^짓기/, '벽 문 창문 바닥 천장 지붕 계단 난간 블록 그리기 만들기 세트 건축 스케치업 칠하기 페인트 도배 몰딩 걸레받이 웨인스코팅 인테리어'], [/세트 › 공간/, '방 크기 넓이 평 벽 색 천장 배경 야외 실내'], [/짓기/, '벽 바닥 블록 건물 문 창문'],
   [/인물/, '배우 사람 캐릭터 등장인물 연기자 강아지 키 나이'], [/동작/, '자세 포즈 표정 앉기 서기 관절'], [/메모/, '대사 지문 노트 액션'], [/재생/, '애니매틱 플레이 영상 동영상 미리보기'], [/줄자/, '측정 거리 재기 길이'], [/함께 고르기/, '여러 개 여러개 다중 선택 그룹 묶기 묶음 한꺼번에 같이'], [/^복제/, '복사 붙여넣기 반복 배열 줄지어 같은 간격'],
   [/홈으로/, '처음 화면 프로젝트 목록 문의 새 프로젝트'], [/최신 버전/, '업데이트 새로고침']];
 const CMD_GROUPS = [['tool', '도구'], ['view', '보기'], ['shot', '샷'], ['export', '내보내기'], ['settings', '설정'], ['prop', '소품 놓기'], ['fx', '조명 놓기']];

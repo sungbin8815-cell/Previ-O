@@ -23,7 +23,9 @@ function wallEnds(o) { const dm = propDims(o), a = wallAxis(o), h = Math.max(0, 
 // a door or a window lined up inside a drawn wall (parallel, on its centre line, within its length, on its floor) → its hole along that wall
 function inWall(p, w) { const dw = propDims(w), q = holeOf(p), a = wallAxis(w), dx = p.x - w.x, dz = p.z - w.z, u = dx * a.x + dz * a.z, v = -dx * a.z + dz * a.x;
   const dy = Math.abs((((p.yaw || 0) - (w.yaw || 0)) % 180 + 180) % 180); if (Math.min(dy, 180 - dy) > 3 || Math.abs(v) > dw.d / 2 + 0.06 || Math.abs(yOf(p) - yOf(w)) > 0.3) return null;
-  return Math.abs(u) + q.w / 2 <= dw.w / 2 + 0.02 ? { u, half: q.w / 2, y0: q.y, y1: Math.min(dw.h, q.y + q.h), id: p.id, see: seeOf(p) } : null; }
+  return Math.abs(u) + q.w / 2 <= dw.w / 2 + 0.02 ? { u, half: q.w / 2, y0: q.y, y1: Math.min(dw.h, q.y + q.h), id: p.id, see: seeOf(p), cas: casingOf(p) } : null; }
+// how far its frame lies over the wall on every side
+const CASING = { door: 0.06, steel: 0.05, lift: 0.09, shutter: 0.06, win: 0.05, blind: 0.05, sash: 0.03, hanok: 0.05, round: 0.02 }, casingOf = p => CASING[OPENINGS[p.type].k] || 0;
 // how much of its area lets light through: a window its glass, a door as far as it is open
 const seeOf = p => { const d = OPENINGS[p.type]; return d.see !== undefined ? d.see : openOf(p) > 0.12 ? openOf(p) * 0.9 : 0; };
 // every door and window of the set, and every drawn wall, with those in hand where their ghosts are
@@ -47,7 +49,7 @@ const roomGaps = (o, rm) => [rm.z1 - o.z, o.z - rm.z0, rm.x1 - o.x, o.x - rm.x0]
 function wallOfPiece(o, rm = roomInfo()) { if (rm && /^w[0-3]$/.test(o.of || '')) return +o.of[1]; if (!rm || !(WALLED[o.type] || o.type === 'curtain')) return -1;
   const d = roomGaps(o, rm).map(Math.abs), i = d.indexOf(Math.min(...d)); return d[i] < 0.45 ? i : -1; }
 function roomHole(p, rm) { const i = wallOfPiece(p, rm); if (i < 0) return null; const q = holeOf(p), u = i < 2 ? p.x : p.z, half = rm.side / 2;
-  return u - q.w / 2 > -half && u + q.w / 2 < half && q.y + 0.3 < rm.h ? { i, u, id: p.id, half: q.w / 2, y0: q.y, y1: Math.min(q.y + q.h, rm.h - 0.04), see: seeOf(p) } : null; }
+  return u - q.w / 2 > -half && u + q.w / 2 < half && q.y + 0.3 < rm.h ? { i, u, id: p.id, half: q.w / 2, y0: q.y, y1: Math.min(q.y + q.h, rm.h - 0.04), see: seeOf(p), cas: casingOf(p) } : null; }
 const roomHoles = rm => openings().filter(p => !freeWallOf(p)).map(p => roomHole(p, rm)).filter(Boolean);
 const roomWindows = rm => roomHoles(rm).filter(h => h.see > 0); // the holes daylight comes in by
 // the wall an opening is set into: { w: the drawn wall } or { wi: the room's }, t = how thick it is, z = where its middle is in the opening's own frame. null: it stands by itself, a flat
@@ -56,6 +58,33 @@ function hostOf(p) { if (!WALLED[p.type]) return null; const w = freeWallOf(p), 
   if (w) { const a = wallAxis(w), v = -(p.x - w.x) * a.z + (p.z - w.z) * a.x, dy = Math.cos(((p.yaw || 0) - (w.yaw || 0)) * DEG); return { w, t: propDims(w).d, z: -v * Math.sign(dy) }; }
   const rm = roomInfo(), h = rm && roomHole(p, rm); if (!h) return null; const o = ROOM_OUT[h.i];
   return { wi: h.i, t: ROOM_T, z: (roomGaps(p, rm)[h.i] + ROOM_T / 2) * (o[0] * Math.sin(f) + o[1] * Math.cos(f)) }; }
+
+/* ---------- where drawn walls end ---------- */
+// Walls that meet at a corner are cut to a mitre and one that ends at another's side stops at its face, as they are built: were they boxes to the outer corner, the end of
+// one would show through the face of the other. Kept until a wall moves. For each wall, in its own frame, at its ends 0 and 1:
+// x: where its front and its back stop · m: how much further a moulding goes per metre it stands out · c: the corner's middle, when several meet there · open: nothing covers the end · by: the wall and side its front and back meet
+let wallMeet = { sig: '', m: new Map() };
+function wallsMet() { const sig = state.set.props.filter(p => p.type === 'wall').map(w => [w.id, w.x, w.z, w.yaw, w.y, w.sx, w.sd, w.sh].join()).join('|'); if (wallMeet.sig !== sig) wallMeet = { sig, m: new Map() }; }
+function wallCut(o) { const dm = propDims(o), D = dm.d / 2, W = dm.w / 2, h = Math.max(0, W - D), K = { x: [[-W, -W], [W, W]], m: [[1, 1], [1, 1]], c: [null, null], open: [true, true], by: [[null, null], [null, null]] }; if (lone(o.id) || findPiece(o.id) !== o) return K; const had = wallMeet.m.get(o.id); if (had) return had;
+  const J = jointsOf(o), E = wallEnds(o), ax = wallAxis(o), top = w => yOf(w) + propDims(w).h, T = top(o), left = v => ({ x: -v.z, z: v.x }), away = (w, e) => { const a = wallAxis(w); return e ? { x: -a.x, z: -a.z } : a; };
+  // how far from the corner, along d from C, the face p metres to its left meets a line through Q along q
+  const hit = (C, d, p, Q, q) => { const n = left(d), k = d.x * q.z - d.z * q.x; return Math.abs(k) < 0.2 ? null : ((Q.x - C.x - n.x * p) * q.z - (Q.z - C.z - n.z * p) * q.x) / k; };
+  for (const e of [0, 1]) { const C = E[e], d = away(o, e), at = J.filter(j => j.at === e), L = at.filter(j => !j.own), tall = [...at.filter(j => j.own), ...L].filter(j => top(j.o) > T + (j.own ? -0.012 : 0.012)).sort((p, q) => top(q.o) - top(p.o))[0], same = L.filter(j => Math.abs(top(j.o) - T) <= 0.012 && Math.abs(yOf(j.o) - yOf(o)) <= 0.012), put = (g, t, m, by) => { const f = (g > 0) === !e ? 0 : 1; K.x[e][f] = (e ? 1 : -1) * (h - t); K.m[e][f] = m; K.by[e][f] = by; };
+    if (tall) { const B = tall.o, a = wallAxis(B), n = left(a), g = n.x * d.x + n.z * d.z > 0 ? 1 : -1, t = propDims(B).d / 2, Q = k => ({ x: B.x + n.x * g * (t + k), z: B.z + n.z * g * (t + k) }), s = Math.abs(d.x * a.z - d.z * a.x), r = [1, -1].map(q => [q, hit(C, d, q * D, Q(0), a), hit(C, d, q * (D + 0.1), Q(0.1), a)]); if (r.every(v => v[1] !== null)) { for (const [q, u, v] of r) put(q, u, (u - v) / 0.1, [B, g > 0 ? 0 : 1]); K.open[e] = false; K.sunk = K.sunk || [0, 0]; K.sunk[e] = 0.003 / s; } continue; }
+    if (!same.length) { if (at.some(j => j.own)) K.x[e] = K.x[e].map(x => x - (e ? 0.002 : -0.002)); continue; }
+    const N = same.map(j => ({ o: j.o, d: away(j.o, j.e), C: wallEnds(j.o)[j.e], D: propDims(j.o).d / 2, e: j.e })), turn = (u, v) => { const a = Math.atan2(u.x * v.z - u.z * v.x, u.x * v.x + u.z * v.z); return a < 0 ? a + 2 * Math.PI : a; };
+    for (const g of [1, -1]) { const B = N.reduce((p, q) => (g > 0 ? turn(d, q.d) < turn(d, p.d) : turn(d, q.d) > turn(d, p.d)) ? q : p), n = left(B.d), Q = k => ({ x: B.C.x - n.x * g * (B.D + k), z: B.C.z - n.z * g * (B.D + k) }), u = hit(C, d, g * D, Q(0), B.d), v = hit(C, d, g * (D + 0.1), Q(0.1), B.d); // the next wall round the corner on this side
+      put(g, clamp(u === null ? 0 : u, -0.8, h), u === null ? 0 : clamp((u - v) / 0.1, -4, 4), [B.o, (g > 0) === !B.e ? 1 : 0]); }
+    const M = [C, ...N.map(q => q.C)], c = { x: M.reduce((p, q) => p + q.x, 0) / M.length - o.x, z: M.reduce((p, q) => p + q.z, 0) / M.length - o.z }; K.c[e] = [c.x * ax.x + c.z * ax.z, clamp(-c.x * ax.z + c.z * ax.x, -D * 0.9, D * 0.9)]; K.open[e] = false; }
+  if ([0, 1].some(f => K.x[1][f] - K.x[0][f] < 0.02)) { K.x = [[-W, -W], [W, W]]; K.c = [null, null]; K.sunk = null; } wallMeet.m.set(o.id, K); return K; }
+// a stretch of a wall from above, between its cut ends or the sides of a hole
+function wallRing([x0, x1], W, D, K) { const a = x0 < 1e-6 - W, b = x1 > W - 1e-6, s = K.sunk || [0, 0], X = (e, f) => e ? b ? Math.max(x0, K.x[1][f] + s[1]) : x1 : a ? Math.min(x1, K.x[0][f] - s[0]) : x0; return [[X(0, 0), D], [X(1, 0), D], ...(b && K.c[1] ? [K.c[1]] : []), [X(1, 1), -D], [X(0, 1), -D], ...(a && K.c[0] ? [K.c[0]] : [])]; }
+// a whole wall's outline on the floor; D: half its thickness, if other than its own
+function wallFoot(p, D) { const q = propDims(p), c = Math.cos((p.yaw || 0) * DEG), s = Math.sin((p.yaw || 0) * DEG); return wallRing([-q.w / 2, q.w / 2], q.w / 2, D ?? q.d / 2, wallCut(p)).map(([u, v]) => ({ x: p.x + u * c + v * s, z: p.z - u * s + v * c })); }
+// one upright part of it: front (surface 0), back (1), top, foot and ends
+function wallPart(out, [x0, x1, y0, y1], W, D, K) { const R = wallRing([x0, x1], W, D, K);
+  const back = R.findIndex(q => q[1] === -D); R.forEach((p, i) => { const q = R[(i + 1) % R.length], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz); if (l < 1e-4) return; out.push({ p: [[p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], [p[0], y1, p[1]]], n: [-dz / l, 0, dx / l], s: i === back ? 1 : 0 }); });
+  out.push({ p: R.map(([x, z]) => [x, y1, z]), n: [0, 1, 0], s: 0 }, { p: R.map(([x, z]) => [x, y0, z]), n: [0, -1, 0], s: 0 }); }
 
 /* ---------- shapes drawn to size ---------- */
 // their faces as flat polygons in the piece's own frame (foot at y 0): p = corners, n = which way it looks (vn: per corner), s = which surface it takes, uv = where its grain starts
@@ -91,7 +120,7 @@ function solidOf(o) { const dm = propDims(o), W = dm.w / 2, D = dm.d / 2, H = dm
         out.push({ p: [[-W, y0, z0], [W, y0, z0], [W, y1, z1], [-W, y1, z1]], n: n.map(v => v / k), vn: [[0, ny0, nz0], [0, ny0, nz0], [0, ny1, nz1], [0, ny1, nz1]], uv: [[-W, l], [W, l], [W, l + q], [-W, l + q]], s: 0 }); l += q; }
       out.push(...polyBox(-W, 0, -D - 0.06, W, H, -D - 0.004)); break; }
     case 'floor': out.push(...polyBox(-W, 0.008 - H, -D, W, 0.008, D)); break; // it lies flush, so feet and furniture stand on it
-    case 'wall': for (const [x0, x1, y0, y1] of wallPieces(o)) out.push(...polyBox(x0, y0, -D, x1, y1, D, 0, 0, 1)); break;
+    case 'wall': { const K = wallCut(o); for (const r of wallPieces(o)) wallPart(out, r, W, D, K); break; }
     default: out.push(...polyBox(-W, 0, -D, W, H, D)); }
   return out; }
 // a horizontal pipe rail on posts, with thin uprights between
@@ -228,6 +257,51 @@ function cornerPolys(o, H) { const k = OPENINGS[o.type].k, q = holeOf(o), a = q.
     for (let i = 0; i < N; i++) { const [p, r] = [P[i], P[i + 1]]; for (const [z, n, s] of [[zf, 1, 0], [zb, -1, 1]]) out.push({ p: [[c[0], c[1], z], [p[0], p[1], z], [r[0], r[1], z]], n: [0, 0, n], s }); const l = Math.hypot(r[0] - p[0], r[1] - p[1]) || 1; let n = [(r[1] - p[1]) / l, -(r[0] - p[0]) / l, 0]; if (n[0] * sx + n[1] * sy > 0) n = n.map(v => -v); out.push({ p: [[p[0], p[1], zb], [r[0], r[1], zb], [r[0], r[1], zf], [p[0], p[1], zf]], n, s: 0 }); } };
   if (k === 'arch') { const r = Math.min(a, q.h * 0.6); for (const s of [-1, 1]) quarter(s, 1, a, r, y1 - r); } else for (const s of [-1, 1]) for (const t of [-1, 1]) quarter(s, t, a, q.h / 2, (y0 + y1) / 2);
   return out; }
+/* ---------- mouldings along a wall ---------- */
+// b a skirting · c a crown under the ceiling too · r a rail at hip height with another colour below it · w panels below that rail · f panels over the whole wall.
+// 'a': a skirting where the wall is painted or papered, the way a ready-made room comes. A wall without the field has none
+const TRIMS = { '': '몰딩 없음', b: '걸레받이', c: '천장 몰딩', r: '허리 몰딩', w: '웨인스코팅 · 아래쪽', f: '웨인스코팅 · 벽 전체' };
+const RAIL_Y = 0.9, SKIRT = [0.6, 0.58, 0.55], TRIM_W = [0.78, 0.77, 0.74];
+// their profiles, in metres: [out from the wall, up], the rail's from its middle and the crown's from the top of the wall; a panel's frame: [in from its edge, out]
+const TRIM_P = { base: [[0.016, 0], [0.016, 0.078], [0.013, 0.089], [0.006, 0.1], [0, 0.1]], rail: [[0, -0.032], [0.008, -0.032], [0.013, -0.018], [0.014, -0.008], [0.023, 0.003], [0.024, 0.012], [0.02, 0.02], [0.009, 0.024], [0.006, 0.032], [0, 0.032]],
+  crown: [[0, -0.09], [0.008, -0.09], [0.011, -0.078], ...[1, 2, 3, 4].map(i => i * Math.PI / 8).map(a => [0.011 + 0.055 * (1 - Math.cos(a)), -0.078 + 0.062 * Math.sin(a)]), [0.071, -0.016], [0.071, 0]], frame: [[0, 0], [0.007, 0.01], [0.015, 0.012], [0.022, 0.006], [0.028, 0]],
+  tone: { base: [1, 0.96, 0.92, 0.95], rail: [0.72, 0.82, 0.86, 0.8, 0.95, 1, 0.97, 0.88, 0.94], crown: [0.8, 0.86, 0.84, 0.88, 0.9, 0.9, 0.86, 0.9, 1] } }; // tone: the hollows get a little less light
+const trimOf = (t, key) => t !== 'a' ? t || '' : /^(페인트|벽지)?$/.test((surfOf(key, true) || {}).g || '') ? 'b' : '';
+const isTrim = t => t === 'a' || Object.keys(TRIMS).includes(t);
+const trimLow = t => t === 'r' || t === 'w'; // below its rail the wall takes the colour of the mouldings
+const trimRgb = (t, key) => { const S = surfOf(key, true); return t === 'b' ? SKIRT : t === 'f' && S && !S.m && !S.tex ? S.rgb : TRIM_W; }; // the colour they come in
+const roomTrim = (rm, i) => trimOf((rm.trims || {})[i] ?? rm.trim ?? 'a', (rm.fins || {})[i] || rm.fin);
+// what one side of a wall takes, between lo and hi: runs [x0, x1] and rectangles [x0, x1, y0, y1], clear of the openings and their frames
+function trimPlan({ lo, hi, H, holes, style }) { const out = { base: [], rail: [], crown: [], frame: [], field: [] }; if (!style || hi - lo < 0.02) return out; const R = holes.map(h => ({ u: h.u, half: h.half + h.cas, y0: h.y0 > 0.02 ? h.y0 - h.cas : 0, y1: h.y1 + h.cas }));
+  const free = (y0, y1) => R.reduce((S, h) => h.y0 > y1 - 0.001 || h.y1 < y0 + 0.001 ? S : S.flatMap(([a, b]) => [[a, Math.min(b, h.u - h.half)], [Math.max(a, h.u + h.half), b]].filter(([p, q]) => q - p > 0.015)), [[lo, hi]]), hip = 'rwf'.includes(style) && H > 1.3;
+  if (H > 0.3) out.base = free(0, 0.1); if ('cf'.includes(style) && H > 1.6) out.crown = free(H - 0.09, H); if (!hip) return out; out.rail = free(RAIL_Y - 0.032, RAIL_Y + 0.032);
+  if (trimLow(style)) out.field = cutRects(lo, hi, RAIL_Y - 0.02, R).map(([a, b, c, d]) => [a, b, Math.max(c, 0.09), d]).filter(([, , c, d]) => d - c > 0.02);
+  const gap = 0.085, put = (z0, z1, w) => { for (const [a, b, c, d] of cutRects(lo, hi, H, R)) { const y0 = Math.max(z0, c > 0.02 ? c + 0.06 : 0), y1 = Math.min(z1, d < H - 0.02 ? d - 0.06 : H); if (y1 - y0 < 0.2 || b - a < 0.3) continue; const n = Math.max(1, Math.round((b - a - gap) / (w + gap))), W = (b - a - gap * (n + 1)) / n; for (let i = 0; i < n; i++) { const x = a + gap + i * (W + gap); out.frame.push([x, x + W, y0, y1]); } } };
+  if (style !== 'r') put(0.18, RAIL_Y - 0.1, style === 'w' ? 0.56 : 0.7); if (style === 'f') put(RAIL_Y + 0.12, H - 0.21, 0.7); return out; }
+const trimHas = (style, kind) => kind === 'base' ? !!style : kind === 'crown' ? 'cf'.includes(style || '-') : 'rwf'.includes(style || '-');
+// one side's mouldings as faces, in the frame side.S (x along the wall, z out of it). At an end they are cut to a mitre where the same profile goes on round the corner, else square; m: their finish
+function trimFaces(out, side, m) { const P = trimPlan(side), { S, lo, hi, H } = side, wood = m.tex === 'wood', d0 = P.field.length ? wood && side.style === 'r' ? 0.012 : 0.006 : 0, tone = {}, dim = k => k >= 1 ? m : tone[k] || (tone[k] = { ...m, rgb: m.rgb.map(v => v * k) });
+  const mit = kind => [0, 1].map(e => trimHas(side.n[e], kind) ? side.m[e] : 0), face = (p, n, t, k = 1) => out.push({ p: p.map(v => fp3(S, ...v)), n: norm(fv3(S, ...n)), tc: t, m: dim(k) });
+  const sweep = (kind, y, [x0, x1]) => { const prof = TRIM_P[kind], M = mit(kind), a = x0 === lo ? M[0] : 0, b = x1 === hi ? M[1] : 0; let l = 0; for (let i = 0; i < prof.length - 1; i++) { const [d, u] = prof[i], [e, v] = prof[i + 1], k = Math.hypot(e - d, v - u); if (k < 1e-5) continue;
+      face([[x0 - a * d, y + u, d], [x1 + b * d, y + u, d], [x1 + b * e, y + v, e], [x0 - a * e, y + v, e]], [0, d - e, v - u], [[x0, l], [x1, l], [x1, l + k], [x0, l + k]], TRIM_P.tone[kind][i] || 1); l += k; }
+    for (const [x, q, g] of [[x0, a, -1], [x1, b, 1]]) face([[x, y, 0], ...prof.map(([d, u]) => [x + g * q * d, y + u, d])], [g, 0, -q], [[0, 0], ...prof]); };
+  for (const r of P.base) sweep('base', 0, r); for (const r of P.rail) sweep('rail', RAIL_Y, r); for (const r of P.crown) sweep('crown', H, r); const F0 = mit('rail');
+  for (const [x0, x1, y0, y1] of P.field) { const a = x0 - (x0 === lo ? F0[0] * d0 : 0), b = x1 + (x1 === hi ? F0[1] * d0 : 0), n = !wood ? 1 : Math.max(1, Math.round((b - a) / (side.style === 'r' ? 0.12 : 0.6))); for (let i = 0; i < n; i++) mBox(out, S, a + (b - a) * i / n, y0, 0, a + (b - a) * (i + 1) / n, y1, d0, m); } // in wood: boards
+  for (const [x0, x1, y0, y1] of P.frame) for (let i = 0; i < 4; i++) { const [s, h] = TRIM_P.frame[i], [t, g] = TRIM_P.frame[i + 1], z = d0 + h, w = d0 + g, c = h - g, k = t - s, q = [0.86, 0.97, 0.92, 0.84][i];
+    face([[x0 + s, y0 + s, z], [x1 - s, y0 + s, z], [x1 - t, y0 + t, w], [x0 + t, y0 + t, w]], [0, c, k], [[x0, s], [x1, s], [x1, t], [x0, t]], q); face([[x0 + s, y1 - s, z], [x1 - s, y1 - s, z], [x1 - t, y1 - t, w], [x0 + t, y1 - t, w]], [0, -c, k], [[x0, s], [x1, s], [x1, t], [x0, t]], q);
+    face([[x0 + s, y0 + s, z], [x0 + s, y1 - s, z], [x0 + t, y1 - t, w], [x0 + t, y0 + t, w]], [c, 0, k], [[y0, s], [y1, s], [y1, t], [y0, t]], q); face([[x1 - s, y0 + s, z], [x1 - s, y1 - s, z], [x1 - t, y1 - t, w], [x1 - t, y0 + t, w]], [-c, 0, k], [[y0, s], [y1, s], [y1, t], [y0, t]], q); } }
+const trimMat = (style, key, tmat) => tmat ? paintOf(tmat, { rgb: TRIM_W }) : { rgb: trimRgb(style, key) };
+// the sides of a drawn wall that carry any: { S: frame, style, key: the wall's finish there, lo, hi, holes, m: how its ends go on, n: the mouldings they meet }, its open ends too. F: the wall's own frame
+function trimSides(o, F) { const sideOf = (w, f) => trimOf(f ? w.trimB : w.trim, (f && w.finB) || w.fin || 'white'), A = sideOf(o, 0), B = sideOf(o, 1); if (!A && !B) return []; const dm = propDims(o), W = dm.w / 2, D = dm.d / 2, H = dm.h, K = wallCut(o), holes = wallHoles(o), neg = v => mul3(v, -1), key = f => (f && o.finB) || o.fin || 'white', out = [], one = q => { if (q.style) out.push({ H, holes: [], ...q }); };
+  const met = (e, f) => K.open[e] ? A || B : K.by[e][f] ? sideOf(...K.by[e][f]) : '';
+  one({ S: frm(fp3(F, 0, 0, D), F.r, F.u, F.f), style: A, key: key(0), lo: K.x[0][0], hi: K.x[1][0], m: [K.m[0][0], K.m[1][0]], n: [met(0, 0), met(1, 0)], holes, s: 0 });
+  one({ S: frm(fp3(F, 0, 0, -D), neg(F.r), F.u, neg(F.f)), style: B, key: key(1), lo: -K.x[1][1], hi: -K.x[0][1], m: [K.m[1][1], K.m[0][1]], n: [met(1, 1), met(0, 1)], holes: holes.map(h => ({ ...h, u: -h.u })), s: 1 });
+  const end = { style: A || B, key: key(A ? 0 : 1), lo: -D, hi: D, m: [1, 1], s: 2 }; if (K.open[1]) one({ ...end, S: frm(fp3(F, W, 0, 0), neg(F.f), F.u, F.r), n: [A, B] }); if (K.open[0]) one({ ...end, S: frm(fp3(F, -W, 0, 0), F.f, F.u, neg(F.r)), n: [B, A] }); return out; }
+// what most of the walls round a covered space carry on the side that faces it: { trim, tmat }
+function trimRound(F, R) { const T = new Map(); for (const p of state.set.props) { if (p.type !== 'wall') continue; const d = propDims(p), c = Math.cos((p.yaw || 0) * DEG), s = Math.sin((p.yaw || 0) * DEG); for (const g of [1, -1]) { const h = g * (d.d / 2 + 0.3), i = F.at(p.x + h * s, p.z + h * c); if (i < 0 || F.lab[i] !== R.id) continue; const k = trimOf(g > 0 ? p.trim : p.trimB, (g < 0 && p.finB) || p.fin || 'white') + '|' + (p.tmat || ''); T.set(k, (T.get(k) || 0) + d.w); } }
+  const [trim, tmat] = ([...T].sort((p, q) => q[1] - p[1])[0] || ['|'])[0].split('|'); return { trim, tmat }; }
+// one of the room's walls, in its own frame with the room on the +z side
+const roomSide = (rm, i, holes, S) => ({ S, style: roomTrim(rm, i), key: (rm.fins || {})[i] || rm.fin, H: rm.h, lo: -rm.side / 2, hi: rm.side / 2, m: [-1, -1], n: [[2, 3], [3, 2], [1, 0], [0, 1]][i].map(j => roomTrim(rm, j)), holes: holes.map(h => ({ ...h, u: i === 1 || i === 2 ? h.u : -h.u })), s: 0 });
 // a flat's timber: a frame behind it, two braces and their sandbags
 function flatBack(out, F, w, h, d) { const W = w / 2, D = d / 2, B = (x0, y0, z0, x1, y1, z1, m) => mBox(out, F, x0, y0, z0, x1, y1, z1, m);
   for (const [x0, x1, y0, y1] of [[-W, W, 0, 0.06], [-W, W, h - 0.06, h], [-W, -W + 0.06, 0, h], [W - 0.06, W, 0, h], [-W, W, h / 2 - 0.03, h / 2 + 0.03]]) B(x0, y0, -D - 0.02, x1, y1, -D, MAT.wood);
@@ -238,7 +312,7 @@ const lone = id => /^(thumb|tri)_/.test(String(id || '')); // a piece drawn by i
 // a drawn shape, a flat, a door or a window: its plain surfaces as polygons with the finish of each (keys[s]), and its made parts as faces in frame F
 function setParts(o, F) { const d = PROPS[o.type], dm = propDims(o), faces = [], W = dm.w / 2, D = dm.d / 2;
   if (o.type === 'rail') { railFaces(faces, F, o, { rgb: bmatOf(o).rgb, gloss: 1 }); return { polys: [], keys: [], faces }; }
-  if (d.free) { const wall = o.type === 'wall', a = wall ? o.fin || 'white' : o.mat || MAT0[o.type] || 'white'; return { polys: solidOf(o), keys: [a, (wall ? o.finB : o.type === 'roof' && 'white') || a], wall, faces }; }
+  if (d.free) { const wall = o.type === 'wall', a = wall ? o.fin || 'white' : o.mat || MAT0[o.type] || 'white'; if (wall && !lone(o.id)) for (const q of trimSides(o, F)) trimFaces(faces, q, trimMat(q.style, q.key, o.tmat)); return { polys: solidOf(o), keys: [a, (wall ? o.finB : o.type === 'roof' && 'white') || a], wall, faces }; }
   const a = o.fin || 'white', H = lone(o.id) ? null : hostOf(o);
   if (o.type === 'flat') { flatBack(faces, F, dm.w, dm.h, dm.d); return { polys: polyBox(-W, 0, -D, W, dm.h, D), keys: [a, a], wall: 1, faces }; }
   if (lone(o.id)) { const H1 = { t: 0.1, z: 0 }, q = holeOf(o), k = OPENINGS[o.type].k, polys = []; openFaces(faces, F, o, H1); // nothing fills a plain hole or an arch: its picture shows a bit of the wall
@@ -487,7 +561,7 @@ function polyGeo(polys) { const p = [], n = [], t = []; for (const q of polys) {
 const CUTS = new Set(['wall', 'ceil', 'roof', 'cyc']); // shapes the 3D view cuts open when they stand before what one looks at
 // a piece as meshes round its own foot, in group G. rec.cut: what is swapped when it is cut away (full: as it is, low: the stump that stays)
 function pieceGL(o, G, rec = {}) { const d = PROPS[o.type], F = yawFrame({ x: 0, y: 0, z: 0 }, 0), add = (m, cast) => { m.castShadow = cast; m.receiveShadow = true; G.add(m); return m; };
-  if (d.free || d.wall) { const P = setParts(o, F), cuts = CUTS.has(o.type), full = []; if (P.faces.length) glMeshes(P.faces, true).forEach(m => G.add(m));
+  if (d.free || d.wall) { const P = setParts(o, F), cuts = CUTS.has(o.type), full = []; if (P.faces.length) glMeshes(P.faces, !cuts).forEach(m => { G.add(m); if (cuts) full.push(m); });
     for (const s of [0, 1]) { const Q = P.polys.filter(q => q.s === s); if (!Q.length) continue; const m = add(new THREE.Mesh(polyGeo(Q), surfMat(P.keys[s], P.wall)), !cuts && o.type !== 'floor'); if (o.type === 'floor') m.position.y = floorLift(o); full.push(m); }
     if (cuts) { const core = m => { m.castShadow = true; G.add(m); }, dm = propDims(o); let low = null; // the light is stopped by an unseen core, whether the shape is shown or not
       if (o.type === 'wall') { low = new THREE.Group(); for (const [x0, x1, y0, y1] of wallPieces(o)) { const k = new THREE.Mesh(gl.geo.box, gl.mats.hid); k.scale.set(x1 - x0, y1 - y0, Math.min(0.04, dm.d * 0.4)); k.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0); core(k); if (y0 < 0.01) { const l = new THREE.Mesh(gl.geo.box, gl.mats.cut); l.scale.set(x1 - x0, 0.12, dm.d); l.position.set((x0 + x1) / 2, 0.06, 0); low.add(l); } } low.visible = false; G.add(low); }
@@ -500,13 +574,13 @@ function pieceGL(o, G, rec = {}) { const d = PROPS[o.type], F = yawFrame({ x: 0,
 const floorLift = o => { let n = 0; for (const p of state.set.props) { if (p.id === o.id) break; if (p.type === 'floor' && Math.abs(yOf(p) - yOf(o)) < 0.01 && overlap(footprint(p), footprint(o))) n++; } return Math.min(n, 6) * 0.0015; };
 // what a piece's meshes depend on, beside where it stands
 function pieceKey(o) { const { x, z, y, yaw, of, id, lit, K, ...own } = o, d = PROPS[o.type], S = propSrc[o.type], pic = k => { const T = surfOf(k, d.wall); return T && (T.tex || T.m) ? (surfPic(k, T) ? 1 : 0) : ''; }; let k = JSON.stringify(own) + (lit === undefined ? '' : '*') + (S ? S.state : '') + (gl.mats.wood ? 1 : 0) + (envA ? 1 : 0) + pic(o.fin) + pic(o.finB) + pic(o.mat || MAT0[o.type]);
-  if (o.type === 'wall') k += JSON.stringify(wallHoles(o).map(h => [h.u, h.half, h.y0, h.y1].map(v => +v.toFixed(3)))); else if (o.type === 'floor') k += floorLift(o); else if (WALLED[o.type]) { const H = hostOf(o); k += H ? [H.t, H.z.toFixed(3), hostFins(o, H).map(f => f + pic(f))].join() : 'alone'; } if (GREENS.has(o.type)) k += id; return k; }
+  if (o.type === 'wall') k += JSON.stringify([wallHoles(o).map(h => [h.u, h.half, h.y0, h.y1, h.cas].map(v => +v.toFixed(3))), (K => [K.x, K.m, K.c, K.open, K.sunk, o.trim || o.trimB ? K.by.map(e => e.map(b => b && [b[0].trim, b[0].trimB, b[0].fin, b[0].finB, b[1]])) : 0])(wallCut(o))]); else if (o.type === 'floor') k += floorLift(o); else if (WALLED[o.type]) { const H = hostOf(o); k += H ? [H.t, H.z.toFixed(3), hostFins(o, H).map(f => f + pic(f))].join() : 'alone'; } if (GREENS.has(o.type)) k += id; return k; }
 // the wall a piece is set in or hangs on, however many pieces between: { wi } a room's, { id } a drawn one
 function hostWall(o, n = 0) { if (WALLED[o.type] || (o.type === 'curtain' && !o.of)) { const w = freeWallOf(o); if (w) return { id: w.id }; const i = wallOfPiece(o); return i < 0 ? null : { wi: i }; } if (!o.of || n > 5) return null; if (/^w[0-3]$/.test(o.of)) return { wi: +o.of[1] }; const p = findPiece(o.of); return !p ? null : p.type === 'wall' || p.type === 'flat' ? { id: p.id } : hostWall(p, n + 1); }
 const spotGL = (G, o) => { G.position.set(o.x, yOf(o), o.z); G.rotation.y = (o.yaw || 0) * DEG; };
-function glBuildStatic() { const rm = roomInfo(); let S = gl.set; if (!S) { S = gl.set = { ground: new THREE.Group(), room: new THREE.Group(), all: new THREE.Group(), pcs: new Map() }; gl.parts.stat.add(S.ground, S.room, S.all); }
+function glBuildStatic() { const rm = roomInfo(); wallsMet(); let S = gl.set; if (!S) { S = gl.set = { ground: new THREE.Group(), room: new THREE.Group(), all: new THREE.Group(), pcs: new Map() }; gl.parts.stat.add(S.ground, S.room, S.all); }
   if (!envA) envLoad(); const kg = JSON.stringify([bgOf(), backdropOn(), !!rm, !!envA, envA ? Object.values(envA.ground).map(g => g.ready ? 1 : 0).join('') : '']); if (S.kg !== kg) { clearGroup(S.ground); glGround(S.ground, rm); S.kg = kg; }
-  const kr = rm ? JSON.stringify([rm.side, rm.h, rm.fin, rm.fins, rm.floor, roomHoles(rm), [rm.floor || 'oak', rm.fin, ...Object.values(rm.fins || {})].map((k, i) => { const T = surfOf(k, i > 0); return T && (T.tex || T.m) && surfPic(k, T) ? 1 : 0; })]) : ''; if (S.kr !== kr) { S.kr = kr; clearGroup(S.room); gl.walls = []; gl.ceiling = null; if (rm) glRoom(S.room, rm); }
+  const kr = rm ? JSON.stringify([rm.side, rm.h, rm.fin, rm.fins, rm.floor, rm.trim, rm.trims, rm.tmat, rm.tmat && gl.mats.wood ? 1 : 0, roomHoles(rm), [rm.floor || 'oak', rm.fin, ...Object.values(rm.fins || {})].map((k, i) => { const T = surfOf(k, i > 0); return T && (T.tex || T.m) && surfPic(k, T) ? 1 : 0; })]) : ''; if (S.kr !== kr) { S.kr = kr; clearGroup(S.room); gl.walls = []; gl.ceiling = null; if (rm) glRoom(S.room, rm); }
   const live = new Set(); for (const o of state.set.props) { if (placingAway(o.id) || !PROPS[o.type]) continue; live.add(o.id); const k = pieceKey(o); let r = S.pcs.get(o.id); if (!r || r.k !== k) { if (r) { clearGroup(r.G); S.all.remove(r.G); } r = { k, id: o.id, G: new THREE.Group() }; pieceGL(o, r.G, r); S.pcs.set(o.id, r); S.all.add(r.G); } spotGL(r.G, o); r.host = hostWall(o); }
   for (const [id, r] of S.pcs) if (!live.has(id)) { clearGroup(r.G); S.all.remove(r.G); S.pcs.delete(id); } }
 // the ground, what it is covered with, and the backdrop
@@ -533,13 +607,13 @@ function glRoom(g, rm) { const box = (b, rgb, o = {}) => { const m = new THREE.M
   box({ cx: 0, cy: -0.027, cz: 0, hx: R, hy: 0.024, hz: R }, [0.42, 0.41, 0.4]); // the slab the room stands on, above the ground outside
   gl.ceiling = box({ cx: 0, cy: rm.h + 0.05, cz: 0, hx: R, hy: 0.05, hz: R }, [0.8, 0.8, 0.78]); shell(0, rm.h + 0.075, 0, R, 0.025, R); shell(0, -0.04, 0, R, 0.012, R);
   const holes = roomHoles(rm), yaw = [180, 0, 270, 90], mid = H + ROOM_T / 2;
-  for (let i = 0; i < 4; i++) { const S = roomFin(rm, i), key = (rm.fins || {})[i] || rm.fin, sg = i === 1 || i === 2 ? 1 : -1, half = i < 2 ? R : H, G = new THREE.Group(), T = ROOM_T / 2, rects = cutRects(-half, half, rm.h, holes.filter(h => h.i === i)).map(([a, b, c, d]) => sg > 0 ? [a, b, c, d] : [-b, -a, c, d]);
+  for (let i = 0; i < 4; i++) { const key = (rm.fins || {})[i] || rm.fin, sg = i === 1 || i === 2 ? 1 : -1, half = i < 2 ? R : H, G = new THREE.Group(), T = ROOM_T / 2, rects = cutRects(-half, half, rm.h, holes.filter(h => h.i === i)).map(([a, b, c, d]) => sg > 0 ? [a, b, c, d] : [-b, -a, c, d]);
     G.position.set(i < 2 ? 0 : i === 2 ? mid : -mid, 0, i > 1 ? 0 : i ? -mid : mid); G.rotation.y = yaw[i] * DEG; g.add(G); const full = new THREE.Mesh(polyGeo(rects.flatMap(([a, b, c, d]) => polyBox(a, c, -T, b, d, T))), surfMat(key, true)); full.receiveShadow = true; G.add(full);
     const foot = rects.filter(r => r[2] < 0.01), bar = (h, z0, z1, mat) => { const q = new THREE.Mesh(polyGeo(foot.flatMap(([a, b]) => polyBox(a, 0, z0, b, h, z1))), mat); q.receiveShadow = true; G.add(q); return q; }, low = bar(0.12, -T, T, gl.mats.cut); low.visible = false;
-    gl.freeM = gl.freeM || {}; const sk = gl.freeM.skirt || (gl.freeM.skirt = Object.assign(new THREE.MeshStandardMaterial({ roughness: 0.85 }), { userData: { shared: true } })); sk.color.setRGB(0.6, 0.58, 0.55); gl.walls.push({ wi: i, full, low, skirt: !S.g || S.g === '페인트' || S.g === '벽지' ? bar(0.1, T, T + 0.016, sk) : null }); } // a painted or papered wall has its skirting
+    const q = roomSide(rm, i, holes.filter(h => h.i === i), yawFrame({ x: 0, y: 0, z: T }, 0)), fs = [], tr = new THREE.Group(); trimFaces(fs, q, trimMat(q.style, key, rm.tmat)); glMeshes(fs, false).forEach(m => tr.add(m)); G.add(tr); gl.walls.push({ wi: i, full, low, trim: tr }); }
   setBoxes().forEach(b => { if (b.kind === 'wall') wallShell(b); }); }
 // which walls are left out: `room` by number, `ids` drawn pieces by id. low: their stumps show (the 3D view), else nothing of them. What hangs on them goes too, though it still stops the light
-function showCuts(room, ids, low, keep) { for (const w of gl.walls) { const c = !!room[w.wi]; w.full.visible = !c; w.low.visible = c && low; if (w.skirt) w.skirt.visible = !c; }
+function showCuts(room, ids, low, keep) { for (const w of gl.walls) { const c = !!room[w.wi]; w.full.visible = !c; w.low.visible = c && low; w.trim.visible = !c; }
   for (const r of gl.set.pcs.values()) { if (r.cut) { const c = !!ids[r.id] && r.id !== keep; r.cut.full.forEach(m => { m.visible = !c; }); if (r.cut.low) r.cut.low.visible = c && low; } const h = r.host, off = r.id !== keep && ((!!h && !!(h.wi === undefined ? ids[h.id] : room[h.wi])) || (!r.cut && !!ids[r.id])); if (off !== !!r.off) { r.off = off; r.G.traverse(m => { if (!m.isMesh) return; if (off) { if (m.material !== gl.mats.hid) { m.userData.seen = m.material; m.material = gl.mats.hid; } } else if (m.userData.seen) { m.material = m.userData.seen; m.userData.seen = null; } }); } } }
 // 3D view: what stands between the eye and the point the view turns round drops to its foot, like in a building game
 function cutView(V) { const c = V.cut = cutsOf(V); showCuts(c.room, c.ids, true, selObj ? selObj.id : build.id); }
@@ -627,9 +701,9 @@ function dragPiece(d, p) { const o = findPiece(d.id); if (!o) return; if (!d.P) 
 /* ---------- the set on paper and in the file ---------- */
 // the set in the crew's plan: walls solid with their real openings (a window with its glass, a door with its leaf and swing), furniture, platforms, what hangs above dashed
 const hangs = p => p.type === 'ceil' || p.type === 'roof' || PROPS[p.type].on === 'ceil', planned = p => !PROPS[p.type].wall && !hangs(p) && p.type !== 'cyc'; // over one's head: dashed on a plan
-function planSet(ctx, { X, Y, k, dark, pic }) { const rm = roomInfo(), L = state.set.props; // pic: the furniture drawn from its models (planPic); without it, boxes
+function planSet(ctx, { X, Y, k, dark, pic }) { wallsMet(); const rm = roomInfo(), L = state.set.props; // pic: the furniture drawn from its models (planPic); without it, boxes
   const at = (b, u, v) => { const a = (b.yaw || 0) * DEG; return [X(b.x + u * Math.cos(a) + v * Math.sin(a)), Y(b.z - u * Math.sin(a) + v * Math.cos(a))]; };
-  const path = pts => { ctx.beginPath(); pts.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.closePath(); }, line = (...p) => { ctx.beginPath(); p.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.stroke(); };
+  const ring = pts => { pts.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.closePath(); }, path = pts => { ctx.beginPath(); ring(pts); }, line = (...p) => { ctx.beginPath(); p.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.stroke(); };
   const box = (b, w = b.w, d = b.d) => path([at(b, -w / 2, -d / 2), at(b, w / 2, -d / 2), at(b, w / 2, d / 2), at(b, -w / 2, d / 2)]), oval = b => { ctx.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, q = at(b, Math.cos(a) * b.w / 2, Math.sin(a) * b.d / 2); i ? ctx.lineTo(...q) : ctx.moveTo(...q); } };
   if (pic) ctx.drawImage(pic.img, X(pic.x0), Y(pic.z1), (pic.x1 - pic.x0) * k, (pic.z1 - pic.z0) * k);
   const low = p => boxOf(p).h < 0.05, order = p => PROPS[p.type].flat ? 0 : PROPS[p.type].plat ? 1 : PROPS[p.type].top ? 3 : 2;
@@ -638,7 +712,8 @@ function planSet(ctx, { X, Y, k, dark, pic }) { const rm = roomInfo(), L = state
   ctx.fillStyle = dark; ctx.strokeStyle = dark; const thin = 2.5 / k;
   if (rm) { const t = ROOM_T; ctx.beginPath(); ctx.rect(X(rm.x0 - t), Y(rm.z1 + t), (rm.x1 - rm.x0 + 2 * t) * k, (rm.z1 - rm.z0 + 2 * t) * k); ctx.rect(X(rm.x0), Y(rm.z1), (rm.x1 - rm.x0) * k, (rm.z1 - rm.z0) * k); ctx.fill('evenodd'); }
   for (const p of L) { if (p.type === 'cyc') { const b = boxOf(p); box(b); ctx.strokeStyle = '#99958B'; ctx.lineWidth = 1; ctx.stroke(); path([at(b, -b.w / 2, -b.d / 2), at(b, b.w / 2, -b.d / 2), at(b, b.w / 2, -b.d / 2 - Math.max(0.06, thin)), at(b, -b.w / 2, -b.d / 2 - Math.max(0.06, thin))]); ctx.fill(); }
-    else if (p.type === 'wall' || p.type === 'flat') { const b = { ...propDims(p), x: p.x, z: p.z, yaw: p.yaw }; box(b, b.w, Math.max(b.d, thin)); ctx.fill(); } }
+    else if (p.type === 'flat') { const b = { ...propDims(p), x: p.x, z: p.z, yaw: p.yaw }; box(b, b.w, Math.max(b.d, thin)); ctx.fill(); } }
+  ctx.beginPath(); for (const p of L) if (p.type === 'wall') ring(wallFoot(p, Math.max(propDims(p).d, thin) / 2).map(q => [X(q.x), Y(q.z)])); ctx.fill(); // in one go, so that no seam shows where two meet
   for (const p of L.filter(p => WALLED[p.type])) { const d = OPENINGS[p.type], H = hostOf(p), q = holeOf(p), F = { x: p.x, z: p.z, yaw: p.yaw }, z = H ? H.z : 0, th = Math.max(H ? H.t : propDims(p).d, thin), a = q.w / 2;
     if (!H) { ctx.fillStyle = dark; box(F, propDims(p).w, th); ctx.fill(); } path([at(F, -a, z - th * 0.58), at(F, a, z - th * 0.58), at(F, a, z + th * 0.58), at(F, -a, z + th * 0.58)]); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = dark; ctx.lineWidth = 1;
     line(at(F, -a, z - th / 2), at(F, -a, z + th / 2)); line(at(F, a, z - th / 2), at(F, a, z + th / 2));
@@ -651,6 +726,7 @@ function planSet(ctx, { X, Y, k, dark, pic }) { const rm = roomInfo(), L = state
 const fixNum = (o, k, lo, hi) => { if (o[k] === undefined) return; const v = typeof o[k] === 'boolean' || o[k] === null || o[k] === '' ? NaN : +o[k]; if (Number.isFinite(v)) o[k] = clamp(v, lo, hi); else delete o[k]; };
 function fixPiece(p) { const d = PROPS[p.type]; if (typeof p.id !== 'string' || !p.id) p.id = pieceId(); fixNum(p, 'yaw', -3600, 3600); fixNum(p, 'y', 0, 30); fixNum(p, 'drop', 0, 20); fixNum(p, 'open', 0, 100);
   for (const k of ['sx', 'sd', 'sh']) fixNum(p, k, d.free ? 0.01 : 0.1, d.free ? 200 : 10); for (const k of ['ww', 'wh', 'dw', 'dh']) fixNum(p, k, 0.2, 20); fixNum(p, 'sill', 0, 20);
-  for (const [k, wall] of [['fin', true], ['finB', true], ['mat', false]]) if (p[k] !== undefined && !surfOf(p[k], wall)) delete p[k]; if (p.of !== undefined && typeof p.of !== 'string') delete p.of; for (const k of ['flip', 'back']) if (p[k] !== undefined) { if (p[k]) p[k] = 1; else delete p[k]; } if (p.form !== undefined && p.form !== 'shed') delete p.form;
+  for (const [k, wall] of [['fin', true], ['finB', true], ['mat', false]]) if (p[k] !== undefined && !surfOf(p[k], wall)) delete p[k]; if (p.of !== undefined && typeof p.of !== 'string') delete p.of; for (const k of ['flip', 'back']) if (p[k] !== undefined) { if (p[k]) p[k] = 1; else delete p[k]; } if (p.form !== undefined && p.form !== 'shed') delete p.form; for (const k of ['trim', 'trimB']) if (p[k] !== undefined && !(p.type === 'wall' && isTrim(p[k]))) delete p[k]; if (p.tmat !== undefined && !surfOf(p.tmat)) delete p.tmat;
   if (p.lit !== undefined && p.lit !== 'auto') { if (!d.lamp || p.lit === null || !isFinite(+p.lit)) delete p.lit; else p.lit = clamp(+p.lit, 0, 100); } if (d.lamp) fixNum(p, 'K', 1000, 20000); else delete p.K; if (p.tint !== undefined && !tintRgb(p)) delete p.tint; }
-function fixRoom(r) { if (!surfOf(r.fin, true)) r.fin = 'white'; if (r.floor !== undefined && !surfOf(r.floor)) delete r.floor; if (r.fins !== undefined) { const f = {}; if (plainObj(r.fins)) for (const i of [0, 1, 2, 3]) if (surfOf(r.fins[i], true)) f[i] = r.fins[i]; if (Object.keys(f).length) r.fins = f; else delete r.fins; } return r; }
+function fixRoom(r) { if (!surfOf(r.fin, true)) r.fin = 'white'; if (r.floor !== undefined && !surfOf(r.floor)) delete r.floor; if (r.fins !== undefined) { const f = {}; if (plainObj(r.fins)) for (const i of [0, 1, 2, 3]) if (surfOf(r.fins[i], true)) f[i] = r.fins[i]; if (Object.keys(f).length) r.fins = f; else delete r.fins; }
+  if (r.trim !== undefined && !isTrim(r.trim)) delete r.trim; if (r.trims !== undefined) { const f = {}; if (plainObj(r.trims)) for (const i of [0, 1, 2, 3]) if (isTrim(r.trims[i])) f[i] = r.trims[i]; if (Object.keys(f).length) r.trims = f; else delete r.trims; } if (r.tmat !== undefined && !surfOf(r.tmat)) delete r.tmat; return r; }

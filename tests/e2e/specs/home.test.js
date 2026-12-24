@@ -53,6 +53,16 @@ test('choosing a place: every place and template has its picture, and one tap st
   assert.equal(await p.evaluate(() => $('#startScreen').hidden), true); assert.equal(await p.evaluate(() => projects().length), n0 + 1); assert.deepEqual(errs, []);
 });
 
+test('what is pressed says that it is being opened before the work starts; a second press does nothing', { timeout: 180_000 }, async () => {
+  const { p, errs } = await home(2, { device: 'iPhone 13' }); const n0 = await p.evaluate(() => projects().length);
+  // what a person sees in the frames before the set is built
+  const press = (sel, twice) => p.evaluate(async ([sel, twice]) => { const b = document.querySelector(sel), S = $('#startScreen'); b.click(); if (twice) document.querySelector(twice).click(); const r = { wait: b.textContent.includes('여는 중'), on: b.classList.contains('on'), open: !S.hidden }; await new Promise(f => { const t = () => S.hidden ? f() : setTimeout(t, 60); t(); }); await new Promise(f => setTimeout(f, 300)); return { ...r, left: document.querySelectorAll('.hm-wait').length, cls: S.classList.contains('opening') }; }, [sel, twice]);
+  const said = { wait: true, on: true, open: true, left: 0, cls: false };
+  assert.deepEqual(await press('#mcResume'), said); await p.evaluate(() => $('#homeBtn').click()); await p.waitForTimeout(900); assert.deepEqual(await press('#mcRecent [data-open]'), said);
+  await p.evaluate(() => { $('#homeBtn').click(); mcShow('mcSetP'); }); await p.waitForTimeout(600); assert.deepEqual(await press('#mcSets [data-set="cafe"]', '#mcSets [data-set="street"]'), said); assert.equal(await p.evaluate(() => state.title), '카페');
+  await p.waitForFunction(n => projects().length === n, n0 + 1, { timeout: 20_000 }); assert.deepEqual(errs, []);
+});
+
 test('no projects: home offers a new one, with no empty lists', { timeout: 180_000 }, async () => {
   const { b, p } = await open(BIG); after(() => b.close());
   await p.click('[data-uimode="pro"]'); await p.waitForTimeout(400); await p.click('#mcSetP [data-back]');
