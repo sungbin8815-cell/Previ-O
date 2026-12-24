@@ -3996,6 +3996,7 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:44px;min-hei
 .drawer .gwrap.all .ax-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));overflow:visible;-webkit-mask-image:none;mask-image:none} .drawer .gwrap.all .ax-chips button,.app.inspx .drawer .gwrap.all .ax-chips button{justify-content:flex-start;padding:0 2px 0 8px;text-align:left}
 /* the row of shots: ＋ 샷 is the action, the others are quiet plates */
 .shots .ax-host:not([data-for="addBtn"]) .astryx-button{border-color:transparent;box-shadow:none;background:var(--fill)} .shots .ax-host[data-for="seqBtn"] .astryx-button{background:transparent}
+.app.inhand .shots .ax-host[data-for="addBtn"] .astryx-button{background:var(--fill);color:var(--ink);border-color:transparent} /* while a piece is in hand, 놓기 is the one action */
 @media (hover:hover){ .shots .ax-host:not([data-for="addBtn"]) .astryx-button:not(:disabled):hover{background:var(--fill-hover)} }
 /* drop-downs fill the row at the row height */
 .drawer .astryx-selector{min-height:36px}

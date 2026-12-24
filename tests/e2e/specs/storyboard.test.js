@@ -140,8 +140,8 @@ test('a duplicated shot does not take the text of the row being written', { time
 test('pictures redraw after a change made in the edit view', { timeout: 180_000 }, async () => {
   const { p } = await board(1);
   await p.waitForTimeout(400); const a = await p.evaluate(() => document.querySelector('#board canvas').toDataURL());
-  await p.evaluate(() => { setView('edit'); state.cast = state.cast || {}; state.cast.A = { ...castOf('A'), who: castOf('A').who === 'f' ? 'm' : 'f' }; renderAll(); setView('board'); }); await p.waitForTimeout(600);
-  assert.notEqual(await p.evaluate(() => document.querySelector('#board canvas').toDataURL()), a);
+  await p.evaluate(() => { setView('edit'); state.cast = state.cast || {}; state.cast.A = { ...castOf('A'), who: castOf('A').who === 'f' ? 'm' : 'f' }; renderAll(); setView('board'); });
+  await p.waitForFunction(a => { const c = document.querySelector('#board canvas'); return c && c.toDataURL() !== a; }, a, { timeout: 20_000 });
 });
 
 test('print has the text typed on the board, and the length', { timeout: 180_000 }, async () => {

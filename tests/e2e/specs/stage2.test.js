@@ -79,9 +79,9 @@ test('the wheel: within 0.4 s of scrolling the panel it scrolls on; standing sti
 test('choices: 2–4 are one segmented row, 5 or more wrap as chips, the floor heat map is a switch', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(DESK, true);
   await p.evaluate(() => { openPane('cam'); paneTab('cam', 'focus'); }); await p.waitForTimeout(500);
-  assert.equal(await p.locator('.ax-host[data-for="afSeg"] .astryx-segmented-control').count(), 1, 'AF 대상 (4) is segmented');
+  const af = p.locator('.ax-host[data-for="afSeg"] .astryx-segmented-control'); await af.first().waitFor({ state: 'attached', timeout: 8000 }); assert.equal(await af.count(), 1, 'AF 대상 (4) is segmented');
   await p.evaluate(() => { paneTab('cam', 'fmt'); }); await p.waitForTimeout(400);
-  assert.equal(await p.locator('.ax-host[data-for="aspectSeg"] .ax-chips').count(), 1, '화면비 (many) are chips');
+  const as = p.locator('.ax-host[data-for="aspectSeg"] .ax-chips'); await as.first().waitFor({ state: 'attached', timeout: 8000 }); assert.equal(await as.count(), 1, '화면비 (many) are chips');
   assert.equal(await p.evaluate(() => document.querySelectorAll('#drawer .ax-step').length), 0);
   await p.evaluate(() => { openPane('light'); paneTab('light', 'placed'); }); const sw = p.locator('.ax-host[data-for="heatBtn"] button[role=switch]'); await sw.waitFor({ state: 'visible', timeout: 8000 });
   assert.equal(await sw.getAttribute('aria-checked'), 'false');

@@ -1329,9 +1329,9 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
 :is(.app.inspx,.app.docked) .drawer .lh.meter{min-height:32px}
 :is(.app.inspx,.app.docked) .drawer .roominfo{background:transparent;border:0;padding:0;font:500 12px var(--f-num);color:var(--ink2)}
 :is(.app.inspx,.app.docked) .drawer .empty{background:transparent;border:0;border-left:2px solid var(--line-strong);border-radius:0;padding:4px 0 4px 12px;text-align:left}
-/* lists in the panel (placed lights and props, light and rig catalogues): one line each, no boxes; the picked one marked in lime */
+/* lists in the panel (placed lights and props, light and rig catalogues): one line each, no boxes; the picked one marked in white */
 :is(.app.inspx,.app.docked) .drawer .objlist,:is(.app.inspx,.app.docked) .drawer .ptab:not(.editing) .objlist{display:flex;flex-direction:column;gap:0}
-:is(.app.inspx,.app.docked) .drawer .objlist button:not(:has(.pthumb)):not(.mixname),:is(.app.inspx,.app.docked) .drawer .riglist button{flex-direction:row;justify-content:space-between;align-items:center;gap:12px;min-height:40px;padding:0 6px;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:13px}
+:is(.app.inspx,.app.docked) .drawer .objlist button:not(:has(.pthumb)):not(.mixname),:is(.app.inspx,.app.docked) .drawer .riglist button{flex-direction:row;justify-content:space-between;align-items:center;gap:12px;min-height:var(--row,40px);padding:0 6px;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:13px} .app.docked{--row:44px} /* rows for a finger */
 :is(.app.inspx,.app.docked) .drawer .objlist button > span:not(.nm),:is(.app.inspx,.app.docked) .drawer .riglist button small{display:inline;max-width:none;font:500 12px var(--f-num)!important;color:var(--muted)}
 .objlist .nm{font:500 14px/1.3 var(--f-body);color:var(--ink)}
 :is(.app.inspx,.app.docked) .drawer .objlist button:hover,:is(.app.inspx,.app.docked) .drawer .riglist button:hover{background:var(--sheet)!important}
@@ -1765,7 +1765,8 @@ html:root #objBar.ov-bc{left:0;right:0;bottom:0!important;transform:none;max-wid
 html:root #objBar .toolbar{width:100%;flex-wrap:wrap;gap:8px;padding:4px 12px 12px;border:0;background:transparent;box-shadow:none;border-radius:0;max-width:none}
 html:root #objBar #objName{display:block;flex:1 1 calc(100% - 60px);order:-2;max-width:none;padding:0;border:0;background:transparent;box-shadow:none;font:600 var(--fs-3)/44px var(--f-body);color:var(--ink);white-space:nowrap}
 html:root #objBar #objName::after{content:"끌면 자리를 옮겨요";margin-left:10px;font:400 var(--fs-2) var(--f-body);color:var(--ink2)}
-html:root #objBar[data-sun] #objName::after{content:"좌우로 끌면 시간이 바뀌어요"}
+html:root #objBar[data-sun] #objName::after{content:"좌우로 끌면 시간이 바뀌어요"} html:root #objBar[data-many] #objName::after{content:"눌러서 넣고 빼요"}
+html:root #objBar .toolbar:has(#oMore:not([hidden])) #objName{flex-basis:calc(100% - 160px);min-width:0;overflow:hidden;text-overflow:ellipsis} html:root #objBar .ax-host[data-for="oMore"] > *{flex:none;order:-1;width:92px;min-height:44px;padding:0;background:transparent;font-size:var(--fs-2)}
 html:root #objBar .tsep,html:root #oRotL,html:root #pRotL{display:none}
 html:root #objBar :is(.lab,.labph){display:inline}
 html:root #objBar .ax-host > *{flex:1 1 0;min-width:44px;min-height:46px;height:auto;padding:4px 2px;font-size:var(--fs-3);background:var(--raise)}

@@ -3571,37 +3571,38 @@ $('#poseBody').addEventListener('click', e => { const b = e.target.closest('butt
 $('#poseBody').addEventListener('input', e => { const el = e.target.closest('input[data-jk]'); if (!el) return; const { o } = poseWho();
   poseSet(o, posePart, +el.dataset.jk, Math.round(+el.value)); el.nextElementSibling.textContent = `${Math.round(+el.value)}°`; changed(false); });
 $('#poseBody').addEventListener('change', e => { if (e.target.closest('input[data-jk]')) changed(true); });
-function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget(); syncCtools();
+function syncBars() { manySync(); autoInspect(); syncCrane(); syncPalette(); syncInspTarget(); syncCtools();
   const pb = $('#placeBar'), ob = $('#objBar'), cb = $('#camBar'), mk = mvSubj(); pb.hidden = !placing || build.tool === 'open'; if (build.on) selObj = null; cb.hidden = !!placing || build.on || craneOn || mode === 'mon' || !!mk || (small() && isPro() && !camSel);
   // 간편 on a phone: a chosen person shows one bar; the poses and the joystick open from it (자세 / 움직이기), one at a time
   const lite = document.documentElement.classList.contains('lite') || (small() && isPro()), sid = selObj && selObj.id; if (sid !== liteSel) { liteSel = sid; litePose = liteWalk = liteExpr = false; }
   const lite1 = document.documentElement.classList.contains('lite'); // 간편 phone: 자세 and 표정 are two buttons, each with its own row
   $('#movePad').hidden = !(mode === 'mon' || (mk && (!lite || liteWalk))) || view !== 'edit'; $('#movePad').classList.toggle('subj', !!mk);
-  if (placing) { $('#placeName').textContent = PROPS[placing.o.type].name; const st = $('#placeStat'); st.textContent = placing.why || (coarse.matches ? '놓을 자리를 누르세요' : '놓을 자리를 클릭 · R 돌리기'); st.className = 'pstat ' + (placing.why ? 'bad' : 'ok');
+  $('#app').classList.toggle('inhand', !!placing); if (placing) { $('#placeName').textContent = handName(); const st = $('#placeStat'); st.textContent = placing.why || (coarse.matches ? '놓을 자리를 누르세요' : '놓을 자리를 클릭 · R 돌리기'); st.className = 'pstat ' + (placing.why ? 'bad' : 'ok');
     $('#pOk').disabled = !!placing.why; $('#pRotL').disabled = $('#pRotR').disabled = landOf(placing.o.type) === 'wall'; }
   const o = !placing && selObj && findObj(selObj.id), sun = selObj && selObj.id === 'SUN'; ob.hidden = !o || mode === 'mon' || (sun && !state.set.sun.on); 
   ob.toggleAttribute('data-sun', !!sun);
-  if (!ob.hidden) { const isP = selObj.kind === 'prop', isS = selObj.kind === 'subj';
-    $('#objName').textContent = sun ? '햇빛' : isS ? castLabel(selObj.k) : isP ? PROPS[o.type].name : lightLabel(o);
+  if (!ob.hidden) { const isP = selObj.kind === 'prop', isS = selObj.kind === 'subj', C = chosen(), n = C.length; ob.toggleAttribute('data-many', many.on); $('#oMore').setAttribute('aria-pressed', String(many.on));
+    $('#objName').textContent = sun ? '햇빛' : isS ? castLabel(selObj.k) : n > 1 ? `소품 ${n}개` : isP ? PROPS[o.type].name : lightLabel(o);
     document.querySelectorAll('#objBar [data-p]').forEach(b => b.hidden = !isP && !(isS && (b.id === 'oRotL' || b.id === 'oRotR')));
     document.querySelectorAll('#objBar [data-sj]').forEach(b => b.hidden = !isS || (b.classList.contains('objlite') && !lite)); $('#oPose').setAttribute('aria-pressed', String(litePose)); $('#oExpr').hidden = !isS || !lite1 || castOf(selObj.k).who === 'dog'; $('#oExpr').setAttribute('aria-pressed', String(liteExpr)); if (lite1) $('#oWalk').hidden = true; $('#oEdit').hidden = lite1 && isS; $('#oRotT').textContent = isS ? '방향' : '돌리기'; $('#oWalk').setAttribute('aria-pressed', String(liteWalk)); if (isS) { const dog = castOf(selObj.k).who === 'dog';
       $('#poseBar').hidden = pane === 'person' || inspOn() || (lite && !litePose && !liteExpr); // on a computer the poses are in the person's panel
       $('#poseBar').innerHTML = (liteExpr ? '' : Object.entries(POSES).filter(([p]) => !dog || p === 'stand' || p === 'sit').map(([p, v]) => `<button data-pose="${p}" aria-pressed="${(o.pose || 'stand') === p}">${v.name}</button>`).join('') + (rigCan(o) ? `<button data-rig>관절${rigOf(o) ? ' •' : ''}</button>` : ''))
         + (dog || (lite1 && !liteExpr) ? '' : (liteExpr ? '' : '<i class="psep" aria-hidden="true"></i>') + Object.entries(EXPRS).map(([x, n]) => `<button data-expr="${x}" aria-pressed="${(o.expr || EXPR0) === x}" title="표정">${n}</button>`).join('')); }
-    $('#oEdit .lab').textContent = isP ? '크기' : '설정'; $('#oDel .lab').textContent = sun ? '끄기' : isS ? '빼기' : '삭제'; $('#oDel').hidden = isS && selObj.k === 'A';
-    $('#oRotL').disabled = $('#oRotR').disabled = isP && landOf(o.type) === 'wall'; ob.style.bottom = $('#app').classList.contains('vpm') ? '' : (cb.offsetHeight + 22) + 'px'; } // three views place it by the pane (app.css)
+    $('#oEdit .lab').textContent = n > 1 ? '색' : isP ? '크기' : '설정'; if (isP) $('#oEdit').hidden = n > 1 && !C.some(q => TINT[q.type]); $('#oDel .lab').textContent = sun ? '끄기' : isS ? '빼기' : '삭제'; $('#oDel').hidden = isS && selObj.k === 'A';
+    $('#oRotL').disabled = $('#oRotR').disabled = isP && (n > 1 ? !C.some(stands) : landOf(o.type) === 'wall'); ob.style.bottom = $('#app').classList.contains('vpm') ? '' : (cb.offsetHeight + 22) + 'px'; } // three views place it by the pane (app.css)
   // on a phone the person's joystick sits just above the object bar (and its pose row), never on top of them
   const mp = $('#movePad'); mp.style.bottom = small() && mk && !mp.hidden && !ob.hidden && !$('#app').classList.contains('vpm') ? (ob.offsetHeight + (parseFloat(ob.style.bottom) || 12) + 8) + 'px' : '';
   $('#pip').classList.toggle('dim', !phone.matches && (!pb.hidden || (small() && !ob.hidden))); } // held upright, the small picture stands up where nothing covers it
 $('#pRotL').onclick = () => rotPlace(-90); $('#pRotR').onclick = () => rotPlace(90); $('#pOk').onclick = confirmPlace; $('#pCancel').onclick = cancelPlace;
 $('#oRotL').onclick = () => rotObj(-90); $('#oRotR').onclick = () => rotObj(90);
 $('#oMove').onclick = () => { const o = selObj && findObj(selObj.id); if (o) startPlace(o.type, o); };
+$('#oMore').onclick = () => { many.on = !many.on; syncBars(); if (many.on && !phone.matches) toast('함께 고를 소품을 누르세요'); };
 $('#oDup').onclick = () => { const o = selObj && findObj(selObj.id); if (o) startPlace(o.type, null, o); };
 $('#oEdit').onclick = () => selObj && openPane(selObj.kind === 'prop' ? 'set' : selObj.kind === 'subj' ? 'person' : 'light');
 $('#poseBar').addEventListener('click', e => { const o = selObj && findObj(selObj.id); if (!o) return; if (e.target.closest('[data-rig]')) { poseK = selObj.k; openPane('person'); paneTab('person', 'pose'); return; }
   const x = e.target.closest('[data-expr]'); if (x) { if (x.dataset.expr === EXPR0) delete o.expr; else o.expr = x.dataset.expr; changed(true, true); return; }
   const b = e.target.closest('[data-pose]'); if (!b) return; takePose(selObj.k, o, b.dataset.pose); changed(true, true); });
-$('#oDel').onclick = () => { if (!selObj) return; if (selObj.kind === 'subj') { const k = selObj.k; selObj = null; toggleSub(k); syncBars(); return; } if (selObj.id === 'SUN') state.set.sun.on = false; else if (selObj.kind === 'prop') removePiece(selObj.id); else { const arr = shotLights(), i = arr.findIndex(o => o.id === selObj.id); if (i >= 0) arr.splice(i, 1); }
+$('#oDel').onclick = () => { if (!selObj) return; if (selObj.kind === 'subj') { const k = selObj.k; selObj = null; toggleSub(k); syncBars(); return; } if (selObj.id === 'SUN') state.set.sun.on = false; else if (selObj.kind === 'prop') { const n = removeChosen(); changed(true, true); syncBars(); if (n > 1) toast(`소품 ${n}개를 지웠어요`, { action: undo, label: '실행 취소' }); return; } else { const arr = shotLights(), i = arr.findIndex(o => o.id === selObj.id); if (i >= 0) arr.splice(i, 1); }
   selObj = null; changed(true, true); syncBars(); };
 let liteSel = null, litePose = false, liteWalk = false, liteExpr = false;
 $('#oPose').onclick = () => { litePose = !litePose; if (litePose) liteWalk = liteExpr = false; syncBars(); };
@@ -3670,16 +3671,18 @@ wcv.addEventListener('pointerdown', e => {
   if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], t = twoState(a, b); if (placing) cancelPlaceDrag(); wDrag = { t: 'two', d0: t.d, c0: t.c, a0: a, b0: b, v0: { ...viewer }, V: worldV, cam0: { ...cur().cam }, lock: null }; return; }
   if (ptrs.size > 2) return;
   if (tape.on && mode === 'top') { const g = groundHit(wLocal(e), worldV); if (g) { tape.a = g; tape.b = g; wDrag = { t: 'tape' }; renderWorld(); return; } }
-  { const p = wLocal(e), k = !placing && e.button === 0 && worldHandles.filter(h => h.t === 'pull' && h.hit(p) < 98).sort((a, b) => a.near(p) - b.near(p))[0]; if (k) { const base = { x: e.clientX, y: e.clientY }; wDrag = { ...startPull(k, p, worldV, base), down: base }; wcv.classList.add('grabbing'); return; } } // a knob comes before everything under it
+  const more = many.on || (e.shiftKey && chosen().length > 0); // pieces are being chosen together: a press looks for pieces, not for the knobs over them
+  { const p = wLocal(e), k = !placing && !more && e.button === 0 && worldHandles.filter(h => h.t === 'pull' && h.hit(p) < 98).sort((a, b) => a.near(p) - b.near(p))[0]; if (k) { const base = { x: e.clientX, y: e.clientY }; wDrag = { ...startPull(k, p, worldV, base), down: base }; wcv.classList.add('grabbing'); return; } } // a knob comes before everything under it
   if (build.on && e.button === 0 && !e.shiftKey) { const p = wLocal(e); build.hover = drawType() ? buildSnap(buildAt(p, worldV)) : null; wDrag = { t: 'build', p, base: { x: e.clientX, y: e.clientY }, down: { x: e.clientX, y: e.clientY }, v0: { ...viewer }, V: worldV }; renderWorld(); return; }
   if (placing && e.button !== 2 && !e.shiftKey) { placeRay(rayAt(wLocal(e), worldV)); wDrag = { t: 'place', down: { x: e.clientX, y: e.clientY }, V: worldV }; return; }
   const p = wLocal(e), s = cur();
-  let best = null, bd = 98; worldHandles.forEach(h => { const d = h.hit(p); if (d < bd) { bd = d; best = h; } });
+  const H = more ? worldHandles.filter(h => h.t === 'obj' || (h.t === 'manyrot' && !e.shiftKey)) : worldHandles;
+  let best = null, bd = 98; H.forEach(h => { const d = h.hit(p); if (d < bd) { bd = d; best = h; } });
   // bodies, the camera, props, lights and the facing knobs: the one nearest the press wins (the old ranking only breaks a dead heat),
   // so a knob lying over someone else's body no longer steals a press aimed at that body or at the camera
-  if (best && best.near) { let bn = 9; worldHandles.forEach(h => { if (!h.near || h.hit(p) >= 98) return; const n = h.near(p) + h.hit(p) * 0.002; if (n < bn) { bn = n; best = h; bd = h.hit(p); } }); }
+  if (best && best.near) { let bn = 9; H.forEach(h => { if (!h.near || h.hit(p) >= 98) return; const n = h.near(p) + h.hit(p) * 0.002; if (n < bn) { bn = n; best = h; bd = h.hit(p); } }); }
   // the camera's own mark, and its arrows and rings while it is picked, are drawn over everything: a person, a light or a knob behind them never takes the press
-  { const c = worldHandles.find(h => h.t === 'cam'), giz = camSel && worldHandles.filter(h => h.t === 'axis' || h.t === 'ring').map(h => ({ h, d: h.hit(p) })).filter(q => q.d < 98).sort((a, b) => a.d - b.d)[0];
+  { const c = H.find(h => h.t === 'cam'), giz = camSel && worldHandles.filter(h => h.t === 'axis' || h.t === 'ring').map(h => ({ h, d: h.hit(p) })).filter(q => q.d < 98).sort((a, b) => a.d - b.d)[0];
     if (best && (best.near || best.t === 'sun')) { if (c && c.dist(p) < c.core) { best = c; bd = 2; } else if (giz) { best = giz.h; bd = giz.d; } } }
   // top view: tapping another shot's numbered camera jumps to that shot (unless a handle of this shot is right there)
   if (mode === 'top' && (!best || bd > 12)) { const h = setupHits.find(q => Math.hypot(q.x - p.x, q.y - p.y) < 14 * pad()); if (h) { select(state.shots.findIndex(x => x.id === h.id)); return; } }
@@ -3707,8 +3710,8 @@ wcv.addEventListener('pointerdown', e => {
   else if (best && best.t === 'obj' && !best.sel) wDrag = { t: mode === 'top' ? 'pan' : 'orbit', tap: best.id, base, v0: { ...viewer }, V }; // a tap chooses the piece; a drag that starts on it turns the view
   else if (best && best.t === 'light') { const o = findObj(best.id), g = groundHit(p, V); selObj = { id: best.id, kind: 'light' }; syncSet();
     wDrag = { t: 'lightmove', id: best.id, V, off: g ? { x: o.x - g.x, z: o.z - g.z } : { x: 0, z: 0 } }; }
-  else if (best && best.t === 'obj') { const q = projW(V, gripOf(findObj(best.id))); selObj = { id: best.id, kind: 'prop' }; syncSet();
-    wDrag = { t: 'objmove', id: best.id, V, off: { x: p.x - q.x, y: p.y - q.y } }; } // the spot on it that was pressed stays under the pointer
+  else if (best && best.t === 'obj') { const o = party(findPiece(best.id)).lead, q = projW(V, gripOf(o)); wDrag = { t: 'objmove', id: o.id, hit: best.id, V, off: { x: p.x - q.x, y: p.y - q.y } }; } // the spot that was pressed stays under the pointer; of several one leads
+  else if (best && best.t === 'manyrot') wDrag = { t: 'manyrot', turn: turning(), V };
   else if (best && best.t === 'objrot') wDrag = { t: 'objrot', id: best.id, V };
   else if (best && best.t === 'sun') { selObj = { id: 'SUN', kind: 'light' }; syncSet(); wDrag = { t: 'sun', base, V, off: { x: best.off.x - p.x, y: best.off.y - p.y } }; }
   else wDrag = { t: (e.button === 2 || e.shiftKey || mode === 'top') ? 'pan' : 'orbit', base, v0: { ...viewer }, V };
@@ -3748,6 +3751,7 @@ wcv.addEventListener('pointermove', e => {
     else { let v = clamp(wDrag.cam0.roll + dth, -45, 45); if (Math.abs(v) < 1.5) v = 0; s.cam.roll = +v.toFixed(1); } }
   if (wDrag.t === 'lightmove') { const g = groundHit(p, wDrag.V), o = findObj(wDrag.id); if (g && o) { o.x = +(g.x + wDrag.off.x).toFixed(2); o.z = +(g.z + wDrag.off.z).toFixed(2); } }
   if (wDrag.t === 'objmove') dragPiece(wDrag, p);
+  if (wDrag.t === 'manyrot') { const T = wDrag.turn, g = planeHit(p, wDrag.V, 0); if (g) turnTo(T, Math.round((Math.atan2(g.x - T.mid.x, g.z - T.mid.z) / DEG - T.yaw) / 15) * 15); }
   if (wDrag.t === 'objrot') { const o = findPiece(wDrag.id), g = o && planeHit(p, wDrag.V, yOf(o)); if (g) { const y0 = o.yaw || 0, a = Math.atan2(g.x - o.x, g.z - o.z) / DEG, n = Math.round(((Math.round(a / 15) * 15) + 360) % 360); if (n !== y0) { turnPiece(o, n - y0); if (placeCheck(o, o.id)) turnPiece(o, y0 - n); } } }
   if (wDrag.t === 'subj') { const g = landAt(rayAt({ x: p.x - wDrag.off.x, y: p.y - wDrag.off.y }, wDrag.V), false, () => false), sb = s[wDrag.k], q = g && seatFor(s, wDrag.k, sb.pose, g.x, g.z, 0.35, true); if (q) sitOn(sb, q); else if (g) { sb.x = +g.x.toFixed(2); sb.z = +g.z.toFixed(2); delete sb.seat; const y = floorAt(sb.x, sb.z, g.y); if (y > 0.012) sb.y = +y.toFixed(3); else delete sb.y; } }
   if (wDrag.t === 'joint') { jointDrag(s, wDrag, p, e); changed(false); return; }
@@ -4453,7 +4457,7 @@ function addGrip(id) { const g = { id: 'G' + Date.now().toString(36), fx: id }; 
 // empty lists offer the way to add something
 document.addEventListener('click', e => { const g = e.target.closest('[data-goadd]'); if (g) paneTab(g.dataset.goadd, 'add'); });
 $('#lightList').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b && b.dataset.id.startsWith('T:')) { const o = shineOf(b.dataset.id.slice(2))[0]; if (o) { if (small()) openPane('set'); selObj = { id: o.id, kind: 'prop' }; syncSet(); syncBars(); renderWorld(); } } else if (b) { selObj = { id: b.dataset.id, kind: 'light' }; lightPage = b.dataset.id; syncSet(); syncBars(); renderWorld(); } });
-$('#propList').addEventListener('click', e => { const b = e.target.closest('button:not([data-goadd])'); if (b) { selObj = { id: b.dataset.id, kind: 'prop' }; syncSet(); syncBars(); renderWorld(); } });
+$('#propList').addEventListener('click', e => { const b = e.target.closest('button:not([data-goadd])'); if (b) { if (chosen().length && (many.on || e.shiftKey)) chooseToo(b.dataset.id); else chooseAll([b.dataset.id], false); syncSet(); syncBars(); renderWorld(); } });
 $('#roomSeg').innerHTML = [0, 3, 5, 10, 15, 20, 30].map(v => `<button data-py="${v}" aria-label="${v ? v + '평' : '방 없음, 야외'}">${v || '야외'}</button>`).join('');
 $('#ceilSeg').innerHTML = [2.4, 2.7, 3.0, 3.6, 4.5].map(v => `<button data-h="${v}">${v}m</button>`).join('');
 // the room changes size: what stands at a wall (a window, a sofa with its back to it) goes with that wall, and so does a light at it, behind it or in
@@ -4563,10 +4567,10 @@ let editLock = null; // the edit pane whose slider is being dragged is not rebui
     if (d.season) o.month = +d.season; if (d.wx) o.wx = d.wx;
     if (d.tod) setTod(state.set, { rise: 'dawn' }[d.tod] || d.tod);
     if (d.size) { const was = propDims(o); o.sx = o.sd = o.sh = +d.size; if (selObj.kind === 'prop') reseat(o, was); }
-    if (d.del) { const lt = selObj.kind === 'light'; if (lt) { const arr = shotLights(); arr.splice(arr.indexOf(o), 1); } else removePiece(o.id); selObj = null; changed(true, true);
+    if (d.del) { const lt = selObj.kind === 'light'; let n = 1; if (lt) { const arr = shotLights(); arr.splice(arr.indexOf(o), 1); } else n = removeChosen(); selObj = null; changed(true, true); if (n > 1) toast(`소품 ${n}개를 지웠어요`, { action: undo, label: '실행 취소' });
       if (lt) toast(isGrip(o) ? '그립을 삭제했어요' : '조명을 삭제했어요', { action: undo, label: '실행 취소' }); return; }
     if (d.diff) o.diff = d.diff; if (d.gobo) o.gobo = d.gobo; if (d.gel) o.gel = d.gel; if (d.gripfit) gripPlace(o); if (d.cmode) o.cmode = d.cmode; if (d.aim) aimLight(o, cur()); if (d.track !== undefined) { o.track = d.track || null; if (!o.track) { const L = lightCtx(cur()), li = L.lights.find(x => x.l === o); if (li) { o.pan = +(Math.atan2(li.D.x, li.D.z) / DEG).toFixed(1); o.tilt = +(Math.asin(li.D.y) / DEG).toFixed(1); } } }
-    if (d.surfg || d.fin || d.mat) return; /* the finishes have their own handler (surfWire) */ if (d.dup) { startPlace(o.type, null, o); return; } if (d.oneside) { build.key = o.fin || 'white'; build.g = (surfOf(build.key, true) || {}).g || '페인트'; selObj = null; syncSet(); buildToggle(true); buildTool('paint'); return; } if (d.rot) turnPiece(o, 90); if (d.flip) { if (o.flip) delete o.flip; else o.flip = 1; }
+    if (d.surfg || d.fin || d.mat) return; /* the finishes have their own handler (surfWire) */ if (d.dup) { startPlace(o.type, null, o); return; } if (d.whole) { const ids = wholeSet(o); chooseAll(ids, false); if (small()) openPane(null); syncSet(); syncBars(); renderWorld(); toast(`${ids.length}개를 함께 골랐어요 · 끌면 같이 움직여요`); return; } if (d.oneside) { build.key = o.fin || 'white'; build.g = (surfOf(build.key, true) || {}).g || '페인트'; selObj = null; syncSet(); buildToggle(true); buildTool('paint'); return; } if (d.rot) turnPiece(o, 90); if (d.flip) { if (o.flip) delete o.flip; else o.flip = 1; }
     if (d.snap) landOn(o, downAt(o), { skip: p => p.id === o.id });
     changed(true, true); });
 });
@@ -4662,12 +4666,13 @@ function syncSet() {
     $('#roomInfo').innerHTML = `${rm.py}평 · ${fmt(rm.side, 2)} × ${fmt(rm.side, 2)}m · 천장 ${rm.h}m · 창 ${L.nWin || 0}개` +
       (camIn ? '' : '<br><span class="warn-t">카메라가 방 밖에 있어요</span>') + (outL ? `<br><span class="warn-t">방 밖 조명 ${outL}개는 벽에 막혀요</span>` : ''); }
   else $('#roomInfo').innerHTML = ''; $('#roomInfo').hidden = !rm;
-  if (isPro()) putHTML($('#propList'), set.props.map(o => `<button data-id="${o.id}" aria-pressed="${!!selObj && selObj.id === o.id}"><span class="nm">${PROPS[o.type].name}</span><span>${fmt(o.x, 1)}, ${fmt(o.z, 1)} · ${o.yaw || 0}°</span></button>`).join('') || PROP_NONE);
+  const picks = chosen(), picked = new Set(picks.map(o => o.id));
+  if (isPro()) putHTML($('#propList'), set.props.map(o => `<button data-id="${o.id}" aria-pressed="${picked.has(o.id)}"><span class="nm">${PROPS[o.type].name}</span><span>${fmt(o.x, 1)}, ${fmt(o.z, 1)} · ${o.yaw || 0}°</span></button>`).join('') || PROP_NONE);
   else { const sig = set.props.map(o => o.id + o.type).join(); if ($('#propList').dataset.sig !== sig || !$('#propList').querySelector('.pthumb,.empty')) { $('#propList')._put = undefined; $('#propList').innerHTML = set.props.map(o => `<button data-id="${o.id}" aria-pressed="false"><i class="pthumb" data-thumb="${o.type}" aria-hidden="true"></i><span class="nm">${PROPS[o.type].name}</span></button>`).join('') || PROP_NONE; paintThumbs($('#propList')); $('#propList').dataset.sig = sig; }
-    $('#propList').querySelectorAll('button[data-id]').forEach(b => b.setAttribute('aria-pressed', !!selObj && selObj.id === b.dataset.id)); }
+    $('#propList').querySelectorAll('button[data-id]').forEach(b => b.setAttribute('aria-pressed', picked.has(b.dataset.id))); }
   $('#propPlaced').hidden = !set.props.length; $('#propPlaced b').textContent = set.props.length;
   const sp = selObj && selObj.kind === 'prop' && set.props.find(o => o.id === selObj.id);
-  if (editLock === '#propEdit') {} else if (sp) { putHTML($('#propEdit'), piecePage(sp, rm)); const L = pieceSurf(sp); if (L.length) surfBox($('#propEdit .surfbox'), L); }
+  if (editLock === '#propEdit') {} else if (sp) { const C = picks.length > 1; putHTML($('#propEdit'), C ? manyPage(picks) : piecePage(sp, rm)); const L = C ? manySurf(picks) : pieceSurf(sp); if (L.length) surfBox($('#propEdit .surfbox'), L); }
   else putHTML($('#propEdit'), '');
   document.querySelectorAll('.ptab').forEach(t => t.classList.toggle('editing', !!t.querySelector('.edit')));
   if (buildSeen()) syncBuild();
@@ -5478,7 +5483,7 @@ let tt, tEnd = 0, tLeft = 0, tHold = false; function toast(m, o = {}) { const t 
 // on a phone the toast stands low, near the thumb: 8 px above the open sheet (above the rail when the sheet fills the screen), above the move
 // pad in the monitor, else above the row of shots
 function toastPlace(t) { const d = $('#drawer'), app = $('.app'), at = q => { const e = $(q), r = e && e.offsetParent && e.getBoundingClientRect(); return r && r.height ? r.top : 0; };
-  const on = app && app.classList.contains('docked') && matchMedia('(any-pointer:coarse)').matches && d && !d.hidden && d.getBoundingClientRect().height > 0; let top = 0;
+  const on = app && app.classList.contains('docked') && d && !d.hidden && d.getBoundingClientRect().height > 0; let top = 0;
   if (on) { top = d.getBoundingClientRect().top; if (top < 120) top = at('.rail') || top; } else if (phone.matches && view === 'edit' && $('#startScreen').hidden) top = Math.min(...[mode === 'mon' && at('#movePad'), at('#placeBar'), at('#objBar'), at('#craneBar'), at('.shots') || at('.rail')].filter(Boolean)); if (!isFinite(top)) top = 0;
   t.classList.toggle('insheet', !!top); if (top) t.style.setProperty('--toast-b', Math.max(8, innerHeight - top + 8) + 'px'); }
 { const ro = new ResizeObserver(() => { const t = $('#toast'); if (t.classList.contains('on')) toastPlace(t); }); ['#objBar', '#placeBar', '#drawer'].forEach(q => ro.observe($(q))); } // a bar that is drawn after the message lifts it
@@ -5639,11 +5644,11 @@ new MutationObserver(reTheme).observe(document.documentElement, { attributes: tr
    or panel tab runs; nothing here is a new action. Groups fold, the palette narrows to icons, favourites are kept on the device. ---------- */
 // the inspector names what it shows: the camera when nothing is picked, else the picked light, person or object
 function inspTargetName() { try {
-  if (!selObj) return '카메라';
+  if (!selObj) return placing ? handName() : '카메라';
   if (selObj.id === 'SUN') return '햇빛';
   const o = findObj(selObj.id); if (!o) return '카메라';
   if (selObj.kind === 'subj') return '인물 ' + castLabel(selObj.k);
-  if (selObj.kind === 'prop') return (PROPS[o.type] && PROPS[o.type].name) || '소품';
+  if (selObj.kind === 'prop') return chosen().length > 1 ? `소품 ${chosen().length}개` : (PROPS[o.type] && PROPS[o.type].name) || '소품';
   if (selObj.kind === 'light') return lightLabel(o);
   return '고른 것'; } catch (e) { return '카메라'; } }
 function syncInspTarget() { const el = $('#inspTarget'), t = inspX && pane ? inspTitle() : inspTargetName(); if (inspX && pane && $('#drawerTitle').textContent !== t) $('#drawerTitle').textContent = t; if (el && el.textContent !== t) el.textContent = t; }
@@ -5668,6 +5673,7 @@ function palTools() {
     { id: 'cast', group: 'add', name: '인물', key: 'Y', icon: ic('<circle cx="12" cy="7" r="3"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>'), run: panel('person', 'cast') },
     { id: 'lightAdd', group: 'add', name: '조명 추가', key: 'L', icon: svgOf('#rail [data-pane="light"]'), run: panel('light', 'add') },
     { id: 'propAdd', group: 'add', name: '소품 추가', icon: svgOf('#rail [data-pane="set"]'), run: panel('set', 'add') },
+    { id: 'together', group: 'object', name: '함께 고르기', short: '함께', key: 'Shift+클릭', icon: svgOf('#oMore'), run: press('#oMore'), on: () => objSel() && !$('#oMore').hidden, why: '소품을 먼저 고르세요', active: () => many.on },
     { id: 'dup', group: 'object', name: '복제', icon: svgOf('#oDup'), run: press('#oDup'), on: () => objSel() && !$('#oDup').hidden, why: '물체를 먼저 고르세요' },
     { id: 'del', group: 'object', name: '삭제', key: 'Delete', icon: svgOf('#oDel'), run: press('#oDel'), on: () => objSel() && !$('#oDel').hidden, why: '물체를 먼저 고르세요' },
     { id: 'edit', group: 'object', name: '편집', icon: svgOf('#oEdit'), run: press('#oEdit'), on: () => objSel() && !$('#oEdit').hidden, why: '물체를 먼저 고르세요' },

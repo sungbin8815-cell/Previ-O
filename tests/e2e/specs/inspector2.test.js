@@ -179,7 +179,7 @@ test('a tap on a light or a person turns the open panel to it; a new light far o
   assert.equal(await p.evaluate(() => pane), 'person', 'tapping a person opens the person panel');
   const r = await p.evaluate(() => { const d0 = viewer.dist; const l = { id: 'Lfar', fx: shotLights()[0].fx, x: 9, y: 2, z: 7, track: null, dim: 50, pan: 0, tilt: -20 }; shotLights().push(l); topShow(l); return { d0 }; });
   // the view flies out; frames are slow in a headless browser, so wait for it to land
-  await p.waitForFunction(() => { const sz = wsz || sizeWorld(), k = Math.min(sz.W, sz.H) / Math.max(sz.W, sz.H * 0.8) * Math.tan(viewer.fov * DEG); return Math.max(Math.abs(9 - viewer.tx), Math.abs(7 - viewer.tz)) < viewer.dist * k; }, null, { timeout: 8000 }).catch(() => {});
+  await p.waitForFunction(() => { const sz = wsz || sizeWorld(), k = Math.min(sz.W, sz.H) / Math.max(sz.W, sz.H * 0.8) * Math.tan(viewer.fov * DEG); return Math.max(Math.abs(9 - viewer.tx), Math.abs(7 - viewer.tz)) < viewer.dist * k; }, null, { timeout: 30_000 }).catch(() => {});
   const after = await p.evaluate(() => { const sz = wsz || sizeWorld(), k = Math.min(sz.W, sz.H) / Math.max(sz.W, sz.H * 0.8) * Math.tan(viewer.fov * DEG); return { d: viewer.dist, inside: Math.max(Math.abs(9 - viewer.tx), Math.abs(7 - viewer.tz)) < viewer.dist * k }; });
   assert.ok(after.d > r.d0, 'the top view widens'); assert.equal(after.inside, true, 'the new light is in view');
   assert.deepEqual(errs, []);

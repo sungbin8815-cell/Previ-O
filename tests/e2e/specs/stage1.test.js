@@ -25,7 +25,7 @@ test('the menus split by what they do: ☰ the app, 내보내기 only results', 
   const { p, errs } = await start(DESK, true);
   await p.locator('.ax-host[data-for="exportBtn"] button').click(); await p.waitForTimeout(300);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#xMenu button')].filter(x => x.getBoundingClientRect().width).map(x => x.id)),
-    ['aiBtn', 'printBtn', 'techMenuBtn', 'shareLinkBtn', 'callBtn', 'copyBtn', 'csvBtn', 'expFileBtn', 'shareFileBtn'], 'what is used most stands first');
+    ['aiBtn', 'printBtn', 'techMenuBtn', 'shareLinkBtn', 'callBtn', 'setPlanBtn', 'copyBtn', 'csvBtn', 'expFileBtn', 'shareFileBtn'], 'what is used most stands first');
   await p.keyboard.press('Escape'); await p.mouse.click(700, 450); await p.waitForTimeout(200);
   await p.locator('.ax-host[data-for="appMenuBtn"] button').click(); await p.waitForTimeout(300);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#appMenu button')].filter(x => x.getBoundingClientRect().width).map(x => x.id || x.textContent.trim().slice(0, 5))),

@@ -19,10 +19,10 @@ test('인물 → 동작: the tool picks a person, a part and turns its joints on
   assert.equal(await p.evaluate(() => document.querySelectorAll('#poseBody .jdot').length), 6);
   await p.evaluate(() => document.querySelector('#poseBody .jdot[data-part="lR"]').click()); await p.waitForTimeout(200);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#poseBody input[data-jk]')].map(e => e.getAttribute('aria-label'))), ['왼다리 앞뒤로 들기', '왼다리 무릎 굽히기', '왼다리 옆으로 벌리기']);
-  const y0 = await p.evaluate(() => skeleton('B', cur().B).J.knR[1]);
+  const y0 = await p.evaluate(() => skeleton('B', cur().B).J.knR[1]), was = await p.evaluate(() => limbNow(cur().B, 'lR')); // the slider starts from the leg as it stands: the joints that are not touched stay where they are
   await p.evaluate(() => { const el = document.querySelector('#poseBody input[data-jk="0"]'); el.value = 80; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
   await p.waitForTimeout(300);
-  assert.deepEqual(await p.evaluate(() => cur().B.rig.lR), [80, 0, 0]);
+  const lR = await p.evaluate(() => cur().B.rig.lR); assert.equal(lR[0], 80); assert.deepEqual(lR.slice(1), was.slice(1).map(Math.round), 'the other joints of the leg stay'); assert.ok(lR.slice(1).every(v => Math.abs(v) < 15), 'a leg that stands is nearly straight');
   assert.ok(await p.evaluate(() => skeleton('B', cur().B).J.knR[1]) > y0 + 0.2, 'the knee comes up');
   // the upper body bends and the head follows the rings too
   await p.evaluate(() => document.querySelector('#poseBody .jdot[data-part="torso"]').click()); await p.waitForTimeout(200);

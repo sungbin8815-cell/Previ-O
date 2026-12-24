@@ -992,7 +992,7 @@ const POSE_MAP = { head: [50, 10], torso: [50, 33], aR: [80, 44], aL: [20, 44], 
 const limbPart = p => p[0] === 'a' || p[0] === 'l';
 const poseWho = () => { const s = cur(), keys = subjKeys(s); if (!keys.includes(poseK)) poseK = keys.includes('A') ? 'A' : keys[0]; return { s, k: poseK, o: s[poseK], c: castOf(poseK) }; };
 const posePartDone = (o, p) => !!(o.rig && (limbPart(p) ? o.rig[p] : POSE_PARTS[p].rows.some(([k]) => o.rig[k])));
-const rotObj = d => { const o = findObj(selObj.id); if (selObj.kind === 'subj') { o.face = Math.round((o.face + d / 2 + 360) % 360); changed(true, true); return; } if (!turnPiece(o, d)) return; const why = placeCheck(o, o.id); if (why) { turnPiece(o, -d); toast(`돌리면 ${why}`); return; } changed(true, true); syncBars(); };
+const rotObj = d => { const o = findObj(selObj.id); if (selObj.kind === 'subj') { o.face = Math.round((o.face + d / 2 + 360) % 360); changed(true, true); return; } if (chosen().length > 1) { const why = turnTo(turning(), d); if (why) toast(`돌리면 ${why}`); else changed(true, true); syncBars(); return; } if (!turnPiece(o, d)) return; const why = placeCheck(o, o.id); if (why) { turnPiece(o, -d); toast(`돌리면 ${why}`); return; } changed(true, true); syncBars(); };
 /* ---------- two-finger gestures: decide once whether it is a pinch or a same-direction drag, then stay with it ---------- */
 // pinch = viewer zoom only; vertical drag = camera dolly (or, if chosen in settings, moving the 3D view); twisting does nothing
 const GEST_LOCK = 14; // px before a two-finger gesture commits
@@ -1006,8 +1006,9 @@ const endW = e => { ptrs.delete(e.pointerId); if (!wDrag) return; const d = wDra
   if (d.t === 'pull') { if (d.moved) changed(true, true); else renderWorld(); return; }
   if (d.t === 'arm' && !d.moved) { craneToggle(); return; }
   if ((d.t === 'camtap' || d.t === 'camfree') && !d.moved) { camSel = !camSel; selObj = null; syncSet(); syncBars(); renderWorld(); return; }
-  if (d.tap && !d.moved) { selObj = { id: d.tap, kind: 'prop' }; camSel = false; syncSet(); followPane('set'); syncBars(); renderWorld(); return; }
-  if (d.t === 'orbit' && !d.moved && (camSel || selObj)) { camSel = false; selObj = null; syncSet(); syncBars(); }
+  if (d.tap && !d.moved) { if (chosen().length && (many.on || e.shiftKey)) chooseToo(d.tap); else chooseAll([d.tap], false); syncSet(); followPane('set'); syncBars(); renderWorld(); return; }
+  if (d.t === 'objmove' && !d.moved && (many.on || e.shiftKey)) { chooseToo(d.hit); syncSet(); }
+  if (d.t === 'orbit' && !d.moved && !many.on && (camSel || selObj)) { camSel = false; selObj = null; syncSet(); syncBars(); }
   if (d.t === 'subj' && !d.moved) { selObj = { id: 'SUBJ_' + d.k, kind: 'subj', k: d.k }; if (pane === 'person') poseK = d.k; syncSet(); }
   if (!d.moved && ['subj', 'objmove', 'lightmove'].includes(d.t)) followPane(d.t === 'subj' ? 'person' : d.t === 'lightmove' ? 'light' : 'set');
   if (d.t === 'objmove' && d.why && d.moved) toast(`${d.why} · 마지막으로 놓을 수 있던 자리에 두었어요`);
@@ -1254,7 +1255,7 @@ const CMD_SYN = [[/가상선/, '180도 180° 180 이매지너리 라인 액션�
   [/카메라 › 카메라/, '센서 바디 기종 알렉사 소니 레드'], [/렌즈/, '화각 밀리 mm 초점거리 줌 단렌즈 망원 광각 표준 확대 넓게 좁게'], [/샷 크기|렌즈 · 화면비/, '클로즈업 풀샷 풀 샷 와이드 미디엄 바스트 웨이스트 니 샷 cu ms fs ws 앵글 하이 로우 버즈아이 더치 높이 각도 크기'],
   [/초점/, '포커스 심도 흐림 아웃포커스 보케'], [/노출/, '조리개 iso 감도 셔터 nd 밝기 밝게 어둡게'], [/장비/, '삼각대 짐벌 지미집 달리 슬라이더 그립 드론 크레인 스테디캠'],
   [/조명/, '라이트 불 빛 밝기 밝게 어둡게 색 컬러'], [/시간|날씨/, '해 태양 햇빛 계절 낮 밤 저녁 아침 노을 구름 비 눈 밝게 어둡게'], [/세트 › (놓은 )?소품/, '가구 의자 책상 물건 배치'], [/세트 › 짓기|^짓기/, '벽 문 창문 바닥 천장 지붕 계단 난간 블록 그리기 만들기 세트 건축 스케치업 칠하기 페인트 도배'], [/세트 › 공간/, '방 크기 넓이 평 벽 색 천장 배경 야외 실내'], [/짓기/, '벽 바닥 블록 건물 문 창문'],
-  [/인물/, '배우 사람 캐릭터 등장인물 연기자 강아지 키 나이'], [/동작/, '자세 포즈 표정 앉기 서기 관절'], [/메모/, '대사 지문 노트 액션'], [/재생/, '애니매틱 플레이 영상 동영상 미리보기'], [/줄자/, '측정 거리 재기 길이'],
+  [/인물/, '배우 사람 캐릭터 등장인물 연기자 강아지 키 나이'], [/동작/, '자세 포즈 표정 앉기 서기 관절'], [/메모/, '대사 지문 노트 액션'], [/재생/, '애니매틱 플레이 영상 동영상 미리보기'], [/줄자/, '측정 거리 재기 길이'], [/함께 고르기/, '여러 개 여러개 다중 선택 그룹 묶기 묶음 한꺼번에 같이'], [/^복제/, '복사 붙여넣기 반복 배열 줄지어 같은 간격'],
   [/홈으로/, '처음 화면 프로젝트 목록 문의 새 프로젝트'], [/최신 버전/, '업데이트 새로고침']];
 const CMD_GROUPS = [['tool', '도구'], ['view', '보기'], ['shot', '샷'], ['export', '내보내기'], ['settings', '설정'], ['prop', '소품 놓기'], ['fx', '조명 놓기']];
 const PANE_NAME = { cam: '카메라', rig: '장비', light: '조명', set: '세트', person: '인물', shot: '샷' };

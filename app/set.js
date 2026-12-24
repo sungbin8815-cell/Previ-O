@@ -325,17 +325,17 @@ function lineUp(o, g, tol, { grid = GRID, walls = true, near = true, skip = () =
   o.x = +x.toFixed(3); o.z = +z.toFixed(3); return lines; }
 const setY = (o, y, of) => { if (y > 0.012) o.y = +y.toFixed(3); else delete o.y; if (of) o.of = of; else delete o.of; };
 // put a piece where the ray lands. Returns what is wrong with that ('' = nothing) and what it lined up with
-function landOn(o, R, { skip = () => false, turned = true, first = false } = {}) { const d = PROPS[o.type], dm = propDims(o), kind = landOf(o.type), G0 = planeAt(R, 0);
-  if (kind === 'open') { const q = holeOf(o), fits = W => W.half * 2 >= q.w - 0.02 && !(W.w && (skip(W.w) || W.w.type === 'flat')), win = OPENINGS[o.type].sill !== undefined; let h = wallHit(R, fits); const aim = h && win ? h.y : null; if (!h && G0) h = wallNear(G0, 0.8, fits);
+function landOn(o, R, { skip = () => false, turned = true, first = false, exact = false } = {}) { const d = PROPS[o.type], dm = propDims(o), kind = landOf(o.type), G0 = planeAt(R, 0);
+  if (kind === 'open') { const q = holeOf(o), fits = W => W.half * 2 >= q.w - 0.02 && !(W.w && (skip(W.w) || W.w.type === 'flat')), win = OPENINGS[o.type].sill !== undefined; let h = wallHit(R, fits); const aim = h && win ? h.y : null; if (!h && G0) h = wallNear(G0, exact ? 12 : 0.8, fits);
     if (!h) { if (!G0) return { why: '', lines: [] }; delete o.y; delete o.of; const G = v => Math.round(v / GRID) * GRID; o.x = +G(G0.x).toFixed(3); o.z = +G(G0.z).toFixed(3); return { why: '', lines: [] }; }
-    const W = h.W, lim = Math.max(0, W.half - q.w / 2 - (W.wi === undefined ? 0 : 0.01)), tol = tolAt(R, h.t || 6), lines = []; let u = clamp(Math.round(h.u / GRID) * GRID, -lim, lim);
+    const W = h.W, lim = Math.max(0, W.half - q.w / 2 - (W.wi === undefined ? 0 : 0.01)), tol = exact ? 0 : tolAt(R, h.t || 6), lines = []; let u = clamp(exact ? h.u : Math.round(h.u / GRID) * GRID, -lim, lim);
     // the middle of the wall, and the middles and edges of what is already in it
     const c = [[0, null]]; for (const p of openings()) { if (p === o || p.id === o.id || skip(p)) continue; const v = uvOf(W, p.x, p.z), w = holeOf(p).w; if (Math.abs(v.v) < 0.45 && Math.abs(v.u) < W.half) c.push([-v.u, p]); } let bd = tol; for (const [v, p] of c) { const e = Math.abs(h.u - v); if (e < bd && Math.abs(v) <= lim) { bd = e; u = v; if (p) lines.push([onWall(W, v, 0.02), { x: p.x, z: p.z }]); } }
     if (aim !== null) { const s = OPENINGS[o.type].sill, at = aim - W.y0 - q.h / 2, others = openings().filter(p => p.id !== o.id && OPENINGS[p.type].sill !== undefined && Math.abs(uvOf(W, p.x, p.z).v) < 0.45).map(p => holeOf(p)).flatMap(h => [h.y, h.y + h.h - q.h]), near = [s, ...others].sort((a, b) => Math.abs(a - at) - Math.abs(b - at))[0], v = clamp(Math.abs(at - near) < 0.22 ? near : Math.round(at / 0.05) * 0.05, 0.05, Math.max(0.05, W.h - q.h - 0.1)); if (Math.abs(v - s) < 0.001) delete o.sill; else o.sill = +v.toFixed(3); }
     const P = W.w ? onWall({ ...W, x: W.w.x, z: W.w.z }, u) : onWall(W, u, dm.d / 2); o.x = +P.x.toFixed(3); o.z = +P.z.toFixed(3); o.yaw = +(((Math.atan2(W.n.x, W.n.z) / DEG + (o.back ? 180 : 0)) % 360 + 360) % 360).toFixed(2); delete o.of; if (W.w && yOf(W.w)) o.y = yOf(W.w); else delete o.y; return { why: '', lines }; }
-  if (kind === 'wall') { let h = wallHit(R, W => !skip(W.w || {})), y = null; if (h) y = h.y - dm.h / 2; else if (G0) h = wallNear(G0, 2.5, W => !skip(W.w || {}));
+  if (kind === 'wall') { let h = wallHit(R, W => !skip(W.w || {})), y = null; if (h) y = h.y - dm.h / 2; else if (G0) h = wallNear(G0, exact ? 12 : 2.5, W => !skip(W.w || {}));
     if (!h) { if (G0) { o.x = +G0.x.toFixed(2); o.z = +G0.z.toFixed(2); } o.y = o.y ?? d.hy ?? 1.2; delete o.of; return { why: '벽에 거는 물건이에요', lines: [] }; }
-    const W = h.W, lim = Math.max(0, W.half - dm.w / 2), tol = tolAt(R, h.t || 6), lines = [], top = Math.max(0, W.h - dm.h), base = y === null ? (o.y ?? d.hy ?? 1.2) - W.y0 : y - W.y0; let u = clamp(Math.round(h.u / 0.01) * 0.01, -lim, lim), v = clamp(Math.round(base / 0.01) * 0.01, 0, top), eu = tol, ev = tol;
+    const W = h.W, lim = Math.max(0, W.half - dm.w / 2), tol = exact ? 0 : tolAt(R, h.t || 6), lines = [], top = Math.max(0, W.h - dm.h), base = y === null ? (o.y ?? d.hy ?? 1.2) - W.y0 : y - W.y0; let u = clamp(Math.round(h.u / 0.01) * 0.01, -lim, lim), v = clamp(Math.round(base / 0.01) * 0.01, 0, top), eu = tol, ev = tol;
     const on = state.set.props.filter(p => p.id !== o.id && !skip(p) && PROPS[p.type].on === 'wall' && Math.abs(uvOf(W, p.x, p.z).v) < 0.4 && Math.abs(uvOf(W, p.x, p.z).u) < W.half).map(p => ({ p, u: uvOf(W, p.x, p.z).u, e: propDims(p), y: yOf(p) - W.y0 }));
     for (const [c, p] of [[0], ...on.flatMap(q => [[q.u, q.p], [q.u + (q.e.w + dm.w) / 2, null], [q.u - (q.e.w + dm.w) / 2, null]])]) { const e = Math.abs(h.u - c); if (e < eu && Math.abs(c) <= lim) { eu = e; u = c; if (p) lines.push([onWall(W, c, 0.03), { x: p.x, z: p.z }]); } }
     if (y !== null) for (const c of [d.hy ?? 1.2, ...on.flatMap(q => [q.y + (q.e.h - dm.h) / 2, q.y, q.y + q.e.h - dm.h])]) { const e = Math.abs(base - c); if (e < ev && c >= 0 && c <= top) { ev = e; v = c; } }
@@ -372,7 +372,7 @@ function placeCheck(o, except) {
   const rm = roomInfo(), d = PROPS[o.type], fp = footprint(o), out = q => q.x < rm.x0 - 0.01 || q.x > rm.x1 + 0.01 || q.z < rm.z0 - 0.01 || q.z > rm.z1 + 0.01;
   if (rm && !(WALLED[o.type] && hostOf(o)) && fp.some(out) && !(o.type === 'cyc' && !footprint({ ...o, sx: Math.max(0.2, propDims(o).w - 0.1), sd: Math.max(0.2, propDims(o).d - 0.1) }).some(out))) return '방 밖으로 나가요';
   if (LIES(o.type) || d.free) return ''; // shapes may run into each other and into the furniture, like lines on a drawing
-  const b = boxOf(o), gone = p => p.id === except || p.id === o.id || p.id === o.of || p.of === o.id || placingAway(p.id);
+  const b = boxOf(o), gone = p => (except instanceof Set ? except.has(p.id) : p.id === except) || p.id === o.id || p.id === o.of || p.of === o.id || placingAway(p.id);
   for (const q of state.set.props) { const e = PROPS[q.type]; if (gone(q) || LIES(q.type) || q.type === 'ceil' || q.type === 'roof' || q.type === 'cyc' || (d.wall && e.wall) || (q.type === 'wall' && d.on)) continue;
     if (d.top && !e.top && !e.on && !e.free && !e.wall) continue; if (e.top && !d.top && q.of) continue; // a small thing may stand anywhere on, in or under the larger one
     const c = boxOf(q); if (b.y + b.h <= c.y + 0.012 || c.y + c.h <= b.y + 0.012 || pairs(o.type, q.type, SEATS, TABLES)) continue;
@@ -398,6 +398,46 @@ function guessed(o) { const h = o.of && findPiece(o.of), S = h && propSrc[h.type
 function modelCame(type) { let n = 0; for (const id of [...onGuess]) { const p = findPiece(id), h = p && p.of && findPiece(p.of); if (h && h.type !== type) continue; onGuess.delete(id); if (h) { settle(p); n++; } } if (n) save(); }
 // a piece changed its size: what stands on it keeps its place in proportion
 function reseat(o, was) { const d0 = PROPS[o.type], P = d0.free || !d0.w ? [] : sittersOf({ ...o, sx: was.w / d0.w, sd: was.d / d0.d, sh: was.h / d0.h }).map(v => ({ ...v, o })), a = was, b = propDims(o), c = Math.cos((o.yaw || 0) * DEG), s = Math.sin((o.yaw || 0) * DEG); for (const p of state.set.props) { if (p.of !== o.id) continue; const dx = p.x - o.x, dz = p.z - o.z, lx = (dx * c - dz * s) * b.w / a.w, lz = (dx * s + dz * c) * b.d / a.d, q = spotOf(p), n = { x: +(o.x + lx * c + lz * s).toFixed(3), z: +(o.z - lx * s + lz * c).toFixed(3) }, on = PROPS[p.type].on === 'wall', y = on ? yOf(p) : (topOf(o, n.x, n.z) ?? yOf(o) + (yOf(p) - yOf(o)) * b.h / a.h), R = ridersOf(p.id); Object.assign(p, n); if (!on) setY(p, y, o.id); for (const r of R) putAs(r, carried(r, q, spotOf(p))); } seatBack(P); }
+
+/* ---------- several pieces at once ---------- */
+// `many.ids` go along with the chosen piece for as long as that one stays chosen. many.on: 「함께 고르기」 is pressed, so a tap adds a piece or takes it out
+const many = { on: false, of: null, ids: [] };
+function manySync() { const a = selObj && selObj.kind === 'prop' ? selObj.id : null; if (a !== many.of) Object.assign(many, { on: false, of: a, ids: [] }); else if (many.ids.length) many.ids = many.ids.filter(findPiece); }
+// the chosen pieces, first the one that was chosen first
+function chosen() { const o = selObj && selObj.kind === 'prop' && findPiece(selObj.id); return !o ? [] : many.of === o.id ? [o, ...many.ids.map(findPiece).filter(Boolean)] : [o]; }
+function chooseAll(ids, on = many.on) { selObj = ids.length ? { id: ids[0], kind: 'prop' } : null; Object.assign(many, { on: on && ids.length > 0, of: ids[0] || null, ids: ids.slice(1) }); camSel = false; }
+// one more, or one less; the last one stays
+function chooseToo(id) { const L = chosen().map(o => o.id), i = L.indexOf(id); if (i < 0) L.push(id); else if (L.length > 1) L.splice(i, 1); chooseAll(L); }
+const stands = o => ['floor', 'top'].includes(landOf(o.type)); // on something, not in or on a wall or under a ceiling
+// what is moved, turned or copied together. lead: the one the pointer carries, was: the others as they lie now, roots: those of them that stand or hang by themselves, with what rides on each,
+// loose: what hangs on nothing, own: the ids of all, pick: the ids of the chosen ones
+function party(from, L = chosen()) { if (!L.includes(from)) L = [from]; const R = new Map(L.map(o => [o, ridersOf(o.id)])), ride = new Set([...R.values()].flat()), roots = L.filter(o => !ride.has(o)), mine = roots.find(o => o === from || R.get(o).includes(from)) || roots[0], lead = stands(mine) ? mine : roots.find(stands) || mine, all = [...new Set(L.flatMap(o => [o, ...R.get(o)]))].filter(o => o !== lead);
+  return { lead: { ...lead }, base: spotOf(lead), was: all.map(o => ({ ...o })), roots: roots.filter(o => o !== lead).map(o => [o.id, R.get(o).map(q => q.id)]), loose: new Set(roots.filter(o => landOf(o.type) === 'open' ? !hostOf(o) : landOf(o.type) === 'wall' && !hostWall(o)).map(o => o.id)), own: new Set([lead, ...all].map(o => o.id)), pick: L.map(o => o.id) }; }
+// the same again as new pieces
+function partyCopy(P) { const ids = new Map([...P.own].map(k => [k, pieceId()])), N = k => ids.get(k), re = p => ({ ...p, id: N(p.id), ...(p.of && ids.has(p.of) ? { of: N(p.of) } : {}) });
+  return { ...P, lead: re(P.lead), was: P.was.map(re), roots: P.roots.map(([k, R]) => [N(k), R.map(N)]), loose: new Set([...P.loose].map(N)), own: new Set(ids.values()), pick: P.pick.map(N) }; }
+// one that was carried along comes to rest: what hangs goes to its wall or its ceiling, what stands goes to what is under it. p: as it lay before. Returns what is wrong with that
+function restOne(q, p, P) { const k = landOf(q.type), skip = w => P.own.has(w.id), x = q.x, z = q.z, shape = PROPS[q.type].free; if (P.loose.has(q.id)) return '';
+  if (k === 'ceil') { hangUp(q); return ''; }
+  if (k === 'wall' || k === 'open') { const w = landOn(q, downAt(q), { skip, exact: true }).why, a = (q.yaw || 0) * DEG; return w || (Math.abs((q.x - x) * Math.cos(a) - (q.z - z) * Math.sin(a)) > 0.06 ? '벽 끝을 벗어나요' : ''); }
+  if (!p.of && (shape || yOf(p))) { setY(q, yOf(p), null); return ''; } // a shape, or a piece raised by hand, keeps its height
+  const t = landAt({ P: { x, y: Math.max(yOf(p), yOf(q)) + (shape || k === 'top' ? 0.05 : 0.65), z }, D: { x: 0, y: -1, z: 0 } }, k === 'top', skip); setY(q, t ? t.y : 0, t && t.y > 0.012 ? t.of : null); return ''; }
+// how all of them lie when the lead lies as `o`. why: what is wrong there ('' = nothing)
+function partyAt(P, o) { const b = spotOf(o), list = P.was.map(p => carried(p, P.base, b)); let why = '';
+  for (const [id, R] of P.roots) { const i = P.was.findIndex(p => p.id === id), q = list[i], a = spotOf(q); why = restOne(q, P.was[i], P) || placeCheck(q, P.own) || why; for (const r of R) { const s = list.find(p => p.id === r); putAs(s, carried(s, a, spotOf(q))); } }
+  return { list, why }; }
+const seatsIn = P => [...P.own].map(findPiece).flatMap(sittersOf);
+function lay(P, o, list, seats) { for (const p of [o, ...list]) putAs(findPiece(p.id), p); seatBack(seats); hangAll(); for (const k of [o.id, ...P.roots.map(r => r[0])]) guessed(findPiece(k)); }
+// the middle of pieces on the floor, and how far out they reach
+function midOf(L) { const P = L.flatMap(footprint), X = P.map(q => q.x), Z = P.map(q => q.z), x = (Math.min(...X) + Math.max(...X)) / 2, z = (Math.min(...Z) + Math.max(...Z)) / 2; return { x, z, r: Math.max(...P.map(q => Math.hypot(q.x - x, q.z - z))) }; }
+// the chosen ones turned about their middle by deg, counted from how they lay when `t` was made
+function turning(L = chosen()) { const P = party(L[0], L), c = midOf(L), G = v => +(Math.round(v / GRID) * GRID).toFixed(3), m = many.mid; if (!m || Math.hypot(m.x - c.x, m.z - c.z) > 0.04) many.mid = { x: G(c.x), z: G(c.z) }; return { P, mid: many.mid, yaw: L[0].yaw || 0, seats: seatsIn(P) }; }
+function turnTo(t, deg) { const P = t.P, m = { x: t.mid.x, z: t.mid.z }, o = carried(P.lead, { ...m, yaw: 0 }, { ...m, yaw: deg }), w = restOne(o, P.lead, P) || placeCheck(o, P.own), q = partyAt(P, o), why = w || q.why; if (!why) lay(P, o, q.list, t.seats); return why; }
+function removeChosen() { const L = chosen(); for (const o of L) if (findPiece(o.id)) removePiece(o.id); hangAll(); selObj = null; return L.length; }
+// the last copy once more, as far from it as that one is from the piece before (a row of chairs, a ring of lamps)
+function sameAgain(T, pick, n) { const L = pick.map(findPiece).filter(Boolean); if (!L.length || placing) return; const G = partyCopy(party(L[0], L)), o = carried(G.lead, T.a, T.b), w = restOne(o, G.lead, G) || placeCheck(o, G.own), q = partyAt(G, o), why = w || q.why; if (why) { toast(`${why} · 더 놓지 않았어요`); return; }
+  state.set.props.push(o, ...q.list); hangAll(); [o.id, ...G.roots.map(r => r[0])].forEach(k => guessed(findPiece(k))); chooseAll(G.pick, false); changed(true, true); syncBars(); offerAgain(T, G.pick, n + 1); }
+const offerAgain = (T, pick, n) => toast(n > 1 ? `${n}개 복제했어요` : '복제했어요', { label: '같은 간격으로 더', action: () => sameAgain(T, pick, n) });
 
 /* ---------- sitting down ---------- */
 const inCar = pose => !!(POSES[pose] && POSES[pose].car), sitsDown = pose => pose === 'sit' || inCar(pose);
@@ -526,25 +566,24 @@ function ghostGL() { const g = gl.parts.ghost, L = placing ? [placing.o, ...(pla
 const pieceId = () => 'P' + Date.now().toString(36) + (pieceId.n = (pieceId.n || 0) + 1).toString(36);
 // where on itself a piece is held: its foot, or its middle when it hangs or is set into a wall
 const gripOf = o => { const k = landOf(o.type), b = boxOf(o); return k === 'floor' || k === 'top' ? { x: o.x, y: yOf(o), z: o.z } : { x: b.x, y: b.y + b.h / 2, z: b.z }; };
-function startPlace(type, src, copy) {
+function startPlace(type, src, copy) { const P = src || copy ? party(src || copy) : null, G = copy ? partyCopy(P) : P;
   const tab = build.tool === 'open' && !src && !copy && buildSeen(); if (mode === 'mon') setMode('3d'); if (!tab) { if (small()) openPane(null); if (build.on || build.tool !== 'pick') buildTool('pick'); }
-  const s = cur(), a = s.A.face * DEG, from = src || copy; let o, r0 = from ? ridersOf(from.id).map(p => ({ ...p })) : [];
-  if (src) o = { ...src }; else if (copy) { o = { ...copy, id: pieceId() }; const ids = { [copy.id]: o.id }; r0.forEach(p => { ids[p.id] = pieceId(); }); r0 = r0.map(p => ({ ...p, id: ids[p.id], ...(p.of && ids[p.of] ? { of: ids[p.of] } : {}) })); }
-  else o = { id: pieceId(), type, x: s.A.x + Math.sin(a) * 1.6, z: s.A.z + Math.cos(a) * 1.6, yaw: Math.round(((s.A.face + 180) % 360) / 90) * 90 % 360, ...(PROPS[type].wall ? { fin: 'white' } : {}), ...(litNew(type) === undefined ? {} : { lit: litNew(type) }) };
-  placing = { o, src: src ? src.id : null, r0, base: spotOf(o), riders: [] }; selObj = null; const at = (x, z) => putAt(downAt({ x, z }));
-  if (src) { placing.riders = r0; placing.why = placeCheck(o, src.id); } // it stays where it is until it is told where to go
-  else { const c = copy && propDims(copy), g = copy && ['open', 'wall'].includes(landOf(o.type)) ? wallAxis(copy) : null; if (g) at(o.x + g.x * (c.w + 0.15), o.z + g.z * (c.w + 0.15)); else at(o.x + (copy ? 0.5 : 0), o.z + (copy ? 0.5 : 0));
+  const s = cur(), a = s.A.face * DEG, o = G ? { ...G.lead } : { id: pieceId(), type, x: s.A.x + Math.sin(a) * 1.6, z: s.A.z + Math.cos(a) * 1.6, yaw: Math.round(((s.A.face + 180) % 360) / 90) * 90 % 360, ...(PROPS[type].wall ? { fin: 'white' } : {}), ...(litNew(type) === undefined ? {} : { lit: litNew(type) }) };
+  placing = { o, src: src ? o.id : null, P: G || party(o, [o]), from: copy ? P.base : null, riders: [] }; selObj = null; const at = (x, z) => putAt(downAt({ x, z }));
+  if (src) { placing.riders = G.was; placing.why = placeCheck(o, G.own); } // it stays where it is until it is told where to go
+  else { const c = copy && propDims(o), g = copy && ['open', 'wall'].includes(landOf(o.type)) ? wallAxis(P.lead) : null; if (g) at(o.x + g.x * (c.w + 0.15), o.z + g.z * (c.w + 0.15)); else at(o.x + (copy ? 0.5 : 0), o.z + (copy ? 0.5 : 0));
     for (let r = 0.5; r < 6 && placing.why; r += 0.5) for (let k = 0; k < 8 && placing.why; k++) at(s.A.x + Math.sin(k * Math.PI / 4) * r, s.A.z + Math.cos(k * Math.PI / 4) * r); }
   syncSet(); syncBars(); renderWorld(); }
-function putAt(R) { const P = placing, r = landOn(P.o, R, { skip: p => placingAway(p.id), turned: !!P.src || !!P.turned, first: !P.src }); P.riders = P.r0.map(p => carried(p, P.base, spotOf(P.o))); P.lines = r.lines; P.why = r.why || placeCheck(P.o, P.src); }
+function putAt(R) { const P = placing, r = landOn(P.o, R, { skip: p => placingAway(p.id), turned: !!P.src || !!P.turned || !!P.from, first: !P.src }), q = partyAt(P.P, P.o); P.riders = q.list; P.lines = r.lines; P.why = r.why || placeCheck(P.o, P.P.own) || q.why; }
 // g: a spot of the plan; placeRay: a ray from the eye through the pointer
 function movePlace(g) { if (placing && g) placeRay(downAt(g)); }
 function placeRay(R) { if (!placing || !R) return; putAt(R); syncBars(); renderWorld(); }
 // a door or a window turns to the wall's other side; what hangs on a wall does not turn
-function rotPlace(d) { if (!placing) return; const o = placing.o, k = landOf(o.type); if (k === 'wall') return; if (k === 'open' && hostOf(o)) { if (o.back) delete o.back; else o.back = 1; o.yaw = ((o.yaw || 0) + 180) % 360; } else o.yaw = ((o.yaw || 0) + d + 360) % 360; placing.turned = true; placing.riders = placing.r0.map(p => carried(p, placing.base, spotOf(o))); placing.why = placeCheck(o, placing.src); syncBars(); renderWorld(); }
+function rotPlace(d) { if (!placing) return; const o = placing.o, k = landOf(o.type); if (k === 'wall') return; if (k === 'open' && hostOf(o)) { if (o.back) delete o.back; else o.back = 1; o.yaw = ((o.yaw || 0) + 180) % 360; } else o.yaw = ((o.yaw || 0) + d + 360) % 360; placing.turned = true; const q = partyAt(placing.P, o); placing.riders = q.list; placing.why = placeCheck(o, placing.P.own) || q.why; syncBars(); renderWorld(); }
 function confirmPlace() { if (!placing) return; if (placing.why) { toast(`${placing.why} · 다른 곳을 골라 주세요`); if (navigator.vibrate) navigator.vibrate(30); return; }
-  const { o, src, riders } = placing, L = state.set.props; placing = null; if (src) for (const p of [o, ...riders]) { const q = findPiece(p.id), P = q ? sittersOf(q) : []; if (q) { putAs(q, p); if (p.back) q.back = 1; else delete q.back; } seatBack(P); } else L.push(o, ...riders); guessed(src ? findPiece(o.id) : o);
-  if (build.tool === 'open') build.id = o.id; else selObj = { id: o.id, kind: 'prop' }; if (navigator.vibrate) navigator.vibrate(12); changed(true, true); syncBars(); }
+  const { o, src, riders, P: G, from } = placing, L = state.set.props; placing = null; if (src) for (const p of [o, ...riders]) { const q = findPiece(p.id), P = q ? sittersOf(q) : []; if (q) { putAs(q, p); if (p.back) q.back = 1; else delete q.back; } seatBack(P); } else L.push(o, ...riders); hangAll(); [o.id, ...G.roots.map(r => r[0])].forEach(k => guessed(findPiece(k)));
+  if (build.tool === 'open') build.id = o.id; else chooseAll(G.pick, false); if (navigator.vibrate) navigator.vibrate(12); changed(true, true); syncBars(); if (from) offerAgain({ a: from, b: spotOf(o) }, G.pick, 1); }
+const handName = () => placing.P.pick.length > 1 ? `소품 ${placing.P.pick.length}개` : PROPS[placing.o.type].name; // what is in hand
 function cancelPlace() { placing = null; syncBars(); changed(false, true); }
 // the chosen piece turned by d degrees, with what stands on it
 function turnPiece(o, d) { const k = landOf(o.type), R = ridersOf(o.id), P = [o, ...R].flatMap(sittersOf), a = spotOf(o); if (k === 'wall') return false; if (k === 'open' && hostOf(o)) { if (o.back) delete o.back; else o.back = 1; o.yaw = ((o.yaw || 0) + 180) % 360; return true; } o.yaw = +((((o.yaw || 0) + d) % 360 + 360) % 360).toFixed(1); for (const r of R) putAs(r, carried(r, a, spotOf(o))); seatBack(P); return true; }
@@ -572,16 +611,18 @@ function selTag(ctx, p, t) { ctx.save(); ctx.font = '600 12px "Archivo Narrow", 
 // what a press on the picture can take hold of: the pieces themselves, and the turning knob in front of the chosen one.
 // Walls, floors, rugs, windows and doors fill the picture, so they answer only while the set panel is open (or once chosen)
 const propBack = t => t === 'rug' || !!PROPS[t].flat || !!PROPS[t].wall || CUTS.has(t);
-function pieceHandles(ctx, toC, scr, k) { const open = paneOn('set'), V = worldV; if (build.on) return;
-  state.set.props.forEach(o => { const sel = selObj && selObj.id === o.id; if (!sel && !open && propBack(o.type)) return; const b = boxOf(o), q = toC({ x: b.x, y: b.y + b.h, z: b.z }), p = q.z > 0.1 ? scr(q) : null, at = m => p && Math.hypot(m.x - p.x, m.y - p.y) < 14 * k ? 0.5 : rayBox(m, V, o);
+function pieceHandles(ctx, toC, scr, k) { const C = chosen(), open = paneOn('set') || (many.on && C.length && propBack(C[0].type)), V = worldV; if (build.on) return;
+  state.set.props.forEach(o => { const sel = C.includes(o); if (!sel && !open && propBack(o.type)) return; const b = boxOf(o), q = toC({ x: b.x, y: b.y + b.h, z: b.z }), p = q.z > 0.1 ? scr(q) : null, at = m => p && Math.hypot(m.x - p.x, m.y - p.y) < 14 * k ? 0.5 : rayBox(m, V, o);
     worldHandles.push({ t: 'obj', id: o.id, sel, x: p ? p.x : -1, y: p ? p.y : -1, hit: m => at(m) < 1e6 ? 2 : 99, near: m => 1.2 + Math.min(6, at(m) * 0.02) });
-    if (!sel) return; drawSelBox(ctx, toC, scr, o); drawPulls(ctx, toC, scr, k, o); if ((['wall', 'open'].includes(landOf(o.type)) && (hostOf(o) || PROPS[o.type].on)) || (o.type === 'wall' && jointsOf(o).length)) return; // what hangs in a wall, and a wall joined to others, does not turn by itself
+    if (!sel) return; drawSelBox(ctx, toC, scr, o); if (C.length > 1) return; drawPulls(ctx, toC, scr, k, o); if ((['wall', 'open'].includes(landOf(o.type)) && (hostOf(o) || PROPS[o.type].on)) || (o.type === 'wall' && jointsOf(o).length)) return; // what hangs in a wall, and a wall joined to others, does not turn by itself
     const th = (o.yaw || 0) * DEG, y = b.y + 0.02, far = b.d / 2 + (PROPS[o.type].top ? 0.3 : 0.6), rq = toC({ x: o.x + Math.sin(th) * far, y, z: o.z + Math.cos(th) * far }), cq = toC({ x: o.x + Math.sin(th) * b.d / 2, y, z: o.z + Math.cos(th) * b.d / 2 });
     if (rq.z > 0.1 && cq.z > 0.1) { const rp = scr(rq), cp = scr(cq); selStroke(ctx, () => { ctx.moveTo(cp.x, cp.y); ctx.lineTo(rp.x, rp.y); }, 1); selKnob(ctx, rp);
-      worldHandles.push({ t: 'objrot', id: o.id, hit: m => Math.hypot(m.x - rp.x, m.y - rp.y) < 12 * k ? 0 : 99, near: m => Math.hypot(m.x - rp.x, m.y - rp.y) / (12 * k) }); } }); }
+      worldHandles.push({ t: 'objrot', id: o.id, hit: m => Math.hypot(m.x - rp.x, m.y - rp.y) < 12 * k ? 0 : 99, near: m => Math.hypot(m.x - rp.x, m.y - rp.y) / (12 * k) }); } });
+  if (C.length > 1 && C.some(stands)) { const m = midOf(C), th = (C[0].yaw || 0) * DEG, R = m.r + 0.4, cq = toC({ x: m.x, y: 0.02, z: m.z }), rq = toC({ x: m.x + Math.sin(th) * R, y: 0.02, z: m.z + Math.cos(th) * R }); // one knob turns them all about their middle
+    if (rq.z > 0.1 && cq.z > 0.1) { const rp = scr(rq), cp = scr(cq); selStroke(ctx, () => { ctx.moveTo(cp.x, cp.y); ctx.lineTo(rp.x, rp.y); }, 1); selKnob(ctx, rp); worldHandles.push({ t: 'manyrot', hit: m => Math.hypot(m.x - rp.x, m.y - rp.y) < 12 * k ? 0 : 99, near: m => Math.hypot(m.x - rp.x, m.y - rp.y) / (12 * k) }); } } }
 // carrying the chosen piece: d = the drag, p = the pointer. What goes with it is taken from how it lay when the drag began
-function dragPiece(d, p) { const o = findPiece(d.id); if (!o) return; if (!d.r0) { const R = ridersOf(o.id); d.r0 = R.map(q => ({ ...q })); d.base0 = spotOf(o); d.p0 = [o, ...R].flatMap(sittersOf); } const c = { ...o }, own = new Set([o.id, ...d.r0.map(q => q.id)]), r = landOn(c, rayAt({ x: p.x - d.off.x, y: p.y - d.off.y }, d.V), { skip: q => own.has(q.id) });
-  d.ghost = c; d.lines = r.lines; d.why = r.why || placeCheck(c, o.id); if (d.why) return; putAs(o, c); for (const q of d.r0) putAs(findPiece(q.id), carried(q, d.base0, spotOf(o))); seatBack(d.p0); guessed(o); }
+function dragPiece(d, p) { const o = findPiece(d.id); if (!o) return; if (!d.P) { d.P = party(o); d.seats = seatsIn(d.P); } const c = { ...o }, r = landOn(c, rayAt({ x: p.x - d.off.x, y: p.y - d.off.y }, d.V), { skip: q => d.P.own.has(q.id) }), q = partyAt(d.P, c);
+  d.ghost = c; d.lines = r.lines; d.why = r.why || placeCheck(c, d.P.own) || q.why; if (!d.why) lay(d.P, c, q.list, d.seats); }
 
 /* ---------- the set on paper and in the file ---------- */
 // the set in the crew's plan: walls solid with their real openings (a window with its glass, a door with its leaf and swing), furniture, platforms, what hangs above dashed
