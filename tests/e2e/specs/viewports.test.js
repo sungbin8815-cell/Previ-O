@@ -239,6 +239,20 @@ test('turning the 3D pane does not redraw the other panes', { timeout: 180_000 }
   assert.equal(await p.evaluate(() => window.__vpDraws || 0), d0);
 });
 
+test('what the open panel adds to the pictures comes and goes in the views beside the active one too: the sun, the focus planes, the wall lengths', { timeout: 180_000 }, async () => {
+  const { p, errs } = await three();
+  await p.evaluate(() => { startSt.off = true; startSave(); startRender(); state.set.props.push({ id: 91, type: 'wall', x: 1.1, z: -1.6, yaw: 0, w: 1.6, h: 2.7, d: 0.12, y: 0 }); changed(true, true); openPane('person'); });
+  const pic = () => p.evaluate(() => { const c = VP.panes[1].el.querySelector('canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) | 0; return h; });
+  const until = async (ok, say) => { for (let i = 0; i < 60; i++) { await p.waitForTimeout(200); if (ok(await pic())) return; } assert.fail(say); };
+  let none = 0, k = 0; for (let i = 0; i < 60 && k < 5; i++) { await p.waitForTimeout(250); const h = await pic(); k = h === none ? k + 1 : 0; none = h; } // the wall and its shadow are there
+  for (const act of ['3d', 'mon']) { await p.evaluate(m => setMode(m), act); await p.waitForTimeout(500);
+    await p.evaluate(() => openPane('light')); await until(h => h !== none, `${act} in hand, light panel open: the sun stands in the top view`); await p.evaluate(() => openPane('person')); await until(h => h === none, `${act} in hand, light panel left: the sun is gone`);
+    await p.evaluate(() => { openPane('cam'); camValue('focus'); }); await until(h => h !== none, `${act} in hand, focus open: its planes`); await p.evaluate(() => camValue('lens')); await until(h => h === none, `${act} in hand, focus left: no planes`);
+    await p.evaluate(() => openPane('set')); const h = p.locator('.psh[data-sec="set:build"]'); if (await h.getAttribute('aria-expanded') === 'true') { await h.click(); await until(x => x === none, `${act} in hand, building folded: no lengths`); }
+    await h.click(); await until(x => x !== none, `${act} in hand, building open: the wall tells its length`); await h.click(); await until(x => x === none, `${act} in hand, building folded again: no lengths`); }
+  assert.deepEqual(errs, []);
+});
+
 test('a hidden 3D pane is not drawn and gets its framing at its real size', { timeout: 180_000 }, async () => {
   const { p } = await three();
   const w0 = await p.evaluate(() => $('#world').width);
@@ -257,8 +271,18 @@ test('the hidden PiP is not drawn while a camera pane is on screen', { timeout: 
   assert.equal(n, 7);
 });
 
-test('the compass and its N lie clear of the view switch: one view on a computer, and a phone', { timeout: 180_000 }, async () => {
-  for (const opts of [{ viewport: { width: 1280, height: 800 } }, { device: 'iPhone 13' }]) { const { b, p, errs } = await open(opts); after(() => b.close()); await blank(p, true); await hideCoach(p); await p.evaluate(() => { if (vpRoom()) setVp('1'); }); await p.waitForTimeout(500);
-    const r = await p.evaluate(() => ({ sw: Math.max(...[...document.querySelectorAll('.ov-tl .astryx-segmented-control-item')].map(e => e.getBoundingClientRect().bottom)) - $('#world').getBoundingClientRect().top, n: COMPASS.y - 27 - 6 }));
-    assert.ok(r.sw > 20 && r.n >= r.sw + 2, JSON.stringify([opts, r])); assert.deepEqual(errs, []); }
+test('the compass: under the view switch on a computer; on a phone in the lower left corner of what is seen, off the face and under no button, with a sheet or without', { timeout: 180_000 }, async () => {
+  const c = await open({ viewport: { width: 1280, height: 800 } }); after(() => c.b.close()); await blank(c.p, true); await hideCoach(c.p); await c.p.evaluate(() => { if (vpRoom()) setVp('1'); }); await c.p.waitForTimeout(500);
+  const r = await c.p.evaluate(() => ({ sw: Math.max(...[...document.querySelectorAll('.ov-tl .astryx-segmented-control-item')].map(e => e.getBoundingClientRect().bottom)) - $('#world').getBoundingClientRect().top, n: compassAt().y - 27 - 6 }));
+  assert.ok(r.sw > 20 && r.n >= r.sw + 2, JSON.stringify(r)); assert.deepEqual(c.errs, []);
+  const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, true); await p.evaluate(() => { startSt.off = true; startSave(); startRender(); });
+  const see = async (name, f, mode = '3d') => { await p.evaluate(f); await p.waitForTimeout(700); // the sheet has come to rest and the picture with it
+    await p.waitForFunction(() => { const d = $('#drawer'), w = $('#world').getBoundingClientRect(), e = d.hidden ? w.bottom : Math.min(w.bottom, d.getBoundingClientRect().top); return Math.abs(worldV.cy * 2 - (e - w.top)) < 2; }, null, { timeout: 30_000 }); await p.waitForTimeout(700);
+    const q = await p.evaluate(() => { renderWorld(); const w = $('#world').getBoundingClientRect(), k = compassAt(), s = cur(), pt = (x, y, z) => { const a = projW(worldV, { x, y, z }); return [Math.round(a.x), Math.round(a.y)]; }, t = document.elementFromPoint(w.left + k.x, w.top + k.y); return { k, W: worldV.W, low: worldV.cy * 2, on: sunSeen().compass, by: t && (t.id || t.className), head: pt(s.A.x, headY(s, s.A), s.A.z), cam: pt(s.cam.x, s.cam.y, s.cam.z), man: pt(s.A.x, 0, s.A.z) }; });
+    const say = name + ' ' + JSON.stringify(q); assert.ok(q.on, say); assert.equal(q.by, 'world', say); assert.ok(q.k.x === 34 && q.k.y - 33 > q.low / 2 && q.k.y + 33 <= q.low, say); if (mode === '3d') assert.ok(Math.hypot(q.head[0] - q.k.x, q.head[1] - q.k.y) > 45, say);
+    else for (const a of [q.cam, q.man]) assert.ok(a[0] > 20 && a[0] < q.W - 20 && a[1] > 48 && a[1] < q.low - 16, say); };
+  await see('no sheet', () => openPane(null)); await see('light', () => openPane('light')); await see('focus', () => { openPane('cam'); camValue('focus'); });
+  await see('a person in hand', () => { openPane(null); selObj = { id: 'SUBJ_A', kind: 'subj', k: 'A' }; syncBars(); renderAll(); }); await p.evaluate(() => { selObj = null; syncBars(); });
+  // the plan from above: the camera and the person stand in what is seen, below the row of buttons, also over a sheet that opens later
+  await see('from above', () => setMode('top'), 'top'); await see('from above, light', () => openPane('light'), 'top'); await see('from above, set', () => openPane('set'), 'top'); assert.deepEqual(errs, []);
 });

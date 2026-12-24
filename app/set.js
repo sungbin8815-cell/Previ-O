@@ -646,8 +646,19 @@ function startPlace(type, src, copy) { const P = src || copy ? party(src || copy
   placing = { o, src: src ? o.id : null, P: G || party(o, [o]), from: copy ? P.base : null, riders: [] }; selObj = null; const at = (x, z) => putAt(downAt({ x, z }));
   if (src) { placing.riders = G.was; placing.why = placeCheck(o, G.own); } // it stays where it is until it is told where to go
   else { const c = copy && propDims(o), g = copy && ['open', 'wall'].includes(landOf(o.type)) ? wallAxis(P.lead) : null; if (g) at(o.x + g.x * (c.w + 0.15), o.z + g.z * (c.w + 0.15)); else at(o.x + (copy ? 0.5 : 0), o.z + (copy ? 0.5 : 0));
-    for (let r = 0.5; r < 6 && placing.why; r += 0.5) for (let k = 0; k < 8 && placing.why; k++) at(s.A.x + Math.sin(k * Math.PI / 4) * r, s.A.z + Math.cos(k * Math.PI / 4) * r); }
-  syncSet(); syncBars(); renderWorld(); }
+    for (let r = 0.5; r < 6 && placing.why; r += 0.5) for (let k = 0; k < 8 && placing.why; k++) at(s.A.x + Math.sin(k * Math.PI / 4) * r, s.A.z + Math.cos(k * Math.PI / 4) * r);
+    if (!copy && !placing.why && !inSight(o)) startInSight(o); }
+  syncSet(); syncBars(); renderWorld(); if (!src && mode === '3d' && !placing.why && !inSight(o)) stepBackFor(o); }
+const viewNow = () => { const q = $('#world').parentElement; return viewerBasis(Math.max(50, q.clientWidth), Math.max(50, q.clientHeight)); }; // the view as it stands, also before its next drawing
+function inSight(o) { const V = viewNow(), b = boxOf(o), w = { x: b.x, y: b.y + b.h / 2, z: b.z }, q = projW(V, w); return dot(sub3(w, V.P), V.f) > 0.3 && q.x > 24 && q.x < V.W - 24 && q.y > (phone.matches ? 60 : 24) && q.y < V.cy * 2 - 12; }
+// a new piece starts where it can be seen (a wall lamp would begin on the wall nearest to person A, behind the eye): the wall or the floor in the middle of the picture, else round it
+function startInSight(o) { const was = { ...o }, V = viewNow(); for (const y of [0.5, 0.36, 0.64]) for (const x of [0.5, 0.35, 0.65, 0.2, 0.8]) { putAt(rayAt({ x: V.W * x, y: V.cy * 2 * y }, V)); if (!placing.why && inSight(o)) return; }
+  for (const k of Object.keys(o)) delete o[k]; Object.assign(o, was); putAt(downAt(was)); }
+// what hangs under a ceiling is above the edge of the picture when one looks down at the people on a wide screen: the view goes back, and lower, only as far as the piece needs to be in it with them
+function stepBackFor(o) { const b = boxOf(o), s = cur(), was = { ...viewer }, { W, H } = viewNow(), foot = phone.matches ? $('#placeBar').offsetHeight : 0, P = [[b.y, b.x, b.z], [b.y + b.h, b.x, b.z], ...subjKeys(s).flatMap(k => [0.5, 1.5].map(y => [footY(s[k]) + y, s[k].x, s[k].z]))]; let to = null;
+  for (const el of [was.el, (was.el + 6) / 2, 6]) for (let d = was.dist, hit = false; !hit && d < Math.min(was.dist * 3, to ? to.dist : 1e9); d *= 1.05) for (const ty of [was.ty, was.ty + 0.4, was.ty + 0.8]) { Object.assign(viewer, was, { el, dist: d, ty }); const V = viewNow();
+    if (!hit && P.every(([y, x, z]) => { const w = { x, y, z }, q = projW(V, w); return dot(sub3(w, V.P), V.f) > 0.5 && q.x > 24 && q.x < W - 24 && q.y > 64 && q.y < H - foot - 24; })) { to = { ...viewer }; hit = true; } }
+  Object.assign(viewer, was); if (to) tweenViewer(to); }
 function putAt(R) { const P = placing, r = landOn(P.o, R, { skip: p => placingAway(p.id), turned: !!P.src || !!P.turned || !!P.from, first: !P.src }), q = partyAt(P.P, P.o); P.riders = q.list; P.lines = r.lines; P.why = r.why || placeCheck(P.o, P.P.own) || q.why; }
 // g: a spot of the plan; placeRay: a ray from the eye through the pointer
 function movePlace(g) { if (placing && g) placeRay(downAt(g)); }

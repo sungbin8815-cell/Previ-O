@@ -3197,12 +3197,15 @@ if (window.visualViewport) { visualViewport.addEventListener('resize', fitApp); 
 // two fingers anywhere (a key held + a drag on the picture) must never turn into a page zoom: that would cancel the drag
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 let viewCov = 0; // px of the 3D view under the open sheet, eased toward the measured value (syncSheetCover)
+// half the width that the lens of the 3D view spans, in px. On an upright phone the height counts up to 1.3 × the width: full screen shows more above and below, it does not come closer and cut the sides
+const spanOf = (W, H) => Math.max(W, (phone.matches ? Math.min(H, W * 1.3) : H) * 0.8) / 2, halfMin = (W, H, fov) => Math.min(W, H) / 2 / spanOf(W, H) * Math.tan(fov * DEG); // halfMin: metres from the middle to the nearer edge, for each metre of distance
 function viewerBasis(W, H) {
   const el = viewer.el * DEG, az = viewer.az * DEG, T = { x: viewer.tx, y: viewer.ty, z: viewer.tz };
   const P = { x: T.x + viewer.dist * Math.cos(el) * Math.sin(az), y: T.y + viewer.dist * Math.sin(el), z: T.z + viewer.dist * Math.cos(el) * Math.cos(az) };
   const la = lookAngles(P, T), B = basis(P, la.pan, la.tilt, 0), tanH = Math.tan((viewer.fov || 30) * DEG);
   // cy: the middle of the part of the picture that can be seen. On a phone an open sheet covers the bottom of it, so what is being worked on stays above the sheet
-  const cy = (H - (worldCv ? 0 : clamp(viewCov, 0, H * 0.7))) / 2, fp = Math.max(W, H * 0.8) / 2 / tanH;
+  // The plan seen from above is drawn smaller to stay in sight whole, clear of the row of buttons at the top as well
+  const cov = worldCv ? 0 : clamp(viewCov, 0, H * 0.7), cy = (H - cov) / 2, plan = cov && mode === 'top' ? clamp((H - cov - 44) / Math.min(W, H - 44), 0.3, 1) : 1, fp = spanOf(W, H) / tanH * plan;
   return Object.assign(B, { tanH, fp, W, H, cy, proj: q => ({ x: W / 2 + q.x / q.z * fp, y: cy - q.y / q.z * fp }) });
 }
 function sizeWorld() {
@@ -3230,9 +3233,12 @@ function renderWorld() { if (!worldV) return drawWorld(); if (!worldRaf) worldRa
 function w2Soon() { if (!vp3() || w2T) return; w2T = setTimeout(() => { w2T = 0; drawPassive(); }, 100); }
 // a pane's own viewpoint for a view it has not been given one for yet: 3D from the last 3D view, top framed on the shot like topViewer
 function vpDefaultView(view, sz) { if (view === '3d') return { ...(view3d || { tx: 0, ty: 1, tz: -1.5, az: 235, el: 28, dist: 9, fov: 30 }) };
-  const s = cur(), { c, r } = framePts(s, true), fov = 18, k = Math.min(sz.W, sz.H) / Math.max(sz.W, sz.H * 0.8) * Math.tan(fov * DEG); return { tx: c.x, ty: 0, tz: c.z, el: 89.9, az: 180, fov, dist: (r + 1.4) / k }; }
+  const s = cur(), { c, r } = framePts(s, true), fov = 18, k = halfMin(sz.W, sz.H, fov); return { tx: c.x, ty: 0, tz: c.z, el: 89.9, az: 180, fov, dist: (r + 1.4) / k }; }
 // the panes that are not active, each from its own saved viewpoint, by borrowing the globals drawWorld uses for one draw
-function vpSceneKey() { try { return JSON.stringify([state.sel, cur(), state.set, kf, play || seq ? performance.now() : 0]); } catch (e) { return String(Math.random()); } }
+// what the open panel adds to the pictures: the lamps' cones, the sun and its way over the day, the focus planes, the lengths of the walls. When that changes they are drawn again
+let marksDrawn = '';
+const paneMarks = () => [paneOn('light'), paneOn('light', 'sky'), focusOpen(), buildSeen()].join(), marksCheck = () => { if (worldV && view === 'edit' && $('#startScreen').hidden && paneMarks() !== marksDrawn) renderWorld(); };
+function vpSceneKey() { try { return JSON.stringify([state.sel, cur(), state.set, kf, paneMarks(), play || seq ? performance.now() : 0]); } catch (e) { return String(Math.random()); } }
 function drawPassive(force) { if (!vp3()) return; const sk = vpSceneKey();
   VP.panes.forEach((q, i) => { if (i === VP.act || q.view === 'cam' || !q.el || q.el.hidden) return; const cv = q.el.querySelector('canvas'); if (!cv || !cv.parentElement.clientWidth) return;
     const pw = cv.parentElement.clientWidth, ph = cv.parentElement.clientHeight; if (!q.v[q.view]) q.v[q.view] = vpDefaultView(q.view, { W: pw, H: ph });
@@ -3246,7 +3252,7 @@ function flushWorld() { if (worldRaf) { cancelAnimationFrame(worldRaf); worldRaf
 function drawWorld() {
   if (mode === 'mon') return;
   if (!worldCv && multi() && $('#worldwrap').hidden) return; // three views with another pane maximized: nothing on screen to draw
-  if (!worldCv) { paceTick('world'); PACE.coarse.world = PACE.rough; }
+  if (!worldCv) { paceTick('world'); PACE.coarse.world = PACE.rough; marksDrawn = paneMarks(); }
   if (!wsz) wsz = sizeWorld();
   const { W, H, dpr } = wsz, ctx = (worldCv || $('#world')).getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3289,7 +3295,7 @@ function drawWorld() {
   const toC = p => { const d = sub3(p, V.P); return { x: dot(d, V.r), y: dot(d, V.u), z: dot(d, V.f) }; }, scr = V.proj;
   ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   subjKeys(s).forEach(k => { const sb = s[k]; const q = toC({ x: sb.x, y: skeleton(k, sb).top + 0.25, z: sb.z }); if (q.z < 0.2) return; const p = scr(q); if (p.y > 0) p.y = Math.max(p.y, topRow() + 20);
-    const t = castName(k) === k ? k : `${k} ${castName(k)}`, w = Math.max(18, ctx.measureText(t).width + 10), c = COMPASS;
+    const t = castName(k) === k ? k : `${k} ${castName(k)}`, w = Math.max(18, ctx.measureText(t).width + 10), c = compassAt();
     if (sunSeen().compass && Math.abs(p.y - 9 - c.y) < c.r + 8 && Math.abs(p.x - c.x) < c.r + w / 2) p.x = c.x + c.r + w / 2; // beside the compass, not under it
     ctx.fillStyle = CAST_COL[k]; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(p.x - w / 2, p.y - 17, w, 16, 5) : ctx.rect(p.x - w / 2, p.y - 17, w, 16); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(t, p.x, p.y - 3); });
   if (showGrid && wDrag && wDrag.moved && !['orbit', 'pan', 'two'].includes(wDrag.t)) drawGridLabels(ctx, toC, scr, W, H);
@@ -3376,7 +3382,7 @@ function drawLights(ctx, toC, scr, s, L) {
   });
 }
 function drawHeatLegend(ctx) {
-  const up = phone.matches, x = up ? 20 : 70, y = COMPASS.y + (up ? 50 : 0); ctx.save(); ctx.fillStyle = C.sheet; ctx.globalAlpha = 0.88; ctx.fillRect(x - 8, y - 16, 176, 40); ctx.globalAlpha = 1; // right of the compass; on a phone under it, clear of the small picture
+  const x = 70, { y } = compassAt(); ctx.save(); ctx.fillStyle = C.sheet; ctx.globalAlpha = 0.88; ctx.fillRect(x - 8, y - 16, 176, 40); ctx.globalAlpha = 1; // right of the compass
   for (let i = 0; i < 140; i++) { ctx.fillStyle = heatCol(Math.pow(10, i / 140 * 4)); ctx.fillRect(x + i, y, 1.2, 8); }
   ctx.fillStyle = C.ink; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText('바닥 조도 (lux)', x, y - 4);
   ctx.textBaseline = 'top'; [[0, '1'], [35, '10'], [70, '100'], [105, '1k'], [136, '10k']].forEach(([o, t]) => ctx.fillText(t, x + o, y + 10)); ctx.restore();
@@ -3427,7 +3433,7 @@ function drawMarks(ctx, toC, scr) { if (mode !== 'top') return;
   for (const m of marks) { const f = m.p.face * DEG, fx = Math.sin(f), fz = Math.cos(f), rx = Math.cos(f), rz = -Math.sin(f), cx = m.p.x + fx * 0.2, cz = m.p.z + fz * 0.2;
     const a = P(cx - rx * 0.18, cz - rz * 0.18), b = P(cx + rx * 0.18, cz + rz * 0.18), c = P(cx, cz), d = P(cx - fx * 0.2, cz - fz * 0.2); if (!a || !b || !c || !d) continue;
     ctx.strokeStyle = CAST_COL[m.k]; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
-    ctx.fillStyle = CAST_COL[m.k]; ctx.font = '700 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(`${m.k}${m.n}`, b.x + 4, b.y); }
+    ctx.fillStyle = CAST_COL[m.k]; ctx.font = '700 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; const e = a.x > b.x ? a : b; ctx.fillText(`${m.k}${m.n}`, e.x + 4, e.y); }
   ctx.restore(); }
 function drawTape(ctx, toC, scr) { if (mode !== 'top' || !tape.on || !tape.a || !tape.b) return;
   const pa = toC({ ...tape.a, y: 0.02 }), pb = toC({ ...tape.b, y: 0.02 }); if (pa.z < 0.05 || pb.z < 0.05) return; const a = scr(pa), b = scr(pb), L = Math.hypot(tape.b.x - tape.a.x, tape.b.z - tape.a.z);
@@ -3550,7 +3556,8 @@ function drawFocusPlanes(ctx, toC, scr, s, SB) { const o = optics(s), g = { x: S
   const seg = (d, col, w, dash, lab) => { if (!(d > 0) || d > 60) return; const h = d / cosT, half = h * o.tanH, c = add(g, SB.fh, h), a = toC(add(c, SB.rh, -half)), b = toC(add(c, SB.rh, half));
     if (a.z < 0.1 || b.z < 0.1) return; const A = scr(a), B = scr(b); ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
     ctx.setLineDash([]); if (lab) { ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; // its name on a plate under the lower end of the line
-      const tw = ctx.measureText(lab).width, e = A.y > B.y ? A : B, x = clamp(e.x - tw / 2, 10, Math.max(10, ctx.canvas.clientWidth - tw - 10)), y = clamp(e.y + 18, topRow() + 14, ctx.canvas.clientHeight - viewCov - 16);
+      const tw = ctx.measureText(lab).width, e = A.y > B.y ? A : B, y = clamp(e.y + 18, topRow() + 14, ctx.canvas.clientHeight - viewCov - 16), c = compassAt(), x0 = sunSeen().compass && Math.abs(y - c.y) < c.r + 9 ? c.x + c.r + 8 : 10, pip = $('#pip'),
+        x1 = !worldCv && pip.offsetWidth && y < pip.offsetTop + pip.offsetHeight + 12 && y > pip.offsetTop - 12 ? pip.offsetLeft - 12 : ctx.canvas.clientWidth - 10, x = clamp(e.x - tw / 2, x0, Math.max(x0, x1 - tw)); // beside the compass and the small picture
       ctx.fillStyle = C.sheet; ctx.globalAlpha = .85; ctx.fillRect(x - 5, y - 9, tw + 10, 18); ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.fillText(lab, x, y); } ctx.restore(); };
   const fd = o.fd >= 999 ? Infinity : o.fd;
   // the band between near and far, faint, so the plane and the depth of field read as different things
@@ -3569,7 +3576,7 @@ function projW(V, w) { const d = sub3(w, V.P), z = dot(d, V.f); return { x: V.W 
 function cancelPlaceDrag() { if (wDrag && wDrag.t === 'place') wDrag = null; }
 function craneToggle(on = !craneOn) {
   const s = cur(); if (on && !craneTake(s)) { toast('지미집이나 크레인을 쓰는 샷에서만 움직일 수 있어요'); return; }
-  craneOn = on; if (on) selObj = null; changed(true); syncBars();
+  craneOn = on; if (on) { selObj = null; if (small() && pane) openPane(null); } changed(true); syncBars(); // a phone: the sheet makes room for the crane and its buttons
 }
 function syncCrane() {
   const s = cur(), r = s.crane && RIG(s.rig), bar = $('#craneBar'); bar.hidden = !craneOn || !!placing || !isCrane(r); if (bar.hidden) return;
@@ -3579,24 +3586,26 @@ function syncCrane() {
   $('#crIn').disabled = s.crane.len <= l0 + 1e-3; $('#crOut').disabled = s.crane.len >= l1 - 1e-3;
   placeCraneBar();
 }
-// the crane controls sit bottom-centre; where the little monitor in the corner would cover them, they move left of it, or above it when there is no room
+// the crane controls sit bottom-centre; where the little monitor in the corner would cover them (low windows, where it stands at the bottom), they move left of it, or above it when there is no room
 // phones: the panel sheet sits over the bottom of the 3D view; how much of the view it covers lifts the small monitor above it
 function syncSheetCover() { const app = $('#app'), d = $('#drawer'), st = $('#stage'); if (!app || !d || !st) return;
   const cov = d.hidden || !app.classList.contains('docked') ? 0 : Math.max(0, st.getBoundingClientRect().bottom - d.getBoundingClientRect().top);
-  app.style.setProperty('--sheetcov', Math.round(cov) + 'px'); coverTo(cov); }
+  app.style.setProperty('--sheetcov', Math.round(cov) + 'px'); coverTo(cov || (phone.matches ? $('#craneBar').offsetHeight || $('#placeBar').offsetHeight : 0)); } // the small sheets of the crane and of a piece in hand count as well
 let covRaf = 0, covEnd = 0;
 function coverTo(c) { if (Math.abs(c - covEnd) < 1) return; covEnd = c; cancelAnimationFrame(covRaf); const a = viewCov, t0 = performance.now(), ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 240;
   const step = t => { const k = ms ? Math.min(1, (t - t0) / ms) : 1; viewCov = a + (c - a) * (1 - Math.pow(1 - k, 3)); if (worldV) drawWorld(); if (k < 1) covRaf = requestAnimationFrame(step); }; covRaf = requestAnimationFrame(step); }
-if (window.ResizeObserver) { const ro = new ResizeObserver(syncSheetCover); ['#drawer', '#stage'].forEach(q => $(q) && ro.observe($(q))); }
+if (window.ResizeObserver) { const ro = new ResizeObserver(syncSheetCover); ['#drawer', '#stage', '#craneBar', '#placeBar'].forEach(q => $(q) && ro.observe($(q))); }
 new MutationObserver(syncSheetCover).observe($('#drawer'), { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
 new MutationObserver(syncSheetCover).observe($('#app'), { attributes: true, attributeFilter: ['class'] });
 addEventListener('resize', syncSheetCover);
-function placeCraneBar() { const bar = $('#craneBar'), pip = $('#pip'); if (bar.hidden) return; bar.style.transform = ''; bar.style.bottom = '';
+function placeCraneBar() { const bar = $('#craneBar'), pip = $('#pip'), row = bar.firstElementChild; if (bar.hidden) return; bar.style.transform = ''; bar.style.bottom = ''; row.classList.remove('two'); if (!phone.matches && row.scrollWidth > row.clientWidth + 1) row.classList.add('two');
   if (!pip || pip.hidden || !pip.offsetParent) return; const b = bar.getBoundingClientRect(), p = pip.getBoundingClientRect(), st = $('#stage').getBoundingClientRect();
-  if (b.right <= p.left - 8 || b.bottom <= p.top) return;
+  if (b.right <= p.left - 8 || b.bottom <= p.top || b.top >= p.bottom) return;
   const shift = b.right - (p.left - 8); if (b.left - shift >= st.left + 8) bar.style.transform = `translateX(calc(-50% - ${Math.ceil(shift)}px))`;
   else bar.style.bottom = Math.ceil(st.bottom - p.top + 8) + 'px'; }
-if (window.ResizeObserver) { const ro = new ResizeObserver(() => placeCraneBar()); ['#craneBar', '#pip', '#stage'].forEach(q => $(q) && ro.observe($(q))); }
+// where the words of the chosen thing's bar do not fit (a tablet held sideways beside an open panel) its buttons keep their pictures only, none is cut in two
+const tightBar = () => $('#objBar').classList.toggle('tight', !phone.matches && $('#stage').clientWidth < 760);
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => { placeCraneBar(); tightBar(); }); ['#craneBar', '#pip', '#stage'].forEach(q => $(q) && ro.observe($(q))); }
 new MutationObserver(() => placeCraneBar()).observe($('#pip'), { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
 $('#craneBar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = cur();
   if (b.id === 'crClose') return craneToggle(false);
@@ -3655,13 +3664,13 @@ function syncBars() { manySync(); autoInspect(); syncCrane(); syncPalette(); syn
   // 간편 on a phone: a chosen person shows one bar; the poses and the joystick open from it (자세 / 움직이기), one at a time
   const lite = document.documentElement.classList.contains('lite') || (small() && isPro()), sid = selObj && selObj.id; if (sid !== liteSel) { liteSel = sid; litePose = liteWalk = liteExpr = false; }
   const lite1 = document.documentElement.classList.contains('lite'); // 간편 phone: 자세 and 표정 are two buttons, each with its own row
-  $('#movePad').hidden = !(mode === 'mon' || (mk && (!lite || liteWalk))) || view !== 'edit'; $('#movePad').classList.toggle('subj', !!mk);
-  $('#app').classList.toggle('inhand', !!placing); if (placing) { $('#placeName').textContent = handName(); const st = $('#placeStat'); st.textContent = placing.why || (coarse.matches ? '놓을 자리를 누르세요' : '놓을 자리를 클릭 · R 돌리기'); st.className = 'pstat ' + (placing.why ? 'bad' : 'ok');
+  $('#movePad').hidden = !(mode === 'mon' || (mk && (!lite || liteWalk))) || view !== 'edit'; $('#movePad').classList.toggle('subj', !!mk); $('#movePad').classList.toggle('asked', !!mk && liteWalk);
+  $('#app').classList.toggle('inhand', !!placing); if (placing) { $('#placeName').textContent = handName(); const st = $('#placeStat'); const onW = landOf(placing.o.type) === 'wall'; st.textContent = placing.why || (coarse.matches ? (onW ? '벽을 누르세요' : '놓을 자리를 누르세요') : onW ? '벽을 클릭하세요' : '놓을 자리를 클릭 · R 돌리기'); st.className = 'pstat ' + (placing.why ? 'bad' : 'ok');
     $('#pOk').disabled = !!placing.why; $('#pRotL').disabled = $('#pRotR').disabled = landOf(placing.o.type) === 'wall'; }
   const o = !placing && selObj && findObj(selObj.id), sun = selObj && selObj.id === 'SUN'; ob.hidden = !o || mode === 'mon' || (sun && !state.set.sun.on); 
   ob.toggleAttribute('data-sun', !!sun);
   if (!ob.hidden) { const isP = selObj.kind === 'prop', isS = selObj.kind === 'subj', C = chosen(), n = C.length; ob.toggleAttribute('data-many', many.on); $('#oMore').setAttribute('aria-pressed', String(many.on));
-    $('#objName').textContent = sun ? '햇빛' : isS ? castLabel(selObj.k) : n > 1 ? `소품 ${n}개` : isP ? PROPS[o.type].name : lightLabel(o);
+    $('#objName').firstElementChild.textContent = sun ? '햇빛' : isS ? castLabel(selObj.k) : n > 1 ? `소품 ${n}개` : isP ? PROPS[o.type].name : lightLabel(o);
     document.querySelectorAll('#objBar [data-p]').forEach(b => b.hidden = !isP && !(isS && (b.id === 'oRotL' || b.id === 'oRotR')));
     document.querySelectorAll('#objBar [data-sj]').forEach(b => b.hidden = !isS || (b.classList.contains('objlite') && !lite)); $('#oPose').setAttribute('aria-pressed', String(litePose)); $('#oExpr').hidden = !isS || !lite1 || castOf(selObj.k).who === 'dog'; $('#oExpr').setAttribute('aria-pressed', String(liteExpr)); if (lite1) $('#oWalk').hidden = true; $('#oEdit').hidden = lite1 && isS; $('#oRotT').textContent = isS ? '방향' : '돌리기'; $('#oWalk').setAttribute('aria-pressed', String(liteWalk)); if (isS) { const dog = castOf(selObj.k).who === 'dog';
       $('#poseBar').hidden = pane === 'person' || inspOn() || (lite && !litePose && !liteExpr); // on a computer the poses are in the person's panel
@@ -3669,8 +3678,8 @@ function syncBars() { manySync(); autoInspect(); syncCrane(); syncPalette(); syn
         + (dog || (lite1 && !liteExpr) ? '' : (liteExpr ? '' : '<i class="psep" aria-hidden="true"></i>') + Object.entries(EXPRS).map(([x, n]) => `<button data-expr="${x}" aria-pressed="${(o.expr || EXPR0) === x}" title="표정">${n}</button>`).join('')); }
     $('#oEdit .lab').textContent = n > 1 ? '색' : isP ? '크기' : '설정'; if (isP) $('#oEdit').hidden = n > 1 && !C.some(q => TINT[q.type]); $('#oDel .lab').textContent = sun ? '끄기' : isS ? '빼기' : '삭제'; $('#oDel').hidden = isS && selObj.k === 'A';
     $('#oRotL').disabled = $('#oRotR').disabled = isP && (n > 1 ? !C.some(stands) : landOf(o.type) === 'wall'); ob.style.bottom = $('#app').classList.contains('vpm') ? '' : (cb.offsetHeight + 22) + 'px'; } // three views place it by the pane (app.css)
-  // on a phone the person's joystick sits just above the object bar (and its pose row), never on top of them
-  const mp = $('#movePad'); mp.style.bottom = small() && mk && !mp.hidden && !ob.hidden && !$('#app').classList.contains('vpm') ? (ob.offsetHeight + (parseFloat(ob.style.bottom) || 12) + 8) + 'px' : '';
+  // the person's joystick sits just above the object bar (and its pose row), never on top of them
+  const mp = $('#movePad'), vpm = $('#app').classList.contains('vpm'), lift = mk && !mp.hidden && !ob.hidden ? ob.offsetHeight + (vpm ? 8 : (parseFloat(ob.style.bottom) || 12) + 8) : 0; mp.style.bottom = lift && !vpm ? lift + 'px' : ''; mp.style.marginTop = lift && vpm ? -lift + 'px' : '';
   $('#pip').classList.toggle('dim', !phone.matches && (!pb.hidden || (small() && !ob.hidden))); } // held upright, the small picture stands up where nothing covers it
 $('#pRotL').onclick = () => rotPlace(-90); $('#pRotR').onclick = () => rotPlace(90); $('#pOk').onclick = confirmPlace; $('#pCancel').onclick = cancelPlace;
 $('#oRotL').onclick = () => rotObj(-90); $('#oRotR').onclick = () => rotObj(90);
@@ -3696,12 +3705,15 @@ const sunRing = V => { const { P, D } = rayAt({ x: V.W / 2, y: V.cy * (1 + 0.2 *
 // the hour whose place on that way lies nearest to a point of the picture, not far from the hour it is
 function sunHourAt(V, m, sn) { const { T, R } = sunRing(V); let best = null, bd = 1e9;
   for (let h = Math.max(4, sn.hour - 2); h <= Math.min(21, sn.hour + 2); h += 0.05) { const w = add(T, sunDirAt(sn, h), R); if (dot(sub3(w, V.P), V.f) < 0.2) continue; const q = projW(V, w), d = Math.hypot(q.x - m.x, q.y - m.y); if (d < bd) { bd = d; best = h; } } return best; }
-const COMPASS = { x: 34, y: 90, r: 33 }; // its N stays clear of the view switch above
+// where the compass stands: on a computer under the view switch, its N clear of it. On a phone in the lower left corner of what is seen, above the buttons of the
+// thing in hand: over the ground, where it hides nobody's face
+function compassAt() { if (!phone.matches || worldCv) return { x: 34, y: 90, r: 33 }; const bar = pane ? 0 : Math.max(0, ...['#objBar', '#placeBar', '#craneBar'].map(q => $(q).offsetHeight)); return { x: 34, y: Math.min(worldV.cy * 2, bar ? worldV.H - bar - 8 : 1e9) - 36, r: 33 }; }
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (worldV && phone.matches && sunSeen().compass) renderWorld(); }); ['#objBar', '#placeBar', '#craneBar'].forEach(q => ro.observe($(q))); } // their buttons are drawn a moment after they open
 // what there is of the sun to see: on = the light is what is being worked on, day = its way over the day. The compass steps back for that ring (it has its own directions) and for a lesson's plate
 function sunSeen() { const sn = state.set.sun, cl = document.documentElement.classList, sel = !!selObj && selObj.id === 'SUN', on = pane === 'light' || sel, day = sn.on && (sel || paneOn('light', 'sky')); return { sel, on, day, compass: !(day || cl.contains('simple') && !on || cl.contains('tut') && !sn.on) }; }
 function drawSunAndCompass(ctx, toC, scr) {
   const sn = state.set.sun, north = sn.north || 0, T = { x: viewer.tx, y: 0, z: viewer.tz }, { sel, on, day, compass } = sunSeen(), q0 = toC(T), q1 = toC(add(T, dirFrom(north, 0)));
-  if (compass && q0.z > 0.05 && q1.z > 0.05) { const a = scr(q0), b = scr(q1), ang = Math.atan2(b.y - a.y, b.x - a.x), cx = COMPASS.x, cy = COMPASS.y;
+  if (compass && q0.z > 0.05 && q1.z > 0.05) { const a = scr(q0), b = scr(q1), ang = Math.atan2(b.y - a.y, b.x - a.x), { x: cx, y: cy } = compassAt();
     ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = 'rgba(17,21,27,.55)'; ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill(); ctx.rotate(ang + Math.PI / 2);
     ctx.fillStyle = '#E5483A'; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill();
     ctx.rotate(-(ang + Math.PI / 2)); ctx.fillStyle = '#fff'; ctx.font = '700 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -3873,7 +3885,7 @@ function fit3d(st) {
   const s = cur(), { c } = framePts(s, false), tall = st.H > st.W * 1.05, el = tall ? 20 : 14, az = s.cam.pan + 180 + (tall ? 46 : 42), fov = 30;
   const pts = [], body = (x, z, y0, y1, r) => { for (const [a, b] of [[-r, -r], [r, -r], [r, r], [-r, r]]) pts.push({ x: x + a, y: y0, z: z + b }, { x: x + a, y: y1, z: z + b }); };
   body(s.cam.x, s.cam.z, s.cam.y * 0.5, s.cam.y + 0.2, 0.35); subjKeys(s).forEach(k => body(s[k].x, s[k].z, footY(s[k]), skeleton(k, s[k]).top, 0.3));
-  const fp = Math.max(st.W, st.H * 0.8) / 2 / Math.tan(fov * DEG), x1 = st.W / 2 * 0.9, top = st.H / 2 - (tall ? 104 : st.H * 0.12), low = -st.H / 2 * 0.88, T = { x: c.x, y: 1, z: c.z }; let d = 6;
+  const fp = spanOf(st.W, st.H) / Math.tan(fov * DEG), x1 = st.W / 2 * 0.9, top = st.H / 2 - (tall ? 104 : st.H * 0.12), low = -st.H / 2 * 0.88, T = { x: c.x, y: 1, z: c.z }; let d = 6;
   for (let i = 0; i < 14; i++) { const e = el * DEG, a = az * DEG, P = { x: T.x + d * Math.cos(e) * Math.sin(a), y: T.y + d * Math.sin(e), z: T.z + d * Math.cos(e) * Math.cos(a) }, la = lookAngles(P, T), B = basis(P, la.pan, la.tilt, 0);
     let l = 1e9, r = -1e9, lo = 1e9, hi = -1e9, near = 1e9; for (const p of pts) { const q = sub3(p, P), z = Math.max(0.3, dot(q, B.f)), x = dot(q, B.r) / z * fp, y = dot(q, B.u) / z * fp; near = Math.min(near, dot(q, B.f)); l = Math.min(l, x); r = Math.max(r, x); lo = Math.min(lo, y); hi = Math.max(hi, y); }
     const k = Math.max((r - l) / (2 * x1), (hi - lo) / (top - low)); d = clamp(d * clamp(near < 0.6 ? 1.4 : k, 0.7, 1.4), 2.4, 120);
@@ -3888,14 +3900,14 @@ function camFollow() { const c = cur().cam, i = multi() ? VP.panes.findIndex(q =
   if (live) fitViewer(); else if (r) { VP.panes[i].v['3d'] = fit3d(sz); view3d = { ...VP.panes[i].v['3d'] }; drawPassive(true); } else view3d = null; }
 // top view: straight down with a long lens so the floor plan reads nearly to scale
 function topViewer() {
-  const s = cur(), { c, r } = framePts(s, true), st = wsz || sizeWorld(), fov = 18, k = Math.min(st.W, st.H) / Math.max(st.W, st.H * 0.8) * Math.tan(fov * DEG);
+  const s = cur(), { c, r } = framePts(s, true), st = wsz || sizeWorld(), fov = 18, k = halfMin(st.W, st.H, fov);
   tweenViewer({ tx: c.x, ty: 0, tz: c.z, el: 89.9, az: 180, fov, dist: (r + 1.4) / k }, 560);
 }
 // something new put down outside the top view (a light 2.5 m out, a chair): the top view widens to take it in, without moving otherwise
 function topShow(o) { if (!o || !Number.isFinite(o.x)) return; let v, i = -1, sz;
   if (multi()) { i = VP.panes.findIndex(q => q.view === 'top'); if (i < 0) return; const r = vpRects()[i]; if (!r) return; const on = i === VP.act && mode === 'top'; sz = on ? wsz || sizeWorld() : { W: r.w, H: r.h }; v = on ? viewer : VP.panes[i].v.top; }
   else if (mode === 'top') { v = viewer; sz = wsz || sizeWorld(); } else return;
-  if (!v || !sz.W) return; const k = Math.min(sz.W, sz.H) / Math.max(sz.W, sz.H * 0.8) * Math.tan((v.fov || 18) * DEG);
+  if (!v || !sz.W) return; const k = halfMin(sz.W, sz.H, v.fov || 18);
   if (Math.max(Math.abs(o.x - v.tx), Math.abs(o.z - v.tz)) < v.dist * k - 0.5) return;
   // the box round what is shown now and the new thing, with a metre to spare
   const h0 = v.dist * k, x0 = Math.min(v.tx - h0, o.x), x1 = Math.max(v.tx + h0, o.x), z0 = Math.min(v.tz - h0, o.z), z1 = Math.max(v.tz + h0, o.z), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
@@ -4043,7 +4055,7 @@ function sizeView() {
   // the readouts (shot, lens, focus, depth of field…) run in a strip above and one below the picture, never on it: keep room for both
   const up = hudTight ? 38 : 25, dn = isPro() ? 19 : 0, hudH = up + dn; // status line above (names over values when it is narrow) + readout line below (프로)
   // the quick shot row sits under the picture, never on it: the picture gives up the room it takes
-  const qb = $('#quickBar'), qbH = qb && !qb.hidden ? qb.offsetHeight + 10 : 0; st.style.paddingBottom = qbH ? qbH + 'px' : '';
+  const qb = $('#quickBar'), qbH = qb && !qb.hidden ? qb.offsetHeight + 10 : 0; st.style.paddingBottom = qbH ? qbH + 'px' : ''; $('#movePad').style.setProperty('--qb', qbH + 'px'); // the pad stands above the row
   const maxW = st.clientWidth - 16, maxH = st.clientHeight - 16 - hudH - qbH;
   // with false colour on, keep a gutter on each side wide enough for its key, so the key never sits on the picture
   const fcPad = showFC ? 2 * 84 : 0;
@@ -4084,8 +4096,11 @@ function drawMonitor() {
 // like a camera monitor, the lines run across the whole monitor, not just the picture: each stretches from the stage edge (or whatever
 // floats at its height — the view switch, the keys, the guide buttons) on one side to the same on the other. A status line still too
 // long for the room stacks each label over its value.
-function placeHud() { const v = $('#view').getBoundingClientRect(), st = $('#vf').getBoundingClientRect(), pad = $('#movePad'), cx = (v.left + v.right) / 2;
-  const floats = ['#modeSeg', '.ov-tl', '.ov-fs', '#movePad', '.vfbox .vf-tools', '#kfBar .toolbar', '#stageInfo'].map(q => $(q)).filter(e => e && e.offsetParent && !e.closest('[hidden]'));
+// the guide's line stands under the view switch, except where the monitor's readouts run there (a narrow stage): then beside it
+function placeGuide() { const g = $('#startList'); if (!g || g.hidden || phone.matches || multi() || mode !== 'mon') return; const st = $('#vf').getBoundingClientRect(), r = $('.vfbox .hud.t').getBoundingClientRect();
+  g.classList.toggle('beside', r.top < st.top + 100 && r.bottom > st.top + 60); g.style.setProperty('--gl', Math.round($('.ov-tl').getBoundingClientRect().right - st.left + 8) + 'px'); }
+function placeHud() { placeGuide(); const v = $('#view').getBoundingClientRect(), st = $('#vf').getBoundingClientRect(), pad = $('#movePad'), cx = (v.left + v.right) / 2;
+  const floats = ['#modeSeg', '.ov-tl', '.ov-start', '.ov-fs', '#movePad', '.vfbox .vf-tools', '#kfBar .toolbar', '#stageInfo'].map(q => $(q)).filter(e => e && e.offsetParent && !e.closest('[hidden]'));
   const span = h => { h.style.left = h.style.right = ''; if (phone.matches) return; const r = h.getBoundingClientRect(); let L = st.left + 8, R = st.right - 8;
     floats.forEach(e => { const b = e.getBoundingClientRect(); if (!b.width || b.bottom <= r.top || b.top >= r.bottom) return;
       if (b.left + b.right < 2 * cx) L = Math.max(L, b.right + 8); else R = Math.min(R, b.left - 8); });
@@ -4246,7 +4261,7 @@ function placeLegend() { const lg = $('#fcLegend'); if (lg.hidden) return;
 function placeVfTools() { const vt = $('.vfbox .vf-tools'); if (phone.matches) return; // sizeViewPhone has placed them
   const st = $('#vf').getBoundingClientRect(), fr = $('#view').getBoundingClientRect(), gut = st.right - fr.right, w = 46;
   if (gut >= w + 10) { vt.classList.remove('edge'); vt.style.right = -Math.round((gut + w) / 2) + 'px';
-    const si = $('#stageInfo').getBoundingClientRect(); vt.style.top = Math.max(6, si.height && si.right > fr.right ? si.bottom - fr.top + 6 : 6) + 'px'; } // below the shot chips when they share the corner
+    vt.style.top = Math.max(6, ...['#stageInfo', '.ov-fs'].map(q => $(q).getBoundingClientRect()).filter(r => r.height && r.right > fr.right).map(r => r.bottom - fr.top + 6)) + 'px'; } // below the shot chips and the full-screen button, which share the corner
   else { vt.classList.add('edge'); vt.style.right = '4px'; vt.style.top = '24px'; } }
 // change focal length within what the kit offers; the stop can't be faster than that lens opens
 function setF(nf) { const s = cur(), f0 = s.f; s.f = roundF(kitF(nf)); s.N = Math.max(s.N, maxT(KIT(), s.f)); keepShot(s, f0); }
@@ -5623,7 +5638,7 @@ function paneTab(p, t) { pickSheet(false);
   const box = secOf(p, t), was = paneTabSel[p]; paneTabSel[p] = t; // a pro-only tab never stays open in 간편 모드
   sec.querySelectorAll('.ptabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === box));
   sec.querySelectorAll('.ptab').forEach(x => x.hidden = x.dataset.tab !== box);
-  if (inspReady) { if (pane) inspShow(p, t); if (pane === p && was !== t) sheetTop(); buildCheck(); }
+  if (inspReady) { if (pane) inspShow(p, t); if (pane === p && was !== t) sheetTop(); buildCheck(); marksCheck(); }
 }
 // 촬영: which value has the control (간편 shows the lens and the picture shape together, with no board)
 function camPart() { const pro = isPro(), part = camPartOf(camCv); if (camCv !== 'fmt') camCvLast = camCv;
@@ -5640,8 +5655,7 @@ function syncCamVals() { const s = cur(), set = (k, t) => { const b = $(`#camVal
   set('sh', `1/${shutterSpeed(s.shutter ?? 180)}`); set('iso', String(s.iso ?? 800)); set('nd', s.nd ? (s.nd * 0.3).toFixed(1) : '없음'); set('wb', `${s.wb || 5600}K`);
   $('#camVals [data-cv="iso"] small').textContent = $('#isoLab').textContent;
   const t = [SENSOR().name.replace(/\s*\(.*\)$/, ''), KIT().id === 'free' ? '자유 렌즈' : KIT().name, state.aspect, `${fpsNow()}fps`].join(' · '), l = $('#camSetup span'); if (l.textContent !== t) l.textContent = t; }
-document.querySelectorAll('.ptabs').forEach(tb => tb.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const p = tb.closest('.pane').dataset.pane; paneTab(p, b.dataset.tab);
-  if (['cam', 'light'].includes(p) && mode !== 'mon') renderWorld(); })); // the focus planes show with the focus tab, the sun's way with the time
+document.querySelectorAll('.ptabs').forEach(tb => tb.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; paneTab(tb.closest('.pane').dataset.pane, b.dataset.tab); }));
 document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane));
 let pane = null;
 // ---- the computer's inspector: views made of the existing panel sections (nothing moves in the page; only what shows changes)
@@ -5696,7 +5710,7 @@ function inspSelect() { if (!inspOn()) return; const k = selObj ? (selObj.kind =
 $('#inspTabs').addEventListener('click', e => { const b = e.target.closest('[data-insp]'); if (!b) return; inspFocus = null; inspFocusSel = false; openPane(b.dataset.insp === 'scene' ? 'set' : 'cam'); inspRender(); requestAnimationFrame(() => { const db = $('#drawer .db'); if (db) db.scrollTop = 0; }); }); // a tab starts at its top
 $('#drawer').addEventListener('click', e => { const h = e.target.closest('.psh'); if (!h) return; const key = h.dataset.sec, wasOpen = h.getAttribute('aria-expanded') === 'true';
   if (inspFocus) inspFold(key); else { inspOpenSet(inspBase(), key, !wasOpen); inspRender(); if (!wasOpen) requestAnimationFrame(() => inspScrollTo(h)); }
-  const [p, t] = key.split(':'); if (t !== '*') paneTabSel[p] = t === 'shoot' ? camPartOf(camCv) : t; if (t === 'shoot' || p === 'light') renderWorld(); buildCheck(); });
+  const [p, t] = key.split(':'); if (t !== '*') paneTabSel[p] = t === 'shoot' ? camPartOf(camCv) : t; buildCheck(); marksCheck(); });
 deskQ.addEventListener('change', () => inspRender());
 var inspReady = true; // var: paneTab runs at start-up, before this block
 // installed on a phone: keep it upright (browsers that cannot lock just show the turn-back wall)
@@ -5726,7 +5740,7 @@ function openPane(p) { pickSheet(false); if (p === 'rig') { openPane('cam'); pan
   if (!p || (inspFocus && !inspFocus.startsWith(p + ':'))) { inspFocus = null; inspFocusSel = false; } inspRender();
   if (p && inspX && !inspFocus) { const first = inspList().find(k => k.startsWith(p + ':')), h = first && document.querySelector(`.psh[data-sec="${first}"]`); if (h) requestAnimationFrame(() => { inspScrollTo(h); }); }
   try { if (state && state.shots && state.shots.length) syncShotPick(); } catch (e) {} buildCheck();
-  if (mode === 'mon') { vsz = null; drawMonitor(); } else if (state && state.shots && state.shots.length && $('#startScreen').hidden) renderWorld(); thumbStep(); }
+  if (mode === 'mon') { vsz = null; drawMonitor(); w2Soon(); } else if (state && state.shots && state.shots.length && $('#startScreen').hidden) renderWorld(); thumbStep(); }
 $('#rail').addEventListener('click', e => { const b = e.target.closest('button[data-pane]'); if (b) openPane(pane === b.dataset.pane ? null : b.dataset.pane); });
 $('#drawerClose').onclick = () => openPane(null);
 phone.addEventListener('change', () => { if (pane) openPane(pane); placeDrawer(); buildStrip(); }); // crossing the phone width swaps the quick bar and the phone panel

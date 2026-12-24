@@ -59,3 +59,19 @@ test('computer: the same at 1280 × 720, and Esc closes them too', T, async () =
   // the search line keeps its height whatever the list below it holds
   await p.evaluate(() => cmdOpen()); await p.waitForTimeout(200); const h = () => p.evaluate(() => $('#cmdInput').getBoundingClientRect().height), h0 = await h(); await p.fill('#cmdInput', 'ㅋㅋㅋㅋ'); await p.waitForTimeout(200); assert.equal(await h(), h0); assert.equal(h0, 48); await p.click('#cmdX');
   assert.deepEqual(errs, []); await b.close(); });
+
+// What the panel shows: every visible leaf with its words, its value and whether it is pressed. A tab opened by a press must already show all that a full redraw gives it.
+const SHOWN = () => { const q = document.querySelector('#drawer'); return q.hidden ? [] : [...q.querySelectorAll('*')].filter(e => !e.children.length && e.checkVisibility() && e.getBoundingClientRect().width > 1)
+  .map(e => [e.id || e.tagName, e.tagName === 'INPUT' ? e.value : (e.textContent || '').trim().replace(/\u2212/g, '-'), (e.closest('[aria-pressed]') || e).getAttribute('aria-pressed')].join('|')); };
+async function tabs(o, pro) {
+  const { b, p, errs } = await open(o), pc = !!o.viewport, bad = []; let n = 0; await blank(p, pro); await p.evaluate(() => { startSt.off = true; startSave(); startRender(); });
+  const calm = async () => { let a = '', k = 0; for (let i = 0; i < 30 && k < 2; i++) { await p.waitForTimeout(150); const c = JSON.stringify(await p.evaluate(SHOWN)); k = c === a ? k + 1 : 0; a = c; } return JSON.parse(a); };
+  const same = async name => { n++; const a = await calm(); await p.evaluate(() => renderAll()); const c = await calm(); if (a.join() !== c.join()) bad.push(`${name}: + ${c.filter(x => !a.includes(x)).slice(0, 6)} − ${a.filter(x => !c.includes(x)).slice(0, 6)}`); };
+  for (const pane of await p.evaluate(() => [...document.querySelectorAll('#rail button[data-pane]')].filter(x => isPro() || !x.hasAttribute('data-pro')).map(x => x.dataset.pane))) {
+    await p.evaluate(x => { openPane(null); document.querySelector(`#rail button[data-pane="${x}"]`).click(); }, pane); await same(pane);
+    const list = await p.evaluate(([x, pc]) => pc ? [...document.querySelectorAll('#drawer .psh')].filter(h => h.checkVisibility()).map(h => h.dataset.sec) : [...document.querySelectorAll(`.pane[data-pane="${x}"] .ptabs button[data-tab]`)].filter(t => isPro() || !t.hasAttribute('data-pro')).map(t => t.dataset.tab), [pane, pc]);
+    for (const t of list) { if (pc) { const h = p.locator(`.psh[data-sec="${t}"]`); if (await h.getAttribute('aria-expanded') === 'true') { await h.click(); await p.waitForTimeout(150); } await h.click(); } // folded, then opened by a press
+      else await p.evaluate(([x, t]) => document.querySelector(`.pane[data-pane="${x}"] .ptabs button[data-tab="${t}"]`).click(), [pane, t]); await same(`${pane} ${t}`); } }
+  assert.ok(n > 14, 'tabs seen: ' + n); assert.deepEqual(bad, []); assert.deepEqual(errs, []); await b.close(); }
+test('phone: every tab is whole the moment it opens', T, () => tabs({ device: 'iPhone 13' }, false));
+test('computer: every section is whole the moment it opens', T, () => tabs({ viewport: { width: 1440, height: 900 } }, true));

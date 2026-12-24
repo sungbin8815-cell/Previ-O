@@ -4121,6 +4121,7 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:44px;min-hei
   .ax-c1-rs,.ax-c1-reset{width:44px;height:44px}
   .ax-c1-bar{--kr:10px}
   .drawer .ax-host:has(+ .castpick) button{height:44px;min-height:44px}
+  .app.inspx .drawer .ax-host:has(+ .gtabs) .ax-chips button{height:44px;min-height:44px} .app.inspx .drawer .ax-host:has(+ .gtabs):not(.gwrap.all *) .ax-chips button{min-width:44px}
   .ax-c1-thumb{height:24px;margin-top:-12px}
   :is(.drawer,.sc-tool,.cform) output[role=button]{min-height:44px;display:inline-flex;align-items:center;justify-content:flex-end}
 }

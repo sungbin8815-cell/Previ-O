@@ -462,6 +462,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
 #craneBar .crg small{white-space:nowrap;font-size:var(--fs-1);color:var(--muted);margin:0 4px 0 8px}
 #craneBar .fab{min-width:34px;justify-content:center}
 #craneBar .pname{font-family:var(--f-mono);font-size:var(--fs-2)}
+/* where it does not fit in one line (one pane of three, a small tablet beside a panel): the numbers and ✕ above the three pairs of keys, as on a phone */
+#craneBar .two{width:424px;flex-wrap:wrap;row-gap:0} #craneBar .two .pname{flex:1 1 calc(100% - 64px);order:-2} #craneBar .two #crClose{order:-1} #craneBar .two .crg:not([hidden]){flex:1 1 0;justify-content:center} #craneBar .two .tsep{display:none}
 /* shot strip fold */
 .stog{flex:none;display:flex;align-items:center;gap:8px;padding:8px 8px;color:var(--ink2);font-family:var(--f-mono);font-size:var(--fs-2)}
 .stog svg{transition:transform .2s} .shots:not(.folded) .stog svg{transform:rotate(180deg)}
@@ -688,7 +690,7 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
 .logo{background:var(--raise)!important;box-shadow:none!important} 
 
 /* the on-screen move keys / joystick are for touch screens (phones, iPad); with a keyboard and a mouse, WASD does it */
-@media (hover:hover) and (pointer:fine){ .movepad{display:none!important} }
+@media (hover:hover) and (pointer:fine){ .movepad:not(.asked){display:none!important} } /* a mouse has the keys and drags; the stick comes only when 움직이기 is pressed */
 /* ---------- Home: a game title screen in the PREVIO look — logo in the middle, three big choices under it, settings in the corner ---------- */
 
 .questb svg path{fill:none;stroke-linejoin:round;stroke-linecap:round}
@@ -1150,7 +1152,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .bar{min-height:52px;padding:0 8px 0 4px;gap:4px}
   .title-in{margin:0;padding:0 8px;font-size:16px}
   .bar .meta{padding-left:8px} .bar .meta:not(:has(.bad)),.bar #sceneMeta{display:none}
-  @media (max-width:344px){ .bar,.actions,.hist{gap:0} .scene{min-width:64px} } /* the narrowest phones: 내보내기 stays whole */
+  @media (max-width:344px){ .bar,.actions,.hist{gap:0} .scene{min-width:64px} .app.boarding .scene{min-width:48px} } /* the narrowest phones: 내보내기 stays whole */
 }
 .vsep{background:var(--line)}
 .shots{background:var(--body,#D4D5D7)!important;border-top:0!important}
@@ -1206,7 +1208,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .app.vpm .pip{right:auto;bottom:auto;left:calc(var(--aw-l) + var(--aw-w) - 12px);top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translate(-100%,-100%)}
 .app.vpm.vpcam .pip{display:none}
 .app.vpm .ov .modeseg.glass,.app.vpm .ov .chip{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.app.vpm #objBar .lab{display:none}
+:is(.app.vpm #objBar,#objBar.tight) .lab{display:none}
 .vplay{display:none}
 @media (min-width:1000px) and (min-height:560px){ .vplay{display:inline-flex} }
 /* ---------- desktop workspace (step 3) ---------- */
@@ -1520,12 +1522,17 @@ html.scouting .rothint{display:none!important}
 /* ---------- lens design system (first design meeting, rules 1 and 2): solid panels, three button kinds, one focus ring ---------- */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .glass,.toolbar.glass{background:var(--plate);border:0;border-radius:6px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.ov-bc .toolbar{gap:0;padding:0 4px} .toolbar .pname{padding:0 12px;font:600 14px/44px var(--f-body);color:var(--ink)} .toolbar .pstat{padding:0 12px 0 0;font:400 13px/44px var(--f-body);color:var(--ink2);white-space:nowrap} .toolbar .pstat.bad{color:var(--warn)} .ov-bc .tsep{display:none}
+.ov-bc .toolbar{gap:0;padding:0 4px} .ptitle{display:contents} .toolbar .pname{padding:0 12px;font:600 14px/44px var(--f-body);color:var(--ink)} .toolbar .pstat{padding:0 12px 0 0;font:400 13px/44px var(--f-body);color:var(--ink2);white-space:nowrap} .toolbar .pstat.bad{color:var(--warn)} .ov-bc .tsep{display:none}
 /* what the shot is, in the corner of a single view: words on one plate, no boxes */
 #stageInfo > .chipi{height:44px;align-items:center;gap:6px;padding:0 10px;border:0;border-radius:0;background:none;box-shadow:none;font-size:13px} #stageInfo > .chipi b{font-size:14px} #stageInfo > .chipi.mono{font-size:13px}
 @media (min-width:720px) and (orientation:landscape) and (min-height:521px),(min-width:1000px) and (min-height:521px){ .app:not(.vpm) .pip{top:64px;bottom:auto} }
 @media (min-width:1000px) and (min-height:560px){ .ov-tr{gap:0;flex-wrap:nowrap;background:var(--plate)} .fab.fsbtn{width:44px;height:44px;border:0;border-radius:0;background:var(--plate);box-shadow:none} .ov-tr{right:56px} }
 @container stage (max-width:760px){ #stageInfo > .chipi.mono{display:none} }
+/* the monitor has its own readouts: 간편 does not say the shot size and the angle twice, and the pad that moves the camera stands above the quick row */
+@media (min-width:1000px) and (min-height:560px){
+  html.simple .stage[data-mode="mon"] #stageInfo,.stage[data-mode="mon"]:has(.ov-start.beside:not([hidden])) #stageInfo{display:none}
+  .stage[data-mode="mon"] .movepad{margin-bottom:max(0px,var(--qb,0px) - 6px)} .app.vpm .stage[data-mode="mon"] .movepad{margin-top:min(0px,6px - var(--qb,0px))}
+}
 .xmenu,.toast,.guidemenu{background:var(--raise);color:var(--ink);border:0;border-radius:6px;box-shadow:var(--sh-float);backdrop-filter:none;-webkit-backdrop-filter:none}
 .btn{background:var(--fill);border:0;border-radius:6px;color:var(--ink)}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
@@ -1591,6 +1598,7 @@ html.scouting .rothint{display:none!important}
 /* the shot in one row under the camera picture (who · size · lens · angle) */
 #quickBar{position:absolute;left:5px;right:5px;bottom:6px;z-index:4;display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;container-type:inline-size;pointer-events:none}
 @container (max-width:494px){ #quickBar .qg:nth-child(4){display:none} } /* one row: without room for the angles they are in the camera panel alone */
+@media (any-pointer:coarse){ @container (max-width:580px){ #quickBar .qg:nth-child(n+3){display:none} } } /* under a finger the words stand further apart: who and how close, still in one row */
 #quickBar[hidden]{display:none}
 #quickBar .qg{display:flex;gap:2px}
 #quickBar button{pointer-events:auto;min-width:24px;height:28px;padding:0 5px;border:0;background:transparent;color:var(--ink2);font:500 13px var(--f-num);font-variant-numeric:tabular-nums;cursor:pointer}
@@ -1759,20 +1767,31 @@ html.lite .lablite{display:inline} html.lite .labpro{display:none}
 html.lite .liteonly{display:flex} html.lite hr.liteonly{display:block}
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){
 html:root .app.paneon #objBar{display:none} /* an open sheet says what is picked */
-html:root #objBar.ov-bc{left:0;right:0;bottom:0!important;transform:none;max-width:none;align-items:stretch;gap:0;background:var(--sheet)}
-html:root #objBar .toolbar{width:100%;flex-wrap:wrap;gap:8px;padding:4px 12px 12px;border:0;background:transparent;box-shadow:none;border-radius:0;max-width:none}
-html:root #objBar #objName{display:block;flex:1 1 calc(100% - 60px);order:-2;max-width:none;padding:0;border:0;background:transparent;box-shadow:none;font:600 var(--fs-3)/44px var(--f-body);color:var(--ink);white-space:nowrap}
-html:root #objBar #objName::after{content:"끌면 자리를 옮겨요";margin-left:10px;font:400 var(--fs-2) var(--f-body);color:var(--ink2)}
+html:root :is(#objBar,#placeBar,#craneBar).ov-bc{left:0;right:0;bottom:0!important;transform:none;max-width:none;background:var(--sheet)} html:root #objBar{align-items:stretch;gap:0}
+html:root :is(#objBar,#placeBar) .toolbar{width:100%;flex-wrap:wrap;gap:8px;padding:4px 12px 12px;border:0;background:transparent;box-shadow:none;border-radius:0;max-width:none}
+/* its name, and beside it (under it where there is no room) what to do next */
+html:root :is(#objBar #objName,#placeBar .ptitle){display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;column-gap:10px;flex:1 1 calc(100% - 60px);order:-2;min-width:0;max-width:none;height:44px;padding:0;border:0;background:transparent;box-shadow:none}
+html:root :is(#objName b,#placeName){min-width:0;max-width:100%;padding:0;overflow:hidden;text-overflow:ellipsis;font:600 var(--fs-3)/24px var(--f-body);color:var(--ink);white-space:nowrap}
+html:root #objBar #objName::after{content:"끌면 자리를 옮겨요"} html:root #objBar #objName::after,html:root #placeBar #placeStat{padding:0;font:400 var(--fs-2)/20px var(--f-body);color:var(--ink2);white-space:nowrap} html:root #placeBar #placeStat.bad{color:var(--warn)}
 html:root #objBar[data-sun] #objName::after{content:"좌우로 끌면 시간이 바뀌어요"} html:root #objBar[data-many] #objName::after{content:"눌러서 넣고 빼요"}
-html:root #objBar .toolbar:has(#oMore:not([hidden])) #objName{flex-basis:calc(100% - 160px);min-width:0;overflow:hidden;text-overflow:ellipsis} html:root #objBar .ax-host[data-for="oMore"] > *{flex:none;order:-1;width:92px;min-height:44px;padding:0;background:transparent;font-size:var(--fs-2)}
+html:root #objBar .toolbar:has(#oMore:not([hidden])) #objName{flex-basis:calc(100% - 160px)} html:root #objBar .ax-host[data-for="oMore"] > *{flex:none;order:-1;width:92px;min-height:44px;padding:0;background:transparent;font-size:var(--fs-2)}
 html:root #objBar .tsep,html:root #oRotL,html:root #pRotL{display:none}
-html:root #objBar :is(.lab,.labph){display:inline}
-html:root #objBar .ax-host > *{flex:1 1 0;min-width:44px;min-height:46px;height:auto;padding:4px 2px;font-size:var(--fs-3);background:var(--raise)}
+html:root #objBar .lab,html:root :is(#objBar,#placeBar) .labph{display:inline}
+html:root :is(#objBar,#placeBar) .ax-host > *{flex:1 1 0;min-width:44px;min-height:46px;height:auto;padding:4px 2px;font-size:var(--fs-3);background:var(--raise)}
 html:root #objBar .ax-host > [aria-pressed="true"]{background:var(--accent-soft);color:var(--on);box-shadow:inset 0 0 0 1px var(--on)}
-html:root #objBar .ax-host[data-for="oClose"] > *{flex:none;order:-1;background:transparent;min-height:44px} html:root #objBar .ax-host:not([data-for="oClose"]) :is(.ax-ic,span:has(> .ax-ic)){display:none}
+html:root :is(#objBar,#placeBar) .ax-host:is([data-for="oClose"],[data-for="pCancel"]) > *{flex:none;order:-1;background:transparent;min-height:44px} html:root :is(#objBar,#placeBar) .ax-host:not([data-for="oClose"],[data-for="pCancel"]) :is(.ax-ic,span:has(> .ax-ic)),html:root #placeBar .pword{display:none}
+html:root #placeBar .ax-host[data-for="pOk"] > *{flex-grow:2;margin:0;background:var(--accent)}
 html:root #objBar .posebar{border:0;border-radius:0;box-shadow:none;background:transparent;max-width:none;padding:8px 12px 0}
+/* the crane's buttons: the same small sheet, its angles as the title and under it one pair of keys for each way it moves */
+html:root #craneBar .toolbar{width:100%;flex-wrap:wrap;gap:0 12px;padding:4px 12px 12px;border:0;background:transparent;box-shadow:none;border-radius:0;max-width:none}
+html:root #craneBar .pname{flex:1 1 calc(100% - 60px);order:-2;padding:0;font:600 var(--fs-3)/44px var(--f-num)} html:root #crClose{order:-1;width:44px;height:44px}
+html:root #craneBar .crg:not([hidden]){flex:1 1 0;display:grid;grid-template-columns:1fr 1fr;gap:4px} html:root #craneBar .crg small{grid-column:1/-1;margin:0;font:500 var(--fs-2)/18px var(--f-body);color:var(--ink2)}
+html:root #craneBar .crg .fab{width:auto;min-width:0;height:46px;background:var(--raise);border-radius:var(--r-1)}
+/* the stick that walks a person stands on the right: there it hides the tripod, not the person */
+html:root .stage:not([data-mode="mon"]) .movepad.subj{left:auto;right:12px}
 }
-html.lite #placeBar .ax-host > *{flex-direction:column;gap:2px;min-width:52px;min-height:52px;height:auto;padding:4px 6px;font-size:var(--fs-1)}
+#placeBar .ax-host[data-for="pOk"] > *{margin-inline:4px} html:root:root #placeBar .ax-host[data-for="pOk"] > :is(:disabled,[aria-disabled="true"]){background:var(--raise);color:var(--muted);opacity:1} /* nowhere to put it: the lime goes out */
+@media (min-width:1000px),(min-width:520px) and (orientation:landscape){ #placeBar .ax-host[data-for="pCancel"] :is(.ax-ic,span:has(> .ax-ic)){display:none} } /* 취소 is a word there, a ✕ on a phone */
 /* its first screen: four tabs in the order of the work, the board and full screen in ☰, undo always on the top bar */
 html.lite .rail .ax-host:has(+ [data-pane="person"]) > *{order:1} html.lite .rail .ax-host:has(+ [data-pane="set"]) > *{order:2} html.lite .rail .ax-host:has(+ [data-pane="light"]) > *{order:3}
 html.lite .app:not(.boarding) #topBoard,html.lite .app:not(.fullscr) .ov-fs,html:not(.lite) .app:not(.vpm) #appFull{display:none}
@@ -1792,7 +1811,7 @@ html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled){display:none}
 .shotmenu button.danger,.shotmenu button.danger svg{color:#E5675C}
 /* 간편 on a phone, the first time: the 「처음 할 일」 chip (top middle of the picture) and its list */
 .ov-start{top:12px;left:156px;z-index:6;flex-wrap:nowrap;gap:0;align-items:stretch;height:44px;max-width:min(420px,calc(100% - 168px));background:var(--plate)}
-@media (min-width:1000px) and (min-height:560px){ .ov-start{top:60px;left:12px;height:40px} .app.vpm .ov-start{top:44px} } /* under the view switch, or under the first pane's name */
+@media (min-width:1000px) and (min-height:560px){ .ov-start{top:60px;left:12px;height:40px} .app.vpm .ov-start{top:44px} .app:not(.vpm) .stage[data-mode="mon"] .ov-start.beside{top:12px;left:var(--gl,156px);height:44px} } /* under the view switch, or under the first pane's name; beside the switch where the monitor's readouts run under it (placeGuide) */
 /* a phone: the rest of the row the view switch stands in */
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){ .ov-start{top:0;left:132px;right:0;max-width:none} html.startlist .stagewarn{top:52px;left:-76px} .card{background:var(--fill)!important}
   /* the guide takes the whole rest of the row: the shot words and the full-screen button wait until it is done (the menu has 전체 화면 meanwhile) */
@@ -2030,6 +2049,17 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
   .drawer .astryx-selector[data-variant="input"] button{min-height:44px}
   .sunbtn,.cname{min-height:44px}
   .dur button{width:44px;height:44px}
+  .bno,.bcopy{min-width:44px;min-height:44px}
+}
+/* a tablet held sideways has the computer's layout under a finger: what is pressed grows to 44 px, everything else keeps the computer's density */
+@media (pointer:coarse) and (min-width:1000px) and (min-height:560px){
+  .app.inspx{--psh-h:44px} .app.inspx .psh{height:44px}
+  .ptool{height:46px} .phead{line-height:36px}
+  .app.inspx .spscale button,html.simple .app.inspx .spsize .spscale button{height:44px;padding-top:10px} html.simple .app.inspx .spsize .spends{margin-top:-26px}
+  .app.inspx .sws :is(button,.own){width:40px;height:40px}
+  .tlhead{gap:8px} .tlf select,.tlf input,.tlb{height:44px;min-height:44px} .tlb{width:44px}
+  .shots .stog,.shots .ax-host[data-for="scriptBtn"] .astryx-button{min-width:44px;min-height:44px}
+  .vfbox .vf-tools.edge button{width:44px;min-height:44px} #craneBar .fab{min-width:44px}
 }
 
 /* 9. [폰-5] 포커스 연습 "나가기" */

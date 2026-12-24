@@ -275,3 +275,13 @@ test('mouldings: new walls come with a skirting, doors stop it, the page and the
   // the ready-made room: a skirting as before, any other on its picker, kept when it becomes walls
   await props(p, [], { py: 10, h: 2.7, fin: 'white' }); assert.ok((await sums())['걸레받이'] > 20); await p.evaluate(() => { state.set.room.trim = 'w'; state.set.room.tmat = 'walnut'; normalizeState(); changed(true, true); roomToWalls(); }); assert.deepEqual(await trims(), Array(4).fill(['w', null, 'walnut'])); assert.deepEqual(errs, []);
 });
+
+test('a new piece starts where it can be seen: a wall lamp on the wall that is in the picture; for a lamp under the ceiling the view steps back; in the 3D view and from above, on a phone and on a computer', { timeout: 300_000 }, async () => {
+  for (const o of [{ device: 'iPhone 13' }, { viewport: { width: 1440, height: 900 } }]) { const { b, p, errs } = await open(o), say = o.device || 'computer'; after(() => b.close()); await p.evaluate(() => newProject('카페', 'set:cafe')); await p.waitForTimeout(2500);
+    await p.evaluate(() => { startSt.off = true; startRender(); openPane(null); if (vpRoom()) setVp('1'); }); await p.waitForTimeout(800);
+    for (const m of ['3d', 'top']) { await p.evaluate(m => setMode(m), m); await p.waitForTimeout(900);
+      const bad = await p.evaluate(async () => { const L = [], K = Object.keys(PROPS), wait = ms => new Promise(r => setTimeout(r, ms)), key = () => JSON.stringify(viewer); for (let a = '', n = 0; n < 4; await wait(150)) { n = key() === a ? n + 1 : 0; a = key(); } const v0 = { ...viewer }; for (const kind of ['wall', 'open', 'ceil', 'top', 'floor']) for (const k of K.filter(k => landOf(k) === kind).filter((k, i, a) => i % Math.ceil(a.length / 6) === 0)) { startPlace(k); const d = propDims(placing.o); for (let i = 0; i < 40 && kind === 'ceil' && !inSight(placing.o); i++) await wait(100); if (placing.why || !inSight(placing.o)) L.push([kind, PROPS[k].name, placing.why, +d.w.toFixed(1), +d.d.toFixed(1)]); cancelPlace(); if (key() !== JSON.stringify(v0)) { cancelAnimationFrame(tw); Object.assign(viewer, v0); renderWorld(); } } return L; });
+      assert.deepEqual(bad.filter(q => q[3] < 4 && q[4] < 4), [], `${say} ${m}`); }
+    // what is moved stays where it is until it is told where to go
+    const same = await p.evaluate(() => { const o = state.set.props[2], a = [o.x, o.z, o.yaw]; startPlace(o.type, o); const b = [placing.o.x, placing.o.z, placing.o.yaw]; cancelPlace(); return [a, b]; }); assert.deepEqual(same[0], same[1]); assert.deepEqual(errs, []); await b.close(); }
+});
