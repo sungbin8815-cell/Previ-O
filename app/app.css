@@ -309,7 +309,7 @@ html.simple .vfbox .hud.b{display:none}
 .bcopy{justify-self:end} .bprompt[open] + .bcopy{grid-column:1/-1;justify-self:start;order:2}
 .bprint{display:none}
 .bnew{justify-self:start}
-.bkindl{font:500 13px var(--f-body);color:var(--muted)} .bkind{display:inline-flex;gap:14px}
+.bkind{display:inline-flex;gap:14px}
 @media (max-width:719px){ .board{gap:44px} .brow{grid-template-columns:minmax(0,1fr);gap:10px} .bside{flex-direction:row;gap:0} .bside .bgrip{order:2;margin-left:auto;width:44px;height:44px} .bside .bmv{order:3} .bno{padding:4px 8px 4px 0} .bfield textarea{font-size:16px} }
 .bcard p{margin:0;font-size:var(--fs-2);overflow-wrap:anywhere;padding:0 4px}
 .bcard p.dl{color:var(--muted);font-style:italic}
@@ -968,7 +968,7 @@ details.fold[open]{display:flex;flex-direction:column;gap:12px}
 @media (max-width:999px) and (orientation:portrait),(max-width:719px),(max-height:520px){ .dresize{display:none} }
 /* inspector tab panels sit flat on the panel surface (no card inside a card) */
 /* storyboard on phones keeps the tab bar, so 스토리보드 / 카메라 lead back to the set */
-@media (max-width:999px) and (orientation:portrait),(max-width:519px){ .app.boarding .rail{display:flex} .app.boarding .boardov{grid-column:1/-1;grid-row:2/3} }
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){ .app.boarding .rail{display:flex} .app.boarding .boardov{grid-column:1/-1;grid-row:2/3} @media screen{ html:not(.lite) .bhead h2{display:none} } /* the name already stands in the bar above */ }
 /* the phone tabs only exist on phones; tablets and computers keep every tool in the rail and 편집 / 보드 in the toolbar */
 .rail .navx{display:none}
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){ .rail .navx{display:flex} }
@@ -1156,6 +1156,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .card[aria-current="true"]::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--tally);pointer-events:none}
 .card .no,.card[aria-current="true"] .no{top:4px;left:4px;padding:0 4px;border-radius:2px;background:var(--plate);color:#F2F2F2;font-family:var(--f-num);letter-spacing:0} /* a plate: a number over a bright window is read too */
 .card .m{color:#A6A6A6} .card .m b{color:#F2F2F2;font-family:var(--f-num);letter-spacing:0}
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){ .card .m b{font-size:13px;letter-spacing:-.02em} } /* 익스트림 클로즈업 fits a phone's card whole */
 .card .grip{background:transparent;border-radius:0}
 .card.add{background:transparent!important;color:var(--ink)!important;border:0!important;min-width:80px}
 .card.add:hover{color:var(--ink)!important;text-decoration:underline}

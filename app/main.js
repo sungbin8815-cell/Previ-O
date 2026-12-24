@@ -4952,9 +4952,11 @@ var thumbDue = new Set(), thumbWas = new WeakMap(), stripT = 0, thumbAll = '', t
 const thumbSeen = () => view === 'edit' && $('#startScreen').hidden && !$('.shots').classList.contains('folded') && !(pane && phone.matches) && !$('.app').classList.contains('fullscr');
 function thumbShared() { const { W, H } = thumbSize(), was = thumbAll; thumbAll = [thumbN, W, H, JSON.stringify({ ...state, shots: 0, sel: 0, title: 0 })].join(); return thumbAll !== was; }
 const thumbAsk = () => state.shots.forEach(s => thumbDue.add(s.id));
-function thumbOne(id) { thumbDue.delete(id); const s = state.shots.find(x => x.id === id), el = s && $(`#strip .card[data-id="${id}"] canvas`); if (!el) return false;
-  const own = JSON.stringify(s), was = thumbWas.get(el); if (was && was[0] === thumbAll && was[1] === own) return false; drawThumb(el, s); thumbWas.set(el, [thumbAll, own]); return true; }
-function thumbStep(now) { clearTimeout(stripT); stripT = 0; if (!thumbDue.size || !thumbSeen()) return; if (now && thumbDue.has(cur().id)) thumbOne(cur().id); // (what is not seen stays due: renderAll asks again)
+const thumbKey = s => JSON.stringify({ ...s, id: 0, order: 0, action: 0, dialogue: 0, note: 0, takes: 0, dur: 0 }); // its words, its length and its place in the order are not in the picture
+function thumbOne(id, free) { const s = state.shots.find(x => x.id === id), el = s && $(`#strip .card[data-id="${id}"] canvas`), own = el && thumbKey(s), is = c => { const w = thumbWas.get(c); return !!w && w[0] === thumbAll && w[1] === own; };
+  const same = el && !is(el) && [...document.querySelectorAll('#strip .card canvas')].find(is); if (el && !is(el) && !same && free) return; thumbDue.delete(id); if (!el || is(el)) return; // free: only what costs nothing
+  if (same) { el.width = same.width; el.height = same.height; el.style.width = same.style.width; el.style.height = same.style.height; el.getContext('2d').drawImage(same, 0, 0); } else drawThumb(el, s); thumbWas.set(el, [thumbAll, own]); }
+function thumbStep(now) { clearTimeout(stripT); stripT = 0; if (!thumbDue.size || !thumbSeen()) return; if (now && thumbDue.has(cur().id)) { thumbOne(cur().id); for (const id of [...thumbDue]) thumbOne(id, true); } // (what is not seen stays due: renderAll asks again)
   else if (wDrag || play || performance.now() - PACE.end < 200) { stripT = setTimeout(thumbStep, 200); return; } else { const t = performance.now(); while (thumbDue.size && performance.now() - t < 10) thumbOne(thumbDue.has(cur().id) ? cur().id : [...thumbDue][0]); }
   if (thumbDue.size) stripT = setTimeout(thumbStep, 16); }
 function updateCurrentCard() { const el = $(`.card[data-id="${cur().id}"]`); if (!el) return buildStrip();
@@ -4991,7 +4993,7 @@ function addShot() { stopPlay(); kfReset(); const s = JSON.parse(JSON.stringify(
   if (e && endDiffers(s)) { if (e.cam) Object.assign(s.cam, e.cam); if (e.f) s.f = e.f; if (e.afT) s.afT = e.afT;
     for (const k of Object.keys(e.actors || {})) if (s[k]) { const a = e.actors[k]; Object.assign(s[k], { x: a.x, z: a.z, face: a.face }); for (const p of ['y', 'seat']) if (a[p]) s[k][p] = a[p]; else delete s[k][p]; if (a.pose) s[k].pose = a.pose; } }
   Object.assign(s, { id: mkId(), action: '', dialogue: '', note: '', move: 'static', takes: 1, order: nextOrder(), end: null, cross: false });
-  state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast(`S${String(state.sel + 1).padStart(2, '0')}을 더했어요. 앞 샷의 카메라와 배치를 이어받아요`); }
+  state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); if (state.shots.length === 2) toast(`S${String(state.sel + 1).padStart(2, '0')}을 더했어요. 앞 샷의 카메라와 배치를 이어받아요`); } // said once: after that the new card speaks for itself
 $('#dupBtn').onclick = () => { stopPlay(); kfReset(); const s = JSON.parse(JSON.stringify(cur())); s.id = mkId(); s.order = nextOrder(); state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('복제됨'); };
 $('#delBtn').onclick = () => { stopPlay(); kfReset(); if (state.shots.length === 1) state.shots[0] = newShot({ f: cur().f }); else { state.shots.splice(state.sel, 1); state.sel = Math.min(state.sel, state.shots.length - 1); }
   save(); histCommit(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('샷 삭제됨', { label: '되돌리기', action: undo, ms: 5000 }); };
@@ -5013,6 +5015,7 @@ let boardGen = 0, boardW = 0; // boardGen: bumped by every full redraw elsewhere
 function boardPrintHtml(s, sp) { const [size, angle, ...nums] = sp.text;
   return `<p class="bp1"><b>${esc([size, angle, sp.mv.ko].join(' · '))}</b><span>${s.dur}초</span></p><p class="bp2">${esc([...nums, sp.cast].filter(Boolean).join(' · '))}</p>${s.end ? `<p class="bp2">${esc(kfSummary(s))}</p>` : ''}`
     + `${s.action ? `<p>${esc(s.action)}</p>` : ''}${s.dialogue ? `<p class="dl">${esc(s.dialogue)}</p>` : ''}${s.note ? `<p class="hint">${esc(s.note)}</p>` : ''}`; }
+const boardKind = () => aiKind === 'vid' ? '영상 프롬프트' : '이미지 프롬프트';
 function boardRow(s, i) { const sp = specList(s), n = `S${String(i + 1).padStart(2, '0')}`, last = i === state.shots.length - 1;
   const ta = (k, lab, ph) => `<label class="bfield"><span>${lab}</span><textarea data-bf="${k}" rows="1" placeholder="${ph}">${esc(s[k] || '')}</textarea></label>`;
   return `<article class="bcard brow" data-i="${i}" data-id="${esc(s.id)}">
@@ -5023,17 +5026,20 @@ function boardRow(s, i) { const sp = specList(s), n = `S${String(i + 1).padStart
     <div class="bmain">
       <div class="binfo"><b>${esc(isPro() ? sp.text[0] : sp.text[0].replace(/^[A-Z0-9+]+ /, ''))} · ${esc(sp.text[1])} · ${Math.round(s.f)}mm</b><span>${esc(sp.mv.ko)} · ${s.dur}초${sp.cast ? ' · ' + esc(sp.cast) : ''}</span></div>
       <div class="bedit">${ta('action', '액션', '인물이 하는 일')}${ta('dialogue', '대사', '인물이 하는 말')}${ta('note', '메모', '연출 메모')}</div>
-      <details class="fold bprompt" data-keep="bprompt"${isPro() || foldOpen.has('bprompt') ? ' open' : ''}><summary><span>AI 프롬프트</span></summary><pre class="bptext">${esc(boardPrompt(i))}</pre></details>
-      <button class="btn sm bcopy" type="button" aria-label="${n} 프롬프트 복사">프롬프트 복사</button>
+      <details class="fold bprompt" data-keep="bprompt"${isPro() || foldOpen.has('bprompt') ? ' open' : ''}><summary><span>${boardKind()}</span></summary><pre class="bptext">${esc(boardPrompt(i))}</pre></details>
+      <button class="btn sm bcopy" type="button" aria-label="${n} ${boardKind()} 복사">복사</button>
       <div class="bprint">${boardPrintHtml(s, sp)}</div>
     </div></article>`; }
+// the kind of prompt the board shows: every row says it, so choosing the other one is seen (nothing is rebuilt)
+function boardPrompts() { document.querySelectorAll('#bKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (aiKind === 'vid' ? 'vid' : 'img')));
+  document.querySelectorAll('#board .brow').forEach(r => { const i = boardIdx(r); if (i < 0) return; r.querySelector('.bptext').textContent = boardPrompt(i); r.querySelector('.bprompt > summary > span').textContent = boardKind(); r.querySelector('.bcopy').setAttribute('aria-label', `S${String(i + 1).padStart(2, '0')} ${boardKind()} 복사`); }); }
 function buildBoard() {
   const a = document.activeElement, keep = a && a.closest && a.closest('#board textarea[data-bf]') ? { id: a.closest('.brow').dataset.id, f: a.dataset.bf, s: a.selectionStart, e: a.selectionEnd } : null;
   const ids = new Set(state.shots.map(x => x.id)); [...boardPics.keys()].forEach(k => { if (!ids.has(k)) boardPics.delete(k); });
   const asp = aspectV(); boardW = $('#board').clientWidth; $('#boardTitle').textContent = state.title || '제목 없는 씬'; $('#boardMeta').textContent = isPro() ? $('#sceneMeta').dataset.full : `${state.shots.length}컷 · 총 ${mmss(state.shots.reduce((a, s) => a + s.dur, 0))}`;
   document.querySelectorAll('#bKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (aiKind === 'vid' ? 'vid' : 'img')));
   $('#board').style.setProperty('--pc', asp < 0.8 ? 5 : asp < 1.5 ? 4 : 3); // frames in a row on paper: two rows fit an A4 page
-  $('#board').innerHTML = state.shots.map((s, i) => boardRow(s, i)).join('') + '<button class="btn bnew" id="bAdd" type="button">＋ 샷 추가</button>';
+  $('#board').innerHTML = state.shots.map((s, i) => boardRow(s, i)).join('') + '<button class="btn bnew" id="bAdd" type="button">' + (isPro() ? '＋ 샷 추가' : '＋ 다음 컷') + '</button>';
   $('#board').querySelectorAll('textarea[data-bf]').forEach(boardFit);
   // pictures are drawn as their rows come into view (a long board opens at once) and reused while the shot and set are unchanged
   if (boardIO) boardIO.disconnect();
@@ -5078,10 +5084,10 @@ $('#board').addEventListener('click', e => { const row = e.target.closest('.brow
   const mv = e.target.closest('.bmv'); if (mv) return boardMove(i, i + +mv.dataset.mv);
   if (e.target.closest('.bcopy')) { const t = row.querySelector('.bptext').textContent, n = `S${String(i + 1).padStart(2, '0')}`;
     const fail = () => { const pre = row.querySelector('.bptext'), r = document.createRange(); r.selectNodeContents(pre); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); toast('복사가 막혔어요. 선택된 글을 복사해 주세요'); };
-    try { navigator.clipboard.writeText(t).then(() => toast(`${n} 프롬프트를 복사했어요`), fail); } catch (er) { fail(); } } });
+    try { navigator.clipboard.writeText(t).then(() => toast(`${n} ${boardKind()}를 복사했어요`), fail); } catch (er) { fail(); } } });
 $('#board').addEventListener('input', e => { const t = e.target.closest('textarea[data-bf]'); if (!t) return; const row = t.closest('.brow'), i = boardIdx(row), s = state.shots[i]; if (!s) return;
   s[t.dataset.bf] = t.value; save(); boardFit(t); row.querySelector('.bptext').textContent = boardPrompt(i); row.querySelector('.bprint').innerHTML = boardPrintHtml(s, specList(s)); });
-$('#bKind').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; aiKind = b.dataset.k === 'vid' ? 'vid' : 'img'; buildBoard(); });
+$('#bKind').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; aiKind = b.dataset.k === 'vid' ? 'vid' : 'img'; boardPrompts(); });
 if (window.Sortable) Sortable.create($('#board'), { animation: 150, handle: '.bgrip', draggable: '.brow', ghostClass: 'sortable-ghost',
   onEnd(ev) { if (ev.oldIndex === ev.newIndex) return; const order = [...$('#board').querySelectorAll('.brow')].map(el => el.dataset.id), id = cur().id;
     state.shots.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)); state.sel = state.shots.findIndex(x => x.id === id); save(); histCommit(); buildStrip(); buildBoard(); } });
@@ -5310,7 +5316,7 @@ function promptCheck(s, i, p, text) {
 let aiKind = 'img', aiSel = 0, aiLang = 'en';
 function openAi() { if (play) stopPlay(); kfReset(); syncKfBar(); aiSel = state.sel; $('#aiModal').hidden = false; syncAi(); }
 function syncAi() {
-  if ($('#aiModal').hidden) return; if (view === 'board') document.querySelectorAll('#board .brow').forEach(r => { const i = boardIdx(r); if (i >= 0) r.querySelector('.bptext').textContent = boardPrompt(i); }), document.querySelectorAll('#bKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (aiKind === 'vid' ? 'vid' : 'img'))); aiSel = Math.min(aiSel, state.shots.length - 1);
+  if ($('#aiModal').hidden) return; if (view === 'board') boardPrompts(); aiSel = Math.min(aiSel, state.shots.length - 1);
   document.querySelectorAll('#aiKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === aiKind));
   document.querySelectorAll('#aiLang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === aiLang));
   $('#aiShots').innerHTML = state.shots.map((s, i) => `<button data-i="${i}" aria-pressed="${i === aiSel}">S${String(i + 1).padStart(2, '0')}</button>`).join('');
@@ -5586,7 +5592,7 @@ let tt, tEnd = 0, tLeft = 0, tHold = false; function toast(m, o = {}) { const t 
 // pad in the monitor, else above the row of shots
 function toastPlace(t) { const d = $('#drawer'), app = $('.app'), at = q => { const e = $(q), r = e && e.offsetParent && e.getBoundingClientRect(); return r && r.height ? r.top : 0; };
   const on = app && app.classList.contains('docked') && d && !d.hidden && d.getBoundingClientRect().height > 0; let top = 0;
-  if (on) { top = d.getBoundingClientRect().top; if (top < 120) top = at('.rail') || top; } else if (phone.matches && view === 'edit' && $('#startScreen').hidden) top = Math.min(...[mode === 'mon' && at('#movePad'), at('#placeBar'), at('#objBar'), at('#craneBar'), at('.shots') || at('.rail')].filter(Boolean)); if (!isFinite(top)) top = 0;
+  if (on) { top = d.getBoundingClientRect().top; if (top < 120) top = at('.rail') || top; } else if (phone.matches && view === 'board' && $('#startScreen').hidden) top = at('.rail'); else if (phone.matches && view === 'edit' && $('#startScreen').hidden) top = Math.min(...[mode === 'mon' && at('#movePad'), at('#placeBar'), at('#objBar'), at('#craneBar'), at('.shots') || at('.rail')].filter(Boolean)); if (!isFinite(top)) top = 0;
   t.classList.toggle('insheet', !!top); if (top) t.style.setProperty('--toast-b', Math.max(8, innerHeight - top + 8) + 'px'); }
 { const ro = new ResizeObserver(() => { const t = $('#toast'); if (t.classList.contains('on')) toastPlace(t); }); ['#objBar', '#placeBar', '#drawer', '#movePad', '.shots'].forEach(q => ro.observe($(q))); } // a bar that is drawn after the message lifts it
 { const t = $('#toast'), hold = () => { if (!t.classList.contains('act') || !t.classList.contains('on') || tLeft) return; tHold = true; clearTimeout(tt); tLeft = Math.max(1200, tEnd - Date.now()); },
@@ -5820,26 +5826,28 @@ function cmdLabel(b) { const c = b.cloneNode(true); c.querySelectorAll(isPro() ?
   return (c.textContent || b.getAttribute('aria-label') || b.title || '').replace(/\s+/g, ' ').trim(); }
 // usable: not hidden or switched off on the way up to its menu, and not 프로-only in 간편 모드
 function cmdUsable(b, top) { if (!b || b.disabled) return false; for (let e = b; e && e !== top; e = e.parentElement) { if (e.hidden || (e.hasAttribute('data-pro') && !isPro()) || (e.hasAttribute('data-simple') && isPro())) return false; } return true; }
-function cmdItems() { const out = [], add = it => { try { if (!it.on || it.on()) out.push(it); } catch (e) {} }, pro = isPro(), click = q => () => { const b = $(q); if (b) b.click(); };
+// wide: something is typed: the tools of the edit screen are found from the board too, and lead there
+const toEdit = f => () => { if (view !== 'edit') setView('edit'); f(); };
+function cmdItems(wide) { const out = [], add = it => { try { if (!it.on || it.on()) out.push(it); } catch (e) {} }, pro = isPro(), click = q => () => { const b = $(q); if (b) b.click(); };
   // palette tools
-  const edit = view === 'edit', SAME_TAB = { 'light:add': 'lightAdd', 'person:cast': 'cast', 'set:add': 'propAdd' };
-  if (edit) (TOOLS || palTools()).forEach(t => { if (t.pro && !pro) return; add({ id: 'tool:' + t.id, group: 'tool', name: t.name, key: t.key, on: t.on, run: () => { t.run(); syncPalette(); } }); });
+  const edit = wide || view === 'edit', SAME_TAB = { 'light:add': 'lightAdd', 'person:cast': 'cast', 'set:add': 'propAdd' };
+  if (edit) (TOOLS || palTools()).forEach(t => { if (t.pro && !pro) return; add({ id: 'tool:' + t.id, group: 'tool', name: t.name, key: t.key, on: t.on, run: toEdit(() => { t.run(); syncPalette(); }) }); });
   // panel sections
   if (edit) document.querySelectorAll('.pane[data-pane]').forEach(sec => { const pn = sec.dataset.pane, rb = $(`#rail [data-pane="${pn}"]`); if (!PANE_NAME[pn] || (rb && rb.hasAttribute('data-pro') && !pro) || (sec.hasAttribute('data-pro') && !pro)) return;
-    const tabs = [...sec.querySelectorAll('.ptabs button[data-tab]')];
-    if (!tabs.length) add({ id: 'tab:' + pn, group: 'tool', name: PANE_NAME[pn] + ' 패널', words: '패널', run: () => openPane(pn) });
-    tabs.forEach(b => { if (!cmdUsable(b, sec) || SAME_TAB[pn + ':' + b.dataset.tab]) return; add({ id: `tab:${pn}:${b.dataset.tab}`, group: 'tool', name: `${PANE_NAME[pn]} › ${cmdLabel(b)}`, words: PANE_NAME[pn] + ' 패널', run: () => { openPane(pn); paneTab(pn, b.dataset.tab); } }); }); });
+    const tabs = [...sec.querySelectorAll('.ptabs button[data-tab]')], own = (liteOn() && rb && rb.dataset.lite) || PANE_NAME[pn];
+    if (!tabs.length) add({ id: 'tab:' + pn, group: 'tool', name: own + ' 패널', words: PANE_NAME[pn] + ' 패널', run: toEdit(() => openPane(pn)) });
+    tabs.forEach(b => { if (!cmdUsable(b, sec) || SAME_TAB[pn + ':' + b.dataset.tab]) return; const t = cmdLabel(b); add({ id: `tab:${pn}:${b.dataset.tab}`, group: 'tool', name: t === own ? own : `${own} › ${t}`, words: PANE_NAME[pn] + ' 패널', run: toEdit(() => { openPane(pn); paneTab(pn, b.dataset.tab); }) }); }); });
   // the values of 촬영, each by its own name
   if (edit && pro) [['focus', '초점', 'focus'], ['lens', '렌즈', 'lens'], ['expo', '노출', 'iris'], ['fmt', '카메라', 'fmt'], ['sh', '셔터', 'sh'], ['iso', 'ISO', 'iso'], ['nd', 'ND', 'nd'], ['wb', '색온도', 'wb']].forEach(([k, n, v]) =>
-    add({ id: 'tab:cam:' + k, group: 'tool', name: '카메라 › ' + n, words: '카메라 패널 촬영', run: () => { openPane('cam'); paneTab('cam', camPartOf(v)); camValue(v); } }));
+    add({ id: 'tab:cam:' + k, group: 'tool', name: '카메라 › ' + n, words: '카메라 패널 촬영', run: toEdit(() => { openPane('cam'); paneTab('cam', camPartOf(v)); camValue(v); }) }));
   add({ id: 'edit:undo', group: 'tool', name: '되돌리기', key: 'Ctrl+Z', words: '실행 취소 뒤로 undo', on: () => !$('#undoBtn').disabled, run: undo });
   add({ id: 'edit:redo', group: 'tool', name: '다시 실행', key: 'Ctrl+Shift+Z', words: '앞으로 redo', on: () => !$('#redoBtn').disabled, run: redo });
   // views and layout
   add({ id: 'view:vp1', group: 'view', name: '한 화면', words: '1 화면 배치 레이아웃 뷰포트', on: () => vpRoom() && vpLay !== '1', run: () => setVp('1') });
   add({ id: 'view:vp3', group: 'view', name: '세 화면', words: '3 화면 배치 레이아웃 뷰포트 탑 카메라', on: () => vpRoom() && vpLay !== '3', run: () => setVp('3') });
-  add({ id: 'view:3d', group: 'view', name: '3D 보기', key: '1', words: '시점 세트', on: () => view === 'edit' && mode !== '3d', run: () => setMode('3d') });
-  add({ id: 'view:mon', group: 'view', name: '카메라 보기 (모니터)', key: '2', words: '시점 모니터 화면', on: () => view === 'edit' && (multi() ? vpCamPane() < 0 : mode !== 'mon'), run: () => setMode('mon') });
-  add({ id: 'view:top', group: 'view', name: '탑 보기', key: '3', words: '시점 위 평면 배치도', on: () => view === 'edit' && mode !== 'top', run: () => setMode('top') });
+  add({ id: 'view:3d', group: 'view', name: '3D 보기', key: '1', words: '시점 세트', on: () => edit && mode !== '3d', run: toEdit(() => setMode('3d')) });
+  add({ id: 'view:mon', group: 'view', name: '카메라 보기 (모니터)', key: '2', words: '시점 모니터 화면', on: () => edit && (multi() ? vpCamPane() < 0 : mode !== 'mon'), run: toEdit(() => setMode('mon')) });
+  add({ id: 'view:top', group: 'view', name: '탑 보기', key: '3', words: '시점 위 평면 배치도', on: () => edit && mode !== 'top', run: toEdit(() => setMode('top')) });
   add({ id: 'view:max', group: 'view', name: VP.max === null ? '지금 칸 크게' : '칸 크게 보기 끝내기', words: '최대화 칸 크게', on: () => multi(), run: () => vpMax(VP.max === null ? VP.hot : VP.max) });
   add({ id: 'view:edit', group: 'view', name: '편집 화면', words: '3D 편집', on: () => view !== 'edit', run: click('#editBtn') });
   add({ id: 'view:board', group: 'view', name: '스토리보드', words: '보드 콘티', on: () => view !== 'board', run: click('#boardBtn') });
@@ -5848,10 +5856,10 @@ function cmdItems() { const out = [], add = it => { try { if (!it.on || it.on())
   add({ id: 'shot:add', group: 'shot', name: '샷 추가', key: 'N', words: '새 샷 컷', on: () => cmdUsable($('#addBtn'), document.body), run: click('#addBtn') });
   add({ id: 'shot:dup', group: 'shot', name: '샷 복제', key: 'Ctrl+D', words: '복사 컷', on: () => cmdUsable($('#dupBtn'), document.body), run: click('#dupBtn') });
   add({ id: 'shot:del', group: 'shot', name: '샷 삭제', words: '지우기 컷', on: () => cmdUsable($('#delBtn'), document.body) && state.shots.length > 1, run: click('#delBtn') });
-  add({ id: 'shot:play', group: 'shot', name: seq ? '재생 멈추기' : '전체 재생', key: 'P', words: '재생 미리보기 시퀀스', on: () => state.shots.length > 0, run: () => playSeq() });
+  add({ id: 'shot:play', group: 'shot', name: seq ? '재생 멈추기' : '전체 재생', key: 'P', words: '재생 미리보기 시퀀스', on: () => state.shots.length > 0, run: toEdit(() => playSeq()) });
   add({ id: 'shot:prev', group: 'shot', name: '이전 샷', words: '앞 샷', on: () => state.sel > 0, run: () => select(state.sel - 1) });
   add({ id: 'shot:next', group: 'shot', name: '다음 샷', words: '뒤 샷', on: () => state.sel < state.shots.length - 1, run: () => select(state.sel + 1) });
-  add({ id: 'shot:photo', group: 'shot', name: '사진으로 구도', on: edit ? undefined : () => false, run: click('#photoIn') });
+  add({ id: 'shot:photo', group: 'shot', name: '사진으로 구도', on: () => edit, run: toEdit(click('#photoIn')) });
   // export menu and app menu
   const menu = (root, group) => root && root.querySelectorAll('button').forEach(b => { const id = b.id || (b.dataset.engtab ? 'calc' : ''); if (!id || ['uiModeBtn', 'appSearch', 'appMore', 'xMore'].includes(id) || !cmdUsable(b, root)) return;
     const g = ['resetBtn', 'updBtn'].includes(id) ? 'settings' : group, k = id === 'keysBtn' ? '?' : undefined;
@@ -5863,26 +5871,26 @@ function cmdItems() { const out = [], add = it => { try { if (!it.on || it.on())
   add({ id: 'set:title', group: 'settings', name: '프로젝트 이름 바꾸기', words: '제목', on: () => !!$('#title').offsetParent, run: () => { $('#title').focus(); $('#title').select(); } });
   add({ id: 'btn:uiModeBtn', group: 'settings', name: pro ? '간편 모드로 바꾸기' : '프로 모드로 바꾸기', words: '간편 프로 모드', run: click('#uiModeBtn') });
   return out; }
-function cmdSearch(q, all = cmdItems()) { const t = String(q || '').toLowerCase().replace(/\s+/g, ' ').trim(); if (!t) return all;
+function cmdSearch(q, all = cmdItems(true)) { const t = String(q || '').toLowerCase().replace(/\s+/g, ' ').trim(); if (!t) return all;
   const terms = t.split(' '), gi = g => CMD_GROUPS.findIndex(x => x[0] === g);
   return all.map((it, i) => ({ it, i, hay: (it.name + ' ' + (it.words || '') + ' ' + CMD_SYN.filter(([re]) => re.test(it.name)).map(x => x[1]).join(' ')).toLowerCase(), n: it.name.toLowerCase() }))
     .filter(x => terms.every(w => x.hay.includes(w)))
     .map(x => ({ ...x, r: x.n.startsWith(t) ? 0 : x.n.includes(t) ? 1 : terms.every(w => x.n.includes(w)) ? 2 : 3 }))
     .sort((a, b) => a.r - b.r || gi(a.it.group) - gi(b.it.group) || a.i - b.i).map(x => x.it); }
 // what is typed also looks through the catalogues: a piece of furniture or a light found here is put in the set at once
-const cmdGood = (kind, id) => kind === 'prop' ? PROPS[id] && { id: 'prop:' + id, group: kind, name: PROPS[id].name, run: () => { if (mode === 'mon') setMode('3d'); startPlace(id); } }
-  : kind === 'fx' && fxItems().some(x => x.id === id) ? { id: 'fx:' + id, group: kind, name: id === 'SUN' ? '햇빛' : fixName(id), run: () => fxPut(id) } : null;
-const cmdGoods = q => !q || view !== 'edit' ? [] : [['prop', propItems, 6], ['fx', fxItems(), 4]].flatMap(([k, items, n]) => pkSearch(q, items, PK_ALIAS[k]).slice(0, n).map(({ it }) => cmdGood(k, it.id)));
+const cmdGood = (kind, id) => kind === 'prop' ? PROPS[id] && { id: 'prop:' + id, group: kind, name: PROPS[id].name, run: toEdit(() => { if (mode === 'mon') setMode('3d'); startPlace(id); }) }
+  : kind === 'fx' && fxItems().some(x => x.id === id) ? { id: 'fx:' + id, group: kind, name: id === 'SUN' ? '햇빛' : fixName(id), run: toEdit(() => fxPut(id)) } : null;
+const cmdGoods = q => !q ? [] : [['prop', propItems, 6], ['fx', fxItems(), 4]].flatMap(([k, items, n]) => pkSearch(q, items, PK_ALIAS[k]).slice(0, n).map(({ it }) => cmdGood(k, it.id)));
 function cmdRecentIds() { try { const a = JSON.parse(localStorage.getItem('previo.cmdrecent') || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch (e) { return []; } }
 function cmdRemember(id) { const a = [id, ...cmdRecentIds().filter(x => x !== id)].slice(0, 5); try { localStorage.setItem('previo.cmdrecent', JSON.stringify(a)); } catch (e) {} }
-function cmdRecent() { const all = cmdItems(); return cmdRecentIds().map(id => all.find(x => x.id === id) || (view === 'edit' && cmdGood(...id.split(':')))).filter(Boolean).slice(0, 5); }
+function cmdRecent() { const all = cmdItems(true); return cmdRecentIds().map(id => all.find(x => x.id === id) || cmdGood(...id.split(':'))).filter(Boolean).slice(0, 5); }
 // the dialog: Ctrl+K / ⌘K or the toolbar's 검색; while it is open every key goes to it, never to the app's shortcuts
 let cmdShown = [], cmdI = 0, cmdPrev = null;
 try { if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $('#cmdKey').textContent = '⌘K'; } catch (e) {}
 function cmdOpen() { if (!cmdOk()) return; xMenu(false); appMenu(false); cmdPrev = document.activeElement; $('#cmdk').hidden = false; const i = $('#cmdInput'); i.value = ''; cmdRender(); i.focus(); }
 function cmdClose(restore = true) { if ($('#cmdk').hidden) return; $('#cmdk').hidden = true; const f = cmdPrev; cmdPrev = null; if (restore && f && f.isConnected && f.focus) f.focus(); }
 function cmdRun(it) { cmdClose(false); cmdRemember(it.id); try { it.run(); } catch (e) { console.warn(e); } }
-function cmdRender() { const q = $('#cmdInput').value.trim(), all = cmdItems(); let groups;
+function cmdRender() { const q = $('#cmdInput').value.trim(), all = cmdItems(!!q); let groups;
   if (!q) { const fav = palFavs.map(id => all.find(x => x.id === 'tool:' + id)).filter(Boolean); groups = [['최근', cmdRecent()], ['즐겨찾기', fav]].filter(g => g[1].length);
     if (!groups.length) groups = CMD_GROUPS.map(([g, n]) => [n, all.filter(x => x.group === g)]).filter(g => g[1].length); }
   else { const named = it => it.name.toLowerCase().includes(q.toLowerCase()), tools = cmdSearch(q, all), goods = cmdGoods(q); // 의자: the chairs themselves come before the tools that only have to do with chairs
@@ -6311,7 +6319,7 @@ function afterLoad() { vpForget(); evAim.clear();
 }
 async function openProject(id) { let st = null; try { st = await store.get(id); } catch (e) {}
   if (!st || !Array.isArray(st.shots)) { toast('이 기기에 없는 프로젝트예요'); setHash(''); showStart(); return false; }
-  state = st; normalizeState(); projId = id; sharedView = false; hideStart(); afterLoad(); setHash('#/p/' + id); toast(`"${state.title}" 열었어요`); return true; }
+  state = st; normalizeState(); projId = id; sharedView = false; hideStart(); afterLoad(); setHash('#/p/' + id); return true; }
 const SET_PRESETS = [
   { k: 'living', name: '거실', desc: '소파 · 창가 · 스탠드', room: [12, 2.6, 'beige'], tod: 'afternoon', ie: 'INT',
     props: [pP('sofa', 0, 2.6, 180), pP('rug', 0, 1.4), pP('coffee', 0, 1.5), pP('tv', -2.85, 0.6, 90), pP('armchair', 2.0, 1.4, 230), pP('floorlamp', -1.4, 2.8), pP('plant', 2.7, 2.7), pP('shelf', 2.95, -0.4, 270), pP('flatwin', 0, 3.1, 180, { fin: 'beige' })],
@@ -7007,7 +7015,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-engt
 function syncSaveState() { if (sharedView) saveState('저장 전 · 공유받은 프로젝트', 'bad'); else if (!projId) saveState(''); else if (!/저장/.test($('#saveState').textContent)) saveState('저장됨', 'ok'); }
 { const sync0 = syncShared; syncShared = function () { const r = sync0.apply(this, arguments); syncSaveState(); return r; }; }
 // storyboard tab mirrors the board/edit switch in the header
-function syncNav() { $('#navBoard').setAttribute('aria-pressed', view === 'board'); $('#topBoard').setAttribute('aria-pressed', view === 'board');
+function syncNav() { $('#navBoard').setAttribute('aria-pressed', view === 'board'); const tb = $('#topBoard'), on = view === 'board'; // on a phone the one button leads to the board and back: it says where it goes
+  if (tb.title !== (on ? '편집' : '스토리보드')) { tb.title = on ? '편집' : '스토리보드'; tb.setAttribute('aria-label', tb.title); tb.innerHTML = $(on ? '#editBtn' : '#boardBtn').querySelector('svg').outerHTML + (on ? '편집' : ''); }
   document.querySelectorAll('#dTabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.dpane === pane)); }
 { const sv0 = setView; setView = function (v) { const r = sv0.apply(this, arguments); syncNav(); return r; }; }
 { const op0 = openPane; openPane = function (p) { const r = op0.apply(this, arguments); syncNav(); return r; }; }

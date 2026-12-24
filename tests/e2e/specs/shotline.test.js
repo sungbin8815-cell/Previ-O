@@ -111,3 +111,12 @@ test('what is pressed while a shot or the scene plays changes the shot itself, a
   await p.mouse.move(w.x + 24, w.y + w.height - 24); await p.mouse.down(); await p.mouse.move(w.x + 90, w.y + w.height - 34, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(300); assert.deepEqual(await p.evaluate(az => [!!seq, viewer.az !== az], az), [true, true]);
   await p.evaluate(() => stopSeq()); assert.deepEqual(errs, []);
 });
+
+test('a copied shot takes over the picture that is there; words and length draw nothing, and the message about a new shot comes once', { timeout: 180_000 }, async () => {
+  const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, false); await p.evaluate(() => { startSt.off = true; startSave(); startRender(); addShot(); }); await drawn(p, 2); assert.match(await p.evaluate(() => $('#toast').textContent), /^S02을 더했어요/);
+  await p.evaluate(() => { toastClear(); window.__n = 0; const f = drawThumb; drawThumb = (cv, s) => { __n++; f(cv, s); }; $('#dupBtn').click(); }); await drawn(p, 3); assert.equal(await p.evaluate(() => __n), 0, 'the same picture');
+  await p.evaluate(() => { toastClear(); addShot(); }); await drawn(p, 4); assert.equal(await p.evaluate(() => __n), 0); assert.ok(!/더했어요/.test(await p.evaluate(() => $('#toast').textContent)), 'said once');
+  await p.evaluate(() => { cur().action = '문을 연다'; cur().dur = 7; changed(true, true); }); await p.waitForTimeout(900); assert.equal(await p.evaluate(() => __n), 0);
+  assert.ok(await p.evaluate(() => { const g = i => document.querySelectorAll('#strip .card canvas')[i].toDataURL(); return g(0) === g(2) && g(2) === g(3); }));
+  await p.evaluate(() => { cur().f = 85; changed(true, true); }); await drawn(p, 4); assert.equal(await p.evaluate(() => __n), 1, 'only the shot that changed'); assert.deepEqual(errs, []);
+});
