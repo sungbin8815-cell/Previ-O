@@ -92,3 +92,14 @@ test('the ready-made scenes: every shot of the advert and the music video shows 
   const r = await p.evaluate(async () => { const o = {}; for (const k of ['ad', 'mv']) { newProject(null, k); await T.wait(1200); o[k] = state.shots.map(s => +faceLight(s).ev.toFixed(2)); } return o; });
   for (const [k, v] of Object.entries(r)) { assert.ok(v.length >= 3, k); v.forEach((ev, i) => near(ev, 0, 0.5, `${k} ${i + 1}`)); } assert.deepEqual(errs, []);
 });
+
+test('the sun switched on and off and lamps added, dimmed or taken away make no shader anew: the picture does not stop', { timeout: 240_000 }, async () => {
+  const { p, errs } = await start(false, { device: 'iPhone 13' });
+  const r = await p.evaluate(async () => { newProject('카페', 'set:cafe'); for (let i = 0; i < 80 && (state.set.props.some(o => (propSrc[o.type] || {}).state === 'loading') || lateT); i++) await T.wait(250); await T.wait(1500);
+    const draw = () => { changed(true); renderAll(); flushWorld(); }, lamp = (id, fx, x) => shotLights().push({ id, fx, x, y: 2.2, z: 1, track: null, dim: 60, pan: 0, tilt: -20 }), spot = FIXTURES.find(f => !f.gobo && f.beam && f.beam[0] < 60).id, round = FIXTURES.find(f => f.beam && f.beam[0] >= 360).id;
+    lamp('w1', spot, 1); lamp('w2', round, -1); draw(); // the housings themselves may bring a finish of their own the first time
+    const C = gl.R.getContext(), link = C.linkProgram, o = {}; let n = 0; C.linkProgram = function (q) { n++; return link.call(this, q); }; const step = (k, f) => { n = 0; f(); draw(); o[k] = n; };
+    step('sun', () => { state.set.sun.on = !state.set.sun.on; }); step('sun back', () => { state.set.sun.on = !state.set.sun.on; }); step('night', () => setTod(state.set, 'night')); step('spot', () => lamp('w3', spot, 1.4)); step('two more', () => { lamp('w4', spot, -1.6); lamp('w5', round, 0.4); }); step('dimmed out', () => { shotLights().find(l => l.id === 'w3').dim = 0; }); step('gone', () => { const L = shotLights(); while (L.length > 1) L.pop(); });
+    delete C.linkProgram; return { o, spots: gl.parts.fix.children.filter(c => c.isSpotLight).length, bulbs: gl.parts.fix.children.filter(c => c.isPointLight).length, dark: gl.parts.fix.children.filter(c => c.isLight && !c.intensity).length, lit: gl.lights.length }; });
+  assert.deepEqual(r.o, { sun: 0, 'sun back': 0, night: 0, spot: 0, 'two more': 0, 'dimmed out': 0, gone: 0 }); assert.equal(r.spots, 11); assert.equal(r.bulbs, 9); assert.equal(r.dark + r.lit, 20); assert.deepEqual(errs, []);
+});

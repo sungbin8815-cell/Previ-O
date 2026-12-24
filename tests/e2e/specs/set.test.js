@@ -228,3 +228,12 @@ test('the building tab fits a narrow phone', { timeout: 180_000 }, async () => {
   for (const t of ['pick', 'wall', 'open', 'floor', 'block', 'paint']) { await p.evaluate(t => buildTool(t), t); await p.waitForTimeout(250); const out = await p.evaluate(() => { const box = document.querySelector('#buildBar').getBoundingClientRect(), rolls = e => { for (let q = e.parentElement; q && q.id !== 'buildBar'; q = q.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(q).overflowX) && q.scrollWidth > q.clientWidth) return true; return false; }; return { doc: document.documentElement.scrollWidth, bar: Math.round(box.right), cut: [...document.querySelectorAll('#buildBar button')].filter(b => b.offsetParent && !rolls(b) && b.getBoundingClientRect().right > 321).map(b => b.id || b.textContent.trim()) }; }); assert.ok(out.doc <= 320 && out.bar <= 321, `${t}: ${JSON.stringify(out)}`); assert.deepEqual(out.cut, [], t); }
   assert.deepEqual(errs, []);
 });
+
+test('a roof slopes to both sides or to one, chosen on its page; the picture, what fits under it and undo follow', { timeout: 180_000 }, async () => {
+  const { b, p, errs } = await open({ viewport: { width: 1280, height: 800 } }); after(() => b.close()); await blank(p, true);
+  await p.evaluate(() => { state.set.props = [{ id: 'r', type: 'roof', x: 0, z: 2, yaw: 0, sx: 4, sd: 4, sh: 1.2, y: 2.7 }]; normalizeState(); selObj = { kind: 'prop', id: 'r' }; changed(true, true); openPane('set'); paneTab('set', 'props'); });
+  const under = () => p.evaluate(() => { renderAll(); return [0.4, 2, 3.6].map(z => +ceilOver(0, z).toFixed(2)); }), a = await under(); // from the back (−z) through the middle to the front
+  await p.getByRole('radio', { name: '한쪽 경사' }).click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => findPiece('r').form), 'shed'); const c = await under();
+  const high = await p.evaluate(() => { const P = solidOf(findPiece('r')).flatMap(f => f.p); return [-2, 2].map(z => +Math.max(...P.filter(q => Math.abs(q[2] - z) < 0.12).map(q => q[1])).toFixed(1)); }); assert.ok(high[0] > high[1] + 1, `the back edge stands high: ${high}`); assert.ok(a.every(v => v > 2.6) && c.every(v => v > 2.6), `${a} ${c}`);
+  await p.getByRole('radio', { name: '양쪽 경사' }).click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => 'form' in findPiece('r')), false, 'the usual roof keeps nothing extra in the project'); await p.evaluate(() => undo()); assert.equal(await p.evaluate(() => findPiece('r').form), 'shed'); assert.deepEqual(errs, []);
+});

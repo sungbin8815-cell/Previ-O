@@ -2427,7 +2427,7 @@ function initGL() {
     rtType = hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
     if (rev < 155) R.physicallyCorrectLights = true; // physical light units are the default from r155
     if ('outputColorSpace' in R) R.outputColorSpace = THREE.LinearSRGBColorSpace; else R.outputEncoding = THREE.LinearEncoding; R.toneMapping = THREE.NoToneMapping; R.setPixelRatio(1);
-    R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false; R.debug.checkShaderErrors = false; /* the check reads logs that are not there while the device takes the graphics away */ if (R.capabilities.isWebGL2) shadowTilt(); sunNear(); // see glShadow
+    R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false; R.debug.checkShaderErrors = false; /* the check reads logs that are not there while the device takes the graphics away */ if (R.capabilities.isWebGL2) shadowTilt(); lampShade(); // see glShadow
     const scene = new THREE.Scene(), root = new THREE.Group(); root.scale.x = -1; scene.add(root); // the app's axes are left-handed; mirroring x lets three's camera see them unflipped
     const parts = {}; ['stat', 'fix', 'figs', 'cam', 'heat', 'env', 'ghost', 'grid'].forEach(k => { parts[k] = new THREE.Group(); root.add(parts[k]); });
     const cam = new THREE.Camera(); cam.matrixAutoUpdate = false;
@@ -2458,8 +2458,8 @@ function initGL() {
     // environment lights live for the whole session so the light count (and the compiled shaders) stay stable
     const hemi = new THREE.HemisphereLight(0, 0, 1), work = new THREE.HemisphereLight(0xffffff, 0x888888, 0), amb = new THREE.AmbientLight(0, 1), sun = new THREE.DirectionalLight(0, 0);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 90 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
-    // a second, finer map of the sun's shadows round the people (sunNear in the shader): it gives no light of its own
-    const sunN = new THREE.DirectionalLight(0, 0); sunN.castShadow = true; sunN.visible = false; { const n = small() ? 1024 : 2048; sunN.shadow.mapSize.set(n, n); } Object.assign(sunN.shadow.camera, { near: 1, far: 90 }); sunN.shadow.bias = -0.00012; sunN.shadow.normalBias = 0.006;
+    // a second, finer map of the sun's shadows round the people (lampShade): it gives no light of its own
+    const sunN = new THREE.DirectionalLight(0, 0); sunN.castShadow = true; { const n = small() ? 1024 : 2048; sunN.shadow.mapSize.set(n, n); } Object.assign(sunN.shadow.camera, { near: 1, far: 90 }); sunN.shadow.bias = -0.00012; sunN.shadow.normalBias = 0.006;
     parts.env.add(hemi, work, amb, sun, sun.target, sunN, sunN.target);
     // sky dome: brighter at the horizon, deeper overhead; scaled to the environment's sky luminance at render time
     const sg = new THREE.SphereGeometry(250, 32, 16), sp = sg.attributes.position, scol = [];
@@ -2471,7 +2471,7 @@ function initGL() {
     const post = new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: POST_FS, depthTest: false, depthWrite: false,
       uniforms: Object.fromEntries(['tCol', 'tDep', 'renTan', 'area', 'v', 'tD', 'k', 'rc', 'distort', 'expo', 'fc', 'nearZ', 'farZ', 'blur', 'fmm', 'Nst', 'smm', 'pxmm', 'maxR', 'vig', 'circR', 'sq', 'circOn'].map(k => [k, { value: k === 'renTan' || k === 'area' ? new THREE.Vector2() : 0 }])) });
     const postScene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post); quad.frustumCulled = false; postScene.add(quad);
-    return { R, canvas, scene, root, parts, cam, mats, geo, charMats: {}, taper: {}, ground, glow, hemi, work, amb, sun, sunN, sky, post, postScene, postCam: new THREE.Camera(), keys: {}, rts: {}, walls: [], ceiling: null, lights: [], glows: [], cw: 0, ch: 0 };
+    return { R, canvas, scene, root, parts, cam, mats, geo, charMats: {}, taper: {}, ground, glow, hemi, work, amb, sun, sunN, sky, post, postScene, postCam: new THREE.Camera(), keys: {}, rts: {}, walls: [], ceiling: null, lights: [], glows: [], glowMats: [], cw: 0, ch: 0 };
   } catch (e) { console.warn('WebGL unavailable, using the canvas renderer', e); return null; }
 }
 function clearGroup(g) { while (g.children.length) { const c = g.children.pop();
@@ -2587,36 +2587,83 @@ function glBackdrop(g) {
 }
 // the engine's soft-shadow filter, told how the surface itself leans away from the light: each tap of a wide blur is compared with the surface's own depth
 // at that tap, so a wall or a paper backdrop lit from the side gets no stripes, and the bias can stay small enough for shadows to touch what throws them.
-// A wide blur takes its taps on a disc turned from pixel to pixel: an even penumbra in place of a row of faint copies of the edge
-function shadowTilt() { const C = THREE.ShaderChunk, k = 'shadowmap_pars_fragment', t = C[k], i = t.indexOf('float getShadow('), a = t.indexOf('#if defined( SHADOWMAP_TYPE_PCF )', i), b = t.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )', a);
-  if (i < 0 || a < 0 || b < 0 || t.includes('tiltAt')) return;
-  C[k] = t.slice(0, i) + 'float tiltAt( vec2 o, vec2 tilt, float most ) { return max( min( dot( o, tilt ), 0.0 ), - most ); }\n' + t.slice(i, a).replace('shadowCoord.z += shadowBias;', `vec3 sdx = dFdx( shadowCoord.xyz ), sdy = dFdy( shadowCoord.xyz ); float sdt = sdx.x * sdy.y - sdx.y * sdy.x, most = 0.09 / ( shadowCoord.w * shadowCoord.w );
-    vec2 tilt = abs( sdt ) > 1e-16 ? vec2( sdy.y * sdx.z - sdx.y * sdy.z, sdx.x * sdy.z - sdy.x * sdx.z ) / sdt : vec2( 0.0 ); shadowCoord.z += shadowBias - min( 0.5 * dot( abs( tilt ), 1.0 / shadowMapSize ), most );`)
-    + t.slice(a, b).replace('vec2 texelSize = vec2( 1.0 ) / shadowMapSize;', `vec2 texelSize = vec2( 1.0 ) / shadowMapSize;
-      if ( shadowRadius > 1.5 ) { float turn = 6.2831853 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ); shadow = 0.0;
-        for ( int i = 0; i < 20; i ++ ) { float th = float( i ) * 2.39996323 + turn; vec2 o = vec2( cos( th ), sin( th ) ) * sqrt( ( float( i ) + 0.5 ) / 20.0 ) * shadowRadius * texelSize; shadow += texture2DCompare( shadowMap, shadowCoord.xy + o, shadowCoord.z + tiltAt( o, tilt, most ) ); }
-        return shadow / 20.0; }`).replace(/shadowCoord\.xy \+ (vec2\( \w+(?:\.0)?, \w+(?:\.0)? \)), shadowCoord\.z/g, 'shadowCoord.xy + $1, shadowCoord.z + tiltAt( $1, tilt, most )')
-    + t.slice(b).replace('vec2 offset = vec2( - 1, 1 ) * shadowRadius * texelSize.y;', `vec3 pn = cross( dFdx( lightToPosition ), dFdy( lightToPosition ) ), pu = normalize( cross( bd3D, abs( bd3D.y ) > 0.9 ? vec3( 1.0, 0.0, 0.0 ) : vec3( 0.0, 1.0, 0.0 ) ) ), pv = cross( bd3D, pu );
-      float plen = length( lightToPosition ), pd = dot( pn, lightToPosition ), pturn = 6.2831853 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ), psum = 0.0;
-      for ( int i = 0; i < 16; i ++ ) { float th = float( i ) * 2.39996323 + pturn, pr = sqrt( ( float( i ) + 0.5 ) / 16.0 ) * shadowRadius * 2.0 / shadowMapSize.x; vec3 dir = normalize( bd3D + ( pu * cos( th ) + pv * sin( th ) ) * pr );
-        float dn = dot( pn, dir ), at = abs( dn ) > 1e-12 ? clamp( pd / dn, plen - 0.6, plen ) : plen; psum += texture2DCompare( shadowMap, cubeToUV( dir, texelSize.y ), ( at - shadowCameraNear ) / ( shadowCameraFar - shadowCameraNear ) + shadowBias ); }
-      return psum / 16.0;
-      vec2 offset = vec2( 0.0 );`); }
-// the sun has two shadow maps: one for the whole scene, one of a few metres round the people whose points lie a few millimetres apart. Where the fine one reaches it counts
-function sunNear() { const C = THREE.ShaderChunk, k = 'lights_fragment_begin', a = '#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )'; if (C[k].includes('sunFine') || !C[k].includes(a)) return; const sh = i => `getShadow( directionalShadowMap[ ${i} ], directionalLightShadows[ ${i} ].shadowMapSize, directionalLightShadows[ ${i} ].shadowBias, directionalLightShadows[ ${i} ].shadowRadius, vDirectionalShadowCoord[ ${i} ] )`;
-  C[k] = C[k].replace(a, `#if ( NUM_DIR_LIGHTS > 1 ) && defined( RE_Direct ) && defined( USE_SHADOWMAP ) && ( NUM_DIR_LIGHT_SHADOWS > 1 )
-  { getDirectionalLightInfo( directionalLights[ 0 ], directLight ); vec3 sunFine = abs( vDirectionalShadowCoord[ 1 ].xyz - .5 );
-    if ( receiveShadow ) directLight.color *= max( sunFine.x, max( sunFine.y, sunFine.z ) ) < .485 ? ${sh(1)} : ${sh(0)};
-    RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight ); }
-#elif ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )`); }
+// A wide blur takes its taps on a disc turned from pixel to pixel: an even penumbra in place of a row of faint copies of the edge. One short loop does both:
+// every material's program holds this once for each lamp, and long programs take a phone seconds to make
+function shadowTilt() { const C = THREE.ShaderChunk, k = 'shadowmap_pars_fragment', t = C[k], i = t.indexOf('float getShadow('), a = t.indexOf('vec2 cubeToUV('), b = t.indexOf('float getPointShadow('); if (i < 0 || a < i || b < a || t.includes('tiltAt')) return;
+  const turn = 'float turn = 6.2831853 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ); vec2 ray = vec2( cos( turn ), sin( turn ) );', next = 'ray = mat2( - 0.737368878, 0.675490294, - 0.675490294, - 0.737368878 ) * ray;'; // on by the golden angle from tap to tap
+  C[k] = t.slice(0, i) + `const vec2 TAPS[ 17 ] = vec2[ 17 ]( vec2( - 1.0, - 1.0 ), vec2( 0.0, - 1.0 ), vec2( 1.0, - 1.0 ), vec2( - 0.5, - 0.5 ), vec2( 0.0, - 0.5 ), vec2( 0.5, - 0.5 ), vec2( - 1.0, 0.0 ), vec2( - 0.5, 0.0 ), vec2( 0.0 ), vec2( 0.5, 0.0 ), vec2( 1.0, 0.0 ), vec2( - 0.5, 0.5 ), vec2( 0.0, 0.5 ), vec2( 0.5, 0.5 ), vec2( - 1.0, 1.0 ), vec2( 0.0, 1.0 ), vec2( 1.0, 1.0 ) );
+	float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
+		shadowCoord.xyz /= shadowCoord.w; vec3 sdx = dFdx( shadowCoord.xyz ), sdy = dFdy( shadowCoord.xyz ); float sdt = sdx.x * sdy.y - sdx.y * sdy.x, most = 0.09 / ( shadowCoord.w * shadowCoord.w );
+		vec2 tilt = abs( sdt ) > 1e-16 ? vec2( sdy.y * sdx.z - sdx.y * sdy.z, sdx.x * sdy.z - sdy.x * sdx.z ) / sdt : vec2( 0.0 ), size = shadowRadius / shadowMapSize; shadowCoord.z += shadowBias - min( 0.5 * dot( abs( tilt ), 1.0 / shadowMapSize ), most );
+		if ( shadowCoord.x < 0.0 || shadowCoord.x > 1.0 || shadowCoord.y < 0.0 || shadowCoord.y > 1.0 || shadowCoord.z > 1.0 ) return 1.0;
+		bool disc = shadowRadius > 1.5; int n = disc ? 20 : 17; float sum = 0.0; ${turn}
+		for ( int i = 0; i < n; i ++ ) { vec2 o = ( disc ? ray * sqrt( ( float( i ) + 0.5 ) / 20.0 ) : TAPS[ i ] ) * size; ${next}
+			sum += step( shadowCoord.z + max( min( dot( o, tilt ), 0.0 ), - most ), unpackRGBAToDepth( textureLod( shadowMap, shadowCoord.xy + o, 0.0 ) ) ); } // tiltAt: the surface's own depth there
+		return sum / float( n ); }
+	` + t.slice(a, b) + `float getPointShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, float shadowRadius, vec4 shadowCoord, float shadowCameraNear, float shadowCameraFar ) {
+		vec3 way = shadowCoord.xyz, bd3D = normalize( way ), pn = cross( dFdx( way ), dFdy( way ) ), pu = normalize( cross( bd3D, abs( bd3D.y ) > 0.9 ? vec3( 1.0, 0.0, 0.0 ) : vec3( 0.0, 1.0, 0.0 ) ) ), pv = cross( bd3D, pu );
+		float texel = 0.5 / shadowMapSize.y, plen = length( way ), pd = dot( pn, way ), sum = 0.0; ${turn}
+		for ( int i = 0; i < 16; i ++ ) { vec3 dir = normalize( bd3D + ( pu * ray.x + pv * ray.y ) * sqrt( ( float( i ) + 0.5 ) / 16.0 ) * shadowRadius * 2.0 / shadowMapSize.x ); ${next}
+			float dn = dot( pn, dir ), at = abs( dn ) > 1e-12 ? clamp( pd / dn, plen - 0.6, plen ) : plen; sum += step( ( at - shadowCameraNear ) / ( shadowCameraFar - shadowCameraNear ) + shadowBias, unpackRGBAToDepth( textureLod( shadowMap, cubeToUV( dir, texel ), 0.0 ) ) ); }
+		return sum / 16.0; }
+#endif
+`; }
+// how lamps and the sun light a surface, written for short programs: those with a shadow one by one, all others in one loop. Nothing is worked out where a lamp does not reach:
+// outside its cone, on faces turned away from it, and for a spare (spareLamps).
+// The sun has two shadow maps, one for the whole scene and one of a few metres round the people whose points lie a few millimetres apart; where the fine one reaches it counts
+function lampShade() { const C = THREE.ShaderChunk, k = 'lights_fragment_begin', t = C[k], a = t.indexOf('IncidentLight directLight;'), b = t.indexOf('#if ( NUM_RECT_AREA_LIGHTS > 0 )'); if (a < 0 || b < a || t.includes('sunFine')) return;
+  const lit = 'directLight.visible && dot( geometryNormal, directLight.direction ) > 0.0', shine = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
+  const sun = i => `getShadow( directionalShadowMap[ ${i} ], directionalLightShadows[ ${i} ].shadowMapSize, directionalLightShadows[ ${i} ].shadowBias, directionalLightShadows[ ${i} ].shadowRadius, vDirectionalShadowCoord[ ${i} ] )`;
+  const lamps = (N, T, v, shade) => `#if ${N}S > 0
+	${T} ${v};
+	#if defined( USE_SHADOWMAP ) && ${N}_SHADOWS > 0
+	${T}Shadow ${v}Shadow;
+	#pragma unroll_loop_start
+	for ( int i = 0; i < ${N}_SHADOWS; i ++ ) {
+		${v} = ${v}s[ i ];
+		if ( ${v}.color != vec3( 0.0 ) ) { get${T}Info( ${v}, geometryPosition, directLight ); if ( ${lit} ) { ${v}Shadow = ${v}Shadows[ i ]; ${shade} ${shine} } }
+	}
+	#pragma unroll_loop_end
+	#endif
+	#if ${N}S > ${N}_SHADOWS
+	for ( int i = ${N}_SHADOWS; i < ${N}S; i ++ ) { ${v} = ${v}s[ i ]; if ( ${v}.color == vec3( 0.0 ) ) continue; get${T}Info( ${v}, geometryPosition, directLight ); if ( ${lit} ) ${shine} }
+	#endif
+#endif
+`;
+  C[k] = t.slice(0, a) + `IncidentLight directLight;
+#ifdef RE_Direct
+${lamps('NUM_POINT_LIGHT', 'PointLight', 'pointLight', 'if ( receiveShadow ) directLight.color *= getPointShadow( pointShadowMap[ i ], pointLightShadow.shadowMapSize, pointLightShadow.shadowBias, pointLightShadow.shadowRadius, vPointShadowCoord[ i ], pointLightShadow.shadowCameraNear, pointLightShadow.shadowCameraFar );')}
+${lamps('NUM_SPOT_LIGHT', 'SpotLight', 'spotLight', `
+		#if UNROLLED_LOOP_INDEX < NUM_SPOT_LIGHT_SHADOWS_WITH_MAPS
+		vec3 gobo = vSpotLightCoord[ i ].xyz / vSpotLightCoord[ i ].w; if ( all( lessThan( abs( gobo * 2.0 - 1.0 ), vec3( 1.0 ) ) ) ) directLight.color *= texture2D( spotLightMap[ i ], gobo.xy ).rgb;
+		#endif
+		if ( receiveShadow ) directLight.color *= getShadow( spotShadowMap[ i ], spotLightShadow.shadowMapSize, spotLightShadow.shadowBias, spotLightShadow.shadowRadius, vSpotLightCoord[ i ] );`)}
+#if NUM_DIR_LIGHTS > 0
+	getDirectionalLightInfo( directionalLights[ 0 ], directLight ); directLight.visible = directLight.color != vec3( 0.0 );
+	if ( ${lit} ) {
+		#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
+		vec3 sunFine = abs( vDirectionalShadowCoord[ 1 ].xyz - 0.5 ); if ( receiveShadow ) directLight.color *= max( sunFine.x, max( sunFine.y, sunFine.z ) ) < 0.485 ? ${sun(1)} : ${sun(0)};
+		#endif
+		${shine} }
+#endif
+#endif
+` + t.slice(b); }
+// Every material's shader is made for a fixed number of lamps, and making them all anew stops the picture, for seconds on a slow phone. Spare lamps without light fill the numbers up
+// to a few steps, so a lamp added, removed or switched on usually changes nothing: a bulb and three or six spots with a shadow, eight or sixteen of either kind without one
+// how many lamp shadows one shader can take: of the pictures it may read and the values handed on to it, the sun and the finish need up to nine
+const mapRoom = () => Math.min(gl.R.capabilities.maxTextures, gl.R.capabilities.maxVaryings) - 9;
+function spareLamps(g) { if (!gl.lights.length) return; const { SpotLight: S, PointLight: P } = THREE, n = (T, on) => gl.lights.filter(l => l instanceof T && l.castShadow === on).length, eight = v => v > 16 ? v : v > 8 ? 16 : 8;
+  const cap = mapRoom() - gl.lights.filter(l => l.map).length, s = n(S, true), r = n(P, true), s2 = Math.max(s, Math.min(s > 3 ? 6 : 3, cap - Math.max(r, 1))), r2 = Math.max(r, Math.min(1, cap - s2)); // as many pictures as one shader may read (glBuildFixtures)
+  for (const [T, on, want] of [[S, true, s2], [P, true, r2], [S, false, eight(n(S, false))], [P, false, eight(n(P, false))]]) for (let i = n(T, on); i < want; i++) { const q = new T(0x000000, 0); q.castShadow = on; if (on) q.shadow.autoUpdate = false; q.position.set(0, 9, 0); if (q.target) { q.penumbra = 1; g.add(q.target); } g.add(q); } }
 // fixtures with their real light: SpotLight / PointLight in candela, soft shadow radius from the source size
 function glBuildFixtures(L) {
   const g = gl.parts.fix; clearGroup(g); gl.lights = []; gl.glows = [];
   // a gobo needs the light's shadow map to project through, so gobo spots always cast
   const goboOn = li => FIX(li.l.fx).gobo && (li.l.gobo || 'win') !== 'none';
-  // what throws shadows: the strongest lamps, one that shines all round among them if there is any (more when there is room), six maps in all (five beside the sun's two), three on a phone
-  const spots = L.lights.filter(li => !li.omni).sort((a, b) => goboOn(b) - goboOn(a) || b.I0 - a.I0), bulbs = L.lights.filter(li => li.omni && li.I0 > 0).sort((a, b) => b.I0 - a.I0), most = small() ? 3 : L.sunDir ? 5 : 6;
-  const round = bulbs.slice(0, small() ? (spots.length ? 1 : 2) : clamp(most - spots.length, 1, 3)), casters = new Set([...round, ...spots.slice(0, most - round.length)].map(li => li.l.id));
+  // what throws shadows: the strongest lamps, one that shines all round among them if there is any (more when there is room), six maps in all, three on a phone; fewer where many patterns are projected,
+  // since one shader reads sixteen pictures at most: the sun's two maps, up to seven of the material and its sky, one for each lamp and one more for its pattern
+  const spots = L.lights.filter(li => !li.omni).sort((a, b) => goboOn(b) - goboOn(a) || b.I0 - a.I0), bulbs = L.lights.filter(li => li.omni).sort((a, b) => b.I0 - a.I0), most = small() ? 3 : clamp(mapRoom() - spots.filter(goboOn).length, 3, 6);
+  const round = bulbs.slice(0, small() ? (spots.length ? 1 : 2) : clamp(most - spots.length, 1, 3)).filter((li, i) => li.I0 > 0 || i < most - spots.length), casters = new Set([...round, ...spots.slice(0, most - round.length)].map(li => li.l.id));
   L.lights.forEach(li => {
     if (li.prop) {} /* its model stands there already */ else if (typeof gearWith === 'function') gearWith(() => fixtureFaces(li), g, false); else glMeshes(fixtureFaces(li), false).forEach(m => g.add(m));
     const P = li.P, size = li.size, near = li.near; let lt;
@@ -2627,10 +2674,11 @@ function glBuildFixtures(L) {
       if (casters.has(li.l.id)) { lt.castShadow = true; const wide = li.fld > 1.1, ms = (small() ? 512 : 1024) * (wide ? 2 : 1), px = 2 * Math.tan(li.fld) / ms; /* one point of the map, 1 m from the lamp */ lt.shadow.mapSize.set(ms, ms); /* as soft as the source is large: about 4 cm to each side for every metre of a 90 cm source, whatever the cone and the map */ lt.shadow.radius = clamp(size * 0.042 * ms / (2 * Math.tan(li.fld)), 1, 12); lt.shadow.bias = -0.0002 * Math.min(1, (near || 0.15) / 0.15); lt.shadow.normalBias = clamp(5 * px, 0.015, 0.035); lt.shadow.camera.near = near || 0.15; lt.shadow.camera.far = 45;
         if (goboOn(li)) { lt.map = goboTex(li.l.gobo || 'win'); lt.shadow.radius = 1.5; } } }
     lt.position.set(P.x, P.y, P.z); g.add(lt); gl.lights.push(lt); if (li.prop) { gl.glows.push(null); return; }
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: gl.glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+    const n = gl.glows.length, sp = new THREE.Sprite(gl.glowMats[n] || (gl.glowMats[n] = Object.assign(new THREE.SpriteMaterial({ map: gl.glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }), { userData: { shared: true } }))); // kept: thrown away with the lamps, its shader would be made again each time
     const off = li.omni ? 0 : 0.14, sz = clamp(size * 1.6, 0.3, 1.6); sp.position.set(P.x + li.D.x * off, P.y + li.D.y * off, P.z + li.D.z * off); sp.scale.set(sz, sz, 1);
     sp.userData.k = 0.25 + 0.75 * (li.l.dim ?? 1); g.add(sp); gl.glows.push(sp);
   });
+  spareLamps(g);
   // grip frames: a flag is solid and casts a shadow; silks and nets are see-through cloth that act on the light instead
   L.grips.forEach(gp => typeof gearWith === 'function' ? gearWith(() => gripFaces(gp), g, GRIPS[gp.fx].kind === 'flag') : glMeshes(gripFaces(gp), GRIPS[gp.fx].kind === 'flag').forEach(m => g.add(m)));
 }
@@ -2639,14 +2687,15 @@ const noLit = (k, v) => k === 'lit' || k === 'K' ? undefined : v;
 function glSync(s, world) {
   const L = lightCtx(s), set = state.set;
   const k1 = JSON.stringify([set.room, set.props, placing && [placing.src, (placing.riders || []).length, WALLED[placing.o.type] && placing.o], set.bg], noLit); if (gl.keys.stat !== k1) { gl.keys.stat = k1; gl.built = (gl.built || 0) + 1; glBuildStatic(); }
-  const k2 = JSON.stringify([shotLights(s), set.room, set.props.map(p => [p.x, p.z, p.y, p.sh]), L.lights.map(li => [li.D.x.toFixed(3), li.D.y.toFixed(3), li.D.z.toFixed(3), ...(li.prop ? [li.l.id, li.P.x.toFixed(3), li.P.y.toFixed(3), li.P.z.toFixed(3)] : [])]), phone.matches, !!L.sunDir]);
+  const k2 = JSON.stringify([shotLights(s), set.room, set.props.map(p => [p.x, p.z, p.y, p.sh]), L.lights.map(li => [li.D.x.toFixed(3), li.D.y.toFixed(3), li.D.z.toFixed(3), ...(li.prop ? [li.l.id, li.P.x.toFixed(3), li.P.y.toFixed(3), li.P.z.toFixed(3)] : [])]), phone.matches]);
   if (gl.keys.fix !== k2) { gl.keys.fix = k2; gl.built++; glBuildFixtures(L); }
   // figures are rebuilt only when who they are or how they stand changes; where they stand and face is set on the group each time
   const k3 = JSON.stringify([castKeys().map(k => { const v = s[k]; if (!v) return null; const { x, z, y, face, ...rest } = v; return rest; }), state.cast]);
   if (gl.keys.figs !== k3) { gl.keys.figs = k3; gl.built++; clearGroup(gl.parts.figs); subjKeys(s).forEach(k => { const g = glCharacter(s, k); g.userData.k = k; gl.parts.figs.add(g); }); }
   gl.parts.figs.children.forEach(g => { const sb = s[g.userData.k]; if (sb) { g.position.set(sb.x, footY(sb), sb.z); g.rotation.y = sb.face * DEG; } });
   if (world) { const ev = shotRig(s), k4 = JSON.stringify([s.cam, s.f, state.kit, s.rig, s.move, ev.r.id, ev.ok, ev.geo, C.accent]);
-    if (gl.keys.cam !== k4) { gl.keys.cam = k4; clearGroup(gl.parts.cam); if (typeof gearBuild === 'function') gearBuild(s, gl.parts.cam); else glMeshes(rigFaces(s).concat(camFaces(s)), true).forEach(m => gl.parts.cam.add(m)); } }
+    if (gl.keys.cam !== k4) { gl.keys.cam = k4; clearGroup(gl.parts.cam); if (typeof gearBuild === 'function') gearBuild(s, gl.parts.cam); else glMeshes(rigFaces(s).concat(camFaces(s)), true).forEach(m => gl.parts.cam.add(m)); gl.camSh = true; }
+    if (gl.camSh !== !PACE.rough) { gl.camSh = !PACE.rough; gl.parts.cam.traverse(m => { if (!m.isMesh) return; if (m.userData.cs === undefined) m.userData.cs = m.castShadow; m.castShadow = gl.camSh && m.userData.cs; }); } }
   gl.parts.cam.visible = world;
   // white balance of this shot on every source
   for (const r of gl.set.pcs.values()) if (r.lit || r.flames) { const o = findPiece(r.id); if (o) lampTint(o, r, s.wb || 5600); }
@@ -2664,7 +2713,7 @@ function glSync(s, world) {
     const f = s[afKey(s)] || s.A, who = subjKeys(s).map(k => s[k]).filter(p => Math.hypot(p.x - f.x, p.z - f.z) < 4), m = q => who.reduce((v, p) => v + p[q], 0) / who.length, n = v3(m('x'), footY(f) + 0.95, m('z')), r = Math.ceil((Math.max(...who.map(p => Math.hypot(p.x - n.x, p.z - n.z))) + 1.7) * 4) / 4, nc = gl.sunN.shadow.camera;
     if (Math.abs(nc.right - r) > 0.01) { nc.right = nc.top = r; nc.left = nc.bottom = -r; nc.updateProjectionMatrix(); gl.sunN.shadow.radius = clamp(0.008 / (2 * r / gl.sunN.shadow.mapSize.x), 1, 3); }
     gl.sunN.target.position.copy(n); gl.sunN.position.set(n.x + L.sunDir.x * 40, n.y + L.sunDir.y * 40, n.z + L.sunDir.z * 40); }
-  else gl.sun.intensity = 0; gl.sunN.visible = !!L.sunDir;
+  else gl.sun.intensity = 0; gl.sun.shadow.autoUpdate = gl.sunN.shadow.autoUpdate = !!L.sunDir; // while the sun is off its two maps are neither drawn nor read (lampShade), but both lights stay in the count: switching the sun makes no shader anew
   glShadow(world, L); return L;
 }
 function ceilingShown(on) { if (!gl.ceiling) return; const m = gl.ceiling.material; m.colorWrite = on; m.depthWrite = on; }
@@ -2681,7 +2730,7 @@ function glRT(kind, w, h) { let rt = gl.rts[kind];
 // the shadow maps are drawn again only when a light, or something that throws a shadow, has changed: turning the view or moving the
 // camera changes none (the gear stands in the 3D view only, so there its own place counts too)
 function glShadow(world, L) {
-  const d = L.sunDir, k = [gl.built, world ? gl.keys.cam : '', d ? [d.x, d.y, d.z].join() : '', gl.parts.figs.children.map(g => [g.position.x, g.position.y, g.position.z, g.rotation.y].join()).join(';'), d ? [...gl.sunN.target.position.toArray(), gl.sunN.shadow.camera.right].join() : ''].join('|');
+  const d = L.sunDir, k = [gl.built, world && !PACE.rough ? gl.keys.cam : '', d ? [d.x, d.y, d.z].join() : '', gl.parts.figs.children.map(g => [g.position.x, g.position.y, g.position.z, g.rotation.y].join()).join(';'), d ? [...gl.sunN.target.position.toArray(), gl.sunN.shadow.camera.right].join() : ''].join('|');
   if (gl.shK !== k) { gl.shK = k; gl.R.shadowMap.needsUpdate = true; } }
 // render into an HDR target, then expose / tone / distort into the shared canvas; the caller copies the bottom-left ow×oh region
 function glDraw(kind, rw, rh, ow, oh, u) {
@@ -2707,14 +2756,14 @@ function glShot(ctx, W, H, s, opt) {
   showCuts(off, wildFree(s), false); ceilingShown(!!rm && s.cam.y < rm.h); stageOut(null);
   gl.parts.heat.visible = false; gl.parts.ghost.visible = false; gl.parts.grid.visible = false; gl.work.intensity = 0; emitScale(8, ex);
   skySet(L, s.cam, L.envCol, domeL(L.env));
-  const sc = Math.min(1.6, Math.max(1, 1.5 / dpr)), near = 0.05, far = 300;
+  const live = opt.slot === 'mon' || opt.slot === 'pip', sc = live ? paceK(Math.min(1.6, Math.max(1, 1.5 / dpr)), dpr) : Math.min(1.6, Math.max(1, 1.5 / dpr)), near = 0.05, far = 300;
   glCamera(V, tx, ty, near, far);
   const kt = KIT(), sq = state.squeeze || 1, rc = o.k < 0 ? Math.min(3, Math.sqrt(-1 / (3 * o.k)) * 0.97) : 3;
-  glDraw('shot' + (opt.slot || ''), Math.round(ow * sc * tx / o.tanH), Math.round(oh * sc * ty / o.tanV), ow, oh, {
+  glDraw('shot' + (opt.slot || '') + (live && PACE.rough ? '~' : ''), Math.round(ow * sc * tx / o.tanH), Math.round(oh * sc * ty / o.tanV), ow, oh, {
     renTan: [tx, ty], area: [o.iw, o.ih], v: o.v, tD: Math.hypot(o.iw, o.ih) / 2 / o.v, k: o.k, rc, distort: Math.abs(o.k) > 1e-4 ? 1 : 0, expo: ex, fc: opt.fc ? 1 : 0,
     nearZ: near, farZ: far, blur: opt.blur ? 1 : 0, fmm: o.f, Nst: o.N, smm: o.smm, pxmm: oh / o.ih, maxR: oh / 22, vig: 0, circR: (kt.circle || 1e4) / 2, sq,
     circOn: kt.circle && Math.hypot(o.iw / sq, o.ih) > kt.circle ? 1 : 0 });
-  ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H);
+  ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H); if (live) paceEnd();
   return V;
 }
 // In the 3D view a room, or a closed set of one's own, stands in a dark stage: no sky and no street round it, only a dark floor and a lit panel behind each window, the way a set is built.
@@ -2749,10 +2798,10 @@ function glWorld(ctx, W, H, s, V) {
   gl.parts.heat.visible = showHeat;
   gridInfo = glGrid(V, ex, !!rm || !!(L.ins && L.ins.shut));
   ghostGL(); gl.mats.ghostBad.color.setRGB(0.9 / ex, 0.2 / ex, 0.15 / ex);
-  const near = 0.05, far = 400, tx = W / 2 / V.fp, ty = H / 2 / V.fp, sc = Math.min(1.5, Math.max(1, 1.5 / dpr));
+  const near = 0.05, far = 400, tx = W / 2 / V.fp, ty = H / 2 / V.fp, sc = paceK(Math.min(1.5, Math.max(1, 1.5 / dpr)), dpr);
   glCamera(V, tx, ty, near, far, (H / 2 - V.cy) / V.fp);
-  glDraw('world', Math.round(ow * sc), Math.round(oh * sc), ow, oh, { renTan: [tx, ty], area: [2 * tx, 2 * ty], v: 1, tD: 1, k: 0, rc: 3, distort: 0, expo: ex, fc: 0, nearZ: near, farZ: far, blur: 0, fmm: 50, Nst: 2, smm: 1000, pxmm: 1, maxR: 0, vig: 0.28, circR: 1e4, sq: 1, circOn: 0 });
-  ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H);
+  glDraw(PACE.rough ? 'world~' : 'world', Math.round(ow * sc), Math.round(oh * sc), ow, oh, { renTan: [tx, ty], area: [2 * tx, 2 * ty], v: 1, tD: 1, k: 0, rc: 3, distort: 0, expo: ex, fc: 0, nearZ: near, farZ: far, blur: 0, fmm: 50, Nst: 2, smm: 1000, pxmm: 1, maxR: 0, vig: 0.28, circR: 1e4, sq: 1, circOn: 0 });
+  ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H); paceEnd();
 }
 // guides drawn over a GL shot: subject tags, lens chart, thirds, camera move
 // a person's name tag over the head, in the colour of their joints
@@ -2814,13 +2863,13 @@ function envLoad() {
       m.onBeforeCompile = sh => { skyShade(sh, m); sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'void main() {\n  if (length(vViewPosition) < 2.5) discard;'); };
       if (g.attributes.color) m.vertexColors = true; m.roughness = 0.9; m.metalness = 0;
       (scen[key] = scen[key] || []).push({ geo: g, mat: m }); });
-    envA = { sky, ground, facade, scen }; gl.keys.stat = null; renderAll();
+    envA = { sky, ground, facade, scen }; renderLate(true);
   }).catch(e => { console.warn('scenery assets', e); envA = null; }).finally(() => { envLoad.busy = false; });
 }
 let envSkyK = 'overcast';
 // a piece of the pack that is not here yet is sent for; the scene is drawn again when it arrives
 function envNeed(P) { if (!P || P.ready) return P || null; if (!P.busy && !(P.t && Date.now() - P.t < 8000)) { P.busy = true;
-  P.get().then(() => { P.ready = true; if (gl && P.m) gl.keys.stat = null; renderAll(); }).catch(() => { P.t = Date.now(); }).finally(() => { P.busy = false; }); } return null; }
+  P.get().then(() => { P.ready = true; renderLate(P.m); }).catch(() => { P.t = Date.now(); }).finally(() => { P.busy = false; }); } return null; }
 const envGround = k => envA ? envNeed(envA.ground[k]) : null;
 // sky: the picture for the sun's height and the weather, turned and stretched so that its sun stands where the app's is
 function envSky(L) { const v = L.env, up = L.sunDir && v.sun > 0, el = up ? Math.asin(clamp(L.sunDir.y, -1, 1)) / DEG : v.el; let k;
@@ -2876,7 +2925,7 @@ function glassTex(k) { const F = envA.facade[k]; if (F.lit) return F.lit; const 
    scene uses it; until it arrives — or if it cannot load, or with ?props=0 — the piece is drawn from its face list exactly as before.
    The catalogue thumbnails, the 2-D views and the lighting maths keep using the face lists and bounding boxes. ---------- */
 const PROPS_ON = !/[?&]props=0\b/.test(location.search), PROP_V = '?v=4';
- let propTexP = null, propDirtyRaf = 0; // shared detail textures; the models' UVs are in metres, so each texture repeats once per its own tile size
+ let propTexP = null; // shared detail textures; the models' UVs are in metres, so each texture repeats once per its own tile size
 function propTexLoad() {
   if (propTexP) return propTexP; const TL = new THREE.TextureLoader();
   const t = (f, srgb, tile) => new Promise((res, rej) => TL.load('props/' + f + '.jpg' + PROP_V, x => { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(1 / tile, 1 / tile);
@@ -2893,7 +2942,10 @@ function propMat(m, T) {
   if (m.metalness < 0.6 && m.roughness <= 0.3 && !m.roughnessMap) m.userData.gloss = true; if (m.metalness >= 0.6 || m.userData.gloss) propMetal.add(m);
   if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0) m.toneMapped = true;
   m.needsUpdate = true; return m; }
-function propDirty() { if (propDirtyRaf) return; propDirtyRaf = requestAnimationFrame(() => { propDirtyRaf = 0; if (gl) gl.keys.stat = null; renderAll(); }); }
+function propDirty() { renderLate(true); }
+// something the picture waits for is here (a model, a finish, a sky, the scenery): whatever comes within a moment of it is drawn together, so a slow phone does not draw the scene once for every file
+let lateT = 0, lateAt = 0, lateMs = 0, lateSet = false;
+function renderLate(set) { lateSet = lateSet || !!set; if (lateT) return; lateT = setTimeout(() => { const t = performance.now(); lateT = 0; if (gl && lateSet) gl.keys.stat = null; lateSet = false; PACE.last = PACE.end = -1e9; renderAll(); lateAt = performance.now(); lateMs = lateAt - t; }, clamp(lateAt + Math.max(120, lateMs * 1.5) - performance.now(), 16, 1200)); }
 // the scene is mirrored for three's camera (see root.scale.x): scanned pieces with lettering on them are turned over once, or their signs would read backwards
 function geoFlip(g) { g.applyMatrix4(new THREE.Matrix4().makeScale(-1, 1, 1)); const x = g.index; if (x) for (let i = 0; i < x.count; i += 3) { const a = x.getX(i); x.setX(i, x.getX(i + 1)); x.setX(i + 1, a); } }
 // the newer models are stored small, in whole numbers: plain ones again before they are moved
@@ -3148,6 +3200,20 @@ function sizeWorld() {
 // drawn on demand: a burst of pointer events or edits in one frame draws the set once, on the next frame.
 // The very first draw is immediate so hit-testing has a view to work with.
 let worldRaf = 0;
+// On a device that cannot keep up, the picture is drawn a little coarser (and the camera's gear without a shadow) while it moves, and whole again the moment it rests.
+// What counts is the time from one redraw to the next, the middle one of the last five, so a finger that stops for a moment does not count; under 42 ms nothing changes at all.
+const PACE = { k: 1, steps: [1, 0.7, 0.5], gaps: [], last: -1e9, end: -1e9, who: '', up: 0, rough: false, rest: 0 };
+function paceTick(who, t = performance.now()) {
+  const d = t - PACE.last, on = d < 400 || t - PACE.end < 250, g = PACE.gaps, i = PACE.steps.indexOf(PACE.k); // on: this redraw follows another one
+  if (who === 'mon' && PACE.who === 'world' && on) return; // both drawn in one go: one redraw
+  PACE.last = t; PACE.who = who; clearTimeout(PACE.rest);
+  if (!on) { g.length = 0; if (i > 0 && t > PACE.up) { PACE.k = PACE.steps[i - 1]; PACE.up = t + 15000; } } // a new movement; now and then one step finer is tried again
+  else { g.push(d); if (g.length > 5) g.shift(); if (g.length > 2 && i < 2 && [...g].sort((a, b) => a - b)[g.length >> 1] > 42) { PACE.k = PACE.steps[i + 1]; PACE.up = t + 15000; g.length = 0; } }
+  PACE.rough = PACE.k < 1 && on && $('#fp').hidden; // focus practice is judged by eye: always whole
+}
+function paceEnd() { PACE.end = performance.now(); clearTimeout(PACE.rest); if (PACE.rough) PACE.rest = setTimeout(paceRest, 160); }
+function paceRest() { PACE.rough = false; PACE.last = PACE.end = -1e9; if (view !== 'edit') return; flushWorld(); drawPassive(true); drawMonitor(); if (!$('#pip').hidden) drawPip(); }
+const paceK = (sc, dpr) => PACE.rough ? Math.max(sc * PACE.k, Math.min(sc, 1 / dpr)) : sc; // never under one point of the screen's own measure
 function renderWorld() { if (!worldV) return drawWorld(); if (!worldRaf) worldRaf = requestAnimationFrame(() => { worldRaf = 0; drawWorld(); w2Soon(); }); }
 function w2Soon() { if (!vp3() || w2T) return; w2T = setTimeout(() => { w2T = 0; drawPassive(); }, 100); }
 // a pane's own viewpoint for a view it has not been given one for yet: 3D from the last 3D view, top framed on the shot like topViewer
@@ -3168,6 +3234,7 @@ function flushWorld() { if (worldRaf) { cancelAnimationFrame(worldRaf); worldRaf
 function drawWorld() {
   if (mode === 'mon') return;
   if (!worldCv && multi() && $('#worldwrap').hidden) return; // three views with another pane maximized: nothing on screen to draw
+  if (!worldCv) paceTick('world');
   if (!wsz) wsz = sizeWorld();
   const { W, H, dpr } = wsz, ctx = (worldCv || $('#world')).getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3788,7 +3855,7 @@ function tweenViewer(to, ms = 460) {
 }
 // The opening 3D view: from behind the camera and to one side, a little above, close enough that the camera and everyone it films just fill the picture.
 // The camera and the people are measured as bodies, not points, and are kept out from under the row of buttons and the small monitor at the top.
-function fitViewer(instant) { const to = fit3d(wsz || sizeWorld()); if (instant) { Object.assign(viewer, to); renderWorld(); } else tweenViewer(to); }
+function fitViewer(instant) { const to = fit3d(wsz || sizeWorld()); if (!instant) tweenViewer(to); else if (Object.keys(to).some(k => viewer[k] !== to[k])) { Object.assign(viewer, to); renderWorld(); } }
 function fit3d(st) {
   const s = cur(), { c } = framePts(s, false), tall = st.H > st.W * 1.05, el = tall ? 20 : 14, az = s.cam.pan + 180 + (tall ? 46 : 42), fov = 30;
   const pts = [], body = (x, z, y0, y1, r) => { for (const [a, b] of [[-r, -r], [r, -r], [r, r], [-r, r]]) pts.push({ x: x + a, y: y0, z: z + b }, { x: x + a, y: y1, z: z + b }); };
@@ -3977,7 +4044,7 @@ function sizeView() {
 let vsz = null, hudForms = null, hudTight = false;
 function drawMonitor() {
   if (mode !== 'mon' && !multi()) return;
-  if (!vsz) vsz = sizeView();
+  paceTick('mon'); if (!vsz) vsz = sizeView();
   const ctx = $('#view').getContext('2d'); ctx.setTransform(vsz.dpr, 0, 0, vsz.dpr, 0, 0);
   const s = cur(), V = renderShot(ctx, vsz.W, vsz.H, s, { af: true, labels: !axisOf().show, thirds: showThirds, guideFlip, blur: state.blur, lensGrid: showLensGrid, lit: state.lit !== false, fc: showFC, slot: 'mon' }), o = V.o;
   const sz = autoSize(s, o), an = autoAngle(s), n = String(state.sel + 1).padStart(2, '0');
@@ -4570,7 +4637,7 @@ let editLock = null; // the edit pane whose slider is being dragged is not rebui
     if (d.del) { const lt = selObj.kind === 'light'; let n = 1; if (lt) { const arr = shotLights(); arr.splice(arr.indexOf(o), 1); } else n = removeChosen(); selObj = null; changed(true, true); if (n > 1) toast(`소품 ${n}개를 지웠어요`, { action: undo, label: '실행 취소' });
       if (lt) toast(isGrip(o) ? '그립을 삭제했어요' : '조명을 삭제했어요', { action: undo, label: '실행 취소' }); return; }
     if (d.diff) o.diff = d.diff; if (d.gobo) o.gobo = d.gobo; if (d.gel) o.gel = d.gel; if (d.gripfit) gripPlace(o); if (d.cmode) o.cmode = d.cmode; if (d.aim) aimLight(o, cur()); if (d.track !== undefined) { o.track = d.track || null; if (!o.track) { const L = lightCtx(cur()), li = L.lights.find(x => x.l === o); if (li) { o.pan = +(Math.atan2(li.D.x, li.D.z) / DEG).toFixed(1); o.tilt = +(Math.asin(li.D.y) / DEG).toFixed(1); } } }
-    if (d.surfg || d.fin || d.mat) return; /* the finishes have their own handler (surfWire) */ if (d.dup) { startPlace(o.type, null, o); return; } if (d.whole) { const ids = wholeSet(o); chooseAll(ids, false); if (small()) openPane(null); syncSet(); syncBars(); renderWorld(); toast(`${ids.length}개를 함께 골랐어요 · 끌면 같이 움직여요`); return; } if (d.oneside) { build.key = o.fin || 'white'; build.g = (surfOf(build.key, true) || {}).g || '페인트'; selObj = null; syncSet(); buildToggle(true); buildTool('paint'); return; } if (d.rot) turnPiece(o, 90); if (d.flip) { if (o.flip) delete o.flip; else o.flip = 1; }
+    if (d.surfg || d.fin || d.mat) return; /* the finishes have their own handler (surfWire) */ if (d.dup) { startPlace(o.type, null, o); return; } if (d.whole) { const ids = wholeSet(o); chooseAll(ids, false); if (small()) openPane(null); syncSet(); syncBars(); renderWorld(); toast(`${ids.length}개를 함께 골랐어요 · 끌면 같이 움직여요`); return; } if (d.oneside) { build.key = o.fin || 'white'; build.g = (surfOf(build.key, true) || {}).g || '페인트'; selObj = null; syncSet(); buildToggle(true); buildTool('paint'); return; } if (d.rot) turnPiece(o, 90); if (d.flip) { if (o.flip) delete o.flip; else o.flip = 1; } if (d.form !== undefined) { if (d.form) o.form = d.form; else delete o.form; }
     if (d.snap) landOn(o, downAt(o), { skip: p => p.id === o.id });
     changed(true, true); });
 });
@@ -4968,8 +5035,8 @@ function boardEndInset(ctx, W, H, s, dpr = devicePixelRatio || 1) { const w = Ma
   ctx.font = '600 12px "Pretendard Variable", Pretendard, sans-serif'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(16,17,19,.82)'; ctx.fillRect(x, y, 28, 18); ctx.fillStyle = '#fff'; ctx.fillText('끝', x + 8, y + 9.5);
   ctx.restore(); }
 function updateBoardIfOpen() { if (view === 'board') buildBoard(); }
-function setView(v) { if (play) stopPlay(); if (v === 'board') kfReset(); view = v; $('.app').classList.toggle('boarding', v === 'board'); if (v === 'board') { openPane(null); craneOn = false; } $('#boardBtn').setAttribute('aria-pressed', v === 'board'); $('#editBtn').setAttribute('aria-pressed', v === 'edit'); $('#boardView').hidden = v !== 'board';
-  if (v === 'board') buildBoard(); else { vsz = null; wsz = null; renderAll(); } }
+function setView(v, quiet) { if (play) stopPlay(); if (v === 'board') kfReset(); view = v; $('.app').classList.toggle('boarding', v === 'board'); if (v === 'board') { openPane(null); craneOn = false; } $('#boardBtn').setAttribute('aria-pressed', v === 'board'); $('#editBtn').setAttribute('aria-pressed', v === 'edit'); $('#boardView').hidden = v !== 'board';
+  if (v === 'board') buildBoard(); else { vsz = null; wsz = null; if (!quiet) renderAll(); } }
 $('#boardBtn').onclick = () => setView('board'); $('#editBtn').onclick = () => setView('edit');
 // open a shot from the storyboard in the 3D edit view (in three views the 3D pane becomes the active one)
 function boardOpen(i) { select(i); setView('edit'); setMode('3d'); }
@@ -6104,10 +6171,10 @@ function keepData() { if (keepAsked) return; keepAsked = true;
 var keepWait = false;
 function keepTell() { if (!keepWait || !state || !state.shots || state.shots.length < 2 || lessonCur || (state.meta && state.meta.tut)) return; keepWait = false; lsSet('previo-keep-told', 1);
   setTimeout(() => toast('공유 버튼에서 홈 화면에 추가하면 작업이 지워지지 않아요', { ms: 6000 }), 4000); }
-function saveProject() { keepTell(); if (!projId) return; state.schema = SCHEMA;
+function saveProject(fresh) { keepTell(); if (!projId) return; state.schema = SCHEMA; // fresh: its models are still on their way, so its picture is drawn with the next save, or by fillThumbs()
   keepData();
   const row = { id: projId, title: state.title || '제목 없는 씬', shots: state.shots.length, updated: Date.now(), sensor: SENSOR().name.split(' (')[0],
-    secs: state.shots.reduce((a, x) => a + (x.dur || 3), 0), thumb: projectThumb() };
+    secs: state.shots.reduce((a, x) => a + (x.dur || 3), 0), thumb: fresh ? null : projectThumb() };
   return store.put(projId, state, row).catch(e => store.fail(e)); }
 function cleanData(o, key) {
   if (Array.isArray(o)) return o.map(x => cleanData(x, key));
@@ -6201,7 +6268,7 @@ function normalizeState() { state = cleanData(state); if (!plainObj(state)) stat
 }
 function afterLoad() { vpForget(); evAim.clear();
   selObj = null; placing = null; showHeat = false; syncHeatBtn(); if (gl) gl.keys = {}; cellCache = { key: '', cells: null };
-  if (mode !== '3d') setMode('3d'); setView('edit'); openPane(vpRoom() ? 'cam' : null); // computers open the settings panel from the start (user decision); phones start closed
+  if (mode !== '3d') setMode('3d'); setView('edit', true); /* drawn once, below */ openPane(vpRoom() ? 'cam' : null); // computers open the settings panel from the start (user decision); phones start closed
   buildTicks(); buildStrip(); wsz = sizeWorld(); vsz = null; fitViewer(true); renderAll(); histReset(); syncShared();
 }
 async function openProject(id) { let st = null; try { st = await store.get(id); } catch (e) {}
@@ -6290,7 +6357,7 @@ function newProject(title, kind) {
   state.shots[0].iso = 800;
   normalizeState(); if (!isPro()) state.axis.show = false;
   state.shots.forEach(s => { if (t !== TEMPLATES.blank) { s.f = roundF(kitF(s.f)); s.N = Math.max(s.N, maxT(KIT(), s.f)); } fitExposure(s); fitFrame(s); });
-  projId = newId(); sharedView = false; hideStart(); afterLoad(); saveProject(); setHash('#/p/' + projId); fitViewer('fit');
+  projId = newId(); sharedView = false; hideStart(); afterLoad(); saveProject(true); setHash('#/p/' + projId); fitViewer('fit');
   maybeTour(); }
 
 /* ---------- undo / redo: snapshots of the scene (selection excluded), 50 deep; a drag is recorded once, on release ---------- */
@@ -6369,7 +6436,7 @@ function presetState(pr, title) {
   if (sh.A.pose === 'sit') state.shots[0].cam.y = +(state.shots[0].cam.y - 0.42).toFixed(2); // seated: the lens comes down with their eyes
   state.meta = { sceneNo: '', location: pr.name, ie: pr.ie, dn: pr.dn || (pr.tod === 'night' ? 'NIGHT' : 'DAY') }; normalizeState();
   state.shots.forEach(s => { s.f = roundF(kitF(s.f)); s.N = Math.max(s.N, maxT(KIT(), s.f)); fitExposure(s); fitFrame(s); }); return state; }
-function newFromPreset(pr, title) { presetState(pr, title); if (!isPro()) state.axis = { ...axisOf(), show: false }; projId = newId(); sharedView = false; hideStart(); afterLoad(); saveProject(); setHash('#/p/' + projId); fitViewer('fit'); maybeTour(); }
+function newFromPreset(pr, title) { presetState(pr, title); if (!isPro()) state.axis = { ...axisOf(), show: false }; projId = newId(); sharedView = false; hideStart(); afterLoad(); saveProject(true); setHash('#/p/' + projId); fitViewer('fit'); maybeTour(); }
 /* ---------- start screens: the first visit, home (the last project large, then new / open / recent), the place picker, the project list ----------
    Every picture here is a file made with the app's own 3D (props/sets), so nothing is drawn while the screen is open. */
 const SET_ORDER = ['cafe', 'living', 'interrogation', 'street', 'office', 'studio', 'bedroom', 'kitchen', 'classroom', 'store', 'hospital', 'bathroom', 'park', 'playground', 'camping', 'rooftop', 'stage'];
@@ -6478,7 +6545,7 @@ state.sel = clamp(state.sel | 0, 0, state.shots.length - 1);
 buildTicks(); buildStrip(); wsz = sizeWorld(); fitViewer(true); renderAll();
 { const bootHash = location.hash; // showStart() clears the address, so keep the link we were opened with for route()
   showStart(); store.init().catch(() => {}).then(() => { if (bootHash) setHash(bootHash); route(); }); }
-if (document.fonts) document.fonts.ready.then(() => { buildStrip(); renderAll(); });
+if (document.fonts) document.fonts.ready.then(() => { buildStrip(); renderLate(); });
 /* ---------- 포커스 연습: a follow-focus game on the real optics (02b-focus.js) ----------
    A scene plays (people walking, stopping, two people trading lines); you turn a follow-focus wheel geared to the lens's focus ring.
    The ring runs from the infinity stop to the lens's close-focus stop over its rotation (RING model). Every frame the target's
