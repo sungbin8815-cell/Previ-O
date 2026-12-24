@@ -2,7 +2,7 @@ const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { open } = require('../lib/harness');
 const { blank } = require('../lib/start');
-const start = async (opts, pro = true) => { const r = await open(opts); after(() => r.b.close()); await blank(r.p, pro); await r.p.evaluate(() => { const c = $('#coach'); if (c) c.hidden = true; }); return r; };
+const start = async (opts, pro = true) => { const r = await open(opts); after(() => r.b.close()); await blank(r.p, pro); await r.p.evaluate(() => { const c = $('#coach'); if (c) c.hidden = true; glDraw = () => {}; /* places and joints are looked at here, not the picture */ }); return r; };
 const near = (a, b, d, m) => assert.ok(Math.abs(a - b) <= d, `${m || ''} ${a} should be ${b} ± ${d}`);
 // two people, some pieces, everything else away
 const scene = (p, props, A, B) => p.evaluate(([props, A, B]) => { state.set.props = props.map((o, i) => ({ id: 'p' + i, yaw: 0, ...o })); const s = cur(); Object.assign(s.A, { face: 0, pose: 'stand' }, A); Object.assign(s.B, { on: !!B, face: 0, pose: 'stand' }, B || {}); changed(true, true); }, [props, A, B]);

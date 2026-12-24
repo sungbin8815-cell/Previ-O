@@ -2504,7 +2504,10 @@ function initGL() {
     return { R, canvas, scene, root, parts, cam, mats, geo, charMats: {}, taper: {}, ground, glow, hemi, work, amb, sun, sunN, sky, post, postScene, postCam: new THREE.Camera(), keys: {}, rts: {}, walls: [], ceiling: null, lights: [], glows: [], glowMats: [], cw: 0, ch: 0 };
   } catch (e) { console.warn('WebGL unavailable, using the canvas renderer', e); return null; }
 }
-function clearGroup(g) { while (g.children.length) { const c = g.children.pop();
+// a picture of one white dot: a plain thing that carries it is drawn by the shader of its patterned neighbours. One shader less is one wait less before the first picture
+let dotPic = null;
+const plainPic = () => { if (!dotPic) { dotPic = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); dotPic.needsUpdate = dotPic._keep = true; } return dotPic; };
+function clearGroup(g) { while (g.children.length) { const c = g.children.pop(); c.parent = null;
   c.traverse(o => { if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.userData.shared) return; if (m.map && !m.map._keep) m.map.dispose(); m.dispose(); }); if (o.isLight && typeof o.dispose === 'function') o.dispose(); }); } }
 // the face lists from the model builders → a few merged meshes, one per material kind, wound to match each face's normal
 /* ---- the shapes built above as solids, for the 3-D picture only: boxes with a small rounded edge, round tubes, turned parts and balls without facets, wood and
@@ -2774,9 +2777,24 @@ function keepPrograms(P) { for (const q of P) if (!q.kept) { q.kept = true; q.us
 function askPrograms(more) { const R = gl.R, L = more ? commonStuff() : []; let lamps = '', fresh = false;
   gl.scene.traverseVisible(o => { if (o.isLight) { lamps += o.type + +o.castShadow; return; } if (!o.material) return; L.push(o); if (!fresh) for (const m of [].concat(o.material)) { const p = R.properties.get(m); if (!p.currentProgram || p.__version !== m.version) fresh = true; } });
   if (!fresh && lamps === askedFor) return; askedFor = lamps; R.compile({ traverse: f => L.forEach(f), traverseVisible() {} }, gl.cam, gl.scene); }
+// A shader that is made is still finished by the device only when something is first drawn with it, and the first place opened would wait for all of them. So behind the start screens
+// every kind of thing is drawn once into a picture of a few dots: one kind at a time, the next when the device is done with it, and the whole with its shadows last. A press comes first: then it stops
+let warmT = 0;
+function warmLater() { const q = gl.warm || (gl.warm = { list: new Set(), done: new Set(), sync: null, whole: '' }); gl.scene.traverseVisible(o => { if (o.material && !o.isLight) q.list.add(o); }); clearTimeout(warmT); warmT = setTimeout(warmUp, 200); }
+const drawKind = (o, m, P) => [P.id, m.side, m.blending, m.transparent, m.depthWrite, o.type, o.geometry.index && o.geometry.index.array.BYTES_PER_ELEMENT, ...Object.entries(o.geometry.attributes).map(([k, a]) => k + a.itemSize + a.array.BYTES_PER_ELEMENT + a.normalized)].join();
+function warmUp() { const S = $('#startScreen'), q = gl && gl.warm; clearTimeout(warmT); if (!q) return; if (S.hidden || S.classList.contains('opening')) return q.list.clear();
+  const R = gl.R, G = R.getContext(), later = ms => { warmT = setTimeout(warmUp, ms); }, tiny = () => { R.setRenderTarget(glRT('warm', 8, 8)); R.render(gl.scene, gl.cam); R.setRenderTarget(null); if (G.fenceSync) q.sync = G.fenceSync(G.SYNC_GPU_COMMANDS_COMPLETE, 0); G.flush(); later(20); };
+  if (q.sync) { if (G.getSyncParameter(q.sync, G.SYNC_STATUS) !== G.SIGNALED) return later(20); G.deleteSync(q.sync); q.sync = null; }
+  let wait = false; keepPrograms(R.info.programs);
+  for (const o of [...q.list, ...commonStuff()]) { const own = gl.common.includes(o), up = []; let r = o; while (r.parent) { up.push(r); r = r.parent; } if (!own && r !== gl.scene) { q.list.delete(o); continue; }
+    const m = [].concat(o.material)[0], P = R.properties.get(m).currentProgram; if (!P) continue; if (!P.isReady()) { wait = true; continue; } const k = drawKind(o, m, P); if (q.done.has(k)) continue; q.done.add(k);
+    // only this one is on the layer the camera looks at, with all the lamps (another number of lamps is another shader)
+    const seen = up.map(x => x.visible), cull = o.frustumCulled, sh = R.shadowMap.needsUpdate; if (own) gl.scene.add(o); up.forEach(x => { x.visible = true; }); gl.scene.traverse(x => { if (x.isLight) x.layers.enable(9); }); o.layers.enable(9); o.frustumCulled = false; gl.cam.layers.set(9); R.shadowMap.needsUpdate = false;
+    try { tiny(); } finally { gl.cam.layers.set(0); o.layers.disable(9); o.frustumCulled = cull; R.shadowMap.needsUpdate = sh; up.forEach((x, i) => { x.visible = seen[i]; }); if (own) gl.scene.remove(o); } return; }
+  if (wait) return later(80); q.list.clear(); const all = gl.built + askedFor; if (q.whole !== all) { q.whole = all; tiny(); } }
 function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R; keepPrograms(R.info.programs); if (!R.properties.get(gl.post).currentProgram) { R.setRenderTarget(null); R.compile(gl.postScene, gl.postCam); }
   // the start screens lie over everything and are finished pictures themselves: what is behind them is got ready, not drawn (a project's card is)
-  if (!$('#startScreen').hidden && kind !== 'shotthumb') { R.setRenderTarget(null); return askPrograms(true); }
+  if (!$('#startScreen').hidden && kind !== 'shotthumb') { R.setRenderTarget(null); askPrograms(true); return warmLater(); }
   const rt = glRT(kind, rw, rh);
   R.setRenderTarget(rt); askPrograms(); R.render(gl.scene, gl.cam);
   if (gl.cw < ow || gl.ch < oh) { gl.cw = Math.max(gl.cw, ow); gl.ch = Math.max(gl.ch, oh); R.setSize(gl.cw, gl.ch, false); }
@@ -2883,7 +2901,7 @@ let gltfLib = null;
    ground and floor textures, trees / pines / peaks / hills, building facades. Loaded once, after the app is up; until they arrive —
    or if they cannot load, or with ?env=0 — the original procedural set is drawn exactly as before. ---------- */
 const ENV_ON = !/[?&]env=0\b/.test(location.search), ENV_V = '?v=4';
-let envA = null; // { sky: {name: {tex, scale, el}}, ground: {name: {map, nrm, m}}, scen: {name: [{geo, mat}]}, facade: [{map, rm}] }
+let envA = null; // { sky: {name: {tex, scale, el}}, ground: {name: {map, nrm, m}}, scen: {name: [{geo, mat, leaf}]}, facade: [{map, rm}] }
 function envLoad() {
   if (!ENV_ON || envA || envLoad.busy || !gl) return; envLoad.busy = true;
   const TL = new THREE.TextureLoader(), tex = (f, srgb, rep = true) => new Promise((res, rej) => TL.load('env/' + f + ENV_V, t => {
@@ -2900,12 +2918,13 @@ function envLoad() {
     const glb = await new L.GLTFLoader().loadAsync('env/scenery.glb' + ENV_V), scen = {};
     glb.scene.traverse(o => { if (!o.isMesh) return; let top = o; while (top.parent && top.parent !== glb.scene) top = top.parent;
       const key = (top.name.match(/^(tree|pine|peak|hill)_\d/) || [])[0]; if (!key) return; o.updateWorldMatrix(true, false);
-      const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g.userData.shared = true; const m = o.material; m.userData.shared = true;
-      if (m.map) { m.alphaTest = 0.28; m.transparent = false; m.depthWrite = true; /* the file calls the leaves see-through, and a house behind them was painted over the crown */ m.side = THREE.DoubleSide; m.map._keep = true; m.map.wrapS = m.map.wrapT = THREE.ClampToEdgeWrapping; /* else the stems at the foot of the picture show as crumbs along the top of every card */ } // low cut-off: far trees keep their leaves as the mipmaps thin the alpha
+      const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g.userData.shared = true; const m = o.material, leaf = !!m.map; m.userData.shared = true;
+      if (leaf) { m.alphaTest = 0.28; m.transparent = false; m.depthWrite = true; /* the file calls the leaves see-through, and a house behind them was painted over the crown */ m.side = THREE.DoubleSide; m.map._keep = true; m.map.wrapS = m.map.wrapT = THREE.ClampToEdgeWrapping; /* else the stems at the foot of the picture show as crumbs along the top of every card */ }
+      else if (m.side === THREE.DoubleSide) { m.map = plainPic(); m.alphaTest = 0.28; } // trunks, like their leaves // low cut-off: far trees keep their leaves as the mipmaps thin the alpha
       // scenery right in front of a viewpoint (the 3-D view orbiting through a tree line) is skipped instead of filling the screen
       m.onBeforeCompile = sh => { skyShade(sh, m); sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'void main() {\n  if (length(vViewPosition) < 2.5) discard;'); };
       if (g.attributes.color) m.vertexColors = true; m.roughness = 0.9; m.metalness = 0;
-      (scen[key] = scen[key] || []).push({ geo: g, mat: m }); });
+      (scen[key] = scen[key] || []).push({ geo: g, mat: m, leaf }); });
     envA = { sky, ground, facade, scen }; renderLate(true);
   }).catch(e => { console.warn('scenery assets', e); envA = null; }).finally(() => { envLoad.busy = false; });
 }
@@ -2930,7 +2949,7 @@ function glassTex(k) { const F = envA.facade[k]; if (F.lit) return F.lit; const 
 // the backdrop itself: Blender trees, pines, peaks and hills (instanced, one draw per piece of each kind) and facade-textured buildings
 { const bd0 = glBackdrop; glBackdrop = function (g) { if (!envA) return bd0.apply(this, arguments);
     const items = backdropItems(bgOf()), byKind = {}, rnd = hashRnd('env-' + bgOf());
-    const roofM = new THREE.MeshStandardMaterial({ roughness: 0.9 }); roofM.color.setRGB(0.18, 0.18, 0.19);
+    const dot = plainPic(), roofM = new THREE.MeshStandardMaterial({ map: dot, roughnessMap: dot, metalnessMap: dot, roughness: 0.9 }); roofM.color.setRGB(0.18, 0.18, 0.19);
     const facM = envA.facade.map(F => new THREE.MeshStandardMaterial({ map: F.map, roughnessMap: F.rm, metalnessMap: F.rm, roughness: 1, metalness: 1 }));
     // after dark some rooms are lit: one card per lit bay, cut out by the glass of its own facade (shown by glSync at night and in the blue hour)
     const lr = hashRnd('lit-' + bgOf()), bays = facM.map(() => ({ p: [], u: [], c: [] })), tone = [[1, 0.94, 0.86], [1, 0.8, 0.6], [1, 1.08, 1.2]];
@@ -3022,7 +3041,7 @@ function flameMat(one) { const id = one ? 'flame1' : 'flame'; if (gl.mats[id]) r
 function flameGL(P, w, h, g, one) { const out = []; for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(gl.geo.plane || (gl.geo.plane = Object.assign(new THREE.PlaneGeometry(1, 1), { userData: { shared: true } })), flameMat(one)); m.scale.set(i === 1 ? -w : w, h, 1); m.position.set(P.x, P.y + h * 0.47, P.z); m.rotation.y = i * Math.PI / 3 + 0.3; m.renderOrder = 3; g.add(m); out.push(m); } return out; }
 /* trees, bushes, hedges, beds and palms with real leaves: the backdrop's own trees at the piece's spot and size, and cards cut from the same leaf picture for the
    rest. Until the picture is here (or with ?env=0) the piece is drawn from its faces like any other. */
-function leafMat() { if (gl.mats.leaf) return gl.mats.leaf; const m = new THREE.MeshStandardMaterial({ map: envA.scen.tree_0.find(p => p.mat.map).mat.map, alphaTest: 0.35, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85 });
+function leafMat() { if (gl.mats.leaf) return gl.mats.leaf; const m = new THREE.MeshStandardMaterial({ map: envA.scen.tree_0.find(p => p.leaf).mat.map, alphaTest: 0.35, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85 });
   m.onBeforeCompile = sh => { skyShade(sh, m); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;'); }; // both sides of a card are lit as the outside of the bush
   m.userData.shared = true; return gl.mats.leaf = m; }
 const LEAF = [0.03, 0.505, 0.345, 1], SPRAY = i => [0.523, 0.13 + i * 0.147, 0.98, 0.268 + i * 0.147]; // u0, v0, u1, v1: the broad leaves, and one of the five needle sprays
@@ -3036,8 +3055,8 @@ function greenGL(o, g) {
   if (!envA || !envA.scen || !envA.scen.tree_0) return false; const dm = propDims(o), rnd = hashRnd(o.id), F = yawFrame({ x: o.x, y: 0, z: o.z }, o.yaw || 0), W = dm.w / 2, D = dm.d / 2, H = dm.h, Q = [], solid = [], dk = { rgb: [0.016, 0.03, 0.01] };
   if (o.type === 'tree' || o.type === 'pine') { const v = Math.floor(rnd() * 3), tree = o.type === 'tree', wide = tree ? 1.3 : 2.7, a = (o.yaw || 0) * DEG;
     const put = (part, mat, turn, k, dy) => { const m = new THREE.Mesh(part.geo, mat); m.position.set(o.x, 0, o.z); m.rotation.y = a + turn; m.scale.set(dm.w * wide * k, H * dy / (tree ? 1.03 : 0.94), dm.d * wide * k); m.castShadow = m.receiveShadow = true; g.add(m); };
-    for (const part of envA.scen[`${o.type}_${v}`]) if (!part.mat.map || !tree) { if (!part.mat.map && !part.set) { part.set = part.mat.clone(); delete part.set.userData.out; } put(part, part.mat.map ? leafMat() : part.set, 0, 1, 1); }
-    if (!tree) { for (const part of envA.scen[`pine_${(v + 1) % 3}`]) if (part.mat.map) put(part, leafMat(), 2.2, 0.9, 0.985); return true; } // a second set of branches over the same trunk: up close one is thin
+    for (const part of envA.scen[`${o.type}_${v}`]) if (!part.leaf || !tree) { if (!part.leaf && !part.set) { part.set = part.mat.clone(); delete part.set.userData.out; } put(part, part.leaf ? leafMat() : part.set, 0, 1, 1); }
+    if (!tree) { for (const part of envA.scen[`pine_${(v + 1) % 3}`]) if (part.leaf) put(part, leafMat(), 2.2, 0.9, 0.985); return true; } // a second set of branches over the same trunk: up close one is thin
     // the crown: leaf cards in proportion over a few round masses at the ends of the boughs
     const R = W * 1.28, B = [[0, 0.8, 0, 0.78, 0.17]]; for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2 + rnd() * 0.5, q = 0.42 + rnd() * 0.12; B.push([Math.cos(t) * q, 0.62 + rnd() * 0.17, Math.sin(t) * q, 0.5 + rnd() * 0.12, 0.115 + rnd() * 0.03]); }
     B.forEach(([x, y, z, r, h], b) => { const n = b ? 34 : 62; for (let i = 0; i < n; i++) { const e = 1 - (i + 0.5) / n * 1.8, w = Math.sqrt(Math.max(0, 1 - e * e)), t = i * 2.39996 + b, q = 0.72 + rnd() * 0.24, N = norm({ x: Math.cos(t) * w + x * 0.7, y: e * 0.8 + 0.3, z: Math.sin(t) * w + z * 0.7 }), py = y + e * h * q;
@@ -5813,10 +5832,14 @@ function changed(commit, all) {
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(() => { renderAll(); clearTimeout(cardT); if (commit) { updateCurrentCard(); updateBoardIfOpen(); } else cardT = setTimeout(updateCurrentCard, 120); });
 }
+// Enter ends drawing and sets down what is in hand. It must not press the button that was clicked last as well (the list would hand out another one); a button reached by the keys keeps its own Enter
+let tabbed = false; // the focus was last moved with Tab, not with the pointer (:focus-visible cannot tell: any key turns it on)
+document.addEventListener('pointerdown', () => { tabbed = false; }, true); document.addEventListener('keydown', e => { if (e.key === 'Tab') tabbed = true; }, true);
+const keyOn = (e, q) => tabbed && e.target instanceof Element && !!e.target.closest(q);
 document.addEventListener('keydown', e => {
   const inField = e.target instanceof Element && !!e.target.closest('input,textarea,select');
-  if ((build.on || build.tool === 'open') && !placing && !inField) { if (e.key === 'Escape') { if (build.pts.length) { build.pts = []; build.typed = ''; syncBuild(); renderWorld(); } else buildToggle(false); return; } if (e.key === 'Enter') { buildToggle(false); return; } }
-  if (placing && !inField) { if (e.key === 'Escape') { cancelPlace(); return; } if (e.key === 'r' || e.key === 'R') { rotPlace(e.shiftKey ? -90 : 90); return; } if (e.key === 'Enter') { confirmPlace(); return; } }
+  if ((build.on || build.tool === 'open') && !placing && !inField) { if (e.key === 'Escape') { if (build.pts.length) { build.pts = []; build.typed = ''; syncBuild(); renderWorld(); } else buildToggle(false); return; } if (e.key === 'Enter' && !keyOn(e, 'button,summary,a')) { e.preventDefault(); buildToggle(false); return; } }
+  if (placing && !inField) { if (e.key === 'Escape') { cancelPlace(); return; } if (e.key === 'r' || e.key === 'R') { rotPlace(e.shiftKey ? -90 : 90); return; } if (e.key === 'Enter' && !keyOn(e, '#placeBar')) { e.preventDefault(); confirmPlace(); return; } }
   if ((e.metaKey || e.ctrlKey) && !inField && $('#startScreen').hidden) {
     if (e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; } if (e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; } }
   if (e.key === 'Escape' && pane) { openPane(null); return; }
@@ -6665,7 +6688,7 @@ readColors();
 gl = initGL();
 if (!gl) addEventListener('three-ready', () => { gl = initGL(); if (!gl) return; wsz = null; vsz = null; buildStrip(); renderAll(); }, { once: true });
 if (!state.cast) state.cast = JSON.parse(JSON.stringify(CAST0));
-if (!state.shots.length) state.shots = firstShots();
+if (!state.shots.length) { state.shots = firstShots(); daylight(state.set, 'golden'); } // behind the start screen stands the scene a new project opens with, its sky and all: it is ready when it is asked for
 state.shots.forEach(sh => { if (!sh.C) sh.C = { on: false, x: +(sh.A.x - 0.8).toFixed(2), z: +(sh.A.z + 0.4).toFixed(2), face: sh.A.face }; });
 state.sel = clamp(state.sel | 0, 0, state.shots.length - 1);
 buildTicks(); buildStrip(); wsz = sizeWorld(); fitViewer(true); renderAll();

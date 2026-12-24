@@ -31,10 +31,15 @@ test('shadows drawn on demand are the ones a fresh drawing gives, whatever moved
   assert.deepEqual(r, { start: 0, person: 0, light: 0, dimmer: 0, furniture: 0, sun: 0, camera: 0 }); assert.deepEqual(errs, []);
 });
 
-test('the trees of every backdrop keep their leaves, in front of a house too', { timeout: 180_000 }, async () => {
+test('the trees of every backdrop keep their leaves, in front of a house too, and so do the ones set down by hand', { timeout: 180_000 }, async () => {
   const { p, errs } = await start();
   const r = await p.evaluate(async () => { const o = {}; for (const [bg, least] of [['street', 0.08], ['city', 0.06], ['forest', 0.4], ['mountain', 0.25]]) { state.set.bg = bg; propDirty(); renderAll(); await T.wait(1500); const s = cur(); s.cam.y = 1.6; s.cam.tilt = 6; const d = T.shot(); let n = 0;
-    for (let i = 0; i < d.data.length; i += 4) if (d.data[i + 1] > d.data[i] + 6 && d.data[i + 1] > d.data[i + 2] + 10) n++; n /= 320 * 180; if (n < least) o[bg] = +n.toFixed(3); } return o; });
+    for (let i = 0; i < d.data.length; i += 4) if (d.data[i + 1] > d.data[i] + 6 && d.data[i + 1] > d.data[i + 2] + 10) n++; n /= 320 * 180; if (n < least) o[bg] = +n.toFixed(3); }
+    // a tree of one's own, on a plain stage: its crown is green, nothing of it is white
+    state.set.bg = 'none'; state.set.sun.on = false; state.set.env = 'overcast'; for (const type of ['tree', 'pine', 'bush']) { state.set.props = [{ id: 'q1', type, x: 7, z: 6, yaw: 0 }]; propDirty(); changed(true, true); T.look({ x: 7, y: 1.6, z: 0 }, { x: 7, y: type === 'bush' ? 0.5 : 2.6, z: 6 }, type === 'bush' ? 50 : 24); fitExposure(cur()); renderAll(); await T.wait(900);
+      const bare = (() => { state.set.props = []; propDirty(); flushWorld(); return T.shot(); })(); state.set.props = [{ id: 'q1', type, x: 7, z: 6, yaw: 0 }]; propDirty(); flushWorld(); await T.wait(300); const d = T.shot(); let on = 0, green = 0, white = 0;
+      for (let i = 0; i < d.data.length; i += 4) { const [r, g, b] = d.data.slice(i, i + 3); if (Math.abs(r - bare.data[i]) + Math.abs(g - bare.data[i + 1]) + Math.abs(b - bare.data[i + 2]) < 24) continue; on++; if (g > r + 4 && g > b + 4) green++; if (Math.min(r, g, b) > 150 && Math.max(r, g, b) - Math.min(r, g, b) < 14) white++; }
+      if (on < 900 || green / on < 0.5 || white / on > 0.05) o[type] = [on, +(green / on).toFixed(2), +(white / on).toFixed(2)]; } return o; });
   assert.deepEqual(r, {}, 'share of green in the picture'); assert.deepEqual(errs, []);
 });
 
@@ -103,9 +108,9 @@ test('opening a set asks for all the shaders of a picture before anything of it 
   const all = r.seen.reduce((v, q) => v + q.n, 0); assert.ok(all && all <= 14, JSON.stringify(r.seen)); for (const q of r.seen) assert.ok(q.late <= 1, JSON.stringify(r.seen)); // only the shadows' own one comes as they are drawn
   assert.deepEqual(r.four, []); assert.deepEqual(errs, []);
 });
-test('behind the start screens nothing is drawn, but the shaders of a scene with lamps are ready; the first lamp of an empty scene makes none of them anew', { timeout: 180_000 }, async () => {
+test('behind the start screens nothing is drawn at its real size, but the shaders of a scene with lamps are ready; the first lamp of an empty scene makes none of them anew', { timeout: 180_000 }, async () => {
   const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await p.waitForFunction(() => typeof gl === 'object' && gl && gl.R && gl.R.info.programs.length > 8 && envA, null, { timeout: 60_000 }); await p.waitForTimeout(1200);
-  const a = await p.evaluate(() => ({ home: !$('#startScreen').hidden, drawn: Object.keys(gl.rts), keys: gl.R.info.programs.map(q => q.cacheKey), lamps: gl.parts.fix.children.filter(c => c.isLight).length })); assert.equal(a.home, true); assert.deepEqual(a.drawn, []); assert.equal(a.lamps, 20);
+  const a = await p.evaluate(() => ({ home: !$('#startScreen').hidden, drawn: Object.keys(gl.rts).filter(k => k !== 'warm'), keys: gl.R.info.programs.map(q => q.cacheKey), lamps: gl.parts.fix.children.filter(c => c.isLight).length })); assert.equal(a.home, true); assert.deepEqual(a.drawn, []); assert.equal(a.lamps, 20);
   await blank(p, false); await p.evaluate(() => { startSt.off = true; startRender(); }); await p.waitForTimeout(1500);
   const r = await p.evaluate(() => { const C = gl.R.getContext(), link = C.linkProgram, drawn = Object.keys(gl.rts), before = gl.R.info.programs.map(q => q.cacheKey), lit = shotLights().length; let n = 0; C.linkProgram = function (q) { n++; return link.call(this, q); };
     shotLights().push({ id: 'w1', fx: FIXTURES.find(f => !f.gobo && f.beam && f.beam[0] < 60).id, x: 1, y: 2.2, z: 1, track: null, dim: 60, pan: 0, tilt: -20 }); changed(true); renderAll(); flushWorld(); delete C.linkProgram; return { lit, drawn, before, now: gl.R.info.programs.map(q => q.cacheKey), n }; });
@@ -130,4 +135,14 @@ test('the sun switched on and off and lamps added, dimmed or taken away make no 
     twice('walls', () => { S.room = { ...room, fin: 'brickred' }; }, () => { S.room = room; }); twice('room', () => { S.room = null; }, () => { S.room = room; }); twice('pieces', () => { S.props = []; }, () => { S.props = props; });
     delete C.linkProgram; o.back = back; return { o, spots: gl.parts.fix.children.filter(c => c.isSpotLight).length, bulbs: gl.parts.fix.children.filter(c => c.isPointLight).length, dark: gl.parts.fix.children.filter(c => c.isLight && !c.intensity).length, lit: gl.lights.length }; });
   assert.deepEqual(r.o, { sun: 0, 'sun back': 0, night: 0, spot: 0, 'two more': 0, 'dimmed out': 0, gone: 0, back: { walls: 0, room: 0, pieces: 0 } }); assert.equal(r.spots, 11); assert.equal(r.bulbs, 9); assert.equal(r.dark + r.lit, 20); assert.deepEqual(errs, []);
+});
+
+test('behind the start screens the first scene is got ready piece by piece: nothing is drawn at its real size, the page never stands still, and what opens first has been drawn before', { timeout: 180_000 }, async () => {
+  const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close());
+  await p.waitForFunction(() => typeof gl !== 'undefined' && gl && gl.warm && gl.warm.whole && !gl.warm.sync && !gl.warm.list.size, null, { timeout: 120_000, polling: 250 });
+  const a = await p.evaluate(() => ({ start: $('#startScreen').hidden, rts: Object.keys(gl.rts), kinds: gl.warm.done.size, tod: envNow().sky > 0 && state.set.sun.hour, layers: [gl.cam.layers.mask, ...(() => { let n = 0; gl.scene.traverse(o => { if (!o.isLight && o.layers.mask !== 1) n++; }); return [n]; })()], common: gl.common.every(o => !o.parent) }));
+  assert.equal(a.start, false); assert.deepEqual(a.rts, ['warm'], 'only the picture of a few dots'); assert.ok(a.kinds > 8, a.kinds + ' kinds'); assert.deepEqual(a.layers, [1, 0], 'everything is on its own layer again'); assert.equal(a.common, true);
+  // a new project opens with the very scene that stood there: every kind of thing in it has been drawn, its sky has come
+  const r = await p.evaluate(async () => { const was = new Set(gl.warm.done), n = gl.R.info.programs.length, hour = state.set.sun.hour; newProject(null, 'blank'); await new Promise(r => setTimeout(r, 1500)); const left = new Set(); gl.scene.traverseVisible(o => { if (!o.material || o.isLight) return; const m = [].concat(o.material)[0], P = gl.R.properties.get(m).currentProgram; if (P && !was.has(drawKind(o, m, P))) left.add(o.type + ' ' + (m.name || m.type) + ' ' + drawKind(o, m, P)); }); return { left: [...left], more: gl.R.info.programs.length - n, same: hour === state.set.sun.hour, stopped: gl.warm.list.size }; });
+  assert.deepEqual(r, { left: [], more: 0, same: true, stopped: 0 }); assert.deepEqual(errs, []);
 });

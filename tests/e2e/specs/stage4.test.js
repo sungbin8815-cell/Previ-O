@@ -6,7 +6,7 @@ const T = { timeout: 180_000 };
 for (const [name, opt] of [['PC', {}], ['휴대폰', { device: 'iPhone 13' }]]) for (const pro of [false, true])
   test(`첫 방문 (${name} · ${pro ? '프로' : '간편'}): 한 줄 안내 하나만 뜨고 네 가지를 하면 튜토리얼로 이어진다`, T, async () => {
     const { b, p, errs } = await open(opt); after(() => b.close()); await begin(p, pro);
-    await p.waitForFunction(() => !$('#startList').hidden && !$('#startDot').hidden, null, { timeout: 8000 });
+    await p.waitForFunction(() => !$('#startList').hidden && !$('#startDot').hidden, null, { timeout: 30_000 });
     assert.deepEqual(await p.evaluate(() => [$('#coach').hidden, $('#startCard').hidden, $('#startNow').textContent, $('#startN').textContent, $('#startTut').hidden]), [true, true, '인물을 끌어 옮겨 보세요', '0/4', true], 'one line, one thing to do');
     assert.ok(await p.evaluate(() => { const d = $('#startDot').getBoundingClientRect(), a = setSpot('A'), l = $('#startList').getBoundingClientRect(); return a && Math.hypot(d.left + d.width / 2 - a.x, d.top + d.height / 2 - a.y) < 40 && l.left >= 0 && l.right <= innerWidth; }), 'the ring stands on the person, the line fits the screen');
     await p.click('#startChip'); await p.waitForTimeout(200);

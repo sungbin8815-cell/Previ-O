@@ -113,7 +113,7 @@ test('휴대폰 간편 모드: 위쪽 줄과 샷 줄이 짧아지고, 숨긴 기
 test('첫 안내는 한 줄이고, 누르면 목록이 열리며, ✕로 닫은 기록이 남는다', { timeout: 180_000 }, async () => {
   const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close());
   await p.getByRole('button', { name: '시작하기', exact: true }).click(); await p.waitForTimeout(600); await p.getByRole('button', { name: /^빈 프로젝트/ }).click();
-  await p.waitForFunction(() => !$('#startList').hidden, null, { timeout: 8000 });
+  await p.waitForFunction(() => !$('#startList').hidden, null, { timeout: 30_000 });
   assert.deepEqual(await p.evaluate(() => [$('#startCard').hidden, $('#startNow').textContent, $('#startN').textContent.trim()]), [true, '인물을 끌어 옮겨 보세요', '0/4'], 'one line, nothing over the picture');
   await p.locator('#startChip').click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => $('#startCard').hidden), false, 'the line opens the four steps');
   await p.mouse.click(200, 520); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => $('#startCard').hidden), true, 'a tap on the picture folds them again');

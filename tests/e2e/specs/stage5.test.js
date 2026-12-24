@@ -86,7 +86,7 @@ test('focus practice: the lens list is C5 and the wheel is a slider with the sha
   await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); assert.deepEqual(await p.evaluate(() => [$('#pkf-fpKit').hidden, !!fp]), [true, true]);
   await p.click('[aria-controls="pkf-fpKit"]'); await p.fill('#pkf-fpKit .pkq', 'master'); await p.waitForTimeout(200); await p.click('#pkf-fpKit .pki');
   assert.ok(await p.evaluate(() => fpLens && $('#fpKit').value === fpLens.kit && !!$('#fpF')));
-  await p.evaluate(() => { fpDiff = 'easy'; $('#fpList [data-fpl]').click(); }); await p.waitForTimeout(400);
+  await p.evaluate(() => { fpDiff = 'easy'; $('#fpList [data-fpl]').click(); }); await p.waitForTimeout(400); await p.evaluate(() => fpSync(fp.lens.throw / 2)); // this round starts with the ring anywhere, also at its end
   await p.focus('#fpWheel'); const r0 = await p.evaluate(() => fp.ring); await p.keyboard.press('ArrowUp'); const r1 = await p.evaluate(() => fp.ring); assert.ok(r1 > r0);
   // the practice scene is not the project: the first-use checklist counts nothing in it
   await p.waitForTimeout(700); assert.deepEqual(await p.evaluate(() => startSt.done), []);

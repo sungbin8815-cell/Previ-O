@@ -1522,7 +1522,7 @@ html.scouting .rothint{display:none!important}
 /* ---------- lens design system (first design meeting, rules 1 and 2): solid panels, three button kinds, one focus ring ---------- */
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .glass,.toolbar.glass{background:var(--plate);border:0;border-radius:6px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.ov-bc .toolbar{gap:0;padding:0 4px} .ptitle{display:contents} .toolbar .pname{padding:0 12px;font:600 14px/44px var(--f-body);color:var(--ink)} .toolbar .pstat{padding:0 12px 0 0;font:400 13px/44px var(--f-body);color:var(--ink2);white-space:nowrap} .toolbar .pstat.bad{color:var(--warn)} .ov-bc .tsep{display:none}
+.ov-bc .toolbar{gap:0;padding:0 4px} #placeBar.ov-bc{width:max-content} .app.vpm #placeBar.ov-bc{max-width:calc(var(--aw-w) - 12px)} #placeBar .toolbar{flex-wrap:wrap} .ptitle{display:flex;flex:1 1 auto;min-width:0} .ptitle .pname{min-width:0;overflow:hidden;text-overflow:ellipsis} .ptitle .pstat{flex:none} .pacts{display:flex;align-items:center;min-height:44px;margin-left:auto} /* in a narrow pane the buttons go under the name and the hint, whole */ .toolbar .pname{padding:0 12px;font:600 14px/44px var(--f-body);color:var(--ink)} .toolbar .pstat{padding:0 12px 0 0;font:400 13px/44px var(--f-body);color:var(--ink2);white-space:nowrap} .toolbar .pstat.bad{color:var(--warn)} .ov-bc .tsep{display:none}
 /* what the shot is, in the corner of a single view: words on one plate, no boxes */
 #stageInfo > .chipi{height:44px;align-items:center;gap:6px;padding:0 10px;border:0;border-radius:0;background:none;box-shadow:none;font-size:13px} #stageInfo > .chipi b{font-size:14px} #stageInfo > .chipi.mono{font-size:13px}
 @media (min-width:720px) and (orientation:landscape) and (min-height:521px),(min-width:1000px) and (min-height:521px){ .app:not(.vpm) .pip{top:64px;bottom:auto} }
@@ -1767,7 +1767,7 @@ html.lite .lablite{display:inline} html.lite .labpro{display:none}
 html.lite .liteonly{display:flex} html.lite hr.liteonly{display:block}
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){
 html:root .app.paneon #objBar{display:none} /* an open sheet says what is picked */
-html:root :is(#objBar,#placeBar,#craneBar).ov-bc{left:0;right:0;bottom:0!important;transform:none;max-width:none;background:var(--sheet)} html:root #objBar{align-items:stretch;gap:0}
+html:root .pacts{display:contents} html:root :is(#objBar,#placeBar,#craneBar).ov-bc{left:0;right:0;width:auto;bottom:0!important;transform:none;max-width:none;background:var(--sheet)} html:root #objBar{align-items:stretch;gap:0}
 html:root :is(#objBar,#placeBar) .toolbar{width:100%;flex-wrap:wrap;gap:8px;padding:4px 12px 12px;border:0;background:transparent;box-shadow:none;border-radius:0;max-width:none}
 /* its name, and beside it (under it where there is no room) what to do next */
 html:root :is(#objBar #objName,#placeBar .ptitle){display:flex;flex-wrap:wrap;align-content:center;align-items:baseline;column-gap:10px;flex:1 1 calc(100% - 60px);order:-2;min-width:0;max-width:none;height:44px;padding:0;border:0;background:transparent;box-shadow:none}

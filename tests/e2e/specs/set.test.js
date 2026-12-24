@@ -301,3 +301,18 @@ test('a new piece starts in the shot: its front to the lens, beside person A and
   const y = await p.evaluate(() => { startPlace('chair'); rotPlace(90); const a = placing.o.yaw; movePlace({ x: placing.o.x + 0.3, z: placing.o.z }); const k = placing.o.yaw; cancelPlace(); const o = state.set.props.find(q => q.type === 'chair' || SEATS.has(q.type)); startPlace(o.type, null, o); const c = [o.yaw || 0, placing.o.yaw || 0]; cancelPlace(); return [a === k, c[0] === c[1]]; });
   assert.deepEqual(y, [true, true]); assert.deepEqual(errs, []);
 });
+
+test('computer: Enter sets down what is in hand once and ends drawing for good, also right after a click on a button; a button reached by the keys keeps its Enter; the bar is whole in a narrow view', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start({ viewport: { width: 1440, height: 900 } }, false); await p.evaluate(() => { newProject('r', 'set:living'); glDraw = () => {}; openPane('set'); paneTab('set', 'add'); }); await p.waitForTimeout(1200);
+  const now = () => p.evaluate(() => [state.set.props.length, !!placing, build.on]), pick = async t => { const b = p.locator(`#propAdd button[data-prop="${t}"]`); await b.scrollIntoViewIfNeeded(); await b.click(); await p.waitForTimeout(400); }, [n] = await now();
+  await pick('armchair'); assert.deepEqual(await now(), [n, true, false]); assert.ok(await p.evaluate(() => multi()), 'three views');
+  // every word of the bar can be read, whatever the piece and the reason, and it stays inside its view
+  for (const [name, why] of [['식탁 의자', ''], ['아주 긴 이름이 붙은 수납장', '벽에 거는 물건이에요']]) { await p.evaluate(([n, w]) => { $('#placeName').textContent = n; if (w) $('#placeStat').textContent = w; }, [name, why]); await p.waitForTimeout(150);
+    const r = await p.evaluate(() => { const box = $('#placeBar .toolbar').getBoundingClientRect(), pane = $('#worldwrap').getBoundingClientRect(), L = ['#placeName', '#placeStat', '#placeBar .ax-host[data-for="pOk"] button', '#placeBar .ax-host[data-for="pCancel"] button'].map(q => $(q)), out = []; for (const e of L) { const t = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let k = t.nextNode(); k; k = t.nextNode()) { const g = document.createRange(); g.selectNodeContents(k); const w = g.getBoundingClientRect(), h = k.parentElement.getBoundingClientRect(); if (w.width && (w.right > h.right + 1 || w.right > box.right + 1)) out.push(k.textContent); } } return { out, in: box.left >= pane.left && box.right <= pane.right + 1 && box.bottom <= pane.bottom + 1 }; });
+    assert.deepEqual(r, { out: [], in: true }, name); }
+  await p.keyboard.press('Enter'); await p.waitForTimeout(400); assert.deepEqual(await now(), [n + 1, false, false], 'one piece more, nothing in hand');
+  // 취소 reached with the keys is 취소
+  await p.evaluate(() => { chooseAll([], false); syncSet(); paneTab('set', 'add'); syncBars(); }); await p.waitForTimeout(300); await pick('nightstand'); await p.locator('#placeBar .ax-host[data-for="pOk"] button').focus(); await p.keyboard.press('Tab'); assert.equal(await p.evaluate(() => document.activeElement.textContent.trim()), '취소'); await p.keyboard.press('Enter'); await p.waitForTimeout(300); assert.deepEqual(await now(), [n + 1, false, false], 'put back');
+  // a tool taken with the mouse: Enter ends it, and it stays ended
+  await p.evaluate(() => paneTab('set', 'build')); await p.locator('#bTool [data-bt="wall"]').click(); await p.waitForTimeout(300); assert.deepEqual(await now(), [n + 1, false, true]); await p.keyboard.press('Enter'); await p.waitForTimeout(300); assert.deepEqual(await now(), [n + 1, false, false], 'the tool is put down'); assert.deepEqual(errs, []);
+});
