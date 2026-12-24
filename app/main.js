@@ -863,14 +863,22 @@ function poseLimbs(J, P) {
   const pv = J.pv, lean = (P.lean || 0) * DEG, up = ['n0', 'n1', 'hd', 'shL', 'shR', 'ch', 'elL', 'elR', 'haL', 'haR'];
   const arm = {}; for (const sd of ['L', 'R']) arm[sd] = [v(J['sh' + sd], J['el' + sd]), v(J['el' + sd], J['ha' + sd])];
   for (const n of up) { const y = J[n][1] - pv[1], z = J[n][2] - pv[2]; J[n] = [J[n][0], pv[1] + y * Math.cos(lean) - z * Math.sin(lean), pv[2] + y * Math.sin(lean) + z * Math.cos(lean)]; }
-  for (const sd of ['L', 'R']) { const hi = J['hi' + sd], th = v(hi, J['kn' + sd]), sh = v(J['kn' + sd], J['an' + sd]), toe = J['to' + sd].map((x, i) => x - J['an' + sd][i]), [a, b] = P.legs[sd];
-    const d1 = dir(a), d2 = dir(a - b); J['kn' + sd] = [hi[0], hi[1] + d1[1] * th, hi[2] + d1[0] * th]; const kn = J['kn' + sd];
+  for (const sd of ['L', 'R']) { const hi = J['hi' + sd], th = v(hi, J['kn' + sd]), sh = v(J['kn' + sd], J['an' + sd]), toe = P.car ? [0, 0.02, 0.165] : P.heel ? [0, -0.05, -0.16] : J['to' + sd].map((x, i) => x - J['an' + sd][i]), [a, b0] = P.legs[sd];
+    const d1 = dir(a), b = P.foot === undefined ? b0 : a - Math.acos(clamp((P.hip + d1[1] * th - P.foot - 0.09) / sh, 0, 1)) / DEG, d2 = dir(a - b); // in a car the shins reach for its floor
+     J['kn' + sd] = [hi[0], hi[1] + d1[1] * th, hi[2] + d1[0] * th]; const kn = J['kn' + sd];
     J['an' + sd] = [hi[0], kn[1] + d2[1] * sh, kn[2] + d2[0] * sh]; J['to' + sd] = J['an' + sd].map((x, i) => x + toe[i]);
     const s0 = J['sh' + sd], [ua, eb, out] = P.arms[sd], sx = sd === 'L' ? -1 : 1, e1 = dir(ua + lean / DEG), e2 = dir(ua + eb + lean / DEG), [l1, l2] = arm[sd], o = Math.sin(out * DEG);
     J['el' + sd] = [s0[0] + sx * o * l1, s0[1] + e1[1] * l1 * Math.cos(out * DEG), s0[2] + e1[0] * l1]; const el = J['el' + sd];
     J['ha' + sd] = [el[0] + sx * o * l2 * 0.5, el[1] + e2[1] * l2, el[2] + e2[0] * l2]; }
-  // stand on the ground: the lowest ankle sits at ankle height
-  const dy = Math.min(J.anL[1], J.anR[1]) - 0.09; for (const n in J) J[n] = [J[n][0], J[n][1] - dy, J[n][2]];
+  // stand on the ground: the lowest ankle sits at ankle height; someone who sits has the hips at the height of the seat
+  const dy = P.hip !== undefined ? J.hiL[1] - P.hip : Math.min(J.anL[1], J.anR[1]) - 0.09; for (const n in J) J[n] = [J[n][0], J[n][1] - dy, J[n][2]];
+  // legs folded across each other: the knees out and low, the shins crossing in the middle, the left one in front; the hands rest over the knees
+  if (P.cross) for (const sd of ['L', 'R']) { const sx = sd === 'L' ? -1 : 1, hi = J['hi' + sd], th = v(hi, J['kn' + sd]), sh = v(J['kn' + sd], J['an' + sd]), kn = J['kn' + sd] = [hi[0] + sx * th * 0.62, hi[1] + 0.015, hi[2] + th * 0.78], dz = sd === 'L' ? 0.055 : -0.065, dy2 = kn[1] - 0.075;
+    J['an' + sd] = [kn[0] - sx * Math.sqrt(Math.max(0.01, sh * sh - dz * dz - dy2 * dy2)), 0.075, kn[2] + dz]; J['to' + sd] = [J['an' + sd][0] - sx * 0.13, 0.05, J['an' + sd][2] + 0.06]; }
+  // the hands go where they rest, the elbows hang down and a little out
+  if (P.hands) for (const sd of ['L', 'R']) { const sx = sd === 'L' ? -1 : 1, S = J['sh' + sd], kn = J['kn' + sd], hi = J['hi' + sd], [l1, l2] = arm[sd];
+    const T = P.hands === 'knees' ? [kn[0] * 0.94, kn[1] + 0.085, kn[2] - 0.05] : P.hands === 'wheel' ? [sx * 0.168, 0.815, 0.425] : hi.map((x, i) => x + (kn[i] - x) * 0.66 + [0, 0.1, 0][i]), t = T.map((x, i) => x - S[i]), q = Math.hypot(...t), u = t.map(x => x / q), D = Math.min(q, (l1 + l2) * 0.995), a = (l1 * l1 - l2 * l2 + D * D) / (2 * D);
+    const o = [sx * 0.45, -1, -0.25], k = o[0] * u[0] + o[1] * u[1] + o[2] * u[2], p = o.map((x, i) => x - k * u[i]), m = Math.sqrt(Math.max(0, l1 * l1 - a * a)) / Math.hypot(...p); J['el' + sd] = S.map((x, i) => x + u[i] * a + p[i] * m); J['ha' + sd] = S.map((x, i) => x + u[i] * D); }
 }
 function rigLimbs(J, rig, pose) {
   const v = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), lean = (POSES[pose] && POSES[pose].lean) || 0;
@@ -880,7 +888,7 @@ function rigLimbs(J, rig, pose) {
     const hi = J['hi' + sd], th = v(hi, J['kn' + sd]), sh = v(J['kn' + sd], J['an' + sd]), toe = J['to' + sd].map((x, i) => x - J['an' + sd][i]), sx = sd === 'L' ? -1 : 1;
     const d1 = limbDir(l[0], l[2], sx), d2 = limbDir(l[0] - l[1], l[2], sx);
     J['kn' + sd] = hi.map((x, i) => x + d1[i] * th); J['an' + sd] = J['kn' + sd].map((x, i) => x + d2[i] * sh); J['to' + sd] = J['an' + sd].map((x, i) => x + toe[i]); }
-  if (legs && pose !== 'sit' && pose !== 'lie') { const dy = Math.min(J.anL[1], J.anR[1]) - 0.09; for (const n in J) J[n] = [J[n][0], J[n][1] - dy, J[n][2]]; }
+  if (legs && pose !== 'sit' && pose !== 'lie' && !(POSES[pose] && POSES[pose].hip !== undefined)) { const dy = Math.min(J.anL[1], J.anR[1]) - 0.09; for (const n in J) J[n] = [J[n][0], J[n][1] - dy, J[n][2]]; }
   for (const sd of ['L', 'R']) { const a = rig['a' + sd]; if (!a) continue;
     const s0 = J['sh' + sd], l1 = v(s0, J['el' + sd]), l2 = v(J['el' + sd], J['ha' + sd]), sx = sd === 'L' ? -1 : 1, co = Math.cos(a[2] * DEG), so = Math.sin(a[2] * DEG);
     const d = t => { const r = (t + lean) * DEG; return [sx * Math.cos(r) * so, -Math.cos(r) * co, Math.sin(r)]; }, e1 = d(a[0]), e2 = d(a[0] + a[1]);
@@ -914,7 +922,7 @@ function castSlot(s, k) { const a = s.A, th = a.face * DEG;
 function skeleton(k, sb) { const y = footY(sb), a = skelOf(k, sb); if (!y) return a; const m = a.up || (a.up = new Map()); let q = m.get(y); if (!q) { if (m.size > 40) m.clear();
   m.set(y, q = { ...a, y, up: null, J: Object.fromEntries(Object.entries(a.J).map(([n, v]) => [n, [v[0], v[1] + y, v[2]]])), top: a.top + y, eye: a.eye + y }); } return q; }
 function skelOf(k, sb) {
-  const c = castOf(k), rig = c.who !== 'dog' && rigOf(sb), key = JSON.stringify([c.who, c.age, c.size, c.height, sb.pose || 'stand', rig || 0]); let sk = skelCache.get(key); if (sk) return sk;
+  const c = castOf(k), rig = c.who !== 'dog' && rigOf(sb), key = JSON.stringify([c.who, c.age, c.size, c.height, sb.pose || 'stand', rig || 0, sb.pose === 'sit' && sb.seat || 0]); let sk = skelCache.get(key); if (sk) return sk;
   if (skelCache.size > 600) skelCache.clear();
   const sit = sb.pose === 'sit';
   if (c.who === 'dog') { const sc = DOG_SC[c.size || 'm'], J0 = sit ? { ...DOG_J, ...DOG_SIT } : DOG_J, J = {};
@@ -926,16 +934,17 @@ function skelOf(k, sb) {
     for (const n in J0H) { const [x, y, z] = J0H[n], wx = /^(sh|el|ha)/.test(n) ? wsh : /^(hi|kn|an|to)/.test(n) ? whp : 1; J[n] = [x * wx, y * ky, z * ky]; }
     J.hd = [0, J.n1[1] + headR * 0.95, J.n1[2] + 0.005];
     if (age === 'senior') { J.hd[2] += 0.05; J.hd[1] -= 0.02; J.n1[2] += 0.03; J.n0[2] += 0.015; J.shL[2] += 0.02; J.shR[2] += 0.02; }
-    // seated: the thighs rest on the seat (their middle a thigh's half thickness above it), eyes 0.77 m over the seat; toes reach for the floor when the seat is high for the legs (a child's hang)
-    if (sit) { const seat = 0.46, dy = J.hiL[1] - seat, thigh = J.hiL[1] - J.knL[1], shin = J.knL[1] - J.anL[1];
+    // seated: the thighs rest on the seat (their middle a thigh's half thickness above it), eyes 0.77 m over the seat; toes reach for the floor when the seat is high for the legs (a child's hang).
+    // On a low seat the knees come up; on a bar stool the thighs slope down and the feet rest on its ring
+    if (sit) { const seat = sb.seat || 0.46, dy = J.hiL[1] - seat, thigh = J.hiL[1] - J.knL[1], shin = J.knL[1] - J.anL[1];
       for (const n of ['n0', 'n1', 'hd', 'shL', 'shR', 'ch', 'pv', 'elL', 'elR', 'haL', 'haR', 'hiL', 'hiR']) J[n] = [J[n][0], J[n][1] - dy + (/^(pv|hi)/.test(n) ? 0.06 : 0.03), J[n][2] - 0.04];
-      for (const sd of ['L', 'R']) { const h = J['hi' + sd]; J['kn' + sd] = [h[0], h[1] - 0.015, h[2] + thigh]; J['an' + sd] = [h[0], h[1] - 0.015 - shin, h[2] + thigh + 0.03];
-        J['to' + sd] = [h[0], Math.max(0.035, J['an' + sd][1] - 0.09), J['an' + sd][2] + 0.17 * ky]; J['ha' + sd] = [h[0] * 1.5, h[1] + 0.1, h[2] + thigh * 0.62];
+      for (const sd of ['L', 'R']) { const h = J['hi' + sd], hang = h[1] - 0.015 - shin - 0.09, dn = hang > 0.12 ? thigh * 0.3 : Math.max(-thigh * 0.85, 0.015 + Math.min(0, hang)); J['kn' + sd] = [h[0], h[1] - dn, h[2] + Math.sqrt(thigh * thigh - dn * dn)]; const n = J['kn' + sd], b = hang > 0.12 ? -0.24 : 0.03 / shin; J['an' + sd] = [h[0], n[1] - shin * Math.sqrt(1 - b * b), n[2] + shin * b];
+        J['to' + sd] = [h[0], Math.max(0.035, J['an' + sd][1] - 0.09), J['an' + sd][2] + 0.17 * ky]; J['ha' + sd] = [h[0] * 1.5, h[1] + (n[1] - h[1] + 0.015) * 0.62 + 0.1, h[2] + (n[2] - h[2]) * 0.62];
         J['el' + sd] = [J['sh' + sd][0] * 1.08, (J['sh' + sd][1] + J['ha' + sd][1]) / 2 - 0.02, J['ha' + sd][2] * 0.3]; } }
     if (POSES[sb.pose] && POSES[sb.pose].legs) poseLimbs(J, POSES[sb.pose]);
     if (rig) rigLimbs(J, rig, sb.pose || 'stand');
     if (sb.pose === 'lie') for (const n in J) J[n] = [J[n][0], J[n][2] + 0.12, LIE_Z - J[n][1]];
-    const half = sb.pose === 'lie' ? [0.24 * wsh, 0.95 * ky] : [0.21 * wsh, 0.14 * ky + (sit ? 0.2 : sb.pose === 'run' || sb.pose === 'walk' || sb.pose === 'squat' ? 0.15 : 0)];
+    const half = sb.pose === 'lie' ? [0.24 * wsh, 0.95 * ky] : sb.pose === 'floor' ? [0.4 * ky, 0.34 * ky] : [0.21 * wsh, 0.14 * ky + (sit ? 0.2 : sb.pose === 'run' || sb.pose === 'walk' || sb.pose === 'squat' ? 0.15 : sb.pose === 'kneel' ? 0.14 : POSES[sb.pose] && POSES[sb.pose].car ? 0.3 : 0)];
     sk = { dog: false, f, age, child, J, wsh, whp, segs: SEGS.map(([a, b, w]) => [a, b, w * (child ? 0.82 : 1) * (f ? 0.93 : 1)]), headR, top: Math.max(...Object.values(J).map(v => v[1])) + headR * 1.15, eye: J.hd[1] + 0.02, half }; }
   skelCache.set(key, sk); return sk;
 }
@@ -1304,10 +1313,10 @@ function irr(L, P, n, ex, skipL) {
   }
   const ev = L.env;
   if (ev.sun && L.sunDir) { const c = dot(n, L.sunDir); if (c > 0 && !blocked(L.boxes, Po, add(P, L.sunDir, 80), ex)) for (let i = 0; i < 3; i++) out[i] += ev.sun * c * L.sunCol[i]; }
-  const q = skyAt(L, P, n); // in a covered set of one's own
-  if (ev.sky && !(L.rm && inRoom(P, L.rm))) { const E = ev.sky * (q ? q.k : 0.6 + 0.4 * n.y); for (let i = 0; i < 3; i++) out[i] += E * L.envCol[i]; }
-  if (q && L.ind) L.ind.forEach((e, k) => { const w = L.F.w[k][q.i]; for (let i = 0; i < 3; i++) out[i] += e[i] * w; });
-  if (L.Eind && inRoom(P, L.rm)) for (let i = 0; i < 3; i++) out[i] += L.Eind * L.indCol[i];
+  const q = skyAt(L, P, n), cab = cabAt(P, n); // in a covered set of one's own; in a car
+  if (ev.sky && !(L.rm && inRoom(P, L.rm))) { const E = ev.sky * cab * (q ? q.k : 0.6 + 0.4 * n.y); for (let i = 0; i < 3; i++) out[i] += E * L.envCol[i]; }
+  if (q && L.ind) L.ind.forEach((e, k) => { const w = L.F.w[k][q.i] * cab; for (let i = 0; i < 3; i++) out[i] += e[i] * w; });
+  if (L.Eind && inRoom(P, L.rm)) for (let i = 0; i < 3; i++) out[i] += L.Eind * L.indCol[i] * cab;
   return out;
 }
 // irradiance → pixel: luminance L = E·ρ/π, scaled so the metered luminance lands on 18 % grey
@@ -1343,14 +1352,14 @@ function kfSwap(s) { const e = s.end; if (!e) return;
   [s.cam, e.cam] = [e.cam, s.cam]; [s.f, e.f] = [e.f, s.f]; [s.afT, e.afT] = [e.afT, s.afT];
   // the end also holds each person's pose (walk in, then sit); an end saved before that starts with the start's pose
   for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (!s[k]) continue; if (a.pose === undefined) a.pose = s[k].pose || 'stand'; for (const p of ['x', 'z', 'face', 'pose']) [s[k][p], a[p]] = [a[p], s[k][p]];
-    const y = a.y; if (s[k].y) a.y = s[k].y; else delete a.y; if (y) s[k].y = y; else delete s[k].y; } }
+    for (const p of ['y', 'seat']) { const v = a[p]; if (s[k][p]) a[p] = s[k][p]; else delete a[p]; if (v) s[k][p] = v; else delete s[k][p]; } } }
 function canon(fn) { const s = kfShot(), p = play; if (s) kfSwap(s); if (p) state.shots[p.i] = p.orig;
   try { return fn(); } finally { if (p) state.shots[p.i] = p.view; if (s) kfSwap(s); } }
 function kfReset() { const s = kfShot(); if (s) kfSwap(s); kf = 'start'; kfId = null; }
 function setKf(which) { if (play) stopPlay(); const s = cur(); if (which === kf && (kf === 'start' || kfId === s.id)) return;
   kfReset(); if (which === 'end') { if (!s.end) s.end = endFrom(s); kfSwap(s); kf = 'end'; kfId = s.id; } }
 // an end that matches the start: the starting point for blocking a static shot, and what old shots migrate to
-function endFrom(s) { const actors = {}; for (const k of castKeys()) if (s[k]) actors[k] = { x: s[k].x, z: s[k].z, ...(s[k].y ? { y: s[k].y } : {}), face: s[k].face, pose: s[k].pose || 'stand' };
+function endFrom(s) { const actors = {}; for (const k of castKeys()) if (s[k]) actors[k] = { x: s[k].x, z: s[k].z, ...(s[k].y ? { y: s[k].y } : {}), ...(s[k].seat ? { seat: s[k].seat } : {}), face: s[k].face, pose: s[k].pose || 'stand' };
   return { cam: { ...s.cam }, f: s.f, afT: s.afT, actors }; }
 // the default end of each move (the work order's table): dolly ±1 m (never closer than 30 % of the way to the subject), arc 30° round
 // the subject, boom ±1.5 m re-aimed at the subject, zoom ×2 / ×0.5, rack focus to the other person, whip pan 90°, steadicam 2 m with the subject
@@ -1385,7 +1394,7 @@ function shotAt(s, t) {
   for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (!s[k]) continue; const dist = Math.hypot(a.x - s[k].x, a.z - s[k].z);
     v[k] = { ...s[k], x: L(s[k].x, a.x), z: L(s[k].z, a.z), face: LA(s[k].face, a.face) }; if (s[k].y || a.y) v[k].y = L(s[k].y || 0, a.y || 0);
     if (dist > 0.3 && t > 0.02 && t < 0.98 && (s[k].pose || 'stand') === 'stand') v[k].pose = dist / (s.dur || 3) > 2.5 ? 'run' : 'walk';
-    if (t >= 0.98 && a.pose) v[k].pose = a.pose; }
+    if (t >= 0.98 && a.pose) { v[k].pose = a.pose; if (a.seat) v[k].seat = a.seat; else delete v[k].seat; } }
   return v;
 }
 // which way a move really goes, read from its start and end (pan + = right, as everywhere): also while the end is being edited,
@@ -2414,7 +2423,7 @@ function initGL() {
     rtType = hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
     if (rev < 155) R.physicallyCorrectLights = true; // physical light units are the default from r155
     if ('outputColorSpace' in R) R.outputColorSpace = THREE.LinearSRGBColorSpace; else R.outputEncoding = THREE.LinearEncoding; R.toneMapping = THREE.NoToneMapping; R.setPixelRatio(1);
-    R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false; R.debug.checkShaderErrors = false; /* the check reads logs that are not there while the device takes the graphics away */ if (R.capabilities.isWebGL2) shadowTilt(); // see glShadow
+    R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false; R.debug.checkShaderErrors = false; /* the check reads logs that are not there while the device takes the graphics away */ if (R.capabilities.isWebGL2) shadowTilt(); sunNear(); // see glShadow
     const scene = new THREE.Scene(), root = new THREE.Group(); root.scale.x = -1; scene.add(root); // the app's axes are left-handed; mirroring x lets three's camera see them unflipped
     const parts = {}; ['stat', 'fix', 'figs', 'cam', 'heat', 'env', 'ghost', 'grid'].forEach(k => { parts[k] = new THREE.Group(); root.add(parts[k]); });
     const cam = new THREE.Camera(); cam.matrixAutoUpdate = false;
@@ -2445,7 +2454,9 @@ function initGL() {
     // environment lights live for the whole session so the light count (and the compiled shaders) stay stable
     const hemi = new THREE.HemisphereLight(0, 0, 1), work = new THREE.HemisphereLight(0xffffff, 0x888888, 0), amb = new THREE.AmbientLight(0, 1), sun = new THREE.DirectionalLight(0, 0);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 90 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
-    parts.env.add(hemi, work, amb, sun, sun.target);
+    // a second, finer map of the sun's shadows round the people (sunNear in the shader): it gives no light of its own
+    const sunN = new THREE.DirectionalLight(0, 0); sunN.castShadow = true; sunN.visible = false; { const n = small() ? 1024 : 2048; sunN.shadow.mapSize.set(n, n); } Object.assign(sunN.shadow.camera, { near: 1, far: 90 }); sunN.shadow.bias = -0.00012; sunN.shadow.normalBias = 0.006;
+    parts.env.add(hemi, work, amb, sun, sun.target, sunN, sunN.target);
     // sky dome: brighter at the horizon, deeper overhead; scaled to the environment's sky luminance at render time
     const sg = new THREE.SphereGeometry(250, 32, 16), sp = sg.attributes.position, scol = [];
     for (let i = 0; i < sp.count; i++) { const h = sp.getY(i) / 250, t = Math.max(0, h), z = [0.2, 0.38, 1.05], hz = [1.12, 1.0, 0.86], gr = [0.35, 0.34, 0.32];
@@ -2456,7 +2467,7 @@ function initGL() {
     const post = new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: POST_FS, depthTest: false, depthWrite: false,
       uniforms: Object.fromEntries(['tCol', 'tDep', 'renTan', 'area', 'v', 'tD', 'k', 'rc', 'distort', 'expo', 'fc', 'nearZ', 'farZ', 'blur', 'fmm', 'Nst', 'smm', 'pxmm', 'maxR', 'vig', 'circR', 'sq', 'circOn'].map(k => [k, { value: k === 'renTan' || k === 'area' ? new THREE.Vector2() : 0 }])) });
     const postScene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post); quad.frustumCulled = false; postScene.add(quad);
-    return { R, canvas, scene, root, parts, cam, mats, geo, charMats: {}, taper: {}, ground, glow, hemi, work, amb, sun, sky, post, postScene, postCam: new THREE.Camera(), keys: {}, rts: {}, walls: [], ceiling: null, lights: [], glows: [], cw: 0, ch: 0 };
+    return { R, canvas, scene, root, parts, cam, mats, geo, charMats: {}, taper: {}, ground, glow, hemi, work, amb, sun, sunN, sky, post, postScene, postCam: new THREE.Camera(), keys: {}, rts: {}, walls: [], ceiling: null, lights: [], glows: [], cw: 0, ch: 0 };
   } catch (e) { console.warn('WebGL unavailable, using the canvas renderer', e); return null; }
 }
 function clearGroup(g) { while (g.children.length) { const c = g.children.pop();
@@ -2559,8 +2570,8 @@ function glBackdrop(g) {
     if (it.k === 'peak') { const c = new THREE.Mesh(new THREE.ConeGeometry(it.rad, it.h, 7, 1), rockM[it.tint]); c.position.set(it.x, it.h / 2 - 0.5, it.z); c.rotation.y = it.x; g.add(c);
       if (it.snow) { const s = new THREE.Mesh(new THREE.ConeGeometry(it.rad * 0.34, it.h * 0.34, 7, 1), snowM); s.position.set(it.x, it.h * 0.83 - 0.3, it.z); s.rotation.y = it.x; s.scale.set(1.04, 1, 1.04); g.add(s); } continue; }
     if (it.k === 'hill') { const h = new THREE.Mesh(gl.geo.sph, hillM[it.tint]); h.scale.set(it.rad, it.h, it.rad); h.position.set(it.x, -0.3, it.z); g.add(h); continue; }
-    if (it.k === 'land') { const d = new THREE.Mesh(new THREE.RingGeometry(0, it.rad || 290, 48, 40), std(it.rgb)); d.rotation.x = -Math.PI / 2; d.position.y = roomInfo() ? -0.05 : -0.002; d.receiveShadow = true; g.add(d); if (gl.gp) gl.gp.visible = gl.gp.userData.on = false; continue; }
-    if (it.k === 'sea') { const d = new THREE.Mesh(new THREE.RingGeometry(it.r0, 290, 64), std([0.1, 0.3, 0.42], { roughness: 0.25, metalness: 0.1 })); d.rotation.x = -Math.PI / 2; d.position.y = 0.02; g.add(d); continue; }
+    if (it.k === 'land') { const d = new THREE.Mesh(landGeo(), std(it.rgb)); d.rotation.x = -Math.PI / 2; d.position.y = roomInfo() ? -0.05 : -0.002; d.receiveShadow = true; g.add(d); if (gl.gp) gl.gp.visible = gl.gp.userData.on = false; continue; }
+    if (it.k === 'sea') { g.add(seaMesh(it.r0)); continue; }
     if (it.k === 'bldg') { const geo = new THREE.BoxGeometry(it.w, it.h, it.d), uv = geo.attributes.uv;
       // faces: ±x (depth wide), ±y (roof: one flat colour), ±z (width wide); 4 vertices each
       for (let f = 0; f < 6; f++) { const wide = f < 2 ? it.d : it.w; for (let v = 0; v < 4; v++) { const i = f * 4 + v;
@@ -2587,13 +2598,20 @@ function shadowTilt() { const C = THREE.ShaderChunk, k = 'shadowmap_pars_fragmen
         float dn = dot( pn, dir ), at = abs( dn ) > 1e-12 ? clamp( pd / dn, plen - 0.6, plen ) : plen; psum += texture2DCompare( shadowMap, cubeToUV( dir, texelSize.y ), ( at - shadowCameraNear ) / ( shadowCameraFar - shadowCameraNear ) + shadowBias ); }
       return psum / 16.0;
       vec2 offset = vec2( 0.0 );`); }
+// the sun has two shadow maps: one for the whole scene, one of a few metres round the people whose points lie a few millimetres apart. Where the fine one reaches it counts
+function sunNear() { const C = THREE.ShaderChunk, k = 'lights_fragment_begin', a = '#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )'; if (C[k].includes('sunFine') || !C[k].includes(a)) return; const sh = i => `getShadow( directionalShadowMap[ ${i} ], directionalLightShadows[ ${i} ].shadowMapSize, directionalLightShadows[ ${i} ].shadowBias, directionalLightShadows[ ${i} ].shadowRadius, vDirectionalShadowCoord[ ${i} ] )`;
+  C[k] = C[k].replace(a, `#if ( NUM_DIR_LIGHTS > 1 ) && defined( RE_Direct ) && defined( USE_SHADOWMAP ) && ( NUM_DIR_LIGHT_SHADOWS > 1 )
+  { getDirectionalLightInfo( directionalLights[ 0 ], directLight ); vec3 sunFine = abs( vDirectionalShadowCoord[ 1 ].xyz - .5 );
+    if ( receiveShadow ) directLight.color *= max( sunFine.x, max( sunFine.y, sunFine.z ) ) < .485 ? ${sh(1)} : ${sh(0)};
+    RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight ); }
+#elif ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )`); }
 // fixtures with their real light: SpotLight / PointLight in candela, soft shadow radius from the source size
 function glBuildFixtures(L) {
   const g = gl.parts.fix; clearGroup(g); gl.lights = []; gl.glows = [];
   // a gobo needs the light's shadow map to project through, so gobo spots always cast
   const goboOn = li => FIX(li.l.fx).gobo && (li.l.gobo || 'win') !== 'none';
-  // what throws shadows: the strongest lamps, one that shines all round among them if there is any (more when there is room), six maps in all, three on a phone
-  const spots = L.lights.filter(li => !li.omni).sort((a, b) => goboOn(b) - goboOn(a) || b.I0 - a.I0), bulbs = L.lights.filter(li => li.omni && li.I0 > 0).sort((a, b) => b.I0 - a.I0), most = small() ? 3 : 6;
+  // what throws shadows: the strongest lamps, one that shines all round among them if there is any (more when there is room), six maps in all (five beside the sun's two), three on a phone
+  const spots = L.lights.filter(li => !li.omni).sort((a, b) => goboOn(b) - goboOn(a) || b.I0 - a.I0), bulbs = L.lights.filter(li => li.omni && li.I0 > 0).sort((a, b) => b.I0 - a.I0), most = small() ? 3 : L.sunDir ? 5 : 6;
   const round = bulbs.slice(0, small() ? (spots.length ? 1 : 2) : clamp(most - spots.length, 1, 3)), casters = new Set([...round, ...spots.slice(0, most - round.length)].map(li => li.l.id));
   L.lights.forEach(li => {
     if (li.prop) {} /* its model stands there already */ else if (typeof gearWith === 'function') gearWith(() => fixtureFaces(li), g, false); else glMeshes(fixtureFaces(li), false).forEach(m => g.add(m));
@@ -2617,7 +2635,7 @@ const noLit = (k, v) => k === 'lit' || k === 'K' ? undefined : v;
 function glSync(s, world) {
   const L = lightCtx(s), set = state.set;
   const k1 = JSON.stringify([set.room, set.props, placing && [placing.src, (placing.riders || []).length, WALLED[placing.o.type] && placing.o], set.bg], noLit); if (gl.keys.stat !== k1) { gl.keys.stat = k1; gl.built = (gl.built || 0) + 1; glBuildStatic(); }
-  const k2 = JSON.stringify([shotLights(s), set.room, set.props.map(p => [p.x, p.z, p.y, p.sh]), L.lights.map(li => [li.D.x.toFixed(3), li.D.y.toFixed(3), li.D.z.toFixed(3), ...(li.prop ? [li.l.id, li.P.x.toFixed(3), li.P.y.toFixed(3), li.P.z.toFixed(3)] : [])]), phone.matches]);
+  const k2 = JSON.stringify([shotLights(s), set.room, set.props.map(p => [p.x, p.z, p.y, p.sh]), L.lights.map(li => [li.D.x.toFixed(3), li.D.y.toFixed(3), li.D.z.toFixed(3), ...(li.prop ? [li.l.id, li.P.x.toFixed(3), li.P.y.toFixed(3), li.P.z.toFixed(3)] : [])]), phone.matches, !!L.sunDir]);
   if (gl.keys.fix !== k2) { gl.keys.fix = k2; gl.built++; glBuildFixtures(L); }
   // figures are rebuilt only when who they are or how they stand changes; where they stand and face is set on the group each time
   const k3 = JSON.stringify([castKeys().map(k => { const v = s[k]; if (!v) return null; const { x, z, y, face, ...rest } = v; return rest; }), state.cast]);
@@ -2629,7 +2647,7 @@ function glSync(s, world) {
   // white balance of this shot on every source
   for (const r of gl.set.pcs.values()) if (r.lit || r.flames) { const o = findPiece(r.id); if (o) lampTint(o, r, s.wb || 5600); }
   L.lights.forEach((li, i) => { if (gl.lights[i]) { gl.lights[i].color.setRGB(...li.col); if (li.prop) gl.lights[i].intensity = li.I0; } if (gl.glows[i]) gl.glows[i].material.color.setRGB(...li.col.map(c => c * gl.glows[i].userData.k)); });
-  const ev = L.env, map = skyGL(L, 0), inn = !!L.rm || (!map && !!L.ins && !!L.ins.R), sk = inn ? 0 : ev.sky; gl.hemi.color.setRGB(...L.envCol.map(c => c * sk)); gl.hemi.groundColor.setRGB(...L.envCol.map(c => c * sk * 0.2));
+  cabSet(); const ev = L.env, map = skyGL(L, 0), inn = !!L.rm || (!map && !!L.ins && !!L.ins.R), sk = inn ? 0 : ev.sky; gl.hemi.color.setRGB(...L.envCol.map(c => c * sk)); gl.hemi.groundColor.setRGB(...L.envCol.map(c => c * sk * 0.2));
   OUT_U.outOn.value = inn ? 1 : 0; for (const [k, v] of [['outHi', 1], ['outLo', 0.2]]) (OUT_U[k].value = OUT_U[k].value || new THREE.Color()).setRGB(...L.envCol.map(c => c * ev.sky * v));
   gl.amb.color.setRGB(...L.indCol.map(c => inn ? c * L.Eind : 0));
   gl.mats.paper.color.setRGB(...L.envCol.map((c, i) => (c * ev.sky * 0.5 * 0.4 + (L.refl ? L.refl[i] : 0) * 0.7) / Math.PI)); // paper in a window: the sky through it, and the room's own light on it
@@ -2637,8 +2655,12 @@ function glSync(s, world) {
   // the sun's shadow map covers the room or the covered set the person stands in, or 14 m round them outdoors; its edge is as soft as the sun's half degree makes it a few metres on
   if (L.sunDir) { const rm = roomInfo(), c = L.ins && L.ins.R && L.F, t = rm ? v3(0, rm.h / 2, 0) : c ? v3(c.x0 + c.W / 2, 1.5, c.z0 + c.D / 2) : v3(s.A.x, 0, s.A.z), R = rm ? Math.hypot(rm.side * Math.SQRT1_2 + 0.17, rm.h / 2 + 0.1) : c ? clamp(Math.hypot(c.W / 2 - SKY.margin, c.D / 2 - SKY.margin, 1.8) + 0.2, 3, 40) : 14, sc = gl.sun.shadow.camera;
     if (Math.abs(sc.right - R) > 0.01) { sc.right = sc.top = R; sc.left = sc.bottom = -R; sc.updateProjectionMatrix(); gl.sun.shadow.radius = clamp(0.014 / (2 * R / 2048), 1, 3); }
-    gl.sun.target.position.copy(t); gl.sun.position.set(t.x + L.sunDir.x * 40, t.y + L.sunDir.y * 40, t.z + L.sunDir.z * 40); gl.sun.color.setRGB(...L.sunCol); gl.sun.intensity = ev.sun; }
-  else gl.sun.intensity = 0;
+    gl.sun.target.position.copy(t); gl.sun.position.set(t.x + L.sunDir.x * 40, t.y + L.sunDir.y * 40, t.z + L.sunDir.z * 40); gl.sun.color.setRGB(...L.sunCol); gl.sun.intensity = ev.sun;
+    // the fine map: round the person in focus and whoever is within 4 m of them
+    const f = s[afKey(s)] || s.A, who = subjKeys(s).map(k => s[k]).filter(p => Math.hypot(p.x - f.x, p.z - f.z) < 4), m = q => who.reduce((v, p) => v + p[q], 0) / who.length, n = v3(m('x'), footY(f) + 0.95, m('z')), r = Math.ceil((Math.max(...who.map(p => Math.hypot(p.x - n.x, p.z - n.z))) + 1.7) * 4) / 4, nc = gl.sunN.shadow.camera;
+    if (Math.abs(nc.right - r) > 0.01) { nc.right = nc.top = r; nc.left = nc.bottom = -r; nc.updateProjectionMatrix(); gl.sunN.shadow.radius = clamp(0.008 / (2 * r / gl.sunN.shadow.mapSize.x), 1, 3); }
+    gl.sunN.target.position.copy(n); gl.sunN.position.set(n.x + L.sunDir.x * 40, n.y + L.sunDir.y * 40, n.z + L.sunDir.z * 40); }
+  else gl.sun.intensity = 0; gl.sunN.visible = !!L.sunDir;
   glShadow(world, L); return L;
 }
 function ceilingShown(on) { if (!gl.ceiling) return; const m = gl.ceiling.material; m.colorWrite = on; m.depthWrite = on; }
@@ -2655,7 +2677,7 @@ function glRT(kind, w, h) { let rt = gl.rts[kind];
 // the shadow maps are drawn again only when a light, or something that throws a shadow, has changed: turning the view or moving the
 // camera changes none (the gear stands in the 3D view only, so there its own place counts too)
 function glShadow(world, L) {
-  const d = L.sunDir, k = [gl.built, world ? gl.keys.cam : '', d ? [d.x, d.y, d.z].join() : '', gl.parts.figs.children.map(g => [g.position.x, g.position.y, g.position.z, g.rotation.y].join()).join(';')].join('|');
+  const d = L.sunDir, k = [gl.built, world ? gl.keys.cam : '', d ? [d.x, d.y, d.z].join() : '', gl.parts.figs.children.map(g => [g.position.x, g.position.y, g.position.z, g.rotation.y].join()).join(';'), d ? [...gl.sunN.target.position.toArray(), gl.sunN.shadow.camera.right].join() : ''].join('|');
   if (gl.shK !== k) { gl.shK = k; gl.R.shadowMap.needsUpdate = true; } }
 // render into an HDR target, then expose / tone / distort into the shared canvas; the caller copies the bottom-left ow×oh region
 function glDraw(kind, rw, rh, ow, oh, u) {
@@ -2827,10 +2849,9 @@ function glassTex(k) { const F = envA.facade[k]; if (F.lit) return F.lit; const 
         geo.clearGroups(); [0, 1, 2, 3, 4, 5].forEach(f => geo.addGroup(f * 6, 6, f === 2 || f === 3 ? 1 : 0));
         const fm = facM[it.tint % facM.length]; const m = new THREE.Mesh(geo, [fm, roofM]); m.position.set(it.x, it.h / 2, it.z); m.rotation.y = it.yaw; m.receiveShadow = true; g.add(m); litBays(it, it.tint % facM.length); continue; }
       if (it.k === 'land') { const sand = bgOf() === 'sea', G = envGround(sand ? 'ground_sand' : 'ground_grass'), mat = new THREE.MeshStandardMaterial({ roughness: 0.95 }); if (G) { mat.map = G.map; mat.normalMap = G.nrm; } else mat.color.setRGB(...(sand ? [0.55, 0.45, 0.3] : [0.1, 0.17, 0.06]));
-        const d = new THREE.Mesh(new THREE.RingGeometry(0, it.rad || 290, 64, 40), mat); d.rotation.x = -Math.PI / 2; d.position.y = roomInfo() ? -0.05 : -0.002; d.receiveShadow = true; g.add(d); if (gl.gp) gl.gp.visible = gl.gp.userData.on = false;
-        // the disc's UVs span 0..1 over its whole width: repeat so one tile covers its own metres
-        if (G) { const n = 2 * (it.rad || 290) / G.m; G.map.repeat.set(n, n); G.nrm.repeat.set(n, n); } continue; }
-      if (it.k === 'sea') { const d = new THREE.Mesh(new THREE.RingGeometry(it.r0, 290, 96), new THREE.MeshStandardMaterial({ roughness: 0.12, metalness: 0.0, color: new THREE.Color(0.04, 0.16, 0.24) })); d.rotation.x = -Math.PI / 2; d.position.y = 0.02; g.add(d); continue; }
+        const d = new THREE.Mesh(landGeo(), mat); d.rotation.x = -Math.PI / 2; d.position.y = roomInfo() ? -0.05 : -0.002; d.receiveShadow = true; g.add(d); if (gl.gp) gl.gp.visible = gl.gp.userData.on = false;
+        if (G) { const n = 160 / G.m; G.map.repeat.set(n, n); G.nrm.repeat.set(n, n); } continue; }
+      if (it.k === 'sea') { g.add(seaMesh(it.r0)); continue; }
       const kind = it.k === 'tree' ? 'tree' : it.k === 'pine' ? 'pine' : it.k === 'peak' ? 'peak' : it.k === 'hill' ? 'hill' : null; if (!kind) continue;
       const key = `${kind}_${(it.tint ?? 0) % 3}`; if (!envA.scen[key]) continue;
       let sx, sy, y = 0;
@@ -2865,7 +2886,7 @@ function propMat(m, T) {
   if (role === 'wood') { m.map = T.w; m.normalMap = T.wn; m.normalScale = new THREE.Vector2(0.5, 0.5); m.color.multiplyScalar(1.22); }
   else if (role === 'fab') { m.map = T.f; m.normalMap = T.fn; m.normalScale = new THREE.Vector2(0.9, 0.9); m.color.multiplyScalar(1.12); }
   else if (role === 'metal') { m.normalMap = T.bn; m.normalScale = new THREE.Vector2(0.25, 0.25); }
-  if (m.metalness >= 0.6) propMetal.add(m);
+  if (m.metalness < 0.6 && m.roughness <= 0.3 && !m.roughnessMap) m.userData.gloss = true; if (m.metalness >= 0.6 || m.userData.gloss) propMetal.add(m);
   if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0) m.toneMapped = true;
   m.needsUpdate = true; return m; }
 function propDirty() { if (propDirtyRaf) return; propDirtyRaf = requestAnimationFrame(() => { propDirtyRaf = 0; if (gl) gl.keys.stat = null; renderAll(); }); }
@@ -2879,7 +2900,7 @@ function propLoad(type) {
     // a police car or a taxi is the car in another colour (PROPS.base, paint) with parts of its own
     const d = PROPS[type], parts = [], files = await Promise.all([type, ...(d.base ? [d.base] : [])].map(f => new L.GLTFLoader().loadAsync('props/' + f + '.glb' + PROP_V)));
     files.forEach((glb, i) => { glb.scene.updateMatrixWorld(true);
-      glb.scene.traverse(o => { if (!o.isMesh) return; const g = geoPlain(o.geometry.clone()); g.applyMatrix4(o.matrixWorld); if (PH_PROPS.includes(i ? d.base : type)) geoFlip(g); g.userData.shared = true; if (i && /^paint/.test(o.material.name)) o.material.color.setRGB(...d.paint);
+      glb.scene.traverse(o => { if (!o.isMesh) return; const g = geoPlain(o.geometry.clone()); g.applyMatrix4(o.matrixWorld); if (PH_PROPS.includes(i ? d.base : type)) geoFlip(g); g.userData.shared = true; if (i && /^paint/.test(o.material.name)) o.material.color.setRGB(...d.paint); if (type === 'car' || d.base === 'car') { o.material.userData.car = /^(fab_|plast_(in|dash)$)/.test(o.material.name || '') ? 'in' : 'out'; o.material.shadowSide = THREE.DoubleSide; } // its sheet metal is one skin thick
         propMat(o.material, T); parts.push({ geo: g, mat: o.material, emit: /^emit|^glass_(head|lamp)/.test(o.material.name || '') || o.material.transparent && o.material.opacity < 0.5 }); }); }); // what shines and clear glass throw no shadow
     if (!parts.length) throw new Error('empty'); propSrc[type] = { state: 'ready', parts }; propDirty();
   }).catch(e => { console.warn('set piece', type, e); const n = (propSrc[type].n || 0) + 1; propSrc[type] = { state: 'error', n, t: Date.now() }; });
@@ -3528,7 +3549,7 @@ function syncPose() { const box = $('#poseBody'); if (!box || pane !== 'person')
 $('#poseBody').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const { o } = poseWho();
   if (b.dataset.pk) { poseK = b.dataset.pk; selObj = { id: 'SUBJ_' + poseK, kind: 'subj', k: poseK }; syncBars(); renderAll(); return; }
   if (b.dataset.part) { posePart = b.dataset.part; poseSig = ''; syncPose(); renderWorld(); return; }
-  if (b.dataset.ppose) { setPose(o, b.dataset.ppose); changed(true, true); return; }
+  if (b.dataset.ppose) { takePose(poseWho().k, o, b.dataset.ppose); changed(true, true); return; }
   if (b.dataset.pexpr) { if (b.dataset.pexpr === EXPR0) delete o.expr; else o.expr = b.dataset.pexpr; changed(true, true); return; }
   if ('pclear' in b.dataset) { poseClear(o, posePart); changed(true, true); return; }
   if ('pclearall' in b.dataset) { delete o.rig; changed(true, true); } });
@@ -3564,7 +3585,7 @@ $('#oDup').onclick = () => { const o = selObj && findObj(selObj.id); if (o) star
 $('#oEdit').onclick = () => selObj && openPane(selObj.kind === 'prop' ? 'set' : selObj.kind === 'subj' ? 'person' : 'light');
 $('#poseBar').addEventListener('click', e => { const o = selObj && findObj(selObj.id); if (!o) return; if (e.target.closest('[data-rig]')) { poseK = selObj.k; openPane('person'); paneTab('person', 'pose'); return; }
   const x = e.target.closest('[data-expr]'); if (x) { if (x.dataset.expr === EXPR0) delete o.expr; else o.expr = x.dataset.expr; changed(true, true); return; }
-  const b = e.target.closest('[data-pose]'); if (!b) return; setPose(o, b.dataset.pose); changed(true, true); });
+  const b = e.target.closest('[data-pose]'); if (!b) return; takePose(selObj.k, o, b.dataset.pose); changed(true, true); });
 $('#oDel').onclick = () => { if (!selObj) return; if (selObj.kind === 'subj') { const k = selObj.k; selObj = null; toggleSub(k); syncBars(); return; } if (selObj.id === 'SUN') state.set.sun.on = false; else if (selObj.kind === 'prop') removePiece(selObj.id); else { const arr = shotLights(), i = arr.findIndex(o => o.id === selObj.id); if (i >= 0) arr.splice(i, 1); }
   selObj = null; changed(true, true); syncBars(); };
 let liteSel = null, litePose = false, liteWalk = false, liteExpr = false;
@@ -3699,7 +3720,7 @@ wcv.addEventListener('pointermove', e => {
   if (wDrag.t === 'lightmove') { const g = groundHit(p, wDrag.V), o = findObj(wDrag.id); if (g && o) { o.x = +(g.x + wDrag.off.x).toFixed(2); o.z = +(g.z + wDrag.off.z).toFixed(2); } }
   if (wDrag.t === 'objmove') dragPiece(wDrag, p);
   if (wDrag.t === 'objrot') { const o = findPiece(wDrag.id), g = o && planeHit(p, wDrag.V, yOf(o)); if (g) { const y0 = o.yaw || 0, a = Math.atan2(g.x - o.x, g.z - o.z) / DEG, n = Math.round(((Math.round(a / 15) * 15) + 360) % 360); if (n !== y0) { turnPiece(o, n - y0); if (placeCheck(o, o.id)) turnPiece(o, y0 - n); } } }
-  if (wDrag.t === 'subj') { const g = landAt(rayAt({ x: p.x - wDrag.off.x, y: p.y - wDrag.off.y }, wDrag.V), false, () => false), sb = s[wDrag.k]; if (g) { sb.x = +g.x.toFixed(2); sb.z = +g.z.toFixed(2); const y = floorAt(sb.x, sb.z, g.y); if (y > 0.012) sb.y = +y.toFixed(3); else delete sb.y; } }
+  if (wDrag.t === 'subj') { const g = landAt(rayAt({ x: p.x - wDrag.off.x, y: p.y - wDrag.off.y }, wDrag.V), false, () => false), sb = s[wDrag.k], q = g && seatFor(s, wDrag.k, sb.pose, g.x, g.z, 0.35, true); if (q) sitOn(sb, q); else if (g) { sb.x = +g.x.toFixed(2); sb.z = +g.z.toFixed(2); delete sb.seat; const y = floorAt(sb.x, sb.z, g.y); if (y > 0.012) sb.y = +y.toFixed(3); else delete sb.y; } }
   if (wDrag.t === 'joint') { jointDrag(s, wDrag, p, e); changed(false); return; }
   if (wDrag.t === 'face') { const sb = s[wDrag.k], g = planeHit(p, wDrag.V, footY(sb)); if (g) { let a = (Math.atan2(g.x - sb.x, g.z - sb.z) / DEG + 360) % 360; const n = Math.round(a / 45) * 45; if (Math.abs(a - n) < 5) a = n % 360; sb.face = Math.round(a); } }
   changed(false);
@@ -4503,8 +4524,8 @@ let editLock = null; // the edit pane whose slider is being dragged is not rebui
 ['#lightEdit', '#propEdit'].forEach(id => {
   $(id).addEventListener('input', e => { const el = e.target.closest('[data-k]'); if (!el || !selObj) return; const o = findObj(selObj.id); if (!o) return;
     const k = el.dataset.k, v = +el.value, pct = ['dim', 'sx', 'sd', 'sh'].includes(k), MK = { mx: o.type === 'wall' ? 'len' : 'w', md: 'd', mh: 'h', my: 'y' }[k]; editLock = id;
-    const piece = selObj.kind === 'prop', was = piece && propDims(o), a = piece && spotOf(o), R = piece && k === 'yaw' ? ridersOf(o.id).map(r => ({ ...r })) : null;
-    if (MK) { setNum(o, MK, v); el.nextElementSibling.textContent = fmt(v, 2) + 'm'; changed(false); return; } if (k === 'sz') { o.sx = o.sd = o.sh = v / 100; reseat(o, was); el.nextElementSibling.textContent = v + '%'; changed(false); return; } o[k] = pct ? v / 100 : v; if (R) R.forEach(r => putAs(findPiece(r.id), carried(r, a, spotOf(o)))); else if (piece && pct) reseat(o, was); if (k === 'drop') hangUp(o);
+    const piece = selObj.kind === 'prop', was = piece && propDims(o), a = piece && spotOf(o), R = piece && k === 'yaw' ? ridersOf(o.id).map(r => ({ ...r })) : null, P = R ? sittersOf(o) : null;
+    if (MK) { setNum(o, MK, v); el.nextElementSibling.textContent = fmt(v, 2) + 'm'; changed(false); return; } if (k === 'sz') { o.sx = o.sd = o.sh = v / 100; reseat(o, was); el.nextElementSibling.textContent = v + '%'; changed(false); return; } o[k] = pct ? v / 100 : v; if (R) { R.forEach(r => putAs(findPiece(r.id), carried(r, a, spotOf(o)))); seatBack(P); } else if (piece && pct) reseat(o, was); if (k === 'drop') hangUp(o);
     el.nextElementSibling.textContent = k === 'lit' && !v ? '꺼짐' : k === 'hour' ? hhmm(v) : k === 'month' ? v + '월' : v + ({ dim: '%', lit: '%', sx: '%', sd: '%', sh: '%', y: 'm', K: 'K', ww: 'm', wh: 'm', sat: '%', sill: 'm', dw: 'm', dh: 'm', open: '%', drop: 'm' }[k] || '°'); changed(false); });
   $(id).addEventListener('change', e => { const el = e.target.closest('[data-k]'); if (el) { editLock = null; if (['dim', 'lit'].includes(el.dataset.k)) dimmed = true; changed(true); } });
   $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !selObj) return;
@@ -4751,7 +4772,7 @@ $('#castList').addEventListener('click', e => { const b = e.target.closest('butt
   if (d.who) { if (c.who !== d.who) { c.outfit = 0; delete c.height; } c.who = d.who; } if (d.age) { c.age = d.age; delete c.height; } if (d.dsize) c.size = d.dsize;
   if (d.hd) { if (b.getAttribute('aria-disabled') === 'true') return; c.height = clamp(castHeight(k) + +d.hd, 90, 220); } if (d.build) c.build = d.build;
   if (d.hrs) { delete c.height; changed(true, true); toast(`키를 기본값 ${castHeight(k)}cm로 되돌렸어요`, { action: undo, label: '실행 취소', name: '키 되돌리기 취소' }); return; }
-  if (d.outfit) c.outfit = +d.outfit; if (d.pose) setPose(s[k], d.pose);
+  if (d.outfit) c.outfit = +d.outfit; if (d.pose) takePose(k, s[k], d.pose);
   changed(true, true); });
 [['#fAction', 'action'], ['#fDialogue', 'dialogue'], ['#fNote', 'note']].forEach(([id, k]) => $(id).addEventListener('input', e => { cur()[k] = e.target.value; save(); updateBoardIfOpen(); }));
 $('#title').addEventListener('input', e => { state.title = e.target.value; save(); });
@@ -4839,7 +4860,7 @@ function select(i) { if (play) stopPlay(); kfReset(); state.sel = clamp(i, 0, st
 // a new shot picks up where the last one ended: a shot that moves hands on its end (camera, lens, focus, where everyone stands and how)
 function addShot() { kfReset(); const s = JSON.parse(JSON.stringify(cur())), e = s.end;
   if (e && endDiffers(s)) { if (e.cam) Object.assign(s.cam, e.cam); if (e.f) s.f = e.f; if (e.afT) s.afT = e.afT;
-    for (const k of Object.keys(e.actors || {})) if (s[k]) { const a = e.actors[k]; Object.assign(s[k], { x: a.x, z: a.z, face: a.face }); if (a.y) s[k].y = a.y; else delete s[k].y; if (a.pose) s[k].pose = a.pose; } }
+    for (const k of Object.keys(e.actors || {})) if (s[k]) { const a = e.actors[k]; Object.assign(s[k], { x: a.x, z: a.z, face: a.face }); for (const p of ['y', 'seat']) if (a[p]) s[k][p] = a[p]; else delete s[k][p]; if (a.pose) s[k].pose = a.pose; } }
   Object.assign(s, { id: mkId(), action: '', dialogue: '', note: '', move: 'static', takes: 1, order: nextOrder(), end: null, cross: false });
   state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast(`S${String(state.sel + 1).padStart(2, '0')}을 더했어요. 앞 샷의 카메라와 배치를 이어받아요`); }
 $('#dupBtn').onclick = () => { kfReset(); const s = JSON.parse(JSON.stringify(cur())); s.id = mkId(); s.order = nextOrder(); state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('복제됨'); };
@@ -6087,12 +6108,12 @@ function fixProject() { const st = state;
     if ('ref' in s && !(plainObj(s.ref) && typeof s.ref.img === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s.ref.img))) delete s.ref;
     if (typeof s.id !== 'string' || !s.id || ids.has(s.id)) s.id = mkId(); ids.add(s.id);
     s.move = okOf(s.move, v => MOVES.some(m => m.k === v), 'static'); s.rig = okOf(s.rig, v => v === 'auto' || !!RIG(v), 'auto'); s.focus = okOf(s.focus, v => v === 'AF' || v === 'M' || v === 'A' || v === 'B', 'AF');
-    CAST_KEYS.forEach(k => { if (s[k] === undefined) return; if (!plainObj(s[k])) delete s[k]; else { fixShape(s[k], slot); fixNum(s[k], 'y', 0, 30); } });
+    CAST_KEYS.forEach(k => { if (s[k] === undefined) return; if (!plainObj(s[k])) delete s[k]; else { fixShape(s[k], slot); fixNum(s[k], 'y', 0, 30); fixNum(s[k], 'seat', 0.05, 2); } });
     if (s.walls !== undefined && !plainObj(s.walls)) delete s.walls;
     if (s.lights !== undefined) { if (!Array.isArray(s.lights)) s.lights = []; s.lights = s.lights.filter(l => plainObj(l) && typeof l.fx === 'string' && (FIXTURES.some(f => f.id === l.fx) || GRIPS[l.fx])); }
     // the end of a move: kept only whole (a camera, and each person a position), else made again from the start
     if (s.end !== undefined && s.end !== null) { const e = s.end; if (!plainObj(e) || !plainObj(e.cam) || (e.actors !== undefined && (!plainObj(e.actors) || Object.values(e.actors).some(a => !plainObj(a))))) delete s.end;
-      else { fixShape(e.cam, ref.cam); if (e.actors) Object.values(e.actors).forEach(a => { fixShape(a, slot); fixNum(a, 'y', 0, 30); }); } } }); }
+      else { fixShape(e.cam, ref.cam); if (e.actors) Object.values(e.actors).forEach(a => { fixShape(a, slot); fixNum(a, 'y', 0, 30); fixNum(a, 'seat', 0.05, 2); }); } } }); }
 function normalizeState() { state = cleanData(state); if (!plainObj(state)) state = {}; fixProject();
   if (!state.set) state.set = blankSet();
   if (!state.set.sun) state.set.sun = { on: false, month: 10, hour: 17.6, north: 0, wx: 'clear' };

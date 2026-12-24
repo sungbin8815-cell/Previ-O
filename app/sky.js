@@ -116,8 +116,9 @@ function skyAt(L, P, n) { const F = L.F; if (!F) return null; const i = skyIdx(F
 
 /* ---------- the same map for the 3D picture ---------- */
 // every lit material reads it: added once to the engine's own shader, switched on by skyOn. A material with changes of its own calls skyShade first
-const SKY_U = { skyOn: { value: 0 }, skyDark: { value: 0 }, skyMap: { value: null }, skyBox: { value: null }, skyA: { value: 0.05 }, skyIn: { value: null }, skyOut: { value: null }, skyLit: { value: null } };
-const SKY_GLSL = `uniform float skyOn, skyA, skyDark; uniform sampler2D skyMap; uniform vec4 skyBox; uniform vec3 skyIn, skyOut, skyLit[ 3 ];
+const CABS = 4; // cars whose inside is reckoned at once
+const SKY_U = { cabN: { value: 0 }, cabA: { value: null }, cabB: { value: null }, skyOn: { value: 0 }, skyDark: { value: 0 }, skyMap: { value: null }, skyBox: { value: null }, skyA: { value: 0.05 }, skyIn: { value: null }, skyOut: { value: null }, skyLit: { value: null } };
+const SKY_GLSL = `uniform float cabN; uniform vec4 cabA[ ${CABS} ], cabB[ ${CABS} ]; uniform float skyOn, skyA, skyDark; uniform sampler2D skyMap; uniform vec4 skyBox; uniform vec3 skyIn, skyOut, skyLit[ 3 ]; float skyMir = 1.;
 float skyFace( vec4 c, vec3 n ) { float a = c.x, li = a + dot( c.yzw, n ), b = length( c.yzw ), r = a > 1e-6 ? min( 1., b / ( 2. * a ) ) : 0.; if ( r <= .5 ) return max( 0., li );
   float q = .5 + .5 * dot( c.yzw, n ) / b, k = ( 1. - r ) / ( 1. + r ), p = 1. + 2. * r, t = 2. * r - 1.; return max( 0., mix( li, a * ( k + ( 1. - k ) * ( p + 1. ) * pow( max( q, 0. ), p ) ), t ) ); }
 vec4 skySq( vec2 q ) { vec2 tx = skyA * skyBox.zw, s = ( floor( q / tx ) + .5 ) * tx; return q.x > 0. && q.y > 0. && q.x < 1. && q.y < 1. ? texture2D( skyMap, vec2( s.x, .5 + s.y * .5 ) ) : vec4( 0. ); }`; // the square a point of the plan lies in
@@ -126,6 +127,7 @@ const skyMain = land => `#if defined( RE_IndirectDiffuse )
     vec2 q = ( sp.xz + sn.xz * skyA - skyBox.xy ) * skyBox.zw, tx = skyA * skyBox.zw; vec3 e = skyOut * ( .6 + .4 * sn.y ); bool under = false;
     if ( q.x > 0. && q.y > 0. && q.x < 1. && q.y < 1. ) { vec2 s = ( floor( q / tx ) + .5 ) * tx; vec4 w = skySq( q );
       float ht = abs( w.a ); under = ht > 0. && sp.y + .08 * max( sn.y, 0. ) < ht; if ( ht <= 0. || under ) { vec2 l = w.a < 0. ? s : clamp( q, tx * .5, 1. - tx * .5 ); e = ( ht > 0. ? skyIn : skyOut ) * skyFace( texture2D( skyMap, vec2( l.x, l.y * .5 ) ), sn ) + skyLit[ 0 ] * w.r + skyLit[ 1 ] * w.g + skyLit[ 2 ] * w.b; } }
+    skyMir = dot( under ? e : skyOut, vec3( 1. ) ) / max( 1e-9, dot( skyIn, vec3( 1. ) ) ); // what is mirrored here is as bright as the light that gets here
     if ( skyDark > .5 && under ) { ${land ? 'vec2 r = tx * 1.6; under = skySq( q + vec2( r.x, 0. ) ).a != 0. && skySq( q - vec2( r.x, 0. ) ).a != 0. && skySq( q + vec2( 0., r.y ) ).a != 0. && skySq( q - vec2( 0., r.y ) ).a != 0.;' : 'under = skySq( q + sn.xz * tx * 2. ).a != 0.;'} if ( ! under ) e = skyOut * ( .6 + .4 * sn.y ); } // the outer faces and ends of the walls
     irradiance = e; if ( skyDark > .5 && ! under ) { ${land ? 'discard;' : 'reflectedLight.directDiffuse *= 0.; reflectedLight.directSpecular *= 0.;'} }
     #if NUM_HEMI_LIGHTS > 1
@@ -133,10 +135,29 @@ const skyMain = land => `#if defined( RE_IndirectDiffuse )
     #endif
   }
 #endif`;
-function skyInstall() { const P = THREE.MeshStandardMaterial.prototype; if (P.skyShade) return; P.skyShade = true; P.onBeforeCompile = function (sh) { skyShade(sh, this); };
-  P.customProgramCacheKey = function () { return (this.userData.out ? this.userData.land ? 'sky land ' : 'sky out ' : 'sky ') + (Object.prototype.hasOwnProperty.call(this, 'onBeforeCompile') ? this.onBeforeCompile.toString() : ''); }; }
-function skyShade(sh, m) { const out = !!(m && m.userData.out); Object.assign(sh.uniforms, SKY_U, out ? OUT_U : {}); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + SKY_GLSL + (out ? '\nuniform vec3 outHi, outLo; uniform float outOn;' : ''))
-  .replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n' + skyMain(!!(m && m.userData.land)) + (out ? '\n#if defined( RE_IndirectDiffuse ) && ( NUM_HEMI_LIGHTS > 0 )\n  if (outOn > .5) irradiance = mix(outLo, outHi, .5 * dot(geometryNormal, hemisphereLights[0].direction) + .5);\n#endif' : '')); }
+/* ---------- inside a car: the soft light comes through its windows only ----------
+   About a quarter of what an open field gets falls on a face there (the windscreen and the side windows fill some 25 % of what it looks at, cosine and glass reckoned in),
+   less on the lap under the roof and next to nothing from below: E / E_sky = .25 + .06 n.y − .14 n.y² against .6 + .4 n.y outside. The car's own inside has half of this shade in its model already. */
+const CAB = [0.76, 0.2, 1.46, -1.5, 0.95]; // half its width, floor, roof, back, front (m)
+const cabins = () => state.set.props.filter(o => o.type === 'car' || PROPS[o.type].base === 'car');
+function cabAt(P, n) { for (const o of cabins()) { const c = Math.cos((o.yaw || 0) * DEG), s = Math.sin((o.yaw || 0) * DEG), dx = P.x - o.x, dz = P.z - o.z, x = (dx * c - dz * s) / (o.sx ?? 1), y = (P.y - yOf(o)) / (o.sh ?? 1), z = (dx * s + dz * c) / (o.sd ?? 1);
+  if (Math.abs(x) < CAB[0] && y > CAB[1] && y < CAB[2] && z > CAB[3] && z < CAB[4]) return (0.25 + 0.06 * n.y - 0.14 * n.y * n.y) / (0.6 + 0.4 * n.y); } return 1; }
+function cabSet() { const U = SKY_U, L = cabins().slice(0, CABS); U.cabN.value = L.length;
+  L.forEach((o, i) => { const a = (o.yaw || 0) * DEG; U.cabA.value[i].set(o.x, yOf(o), o.z, o.sh ?? 1); U.cabB.value[i].set(Math.cos(a), Math.sin(a), o.sx ?? 1, o.sd ?? 1); }); }
+const cabMain = own => `
+#if defined( RE_IndirectDiffuse )
+  if ( cabN > .5 ) { vec3 cp = ( vec4( - vViewPosition, 0. ) * viewMatrix ).xyz + cameraPosition, cn = ( vec4( geometryNormal, 0. ) * viewMatrix ).xyz; cp.x = - cp.x;
+    for ( int i = 0; i < ${CABS}; i ++ ) { if ( float( i ) > cabN - .5 ) break; vec3 d = cp - cabA[ i ].xyz; vec2 r = cabB[ i ].xy; vec3 q = vec3( d.x * r.x - d.z * r.y, d.y, d.x * r.y + d.z * r.x ) / vec3( cabB[ i ].z, cabA[ i ].w, cabB[ i ].w );
+      if ( abs( q.x ) < ${CAB[0]} && q.y > ${CAB[1]} && q.y < ${CAB[2]} && q.z > ${CAB[3]} && q.z < ${CAB[4]} ) irradiance *= ${own ? 'sqrt' : ''}( ( .25 + .06 * cn.y - .14 * cn.y * cn.y ) / ( .6 + .4 * cn.y ) ); } }
+#endif`;
+function skyInstall() { const P = THREE.MeshStandardMaterial.prototype; if (P.skyShade) return; P.skyShade = true; for (const k of ['cabA', 'cabB']) SKY_U[k].value = Array.from({ length: CABS }, () => new THREE.Vector4()); P.onBeforeCompile = function (sh) { skyShade(sh, this); };
+  P.customProgramCacheKey = function () { return (this.userData.gloss ? 'gloss ' : '') + (this.userData.car ? 'car ' + this.userData.car + ' ' : '') + (this.userData.out ? this.userData.land ? 'sky land ' : 'sky out ' : 'sky ') + (Object.prototype.hasOwnProperty.call(this, 'onBeforeCompile') ? this.onBeforeCompile.toString() : ''); }; }
+// gloss: paint, glass, glaze: they mirror the surroundings but take their soft light from the sky map like everything else; on clear glass the mirrored light lies over what is behind, whole
+function skyShade(sh, m) { const out = !!(m && m.userData.out), gloss = !!(m && m.userData.gloss); Object.assign(sh.uniforms, SKY_U, out ? OUT_U : {}); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + SKY_GLSL + (out ? '\nuniform vec3 outHi, outLo; uniform float outOn;' : ''))
+  .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )\n  radiance *= skyMir;' + (gloss ? ' iblIrradiance = vec3( 0. );' : '') + '\n#endif')
+  .replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n' + skyMain(!!(m && m.userData.land)) + (m && m.userData.car === 'out' ? '' : cabMain(!!(m && m.userData.car))) + (out ? '\n#if defined( RE_IndirectDiffuse ) && ( NUM_HEMI_LIGHTS > 0 )\n  if (outOn > .5) irradiance = mix(outLo, outHi, .5 * dot(geometryNormal, hemisphereLights[0].direction) + .5);\n#endif' : ''));
+  sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n  gl_FragColor.rgb = min( gl_FragColor.rgb, vec3( 6e4 ) );'); // the sun in polished paint is brighter than the picture can hold
+  if (gloss && m.transparent) sh.fragmentShader = sh.fragmentShader.replace('vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;', 'vec3 outgoingLight = totalDiffuse + totalSpecular / max( diffuseColor.a, .02 ) + totalEmissiveRadiance;'); }
 // the map as one picture: its lower half the sky's four numbers, its upper half the lamps' weights and the height of the cover (below zero: a wall stands there, which keeps its own value to its very edge)
 function skyTexture(F) { const T = F.T; if (T && T.v === F.v && T.wv === F.wv) return T.t; const n = F.nx * F.nz, half = THREE.DataUtils.toHalfFloat, d = T && T.v === F.v ? T.d : new Uint16Array(n * 8); if (!T || T.v !== F.v) for (let i = 0; i < n * 4; i++) d[i] = half(F.c[i]);
   for (let i = 0; i < n; i++) { const o = (n + i) * 4; for (let k = 0; k < 3; k++) d[o + k] = F.ids && F.w[k] ? half(F.w[k][i]) : 0; d[o + 3] = half(F.wall[i] ? -F.top[i] : F.top[i]); }
@@ -153,6 +174,7 @@ const DOME_GLSL = `
 #ifdef USE_MAP
   vec2 dq = vMapUv; float de = dq.y * 2. - 1.;
   if (de > 0.) { de = de < domeEl.x ? de * domeEl.y / domeEl.x : domeEl.y + (de - domeEl.x) * (1. - domeEl.y) / (1. - domeEl.x); dq.y = .5 + .5 * de; }
+  else dq.y = .5 + .5 * min(.002, de + .08); // the ground ends some way off: down to there the haze of the horizon goes on
   vec3 dt = texture2D(map, dq).rgb; diffuseColor.rgb *= dt / (1.03 - max(dt.r, max(dt.g, dt.b)));
 #endif
   if (domeCol.g > 0.) { float da = degrees(2. * asin(min(1., .5 * length(normalize(vDome) - domeSd)))); diffuseColor.rgb += domeCol * ((1. - smoothstep(.24, .3, da)) * 14000. + .8 / (da * da + .09)); }
@@ -163,3 +185,19 @@ function domeMat(m) { DOME_U.domeEl.value = new THREE.Vector2(0.5, 0.5); DOME_U.
     sh.fragmentShader = 'varying vec3 vDome;\nuniform vec2 domeEl;\nuniform vec3 domeSd, domeCol;\n' + sh.fragmentShader.replace('#include <map_fragment>', DOME_GLSL); }; return m; }
 const domeAt = (el, pic) => DOME_U.domeEl.value.set(clamp(el / 90, 0.002, 0.98), clamp(pic / 90, 0.002, 0.98)); // the scene's sun height and the picture's, in parts of a right angle
 const domeSun = (d, c) => { if (d) DOME_U.domeSd.value.set(d.x, d.y, d.z); DOME_U.domeCol.value.setRGB(...c); };
+/* ---------- the sea: dark water that mirrors the sky. Its waves are one picture of many small ones added up (14 m of sea, drawn once); toward the beach it
+   gets clear over the sand, with a line of foam ---------- */
+function seaMats() { if (gl.mats.sea) return gl.mats; const n = 256, r = hashRnd('sea'), W = Array.from({ length: 46 }, (_, i) => { const k = 2 + 22 * Math.pow(i / 45, 1.4), a = 0.5 + (r() - 0.5) * 2.2, x = Math.round(k * Math.cos(a)), y = Math.round(k * Math.sin(a)); return [x, y, r() * 6.283, 1 / Math.pow(Math.hypot(x, y) || 1, 0.55)]; });
+  const S = new Float32Array(n * n * 2), d = new Uint8Array(n * n * 4); let m = 0; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let u = 0, v = 0; for (const [x, y, f, a] of W) { const c = Math.cos((x * i + y * j) / n * 6.283185 + f) * a / Math.hypot(x, y); u += c * x; v += c * y; } S[(j * n + i) * 2] = u; S[(j * n + i) * 2 + 1] = v; m += u * u + v * v; }
+  const q = 0.17 / Math.sqrt(m / (n * n)); for (let i = 0; i < n * n; i++) { const u = S[i * 2] * q, v = S[i * 2 + 1] * q, l = Math.hypot(u, v, 1); d[i * 4] = 127.5 - 127.5 * u / l; d[i * 4 + 1] = 127.5 - 127.5 * v / l; d[i * 4 + 2] = 127.5 + 127.5 / l; d[i * 4 + 3] = 255; } // slopes of a light breeze: 0.17 on average
+  const t = new THREE.DataTexture(d, n, n); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(8, gl.R.capabilities.getMaxAnisotropy()); t._keep = true; t.needsUpdate = true;
+  const mat = o => { const w = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.008, 0.034, 0.042), roughness: 0.16, metalness: 0, normalMap: t, ...o }); w.userData.shared = w.userData.gloss = true; propMetal.add(w); return w; };
+  gl.mats.sea = mat({}); gl.mats.shore = mat({ transparent: true, vertexColors: true, depthWrite: false }); gl.mats.foam = new THREE.MeshStandardMaterial({ color: new THREE.Color(0.75, 0.76, 0.76), roughness: 0.9, transparent: true, vertexColors: true, depthWrite: false }); gl.mats.foam.userData.shared = true; return gl.mats; }
+// rings of water: each point [radius, height, how much one sees of it]
+function seaRing(rs, N, mat, y) { const p = [], c = [], t = [], n = [], ix = []; for (let i = 0; i <= N; i++) { const a = i / N * 2 * Math.PI, R = rs(a, i % N); for (const [r, k] of R) { const x = r * Math.cos(a), z = r * Math.sin(a); p.push(x, y, z); n.push(0, 1, 0); t.push(x / 14, -z / 14); c.push(1, 1, 1, k); } }
+  const M = p.length / 3 / (N + 1); for (let i = 0; i < N; i++) for (let j = 0; j < M - 1; j++) { const a = i * M + j, b = a + M; ix.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(t, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setIndex(ix); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; return m; }
+function seaMesh(r0) { const M = seaMats(), G = new THREE.Group(), w = (a, k) => 0.5 * Math.sin(5 * a + k) + 0.3 * Math.sin(13 * a + 2.1 * k) + 0.2 * Math.sin(31 * a + 3.3 * k), e = a => r0 + 0.45 * w(a, 1);
+  G.add(seaRing(() => [[r0 + 7, 1], [r0 + 14, 1], [r0 + 30, 1], [70, 1], [130, 1], [290, 1]], 144, M.sea, 0.02), seaRing(a => [[e(a), 0.1], [r0 + 1.6, 0.5], [r0 + 4, 0.86], [r0 + 7, 1]], 144, M.shore, 0.02));
+  const f = (o, h, k, s) => { const m = seaRing(a => { const r = r0 + o + 0.45 * w(a, s), d = h * (0.75 + 0.45 * w(a, s + 4)); return [[r - d, 0], [r - d * 0.55, k * (0.75 + 0.3 * w(a, s + 7))], [r + d * 0.2, k * 0.7], [r + d, 0]]; }, 288, M.foam, 0.024); m.renderOrder = 1; return m; };
+  G.add(f(0, 0.5, 0.95, 1), f(3.1, 0.35, 0.5, 2.6), f(6.4, 0.5, 0.32, 5.2)); return G; }

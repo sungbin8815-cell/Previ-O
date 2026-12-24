@@ -274,9 +274,9 @@ const MORE_PROPS = {
     barrier2: ['콘크리트 블록', 1.56, 0.44, 1.11, [0.42, 0.33, 0.23], {}, 'a concrete barrier block', '방호벽, 도로, 공사장'],
   },
   '탈것 · 교통': {
-    taxi: ['택시', 1.87, 4.6, 1.6, [0.56, 0.39, 0.32], { lamp: { lm: 2000, K: 5000, size: 0.15, dir: 'front', beam: 40, tilt: 2, off: 1, pts: [{ at: [-0.62, 0.64, 2.31], lm: 1000 }, { at: [0.62, 0.64, 2.31], lm: 1000 }], glow: { glass_head: 9000, emit_tail: [250, [1, 0.03, 0.02]], pic_taxi: 500 } }, base: 'car', paint: [0.9, 0.42, 0.02] }, 'a taxi', '자동차, 차'],
-    policecar: ['경찰차', 1.88, 4.6, 1.59, [0.11, 0.07, 0.17], { lamp: { lm: 2000, K: 5000, size: 0.15, dir: 'front', beam: 40, tilt: 2, off: 1, pts: [{ at: [-0.62, 0.64, 2.31], lm: 1000 }, { at: [0.62, 0.64, 2.31], lm: 1000 }, { at: [-0.335, 1.62, -0.135], lm: 500, rgb: [1, 0.03, 0.02], dir: 'all', size: 0.3 }, { at: [0.335, 1.62, -0.135], lm: 500, rgb: [0.05, 0.16, 1], dir: 'all', size: 0.3 }], glow: { glass_head: 9000, emit_tail: [250, [1, 0.03, 0.02]], emit_red: [5000, [1, 0.03, 0.02]], emit_blue: [5000, [0.05, 0.16, 1]] } }, base: 'car', paint: [0.82, 0.83, 0.84] }, 'a police car', '순찰차, 자동차, 차, 사이렌'],
-    ambulance: ['구급차', 2.3, 5.22, 2.17, [0.46, 0.44, 0.44], { lamp: { lm: 1800, K: 5000, size: 0.15, dir: 'front', beam: 40, tilt: 2, off: 1, pts: [{ at: [-0.75, 0.87, 2.56], lm: 900 }, { at: [0.75, 0.87, 2.56], lm: 900 }, { at: [0, 2.2, 0.52], lm: 900, rgb: [1, 0.03, 0.02], dir: 'all', size: 1 }], glow: { glass_head: 9000, emit_tail: [250, [1, 0.03, 0.02]], emit_red: [4000, [1, 0.03, 0.02]] } } }, 'an ambulance', '앰뷸런스, 응급차, 자동차, 차, 사이렌'],
+    taxi: ['택시', 1.87, 4.6, 1.6, [0.56, 0.39, 0.32], { lamp: { lm: 2000, K: 5000, size: 0.15, dir: 'front', beam: 40, tilt: 2, off: 1, pts: [{ at: [-0.69, 0.7, 2.3], lm: 1000 }, { at: [0.69, 0.7, 2.3], lm: 1000 }], glow: { glass_head: 9000, emit_tail: [250, [1, 0.001, 0]], pic_taxi: 500 } }, base: 'car', paint: [0.9, 0.42, 0.02] }, 'a taxi', '자동차, 차'],
+    policecar: ['경찰차', 1.88, 4.6, 1.59, [0.11, 0.07, 0.17], { lamp: { lm: 2000, K: 5000, size: 0.15, dir: 'front', beam: 40, tilt: 2, off: 1, pts: [{ at: [-0.69, 0.7, 2.3], lm: 1000 }, { at: [0.69, 0.7, 2.3], lm: 1000 }, { at: [-0.335, 1.6, -0.135], lm: 500, rgb: [1, 0.03, 0.02], dir: 'all', size: 0.3 }, { at: [0.335, 1.6, -0.135], lm: 500, rgb: [0.05, 0.16, 1], dir: 'all', size: 0.3 }], glow: { glass_head: 9000, emit_tail: [250, [1, 0.001, 0]], emit_red: [5000, [1, 0, 0]], emit_blue: [5000, [0, 0.0001, 1]] } }, base: 'car', paint: [0.82, 0.83, 0.84] }, 'a police car', '순찰차, 자동차, 차, 사이렌'],
+    ambulance: ['구급차', 2.3, 5.22, 2.17, [0.46, 0.44, 0.44], { lamp: { lm: 1800, K: 5000, size: 0.15, dir: 'front', beam: 40, tilt: 2, off: 1, pts: [{ at: [-0.75, 0.87, 2.56], lm: 900 }, { at: [0.75, 0.87, 2.56], lm: 900 }, { at: [0, 2.2, 0.52], lm: 900, rgb: [1, 0.03, 0.02], dir: 'all', size: 1 }], glow: { glass_head: 9000, emit_tail: [250, [1, 0.001, 0]], emit_red: [4000, [1, 0, 0]] } } }, 'an ambulance', '앰뷸런스, 응급차, 자동차, 차, 사이렌'],
     kickboard: ['전동 킥보드', 0.58, 1.1, 1.12, [0.14, 0.13, 0.12], { lamp: { lm: 150, K: 5500, at: [0, 0.9, 0.33], size: 0.04, dir: 'front', beam: 30, tilt: 6, off: 1, glow: { emit_kick: 12000 } } }, 'an electric kick scooter', '킥보드, 스쿠터'],
     subwayseat: ['지하철 좌석', 3.24, 0.62, 2.27, [0.39, 0.42, 0.48], {}, 'a subway bench with a glass end panel', '전철, 의자'],
     busseat: ['버스 좌석', 0.9, 0.66, 1.16, [0.15, 0.16, 0.24], {}, 'a pair of bus seats', '버스 안, 의자'],
@@ -285,7 +285,7 @@ const MORE_PROPS = {
     ticketgate: ['개찰구', 1.04, 1.5, 0.99, [0.46, 0.47, 0.48], { lamp: { lm: 0, glow: { emit_gate: [600, [0.05, 1, 0.35]] } } }, 'a subway ticket gate', '지하철, 전철역, 게이트'],
     rails: ['기찻길', 3.2, 4.2, 0.292, [0.26, 0.22, 0.19], {}, 'a railway track', '철로, 선로, 기차'],
     gaspump: ['주유기', 1.16, 0.7, 1.96, [0.46, 0.38, 0.38], { lamp: { lm: 56, rgb: [0.776, 1, 0.693], at: [0, 1.25, 0.253], size: 0.5, dir: 'flat', out: 1, glow: { pic_pump: 300 } } }, 'a petrol pump', '주유소, 기름'],
-    parkbar: ['주차 차단기', 3.13, 0.42, 1.13, [0.56, 0.27, 0.12], { lamp: { lm: 60, rgb: [1, 0.03, 0.02], at: [-1.365, 1.12, -0.03], size: 0.1, near: 0.1, glow: { emit_red: [2500, [1, 0.03, 0.02]] } } }, 'a parking barrier gate', '주차장, 차단봉'],
+    parkbar: ['주차 차단기', 3.13, 0.42, 1.13, [0.56, 0.27, 0.12], { lamp: { lm: 60, rgb: [1, 0.03, 0.02], at: [-1.365, 1.12, -0.03], size: 0.1, near: 0.1, glow: { emit_red: [2500, [1, 0, 0]] } } }, 'a parking barrier gate', '주차장, 차단봉'],
   },
   '창고 · 옥상': {
     crate2: ['나무 궤짝', 1.17, 0.53, 0.46, [0.14, 0.06, 0.03], { top: 1 }, 'a wooden chest crate', '상자, 박스'],
@@ -305,23 +305,23 @@ const MORE_PROPS = {
 };
 // pieces that were there before: a new model's size, and the light they can give
 const MORE_OLD = {
-  van: { w: 2.3, d: 5.22, h: 2.02, rgb: [0.3, 0.3, 0.31], lamp: { lm: 1800, K: 5000, size: 0.15, dir: 'front', beam: 40, tilt: 2, off: 1, pts: [{ at: [-0.75, 0.87, 2.56], lm: 900 }, { at: [0.75, 0.87, 2.56], lm: 900 }], glow: { glass_head: 9000, emit_tail: [250, [1, 0.03, 0.02]] } } },
-  bus: { w: 2.88, d: 11.19, h: 3.26, rgb: [0.06, 0.12, 0.26], lamp: { lm: 2400, K: 5000, size: 0.2, dir: 'front', beam: 45, tilt: 2, off: 1, pts: [{ at: [-0.95, 0.76, 5.38], lm: 1200 }, { at: [0.95, 0.76, 5.38], lm: 1200 }], glow: { glass_head: 9000, emit_tail: [250, [1, 0.03, 0.02]], pic_busno: 600 } } },
-  truck: { w: 2.2, d: 5.17, h: 1.95, rgb: [0.06, 0.1, 0.22], lamp: { lm: 1800, K: 3400, size: 0.15, dir: 'front', beam: 40, tilt: 2, off: 1, pts: [{ at: [-0.66, 0.82, 2.56], lm: 900 }, { at: [0.66, 0.82, 2.56], lm: 900 }], glow: { glass_head: 9000, emit_tail: [250, [1, 0.03, 0.02]] } } },
+  van: { w: 2.3, d: 5.22, h: 2.02, rgb: [0.3, 0.3, 0.31], lamp: { lm: 1800, K: 5000, size: 0.15, dir: 'front', beam: 40, tilt: 2, off: 1, pts: [{ at: [-0.75, 0.87, 2.56], lm: 900 }, { at: [0.75, 0.87, 2.56], lm: 900 }], glow: { glass_head: 9000, emit_tail: [250, [1, 0.001, 0]] } } },
+  bus: { w: 2.88, d: 11.19, h: 3.26, rgb: [0.06, 0.12, 0.26], lamp: { lm: 2400, K: 5000, size: 0.2, dir: 'front', beam: 45, tilt: 2, off: 1, pts: [{ at: [-0.95, 0.76, 5.38], lm: 1200 }, { at: [0.95, 0.76, 5.38], lm: 1200 }], glow: { glass_head: 9000, emit_tail: [250, [1, 0.001, 0]], pic_busno: 600 } } },
+  truck: { w: 2.2, d: 5.17, h: 1.95, rgb: [0.06, 0.1, 0.22], lamp: { lm: 1800, K: 3400, size: 0.15, dir: 'front', beam: 40, tilt: 2, off: 1, pts: [{ at: [-0.66, 0.82, 2.56], lm: 900 }, { at: [0.66, 0.82, 2.56], lm: 900 }], glow: { glass_head: 9000, emit_tail: [250, [1, 0.001, 0]] } } },
   beanbag: { w: 0.9, d: 0.9, h: 0.71, rgb: [0.4, 0.17, 0.06] },
   slide: { w: 0.77, d: 2.94, h: 1.89, rgb: [0.45, 0.36, 0.4] },
   seesaw: { w: 0.36, d: 2.95, h: 1, rgb: [0.18, 0.15, 0.23] },
   phonebooth: { w: 0.9, d: 0.9, h: 2.3, rgb: [0.57, 0.62, 0.69], lamp: { lm: 700, K: 5000, at: [0, 2.07, 0], size: 0.5, dir: 'flatdown', out: 1, glow: { glow_ph: 300, pic_phone: 300 } } },
   billboard: { w: 3, d: 0.36, h: 4, rgb: [0.1, 0.08, 0.09], lamp: { lm: 972, rgb: [1, 0.587, 0.487], at: [0, 2.875, -0.301], size: 2, dir: 'flat', near: 0.483, out: 1, glow: { pic_ad: 400 } } },
   streetsign: { w: 0.6, d: 0.1, h: 2.41, rgb: [0.49, 0.51, 0.58] },
-  trafficlight: { w: 0.33, d: 0.52, h: 3.58, rgb: [0.3, 0.29, 0.28], lamp: { lm: 120, rgb: [1, 0.03, 0.02], at: [0, 3.42, 0.13], size: 0.2, dir: 'front', beam: 60, glow: { emit_tred: [5000, [1, 0.03, 0.02]] } } },
+  trafficlight: { w: 0.33, d: 0.52, h: 3.58, rgb: [0.3, 0.29, 0.28], lamp: { lm: 120, rgb: [1, 0.03, 0.02], at: [0, 3.42, 0.13], size: 0.2, dir: 'front', beam: 60, glow: { emit_tred: [5000, [1, 0, 0]] } } },
   busstop: { w: 3, d: 1.3, h: 2.5, rgb: [0.41, 0.43, 0.43], lamp: { lm: 595, rgb: [1, 0.678, 0.48], at: [1.43, 1.05, -0.01], size: 1, near: 0.12, out: 1, glow: { pic_bsad: 300 } } },
   floorlamp: { lamp: { lm: 800, K: 2700, at: [0, 1.46, 0], size: 0.3, glow: { emit_bulb: 12000, fab_shade: 750 } } },
   lamp: { lamp: { lm: 8000, K: 3500, at: [0, 3.96, 0.6], size: 0.3, dir: 'down', beam: 130, out: 1, glow: { glass_lamp: 15000 } } },
   campfire: { lamp: { lm: 3000, K: 1900, at: [0, 0.4, 0], size: 0.6, near: 0.3, fire: 1 } },
   fireplace: { lamp: { lm: 1200, K: 1900, at: [0, 0.36, 0.1], size: 0.5, dir: 'flat', near: 0.12, fire: 1 } },
   floodlight: { lamp: { lm: 16000, K: 5000, at: [0.05, 1.57, 0.34], size: 0.45, dir: 'front', beam: 100, off: 1, glow: { flood_lights: 20000 } } },
-  car: { lamp: { lm: 2000, K: 5000, size: 0.15, dir: 'front', beam: 40, tilt: 2, off: 1, pts: [{ at: [-0.62, 0.64, 2.31], lm: 1000 }, { at: [0.62, 0.64, 2.31], lm: 1000 }], glow: { glass_head: 9000, emit_tail: [250, [1, 0.03, 0.02]] } } },
+  car: { lamp: { lm: 2000, K: 5000, size: 0.15, dir: 'front', beam: 40, tilt: 2, off: 1, pts: [{ at: [-0.69, 0.7, 2.3], lm: 1000 }, { at: [0.69, 0.7, 2.3], lm: 1000 }], glow: { glass_head: 9000, emit_tail: [250, [1, 0.001, 0]] } } },
 };
 for (const [g, set] of Object.entries(MORE_PROPS)) { const G = PROP_GROUPS.find(x => x[0] === g)[1];
   for (const [t, [name, w, d, h, rgb, { seat, tbl, ...own }, en, say]] of Object.entries(set)) { PROPS[t] = { name, w, d, h, rgb, ...own }; PH_PROPS.push(t); PROP_GLB.add(t); G.push(t); EN_PROP[t] = en; if (seat) SEATS.add(t); if (tbl) TABLES.add(t);
@@ -359,7 +359,7 @@ const lampMost = () => small() ? 5 : 10;
 /* ---------- the shining parts in the 3-D picture ---------- */
 const SCREENS = /^pic_(tv|screen|lyric|ledwall|tread|arc|ecg)$/; // black when they are off; a sign still shows its print
 // the material of a shining part, its own for every piece since each has its own dimmer
-function lampMat(m) { const c = m.clone(); c.userData = { glow: m.name }; if (m.map) m.map._keep = true; if (SCREENS.test(m.name)) { c.map = null; c.color.setRGB(0.012, 0.012, 0.014); c.roughness = 0.25; c.metalness = 0; } return c; }
+function lampMat(m) { const c = m.clone(); c.userData = { glow: m.name }; c.envMap = null; if (m.map) m.map._keep = true; if (SCREENS.test(m.name)) { c.map = null; c.color.setRGB(0.012, 0.012, 0.014); c.roughness = 0.25; c.metalness = 0; } return c; }
 // brightness and colour of a piece's shining parts for this shot's white balance. rec.lit: its meshes, rec.flames: its flames
 function lampTint(o, rec, WB) { const q = lampOf(o), k = glowAt(o), key = [k, o.K, WB].join(); if (rec.tint === key) return; rec.tint = key; const wh = q.rgb ? 6500 : lampK(o) || q.K || 6500;
   for (const m of rec.lit || []) { const n = m.material.userData.glow, g = q.glow[n], [cd, rgb] = Array.isArray(g) ? g : [g], pic = /^pic_/.test(n); if (!m.material.emissive) continue; m.material.emissive.setRGB(...lampCol(rgb || (pic ? 6500 : q.own ? 3400 : wh), WB)); m.material.emissiveIntensity = cd * k; m.castShadow = !k; }

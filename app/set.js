@@ -136,7 +136,8 @@ function pieceBoxes(p) { const d = PROPS[p.type], dm = propDims(p), y = yOf(p), 
     case 'steps': case 'ramp': for (let i = 0; i < 5; i++) part(-W, W, 0, dm.h * (i + (p.type === 'steps' ? 1 : 0.5)) / 5, D - (i + 1) * dm.d / 5, D - i * dm.d / 5); return out;
     case 'roof': { const n = 6; for (let i = 0; i < n; i++) { const z0 = -D + i * dm.d / n, z1 = z0 + dm.d / n, m = (z0 + z1) / 2, h = p.form === 'shed' ? dm.h * (D - m) / dm.d : dm.h * (1 - Math.abs(m) / D), k = dm.h / n; part(-W, W, Math.max(0, h - k), h + 0.1, z0, z1); } return out; }
     case 'cyc': part(-W, W, 0, dm.h, -D - 0.06, -D + 0.02); return out;
-    case 'rail': return []; }
+    case 'rail': return [];
+    case 'car': case 'taxi': case 'policecar': { const [kx, kh, kd] = [p.sx ?? 1, p.sh ?? 1, p.sd ?? 1]; part(-W, W, 0.18 * kh, 0.93 * kh); part(-0.6 * kx, 0.6 * kx, 1.38 * kh, 1.45 * kh, -0.9 * kd, 0.35 * kd); return out; } } // light comes in through its windows
   return [main]; }
 function setBoxes() { const out = [], set = state.set, rm = roomInfo();
   if (rm) { const t = ROOM_T, h = rm.h, holes = roomHoles(rm);
@@ -385,12 +386,37 @@ function carried(p, a, b) { const t = ((b.yaw || 0) - (a.yaw || 0)) * DEG, c = M
 const spotOf = o => ({ x: o.x, z: o.z, yaw: o.yaw || 0, y: yOf(o) });
 const putAs = (p, q) => { for (const k of ['x', 'z', 'yaw', 'y', 'of', 'sill']) if (q[k] === undefined) delete p[k]; else p[k] = q[k]; };
 // take a piece out. What stood on it comes down to whatever is under it; what was in or on a wall goes with the wall
-function removePiece(id) { const L = state.set.props, o = findPiece(id); if (!o) return 0; const R = ridersOf(id), wall = PROPS[o.type].wall, gone = wall ? R : R.filter(p => PROPS[p.type].on === 'wall' && p.of === id);
+function removePiece(id) { const L = state.set.props, o = findPiece(id); if (!o) return 0; const R = ridersOf(id), wall = PROPS[o.type].wall, gone = wall ? R : R.filter(p => PROPS[p.type].on === 'wall' && p.of === id); unseat(o);
   for (const p of [o, ...gone]) { const i = L.indexOf(p); if (i >= 0) L.splice(i, 1); } for (const p of R) if (!gone.includes(p) && p.of === id) settle(p); return gone.length; }
 // down (or up) to what is under it now
 function settle(p) { const top = landOf(p.type) === 'top', q = landAt({ P: { x: p.x, y: yOf(p) + 0.05, z: p.z }, D: { x: 0, y: -1, z: 0 } }, top, w => w.id === p.id || w.of === p.id); const a = spotOf(p), R = ridersOf(p.id); setY(p, q ? q.y : 0, q && q.y > 0.012 ? q.of : null); for (const r of R) putAs(r, carried(r, a, spotOf(p))); }
 // a piece changed its size: what stands on it keeps its place in proportion
-function reseat(o, was) { const a = was, b = propDims(o), c = Math.cos((o.yaw || 0) * DEG), s = Math.sin((o.yaw || 0) * DEG); for (const p of state.set.props) { if (p.of !== o.id) continue; const dx = p.x - o.x, dz = p.z - o.z, lx = (dx * c - dz * s) * b.w / a.w, lz = (dx * s + dz * c) * b.d / a.d, q = spotOf(p), n = { x: +(o.x + lx * c + lz * s).toFixed(3), z: +(o.z - lx * s + lz * c).toFixed(3) }, on = PROPS[p.type].on === 'wall', y = on ? yOf(p) : (topOf(o, n.x, n.z) ?? yOf(o) + (yOf(p) - yOf(o)) * b.h / a.h), R = ridersOf(p.id); Object.assign(p, n); if (!on) setY(p, y, o.id); for (const r of R) putAs(r, carried(r, q, spotOf(p))); } }
+function reseat(o, was) { const d0 = PROPS[o.type], P = d0.free || !d0.w ? [] : sittersOf({ ...o, sx: was.w / d0.w, sd: was.d / d0.d, sh: was.h / d0.h }).map(v => ({ ...v, o })), a = was, b = propDims(o), c = Math.cos((o.yaw || 0) * DEG), s = Math.sin((o.yaw || 0) * DEG); for (const p of state.set.props) { if (p.of !== o.id) continue; const dx = p.x - o.x, dz = p.z - o.z, lx = (dx * c - dz * s) * b.w / a.w, lz = (dx * s + dz * c) * b.d / a.d, q = spotOf(p), n = { x: +(o.x + lx * c + lz * s).toFixed(3), z: +(o.z - lx * s + lz * c).toFixed(3) }, on = PROPS[p.type].on === 'wall', y = on ? yOf(p) : (topOf(o, n.x, n.z) ?? yOf(o) + (yOf(p) - yOf(o)) * b.h / a.h), R = ridersOf(p.id); Object.assign(p, n); if (!on) setY(p, y, o.id); for (const r of R) putAs(r, carried(r, q, spotOf(p))); } seatBack(P); }
+
+/* ---------- sitting down ---------- */
+const inCar = pose => !!(POSES[pose] && POSES[pose].car), sitsDown = pose => pose === 'sit' || inCar(pose);
+// the places to sit on a piece: { o, i, x, z, face, h = height of the seat, car }
+function seatsOf(o) { const q = SITS[o.type] || SITS[PROPS[o.type].base]; if (!q) return []; const list = Array.isArray(q), n = list ? q[2] || 1 : 0, at = list ? Array.from({ length: n }, (_, i) => [((i * 2 + 1 - n) / 2) * (q[3] || 0), q[1] || 0, 0]) : q.at, F = yawFrame({ x: o.x, y: 0, z: o.z }, o.yaw || 0);
+  return at.map(([r, f, t], i) => { const p = fp3(F, r * (o.sx ?? 1), 0, f * (o.sd ?? 1)); return { o, i, x: p.x, z: p.z, face: ((o.yaw || 0) + t + 360) % 360, h: q.car ? 0 : (list ? q[0] : q.h) * (o.sh ?? 1), car: !!q.car }; }); }
+// the free place nearest to a spot, for a pose that sits: chairs, sofas and beds; behind the wheel; beside the driver and then the back of the nearest car (all: whichever seat is nearest, the driver's too)
+function seatFor(s, k, pose, x, z, reach, all) { if (!sitsDown(pose) || castOf(k).who === 'dog') return null; const car = inCar(pose), who = subjKeys(s).filter(j => j !== k).map(j => s[j]); let best = null, d = reach;
+  for (const o of state.set.props) for (const q of seatsOf(o)) { if (q.car !== car || (car && !all && (pose === 'drive') !== !q.i) || who.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 0.3 && Math.abs((p.y || 0) - yOf(o)) < 0.5)) continue; const e = car && !all ? Math.hypot(o.x - x, o.z - z) + q.i * 0.001 : Math.hypot(q.x - x, q.z - z); if (e < d) { d = e; best = q; } }
+  return best; }
+function sitOn(p, q, turn = 0) { p.x = +q.x.toFixed(3); p.z = +q.z.toFixed(3); p.face = +(((q.face + turn) % 360 + 360) % 360).toFixed(1); if (q.h && Math.abs(q.h - 0.46) > 0.004) p.seat = +q.h.toFixed(3); else delete p.seat; const y = yOf(q.o); if (y > 0.012) p.y = +y.toFixed(3); else delete p.y; }
+// the seat someone is on now
+function seatUnder(p) { if (!sitsDown(p.pose)) return null; const car = inCar(p.pose); for (const o of state.set.props) for (const q of seatsOf(o)) if (q.car === car && Math.hypot(q.x - p.x, q.z - p.z) < 0.15) return q; return null; }
+// everyone, in every shot, who sits on a piece: they go along when it is moved, turned or made larger
+function sittersOf(o) { const S = seatsOf(o), out = []; if (S.length) for (const s of state.shots) for (const k of CAST_KEYS) { const p = s[k], e = p && s.end && s.end.actors && s.end.actors[k]; if (!p || castOf(k).who === 'dog') continue;
+  for (const q of e ? [p, e] : [p]) { const pose = q.pose || p.pose; if (!sitsDown(pose)) continue; const v = S.find(v => v.car === inCar(pose) && Math.hypot(v.x - q.x, v.z - q.z) < 0.15); if (v) out.push({ o, p: q, i: v.i, turn: (q.face || 0) - v.face }); } } return out; }
+function seatBack(L) { for (const v of L) { const q = seatsOf(v.o)[v.i]; if (q) sitOn(v.p, q, v.turn); } }
+// the piece is taken away: who sat in the car stands there now
+function unseat(o) { for (const v of sittersOf(o)) { delete v.p.seat; if (inCar(v.p.pose)) setPose(v.p, 'stand'); } }
+// a pose is chosen: who sits down takes the nearest free seat, who gets up steps clear of it
+function takePose(k, p, pose) { const s = cur(), was = castOf(k).who === 'dog' ? null : seatUnder(p); setPose(p, pose); if (castOf(k).who === 'dog') return;
+  if (sitsDown(pose)) { if (was && was.car === inCar(pose) && !(pose === 'drive' && was.i)) return; const q = seatFor(s, k, pose, p.x, p.z, inCar(pose) ? 8 : 1.6) || (pose === 'ride' && seatFor(s, k, pose, p.x, p.z, 8, true)); delete p.seat;
+    if (q) { sitOn(p, q); toast(`${PROPS[q.o.type].name}${pose === 'drive' ? ' 운전석' : ''}에 앉혔어요`); } else if (inCar(pose) && !(was && was.car)) toast('가까이에 차가 없어요. 세트에서 승용차를 놓으면 그 안에 앉아요', { ms: 4200 }); return; }
+  delete p.seat; if (!was) return; const F = yawFrame({ x: p.x, y: 0, z: p.z }, was.face), c = was.car && propDims(was.o), go = was.car ? [[(was.i === 0 || was.i === 3 ? -1 : 1) * (c.w / 2 + 0.05), 0.25], [(was.i === 0 || was.i === 3 ? 1 : -1) * (c.w + 0.1), 0.25]] : [[0, 0.5], [0.62, 0.1], [-0.62, 0.1]];
+  const B = setBoxes().filter(b => b.cy + b.hy > 0.12 && b.cy - b.hy < 1.6), rm = roomInfo(); for (const [r, f] of go) { const q = fp3(F, r, 0, f); if (rm && !inRoom(q, rm)) continue; if (B.some(b => { const l = toBox(b, q); return Math.abs(l.x) < b.hx + 0.16 && Math.abs(l.z) < b.hz + 0.16; })) continue; p.x = +q.x.toFixed(2); p.z = +q.z.toFixed(2); break; } }
 
 /* ---------- the set in the 3D picture. The ground with its backdrop, the room and each piece are built once and kept; only what changed is built again,
    and a piece that is merely moved keeps its meshes ---------- */
@@ -438,10 +464,15 @@ function glBuildStatic() { const rm = roomInfo(); let S = gl.set; if (!S) { S = 
   const live = new Set(); for (const o of state.set.props) { if (placingAway(o.id) || !PROPS[o.type]) continue; live.add(o.id); const k = pieceKey(o); let r = S.pcs.get(o.id); if (!r || r.k !== k) { if (r) { clearGroup(r.G); S.all.remove(r.G); } r = { k, id: o.id, G: new THREE.Group() }; pieceGL(o, r.G, r); S.pcs.set(o.id, r); S.all.add(r.G); } spotGL(r.G, o); r.host = hostWall(o); }
   for (const [id, r] of S.pcs) if (!live.has(id)) { clearGroup(r.G); S.all.remove(r.G); S.pcs.delete(id); } }
 // the ground, what it is covered with, and the backdrop
+// the ground: a disc that reaches to the sky, so that the horizon is a straight line all round. Its triangles are small near the middle: across a large one the depth
+// was off by more than the 3 mm between the ground and a floor on it, and the paving showed through indoors
+function landGeo() { const R = [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 48, 58, 72, 92, 124, 172, 290], N = 72, p = [], t = [], ix = [], n = [], put = (x, y) => { p.push(x, y, 0); n.push(0, 0, 1); t.push(x / 160 + 0.5, y / 160 + 0.5); };
+  put(0.137, 0.211); /* not at 0: a camera standing exactly over a corner, looking level, broke the picture of the ground */ for (const r of R) for (let i = 0; i < N; i++) { const a = i / N * 2 * Math.PI; put(r * Math.cos(a), r * Math.sin(a)); }
+  for (let k = 0; k < R.length; k++) for (let i = 0; i < N; i++) { const j = (i + 1) % N, a = 1 + k * N + i, b = 1 + k * N + j; if (!k) ix.push(0, a, b); else ix.push(a - N, a, b, a - N, b, b - N); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(t, 2)); g.setIndex(ix); return g; }
 function glGround(g, rm) { const m = new THREE.MeshStandardMaterial({ map: gl.ground, roughness: 0.95 }), G = envGround(ENV_GROUND[bgOf()] || 'floor_concrete'); gl.ground.repeat.set(160, 160); gl.ground._keep = true; outMat(m);
   if (G) { m.map = G.map; m.normalMap = G.nrm; m.normalScale = new THREE.Vector2(0.6, 0.6); const n = 160 / G.m; G.map.repeat.set(n, n); G.nrm.repeat.set(n, n); if (bgOf() === 'city') m.roughness = 0.85; }
-  // cut into 4 m tiles: across one 160 m triangle the depth was off by more than the 3 mm between the ground and a floor on it, so the paving showed through indoors
-  const gp = gl.gp = new THREE.Mesh(new THREE.PlaneGeometry(160, 160, 40, 40), m); gp.rotation.x = -Math.PI / 2; gp.position.y = rm ? -0.05 : -0.002; gp.receiveShadow = true; g.add(gp); gl.litWin = null;
+  const gp = gl.gp = new THREE.Mesh(landGeo(), m); gp.rotation.x = -Math.PI / 2; gp.position.y = rm ? -0.05 : -0.002; gp.receiveShadow = true; g.add(gp); gl.litWin = null;
   m.userData.land = true; gl.back = null; if (backdropOn()) { const b = gl.back = new THREE.Group(); glBackdrop(b); b.traverse(q => [].concat(q.material || []).forEach(outMat)); g.add(b); } }
 // the room: its floor, ceiling and four walls in their finishes
 function glRoom(g, rm) { const box = (b, rgb, o = {}) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.85, ...o }); m.color.setRGB(...rgb); const q = new THREE.Mesh(gl.geo.box, m); q.scale.set(b.hx * 2, b.hy * 2, b.hz * 2); q.position.set(b.cx, b.cy, b.cz); q.receiveShadow = true; g.add(q); return q; };
@@ -506,11 +537,11 @@ function placeRay(R) { if (!placing || !R) return; putAt(R); syncBars(); renderW
 // a door or a window turns to the wall's other side; what hangs on a wall does not turn
 function rotPlace(d) { if (!placing) return; const o = placing.o, k = landOf(o.type); if (k === 'wall') return; if (k === 'open' && hostOf(o)) { if (o.back) delete o.back; else o.back = 1; o.yaw = ((o.yaw || 0) + 180) % 360; } else o.yaw = ((o.yaw || 0) + d + 360) % 360; placing.turned = true; placing.riders = placing.r0.map(p => carried(p, placing.base, spotOf(o))); placing.why = placeCheck(o, placing.src); syncBars(); renderWorld(); }
 function confirmPlace() { if (!placing) return; if (placing.why) { toast(`${placing.why} · 다른 곳을 골라 주세요`); if (navigator.vibrate) navigator.vibrate(30); return; }
-  const { o, src, riders } = placing, L = state.set.props; placing = null; if (src) for (const p of [o, ...riders]) { const q = findPiece(p.id); if (q) { putAs(q, p); if (p.back) q.back = 1; else delete q.back; } } else L.push(o, ...riders);
+  const { o, src, riders } = placing, L = state.set.props; placing = null; if (src) for (const p of [o, ...riders]) { const q = findPiece(p.id), P = q ? sittersOf(q) : []; if (q) { putAs(q, p); if (p.back) q.back = 1; else delete q.back; } seatBack(P); } else L.push(o, ...riders);
   if (build.tool === 'open') build.id = o.id; else selObj = { id: o.id, kind: 'prop' }; if (navigator.vibrate) navigator.vibrate(12); changed(true, true); syncBars(); }
 function cancelPlace() { placing = null; syncBars(); changed(false, true); }
 // the chosen piece turned by d degrees, with what stands on it
-function turnPiece(o, d) { const k = landOf(o.type), R = ridersOf(o.id), a = spotOf(o); if (k === 'wall') return false; if (k === 'open' && hostOf(o)) { if (o.back) delete o.back; else o.back = 1; o.yaw = ((o.yaw || 0) + 180) % 360; return true; } o.yaw = +((((o.yaw || 0) + d) % 360 + 360) % 360).toFixed(1); for (const r of R) putAs(r, carried(r, a, spotOf(o))); return true; }
+function turnPiece(o, d) { const k = landOf(o.type), R = ridersOf(o.id), P = [o, ...R].flatMap(sittersOf), a = spotOf(o); if (k === 'wall') return false; if (k === 'open' && hostOf(o)) { if (o.back) delete o.back; else o.back = 1; o.yaw = ((o.yaw || 0) + 180) % 360; return true; } o.yaw = +((((o.yaw || 0) + d) % 360 + 360) % 360).toFixed(1); for (const r of R) putAs(r, carried(r, a, spotOf(o))); seatBack(P); return true; }
 
 /* ---------- what is drawn over the picture for the piece in hand and the chosen one ---------- */
 // how far along the view ray through a point of the picture a piece is met (Infinity: missed). Its own shape counts first; the box round it is a last resort for thin things
@@ -543,8 +574,8 @@ function pieceHandles(ctx, toC, scr, k) { const open = paneOn('set'), V = worldV
     if (rq.z > 0.1 && cq.z > 0.1) { const rp = scr(rq), cp = scr(cq); selStroke(ctx, () => { ctx.moveTo(cp.x, cp.y); ctx.lineTo(rp.x, rp.y); }, 1); selKnob(ctx, rp);
       worldHandles.push({ t: 'objrot', id: o.id, hit: m => Math.hypot(m.x - rp.x, m.y - rp.y) < 12 * k ? 0 : 99, near: m => Math.hypot(m.x - rp.x, m.y - rp.y) / (12 * k) }); } }); }
 // carrying the chosen piece: d = the drag, p = the pointer. What goes with it is taken from how it lay when the drag began
-function dragPiece(d, p) { const o = findPiece(d.id); if (!o) return; if (!d.r0) { d.r0 = ridersOf(o.id).map(q => ({ ...q })); d.base0 = spotOf(o); } const c = { ...o }, own = new Set([o.id, ...d.r0.map(q => q.id)]), r = landOn(c, rayAt({ x: p.x - d.off.x, y: p.y - d.off.y }, d.V), { skip: q => own.has(q.id) });
-  d.ghost = c; d.lines = r.lines; d.why = r.why || placeCheck(c, o.id); if (d.why) return; putAs(o, c); for (const q of d.r0) putAs(findPiece(q.id), carried(q, d.base0, spotOf(o))); }
+function dragPiece(d, p) { const o = findPiece(d.id); if (!o) return; if (!d.r0) { const R = ridersOf(o.id); d.r0 = R.map(q => ({ ...q })); d.base0 = spotOf(o); d.p0 = [o, ...R].flatMap(sittersOf); } const c = { ...o }, own = new Set([o.id, ...d.r0.map(q => q.id)]), r = landOn(c, rayAt({ x: p.x - d.off.x, y: p.y - d.off.y }, d.V), { skip: q => own.has(q.id) });
+  d.ghost = c; d.lines = r.lines; d.why = r.why || placeCheck(c, o.id); if (d.why) return; putAs(o, c); for (const q of d.r0) putAs(findPiece(q.id), carried(q, d.base0, spotOf(o))); seatBack(d.p0); }
 
 /* ---------- the set on paper and in the file ---------- */
 // the set in the crew's plan: walls solid with their real openings (a window with its glass, a door with its leaf and swing), furniture, platforms, what hangs above dashed
