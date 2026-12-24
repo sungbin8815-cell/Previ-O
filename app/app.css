@@ -384,7 +384,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
 .rental div{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--raise);border:1px solid var(--line2);border-radius:var(--r-3)}
 .rental span{font-family:var(--f-mono);font-size:var(--fs-1);color:var(--muted);text-align:right}
 .objlist{display:flex;flex-direction:column}
-.objlist button{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:var(--fs-2)}
+.objlist button:where(:not(.btn,.astryx-button)){display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:var(--fs-2)}
 .objlist button span{font-family:var(--f-mono);font-size:var(--fs-1);color:var(--muted)}
 .objlist button[aria-pressed="true"]{border-color:var(--on);box-shadow:inset 0 0 0 1px var(--on)}
 .objlist i.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle;box-shadow:0 0 0 1px var(--line)}
@@ -1133,8 +1133,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .ruler{margin-top:4px}
 /* setting lists (Astryx List / Item): rounded rows with no lines, a soft fill on hover, the chosen row on a lime-tinted fill */
 .objlist,.riglist{gap:2px}
-.objlist button,.riglist button{background:transparent!important;border:0!important;border-radius:var(--r-2)!important;box-shadow:none!important;text-align:left;padding:8px}
-.objlist button:hover,.riglist button:hover{background:var(--fill)!important}
+.objlist button:where(:not(.btn,.astryx-button)),.riglist button{background:transparent!important;border:0!important;border-radius:var(--r-2)!important;box-shadow:none!important;text-align:left;padding:8px}
+.objlist button:where(:not(.btn,.astryx-button)):hover,.riglist button:hover{background:var(--fill)!important}
 .objlist button[aria-pressed="true"],.riglist button[aria-pressed="true"]{background:var(--sel)!important;color:var(--on)}
 /* catalogue tiles (Astryx SelectableCard): rounded tiles on a surface, the chosen one ringed in lime */
 /* computer, panel open: the panel's own tabs replace the rail, and the panel is narrower so two viewports still have room */
@@ -1330,10 +1330,10 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
 :is(.app.inspx,.app.docked) .drawer .empty{background:transparent;border:0;border-left:2px solid var(--line-strong);border-radius:0;padding:4px 0 4px 12px;text-align:left}
 /* lists in the panel (placed lights and props, light and rig catalogues): one line each, no boxes; the picked one marked in white */
 :is(.app.inspx,.app.docked) .drawer .objlist,:is(.app.inspx,.app.docked) .drawer .ptab:not(.editing) .objlist{display:flex;flex-direction:column;gap:0}
-:is(.app.inspx,.app.docked) .drawer .objlist button:not(:has(.pthumb)):not(.mixname),:is(.app.inspx,.app.docked) .drawer .riglist button{flex-direction:row;justify-content:space-between;align-items:center;gap:12px;min-height:var(--row,40px);padding:0 6px;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:13px} .app.docked{--row:44px} /* rows for a finger */
+:is(.app.inspx,.app.docked) .drawer .objlist button:where(:not(.btn,.astryx-button)):not(:has(.pthumb)):not(.mixname),:is(.app.inspx,.app.docked) .drawer .riglist button{flex-direction:row;justify-content:space-between;align-items:center;gap:12px;min-height:var(--row,40px);padding:0 6px;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:13px} .app.docked{--row:44px} /* rows for a finger */
 :is(.app.inspx,.app.docked) .drawer .objlist button > span:not(.nm),:is(.app.inspx,.app.docked) .drawer .riglist button small{display:inline;max-width:none;font:500 12px var(--f-num)!important;color:var(--muted)}
 .objlist .nm{font:500 14px/1.3 var(--f-body);color:var(--ink)}
-:is(.app.inspx,.app.docked) .drawer .objlist button:hover,:is(.app.inspx,.app.docked) .drawer .riglist button:hover{background:var(--sheet)!important}
+:is(.app.inspx,.app.docked) .drawer .objlist button:where(:not(.btn,.astryx-button)):hover,:is(.app.inspx,.app.docked) .drawer .riglist button:hover{background:var(--sheet)!important}
 :is(.app.inspx,.app.docked) .drawer .objlist button[aria-pressed="true"],:is(.app.inspx,.app.docked) .drawer .riglist button[aria-pressed="true"]{background:transparent!important;color:var(--on);box-shadow:inset 2px 0 0 var(--on)!important;padding-left:10px}
 :is(.app.inspx,.app.docked) .drawer .ptab .riglist,:is(.app.inspx,.app.docked) .drawer #rigList .riglist{display:flex;flex-direction:column;gap:0}
 /* 간편: the placed lights as a dimmer board: colour and name, the dimmer, the level */
@@ -2106,7 +2106,7 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
   .bprint{display:block;margin-top:1.5mm;font:8.5pt/1.45 var(--f-body);color:#111} .bprint p{margin:0 0 .6mm;padding:0;font-size:inherit} .bprint .bp1{display:flex;gap:3mm;font-weight:700} .bprint .bp1 span{margin-left:auto;font-weight:500;white-space:nowrap}
   .bprint .bp2{font-size:7.5pt;color:#555} .bprint .bp2 + p:not(.bp2){margin-top:1.2mm} .bprint p.dl{font-style:normal;color:#111} .bprint p.dl::before{content:"“"} .bprint p.dl::after{content:"”"} .bprint p.hint{color:#555}
   .keyhelp{position:static!important;place-items:normal!important;padding:0!important;background:none!important} .kh-box{width:auto!important;max-width:none!important;margin:0!important;max-height:none!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#111} :is(.kh-foot,.kh-head .xbtn,.kh-more){display:none!important}
-  .kh-cols{grid-template-columns:repeat(3,minmax(0,1fr))} .kh-cols p,.kh-box :is(h3,h4),.kh-head span,:is(.kh-touch,.kh-mouse) p b{color:#111} .kh-cols kbd{border:.5pt solid #888;background:none;color:#111}
+  .kh-cols{grid-template-columns:repeat(3,minmax(0,1fr))} .kh-cols p,.kh-box :is(h3,h4),.kh-head span,:is(.kh-touch,.kh-mouse) p b{color:#111} .kh-box kbd{border:.5pt solid #888;background:none;color:#111}
 }
 
 /* 8. 12px 미만 글자를 var(--fs-1) */

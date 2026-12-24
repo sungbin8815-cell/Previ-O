@@ -405,6 +405,36 @@ function tintMat(o, p) { const rgb = tintRgb(o), id = p.mat.uuid + o.tint; if (!
 function tintFaces(F, o) { const rgb = tintRgb(o); if (!rgb) return F; const h = String(TINT[o.type])[0] === '@', d = h ? hexLin('#' + TINT[o.type].slice(1)) : PROPS[o.type].rgb, s = d[0] + d[1] + d[2], q = tintWith(rgb, { c: d.map(v => v / s), l: lumRgb(d) }, h ? tintNear(o.type) : 0.16), seen = new Map();
   const to = m => { if (!m || !m.rgb || m.emit || m.css || m.alpha || m.mirror) return m; if (seen.has(m)) return seen.get(m); const c = tintMix(m.rgb, q), n = { ...m, rgb: c.some((v, i) => Math.abs(v - m.rgb[i]) > 0.002) ? c : m.rgb }; if (m.front) n.front = to(m.front); if (m.back) n.back = to(m.back); seen.set(m, n); return n; }, solids = new Set();
   for (const f of F) { f.m = to(f.m); if (f.s && !solids.has(f.s)) { solids.add(f.s); f.s.m = to(f.s.m); } } return F; }
+/* ---------- what stands on a shop's shelves: packs, bags, cups, cans and bottles, the same article several abreast as shops set them out ---------- */
+// printing inks as they give light back (linear), and the articles: the pack's colour and its label's
+const INK = { r: [0.45, 0.02, 0.025], b: [0.015, 0.07, 0.34], s: [0.1, 0.34, 0.58], y: [0.78, 0.48, 0.03], o: [0.66, 0.17, 0.015], g: [0.02, 0.2, 0.05], l: [0.32, 0.5, 0.05], v: [0.13, 0.035, 0.22], p: [0.62, 0.16, 0.26], w: [0.76, 0.76, 0.73],
+  c: [0.7, 0.58, 0.38], n: [0.12, 0.045, 0.018], k: [0.02, 0.02, 0.022], t: [0.015, 0.22, 0.24], m: [0.5, 0.51, 0.53] };
+const GOODS = 'rw ry yr yn bw bs wb wr wg gw gy lw oy ow vw vp pw cn nc kr ky ty tw sw wo'.split(' '), DRINKS = { can: 'rw bs kr gw oy sw mb yn vw lw wr tw', bottle: 'nr ly sb cw og gw ow sw kr tw cn wp' }; // of the bottles the first is what is in them
+// something turned, standing at x, y, z: rows of [height, radius, material up to the next row], the last one its lid
+function turned(out, F, x, y, z, R, n) { mLoft(out, F, R.map(([h, r]) => ringY(y + h, r, r, x, z, 2, n)), i => R[Math.min(i, R.length - 1)][2], { caps: 2 }); }
+// one article in the place cx, its front q metres behind the edge z of the shelf, dir the way it looks; back: a second one behind it, of which only the top is seen
+function goodsPut(out, F, kind, code, cx, y, z, dir, S, back) {
+  const a = { rgb: INK[code[0]], gloss: 1 }, b = { rgb: INK[code[1]], gloss: 1 }, tin = MAT.metal, w = { rgb: INK.w, gloss: 1 }, r = S.w / 2, H = S.h, cz = z - dir * (S.q + r), n = back ? 8 : 10;
+  if (kind === 'can') return turned(out, F, cx, y, cz, back ? [[H * 0.6, r, a], [H - 0.009, r, tin], [H, r * 0.82, tin]] : [[0, r, a], [H * 0.24, r, b], [H * 0.68, r, a], [H - 0.009, r, tin], [H, r * 0.82, tin]], n);
+  if (kind === 'bottle') { const cap = code[1] === 'w' ? b : w; return turned(out, F, cx, y, cz, back ? [[H * 0.62, r, a], [H * 0.86, r * 0.44, cap], [H, r * 0.44, cap]] : [[0, r * 0.97, a], [H * 0.26, r, b], [H * 0.56, r, a], [H * 0.66, r * 0.98, a], [H * 0.86, r * 0.42, cap], [H * 0.88, r * 0.47, cap], [H, r * 0.47, cap]], n); }
+  if (kind === 'cup') { for (let i = back ? S.up - 1 : 0; i < S.up; i++) turned(out, F, cx, y + i * H, cz, [...(back ? [[H * 0.5, r * 0.84, a]] : [[0, r * 0.72, a], [H * 0.3, r * 0.79, b], [H * 0.72, r * 0.89, a]]), [H * 0.93, r * 0.94, w], [H * 0.935, r, w], [H * 0.985, r, i < S.up - 1 ? w : b]], n); return; }
+  if (kind === 'bag') return mLoft(out, F, [[0, 0.98, 0.004], [0.12, 1, 0.024], [0.36, 1, 0.036], [0.66, 1, 0.034], [0.92, 0.985, 0.012], [1, 0.98, 0.003]].slice(back ? 3 : 0).map(([t, u, d]) => ringY(y + H * t, r * u, d, cx, z - dir * (S.q + 0.036 + H * t * 0.1), 3, 10)), i => i === (back ? -1 : 2) ? b : a);
+  // a carton as deep as the shelf: front, top and sides, its label printed on the front
+  const at = (x, h, q) => fp3(F, cx + x, y + h, z - dir * q), face = (p, nx, ny, nz, m) => out.push({ p, n: fv3(F, nx, ny, nz), m }), e = S.q + S.d, lab = (x0, h0, x1, h1, m) => face([[x0, h0], [x1, h0], [x1, h1], [x0, h1]].map(([x, h]) => at(x * r, h * H, S.q - 0.0008)), 0, 0, dir, m);
+  const A = { rgb: INK[code[0]] }, L = { rgb: INK[code[1]] }; face([at(-r, 0, S.q), at(r, 0, S.q), at(r, H, S.q), at(-r, H, S.q)], 0, 0, dir, A); face([at(-r, H, S.q), at(r, H, S.q), at(r, H, e), at(-r, H, e)], 0, 1, 0, A);
+  for (const k of [-1, 1]) face([at(k * r, 0, S.q), at(k * r, 0, e), at(k * r, H, e), at(k * r, H, S.q)], k, 0, 0, A);
+  if (S.v === 0) { lab(-1, 0.08, 1, 0.46, L); lab(-0.7, 0.62, 0.7, 0.8, L); } else if (S.v === 1) { lab(-1, 0, 1, 0.3, L); lab(-0.55, 0.42, 0.55, 0.88, L); } else { lab(-1, 0, -0.45, 1, L); lab(-0.25, 0.68, 0.8, 0.84, L); } }
+// a shelf filled from x0 to x1: its boards' top at y, its front edge at z, looking dir, dep deep, with room above; kinds: what may stand on it. Each article has its price on the edge
+function goodsRow(out, F, { x0, x1, y, z, dir, dep, room, kinds, rnd, big, tags }) {
+  const pick = L => L[Math.floor(rnd() * L.length)], quad = (xa, ya, xb, yb, o, m) => out.push({ p: [[xa, ya], [xb, ya], [xb, yb], [xa, yb]].map(([x, h]) => fp3(F, x, h, z + dir * o)), n: fv3(F, 0, 0, dir), m }); let x = x0, last = '';
+  for (let guard = 0; x < x1 - 0.05 && guard < 60; guard++) { const kind = pick(kinds); let code; do code = pick(kind === 'can' || kind === 'bottle' ? DRINKS[kind].split(' ') : GOODS); while (code[0] === last); last = code[0];
+    const S = { q: 0.012 + rnd() * 0.012, v: Math.floor(rnd() * 3), up: 1 }; let n = 2 + Math.floor(rnd() * 3);
+    if (kind === 'can') { S.w = 0.066; S.h = pick([0.115, 0.122, 0.155]); n++; } else if (kind === 'bottle') { S.w = 0.064 + rnd() * 0.012; S.h = 0.2 + rnd() * 0.04; } else if (kind === 'cup') { S.w = 0.1; S.h = 0.108; S.up = room > 0.25 ? 2 : 1; }
+    else if (kind === 'bag') { S.w = 0.145 + rnd() * 0.04; S.h = Math.min(room - 0.05, 0.2 + rnd() * 0.05); n = 2 + Math.floor(rnd() * 2); } else { S.w = big ? 0.13 + rnd() * 0.08 : 0.06 + rnd() * 0.06; S.h = Math.min(room - 0.04, big ? 0.2 + rnd() * 0.1 : 0.12 + rnd() * 0.1); S.d = dep - S.q - 0.01; }
+    const step = S.w + (kind === 'pack' ? 0.002 : 0.005); n = Math.min(n, Math.floor((x1 - x + 0.004) / step)); if (n < 1) { if (x1 - x < 0.07) break; continue; }
+    for (let i = 0; i < n; i++) { const cx = x + step * i + S.w / 2, gone = rnd() < 0.05; if (gone && kind !== 'pack') continue; goodsPut(out, F, kind, code, cx, y, z, dir, S); if (kind !== 'pack') goodsPut(out, F, kind, code, cx, y, z, dir, { ...S, q: S.q + (kind === 'bag' ? 0.085 : S.w + 0.004) }, true); }
+    if (tags) { quad(x + 0.004, y - 0.032, x + 0.052, y - 0.006, 0.0015, { rgb: INK.w }); if (rnd() < 0.18) quad(x + 0.06, y - 0.05, x + 0.13, y - 0.002, 0.003, { rgb: INK[pick(['y', 'r', 'l'])] }); }
+    x += step * n + 0.008; } }
 // a piece in words: its colour goes before its name, in place of the colour the name may have ('a black leather sofa' → 'a navy blue leather sofa')
 const COL_WORDS = /\b(white|black|green|blue|red|yellow|orange|brown|pink|purple|navy|grey|gray|gold|dark|silver) /g;
 function propWord(o, ko) { const n = ko ? PROPS[o.type].name : EN_PROP[o.type]; if (!n || !tintRgb(o)) return n; const c = finWord(o.tint, ko); if (ko) return c + ' ' + n; const w = n.replace(/^(an?|some) /, '').replace(COL_WORDS, ''); return (/^some /.test(n) ? 'some ' : /^an? /.test(n) ? /^[aeiou]/.test(c) ? 'an ' : 'a ' : '') + c + ' ' + w; }

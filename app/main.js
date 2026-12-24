@@ -467,10 +467,10 @@ KITS.push(
   {id: "k_tribe7blackwing7", name: "Tribe7 Blackwing7", type: "prime", cover: "FF", circle: 46.3, f: [17, 20.7, 23.7, 27, 37, 47, 57, 77, 107, 137], T: {d: 1.9}, src: "Keslow Camera"},
   {id: "k_zeisscontax", name: "ZEISS Contax", type: "prime", cover: "FF", circle: 46.3, f: [21, 28, 35, 50, 85, 100, 135], T: {d: 2.1, 21: 2.9, 35: 1.5, 50: 1.5, 85: 1.5}, src: "Keslow Camera"},
   {id: "k_zeisssupremeradiance", name: "ZEISS Supreme Radiance", type: "prime", cover: "FF", circle: 46.3, f: [18, 21, 25, 29, 35, 40, 50, 65, 85, 100, 135], T: {d: 1.5}, src: "Keslow Camera"},
-  {id: "k_6mmnikkorfisheyet28", name: "6mm Nikkor Fisheye T2.8", type: "prime", cover: "FF", circle: 46.3, f: [6], T: {d: 2.8}, fish: true, fish: true, src: "Keslow Camera"},
-  {id: "k_8mmnikkorfisheyet28", name: "8mm Nikkor Fisheye T2.8", type: "prime", cover: "FF", circle: 46.3, f: [8], T: {d: 2.8}, fish: true, fish: true, src: "Keslow Camera"},
-  {id: "k_8mmnikkorfisheyet32", name: "8mm Nikkor Fisheye T3.2", type: "prime", cover: "FF", circle: 46.3, f: [8], T: {d: 3.2}, fish: true, fish: true, src: "Keslow Camera"},
-  {id: "k_laowat29fffish815", name: "LAOWA T2.9 FF Fisheye Cine 8-15", type: "zoom", cover: "FF", circle: 46.3, range: [8, 15], T: {d: 2.9}, fish: true, fish: true, src: "Keslow Camera"},
+  {id: "k_6mmnikkorfisheyet28", name: "6mm Nikkor Fisheye T2.8", type: "prime", cover: "FF", circle: 46.3, f: [6], T: {d: 2.8}, fish: true, src: "Keslow Camera"},
+  {id: "k_8mmnikkorfisheyet28", name: "8mm Nikkor Fisheye T2.8", type: "prime", cover: "FF", circle: 46.3, f: [8], T: {d: 2.8}, fish: true, src: "Keslow Camera"},
+  {id: "k_8mmnikkorfisheyet32", name: "8mm Nikkor Fisheye T3.2", type: "prime", cover: "FF", circle: 46.3, f: [8], T: {d: 3.2}, fish: true, src: "Keslow Camera"},
+  {id: "k_laowat29fffish815", name: "LAOWA T2.9 FF Fisheye Cine 8-15", type: "zoom", cover: "FF", circle: 46.3, range: [8, 15], T: {d: 2.9}, fish: true, src: "Keslow Camera"},
   {id: "k_dzofilmxtractp1828", name: "DZOFilm X-Tract Probe 18-28", type: "zoom", cover: "FF", circle: 46.3, range: [18, 28], T: {d: 8.0}, src: "Keslow Camera"},
   {id: "k_laowapro2be", name: "Laowa Pro2be", type: "prime", cover: "FF", circle: 46.3, f: [24], T: {d: 8.0}, src: "Keslow Camera"},
   {id: "k_laowaprobe1524", name: "Laowa Probe 15-24", type: "zoom", cover: "FF", circle: 46.3, range: [15, 24], T: {d: 8.0}, src: "Keslow Camera"},
@@ -1691,15 +1691,16 @@ function propFaces(o) {
       for (const sz of [-1, 1]) { const z1 = sz * D, zs = sz * (D - 0.55), bk = sz * (D - 0.13), Z = (a, b) => [Math.min(a, b), Math.max(a, b)], [za, zb] = Z(z1 - sz * 0.01, zs + sz * 0.04), [sa, sb] = Z(bk, zs), [ba, bb] = Z(z1 - sz * 0.03, bk - sz * 0.02), [ca, cb] = Z(z1, z1 - sz * 0.04);
         B(-W + 0.02, 0, za, W - 0.02, 0.3, zb, MAT.black); B(-W, 0.3, sa, W, 0.47, sb, vin); B(-W, 0, ca, W, d.h, cb, { rgb: [0.26, 0.17, 0.11], tex: 'wood' }); for (let i = 0; i < n; i++) B(-W + i * cw + 0.002, 0.46, ba, -W + (i + 1) * cw - 0.002, d.h - 0.02, bb, vin); }
       B(-W + 0.1, 0.72, -0.3, W - 0.1, 0.755, 0.3, { rgb: [0.3, 0.2, 0.13], tex: 'wood' }); mCyl(out, F, 'y', [0, 0.02, 0], 0.04, 0.04, 0.7, 14, MAT.metal, 0); mCyl(out, F, 'y', [0, 0, 0], 0.25, 0.23, 0.025, 24, MAT.metal); break; }
-    case 'vending': { const pal = [[0.72, 0.05, 0.05], [0.05, 0.24, 0.62], [0.85, 0.55, 0.06], [0.07, 0.42, 0.14], [0.86, 0.86, 0.84], [0.3, 0.12, 0.05]], z = D - 0.03, x0 = -W + 0.07, x1 = W - 0.07, y0 = 0.72, y1 = d.h - 0.12, blk = { ...MAT.black, gloss: 1 }, frame = { ...base, rgb: base.rgb };
+    case 'vending': { const z = D - 0.03, x0 = -W + 0.07, x1 = W - 0.07, y0 = 0.72, y1 = d.h - 0.12, blk = { ...MAT.black, gloss: 1 }, frame = { ...base, rgb: base.rgb };
       B(-W, 0.04, -D, W, d.h, D - 0.2, frame); B(-W + 0.04, 0, -D + 0.04, W - 0.04, 0.04, D - 0.08, MAT.black); B(-W, 0.04, D - 0.2, W, y0, z, frame); B(-W, y1, D - 0.2, W, d.h, z, frame); B(-W, y0, D - 0.2, x0, y1, z, frame); B(x1, y0, D - 0.2, W, y1, z, frame);
-      B(x0, y0, D - 0.2, x1, y1, D - 0.195, { emit: 6000, dim: 0.07 }); const can = (x, y, z, r, h, c) => { mCyl(out, F, 'y', [x, y, z], r, r, h * 0.9, 12, { rgb: c, gloss: 1 }, 1); mCyl(out, F, 'y', [x, y + h * 0.9, z], r, r * 0.8, h * 0.1, 12, MAT.metal, 2); }; for (let r = 0; r < 3; r++) { const y = y0 + 0.03 + r * 0.33; B(x0, y - 0.03, D - 0.19, x1, y, D - 0.06, { rgb: [0.8, 0.81, 0.82] }); for (let c = 0; c < 9; c++) { const x = x0 + 0.055 + c * (x1 - x0 - 0.11) / 8, h = r === 2 ? 0.135 : 0.21; can(x, y, D - 0.12, 0.034, h, pal[(r * 2 + (c >> 1)) % 6]); if (r < 2) mCyl(out, F, 'y', [x, y + h, D - 0.12], 0.012, 0.012, 0.022, 10, { rgb: [0.85, 0.85, 0.85] }); B(x - 0.022, y - 0.024, D - 0.06, x + 0.022, y - 0.008, D - 0.056, c % 4 === 1 ? { emit: 4000, col: [1, 0.12, 0.06], dim: 0.05 } : { emit: 5600, col: [0.2, 0.55, 1], dim: 0.05 }); } }
+      B(x0, y0, D - 0.2, x1, y1, D - 0.195, { emit: 6000, dim: 0.07 }); const n0 = Math.floor(hashRnd(o.id)() * 12); for (let r = 0; r < 3; r++) { const y = y0 + 0.03 + r * 0.33, kind = r === 2 ? 'can' : 'bottle', L = DRINKS[kind].split(' '); B(x0, y - 0.03, D - 0.19, x1, y, D - 0.06, { rgb: [0.8, 0.81, 0.82] }); for (let c = 0; c < 9; c++) { const x = x0 + 0.055 + c * (x1 - x0 - 0.11) / 8, h = r === 2 ? 0.135 : 0.225; goodsPut(out, F, kind, L[(n0 + r * 5 + (c >> 1)) % L.length], x, y, D - 0.06, 1, { w: 0.068, h, q: 0.026 }); B(x - 0.022, y - 0.024, D - 0.06, x + 0.022, y - 0.008, D - 0.056, c % 4 === 1 ? { emit: 4000, col: [1, 0.12, 0.06], dim: 0.05 } : { emit: 5600, col: [0.2, 0.55, 1], dim: 0.05 }); } }
       mQuad(out, [fp3(F, x0, y0, D - 0.035), fp3(F, x1, y0, D - 0.035), fp3(F, x1, y1, D - 0.035), fp3(F, x0, y1, D - 0.035)], { rgb: [0.6, 0.75, 0.85], alpha: 0.12 }); B(-W + 0.1, 0.2, z - 0.005, W - 0.34, 0.42, D, blk); B(-W + 0.13, 0.23, D - 0.001, W - 0.37, 0.39, D + 0.004, { ...MAT.grey, gloss: 1 });
       B(W - 0.27, 0.36, z - 0.005, W - 0.08, 0.66, D, { ...MAT.grey, gloss: 1 }); B(W - 0.25, 0.59, D, W - 0.1, 0.635, D + 0.003, { emit: 4000, col: [0.1, 1, 0.4], dim: 0.03 }); B(W - 0.235, 0.52, D, W - 0.165, 0.535, D + 0.003, MAT.black); mCyl(out, F, 'z', [W - 0.125, 0.53, D], 0.014, 0.012, 0.012, 14, MAT.metal); B(W - 0.22, 0.4, D - 0.004, W - 0.13, 0.46, D + 0.003, MAT.black); break; }
-    case 'storeshelf': { const rnd = hashRnd(o.id), pal = [[0.85, 0.2, 0.15], [0.15, 0.45, 0.8], [0.95, 0.8, 0.2], [0.2, 0.65, 0.3], [0.9, 0.9, 0.88], [0.55, 0.3, 0.6]];
-      B(-W, 0, -0.03, W, d.h, 0.03, base); for (const sx of [-1, 1]) B(sx * W - 0.03, 0, -D, sx * W + 0.03, d.h, D, base);
-      for (const y of [0.1, 0.5, 0.9, 1.3]) { B(-W, y - 0.02, -D, W, y, D, base);
-        for (const sz of [-1, 1]) { let x = -W + 0.04; while (x < W - 0.12) { const bw = 0.08 + rnd() * 0.1, bh = 0.12 + rnd() * 0.2; B(x, y, sz > 0 ? 0.05 : -D + 0.04, x + bw, y + bh, sz > 0 ? D - 0.04 : -0.05, { rgb: pal[Math.floor(rnd() * pal.length)] }); x += bw + 0.01; } } } break; }
+    case 'storeshelf': { const rnd = hashRnd(o.id), lv = [0.15, 0.52, 0.88, 1.23], rail = { rgb: [0.3, 0.31, 0.33] }, S = D - 0.012, pick = L => L[Math.floor(rnd() * L.length)]; // each side is one department, from its foot up
+      const dept = [['pack', 'bag', 'bag', 'bag'], ['pack', 'cup', 'cup', 'bag'], ['bottle', 'can', 'can', 'pack'], ['pack', 'bottle', 'pack', 'pack'], ['pack', 'pack', 'bag', 'cup']];
+      B(-W + 0.02, 0.08, -0.012, W - 0.02, d.h, 0.012, base); B(-W + 0.03, 0, -D + 0.05, W - 0.03, 0.1, D - 0.05, MAT.grey); for (const sx of [-1, 1]) B(sx * W - (sx > 0 ? 0.024 : 0), 0, -D, sx * W + (sx > 0 ? 0 : 0.024), d.h, D, base);
+      for (const sz of [-1, 1]) { const Q = pick(dept); lv.forEach((y, i) => { B(-W + 0.024, y - 0.02, sz > 0 ? 0.012 : -S, W - 0.024, y, sz > 0 ? S : -0.012, base); B(-W + 0.024, y - 0.036, sz > 0 ? S : -S - 0.003, W - 0.024, y - 0.001, sz > 0 ? S + 0.003 : -S, rail);
+        goodsRow(out, F, { x0: -W + 0.035, x1: W - 0.035, y, z: sz * (S + 0.003), dir: sz, dep: S - 0.012, room: (lv[i + 1] || d.h + 0.02) - y - 0.02, kinds: i ? [Q[i], Q[i], Q[i], 'pack'] : [Q[0]], rnd, big: !i, tags: true }); }); } break; }
     case 'register': { const top = d.h - 0.02, belt = { rgb: [0.03, 0.03, 0.032] }; B(-W, 0.06, -D, W, 0.86, D, base); B(-W + 0.03, 0, -D + 0.03, W - 0.03, 0.06, D - 0.04, MAT.black); B(-W - 0.015, 0.86, -D - 0.01, W + 0.015, 0.92, D + 0.015, { ...lite, rgb: [0.62, 0.63, 0.64] }); B(-W, 0.62, D, W, 0.7, D + 0.006, { rgb: [0.62, 0.08, 0.06], gloss: 1 });
       B(-W + 0.05, 0.92, -D + 0.09, 0.1, 0.945, D - 0.09, belt); for (const x of [-W + 0.05, 0.1]) mCyl(out, F, 'z', [x, 0.93, -D + 0.09], 0.016, 0.016, 2 * D - 0.18, 14, MAT.metal); B(0.16, 0.92, -0.12, 0.38, 0.93, 0.12, { rgb: [0.05, 0.06, 0.07], gloss: 1 }); B(0.2, 0.93, -0.012, 0.34, 0.932, 0.012, { emit: 3000, col: [1, 0.05, 0.03], dim: 0.05 });
       mCyl(out, F, 'y', [0.5, 0.92, -0.16], 0.08, 0.075, 0.015, 22, MAT.black); mRod(out, fp3(F, 0.5, 0.93, -0.16), fp3(F, 0.5, 1.12, -0.16), 0.03, MAT.black); { const Fm = dirFrame(fp3(F, 0.5, 1.2, -0.15), fv3(F, 0, 0.22, -1)); mBox(out, Fm, -0.17, -0.12, -0.015, 0.17, 0.12, 0.015, { ...MAT.black, rnd: 0.008, front: { emit: 6000, col: [0.35, 0.6, 1], dim: 0.05 } }); }
@@ -1805,10 +1806,10 @@ function propFaces(o) {
       B(-0.05, 0.53, D, 0.05, 0.56, D + 0.004, MAT.metal); for (const sx of [-1, 1]) B(sx * W - 0.012, 0.55, -0.09, sx * W + 0.004, 0.62, 0.09, MAT.grey); break; }
     case 'synth': { for (const sx of [-1, 1]) { mRod(out, fp3(F, sx * 0.35, 0, -0.2), fp3(F, -sx * 0.35, 0.82, 0.05), 0.035, MAT.metal); mRod(out, fp3(F, sx * 0.35, 0, 0.2), fp3(F, -sx * 0.35, 0.82, -0.05), 0.035, MAT.metal); }
       B(-W, 0.82, -D + 0.1, W, 0.9, D - 0.1, base); B(-W + 0.05, 0.9, -D + 0.2, W - 0.05, 0.92, D - 0.12, { rgb: [0.92, 0.91, 0.88] }); for (let x = -W + 0.06; x < W - 0.06; x += 0.032) B(x, 0.92, -D + 0.2, x + 0.013, 0.935, -D + 0.32, MAT.black); break; }
-    case 'cooler': { const glass = { rgb: [0.6, 0.75, 0.85], alpha: 0.12 }, pal = [[0.7, 0.05, 0.05], [0.05, 0.2, 0.6], [0.85, 0.55, 0.08], [0.08, 0.42, 0.14], [0.85, 0.85, 0.82]], fr = { ...MAT.black, gloss: 1 }, lit = { emit: 6000, dim: 0.16 }, top = d.h - 0.22;
+    case 'cooler': { const glass = { rgb: [0.6, 0.75, 0.85], alpha: 0.12 }, fr = { ...MAT.black, gloss: 1 }, lit = { emit: 6000, dim: 0.16 }, top = d.h - 0.22;
       B(-W, 0, -D, W, d.h, -D + 0.05, base); for (const x of [-1, 1]) B(Math.min(x * W, x * (W - 0.05)), 0, -D + 0.05, Math.max(x * W, x * (W - 0.05)), d.h, D - 0.05, base); B(-W + 0.05, 0, -D + 0.05, W - 0.05, 0.13, D - 0.06, base); B(-W + 0.05, top, -D + 0.05, W - 0.05, d.h, D - 0.05, base);
       B(-W, top + 0.01, D - 0.05, W, d.h, D, { ...base, front: { rgb: [0.62, 0.06, 0.05] } }); B(-W, 0, D - 0.06, W, 0.09, D - 0.02, MAT.grey); for (let i = 0; i < 9; i++) B(-W + 0.12, 0.018 + i * 0.007, D - 0.021, W - 0.12, 0.0205 + i * 0.007, D - 0.018, MAT.black);
-      const can = (x, y, z, r, h, c) => { mCyl(out, F, 'y', [x, y, z], r, r, h * 0.9, 12, { rgb: c, gloss: 1 }, 1); mCyl(out, F, 'y', [x, y + h * 0.9, z], r, r * 0.8, h * 0.1, 12, MAT.metal, 2); }; for (let r = 0; r < 5; r++) { const y = 0.14 + r * 0.325; if (r) B(-W + 0.05, y - 0.012, -D + 0.05, W - 0.05, y, D - 0.1, { rgb: [0.82, 0.83, 0.84] }); for (let c = 0; c < 11; c++) { const x = -W + 0.105 + c * (2 * W - 0.21) / 10, m = pal[(r * 2 + (c >> 1)) % 5], h = r % 2 ? 0.15 : 0.22; for (const z of [D - 0.15, D - 0.25]) { can(x, y, z, 0.034, h, m); if (!(r % 2)) mCyl(out, F, 'y', [x, y + h, z], 0.012, 0.012, 0.025, 10, { rgb: [0.85, 0.85, 0.85] }); } } }
+      { const rnd = hashRnd(o.id); for (let r = 0; r < 5; r++) { const y = 0.14 + r * 0.325; if (r) B(-W + 0.05, y - 0.012, -D + 0.05, W - 0.05, y, D - 0.1, { rgb: [0.82, 0.83, 0.84] }); for (const x0 of [-W + 0.07, 0.02]) goodsRow(out, F, { x0, x1: x0 + W - 0.09, y, z: D - 0.105, dir: 1, dep: 0.3, room: 0.3, kinds: [r % 2 ? 'can' : 'bottle'], rnd, tags: r > 0 }); } }
       for (const x of [-W + 0.055, W - 0.067, -0.006]) B(x, 0.14, D - 0.095, x + 0.012, top - 0.02, D - 0.085, lit);
       for (const x0 of [-W + 0.005, 0.004]) { const x1 = x0 + W - 0.009, y0 = 0.1, y1 = top; for (const [a, b, c, e] of [[x0, y0, x0 + 0.03, y1], [x1 - 0.03, y0, x1, y1], [x0 + 0.03, y0, x1 - 0.03, y0 + 0.035], [x0 + 0.03, y1 - 0.035, x1 - 0.03, y1]]) B(a, b, D - 0.055, c, e, D - 0.02, fr); mQuad(out, [fp3(F, x0 + 0.03, y0 + 0.035, D - 0.036), fp3(F, x1 - 0.03, y0 + 0.035, D - 0.036), fp3(F, x1 - 0.03, y1 - 0.035, D - 0.036), fp3(F, x0 + 0.03, y1 - 0.035, D - 0.036)], glass); }
       for (const x of [-0.035, 0.035]) mRod(out, fp3(F, x, 0.85, D + 0.005), fp3(F, x, 1.25, D + 0.005), 0.018, MAT.metal); break; }
@@ -5197,7 +5198,7 @@ document.addEventListener('pointerdown', e => { if (!$('#appMenu').hidden && !e.
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#appMenu').hidden) { e.stopPropagation(); appMenu(false); $('#appMenuBtn').focus(); } }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#xMenu').hidden) { e.stopPropagation(); xMenu(false); $('#exportBtn').focus(); } }, true); // Esc closes the export menu before the panel
 $('#csvBtn').onclick = () => saveCsv();
-$('#printBtn').onclick = async () => { if (view !== 'board') setView('board'); openPane(null); const pics = [...document.querySelectorAll('#board .bpic')];
+$('#printBtn').onclick = async () => { if (view !== 'board') setView('board'); openPane(null); await draftReady(); const pics = [...document.querySelectorAll('#board .bpic')];
   for (const b of pics) { const im = b.querySelector('img') || b.appendChild(new Image()); im.alt = ''; im.src = paperPic(state.shots[boardIdx(b.closest('.brow'))]); await im.decode().catch(() => {}); } // one at a time, so a long board does not freeze the screen
   setTimeout(() => window.print(), 100); };
 
@@ -5414,7 +5415,7 @@ function syncAi() {
   $('#aiTip').textContent = aiKind === 'img' ? '참고 프레임과 함께 쓰세요' : '참고 프레임을 시작 이미지로';
 }
 // the planned frame as a PNG: the composition reference to attach next to the prompt
-async function aiFrame() {
+async function aiFrame() { await draftReady();
   const s = state.shots[aiSel], asp = aspectV(), W = asp >= 1 ? 1600 : Math.round(1600 * asp), H = Math.round(W / asp), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); renderShot(ctx, W, H, s, { labels: false, move: false, lit: true, blur: state.blur, slot: 'ref' });
   const blob = await new Promise(r => cv.toBlob(r, 'image/png')), name = `${(state.title || 'PREVIO').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 40)}_S${String(aiSel + 1).padStart(2, '0')}.png`;
@@ -5523,7 +5524,7 @@ async function exportSetupMap() { kfReset(); if (play) stopPlay(); await draftRe
   printDoc('print-map'); }
 
 function syncTech() { const t = $('#techTbl'); if (t) t.innerHTML = canon(() => techTable(cur())); }
-function exportTech() { kfReset(); if (play) stopPlay();
+async function exportTech() { kfReset(); if (play) stopPlay(); await draftReady();
   $('#techPrint').innerHTML = docHead('테크비즈 시트', '<br>거리와 높이는 미터, 높이는 바닥에서 렌즈 중심까지') + state.shots.map((s, i) => `<section><h2><b>S${String(i + 1).padStart(2, '0')}</b>${autoSize(s, optics(s)) || '-'} · ${moveName(s)}${s.action ? ` · ${esc(s.action)}` : ''}</h2><img alt="" src="${paperPic(s, 420, 2)}"><table>${techTable(s)}</table></section>`).join('');
   printDoc('print-tech'); }
 $('#techPrintBtn').onclick = exportTech; $('#techMenuBtn').onclick = () => { xMenu(false); exportTech(); };

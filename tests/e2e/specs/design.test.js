@@ -99,3 +99,10 @@ test('disabled text in Astryx parts reads at 3:1 or more', { timeout: 180_000 },
   const c = await p.evaluate(() => { const host = document.querySelector('.ax-host'), probe = document.createElement('i'); probe.style.color = 'var(--color-text-disabled)'; host.append(probe); const v = getComputedStyle(probe).color; probe.remove(); return v; });
   assert.equal(c, 'rgb(139, 142, 148)'); // #8B8E94 on #151618 ≈ 5.7:1
 });
+
+test('a button in a panel looks like one: no plate goes missing on any tab, the empty lists included', { timeout: 180_000 }, async () => {
+  for (const o of [{ device: 'iPhone 13' }, { viewport: { width: 1440, height: 900 } }]) { const { b, p, errs } = await open(o); after(() => b.close()); await blank(p, true);
+    const r = await p.evaluate(async () => { glDraw = () => {}; const bad = [], n = []; for (const t of document.querySelectorAll('#drawer .pane .ptab[data-tab]')) { const a = t.closest('.pane').dataset.pane || t.closest('.pane').id.replace('pane-', ''); openPane(a); paneTab(a, t.dataset.tab); await new Promise(r => setTimeout(r, 130));
+      document.querySelectorAll('#drawer .astryx-button').forEach(e => { if (!/primary|secondary/.test(e.dataset.variant || '') || !e.checkVisibility() || e.getBoundingClientRect().width < 3) return; n.push(1); const c = getComputedStyle(e); if (/^rgba\(0, 0, 0, 0\)$/.test(c.backgroundColor) && c.backgroundImage === 'none') bad.push([a, t.dataset.tab, e.textContent.trim() || e.getAttribute('aria-label')].join(' ')); }); } return { bad: [...new Set(bad)], n: n.length, empty: !!document.querySelector('#propList .empty') }; });
+    assert.deepEqual(r.bad, []); assert.ok(r.n > 4, 'buttons were looked at: ' + r.n); assert.ok(r.empty, 'the empty list was among them'); assert.deepEqual(errs, []); await b.close(); }
+});
