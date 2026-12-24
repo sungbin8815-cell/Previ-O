@@ -25,12 +25,13 @@ test('three views: 3D left at full height, top right, camera bottom right', { ti
   // full playback keeps the layout and lights the red frame only while it plays
   await p.evaluate(() => { $('#addBtn').click(); }); await p.waitForTimeout(300);
   await p.keyboard.press('p'); await p.waitForTimeout(500);
-  r.play = await p.evaluate(() => ({ anim: $('#app').classList.contains('anim'), vp: vpLay, border: getComputedStyle($('#view')).boxShadow.slice(0, 40) }));
+  const line = () => p.evaluate(() => { const c = getComputedStyle($('#view')); return c.outlineStyle === 'none' ? '' : c.outlineColor + ' ' + c.outlineWidth; });
+  r.play = { ...await p.evaluate(() => ({ anim: $('#app').classList.contains('anim'), vp: vpLay })), border: await line() };
   await p.keyboard.press('p'); await p.waitForTimeout(400);
-  r.after = await p.evaluate(() => ({ anim: $('#app').classList.contains('anim'), border: getComputedStyle($('#view')).boxShadow.slice(0, 40) }));
+  r.after = { anim: await p.evaluate(() => $('#app').classList.contains('anim')), border: await line() };
   r.f6 = []; for (let i = 0; i < 4; i++) { await p.keyboard.press('F6'); r.f6.push(await p.evaluate(() => { const z = document.activeElement.closest('.bar, #stage, #drawer, .shots'); return z ? (z.id || z.className.split(' ')[0]) : ''; })); }
-  assert.equal(r.play.anim, true); assert.equal(r.play.vp, '3'); assert.ok(r.play.border.startsWith('rgb(229, 72, 58)'));
-  assert.equal(r.after.anim, false); assert.ok(r.f6.includes('stage') && r.f6.includes('shots'), r.f6.join()); assert.deepEqual(errs, []);
+  assert.equal(r.play.anim, true); assert.equal(r.play.vp, '3'); assert.equal(r.play.border, 'rgb(229, 72, 58) 2px');
+  assert.equal(r.after.anim, false); assert.equal(r.after.border, '', 'and only while it plays'); assert.ok(r.f6.includes('stage') && r.f6.includes('shots'), r.f6.join()); assert.deepEqual(errs, []);
   await p.screenshot({ path: path.join(OUT, 'vp-three.png') });
 });
 
@@ -254,4 +255,10 @@ test('the hidden PiP is not drawn while a camera pane is on screen', { timeout: 
   const { p } = await three();
   const n = await p.evaluate(async () => { const cv = $('#pip'); cv.width = 7; cv.height = 7; renderAll(); await new Promise(r => setTimeout(r, 400)); return cv.width; });
   assert.equal(n, 7);
+});
+
+test('the compass and its N lie clear of the view switch: one view on a computer, and a phone', { timeout: 180_000 }, async () => {
+  for (const opts of [{ viewport: { width: 1280, height: 800 } }, { device: 'iPhone 13' }]) { const { b, p, errs } = await open(opts); after(() => b.close()); await blank(p, true); await hideCoach(p); await p.evaluate(() => { if (vpRoom()) setVp('1'); }); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => ({ sw: Math.max(...[...document.querySelectorAll('.ov-tl .astryx-segmented-control-item')].map(e => e.getBoundingClientRect().bottom)) - $('#world').getBoundingClientRect().top, n: COMPASS.y - 27 - 6 }));
+    assert.ok(r.sw > 20 && r.n >= r.sw + 2, JSON.stringify([opts, r])); assert.deepEqual(errs, []); }
 });

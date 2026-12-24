@@ -807,17 +807,17 @@ function syncShotPick() { const s = cur(); if (!s) return; let sz = null, an = n
 
 /* the shot in one row under the camera picture: who (aims and focuses), how big, which lens, what angle. The right panel holds the
    same choices with more; this row is for making shot after shot without crossing the screen. Computers only. */
-const QB_F = [24, 35, 50, 85], QB_ANG = ['EYE', 'HIGH', 'LOW'], QB_SIZE = ['WS', 'FS', 'MLS', 'MS', 'MCU', 'CU']; // the usual few; the panel has every lens and angle
+const QB_F = [24, 35, 50, 85], QB_ANG = ['EYE', 'HIGH', 'LOW'], QB_SIZE = ['WS', 'FS', 'MLS', 'MS', 'MCU', 'CU'], QB_EASY = ['WS', 'FS', 'MLS', 'MS', 'CU']; // the usual few; the panel has every lens and angle. 간편: fewer, and in words
 function quickLenses() { const out = []; for (const f of QB_F) { const g = roundF(kitF(f)); if (!out.some(x => Math.abs(Math.log(x / g)) < 0.08)) out.push(g); } return out; }
 // the camera pane's title bar names the rig the shot is on; pressing it opens 장비 beside it (no trip to the far rail)
 function syncRigTag() { const b = document.querySelector('.vpopt [data-vrig]'); if (!b) return; let n = ''; try { const s = cur(), ev = shotRig(s); n = ev.r.name + (!s.rig || s.rig === 'auto' ? ' · 자동' : ''); } catch (e) {} const t = '장비 · ' + n; if (b.textContent !== t) b.textContent = t; b.setAttribute('aria-pressed', pane === 'rig'); }
 function syncQuick(s, sz, an) { syncRigTag(); const el = $('#quickBar'); if (!el) return; const show = !small() && !$('#vf').hidden && view === 'edit' && pane !== 'cam'; /* the camera panel has the full picker, one at a time */ if (el.hidden === show) { el.hidden = !show; vsz = null; requestAnimationFrame(() => renderAll()); } if (!show) return;
-  const who = subjKeys(s), lens = quickLenses(), sig = who.join() + '|' + lens.join();
+  const who = subjKeys(s), lens = quickLenses(), easy = !isPro(), sig = easy + '|' + who.join() + '|' + lens.join();
   if (el.dataset.sig !== sig) { el.dataset.sig = sig; vsz = null; const g = (n, h) => `<span class="qg" data-radio="button" aria-label="${n}">${h}</span>`;
     el.innerHTML = g('인물', who.map(k => `<button type="button" data-qaim="${k}" aria-pressed="false" title="${esc(castOf(k).name || k)} 바라보고 초점 맞추기">${k}</button>`).join(''))
-      + g('샷 크기', QB_SIZE.map(k => `<button type="button" data-qsize="${k}" aria-pressed="false" title="${SIZES[k].ko}">${k}</button>`).join(''))
+      + g('샷 크기', (easy ? QB_EASY : QB_SIZE).map(k => `<button type="button" data-qsize="${k}" aria-pressed="false"${easy ? '' : ` title="${SIZES[k].ko}"`}>${easy ? SIZES[k].ko : k}</button>`).join(''))
       + g('렌즈', lens.map(f => `<button type="button" data-qf="${f}" aria-pressed="false" title="${fmt(f, f < 10 ? 1 : 0)}mm">${fmt(f, f < 10 ? 1 : 0)}</button>`).join(''))
-      + g('앵글', SHOT_ANGLES.filter(([k]) => QB_ANG.includes(k)).map(([k, n]) => `<button type="button" data-qangle="${k}" aria-pressed="false" title="${n}">${n.replace('아이 레벨', '아이')}</button>`).join('')); }
+      + (easy ? '' : g('앵글', SHOT_ANGLES.filter(([k]) => QB_ANG.includes(k)).map(([k, n]) => `<button type="button" data-qangle="${k}" aria-pressed="false" title="${n}">${n.replace('아이 레벨', '아이')}</button>`).join(''))); }
   const ak = afKey(s); el.querySelectorAll('button').forEach(b => { const d = b.dataset;
     b.setAttribute('aria-pressed', d.qaim ? d.qaim === ak : d.qsize ? d.qsize === sz : d.qf ? Math.abs(+d.qf - s.f) < 0.05 : !!an && d.qangle === an.k); }); }
 function labOf(r, g, b) { const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }, R = lin(r), G = lin(g), Bb = lin(b);
@@ -3214,7 +3214,7 @@ function sizeWorld() {
 let worldRaf = 0;
 // On a device that cannot keep up, the picture is drawn a little coarser (and the camera's gear without a shadow) while it moves, and whole again the moment it rests.
 // What counts is the time from one redraw to the next, the middle one of the last five, so a finger that stops for a moment does not count; under 42 ms nothing changes at all.
-const PACE = { k: 1, steps: [1, 0.7, 0.5], gaps: [], last: -1e9, end: -1e9, who: '', up: 0, rough: false, rest: 0 };
+const PACE = { k: 1, steps: [1, 0.7, 0.5], gaps: [], last: -1e9, end: -1e9, who: '', up: 0, rough: false, rest: 0, coarse: {} }; // coarse: which pictures were last drawn coarse
 function paceTick(who, t = performance.now()) {
   const d = t - PACE.last, on = d < 400 || t - PACE.end < 250, g = PACE.gaps, i = PACE.steps.indexOf(PACE.k); // on: this redraw follows another one
   if (who === 'mon' && PACE.who === 'world' && on) return; // both drawn in one go: one redraw
@@ -3224,7 +3224,7 @@ function paceTick(who, t = performance.now()) {
   PACE.rough = PACE.k < 1 && on && $('#fp').hidden; // focus practice is judged by eye: always whole
 }
 function paceEnd() { PACE.end = performance.now(); clearTimeout(PACE.rest); if (PACE.rough) PACE.rest = setTimeout(paceRest, 160); }
-function paceRest() { PACE.rough = false; PACE.last = PACE.end = -1e9; if (view !== 'edit') return; flushWorld(); drawPassive(true); drawMonitor(); if (!$('#pip').hidden) drawPip(); }
+function paceRest() { const c = PACE.coarse; PACE.rough = false; PACE.last = PACE.end = -1e9; if (view !== 'edit') return; if (c.world) flushWorld(); drawPassive(); if (c.mon) drawMonitor(); if (c.pip && !$('#pip').hidden) drawPip(); } // only what was drawn coarse is drawn again
 const paceK = (sc, dpr) => PACE.rough ? Math.max(sc * PACE.k, Math.min(sc, 1 / dpr)) : sc; // never under one point of the screen's own measure
 function renderWorld() { if (!worldV) return drawWorld(); if (!worldRaf) worldRaf = requestAnimationFrame(() => { worldRaf = 0; drawWorld(); w2Soon(); }); }
 function w2Soon() { if (!vp3() || w2T) return; w2T = setTimeout(() => { w2T = 0; drawPassive(); }, 100); }
@@ -3236,7 +3236,7 @@ function vpSceneKey() { try { return JSON.stringify([state.sel, cur(), state.set
 function drawPassive(force) { if (!vp3()) return; const sk = vpSceneKey();
   VP.panes.forEach((q, i) => { if (i === VP.act || q.view === 'cam' || !q.el || q.el.hidden) return; const cv = q.el.querySelector('canvas'); if (!cv || !cv.parentElement.clientWidth) return;
     const pw = cv.parentElement.clientWidth, ph = cv.parentElement.clientHeight; if (!q.v[q.view]) q.v[q.view] = vpDefaultView(q.view, { W: pw, H: ph });
-    const key = [sk, q.view, JSON.stringify(q.v[q.view]), pw, ph, q.grid, devicePixelRatio].join('|'); if (!force && q.key === key) return; q.key = key;
+    const key = [sk, q.view, JSON.stringify(q.v[q.view]), pw, ph, q.grid, devicePixelRatio].join('|'); if (!force && q.key === key && (PACE.rough || !q.coarse)) return; q.key = key; q.coarse = PACE.rough;
     const save = { v: { ...viewer }, wsz, worldV, worldHandles, gizmoSpot, gridInfo, mode, camSel, selObj, grid: showGrid, hits: setupHits }; window.__vpDraws = (window.__vpDraws || 0) + 1;
     try { worldCv = cv; w2sz = sizeWorld(); wsz = w2sz;
       mode = q.view; camSel = false; selObj = null; showGrid = q.grid; Object.assign(viewer, q.v[q.view]); drawWorld(); }
@@ -3246,7 +3246,7 @@ function flushWorld() { if (worldRaf) { cancelAnimationFrame(worldRaf); worldRaf
 function drawWorld() {
   if (mode === 'mon') return;
   if (!worldCv && multi() && $('#worldwrap').hidden) return; // three views with another pane maximized: nothing on screen to draw
-  if (!worldCv) paceTick('world');
+  if (!worldCv) { paceTick('world'); PACE.coarse.world = PACE.rough; }
   if (!wsz) wsz = sizeWorld();
   const { W, H, dpr } = wsz, ctx = (worldCv || $('#world')).getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3376,7 +3376,7 @@ function drawLights(ctx, toC, scr, s, L) {
   });
 }
 function drawHeatLegend(ctx) {
-  const up = phone.matches, x = up ? 20 : 70, y = up ? 132 : 82; ctx.save(); ctx.fillStyle = C.sheet; ctx.globalAlpha = 0.88; ctx.fillRect(x - 8, y - 16, 176, 40); ctx.globalAlpha = 1; // right of the compass; on a phone under it, clear of the small picture
+  const up = phone.matches, x = up ? 20 : 70, y = COMPASS.y + (up ? 50 : 0); ctx.save(); ctx.fillStyle = C.sheet; ctx.globalAlpha = 0.88; ctx.fillRect(x - 8, y - 16, 176, 40); ctx.globalAlpha = 1; // right of the compass; on a phone under it, clear of the small picture
   for (let i = 0; i < 140; i++) { ctx.fillStyle = heatCol(Math.pow(10, i / 140 * 4)); ctx.fillRect(x + i, y, 1.2, 8); }
   ctx.fillStyle = C.ink; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText('바닥 조도 (lux)', x, y - 4);
   ctx.textBaseline = 'top'; [[0, '1'], [35, '10'], [70, '100'], [105, '1k'], [136, '10k']].forEach(([o, t]) => ctx.fillText(t, x + o, y + 10)); ctx.restore();
@@ -3696,7 +3696,7 @@ const sunRing = V => { const { P, D } = rayAt({ x: V.W / 2, y: V.cy * (1 + 0.2 *
 // the hour whose place on that way lies nearest to a point of the picture, not far from the hour it is
 function sunHourAt(V, m, sn) { const { T, R } = sunRing(V); let best = null, bd = 1e9;
   for (let h = Math.max(4, sn.hour - 2); h <= Math.min(21, sn.hour + 2); h += 0.05) { const w = add(T, sunDirAt(sn, h), R); if (dot(sub3(w, V.P), V.f) < 0.2) continue; const q = projW(V, w), d = Math.hypot(q.x - m.x, q.y - m.y); if (d < bd) { bd = d; best = h; } } return best; }
-const COMPASS = { x: 34, y: 82, r: 33 };
+const COMPASS = { x: 34, y: 90, r: 33 }; // its N stays clear of the view switch above
 // what there is of the sun to see: on = the light is what is being worked on, day = its way over the day. The compass steps back for that ring (it has its own directions) and for a lesson's plate
 function sunSeen() { const sn = state.set.sun, cl = document.documentElement.classList, sel = !!selObj && selObj.id === 'SUN', on = pane === 'light' || sel, day = sn.on && (sel || paneOn('light', 'sky')); return { sel, on, day, compass: !(day || cl.contains('simple') && !on || cl.contains('tut') && !sn.on) }; }
 function drawSunAndCompass(ctx, toC, scr) {
@@ -4057,7 +4057,7 @@ function sizeView() {
 let vsz = null, hudForms = null, hudTight = false;
 function drawMonitor() {
   if (mode !== 'mon' && !multi()) return;
-  paceTick('mon'); if (!vsz) vsz = sizeView();
+  paceTick('mon'); PACE.coarse.mon = PACE.rough; if (!vsz) vsz = sizeView();
   const ctx = $('#view').getContext('2d'); ctx.setTransform(vsz.dpr, 0, 0, vsz.dpr, 0, 0);
   const s = cur(), V = renderShot(ctx, vsz.W, vsz.H, s, { af: true, labels: !axisOf().show, thirds: showThirds, guideFlip, blur: state.blur, lensGrid: showLensGrid, lit: state.lit !== false, fc: showFC, slot: 'mon' }), o = V.o;
   const sz = autoSize(s, o), an = autoAngle(s), n = String(state.sel + 1).padStart(2, '0');
@@ -4123,7 +4123,7 @@ function drawPip() {
   if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
   $('#camBar').style.maxWidth = Math.max(120, st.clientWidth - W - 34) + 'px';
   const ctx = cv.getContext('2d'), s = cur(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  renderShot(ctx, W, H, s, { labels: false, move: false, lit: state.lit !== false, blur: state.blur, slot: 'pip' });
+  PACE.coarse.pip = PACE.rough; renderShot(ctx, W, H, s, { labels: false, move: false, lit: state.lit !== false, blur: state.blur, slot: 'pip' });
   if (document.documentElement.classList.contains('lite')) { const g = ctx.createLinearGradient(0, H - 34, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.72)'); ctx.fillStyle = g; ctx.fillRect(0, H - 34, W, 34); ctx.fillStyle = '#fff'; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('찍히는 화면', 8, H - 11); }
   cv.classList.toggle('bad', optics(s).tooClose);
 }
@@ -4807,7 +4807,7 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
   // DOF bar on a log distance scale 0.3m – 100m
   const lx = d => clamp(Math.log(d / 0.3) / Math.log(100 / 0.3), 0, 1) * 100;
   putHTML($('#dofbar'), `<div class="zone" style="left:${lx(o.near)}%;right:${100 - lx(isFinite(o.far) ? o.far : 1e4)}%"></div><div class="fp" style="left:calc(${lx(o.fd)}% - 1px)"></div>` +
-    [0.5, 1, 2, 5, 10, 30].map(d => `<span class="lab" style="left:calc(${lx(d)}% + 2px)">${d}m</span>`).join(''));
+    [0.5, 1, 2, 5, 10, 30].map(d => `<span class="lab" style="left:${lx(d)}%">${d}m</span>`).join(''));
   // the camera distance per focal length at the same subject size
   const cp = compression(s, o);
   $('#cmpOut').textContent = `${autoSize(s, o) || '현재'} 기준`;
@@ -5039,7 +5039,7 @@ function buildBoard() {
   const asp = aspectV(); boardW = $('#board').clientWidth; $('#boardTitle').textContent = state.title || '제목 없는 씬'; $('#boardMeta').textContent = isPro() ? $('#sceneMeta').dataset.full : `${state.shots.length}컷 · 총 ${mmss(state.shots.reduce((a, s) => a + s.dur, 0))}`;
   document.querySelectorAll('#bKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (aiKind === 'vid' ? 'vid' : 'img')));
   $('#board').style.setProperty('--pc', asp < 0.8 ? 5 : asp < 1.5 ? 4 : 3); // frames in a row on paper: two rows fit an A4 page
-  $('#board').innerHTML = state.shots.map((s, i) => boardRow(s, i)).join('') + '<button class="btn bnew" id="bAdd" type="button">' + (isPro() ? '＋ 샷 추가' : '＋ 다음 컷') + '</button>';
+  $('#board').innerHTML = state.shots.map((s, i) => boardRow(s, i)).join('') + '<button class="btn bnew" id="bAdd" type="button">' + (liteOn() ? '＋ 다음 컷' : '＋ 샷 추가') + '</button>';
   $('#board').querySelectorAll('textarea[data-bf]').forEach(boardFit);
   // pictures are drawn as their rows come into view (a long board opens at once) and reused while the shot and set are unchanged
   if (boardIO) boardIO.disconnect();
@@ -5369,11 +5369,15 @@ function syncOrder() {
   const box = $('#orderList'); if (!box) return;
   const { groups, of } = canon(() => setupGroups()), rows = state.shots.map((s, i) => ({ s, i })).sort((a, b) => (a.s.order || 0) - (b.s.order || 0));
   box.innerHTML = rows.map(({ s, i }, r) => { const col = SETUP_COL[of[s.id] % SETUP_COL.length], o = optics(s);
-    return `<div class="orow${s.id === cur().id ? ' on' : ''}" data-id="${s.id}"><span class="ogrip" aria-hidden="true">⋮⋮</span><b class="onum">${r + 1}</b><span>S${String(i + 1).padStart(2, '0')}</span><span class="omuted">${autoSize(s, o) || '—'} · ${fmt(s.f, s.f < 20 ? 1 : 0)}mm</span><i class="otag" style="--c:${col}">${setupName(of[s.id])}</i></div>`; }).join('');
-  $('#orderSum').textContent = `${groups.length}개 셋업`;
-  if (window.Sortable && !orderSortable) orderSortable = Sortable.create(box, { animation: 150, handle: '.ogrip', onEnd() {
-    [...box.querySelectorAll('.orow')].forEach((el, n) => { state.shots.find(s => s.id === el.dataset.id).order = n + 1; }); changed(true, true); } });
+    const n = `S${String(i + 1).padStart(2, '0')}`, z = autoSize(s, o), on = s.id === cur().id;
+    return `<div class="orow${on ? ' on' : ''}" data-id="${s.id}"><button type="button" class="ogrip" title="끌어서 순서 바꾸기" aria-label="${n} 촬영 순서 ${r + 1}번, 위아래 화살표로 옮기기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg></button><button type="button" class="ogo"${on ? ' aria-current="true"' : ''}><b class="onum">${r + 1}</b><span>${n}</span><span class="omuted">${z ? z + ' · ' : ''}${fmt(s.f, s.f < 20 ? 1 : 0)}mm</span><i class="otag" style="--c:${col}">${setupName(of[s.id])}</i></button></div>`; }).join('');
+  $('#orderSum').textContent = `셋업 ${groups.length}개`;
+  if (window.Sortable && !orderSortable) orderSortable = Sortable.create(box, { animation: 150, handle: '.ogrip', onEnd: orderKeep });
 }
+function orderKeep() { document.querySelectorAll('#orderList .orow').forEach((el, n) => { state.shots.find(s => s.id === el.dataset.id).order = n + 1; }); changed(true, true); }
+// the same without dragging: ↑ and ↓ on the handle
+$('#orderList').addEventListener('keydown', e => { const r = e.target.closest('.ogrip') && e.target.closest('.orow'), up = e.key === 'ArrowUp'; if (!r || !up && e.key !== 'ArrowDown') return; e.preventDefault(); e.stopPropagation();
+  const to = up ? r.previousElementSibling : r.nextElementSibling; if (!to) return; const id = r.dataset.id; if (up) to.before(r); else to.after(r); orderKeep(); const g = $(`#orderList .orow[data-id="${CSS.escape(id)}"] .ogrip`); if (g) g.focus(); });
 $('#orderList').addEventListener('click', e => { const r = e.target.closest('.orow'); if (r && !e.target.closest('.ogrip')) select(state.shots.findIndex(s => s.id === r.dataset.id)); });
 $('#orderAuto').onclick = () => { suggestOrder(); changed(true, true); toast('방향이 같은 샷끼리 묶어 촬영 순서를 정했어요'); };
 $('#orderMap').onclick = () => exportSetupMap();

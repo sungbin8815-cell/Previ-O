@@ -338,10 +338,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
 .ticks button{font-size:var(--fs-1);}
 .ticks button:hover{border-color:var(--on)}
 .ticks button[aria-pressed="true"]{border-color:var(--on);}
-.dofbar{position:relative;height:24px;background:var(--raise);border:1px solid var(--line2);border-radius:var(--r-2);overflow:hidden}
-.dofbar .zone{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--on) 26%,transparent)}
-.dofbar .fp{position:absolute;top:0;bottom:0;width:2px;background:var(--on)}
-.dofbar .lab{position:absolute;bottom:2px;font-family:var(--f-mono);font-size:var(--fs-1);color:var(--muted)}
+/* what is sharp, on a line of distances: the band is the depth of field, the mark the focus */
+.dofbar{position:relative;height:32px;overflow:hidden;background:linear-gradient(var(--line-strong),var(--line-strong)) 0 8px/100% 1px no-repeat}
+.dofbar .zone{position:absolute;top:6px;height:5px;min-width:3px;background:var(--on);opacity:.45}
+.dofbar .fp{position:absolute;top:2px;height:13px;width:2px;background:var(--on)}
+.dofbar .lab{position:absolute;top:8px;padding-top:7px;transform:translateX(-50%);font:500 12px/16px var(--f-num);color:var(--muted);white-space:nowrap} .dofbar .lab::before{content:"";position:absolute;left:50%;top:0;width:1px;height:5px;background:var(--line-strong)}
 .checks{display:flex;flex-direction:column;gap:8px;font-size:var(--fs-2)}
 .checks label{display:flex;gap:8px;align-items:flex-start;color:var(--ink2)}
 .checks input{accent-color:var(--on);margin-top:4px}
@@ -529,7 +530,7 @@ input[type=range].hue{background:linear-gradient(90deg,#f00,#ff0 17%,#0f0 33%,#0
 /* older browsers without color-mix(): solid panels instead of tinted glass */
 @supports not (background:color-mix(in srgb,red 50%,blue)){
   .glass,.bhead{background:var(--sheet)} .modal{background:rgba(5,7,10,.72)}
-  .btn.primary,.modeseg button[aria-pressed="true"]{box-shadow:none} .card[aria-current="true"]{box-shadow:0 0 0 2px var(--on)} .dofbar .zone{background:var(--on);opacity:.3}
+  .btn.primary,.modeseg button[aria-pressed="true"]{box-shadow:none} .card[aria-current="true"]{box-shadow:0 0 0 2px var(--on)}
 }
 .ptab.editing .objlist{display:none}
 /* upright phones: the prompt sheet stacks — title and close on top, the two switches below, the tip above the buttons */
@@ -563,10 +564,14 @@ textarea#aiText{font-size:var(--fs-1)!important}
   .ov-tc{top:0;right:0;left:auto;transform:none;max-width:none} #kfBar #kfSeg button,#playBtn{height:44px;min-height:44px} .ov-tc .kfhud{order:-1;padding:0 0 0 12px;max-width:112px}
   html.startlist .ov-tc{top:48px} html:not(.lite) .ov-tc{top:44px} html:not(.lite).startlist .ov-tc{top:88px} html:not(.lite) .stage[data-mode="mon"] .ov-tc{top:0;right:44px}
 }
-.orderlist{display:flex;flex-direction:column;gap:4px;max-height:150px;overflow-y:auto;overscroll-behavior:contain}
-.orow{display:flex;align-items:center;gap:8px;padding:4px 8px;border:1px solid var(--line);border-radius:var(--r-3);background:var(--raise);font-size:var(--fs-2);cursor:pointer;min-height:30px}
-.orow.on{border-color:var(--on)} .ogrip{cursor:grab;color:var(--muted);touch-action:none;padding:4px 4px} .onum{font-family:var(--f-mono);min-width:16px}
-.omuted{color:var(--muted);font-family:var(--f-mono);font-size:var(--fs-1);flex:1} .otag{font-style:normal;font-size:var(--fs-1);font-weight:700;color:var(--c);border:1px solid var(--c);border-radius:var(--r-2);padding:0 4px}
+.orderlist{display:flex;flex-direction:column;max-height:320px;overflow-y:auto;overscroll-behavior:contain}
+.orow{--h:40px;display:flex;align-items:center;min-height:var(--h);border-bottom:1px solid var(--line)} .orow:last-child{border-bottom:0} .orow.on{box-shadow:inset 2px 0 0 var(--on)}
+.ogrip{flex:none;display:grid;place-items:center;width:28px;height:var(--h);padding:0;border:0;background:none;color:var(--muted);cursor:grab;touch-action:none} .ogrip svg{width:16px;height:16px;fill:currentColor}
+.ogo{flex:1;min-width:0;min-height:var(--h);display:flex;align-items:center;gap:10px;padding:0 4px;border:0;background:none;color:var(--ink);font:500 14px var(--f-body);text-align:left;cursor:pointer} .orow.on .ogo{font-weight:600;color:var(--on)}
+.onum{min-width:16px;font:600 14px var(--f-num)} .omuted{flex:1;color:var(--muted);font:500 12px var(--f-num)}
+.otag{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--f-body);color:var(--ink2)} .otag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+@media (any-pointer:coarse){ .orow{--h:44px} .ogrip{width:44px} }
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){ .orderlist{max-height:none} } /* the sheet scrolls, not a box inside it */
 #mapPrint{display:none}
 .hstep{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto} 
 .hstep button{min-width:36px;min-height:32px;border:1px solid var(--line);background:var(--raise);border-radius:var(--r-3);color:var(--ink);font-family:var(--f-mono);font-size:var(--fs-2)}
@@ -688,8 +693,8 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
 
 .questb svg path{fill:none;stroke-linejoin:round;stroke-linecap:round}
 /* ---------- 포커스 연습 ---------- */
-.fp{position:fixed;inset:0;z-index:90;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));gap:8px}
-.fp[hidden]{display:none}
+#fp{position:fixed;inset:0;z-index:90;background:var(--paper);color:var(--ink);display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));gap:8px}
+#fp[hidden]{display:none}
 .fp-top{display:flex;align-items:center;gap:12px;min-height:44px}
 .fp-top .btn{min-height:40px} .fp-tl{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px} .fp-tl span{font-size:var(--fs-2);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fp-prog{height:2px;background:rgba(255,255,255,.14);overflow:hidden} .fp-prog i{display:block;height:100%;width:0;background:var(--on)}
@@ -1582,10 +1587,11 @@ html.scouting .rothint{display:none!important}
 
 }
 /* the shot in one row under the camera picture (who · size · lens · angle) */
-#quickBar{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:4;display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;width:max-content;max-width:calc(100% - 10px)}
+#quickBar{position:absolute;left:5px;right:5px;bottom:6px;z-index:4;display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;container-type:inline-size;pointer-events:none}
+@container (max-width:494px){ #quickBar .qg:nth-child(4){display:none} } /* one row: without room for the angles they are in the camera panel alone */
 #quickBar[hidden]{display:none}
 #quickBar .qg{display:flex;gap:2px}
-#quickBar button{min-width:24px;height:28px;padding:0 5px;border:0;background:transparent;color:var(--ink2);font:500 13px var(--f-num);font-variant-numeric:tabular-nums;cursor:pointer}
+#quickBar button{pointer-events:auto;min-width:24px;height:28px;padding:0 5px;border:0;background:transparent;color:var(--ink2);font:500 13px var(--f-num);font-variant-numeric:tabular-nums;cursor:pointer}
 #quickBar button:hover{color:var(--on)}
 #quickBar button[aria-pressed="true"]{color:var(--on);font-weight:600;background:linear-gradient(var(--on),var(--on)) 50% 100%/calc(100% - 10px) 2px no-repeat}
 

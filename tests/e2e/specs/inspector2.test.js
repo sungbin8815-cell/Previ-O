@@ -202,6 +202,14 @@ test('the quick shot row under the camera picture: who, size, lens, angle in one
   assert.deepEqual(errs, []);
 });
 
+test('the quick shot row fits one line: 간편 has five sizes in words and no angles, 프로 the short names, and no angles without room for them', { timeout: 180_000 }, async () => {
+  for (const [w, three] of [[1280, false], [1440, true]]) { const { p, errs } = await start(false, { viewport: { width: w, height: 860 } }); await p.evaluate(() => { cur().B.on = true; changed(true, true); openPane('light'); }); await p.waitForTimeout(700);
+    const row = () => p.evaluate(() => { const g = [...document.querySelectorAll('#quickBar .qg')].filter(x => x.offsetWidth); return { groups: g.map(x => [...x.children].map(b => b.textContent).join(' ')), h: $('#quickBar').offsetHeight, out: g.flatMap(x => [...x.children]).some(b => { const r = b.getBoundingClientRect(), v = $('#vf').getBoundingClientRect(); return r.left < v.left || r.right > v.right; }) }; });
+    let r = await row(); assert.deepEqual(r.groups.slice(0, 2), ['A B', '와이드 풀 샷 니 샷 미디엄 클로즈업'], w + ' 간편'); assert.equal(r.groups.length, 3); assert.ok(r.h < 40 && !r.out, w + ' 간편: ' + JSON.stringify(r));
+    await p.click('#quickBar [data-qsize="CU"]'); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => autoSize(cur(), optics(cur()))), 'CU');
+    await p.evaluate(() => $('#uiModeBtn').click()); await p.waitForTimeout(900); r = await row(); assert.equal(r.groups[1], 'WS FS MLS MS MCU CU', w + ' 프로'); assert.equal(r.groups.length, three ? 4 : 3, w + ' 프로: ' + r.groups); assert.ok(r.h < 40 && !r.out, w + ' 프로: ' + JSON.stringify(r)); assert.deepEqual(errs, []); }
+});
+
 test('in three views the picked thing\'s bar sits on the tall 3D view, not on the short floor plan being worked in', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(true);
   await p.evaluate(() => { setMode('top'); startPlace('chair'); movePlace({ x: 1, z: 1 }); confirmPlace(); renderAll(); }); await p.waitForTimeout(800);
@@ -217,4 +225,29 @@ test('the camera view names the rig and opens 장비 in the camera panel', { tim
   assert.equal(await shown(p, tag), true); assert.match(await p.locator(tag).textContent(), /^장비 · /);
   await p.click(tag); await p.waitForTimeout(400); assert.deepEqual(await p.evaluate(() => [pane, paneTabSel.cam]), ['cam', 'rig']);
   assert.deepEqual(errs, []);
+});
+
+test('촬영 순서: one line a shot, the current one marked, a press opens the shot, ↑ and ↓ on its handle move it', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start();
+  await p.evaluate(() => { startSt.off = true; startSave(); startRender(); addShot(); addShot(); openPane('shot'); paneTab('shot', 'order'); }); await p.waitForTimeout(500);
+  const rows = () => p.evaluate(() => [...document.querySelectorAll('#orderList .orow')].map(r => [r.querySelector('.onum').textContent, r.querySelector('.ogo > span').textContent, r.classList.contains('on'), r.querySelector('.ogo').getAttribute('aria-current')]));
+  assert.deepEqual(await rows(), [['1', 'S01', false, null], ['2', 'S02', false, null], ['3', 'S03', true, 'true']]);
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#orderList .orow')].map(r => [getComputedStyle(r).borderLeftWidth, getComputedStyle(r.querySelector('.otag')).borderTopWidth])), [['0px', '0px'], ['0px', '0px'], ['0px', '0px']], 'no boxes');
+  await p.locator('#orderList .ogo').nth(0).click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => state.shots.indexOf(cur())), 0); assert.deepEqual((await rows()).map(r => r[2]), [true, false, false]);
+  await p.locator('#orderList .ogrip').nth(0).focus(); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(300);
+  assert.deepEqual((await rows()).map(r => r[1]), ['S02', 'S01', 'S03']); assert.equal(await p.evaluate(() => document.activeElement.className + ' ' + document.activeElement.closest('.orow').dataset.id === 'ogrip ' + state.shots[0].id), true, 'the handle stays in hand');
+  await p.keyboard.press('ArrowDown'); await p.waitForTimeout(300); assert.deepEqual((await rows()).map(r => r[1]), ['S02', 'S03', 'S01']);
+  assert.equal(await p.evaluate(() => state.shots.indexOf(cur())), 0, 'the shot in hand is still the same');
+  await p.evaluate(() => undo()); await p.waitForTimeout(300); assert.deepEqual((await rows()).map(r => r[1]), ['S02', 'S01', 'S03']);
+  assert.deepEqual(errs, []);
+});
+
+test('numbers end at the right edge of their panel; the line of the depth of field has a thin mark at the focus and leaves its numbers free', { timeout: 180_000 }, async () => {
+  for (const opts of [BIG, { device: 'iPhone 13' }]) {
+    const { p, errs } = await start(true, opts);
+    await p.evaluate(() => { startSt.off = true; startSave(); startRender(); openPane('cam'); paneTab('cam', 'shoot'); }); await p.waitForTimeout(700);
+    const ends = sel => p.evaluate(sel => { const o = document.querySelector(sel).getBoundingClientRect(), c = document.querySelector(sel).closest('.csub').getBoundingClientRect(); return Math.round(c.right - o.right); }, sel);
+    assert.ok(Math.abs(await ends('#fOut')) <= 1, 'the lens'); await p.evaluate(() => camValue('focus')); await p.waitForTimeout(500); assert.ok(Math.abs(await ends('#fdOut')) <= 1, 'the focus');
+    const d = await p.evaluate(() => { const r = e => e.getBoundingClientRect(), b = document.querySelector('#dofbar'), f = r(b.querySelector('.fp')); return { w: f.width, over: [...b.querySelectorAll('.lab')].filter(l => { const q = document.createRange(); q.selectNodeContents(l); const t = q.getBoundingClientRect(); return t.left < f.right && t.right > f.left && t.top < f.bottom && t.bottom > f.top; }).length }; });
+    assert.equal(d.w, 2); assert.equal(d.over, 0); assert.deepEqual(errs, []); }
 });
