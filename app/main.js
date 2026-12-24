@@ -3595,25 +3595,37 @@ $('#oPose').onclick = () => { litePose = !litePose; if (litePose) liteWalk = lit
 $('#oExpr').onclick = () => { liteExpr = !liteExpr; if (liteExpr) litePose = liteWalk = false; syncBars(); };
 $('#oWalk').onclick = () => { liteWalk = !liteWalk; if (liteWalk) litePose = false; syncBars(); };
 $('#oClose').onclick = () => { selObj = null; syncSet(); syncBars(); renderWorld(); };
-// the sun as a handle in the sky (drag sideways to change the time) and a compass
+// the sun as a handle, and a compass. Both belong to the light: the sun is there while the light panel is open or it is the thing chosen, so that a drag meant to turn
+// the view never moves the time of day; its whole way over the day, above a ring with the directions, while it is chosen or the time is being set. The compass stays in 프로
+const sunR = V => Math.min(0.36 * Math.min(V.W, V.cy * 2) / V.fp, 0.6) * viewer.dist, // the same part of the picture at every zoom
+  sunDirAt = (sn, h) => { const p = sunPos(sn.month, h); return { ...dirFrom((sn.north || 0) + p.az, Math.max(p.el, -4)), el: p.el }; };
+// the hour whose place on that way lies nearest to a point of the picture, not far from the hour it is
+function sunHourAt(V, m, sn) { const T = { x: viewer.tx, y: 0, z: viewer.tz }, R = sunR(V); let best = null, bd = 1e9;
+  for (let h = Math.max(4, sn.hour - 2); h <= Math.min(21, sn.hour + 2); h += 0.05) { const w = add(T, sunDirAt(sn, h), R); if (dot(sub3(w, V.P), V.f) < 0.2) continue; const q = projW(V, w), d = Math.hypot(q.x - m.x, q.y - m.y); if (d < bd) { bd = d; best = h; } } return best; }
 function drawSunAndCompass(ctx, toC, scr) {
-  const sn = state.set.sun, W = worldV.W, nDir = dirFrom(sn.north || 0, 0), T = { x: viewer.tx, y: 0, z: viewer.tz };
-  const q0 = toC(T), q1 = toC(add(T, nDir, 1)), cl = document.documentElement.classList,
-    quiet = cl.contains('simple') && pane !== 'light' && !(selObj && selObj.id === 'SUN') || cl.contains('tut') && !sn.on; // north and the sun's handle belong to the light: in 간편 they come with its panel, and a lesson's plate stays clear of them
-  if (!quiet && q0.z > 0.05 && q1.z > 0.05) { const a = scr(q0), b = scr(q1), ang = Math.atan2(b.y - a.y, b.x - a.x), cx = 34, cy = mode === 'top' ? 82 : 82;
+  const sn = state.set.sun, north = sn.north || 0, T = { x: viewer.tx, y: 0, z: viewer.tz }, cl = document.documentElement.classList, sel = !!selObj && selObj.id === 'SUN', on = pane === 'light' || sel, day = sn.on && (sel || paneOn('light', 'sky'));
+  const q0 = toC(T), q1 = toC(add(T, dirFrom(north, 0))), quiet = day || cl.contains('simple') && !on || cl.contains('tut') && !sn.on; // a lesson's plate stays clear of the compass, and the ring over the day has its own directions
+  if (!quiet && q0.z > 0.05 && q1.z > 0.05) { const a = scr(q0), b = scr(q1), ang = Math.atan2(b.y - a.y, b.x - a.x), cx = 34, cy = 82;
     ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = 'rgba(17,21,27,.55)'; ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill(); ctx.rotate(ang + Math.PI / 2);
     ctx.fillStyle = '#E5483A'; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill();
     ctx.rotate(-(ang + Math.PI / 2)); ctx.fillStyle = '#fff'; ctx.font = '700 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('N', Math.cos(ang) * 27 , Math.sin(ang) * 27); ctx.restore(); }
-  if (!sn.on || quiet) return;
-  const se = sunEnv(sn), up = se.el > 0, d = dirFrom(se.az, Math.max(se.el, -4)), Rr = clamp(viewer.dist * 0.42, 2.5, 22), Ps = add(T, d, Rr), qs = toC(Ps);
-  if (qs.z < 0.2) return; const ps = scr(qs), r = 13 * pad(), sel = selObj && selObj.id === 'SUN';
-  ctx.save(); ctx.strokeStyle = up ? 'rgba(255,200,90,.7)' : 'rgba(160,170,190,.6)'; ctx.setLineDash([4, 5]); ctx.lineWidth = 1.5; ctx.beginPath(); const qt = toC(T); if (qt.z > 0.05) { const pt = scr(qt); ctx.moveTo(pt.x, pt.y); ctx.lineTo(ps.x, ps.y); } ctx.stroke(); ctx.setLineDash([]);
-  ctx.strokeStyle = up ? '#FFC24A' : '#9AA5B8'; ctx.lineWidth = 2.2; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ctx.moveTo(ps.x + Math.cos(a) * (r + 3), ps.y + Math.sin(a) * (r + 3)); ctx.lineTo(ps.x + Math.cos(a) * (r + 8), ps.y + Math.sin(a) * (r + 8)); } ctx.stroke();
-  ctx.fillStyle = up ? '#FFC24A' : '#9AA5B8'; ctx.beginPath(); ctx.arc(ps.x, ps.y, r, 0, Math.PI * 2); ctx.fill(); if (sel) { ctx.strokeStyle = SEL; ctx.lineWidth = 2.5; ctx.stroke(); }
-  if (sel) { const t = `${hhmm(sn.hour)} · ${up ? '고도 ' + fmt(se.el, 0) + '°' : '해 짐'}`; ctx.font = '600 12px "Pretendard Variable", sans-serif'; const tw = ctx.measureText(t).width;
-  ctx.fillStyle = 'rgba(17,21,27,.7)'; ctx.fillRect(ps.x - tw / 2 - 6, ps.y + r + 10, tw + 12, 18); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, ps.x, ps.y + r + 19); } ctx.restore();
-  worldHandles.push({ t: 'sun', hit: m => Math.hypot(m.x - ps.x, m.y - ps.y) < r + 10 ? 0.5 : 99 }); }
+  if (!sn.on || !on) return;
+  const V = worldV, R = sunR(V), at = (d, k = 1) => { const q = toC(add(T, d, R * k)); return q.z < 0.2 ? null : scr(q); }, se = sunDirAt(sn, sn.hour), up = se.el > 0, ps = at(se), mid = at({ x: 0, y: 0, z: 0 }), r = 9 * pad(), warm = 'rgba(255,214,130,.95)', dark = 'rgba(12,14,18,.45)';
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '600 12px "Pretendard Variable", sans-serif';
+  const path = (n, f) => { ctx.beginPath(); let pen = false; for (let k = 0; k <= n; k++) { const p = at(f(k / n)); if (p) { if (pen) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); } pen = !!p; } }, two = (w, c) => { ctx.lineWidth = w + 2.5; ctx.strokeStyle = dark; ctx.stroke(); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); },
+    word = (t, p, c) => { ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(12,14,18,.7)'; ctx.strokeText(t, p.x, p.y); ctx.fillStyle = c; ctx.fillText(t, p.x, p.y); };
+  if (day) { path(72, t => dirFrom(t * 360, 0)); two(1, 'rgba(255,255,255,.6)');
+    [['N', 0], ['E', 90], ['S', 180], ['W', 270]].forEach(([t, a]) => { const p = at(dirFrom(north + a, 0), 1.1); if (p) word(t, p, t === 'N' ? '#FF7A6B' : '#fff'); });
+    // from sunrise to sunset: a tick for every hour, a number for every third
+    const { rise, set } = sunPos(sn.month, 12); path(60, t => sunDirAt(sn, rise + (set - rise) * t)); two(1.5, warm);
+    for (let h = Math.ceil(rise); h <= set; h++) { const d = sunDirAt(sn, h), a = at(d), b = at(d, h % 3 ? 1.025 : 1.05), c = at(d, 1.11); if (!a || !b) continue; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineWidth = 1.5; ctx.strokeStyle = warm; ctx.stroke();
+      if (h % 3 === 0 && c && !(ps && Math.hypot(ps.x - c.x, ps.y - c.y) < r + 12)) word(String(h), c, '#fff'); } }
+  if (!ps) { ctx.restore(); return; }
+  if (mid) { ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(mid.x, mid.y); ctx.lineTo(ps.x, ps.y); ctx.lineWidth = 1; ctx.strokeStyle = up ? 'rgba(255,214,130,.7)' : 'rgba(160,170,190,.6)'; ctx.stroke(); ctx.setLineDash([]); }
+  ctx.fillStyle = up ? '#FFD67E' : '#9AA5B8'; ctx.strokeStyle = dark; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(ps.x, ps.y, r, 0, Math.PI * 2); ctx.stroke(); ctx.fill(); if (sel) { ctx.strokeStyle = SEL; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ps.x, ps.y, r + 4, 0, Math.PI * 2); ctx.stroke(); }
+  if (day) { const t = `${hhmm(sn.hour)} · ${up ? '고도 ' + fmt(se.el, 0) + '°' : '해 짐'}`, tw = ctx.measureText(t).width / 2 + 6, x = clamp(ps.x, tw + 4, V.W - tw - 4), y = ps.y + r + 27 > V.cy * 2 ? ps.y - r - 27 : ps.y + r + 9; ctx.fillStyle = 'rgba(17,21,27,.78)'; ctx.fillRect(x - tw, y, tw * 2, 18); ctx.fillStyle = '#fff'; ctx.fillText(t, x, y + 9); } ctx.restore();
+  worldHandles.push({ t: 'sun', hit: m => Math.hypot(m.x - ps.x, m.y - ps.y) < r + 13 ? 0.5 : 99, off: ps }); }
 let twoMode = (() => { try { return localStorage.getItem('framecontis.two') || 'dolly'; } catch (e) { return 'dolly'; } })();
 // judged from each finger's own movement: same direction = drag, opposite with the gap changing = pinch, opposite with the gap kept = twist (ignored)
 function twoLock(g, a, b, allowPan) {
@@ -3683,7 +3695,7 @@ wcv.addEventListener('pointerdown', e => {
   else if (best && best.t === 'obj') { const q = projW(V, gripOf(findObj(best.id))); selObj = { id: best.id, kind: 'prop' }; syncSet();
     wDrag = { t: 'objmove', id: best.id, V, off: { x: p.x - q.x, y: p.y - q.y } }; } // the spot on it that was pressed stays under the pointer
   else if (best && best.t === 'objrot') wDrag = { t: 'objrot', id: best.id, V };
-  else if (best && best.t === 'sun') { selObj = { id: 'SUN', kind: 'light' }; syncSet(); wDrag = { t: 'sun', base, h0: state.set.sun.hour }; }
+  else if (best && best.t === 'sun') { selObj = { id: 'SUN', kind: 'light' }; syncSet(); wDrag = { t: 'sun', base, V, off: { x: best.off.x - p.x, y: best.off.y - p.y } }; }
   else wDrag = { t: (e.button === 2 || e.shiftKey || mode === 'top') ? 'pan' : 'orbit', base, v0: { ...viewer }, V };
   wDrag.down = base;
   wcv.classList.add('grabbing'); renderWorld();
@@ -3702,7 +3714,7 @@ wcv.addEventListener('pointermove', e => {
   if (wDrag.down && Math.hypot(e.clientX - wDrag.down.x, e.clientY - wDrag.down.y) > 5) wDrag.moved = true;
   if (wDrag.t === 'place') { if (wDrag.moved) placeRay(rayAt(p, wDrag.V)); return; }
   if (!wDrag.moved) return;
-  if (wDrag.t === 'sun') { state.set.sun.hour = +clamp(wDrag.h0 + (e.clientX - wDrag.base.x) * 0.012, 4, 21).toFixed(3); changed(false); return; }
+  if (wDrag.t === 'sun') { const h = sunHourAt(wDrag.V, { x: p.x + wDrag.off.x, y: p.y + wDrag.off.y }, state.set.sun); if (h !== null) { state.set.sun.hour = +h.toFixed(3); changed(false); } return; } // along its way
   const dx = wDrag.base ? e.clientX - wDrag.base.x : 0, dy = wDrag.base ? e.clientY - wDrag.base.y : 0;
   if (wDrag.t === 'build') { wDrag.t = mode === 'top' ? 'pan' : 'orbit'; build.hover = null; }
   if (wDrag.t === 'pull') { dragPull(wDrag, p); changed(false); return; }
