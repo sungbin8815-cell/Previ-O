@@ -525,6 +525,10 @@ function seatFor(s, k, pose, x, z, reach, all) { if (!sitsDown(pose) || castOf(k
 function sitOn(p, q, turn = 0) { p.x = +q.x.toFixed(3); p.z = +q.z.toFixed(3); p.face = +(((q.face + turn) % 360 + 360) % 360).toFixed(1); if (q.h && Math.abs(q.h - 0.46) > 0.004) p.seat = +q.h.toFixed(3); else delete p.seat; const y = yOf(q.o); if (y > 0.012) p.y = +y.toFixed(3); else delete p.y; }
 // the seat someone is on now
 function seatUnder(p) { if (!sitsDown(p.pose)) return null; const car = inCar(p.pose); for (const o of state.set.props) for (const q of seatsOf(o)) if (q.car === car && Math.hypot(q.x - p.x, q.z - p.z) < 0.15) return q; return null; }
+// someone taken hold of and dragged: onto a seat they sit down, off it they get up. Who was set sitting where there is no seat, or was posed by hand, keeps the pose
+const heldAs = (k, p) => castOf(k).who === 'dog' ? null : { pose: p.pose || 'stand', face: p.face, rig: p.rig && JSON.stringify(p.rig), on: !!seatUnder(p), up: (p.pose || 'stand') === 'stand' && !['aL', 'aR', 'lL', 'lR'].some(m => p.rig && p.rig[m]) };
+function heldOver(s, k, h, g) { if (!h) return false; const p = s[k], q = seatFor(s, k, h.up ? 'sit' : h.pose, g.x, g.z, h.up ? 0.22 : 0.35, true), pose = q ? (h.up ? 'sit' : h.pose) : h.on ? 'stand' : h.pose;
+  if (pose !== (p.pose || 'stand')) { setPose(p, pose); if (h.rig && pose === h.pose) p.rig = JSON.parse(h.rig); } if (q) sitOn(p, q); else p.face = h.face; return !!q; }
 // everyone, in every shot, who sits on a piece: they go along when it is moved, turned or made larger
 function sittersOf(o) { const S = seatsOf(o), out = []; if (S.length) for (const s of state.shots) for (const k of CAST_KEYS) { const p = s[k], e = p && s.end && s.end.actors && s.end.actors[k]; if (!p || castOf(k).who === 'dog') continue;
   for (const q of e ? [p, e] : [p]) { const pose = q.pose || p.pose; if (!sitsDown(pose)) continue; const v = S.find(v => v.car === inCar(pose) && Math.hypot(v.x - q.x, v.z - q.z) < 0.15); if (v) out.push({ o, p: q, i: v.i, turn: (q.face || 0) - v.face }); } } return out; }

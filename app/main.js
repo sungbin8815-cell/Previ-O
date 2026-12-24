@@ -1384,6 +1384,25 @@ function autoEnd(s, move) {
   if (move === 'steadi') stepTo(e.actors[k]);
   return e;
 }
+// A move goes along with its start. What of the end was never set by hand is the start's own value ('same') or what the move makes of it ('auto'); when the start is changed afterwards it is set anew, so that a dolly stays
+// that dolly under another lens and from another place, and whoever stands still in it is not pulled back to where they once stood. What was set by hand stays where it was put
+const endTied = new WeakMap(); // shot → what of its end is tied to the start, and how the end looked then
+const spotIs = (a, b) => !!a && !!b && Math.hypot(a.x - b.x, a.z - b.z) < 0.004 && Math.abs((a.y || 0) - (b.y || 0)) < 0.004, turnIs = (a, b) => Math.abs(wrap180((a || 0) - (b || 0))) < 0.06;
+function endTies(s) { const e = s.end, w = autoEnd({ ...s }, s.move), tie = (a, b) => a ? 'auto' : b ? 'same' : '', flat = c => c && { x: c.x, z: c.z }, own = spotIs(flat(w && w.cam), flat(e.cam)), T = { sig: JSON.stringify(e), who: {}, pos: tie(own, spotIs(flat(s.cam), flat(e.cam))) };
+  T.y = tie(own && Math.abs(w.cam.y - e.cam.y) < 0.004, Math.abs(s.cam.y - e.cam.y) < 0.004); for (const p of ['pan', 'tilt', 'roll']) T[p] = tie(own && turnIs(w.cam[p], e.cam[p]), turnIs(s.cam[p], e.cam[p]));
+  T.f = tie(w && Math.abs(w.f - e.f) < 0.06, Math.abs(s.f - e.f) < 0.06); T.afT = tie(w && w.afT === e.afT, s.afT === e.afT);
+  for (const [k, a] of Object.entries(e.actors || {})) { const b = s[k], v = w && w.actors[k]; if (!b) continue; const here = spotIs(a, b), face = turnIs(a.face, b.face), pose = (a.pose || 'stand') === (b.pose || 'stand') && Math.abs((a.seat || 0) - (b.seat || 0)) < 0.004, pos = tie(spotIs(a, v), here); T.who[k] = { pos, face, pose: here && pose, hand: !(pos && face && pose) }; }
+  return T; }
+function endFollow(s) { const e = s.end, T = endTied.get(s); if (!e) return; if (!T || T.sig !== JSON.stringify(e)) { endTied.set(s, endTies(s)); return; } // the end itself was changed: that stands
+  const h = endFrom(s), w = autoEnd({ ...s }, s.move) || h, of = t => t === 'auto' ? w : h;
+  if (T.pos) { e.cam.x = of(T.pos).cam.x; e.cam.z = of(T.pos).cam.z; } for (const p of ['y', 'pan', 'tilt', 'roll']) if (T[p]) e.cam[p] = of(T[p]).cam[p]; if (T.f) e.f = of(T.f).f; if (T.afT) e.afT = of(T.afT).afT;
+  for (const [k, t] of Object.entries(T.who)) { const a = e.actors[k], b = s[k], v = t.pos && of(t.pos).actors[k]; if (!a || !b) continue; if (v) { a.x = v.x; a.z = v.z; if (v.y) a.y = v.y; else delete a.y; } if (t.face) a.face = b.face; if (t.pose) { a.pose = b.pose || 'stand'; if (b.seat) a.seat = b.seat; else delete a.seat; } }
+  T.sig = JSON.stringify(e); }
+// every shot's focal lengths put on what the lens set has: `was` × k. An end that goes along with its start is left to changed()
+const lensesOf = s => [s.f, s.end && (s.end.f || s.f)];
+function fitLenses(was, k) { state.shots.forEach((s, i) => { const [f, g] = was[i] || lensesOf(s), T = endTied.get(s), fit = v => roundF(kitF(v * k)); s.f = fit(f); s.N = Math.max(s.N, maxT(KIT(), s.f)); if (s.end && g && (s === kfShot() || !(T && T.f))) s.end.f = fit(g); }); }
+// looked at whenever the panels are drawn, so that it is known before the next change. Not while the end is being edited or the move is played: then the shot's own fields hold something else
+function endsSeen() { if (play) return; const c = cur(), k = kfShot(); for (const s of state.shots) if (s.end && s !== k) { const T = endTied.get(s); if (!T || (s === c && T.sig !== JSON.stringify(s.end))) endTied.set(s, endTies(s)); } }
 // the shot at time t (0 → 1 already eased): camera along a line (round the subject for an arc), angles the short way round, focal length
 // geometric, focus target switching halfway, people walking (or running, when fast) between their marks
 function shotAt(s, t) {
@@ -3810,7 +3829,7 @@ wcv.addEventListener('pointerdown', e => {
     const ak = afKey(s), at = aimPoint(s, ak), la = at && lookAngles(s.cam, at), keepAim = la && Math.abs(wrap180(la.pan - s.cam.pan)) < 6 && Math.abs(la.tilt - s.cam.tilt) < 6 ? ak : null;
     wDrag = { t: 'camfree', base, V, y: s.cam.y, keepAim, off: h ? { x: s.cam.x - h.x, z: s.cam.z - h.z } : { x: 0, z: 0 } }; }
   else if (best && best.t === 'cam') wDrag = { t: 'camtap', base, v0: { ...viewer }, V };
-  else if (best && best.t === 'subj') { const sb = s[best.k], q = projW(V, { x: sb.x, y: footY(sb), z: sb.z }); wDrag = { t: 'subj', k: best.k, V, off: { x: p.x - q.x, y: p.y - q.y } }; }
+  else if (best && best.t === 'subj') { const sb = s[best.k], q = projW(V, { x: sb.x, y: footY(sb), z: sb.z }); wDrag = { t: 'subj', k: best.k, V, held: heldAs(best.k, sb), off: { x: p.x - q.x, y: p.y - q.y } }; }
   else if (best && best.t === 'face') wDrag = { t: 'face', k: best.k, V };
   else if (best && best.t === 'joint') { const sb = s[best.k], th = sb.face * DEG, a = projW(V, best.w), b = projW(V, { x: best.w.x + Math.cos(th) * 0.1, y: best.w.y, z: best.w.z - Math.sin(th) * 0.1 });
     posePart = best.part; poseSig = ''; wDrag = { t: 'joint', k: best.k, part: best.part, j: best.j, w0: best.w, base, V, side: Math.sign(b.x - a.x) || 1, v0: poseVals(sb, best.part) }; syncPose(); }
@@ -3860,7 +3879,7 @@ wcv.addEventListener('pointermove', e => {
   if (wDrag.t === 'objmove') dragPiece(wDrag, p);
   if (wDrag.t === 'manyrot') { const T = wDrag.turn, g = planeHit(p, wDrag.V, 0); if (g) turnTo(T, Math.round((Math.atan2(g.x - T.mid.x, g.z - T.mid.z) / DEG - T.yaw) / 15) * 15); }
   if (wDrag.t === 'objrot') { const o = findPiece(wDrag.id), g = o && planeHit(p, wDrag.V, yOf(o)); if (g) { const y0 = o.yaw || 0, a = Math.atan2(g.x - o.x, g.z - o.z) / DEG, n = Math.round(((Math.round(a / 15) * 15) + 360) % 360); if (n !== y0) { turnPiece(o, n - y0); if (placeCheck(o, o.id)) turnPiece(o, y0 - n); } } }
-  if (wDrag.t === 'subj') { const g = landAt(rayAt({ x: p.x - wDrag.off.x, y: p.y - wDrag.off.y }, wDrag.V), false, () => false), sb = s[wDrag.k], q = g && seatFor(s, wDrag.k, sb.pose, g.x, g.z, 0.35, true); if (q) sitOn(sb, q); else if (g) { sb.x = +g.x.toFixed(2); sb.z = +g.z.toFixed(2); delete sb.seat; const y = floorAt(sb.x, sb.z, g.y); if (y > 0.012) sb.y = +y.toFixed(3); else delete sb.y; } }
+  if (wDrag.t === 'subj') { const g = landAt(rayAt({ x: p.x - wDrag.off.x, y: p.y - wDrag.off.y }, wDrag.V), false, () => false), sb = s[wDrag.k]; if (g && !heldOver(s, wDrag.k, wDrag.held, g)) { sb.x = +g.x.toFixed(2); sb.z = +g.z.toFixed(2); delete sb.seat; const y = floorAt(sb.x, sb.z, g.y); if (y > 0.012) sb.y = +y.toFixed(3); else delete sb.y; } }
   if (wDrag.t === 'joint') { jointDrag(s, wDrag, p, e); changed(false); return; }
   if (wDrag.t === 'face') { const sb = s[wDrag.k], g = planeHit(p, wDrag.V, footY(sb)); if (g) { let a = (Math.atan2(g.x - sb.x, g.z - sb.z) / DEG + 360) % 360; const n = Math.round(a / 45) * 45; if (Math.abs(a - n) < 5) a = n % 360; sb.face = Math.round(a); } }
   changed(false);
@@ -3955,7 +3974,7 @@ function mvStep(t) {
   if (pad) { fw += pad.fw; rt += pad.rt; up += pad.up; } // analogue sticks add to the keys
   if (k) { const sb = s[k], vb = viewerBasis(1, 1), y = Math.atan2(vb.f.x, vb.f.z), fh = { x: Math.sin(y), z: Math.cos(y) }, rh = { x: Math.cos(y), z: -Math.sin(y) };
     const jf = joy.on ? -joy.y : fw, jr = joy.on ? joy.x : rt, mx = fh.x * jf + rh.x * jr, mz = fh.z * jf + rh.z * jr, m = Math.hypot(mx, mz);
-    if (m > 0.05) { const v = 1.4 * dt; sb.x = +(sb.x + mx * v).toFixed(3); sb.z = +(sb.z + mz * v).toFixed(3); stepTo(sb); sb.face = Math.round((Math.atan2(mx, mz) / DEG + 360) % 360); }
+    if (m > 0.05) { if (seatUnder(sb) && castOf(k).who !== 'dog') { setPose(sb, 'stand'); delete sb.seat; } const v = 1.4 * dt; sb.x = +(sb.x + mx * v).toFixed(3); sb.z = +(sb.z + mz * v).toFixed(3); stepTo(sb); sb.face = Math.round((Math.atan2(mx, mz) / DEG + 360) % 360); }
     renderWorld(); syncBars(); mvRaf = requestAnimationFrame(mvStep); return; }
   const SB = shotBasis(s), sb = s[afKey(s)], d = Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z), v = clamp(d * 0.45, 0.25, 2.5) * dt;
   const f = fw > 0 && d < 0.35 ? 0 : fw; if (f !== fw && !mvWarned) { mvWarned = true; toast('피사체 바로 앞이라 더 다가갈 수 없어요'); }
@@ -4329,8 +4348,7 @@ $('#lensBrand').addEventListener('change', e => { lensBrowse = e.target.value; s
 syncKitSel();
 $('#kitSel').addEventListener('change', e => { if (!KITS.some(k => k.id === e.target.value)) return; const prev = KIT(); lensBrowse = null; state.kit = e.target.value; const k = KIT();
   if (k.sq) state.squeeze = k.sq; else if (prev.sq) state.squeeze = 1;
-  state.shots.forEach(s => { s.f = roundF(kitF(s.f, k)); s.N = Math.max(s.N, maxT(k, s.f)); });
-  buildTicks(); vsz = null; changed(true, true);
+  fitLenses(state.shots.map(lensesOf), 1); buildTicks(); vsz = null; changed(true, true);
   toast(k.id === 'free' ? '키트 없이 초점거리를 자유롭게 고릅니다' : `${k.name} · 샷마다 가장 가까운 초점거리로 바꿨어요${k.sq ? ` · 아나모픽 ${k.sq}x 스퀴즈 적용` : ''}`); });
 document.addEventListener('input', e => { if (e.target.type === 'range') rangeFill(e.target); }, true);
 $('#nRuler').addEventListener('click', e => { const b = e.target.closest('[data-ni]'); if (!b) return; const s = cur(); s.N = stopsFor(s)[+b.dataset.ni]; changed(true); });
@@ -4867,10 +4885,10 @@ const MOVE_DOES = { static: '카메라를 움직이지 않아요', pan: '제자�
 $('#moves').dataset.radio = '[data-move]'; $('#moves').setAttribute('aria-label', '무빙');
 $('#moves').innerHTML = MOVE_GRPS.map(([t, ks], i) => `<div class="mvgrp" role="group" aria-labelledby="mvg${i}"><span class="mvhd" id="mvg${i}">${t}</span>${ks.map(k => MOVES.find(m => m.k === k)).map(m => `<button class="chip" data-move="${m.k}"><b>${m.en}</b><small>${m.ko}</small></button>`).join('')}</div>`).join('');
 // picking a move gives the shot that move's default end (people keep their blocking); static / handheld keep only the blocking
-$('#moves').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; kfReset(); const s = cur(), m = b.dataset.move, keep = s.end && s.end.actors;
+$('#moves').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; kfReset(); const s = cur(), m = b.dataset.move, T = s.end && endTies(s), keep = T && Object.fromEntries(Object.entries(s.end.actors || {}).filter(([k]) => T.who[k] && T.who[k].hand));
   s.move = m; const auto = autoEnd(s, m);
   if (auto) { if (keep) for (const k of Object.keys(keep)) if (!(m === 'steadi' && k === afKey(s))) auto.actors[k] = keep[k]; s.end = auto; }
-  else if (s.end) { const moved = Object.keys(keep || {}).some(k => s[k] && Math.hypot(keep[k].x - s[k].x, keep[k].z - s[k].z) > 0.05); s.end = moved ? { ...endFrom(s), actors: keep } : null; }
+  else if (s.end) { const e = endFrom(s); s.end = Object.keys(keep).length ? { ...e, actors: { ...e.actors, ...keep } } : null; }
   changed(true, true); if (auto) toast(`${MOVES.find(x => x.k === m).ko} · ▶를 누르면 움직임이 보여요`); });
 $('#aspectSeg').innerHTML = ASPECTS.map(a => `<button data-aspect="${a.k}">${a.k}</button>`).join('');
 $('#aspectSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.aspect = b.dataset.aspect; vsz = null; changed(true, true); });
@@ -5506,11 +5524,11 @@ function fillCamSel(b) { const S = SENSOR(), sel = $('#sensorSel'), mine = SENSO
 $('#camBrand').addEventListener('change', e => { camBrowse = e.target.value; syncSensorSel(); });
 // changing the camera keeps each shot's focal length (the view gets wider or tighter); the toast offers to convert for the same view instead
 $('#sensorSel').addEventListener('change', e => { const nx = SENSORS.find(x => x.id === e.target.value); if (!nx) return;
-  camBrowse = null; const oldIw = imageArea().iw, before = state.shots.map(sh => sh.f); state.sensor = { ...nx };
+  camBrowse = null; const oldIw = imageArea().iw, before = state.shots.map(lensesOf); state.sensor = { ...nx };
   state.shots.forEach(sh => { sh.iso = isoNear(sh.iso || 800); });
-  state.shots.forEach(sh => { sh.f = roundF(kitF(sh.f)); sh.N = Math.max(sh.N, maxT(KIT(), sh.f)); }); buildTicks(); vsz = null; changed(true, true);
+  fitLenses(before, 1); buildTicks(); vsz = null; changed(true, true);
   toast(`카메라: ${nx.name} · ${nx.mode}`, { label: '같은 화각으로 환산', ms: 6000, action: () => { const k = imageArea().iw / oldIw;
-    state.shots.forEach((sh, i) => { sh.f = roundF(kitF(before[i] * k)); sh.N = Math.max(sh.N, maxT(KIT(), sh.f)); }); buildTicks(); changed(true, true); } }); });
+    fitLenses(before, k); buildTicks(); changed(true, true); } }); });
 function syncSensorSel() { const S = SENSOR(), sel = $('#sensorSel'), bs = $('#camBrand'); if (camSid !== S.id) { camSid = S.id; camBrowse = null; } const b = camBrowse || camBrandOf(S);
   if (document.activeElement !== bs && bs.value !== b) bs.value = b;
   if (sel.dataset.b !== b + '|' + S.id) fillCamSel(b);
@@ -5638,7 +5656,7 @@ function toastClear() { const t = $('#toast'); clearTimeout(tt); tLeft = 0; tHol
 let pipT = 0, pipTimer = 0;
 function pipSoon() { clearTimeout(pipTimer); const now = performance.now(); if (now - pipT > 120) { pipT = now; drawPip(); } else pipTimer = setTimeout(() => { pipT = performance.now(); drawPip(); }, 120); }
 let panAt = 0;
-function renderAll() { boardGen++; syncTlHead(); if (refURL) refPlace(); if (kf === 'end' && kfId !== cur().id) kfReset(); syncKfBar();
+function renderAll() { boardGen++; syncTlHead(); if (refURL) refPlace(); if (kf === 'end' && kfId !== cur().id) kfReset(); endsSeen(); syncKfBar();
   // while a key or the round pad is held the picture comes first: the panels follow eight times a second, and once more at the end
   if (!mvRaf || performance.now() - panAt > 120) { panAt = performance.now(); syncPanels(); syncHud(); }
   syncBars(); if (view === 'edit') { flushWorld(); drawPassive(true); drawMonitor(); pipSoon(); if (thumbDue.size && !stripT) thumbStep(); } }
@@ -5766,6 +5784,7 @@ function changed(commit, all) {
   // 간편 모드 never asks about exposure: every change is metered so that the face stays as bright as it was. Only a light's own dimmer is left alone: turning it down is meant to be seen
   if (commit && !isPro() && !play) { const s = cur(); if (dimmed) evAim.set(s.id, faceLight(s).ev - darkAim(s)); else fitExposure(s, aimOf(s)); }
   if (commit) dimmed = false;
+  { const k = kfShot(); for (const s of commit ? state.shots : [cur()]) if (s !== k) endFollow(s); }
   save(); if (commit) histCommit();
   if (all) { buildStrip(); renderAll(); updateBoardIfOpen(); return; }
   cancelAnimationFrame(raf);
@@ -6224,12 +6243,12 @@ let thumbT = 0, thumbURL = null, thumbId = null;
 // older projects saved before cards had pictures get one drawn in the background; only the list row changes, the scene itself is written back as it was
 async function fillThumbs() {
   // the scene is swapped only inside one synchronous step and put back to what was open just then (a project opened during an await stays open)
-  const busy = () => $('#startScreen').classList.contains('opening'); if (busy()) return; // not while a project is being opened
+  const busy = () => $('#startScreen').hidden || $('#startScreen').classList.contains('opening'); if (busy()) return; // not while a project is being opened or worked on: the pictures are for the list
   try { for (const r of projects().slice(0, 12)) { if (busy()) break; if (r.thumb || thumbTried.has(r.id)) continue; thumbTried.add(r.id);
       let st = null; try { st = await store.get(r.id); } catch (e) {} if (!st || !Array.isArray(st.shots)) continue;
-      const was = state, wasId = projId; let url = null;
+      if (busy()) { thumbTried.delete(r.id); break; } const was = state, wasId = projId, end = [kf, kfId]; let url = null;
       try { state = JSON.parse(JSON.stringify(st)); normalizeState(); projId = r.id; thumbId = null; thumbURL = null; url = projectThumb(); } catch (e) {}
-      finally { state = was; projId = wasId; thumbId = null; thumbURL = null; }
+      finally { state = was; projId = wasId; [kf, kfId] = end; thumbId = null; thumbURL = null; }
       try { if (url) await store.put(r.id, st, { ...r, thumb: url }); } catch (e) {} } }
   finally { thumbId = null; thumbURL = null; }
   if (!$('#startScreen').hidden && !busy()) mcSync(); }

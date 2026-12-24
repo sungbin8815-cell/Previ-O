@@ -32,6 +32,26 @@ test('앉기 takes the nearest free seat, at its own height; dragging someone wh
   assert.deepEqual(errs, []);
 });
 
+test('dragged off a chair someone gets up, onto a chair they sit down; a pose chosen or made by hand stays', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start({ viewport: { width: 1280, height: 860 } });
+  await scene(p, [{ type: 'chair', x: 0, z: 0, yaw: 180 }, { type: 'chair', x: 2, z: 0, yaw: 90 }], { x: -2, z: 1.5 }); await p.evaluate(() => { openPane(null); setMode('top'); viewer.dist = 22; viewer.tx = 0; viewer.tz = 0; renderWorld(); }); await p.waitForTimeout(900);
+  const at = (x, z) => p.evaluate(([x, z]) => { const q = projW(worldV, { x, y: 0, z }), w = $('#world').getBoundingClientRect(); return [w.left + q.x, w.top + q.y]; }, [x, z]), put = v => p.evaluate(v => { const a = cur().A; delete a.seat; delete a.rig; Object.assign(a, { face: 0, pose: 'stand' }, v); changed(true, true); }, v);
+  // from where someone is, over some places, let go at the last
+  const drag = async (...L) => { const a = await who(p, 'A'); let q = await at(a.x, a.z); await p.mouse.move(...q); await p.mouse.down(); for (const g of L) { const r = await at(...g); for (let i = 1; i <= 6; i++) await p.mouse.move(q[0] + (r[0] - q[0]) * i / 6, q[1] + (r[1] - q[1]) * i / 6); q = r; await p.waitForTimeout(60); } const held = await who(p, 'A'); await p.mouse.up(); await p.waitForTimeout(200); return held; };
+  let a = await drag([0.05, 0.05]); near(a.x, 0, 0.01, 'on the chair'); near(a.z, 0, 0.01); assert.deepEqual([a.pose, a.face], ['sit', 180]);
+  a = await drag([1, 1.4]); assert.equal(a.pose, 'stand', 'up again'); assert.equal(a.seat, undefined); near(a.x, 1, 0.12); near(a.z, 1.4, 0.12); assert.equal(await p.evaluate(() => skelOf('A', cur().A).J.anL[1] < 0.2), true);
+  await p.evaluate(() => undo()); await p.waitForTimeout(200); assert.equal((await who(p, 'A')).pose, 'sit', 'one step back'); await p.evaluate(() => undo()); assert.equal(await p.evaluate(() => state.set.props.length), 2);
+  // over both chairs and on: as before, also the way they faced
+  await put({ x: -2, z: 0, face: 30 }); a = await drag([0, 0], [2, 0], [2.9, 1.2]); assert.deepEqual([a.pose, a.face], ['stand', 30]);
+  // a telephone call, arms set by hand, and someone set sitting where there is no seat
+  await put({ x: -2, z: 0, pose: 'phone' }); a = await drag([0.04, 0]); assert.equal(a.pose, 'phone'); near(a.x, 0.04, 0.1); await put({ x: -2, z: 0, rig: { aL: [90, 0, 0] } }); a = await drag([0, 0]); assert.equal(a.pose, 'stand'); assert.deepEqual(await p.evaluate(() => cur().A.rig.aL), [90, 0, 0]);
+  await put({ x: -2, z: 1.5, pose: 'sit' }); a = await drag([-1, 2]); assert.equal(a.pose, 'sit'); near(a.x, -1, 0.12); a = await drag([2, 0]); assert.deepEqual([a.pose, a.face], ['sit', 90]); near(a.x, 2, 0.01);
+  // hands set by hand on a seat are there again on the next one
+  await p.evaluate(() => { cur().A.rig = { aR: [60, 20, 5], hy: 10 }; changed(true, true); }); a = await drag([1, 1.2], [0, 0]); assert.equal(a.pose, 'sit'); near(a.x, 0, 0.01); assert.deepEqual(await p.evaluate(() => cur().A.rig), { aR: [60, 20, 5], hy: 10 });
+  // walked off with the keys
+  await p.evaluate(() => { setMode('3d'); selObj = { id: 'SUBJ_A', kind: 'subj', k: 'A' }; syncBars(); renderWorld(); }); await p.waitForTimeout(700); await p.keyboard.down('w'); await p.waitForTimeout(900); await p.keyboard.up('w'); await p.waitForTimeout(300); a = await who(p, 'A'); assert.equal(a.pose, 'stand'); assert.ok(Math.hypot(a.x, a.z) > 0.1, JSON.stringify(a)); assert.deepEqual(errs, []);
+});
+
 test('who sits goes along when the piece is moved, turned, made larger or taken away, in every shot', { timeout: 180_000 }, async () => {
   const { p, errs } = await start({ viewport: { width: 1280, height: 860 } });
   await scene(p, [{ type: 'car', x: 1, z: 3 }, { type: 'chair', x: -2, z: 0 }], { x: 0.5, z: 0.5 }, { x: 0, z: 0.2 });
