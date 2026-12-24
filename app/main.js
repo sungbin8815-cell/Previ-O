@@ -2449,7 +2449,7 @@ function initGL() {
       std: shared(), std2: shared({ side: THREE.DoubleSide }), metal: shared({ roughness: 0.32, metalness: 0.5 }), metal2: shared({ roughness: 0.32, metalness: 0.5, side: THREE.DoubleSide }), gloss: shared({ roughness: 0.28 }), gloss2: shared({ roughness: 0.28, side: THREE.DoubleSide }),
       alpha2: shared({ side: THREE.DoubleSide, transparent: true, depthWrite: false }), // each face brings its own opacity
       // clear glass: nothing of its own colour, only what it mirrors, laid over what stands behind it (a pane passes about 92%)
-      glass: Object.assign(shared({ vertexColors: false, side: THREE.DoubleSide, transparent: true, opacity: 0.08, depthWrite: false, roughness: 0.06, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }), { color: new THREE.Color(0, 0, 0) }),
+      glass: Object.assign(shared({ vertexColors: false, side: THREE.DoubleSide, forceSinglePass: true /* flat panes: one side of each is seen */, transparent: true, opacity: 0.08, depthWrite: false, roughness: 0.06, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }), { color: new THREE.Color(0, 0, 0) }),
       emit: basic(), emit2: basic({ side: THREE.DoubleSide }), emitA: basic({ side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthWrite: false }),
       heat: basic({ transparent: true, opacity: 0.82, depthWrite: false }), paper: basic({ side: THREE.DoubleSide }),
       grid: Object.assign(new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), { userData: { shared: true } }),
@@ -2663,7 +2663,7 @@ ${lamps('NUM_SPOT_LIGHT', 'SpotLight', 'spotLight', `
 // to a few steps, so a lamp added, removed or switched on usually changes nothing: a bulb and three or six spots with a shadow, eight or sixteen of either kind without one
 // how many lamp shadows one shader can take: of the pictures it may read and the values handed on to it, the sun and the finish need up to nine
 const mapRoom = () => Math.min(gl.R.capabilities.maxTextures, gl.R.capabilities.maxVaryings) - 9;
-function spareLamps(g) { if (!gl.lights.length) return; const { SpotLight: S, PointLight: P } = THREE, n = (T, on) => gl.lights.filter(l => l instanceof T && l.castShadow === on).length, eight = v => v > 16 ? v : v > 8 ? 16 : 8;
+function spareLamps(g) { const { SpotLight: S, PointLight: P } = THREE, n = (T, on) => gl.lights.filter(l => l instanceof T && l.castShadow === on).length, eight = v => v > 16 ? v : v > 8 ? 16 : 8;
   const cap = mapRoom() - gl.lights.filter(l => l.map).length, s = n(S, true), r = n(P, true), s2 = Math.max(s, Math.min(s > 3 ? 6 : 3, cap - Math.max(r, 1))), r2 = Math.max(r, Math.min(1, cap - s2)); // as many pictures as one shader may read (glBuildFixtures)
   for (const [T, on, want] of [[S, true, s2], [P, true, r2], [S, false, eight(n(S, false))], [P, false, eight(n(P, false))]]) for (let i = n(T, on); i < want; i++) { const q = new T(0x000000, 0); q.castShadow = on; if (on) q.shadow.autoUpdate = false; q.position.set(0, 9, 0); if (q.target) { q.penumbra = 1; g.add(q.target); } g.add(q); } }
 // fixtures with their real light: SpotLight / PointLight in candela, soft shadow radius from the source size
@@ -2744,9 +2744,18 @@ function glShadow(world, L) {
   const d = L.sunDir, k = [gl.built, world && !PACE.rough ? gl.keys.cam : '', d ? [d.x, d.y, d.z].join() : '', gl.parts.figs.children.map(g => [g.position.x, g.position.y, g.position.z, g.rotation.y].join()).join(';'), d ? [...gl.sunN.target.position.toArray(), gl.sunN.shadow.camera.right].join() : ''].join('|');
   if (gl.shK !== k) { gl.shK = k; gl.R.shadowMap.needsUpdate = true; } }
 // render into an HDR target, then expose / tone / distort into the shared canvas; the caller copies the bottom-left ow×oh region
-function glDraw(kind, rw, rh, ow, oh, u) {
-  const R = gl.R, rt = glRT(kind, rw, rh);
-  R.setRenderTarget(rt); R.render(gl.scene, gl.cam);
+// New materials, or another number of lamps: all the shader programs this picture needs are asked for at once, so that the device can make them side by side.
+// Drawing by itself asks for one, waits until it is made, and only then asks for the next.
+let askedFor = '';
+function askPrograms() { const R = gl.R, L = []; let lamps = '', fresh = false;
+  gl.scene.traverseVisible(o => { if (o.isLight) { lamps += o.type + +o.castShadow; return; } if (!o.material) return; L.push(o); if (!fresh) for (const m of [].concat(o.material)) { const p = R.properties.get(m); if (!p.currentProgram || p.__version !== m.version) fresh = true; } });
+  if (!fresh && lamps === askedFor) return; askedFor = lamps; R.compile({ traverse: f => L.forEach(f), traverseVisible() {} }, gl.cam, gl.scene); }
+function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R;
+  // the start screens lie over everything and are finished pictures themselves: what is behind them is got ready, not drawn (a project's card is)
+  if (!$('#startScreen').hidden && kind !== 'shotthumb') { R.setRenderTarget(null); return askPrograms(); }
+  const rt = glRT(kind, rw, rh);
+  if (!R.properties.get(gl.post).currentProgram) { R.setRenderTarget(null); R.compile(gl.postScene, gl.postCam); }
+  R.setRenderTarget(rt); askPrograms(); R.render(gl.scene, gl.cam);
   if (gl.cw < ow || gl.ch < oh) { gl.cw = Math.max(gl.cw, ow); gl.ch = Math.max(gl.ch, oh); R.setSize(gl.cw, gl.ch, false); }
   R.setRenderTarget(null); R.setViewport(0, 0, ow, oh);
   const U = gl.post.uniforms; U.tCol.value = rt.texture; U.tDep.value = rt.depthTexture; for (const k in u) { if (U[k].value && U[k].value.set) U[k].value.set(...u[k]); else U[k].value = u[k]; }
@@ -2962,13 +2971,15 @@ function renderLate(set) { lateSet = lateSet || !!set; if (lateT) return; lateT 
 function geoFlip(g) { g.applyMatrix4(new THREE.Matrix4().makeScale(-1, 1, 1)); const x = g.index; if (x) for (let i = 0; i < x.count; i += 3) { const a = x.getX(i); x.setX(i, x.getX(i + 1)); x.setX(i + 1, a); } }
 // the newer models are stored small, in whole numbers: plain ones again before they are moved
 function geoPlain(g) { for (const k of ['position', 'normal']) { const a = g.attributes[k]; if (!a || a.array instanceof Float32Array) continue; const f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { f[i * 3] = a.getX(i); f[i * 3 + 1] = a.getY(i); f[i * 3 + 2] = a.getZ(i); } g.setAttribute(k, new THREE.BufferAttribute(f, 3)); } return g; }
+// the files keep a fourth number with every colour that is always full: read as three, the models share their shaders with what the app draws itself
+function geoRGB(g) { const a = g.attributes.color; if (a && a.itemSize === 4) g.setAttribute('color', a.isInterleavedBufferAttribute ? new THREE.InterleavedBufferAttribute(a.data, 3, a.offset, a.normalized) : new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(a.array, 4), 3, 0, a.normalized)); return g; }
 function propLoad(type) {
   const S0 = propSrc[type]; if (S0 && !(S0.state === 'error' && S0.n < 3 && Date.now() - S0.t > 8000)) return; propSrc[type] = { state: 'loading', n: S0 ? S0.n : 0 };
   Promise.all([gltfLoadLib(), propTexLoad()]).then(async ([L, T]) => {
     // a police car or a taxi is the car in another colour (PROPS.base, paint) with parts of its own
     const d = PROPS[type], parts = [], files = await Promise.all([type, ...(d.base ? [d.base] : [])].map(f => new L.GLTFLoader().loadAsync('props/' + f + '.glb' + PROP_V)));
     files.forEach((glb, i) => { glb.scene.updateMatrixWorld(true);
-      glb.scene.traverse(o => { if (!o.isMesh) return; const g = geoPlain(o.geometry.clone()); g.applyMatrix4(o.matrixWorld); if (PH_PROPS.includes(i ? d.base : type)) geoFlip(g); g.userData.shared = true; if (i && /^paint/.test(o.material.name)) o.material.color.setRGB(...d.paint); if (type === 'car' || d.base === 'car') { o.material.userData.car = /^(fab_|plast_(in|dash)$)/.test(o.material.name || '') ? 'in' : 'out'; o.material.shadowSide = THREE.DoubleSide; } // its sheet metal is one skin thick
+      glb.scene.traverse(o => { if (!o.isMesh) return; const g = geoRGB(geoPlain(o.geometry.clone())); g.applyMatrix4(o.matrixWorld); if (PH_PROPS.includes(i ? d.base : type)) geoFlip(g); g.userData.shared = true; if (i && /^paint/.test(o.material.name)) o.material.color.setRGB(...d.paint); if (type === 'car' || d.base === 'car') { o.material.userData.car = /^(fab_|plast_(in|dash)$)/.test(o.material.name || '') ? 'in' : 'out'; o.material.shadowSide = THREE.DoubleSide; } // its sheet metal is one skin thick
         propMat(o.material, T); parts.push({ geo: g, mat: o.material, emit: /^emit|^glass_(head|lamp)/.test(o.material.name || '') || o.material.transparent && o.material.opacity < 0.5 }); }); }); // what shines and clear glass throw no shadow
     if (!parts.length) throw new Error('empty'); propSrc[type] = { state: 'ready', parts }; modelCame(type); propDirty();
   }).catch(e => { console.warn('set piece', type, e); const n = (propSrc[type].n || 0) + 1; propSrc[type] = { state: 'error', n, t: Date.now() }; });
@@ -3068,7 +3079,7 @@ function gearLoad() {
     const parts = {}; let lost = null;
     for (const f of ['gear', 'fixtures']) { let glb; try { glb = await new L.GLTFLoader().loadAsync('props/' + f + '.glb' + PROP_V); } catch (e) { lost = e; continue; } glb.scene.updateMatrixWorld(true); // one missing file does not take the other along
       glb.scene.traverse(o => { if (!o.isMesh) return; let top = o; while (top.parent && top.parent !== glb.scene) top = top.parent;
-        const m = top.name.match(/^([gf])_(\w+)/); if (!m) return; const k = m[1] === 'g' ? m[2] : 'f_' + m[2]; const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g.userData.shared = true;
+        const m = top.name.match(/^([gf])_(\w+)/); if (!m) return; const k = m[1] === 'g' ? m[2] : 'f_' + m[2]; const g = geoRGB(o.geometry.clone()); g.applyMatrix4(o.matrixWorld); g.userData.shared = true;
         propMat(o.material, T); (parts[k] = parts[k] || []).push({ geo: g, mat: o.material, emit: /^emit|^glass_lens/.test(o.material.name || '') }); }); }
     if (!Object.keys(parts).length) throw lost;
     gearA = parts; if (gl) { gl.keys.cam = null; gl.keys.fix = null; } renderAll();

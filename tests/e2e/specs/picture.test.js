@@ -93,6 +93,25 @@ test('the ready-made scenes: every shot of the advert and the music video shows 
   for (const [k, v] of Object.entries(r)) { assert.ok(v.length >= 3, k); v.forEach((ev, i) => near(ev, 0, 0.5, `${k} ${i + 1}`)); } assert.deepEqual(errs, []);
 });
 
+test('opening a set asks for all the shaders of a picture before anything of it is drawn, and models share theirs with the app\'s own pieces', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(false, { device: 'iPhone 13' });
+  const r = await p.evaluate(async () => { const C = gl.R.getContext(), log = [], own = ['linkProgram', 'drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced'], D = glDraw, seen = [];
+    for (const k of own) { const f = C[k]; C[k] = function (...a) { log.push(k === 'linkProgram' ? 'L' : 'd'); return f.apply(this, a); }; }
+    glDraw = (kind, ...a) => { log.length = 0; const v = D(kind, ...a), s = log.join(''), n = s.split('L').length - 1; if (n) seen.push({ kind, n, late: s.slice(s.indexOf('d')).split('L').length - 1 }); return v; };
+    newProject('카페', 'set:cafe'); setMode('3d'); renderAll(); for (let i = 0; i < 80 && (state.set.props.some(o => (propSrc[o.type] || {}).state === 'loading') || lateT); i++) await T.wait(250); await T.wait(1500);
+    glDraw = D; for (const k of own) delete C[k]; const four = new Set(); gl.scene.traverse(o => { const c = o.geometry && o.geometry.attributes.color; if (c && c.itemSize === 4) for (const m of [].concat(o.material)) if (m.name) four.add(m.name); }); return { seen, four: [...four] }; });
+  const all = r.seen.reduce((v, q) => v + q.n, 0); assert.ok(all && all <= 14, JSON.stringify(r.seen)); for (const q of r.seen) assert.ok(q.late <= 1, JSON.stringify(r.seen)); // only the shadows' own one comes as they are drawn
+  assert.deepEqual(r.four, []); assert.deepEqual(errs, []);
+});
+test('behind the start screens nothing is drawn, but the shaders of a scene with lamps are ready; the first lamp of an empty scene makes none of them anew', { timeout: 180_000 }, async () => {
+  const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await p.waitForFunction(() => typeof gl === 'object' && gl && gl.R && gl.R.info.programs.length > 8 && envA, null, { timeout: 60_000 }); await p.waitForTimeout(1200);
+  const a = await p.evaluate(() => ({ home: !$('#startScreen').hidden, drawn: Object.keys(gl.rts), keys: gl.R.info.programs.map(q => q.cacheKey), lamps: gl.parts.fix.children.filter(c => c.isLight).length })); assert.equal(a.home, true); assert.deepEqual(a.drawn, []); assert.equal(a.lamps, 20);
+  await blank(p, false); await p.evaluate(() => { startSt.off = true; startRender(); }); await p.waitForTimeout(1500);
+  const r = await p.evaluate(() => { const C = gl.R.getContext(), link = C.linkProgram, drawn = Object.keys(gl.rts), before = gl.R.info.programs.map(q => q.cacheKey), lit = shotLights().length; let n = 0; C.linkProgram = function (q) { n++; return link.call(this, q); };
+    shotLights().push({ id: 'w1', fx: FIXTURES.find(f => !f.gobo && f.beam && f.beam[0] < 60).id, x: 1, y: 2.2, z: 1, track: null, dim: 60, pan: 0, tilt: -20 }); changed(true); renderAll(); flushWorld(); delete C.linkProgram; return { lit, drawn, before, now: gl.R.info.programs.map(q => q.cacheKey), n }; });
+  assert.ok(r.drawn.includes('world') && r.drawn.includes('shotpip'), r.drawn.join()); assert.equal(r.lit, 0); const kept = a.keys.filter(k => r.before.includes(k)).length; assert.ok(kept >= a.keys.length - 3, `${kept} of ${a.keys.length} made behind the start screen are used`);
+  assert.ok(r.n <= 5, `${r.n} new for the lamp itself`); assert.deepEqual(r.before.filter(k => !r.now.includes(k)), []); assert.deepEqual(errs, []);
+});
 test('the sun switched on and off and lamps added, dimmed or taken away make no shader anew: the picture does not stop', { timeout: 240_000 }, async () => {
   const { p, errs } = await start(false, { device: 'iPhone 13' });
   const r = await p.evaluate(async () => { newProject('카페', 'set:cafe'); for (let i = 0; i < 80 && (state.set.props.some(o => (propSrc[o.type] || {}).state === 'loading') || lateT); i++) await T.wait(250); await T.wait(1500);
