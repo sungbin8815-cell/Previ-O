@@ -147,7 +147,7 @@ test('휴대폰 간편 모드: 큰 버튼, 렌즈 먼저, 메뉴 하나(☰)와 
   await p.getByRole('button', { name: '내보내기', exact: true }).click(); await p.waitForTimeout(300);
   const outs = () => p.evaluate(() => [...document.querySelectorAll('#xMenu button')].filter(x => x.getBoundingClientRect().width).map(x => x.id));
   assert.deepEqual(await outs(), ['aiBtn', 'printBtn', 'shareLinkBtn', 'xMore']); await p.getByRole('menuitem', { name: '더 보기' }).click(); await p.waitForTimeout(200);
-  assert.deepEqual((await outs()).slice(4), ['callBtn', 'copyBtn', 'csvBtn', 'expFileBtn', 'shareFileBtn']);
+  assert.deepEqual((await outs()).slice(4), ['callBtn', 'setPlanBtn', 'copyBtn', 'csvBtn', 'expFileBtn', 'shareFileBtn']);
   await p.keyboard.press('Escape'); await p.mouse.click(200, 400); await p.waitForTimeout(200);
   await p.click('#stripToggle'); for (let i = 0; i < 20 && !(await size('shotMore')); i++) await p.waitForTimeout(250); assert.ok(await size('shotMore')); await p.getByRole('button', { name: '샷 메뉴' }).click(); await p.waitForTimeout(300);
   assert.ok(await p.locator('#shotMenu').getByRole('menuitem', { name: '대본으로 컷 만들기' }).isVisible());

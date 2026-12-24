@@ -176,10 +176,12 @@ function surfaceBelow(x, z, y) { let top = 0; for (const p of state.set.props) {
 /* ---------- doors and windows: the frame, the leaf, the glass ---------- */
 const OFFW = { rgb: [0.84, 0.835, 0.81] }, IRON = { rgb: [0.045, 0.047, 0.052], gloss: 1 }, DOORG = { rgb: [0.2, 0.215, 0.23] }, PANE = { rgb: [0.55, 0.7, 0.85], alpha: 0.22 };
 const paintOf = (key, m) => { const S = surfOf(key); return S ? { rgb: S.rgb, ...(S.g === '나무' || S.tex === 'floor_oak' ? { tex: 'wood' } : {}) } : m; };
+// what the frame and the leaf of a door or window are made of as long as nobody paints them
+function openOwn(k) { const fr = { door: OFFW, slide: MAT.wood, glass: IRON, steel: DOORG, shutter: DOORG, lift: MAT.metal, bars: DOORG, win: OFFW, big: IRON, grid: IRON, sash: OFFW, blind: OFFW, hanok: MAT.wood, round: OFFW }[k] || OFFW; return { fr, leaf: k === 'door' || k === 'slide' ? MAT.wood : fr }; }
 // H: the wall it is set in (t thick, its middle at z). The hole is q.w × q.h; everything here stays inside it but for the trim round it and what a sliding leaf hangs from
 function openFaces(out, F, o, H) {
   const k = OPENINGS[o.type].k, q = holeOf(o), a = q.w / 2, y0 = q.y, y1 = q.y + q.h, zb = H.z - H.t / 2, zf = H.z + H.t / 2, B = (x0, b0, z0, x1, b1, z1, m) => mBox(out, F, x0, b0, z0, x1, b1, z1, m);
-  const fr = paintOf(o.mat, { door: OFFW, slide: MAT.wood, glass: IRON, steel: DOORG, shutter: DOORG, lift: MAT.metal, bars: DOORG, win: OFFW, big: IRON, grid: IRON, sash: OFFW, blind: OFFW, hanok: MAT.wood, round: OFFW }[k] || OFFW), leaf = paintOf(o.mat, k === 'door' || k === 'slide' ? MAT.wood : k === 'steel' ? DOORG : k === 'lift' ? MAT.metal : fr);
+  const own = openOwn(k), fr = paintOf(o.mat, own.fr), leaf = paintOf(o.mat, own.leaf);
   const pane = (x0, b0, x1, b1, z) => mQuad(out, [fp3(F, x0, b0, z), fp3(F, x1, b0, z), fp3(F, x1, b1, z), fp3(F, x0, b1, z)], PANE);
   // the lining through the wall (j thick) and the flat trim on both faces; foot: a sill or a threshold too
   const line = (j, trim, foot) => { const z0 = zb - 0.004, z1 = zf + 0.004; B(-a, y0, z0, -a + j, y1, z1, fr); B(a - j, y0, z0, a, y1, z1, fr); B(-a + j, y1 - j, z0, a - j, y1, z1, fr); if (foot) B(-a + j, y0, z0, a - j, y0 + j, z1, fr);
@@ -609,5 +611,5 @@ const fixNum = (o, k, lo, hi) => { if (o[k] === undefined) return; const v = typ
 function fixPiece(p) { const d = PROPS[p.type]; if (typeof p.id !== 'string' || !p.id) p.id = pieceId(); fixNum(p, 'yaw', -3600, 3600); fixNum(p, 'y', 0, 30); fixNum(p, 'drop', 0, 20); fixNum(p, 'open', 0, 100);
   for (const k of ['sx', 'sd', 'sh']) fixNum(p, k, d.free ? 0.01 : 0.1, d.free ? 200 : 10); for (const k of ['ww', 'wh', 'dw', 'dh']) fixNum(p, k, 0.2, 20); fixNum(p, 'sill', 0, 20);
   for (const [k, wall] of [['fin', true], ['finB', true], ['mat', false]]) if (p[k] !== undefined && !surfOf(p[k], wall)) delete p[k]; if (p.of !== undefined && typeof p.of !== 'string') delete p.of; for (const k of ['flip', 'back']) if (p[k] !== undefined) { if (p[k]) p[k] = 1; else delete p[k]; } if (p.form !== undefined && p.form !== 'shed') delete p.form;
-  if (p.lit !== undefined && p.lit !== 'auto') { if (!d.lamp || p.lit === null || !isFinite(+p.lit)) delete p.lit; else p.lit = clamp(+p.lit, 0, 100); } if (d.lamp) fixNum(p, 'K', 1000, 20000); else delete p.K; }
+  if (p.lit !== undefined && p.lit !== 'auto') { if (!d.lamp || p.lit === null || !isFinite(+p.lit)) delete p.lit; else p.lit = clamp(+p.lit, 0, 100); } if (d.lamp) fixNum(p, 'K', 1000, 20000); else delete p.K; if (p.tint !== undefined && !tintRgb(p)) delete p.tint; }
 function fixRoom(r) { if (!surfOf(r.fin, true)) r.fin = 'white'; if (r.floor !== undefined && !surfOf(r.floor)) delete r.floor; if (r.fins !== undefined) { const f = {}; if (plainObj(r.fins)) for (const i of [0, 1, 2, 3]) if (surfOf(r.fins[i], true)) f[i] = r.fins[i]; if (Object.keys(f).length) r.fins = f; else delete r.fins; } return r; }

@@ -441,8 +441,8 @@ const isCrane = r => r && (r.kind === 'jib' || r.kind === 'tele');
 /* ---------- set: room, flats, furniture ---------- */
 const PY = 3.3058; // 1평 in m²
 const FINISH = {
-  white: { name: '흰 벽', rho: 0.8, rgb: [0.82, 0.81, 0.78] }, beige: { name: '베이지', rho: 0.6, rgb: [0.66, 0.58, 0.47] },
-  gray: { name: '회색', rho: 0.35, rgb: [0.35, 0.35, 0.36] }, dark: { name: '어두운 벽', rho: 0.08, rgb: [0.08, 0.08, 0.09] },
+  white: { name: '흰색', rho: 0.8, rgb: [0.82, 0.81, 0.78] }, beige: { name: '베이지', rho: 0.6, rgb: [0.66, 0.58, 0.47] },
+  gray: { name: '회색', rho: 0.35, rgb: [0.35, 0.35, 0.36] }, dark: { name: '짙은 회색', rho: 0.08, rgb: [0.08, 0.08, 0.09] },
 };
 // pieces with a scanned model and a rendered catalogue picture (props/<type>.glb, props/thumbs/<type>.webp)
 const PH_PROPS = ['car', 'barrel',  'crate',  'schoolchair',  'schooldesk',  'projscreen',  'ladder',  'handtruck',  'acunit',  'campfire',  'shelfrack',  'dining',  'ottoman',  'rocking',  'lounge',  'modernarm',  'sofa2',  'sofa3',  'sidetable',  'coffeeround',  'cabinet',  'vcabinet',  'woodshelves',  'grandclock',  'daybed',  'ironbed',  'screenpanel',  'roundtable',  'barchair',  'diningchair',  'metalstool',  'monobloc',  'coffeecart',  'chalkboard',  'metaldesk',  'drawers',  'barber',  'trashcan',  'wetfloor',  'paintedbench',  'outdoorset',  'concbarrier',  'coveredcar',  'planter',  'bigplant',  'generator',  'floodlight',  'tyre',  'toolchest',  'storagecart',  'propane',  'cardboard',  'plasticcrate'];
@@ -1180,8 +1180,14 @@ const EN_PROP = { ottoman: 'a leather ottoman', rocking: 'a wooden rocking chair
   armchair: 'an armchair', counter: 'a bar counter', stool: 'a bar stool', kitchen: 'a kitchen counter with sink', fridge: 'a fridge', tv: 'a TV on a low cabinet', plant: 'a potted plant', rug: 'a rug', car: 'a parked car', apple: 'an apple box',
   tree: 'a tree', bush: 'a bush', rock: 'a rock', fence: 'a wooden fence', parasol: 'a patio umbrella', picnic: 'a picnic table', bench: 'a park bench', lamp: 'a street lamp', bike: 'a bicycle', cone: 'a traffic cone', bin: 'a trash bin', hydrant: 'a fire hydrant' };
 const EN_FIN = { white: 'white', beige: 'beige', gray: 'grey', dark: 'dark', oak: 'wood-panelled', tile: 'tiled', concrete: 'bare concrete', carpet: 'fabric-covered' };
+// a colour in one plain word or two, for a colour of one's own: its hue, chroma and lightness as the eye takes them (OKLab)
+const HUES = [[20, '분홍색', 'pink'], [40, '빨간색', 'red'], [72, '주황색', 'orange'], [112, '노란색', 'yellow'], [133, '연두색', 'lime green'], [168, '초록색', 'green'], [215, '청록색', 'teal'], [275, '파란색', 'blue'], [318, '보라색', 'purple'], [361, '자주색', 'magenta']];
+function colName(c, ko) { const f = (a, b, d) => Math.cbrt(a * c[0] + b * c[1] + d * c[2]), l = f(0.4122, 0.5363, 0.0514), m = f(0.2119, 0.6807, 0.1074), s = f(0.0883, 0.2817, 0.63), L = 0.2105 * l + 0.7936 * m - 0.0041 * s, a = 1.978 * l - 2.4286 * m + 0.4506 * s, b = 0.0259 * l + 0.7828 * m - 0.8087 * s, C = Math.hypot(a, b), h = (Math.atan2(b, a) / DEG + 360) % 360, w = (k, e) => ko ? k : e;
+  if (C < 0.03 || (L < 0.3 && C < 0.045)) return L > 0.93 ? w('흰색', 'white') : L > 0.78 ? w('밝은 회색', 'light grey') : L > 0.5 ? w('회색', 'grey') : L > 0.3 ? w('짙은 회색', 'dark grey') : w('검은색', 'black');
+  if (h > 30 && h < 115 && C < 0.1 && L > 0.7) return L > 0.9 ? w('크림색', 'cream') : w('베이지색', 'beige'); if (h > 30 && h < 105 && L < 0.62 && C < 0.14) return L < 0.4 ? w('짙은 갈색', 'dark brown') : w('갈색', 'brown');
+  const q = HUES.find(([to]) => h < to), light = L > (h > 72 && h < 133 ? 0.92 : 0.78) && C < 0.14, dark = L < (h > 72 && h < 133 ? 0.6 : 0.42); return w((light ? '연한 ' : dark ? '짙은 ' : '') + q[1], (light ? 'light ' : dark ? 'dark ' : '') + q[2]); }
 // the finish of a wall in words, for prompts and papers
-const finWord = (key, ko) => { const S = surfOf(key, true) || FINISH.white; return ko ? S.name.replace(/ 벽$/, '') : EN_FIN[key] || S.en || (S.own ? 'painted' : 'plain'); };
+const finWord = (key, ko) => { const S = surfOf(key, true) || FINISH.white; return S.own ? colName(S.rgb, ko) : ko ? S.name : EN_FIN[key] || S.en || 'plain'; };
 const EN_GOBO = { win: 'a window-pane pattern', blind: 'venetian-blind stripes', leaf: 'dappled leaf shadows', break: 'a broken-up breakup pattern', none: 'a clean round spot' };
 const EN_MOD = { barn: '', fdiff: 'through a diffusion frame', chimera: 'through a softbox', refl: '', hyper: 'with a narrow reflector', fresatt: 'with a fresnel lens', dome: 'through a large softbox', domegrid: 'through a gridded softbox',
   lantern: 'through a lantern that spreads light all around', open: '', grid: 'with a honeycomb grid', pbox: 'through a softbox' };

@@ -1407,7 +1407,7 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
   /* no title row either: the bottom bar already says which tool is open; close sits at the end of the sub-tab row */
   .app.docked .drawer .dh{position:absolute;top:0;right:0;z-index:4;min-height:0;height:auto;padding:0;border:0;background:transparent}
   .app.docked .drawer .dh .tt{display:none}
-  .app.docked .drawer .dh .xbtn{width:40px;height:40px;margin:0;background:var(--sheet)}
+  .app.docked .drawer .dh .xbtn{width:40px;height:40px;margin:0;background:linear-gradient(var(--sheet),var(--sheet)) 0 0/100% 40px no-repeat;border-radius:0} /* only as high as the row it closes: a finger's 44 px reach further than that */
   .app.docked .drawer .ax-host:has(+ .ptabs) > *{margin-right:40px!important;width:auto!important}
   .app.docked .drawer :is(.ax-host:has(+ .ptabs) > *,.pagehd,.edit h4){position:sticky;top:0;z-index:3;background:var(--sheet)}
   .app.docked .drawer .pane:not(:has(.ptabs)){padding:40px 12px 12px}

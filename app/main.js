@@ -1823,7 +1823,7 @@ function propFaces(o) {
       for (const sx of [-1, 1]) { B(sx * W - 0.02, d.h - 0.04, -D, sx * W + 0.02, d.h, D, base); for (let z = -D + 0.1; z < D - 0.05; z += 0.11) B(sx * W - 0.012, 0.42, z - 0.012, sx * W + 0.012, d.h - 0.04, z + 0.012, lite); }
       for (const sz of [-1, 1]) { B(-W, d.h - 0.05, sz * D - 0.02, W, d.h, sz * D + 0.02, base); for (let x = -W + 0.09; x < W - 0.04; x += 0.1) B(x - 0.012, 0.42, sz * D - 0.012, x + 0.012, d.h - 0.05, sz * D + 0.012, lite); } break; }
     case 'vanity': B(-W, 0.72, -D, W, 0.76, D, base); legs(0.04, 0.04, 0.04, 0.72, dark); B(-W + 0.05, 0.6, -D + 0.03, W - 0.05, 0.72, D - 0.01, lite); B(-0.32, 0.76, -D, 0.32, d.h, -D + 0.03, base);
-      mQuad(out, [fp3(F, -0.28, 0.8, -D + 0.035), fp3(F, 0.28, 0.8, -D + 0.035), fp3(F, 0.28, d.h - 0.04, -D + 0.035), fp3(F, -0.28, d.h - 0.04, -D + 0.035)], { rgb: [0.62, 0.68, 0.72] });
+      mQuad(out, [fp3(F, -0.28, 0.8, -D + 0.035), fp3(F, 0.28, 0.8, -D + 0.035), fp3(F, 0.28, d.h - 0.04, -D + 0.035), fp3(F, -0.28, d.h - 0.04, -D + 0.035)], { rgb: [0.62, 0.68, 0.72], mirror: 1 });
       B(-W + 0.12, 0.76, -0.05, -W + 0.2, 0.9, 0.03, { rgb: [0.8, 0.4, 0.5] }); B(W - 0.25, 0.76, -0.08, W - 0.1, 0.82, 0.06, { rgb: [0.85, 0.8, 0.7] }); break;
     case 'fireplace': B(-W, 0, -D, -W + 0.3, 1.0, D, base); B(W - 0.3, 0, -D, W, 1.0, D, base); B(-W + 0.3, 0.7, -D, W - 0.3, 1.0, D, base); B(-W + 0.3, 0, -D, W - 0.3, 0.7, -D + 0.08, MAT.black);
       B(-W - 0.05, 1.0, -D, W + 0.05, 1.08, D + 0.06, MAT.wood); B(-W + 0.15, 1.08, -D, W - 0.15, d.h, D - 0.12, base); B(-W + 0.3, 0, -D + 0.08, W - 0.3, 0.03, D, MAT.grey);
@@ -1954,7 +1954,7 @@ function propFaces(o) {
     default: B(-W, 0, -D, W, d.h, D, base); // a plain box until a piece has its own shape
   }
   if (scaled) out.forEach(f => { f.n = norm(f.n); if (f.vn) f.vn = f.vn.map(norm); });
-  return out;
+  return tintFaces(out, o);
 }
 
 function standFaces(out, x, z, top) {
@@ -2969,7 +2969,7 @@ function propGL(o, g, rec = {}) {
   const F = yawFrame({ x: o.x, y: 0, z: o.z }, o.yaw || 0), sx = o.sx ?? 1, sd = o.sd ?? 1, sh = o.sh ?? 1, M = new THREE.Matrix4();
   M.set(F.r.x * sx, F.u.x * sh, F.f.x * sd, F.P.x, F.r.y * sx, F.u.y * sh, F.f.y * sd, F.P.y, F.r.z * sx, F.u.z * sh, F.f.z * sd, F.P.z, 0, 0, 0, 1);
   const q = PROPS[o.type].lamp, shine = q && q.glow && (o.lit !== undefined || PH_PROPS.includes(o.type)) ? q.glow : {}; // a lamp of an old project keeps the look it had
-  S.parts.forEach(p => { const lit = shine[p.mat.name] !== undefined, mesh = new THREE.Mesh(p.geo, lit ? lampMat(p.mat) : p.mat); mesh.matrixAutoUpdate = false; mesh.matrix.copy(M); mesh.castShadow = !p.emit; mesh.receiveShadow = true; g.add(mesh); if (lit) (rec.lit = rec.lit || []).push(mesh); });
+  S.parts.forEach(p => { const lit = shine[p.mat.name] !== undefined, mesh = new THREE.Mesh(p.geo, lit ? lampMat(p.mat) : tintMat(o, p)); mesh.matrixAutoUpdate = false; mesh.matrix.copy(M); mesh.castShadow = !p.emit; mesh.receiveShadow = true; g.add(mesh); if (lit) (rec.lit = rec.lit || []).push(mesh); });
   if (o.type === 'campfire') rec.flames = flameGL(fp3(F, 0, 0.1 * sh, 0), 0.62 * sh, 0.85 * sh, g); // the scan is the pit alone
   else if (q && q.flame) rec.flames = flameGL(fp3(F, (PH_PROPS.includes(o.type) ? -1 : 1) * q.at[0] * sx, q.at[1] * sh, q.at[2] * sd), q.flame[0] * sh, q.flame[1] * sh, g, q.flame[1] < 0.2);
   return true; }
@@ -5045,7 +5045,7 @@ function rentalText() {
   return `\n\n카메라 장비\n` + Object.values(groups).map(g => `${g.r.name}\t${g.shots.join(', ')}`).join('\n') +
     `\n\n조명 (${q ? `${q.own ? `실내 세트 약 ${Math.round(q.area)}㎡` : `${q.py}평 실내`}, 천장 ${q.h}m, ${finWord(q.fin, true)} 벽` : `야외 · ${env.name}`})\n` +
     [...new Map(state.shots.flatMap(sh => shotLights(sh).filter(l => !isGrip(l))).map(l => [l.id, l])).values()].map(l => `${FIX(l.fx).name}\t${Math.round((l.dim ?? 1) * 100)}%\t${(modOf(l) || { name: '—' }).name}\t높이 ${fmt(l.y, 2)}m`).join('\n') +
-    (state.set.props.length ? `\n\n세트 · 소품\n` + state.set.props.map(o => PROPS[o.type].name).join(', ') : '');
+    (state.set.props.length ? `\n\n세트 · 소품\n` + state.set.props.map(o => propWord(o, true)).join(', ') : '');
 }
 // the shot strip folds down to one slim row so the stage gets the height back; remembered per device
 function stripFold(fold) {
@@ -5109,7 +5109,7 @@ function promptParts(s, lang = 'en') {
   const place = ko ? (q ? `실내: 약 ${Math.round(q.area)}㎡ ${q.own ? '세트' : '방'}, ${finWord(q.fin, true)} 벽, 천장 ${q.h}m${q.n ? `, 창 ${q.n}개` : ''}` : `야외${backdropOn() ? ': ' + BG_KO[bgOf()] : ''}`)
     : (q ? `Interior: a room of about ${Math.round(q.area)} m² with ${finWord(q.fin)} walls and a ${q.h} m ceiling${q.n ? `, ${q.n} window${q.n > 1 ? 's' : ''}` : ''}` : `Exterior${backdropOn() ? ': ' + BG_EN[bgOf()] : ': an open outdoor location'}`);
   const time = ko ? `${TODS[t]}${daylight ? `, ${WEATHER[wx]}` : ''}` : `${TOD_EN[t]}${daylight ? { clear: ', clear sky', partly: ', scattered clouds', overcast: ', overcast sky' }[wx] : ''}`;
-  const props = [...new Set(state.set.props.filter(p => { const d = propDims(p), q = scr({ x: p.x, y: d.h / 2, z: p.z }); return q && Math.abs(q.x) < 1.1 && Math.abs(q.y) < 1.2 && q.z < 25; }).map(p => ko ? PROPS[p.type].name : EN_PROP[p.type]).filter(Boolean))];
+  const props = [...new Set(state.set.props.filter(p => { const d = propDims(p), q = scr({ x: p.x, y: d.h / 2, z: p.z }); return q && Math.abs(q.x) < 1.1 && Math.abs(q.y) < 1.2 && q.z < 25; }).map(p => propWord(p, ko)).filter(Boolean))];
   // lights, from the placed fixtures and the sun the time of day sets: role, fixture, direction, quality, colour
   const fk = afKey(s), T = { x: s[fk].x, y: headY(s, s[fk]), z: s[fk].z };
   const all = L.lights.map(li => { const d = sub3(li.P, T), E = li.I0 / Math.max(0.2, dot(d, d)); return { li, E, dw: dirWords(s, li.P, T, ko) }; }).sort((a, b) => b.E - a.E), set = {};

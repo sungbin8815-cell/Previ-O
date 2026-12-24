@@ -148,6 +148,37 @@ test('the prompt names the lamps of the set and what a person sits on, in both l
   const [en, ko, seat] = await p.evaluate(() => [promptImage(cur(), 0, 'en'), promptImage(cur(), 0, 'ko'), seatUnder(cur().A)]); assert.match(en, /lamp/i); assert.match(ko, /램프|스탠드/); assert.match(en, /sitting on/); assert.match(ko, /에 앉아/); assert.ok(seat); assert.deepEqual(errs, []);
 });
 
+test('a colour for a piece: only its main part takes it; from its page or with the brush, back to its own, in words, on paper, after undo and reload', { timeout: 240_000 }, async () => {
+  // every named part stands in the model it speaks of
+  const { p, errs } = await start(); const T = await p.evaluate(() => Object.entries(TINT).map(([k, v]) => [k, v, !!PROPS[k], PROP_GLB.has(k)])); assert.deepEqual(T.filter(q => !q[2]).map(q => q[0]), []); assert.ok(T.length > 200, `${T.length} pieces take a colour`);
+  const mats = k => { const b = fs.readFileSync(path.join(ROOT, `props/${k}.glb`)); return (JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()).materials || []).map(m => m.name || ''); };
+  assert.deepEqual(T.filter(([k, v, , glb]) => glb && typeof v === 'string' && !/^[@*]/.test(v) && !mats(k).some(n => new RegExp('^' + v).test(n))).map(q => q[0]), [], 'no such material'); assert.deepEqual(T.filter(([, v, , glb]) => !glb && typeof v === 'string' && !/^[@*]/.test(v)).map(q => q[0]), [], 'drawn by code: by colour');
+  await props(p, [{ type: 'sofa', z: 2 }, { type: 'flatdoor', x: 3, z: 3 }, { type: 'floorlamp', x: -2.4, z: 2 }, { type: 'fence', x: -4.6, z: 2 }, { type: 'opening', x: 5.4, z: 3 }]);
+  await p.waitForFunction(() => propSrc.sofa && propSrc.sofa.state === 'ready', null, { timeout: 60_000 });
+  await p.evaluate(() => { setMode('3d'); viewer.tx = -1.2; viewer.tz = 2; viewer.ty = 0.5; viewer.az = 0; viewer.el = 24; viewer.dist = 9; renderAll(); }); await p.waitForTimeout(700);
+  const page = id => p.evaluate(id => { selObj = { kind: 'prop', id }; openPane('set'); paneTab('set', 'props'); renderAll(); const L = [...document.querySelectorAll('#propEdit .surf')]; return L.map(e => [e.querySelector('.mini').textContent, e.querySelector('.swn').textContent, !!e.querySelector('.born')]); }, id);
+  const tint = id => p.evaluate(id => findPiece(id).tint ?? null, id), pick = (attr, k) => p.evaluate(([attr, k]) => document.querySelector(`#propEdit [data-${attr}="${k}"]`).click(), [attr, k]);
+  // what the picture shows of the sofa: [red, green, blue] at the middle of its back and at a leg's height stays out of it
+  const seen = async (x, y, z) => { await p.waitForTimeout(500); const q = await at(p, x, z, y); return p.evaluate(({ x, y }) => { const c = $('#world'), r = c.getBoundingClientRect(), k = c.width / r.width, d = c.getContext('2d').getImageData(Math.round((x - r.left) * k) - 2, Math.round((y - r.top) * k) - 2, 5, 5).data, s = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) s[j] += d[i + j] / 25; return s.map(Math.round); }, q); };
+  assert.deepEqual(await page('p0'), [['색', '원래 색', true]]); await p.evaluate(() => { openPane(null); selObj = null; renderAll(); }); const own = await seen(0.45, 0.62, 1.78);
+  await page('p0'); await pick('tint', 'navy'); assert.equal(await tint('p0'), 'navy'); assert.equal((await page('p0'))[0][1], '네이비'); await p.evaluate(() => { openPane(null); selObj = null; renderAll(); }); const navy = await seen(0.45, 0.62, 1.78);
+  assert.ok(navy[2] - navy[0] > 25 && Math.abs(own[2] - own[0]) < 25, `the sofa turns blue: ${own} → ${navy}`);
+  assert.deepEqual(await p.evaluate(() => { const o = findPiece('p0'), n = o => propSrc.sofa.parts.filter(q => tintMat(o, q) !== q.mat).map(q => q.mat.name); return [n(o).every(k => /^fab_sofa/.test(k)), n(o).length > 0, propSrc.sofa.parts.length > n(o).length, n({ ...o, tint: undefined }).length]; }), [true, true, true, 0], 'the cloth, not the legs');
+  // the chosen colour again, or the first one: its own; a colour of one's own; doors and passages
+  await page('p0'); await pick('tint', 'navy'); assert.equal(await tint('p0'), null); await pick('tint', 'wine'); await pick('tint', ''); assert.equal(await tint('p0'), null); await p.evaluate(() => { const i = document.querySelector('#propEdit [data-own="tint"]'); i.value = '#7fb0a0'; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }); assert.equal(await tint('p0'), '#7fb0a0');
+  assert.deepEqual([await page('p1'), await page('p2'), await page('p4')], [[['색', '원래 색', true], ['벽', '흰색', false]], [], [['벽', '흰색', false]]]); await page('p1'); await pick('mat', 'wine'); assert.equal(await p.evaluate(() => findPiece('p1').mat), 'wine'); await pick('mat', ''); assert.equal(await p.evaluate(() => 'mat' in findPiece('p1')), false);
+  // words, in both languages, and the list on paper
+  assert.deepEqual(await p.evaluate(() => { const o = findPiece('p0'); o.tint = 'navy'; const a = [propWord(o), propWord(o, true)]; o.tint = '#7fb0a0'; a.push(propWord(o), propWord(o, true)); o.tint = 'navy'; changed(true, true); return a; }), ['a navy blue sofa', '네이비 소파', 'a teal sofa', '청록색 소파']);
+  assert.match(await p.evaluate(() => promptImage(cur(), 0, 'en') + JSON.stringify(setTotals(setWalls()).prop)), /"type":"sofa".*"tint":"navy"|"tint":"navy".*"type":"sofa"/);
+  // with the brush: a piece takes paint, no paper; a lamp takes none; one step to undo for each
+  await p.evaluate(() => { selObj = null; openPane('set'); paneTab('set', 'build'); buildTool('paint'); build.key = 'mustard'; syncBuild(); renderAll(); }); await p.waitForTimeout(700); const said = () => p.evaluate(() => $('#toast').textContent);
+  await press(p, 0.3, 1.8, 0.5); assert.equal(await tint('p0'), 'mustard'); await press(p, -4.6, 2, 0.95); assert.equal(await tint('p3'), 'mustard', 'the fence, drawn by code'); await press(p, -2.4, 2, 1.45); assert.match(await said(), /칠할 수 없어요/); await p.evaluate(() => { build.key = 'silk'; syncBuild(); }); await press(p, 0.3, 1.8, 0.5); assert.match(await said(), /페인트 색으로/); assert.equal(await tint('p0'), 'mustard');
+  await p.evaluate(() => undo()); assert.deepEqual([await tint('p0'), await tint('p3')], ['mustard', null]); await p.evaluate(() => undo()); assert.equal(await tint('p0'), 'navy');
+  // kept in the project; what is no paint, or stands on a piece that takes none, goes
+  await p.evaluate(() => save()); await p.waitForTimeout(700); await p.reload(); await p.waitForTimeout(1500); assert.equal(await tint('p0'), 'navy');
+  assert.deepEqual(await p.evaluate(() => { const S = state.set.props; S[0].tint = 'silk'; S[2].tint = 'navy'; S[3].tint = '#12'; normalizeState(); return state.set.props.map(o => 'tint' in o); }), [false, false, false, false, false]); assert.deepEqual(errs, []);
+});
+
 // strips that roll sideways may run on
 test('the building tab fits a narrow phone', { timeout: 180_000 }, async () => {
   const { p, errs } = await start({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true }, false); await props(p, [{ type: 'wall', z: 2, sx: 4, sd: 0.12, sh: 2.7 }, { type: 'chair' }]); await p.evaluate(() => { openPane('set'); paneTab('set', 'build'); }); await p.waitForTimeout(700);
