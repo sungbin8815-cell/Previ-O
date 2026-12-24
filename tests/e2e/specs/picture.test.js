@@ -112,6 +112,12 @@ test('behind the start screens nothing is drawn, but the shaders of a scene with
   assert.ok(r.drawn.includes('world') && r.drawn.includes('shotpip'), r.drawn.join()); assert.equal(r.lit, 0); const kept = a.keys.filter(k => r.before.includes(k)).length; assert.ok(kept >= a.keys.length - 3, `${kept} of ${a.keys.length} made behind the start screen are used`);
   assert.ok(r.n <= 5, `${r.n} new for the lamp itself`); assert.deepEqual(r.before.filter(k => !r.now.includes(k)), []); assert.deepEqual(errs, []);
 });
+test('a place chosen on the first visit: the lit shaders of a furnished room are there already', { timeout: 180_000 }, async () => {
+  const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await p.waitForFunction(() => typeof gl === 'object' && gl && gl.R && gl.R.info.programs.length > 8 && envA && gl.mats.glass.envMap, null, { timeout: 60_000 }); await pic(p); await p.waitForTimeout(1500);
+  const r = await p.evaluate(async () => { const lit = () => gl.R.info.programs.map(q => q.cacheKey).filter(k => k.startsWith('physical')), was = lit(); newProject('카페', 'set:cafe'); renderAll();
+    for (let i = 0; i < 80 && (state.set.props.some(o => (propSrc[o.type] || {}).state === 'loading') || lateT); i++) await T.wait(250); await T.wait(1500); return { was: was.length, anew: lit().filter(k => !was.includes(k)).map(k => k.slice(-80)) }; });
+  assert.ok(r.was >= 8, String(r.was)); assert.deepEqual(r.anew, []); assert.deepEqual(errs, []);
+});
 test('the sun switched on and off and lamps added, dimmed or taken away make no shader anew: the picture does not stop', { timeout: 240_000 }, async () => {
   const { p, errs } = await start(false, { device: 'iPhone 13' });
   const r = await p.evaluate(async () => { newProject('카페', 'set:cafe'); for (let i = 0; i < 80 && (state.set.props.some(o => (propSrc[o.type] || {}).state === 'loading') || lateT); i++) await T.wait(250); await T.wait(1500);
@@ -119,6 +125,9 @@ test('the sun switched on and off and lamps added, dimmed or taken away make no 
     lamp('w1', spot, 1); lamp('w2', round, -1); draw(); // the housings themselves may bring a finish of their own the first time
     const C = gl.R.getContext(), link = C.linkProgram, o = {}; let n = 0; C.linkProgram = function (q) { n++; return link.call(this, q); }; const step = (k, f) => { n = 0; f(); draw(); o[k] = n; };
     step('sun', () => { state.set.sun.on = !state.set.sun.on; }); step('sun back', () => { state.set.sun.on = !state.set.sun.on; }); step('night', () => setTod(state.set, 'night')); step('spot', () => lamp('w3', spot, 1.4)); step('two more', () => { lamp('w4', spot, -1.6); lamp('w5', round, 0.4); }); step('dimmed out', () => { shotLights().find(l => l.id === 'w3').dim = 0; }); step('gone', () => { const L = shotLights(); while (L.length > 1) L.pop(); });
-    delete C.linkProgram; return { o, spots: gl.parts.fix.children.filter(c => c.isSpotLight).length, bulbs: gl.parts.fix.children.filter(c => c.isPointLight).length, dark: gl.parts.fix.children.filter(c => c.isLight && !c.intensity).length, lit: gl.lights.length }; });
-  assert.deepEqual(r.o, { sun: 0, 'sun back': 0, night: 0, spot: 0, 'two more': 0, 'dimmed out': 0, gone: 0 }); assert.equal(r.spots, 11); assert.equal(r.bulbs, 9); assert.equal(r.dark + r.lit, 20); assert.deepEqual(errs, []);
+    // what is tried and put back does not stop it a second time either
+    const S = state.set, room = S.room, props = S.props, back = {}, twice = (k, f, g) => { f(); propDirty(); draw(); step(k, () => { g(); propDirty(); }); back[k] = o[k]; delete o[k]; };
+    twice('walls', () => { S.room = { ...room, fin: 'brickred' }; }, () => { S.room = room; }); twice('room', () => { S.room = null; }, () => { S.room = room; }); twice('pieces', () => { S.props = []; }, () => { S.props = props; });
+    delete C.linkProgram; o.back = back; return { o, spots: gl.parts.fix.children.filter(c => c.isSpotLight).length, bulbs: gl.parts.fix.children.filter(c => c.isPointLight).length, dark: gl.parts.fix.children.filter(c => c.isLight && !c.intensity).length, lit: gl.lights.length }; });
+  assert.deepEqual(r.o, { sun: 0, 'sun back': 0, night: 0, spot: 0, 'two more': 0, 'dimmed out': 0, gone: 0, back: { walls: 0, room: 0, pieces: 0 } }); assert.equal(r.spots, 11); assert.equal(r.bulbs, 9); assert.equal(r.dark + r.lit, 20); assert.deepEqual(errs, []);
 });

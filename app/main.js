@@ -2747,14 +2747,18 @@ function glShadow(world, L) {
 // New materials, or another number of lamps: all the shader programs this picture needs are asked for at once, so that the device can make them side by side.
 // Drawing by itself asks for one, waits until it is made, and only then asks for the next.
 let askedFor = '';
-function askPrograms() { const R = gl.R, L = []; let lamps = '', fresh = false;
+// what nearly every ready-made set has: wood and cloth, papered and tiled walls, window panes. Behind the start screens they are asked for too, and the first place chosen opens sooner
+function commonStuff() { if (!gl.common) { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); gl.common = [new THREE.MeshStandardMaterial({ map: t, normalMap: t, vertexColors: true }), new THREE.MeshStandardMaterial({ map: t, normalMap: t }), gl.mats.glass].map(m => new THREE.Mesh(g, m)); }
+  return gl.common.filter(o => o.material !== gl.mats.glass || o.material.envMap); } // glass once there is a sky for it to mirror
+// a shader outlives the last thing that used it: the ground laid anew, another wallpaper tried and put back, a step undone do not wait for it a second time. Past a hundred the oldest unused ones go
+function keepPrograms(P) { for (const q of P) if (!q.kept) { q.kept = true; q.usedTimes++; } for (let i = 0; P.length > 100 && i < P.length;) if (P[i].usedTimes === 1) P.splice(i, 1)[0].destroy(); else i++; }
+function askPrograms(more) { const R = gl.R, L = more ? commonStuff() : []; let lamps = '', fresh = false;
   gl.scene.traverseVisible(o => { if (o.isLight) { lamps += o.type + +o.castShadow; return; } if (!o.material) return; L.push(o); if (!fresh) for (const m of [].concat(o.material)) { const p = R.properties.get(m); if (!p.currentProgram || p.__version !== m.version) fresh = true; } });
   if (!fresh && lamps === askedFor) return; askedFor = lamps; R.compile({ traverse: f => L.forEach(f), traverseVisible() {} }, gl.cam, gl.scene); }
-function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R;
+function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R; keepPrograms(R.info.programs); if (!R.properties.get(gl.post).currentProgram) { R.setRenderTarget(null); R.compile(gl.postScene, gl.postCam); }
   // the start screens lie over everything and are finished pictures themselves: what is behind them is got ready, not drawn (a project's card is)
-  if (!$('#startScreen').hidden && kind !== 'shotthumb') { R.setRenderTarget(null); return askPrograms(); }
+  if (!$('#startScreen').hidden && kind !== 'shotthumb') { R.setRenderTarget(null); return askPrograms(true); }
   const rt = glRT(kind, rw, rh);
-  if (!R.properties.get(gl.post).currentProgram) { R.setRenderTarget(null); R.compile(gl.postScene, gl.postCam); }
   R.setRenderTarget(rt); askPrograms(); R.render(gl.scene, gl.cam);
   if (gl.cw < ow || gl.ch < oh) { gl.cw = Math.max(gl.cw, ow); gl.ch = Math.max(gl.ch, oh); R.setSize(gl.cw, gl.ch, false); }
   R.setRenderTarget(null); R.setViewport(0, 0, ow, oh);
