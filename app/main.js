@@ -5890,7 +5890,9 @@ function cmdRemember(id) { const a = [id, ...cmdRecentIds().filter(x => x !== id
 function cmdRecent() { const all = cmdItems(true); return cmdRecentIds().map(id => all.find(x => x.id === id) || cmdGood(...id.split(':'))).filter(Boolean).slice(0, 5); }
 // the dialog: Ctrl+K / ⌘K or the toolbar's 검색; while it is open every key goes to it, never to the app's shortcuts
 let cmdShown = [], cmdI = 0, cmdPrev = null;
-try { if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $('#cmdKey').textContent = '⌘K'; } catch (e) {}
+// the names of the keys: ⌘ and ⇧ on Apple's keyboards, Ctrl and Shift on the others
+try { if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $('#cmdKey').textContent = '⌘K';
+  else { document.querySelectorAll('#keyHelp kbd').forEach(k => { k.textContent = { '⌘': 'Ctrl', '⇧': 'Shift' }[k.textContent] || k.textContent; }); ['#undoBtn', '#redoBtn'].forEach(q => { const b = $(q); b.title = b.title.replace('⌘⇧', 'Ctrl+Shift+').replace('⌘', 'Ctrl+'); }); } } catch (e) {}
 function cmdOpen() { if (!cmdOk()) return; xMenu(false); appMenu(false); cmdPrev = document.activeElement; $('#cmdk').hidden = false; const i = $('#cmdInput'); i.value = ''; cmdRender(); i.focus(); }
 function cmdClose(restore = true) { if ($('#cmdk').hidden) return; $('#cmdk').hidden = true; const f = cmdPrev; cmdPrev = null; if (restore && f && f.isConnected && f.focus) f.focus(); }
 function cmdRun(it) { cmdClose(false); cmdRemember(it.id); try { it.run(); } catch (e) { console.warn(e); } }
@@ -5910,7 +5912,7 @@ $('#cmdList').addEventListener('click', e => { const r = e.target.closest('.cmdr
 $('#cmdList').addEventListener('pointerdown', e => e.preventDefault()); // keep typing in the input
 $('#cmdList').addEventListener('mousemove', e => { const r = e.target.closest('.cmdrow'); if (r && +r.dataset.i !== cmdI) cmdPick(+r.dataset.i); });
 $('#cmdk').addEventListener('pointerdown', e => { if (e.target === $('#cmdk')) cmdClose(); });
-$('#cmdBtn').addEventListener('click', () => cmdOpen());
+$('#cmdBtn').addEventListener('click', () => cmdOpen()); $('#cmdX').addEventListener('click', () => cmdClose());
 $('#appSearch').addEventListener('click', () => { appMenu(false); cmdOpen(); cmdPrev = document.querySelector('.ax-host[data-for="appMenuBtn"] button') || $('#appMenuBtn'); });
 addEventListener('keydown', e => { const k = e.key;
   if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && (k === 'k' || k === 'K' || e.code === 'KeyK')) { if (!cmdOk()) return; e.preventDefault(); e.stopPropagation(); if ($('#cmdk').hidden) cmdOpen(); else cmdClose(); return; }
@@ -6637,7 +6639,7 @@ function fpClose() { if (!fp) return; fpStop(); fpChal = null; const k = fp.keep
   state = k.state; projId = k.projId; vsz = null; if (k.home || !state) { showStart(); return; } setMode(k.mode || '3d'); renderAll(); }
 // a new attempt: fresh random action for this shot type
 function fpPick(id) { const lv = fpLevel(id); if (!lv) return; fpStop(); fp.lv = lv; const g = fpScene(lv); fp.lens = g.L; fp.v = lv.speed ? g.v : fpPace(g.v, FP_DIFF[fpDiff].pace || 1); fp.tanH = optics(cur()).tanH;
-  setMode('mon'); vsz = null; $('#fpList').hidden = true; $('#fpRes').hidden = true; $('#fpGo').hidden = !!fpChal;
+  setMode('mon'); vsz = null; $('#fp').classList.remove('list'); $('#fpList').hidden = true; $('#fpRes').hidden = true; $('#fpGo').hidden = !!fpChal;
   if (lv.speed) fpSync(fp.lens.throw * RND(0, 1)); else fpSync(fp.ring); fpPose(0, true); fpDraw(true); fpLensLine(); }
 function fpLensLine() { const L = fp.lens, k = KIT(), b = (LENS_DATA[k.id] || {}).breath === 'none';
   $('#fpLens').innerHTML = `<b>${fp.lv.t}</b> · ${fp.v.info}<br><b>${k.name.replace(/ \(.*\)/, '')} ${L.f}mm ${stopTxt(cur().N)}</b> · ${SENSOR().name}<br>최소 초점 ${L.mod.toFixed(2)}m · 포커스 링 ${Math.round(L.throw)}° · ${L.input === 'fbw' ? '전자식 링' : '기계식 링'} · ${b ? '브리딩 없음' : '브리딩 있음'}`; }
@@ -6668,16 +6670,19 @@ function fpScore(R, dt) { if (dt <= 0) return; const F = fpState(R.t), v = fp.v,
     if (F.sharp) { if (S.holdAt == null) S.holdAt = R.t - dt; S.hold += dt; if (S.hold >= 0.6) { S.acq = S.holdAt; R.done = true; } } else { S.hold = 0; S.holdAt = null; }
     S.peak = Math.max(S.peak, F.am); return; }
   const warm = R.t < (v.warm || 0.6) || (F.cue.since > 0 && R.t - F.cue.since < FP_DIFF[fpDiff].grace); if (warm) return;
-  S.tot += dt; S.n++; S.err += Math.abs(F.fz - F.z); S.bias += F.fz - F.z;
+  const off = clamp(F.fz - F.z, -F.z, F.z); // at most the target's own distance: a ring left at ∞ is not a kilometre off
+  S.tot += dt; S.n++; S.err += Math.abs(off); S.bias += off;
   if (F.sharp) { S.on += dt; if (S.cur) { S.ev.push(S.cur); S.cur = null; } }
   else { S.cur = S.cur || { t: R.t, dur: 0, peak: 0 }; S.cur.dur += dt; S.cur.peak = Math.max(S.cur.peak, F.am); }
   S.peak = Math.max(S.peak, F.am); }
+// the trace with everything beyond 20 m as 20 m (no target stands that far): ∞ stays a place on the scale
+const FP_FAR = 20, fpNear = T => (T || []).map(p => p[1] > FP_FAR ? [p[0], FP_FAR, ...p.slice(2)] : p);
 /* what the operator's hands did, from the trace:
    reach — per focus target (after the warm-up and after each cue), seconds until it was held sharp for 0.2 s (null = never);
    over — overshoots: focus left the sharp zone on the other side of the target from where it had been, while the ring was
           moving that way (a subject walking through a still focus plane doesn't count);
    ring speeds while turning (> 8°/s), focus travel speed (m/s), final error, time held sharp and time outside the DoF. */
-function fpAnalyze(R) { const T = (R.trace || []).filter(p => p[1] < 999), v = fp.v, warm = fp.lv.speed ? 0 : (v.warm || 0.6), end = T.length ? T[T.length - 1][0] : 0;
+function fpAnalyze(R) { const T = fpNear(R.trace), v = fp.v, warm = fp.lv.speed ? 0 : (v.warm || 0.6), end = T.length ? T[T.length - 1][0] : 0;
   const starts = [warm, ...v.cues.map(c => c[0]).filter(t => t > warm + 0.05)], segs = starts.map((a, i) => [a, starts[i + 1] ?? end + 1e-6]);
   const reach = segs.map(([a, b]) => { let since = null; for (const p of T) { if (p[0] < a || p[0] >= b) continue; if (p[5]) { if (since == null) since = p[0]; if (p[0] - since >= 0.2) return Math.max(0, since - a); } else since = null; } return null; });
   let over = 0, side = 0, wasSharp = false, prev = null; const rs = [], ms = [];
@@ -6689,40 +6694,40 @@ function fpAnalyze(R) { const T = (R.trace || []).filter(p => p[1] < 999), v = f
   const S = R.stats, avg = a => a.length ? a.reduce((m, x) => m + x, 0) / a.length : 0, got = reach.filter(r => r != null), lastP = T[T.length - 1];
   const zs = T.filter(p => p[0] >= warm).map(p => p[2]);
   return { reach, reachAvg: got.length ? avg(got) : null, nReach: got.length, nSeg: reach.length, over, ringAvg: avg(rs), ringMax: rs.length ? Math.max(...rs) : 0, mAvg: avg(ms),
-    finalErr: lastP ? Math.abs(lastP[1] - lastP[2]) : 0, hold: S.on, out: Math.max(0, S.tot - S.on), zMin: zs.length ? Math.min(...zs) : 0, zMax: zs.length ? Math.max(...zs) : 0, segs }; }
+    finalErr: !lastP ? 0 : lastP[1] >= FP_FAR ? Infinity : Math.abs(lastP[1] - lastP[2]), hold: S.on, out: Math.max(0, S.tot - S.on), zMin: zs.length ? Math.min(...zs) : 0, zMax: zs.length ? Math.max(...zs) : 0, segs }; }
 // the result of one take: { grade, score, pct?, acq?, seen, err, bias, peak, A (analysis) }. Score = accuracy 70% + reaction 15% + steadiness 15%,
 // minus 60 per blur the audience would notice; the grade still comes from accuracy and noticed blur alone.
 function fpJudge(S, R) { const A = fpAnalyze(R);
   if (fp.lv.speed) { const a = S.acq, score = a == null ? 0 : Math.max(0, Math.min(1000, Math.round(1150 - 300 * a)));
     return { speed: true, acq: a, score, grade: a == null ? 'F' : a <= 0.9 ? 'S' : a <= 1.4 ? 'A' : a <= 2 ? 'B' : a <= 3 ? 'C' : 'F', peak: S.peak, A }; }
   if (S.cur) S.ev.push(S.cur); const pct = S.tot ? S.on / S.tot : 0, seen = S.ev.filter(e => e.peak > fpSeenAt(e.dur));
-  const react = A.nSeg ? A.reach.reduce((m, r) => m + (r == null ? 0 : clamp(1 - (r - 0.25) / 1.5, 0, 1)), 0) / A.nSeg : 0, stab = 1 / (1 + 0.35 * A.over);
+  const react = A.nSeg ? A.reach.reduce((m, r) => m + (r == null ? 0 : clamp(1 - (r - 0.25) / 1.5, 0, 1)), 0) / A.nSeg : 0, stab = A.nReach ? 1 / (1 + 0.35 * A.over) : 0; // steady hands count once the target has been caught
   return { pct, seen, A, react, stab, score: Math.max(0, Math.round(1000 * (0.7 * pct + 0.15 * react + 0.15 * stab) - 60 * seen.length)), grade: pct >= 0.95 && !seen.length ? 'S' : pct >= 0.85 ? 'A' : pct >= 0.7 ? 'B' : pct >= 0.5 ? 'C' : 'F',
     err: S.n ? S.err / S.n : 0, bias: S.n ? S.bias / S.n : 0, peak: S.peak, longest: seen.reduce((m, e) => Math.max(m, e.dur), 0) }; }
 function fpEnd() { const R = fp.run; fpStop(); if (!R) return; const J = fpJudge(R.stats, R); fp.lastTrace = R.trace || [];
   if (fpChal) { fpChal.rows.push({ t: fp.lv.t, info: fp.v.info, lens: `${fp.lens.f}mm ${stopTxt(cur().N)}`, ...J }); fpFlash(`${J.grade} · ${J.score}`); fpDraw(true); setTimeout(fpChalNext, 1500); return; }
   fpFlash('컷!'); const key = fp.lv.id + ':' + fpDiff, best = fpBest[key] || 0; if (J.score > best) { fpBest[key] = J.score; fpStore('previo.fpbest', fpBest); }
   const tips = [];
-  if (J.speed) tips.push(J.acq == null ? '초점 못 잡음' : `초점까지 ${J.acq.toFixed(2)}초`);
+  if (J.speed) { if (J.acq == null) tips.push('초점 못 잡음'); }
   else { if (J.seen.length) tips.push(`보이는 흐림 ${J.seen.length}번 · 최장 ${J.longest.toFixed(2)}초`);
     if (Math.abs(J.bias) > 0.03 && J.err > 0.03) tips.push(J.bias > 0 ? '초점이 늦어요' : '초점이 빨라요');
     if (fpPart === 'face') { const T = (R.trace || []).filter(p => isFinite(p[4])), dmin = T.length ? Math.min(...T.map(p => p[4] - p[3])) : Infinity;
       if (dmin < 0.12) tips.push(`최소 심도 ${Math.round(dmin * 100)}cm`); } }
   const main = J.speed ? `<p><b>${J.acq == null ? '—' : J.acq.toFixed(2) + '초'}</b> 만에 초점</p>` : `<p><b>${Math.round(J.pct * 100)}%</b> 초점 유지</p><p>평균 오차 <b>${Math.round(J.err * 100)}cm</b> · 가장 큰 흐림 <b>${J.peak.toFixed(1)}′</b> (관객 기준 1′)</p>`;
-  $('#fpRes').innerHTML = `<div class="fp-grade g${J.grade}">${J.grade}</div><div class="fp-stats">${main}<p><b>${J.score}</b>점 ${J.score > best ? '<em>최고 기록!</em>' : `· 최고 ${best}`}</p></div><ul class="fp-tips">${tips.map(x => `<li>${x}</li>`).join('')}</ul>
+  $('#fpRes').innerHTML = `<div class="fp-grade g${J.grade}">${J.grade}</div><div class="fp-stats">${main}<p><b>${J.score}</b>점 ${J.score > best ? '<em>최고 기록!</em>' : best ? `· 최고 ${best}` : ''}</p></div>${tips.length ? `<ul class="fp-tips">${tips.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
     ${fpReport(J)}
     <div class="fp-row"><button class="btn primary" id="fpAgain">한 번 더 (새 위치)</button><button class="btn" id="fpNext">다른 샷</button><button class="btn ghost" id="fpBack">목록</button></div>`;
-  $('#fpRes').hidden = false; fpDraw(true); fpGraph(); }
+  $('#fpRes').hidden = false; $('#fpRes').scrollTop = 0; fpDraw(true); fpGraph(); }
 // --- score challenge: five shot types drawn at random, back to back ---
 function fpChalStart() { const pool = FP_LEVELS.map(l => l.id).sort(() => Math.random() - 0.5); fpChal = { ids: pool.slice(0, 5), i: 0, rows: [] }; fpChalNext(); }
 function fpChalNext() { if (!fp || !fpChal) return; if (fpChal.i >= fpChal.ids.length) return fpChalEnd();
   const id = fpChal.ids[fpChal.i++]; fpPick(id); fpFlash(`${fpChal.i}/${fpChal.ids.length} · ${fp.lv.t}`); setTimeout(() => { if (fp && fpChal) fpStart(); }, 1100); }
 function fpChalEnd() { const C = fpChal, total = C.rows.reduce((a, r) => a + r.score, 0), key = 'chal:' + fpDiff, best = fpBest[key] || 0; fpChal = null;
   if (total > best) { fpBest[key] = total; fpStore('previo.fpbest', fpBest); }
-  $('#fpRes').innerHTML = `<h2 class="fp-ct">점수 도전 · ${FP_DIFF[fpDiff].name}</h2><div class="fp-total">${total}<small> / ${C.rows.length * 1000}</small></div><p class="fp-stats">${total > best ? '<em>최고 기록!</em>' : `최고 ${best}`}</p>
+  $('#fpRes').innerHTML = `<h2 class="fp-ct">점수 도전 · ${FP_DIFF[fpDiff].name}</h2><div class="fp-total">${total}<small> / ${C.rows.length * 1000}</small></div><div class="fp-stats"><p>${total > best ? '<em>최고 기록!</em>' : `최고 ${best}`}</p></div>
     <ol class="fp-rounds">${C.rows.map(r => `<li><b class="g${r.grade}">${r.grade}</b><span>${r.t}<small>${r.info} · ${r.lens}</small></span><em>${r.score}</em></li>`).join('')}</ol>
     <div class="fp-row"><button class="btn primary" id="fpChal2">다시 도전</button><button class="btn ghost" id="fpBack">목록</button></div>`;
-  $('#fpRes').hidden = false; $('#fpGo').hidden = true; }
+  $('#fpRes').hidden = false; $('#fpRes').scrollTop = 0; $('#fpGo').hidden = true; }
 function fpFlash(t) { const f = $('#fpFlash'); f.textContent = t; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
 // --- drawing: the monitor picture (copied from the app's own renderer), the readouts, the wheel, the overhead map ---
 function fpDraw(force) { const now = performance.now(); if (!force && now - (fpDraw.t || 0) < 30) return; fpDraw.t = now;
@@ -6751,8 +6756,8 @@ function fpWheel() { const cv = $('#fpWheel'), r = cv.getBoundingClientRect(), d
   const dists = [Infinity, 20, 10, 6, 4, 3, 2.5, 2, 1.7, 1.5, 1.3, 1.2, 1.1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.35, 0.3, 0.25, 0.2].filter(d => d >= L.mod - 1e-6);
   if (!dists.some(d => Math.abs(d - L.mod) < 1e-6)) dists.push(L.mod);
   ctx.font = `600 ${Math.round(S * 0.058)}px ${num}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; let lastA = -1e9;
-  for (const d of dists) { const a = RING.angle(L, d), th = at(a), big = a - lastA >= 13; ctx.strokeStyle = big ? '#ECEDEE' : 'rgba(255,255,255,.4)'; ctx.lineWidth = S * (big ? 0.007 : 0.005); ctx.beginPath(); ctx.moveTo(c + Math.cos(th) * R0 * 0.9, c + Math.sin(th) * R0 * 0.9); ctx.lineTo(c + Math.cos(th) * R0 * (big ? 0.8 : 0.84), c + Math.sin(th) * R0 * (big ? 0.8 : 0.84)); ctx.stroke();
-    if (big) { lastA = a; ctx.fillStyle = '#ECEDEE'; ctx.fillText(isFinite(d) ? (d < 1 ? d.toFixed(d < 0.5 ? 2 : 1).replace(/^0/, '') : String(d)) : '∞', c + Math.cos(th) * R0 * 0.67, c + Math.sin(th) * R0 * 0.67); } }
+  for (const d of dists) { const a = RING.angle(L, d), th = at(a), big = a - lastA >= 17; ctx.strokeStyle = big ? '#ECEDEE' : 'rgba(255,255,255,.4)'; ctx.lineWidth = S * (big ? 0.007 : 0.005); ctx.beginPath(); ctx.moveTo(c + Math.cos(th) * R0 * 0.9, c + Math.sin(th) * R0 * 0.9); ctx.lineTo(c + Math.cos(th) * R0 * (big ? 0.8 : 0.84), c + Math.sin(th) * R0 * (big ? 0.8 : 0.84)); ctx.stroke();
+    if (big) { lastA = a; ctx.fillStyle = '#ECEDEE'; ctx.fillText(isFinite(d) ? String(+d.toFixed(2)).replace(/^0/, '') : '∞', c + Math.cos(th) * R0 * 0.67, c + Math.sin(th) * R0 * 0.67); } }
   ctx.restore();
   ctx.fillStyle = '#0D0E0F'; ctx.beginPath(); ctx.arc(c, c, R0 * 0.34, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = S * 0.004; ctx.stroke();
   ctx.fillStyle = C.accent; ctx.fillRect(c - S * 0.006, c - R0 - S * 0.03, S * 0.012, S * 0.075);
@@ -6760,19 +6765,20 @@ function fpWheel() { const cv = $('#fpWheel'), r = cv.getBoundingClientRect(), d
 function fpMap(F) { const cv = $('#fpMap'), r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr); if (!W || !H) return;
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } const ctx = cv.getContext('2d'), s = cur(), zMax = 11, px = (H - 18 * dpr) / zMax, cx = W / 2, y = z => H - 10 * dpr - z * px;
   ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#151618'; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; ctx.font = `${10 * dpr}px "Pretendard Variable", sans-serif`; ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.textAlign = 'left';
-  for (let z = 1; z <= zMax; z++) { ctx.beginPath(); ctx.moveTo(0, y(z)); ctx.lineTo(W, y(z)); ctx.stroke(); if (z % 2 === 0) ctx.fillText(z + 'm', 3 * dpr, y(z) - 2 * dpr); }
+  ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; ctx.font = `500 ${12 * dpr}px "Archivo Narrow","Pretendard Variable",sans-serif`; ctx.fillStyle = C.muted; ctx.textAlign = 'left';
+  const x0 = 34 * dpr; ctx.textBaseline = 'middle';
+  for (let z = 1; z <= zMax; z++) { ctx.beginPath(); ctx.moveTo(x0, y(z)); ctx.lineTo(W, y(z)); ctx.stroke(); if (z % 2 === 0) ctx.fillText(z + 'm', 6 * dpr, y(z)); }
+  ctx.textBaseline = 'alphabetic';
   // depth of field (acceptable for this screen) as a band, the focus plane as a line — two different things
   const n = F.dof.near / 1000, fz = F.fz, fr = isFinite(F.dof.far) ? F.dof.far / 1000 : zMax + 1;
-  if (isFinite(n)) { ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(0, y(Math.min(fr, zMax + 1)), W, y(n) - y(Math.min(fr, zMax + 1))); }
-  if (fz < zMax + 1) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.moveTo(0, y(fz)); ctx.lineTo(W, y(fz)); ctx.stroke(); }
+  if (isFinite(n)) { ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(x0, y(Math.min(fr, zMax + 1)), W, y(n) - y(Math.min(fr, zMax + 1))); }
+  if (fz < zMax + 1) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.moveTo(x0, y(fz)); ctx.lineTo(W, y(fz)); ctx.stroke(); }
   const dot = (sb, k) => { if (!sb || (k !== 'A' && !sb.on)) return; const X = cx + sb.x * px, Y = y(sb.z); ctx.fillStyle = k === F.cue.k ? (F.sharp ? C.accent : C.warn) : 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(X, Y, 5 * dpr, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(k, X, Y - 8 * dpr); };
   dot(s.A, 'A'); dot(s.B, 'B'); ctx.fillStyle = '#ECEFF4'; ctx.beginPath(); ctx.moveTo(cx, y(0) - 6 * dpr); ctx.lineTo(cx - 6 * dpr, y(0) + 4 * dpr); ctx.lineTo(cx + 6 * dpr, y(0) + 4 * dpr); ctx.closePath(); ctx.fill(); }
 // --- the list: difficulty, lens, the challenge and every shot type ---
 function fpList() { fpChal = null; fpStop(); const kits = FP_KITS(), k = fpLens && KITS.find(x => x.id === fpLens.kit);
   const fs = k ? fpFocals(k) : [], f = k ? kitF(fpLens.f, k) : 0, st = k ? [maxT(k, f), ...STOPS.filter(x => x > maxT(k, f) + 0.05 && x <= 8)] : [];
-  $('#fpList').innerHTML = `<h2>포커스 연습</h2>
-    <div class="seg kr fp-diff" role="group" aria-label="난이도">${Object.entries(FP_DIFF).map(([d, v]) => `<button data-fpd="${d}" aria-pressed="${d === fpDiff}">${v.name}<small>${FP_VIEWS[v.view].name}</small></button>`).join('')}</div>
+  $('#fp').classList.add('list'); $('#fpList').innerHTML = `<div class="seg kr fp-diff" role="group" aria-label="난이도">${Object.entries(FP_DIFF).map(([d, v]) => `<button data-fpd="${d}" aria-pressed="${d === fpDiff}">${v.name}<small>${FP_VIEWS[v.view].name}</small></button>`).join('')}</div>
     <div class="fp-lenspick"><span>렌즈</span><span data-pkb="fpKit"></span><div class="pkslot" data-pkp="fpKit"></div><select id="fpKit" hidden aria-hidden="true" tabindex="-1"><option value="">샷마다 정해진 렌즈</option>${LENS_BRANDS.map(b => kits.filter(x => lensBrandOf(x) === b)).filter(g => g.length).map(g => `<optgroup label="${esc(lensBrandOf(g[0]))}">${g.map(x => `<option value="${x.id}"${k && k.id === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select>
       ${k ? `<select id="fpF" aria-label="초점거리">${fs.map(x => `<option value="${x}"${x === f ? ' selected' : ''}>${x}mm</option>`).join('')}</select><select id="fpN" aria-label="조리개">${st.map(x => `<option value="${x}"${x === fpLens.N ? ' selected' : ''}>${stopTxt(x, k)}</option>`).join('')}</select>` : ''}</div>
     <div class="seg kr fp-diff fp-part" role="group" aria-label="선명해야 할 부위"><span>선명해야 할 곳</span>${Object.entries(FP_PARTS).map(([k, p]) => `<button data-fpp="${k}" aria-pressed="${k === fpPart}">${p.name}</button>`).join('')}</div>
@@ -6819,20 +6825,21 @@ $('#fpMenuBtn').onclick = () => { xMenu(false); fpOpen(); };
 
 // --- after a take: the numbers behind the grade, and a graph of where focus was against where it had to be ---
 function fpReport(J) { const A = J.A; if (!A) return ''; const cm = m => `${Math.round(m * 100)}cm`, row = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
-  return `<div class="fp-ana">${row('목표 거리', A.zMin === A.zMax ? A.zMin.toFixed(2) + 'm' : `${A.zMin.toFixed(2)} – ${A.zMax.toFixed(2)}m`)}${J.speed ? '' : row('평균 오차', cm(J.err))}${row('마지막 오차', cm(A.finalErr))}
-    ${row('초점 도달', A.reachAvg == null ? '못 잡음' : `${A.reachAvg.toFixed(2)}초${A.nSeg > 1 ? ` <small>(${A.nReach}/${A.nSeg}번)</small>` : ''}`)}${row('링 속도', A.ringAvg ? `평균 ${Math.round(A.ringAvg)}°/s · 최고 ${Math.round(A.ringMax)}°/s` : '—')}
+  return `<div class="fp-ana">${row('목표 거리', A.zMin === A.zMax ? A.zMin.toFixed(2) + 'm' : `${A.zMin.toFixed(2)} – ${A.zMax.toFixed(2)}m`)}${J.speed ? '' : row('평균 오차', cm(J.err))}${row('마지막 오차', isFinite(A.finalErr) ? cm(A.finalErr) : '∞')}
+    ${J.speed ? '' : row('초점 도달', A.reachAvg == null ? '못 잡음' : `${A.reachAvg.toFixed(2)}초${A.nSeg > 1 ? ` <small>(${A.nReach}/${A.nSeg}번)</small>` : ''}`)}${row('링 속도', A.ringAvg ? `평균 ${Math.round(A.ringAvg)}°/s · 최고 ${Math.round(A.ringMax)}°/s` : '—')}
     ${row('초점 이동', A.mAvg ? `${A.mAvg.toFixed(2)} m/s` : '—')}${row('오버슈트', `${A.over}번`)}${J.speed ? '' : row('초점 유지 / 심도 밖', `${A.hold.toFixed(1)}초 / ${A.out.toFixed(1)}초`)}
     ${J.speed ? '' : row('점수 구성', `정확 ${Math.round(J.pct * 100)} · 반응 ${Math.round(J.react * 100)} · 안정 ${Math.round(J.stab * 100)}`)}${row('판정 부위', FP_PARTS[fpPart].name)}</div>
     <canvas class="fp-graph" id="fpGraph" aria-label="포커스 이동 그래프: 가로 시간, 세로 거리"></canvas><p class="fp-legend"><i class="g-f"></i>내 초점 <i class="g-t"></i>목표 (빨강 = 흐림) <i class="g-d"></i>허용 심도</p>`; }
-function fpGraph() { const cv = $('#fpGraph'); if (!cv || !fp) return; const T = (fp.lastTrace || []).filter(p => p[1] < 999); const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr); if (!W || !H || T.length < 2) return;
-  cv.width = W; cv.height = H; const ctx = cv.getContext('2d'), t1 = T[T.length - 1][0] || 1, pad = 30 * dpr;
+function fpGraph() { const cv = $('#fpGraph'); if (!cv || !fp) return; const T = fpNear(fp.lastTrace); const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr); if (!W || !H || T.length < 2) return;
+  cv.width = W; cv.height = H; const ctx = cv.getContext('2d'), t1 = T[T.length - 1][0] || 1, pad = 34 * dpr;
   // vertical axis in dioptres (1/m) — the scale blur responds to — labelled in metres, far at the top
   const ds = T.flatMap(p => [p[1], p[2], p[3]]).filter(m => m > 0 && isFinite(m)), dLo = 1 / Math.max(...ds, 1) * 0.85, dHi = 1 / Math.min(...ds) * 1.1;
   const X = t => pad + (W - pad - 6 * dpr) * t / t1, Y = m => { const d = isFinite(m) && m > 0 ? 1 / m : 0; return 6 * dpr + (H - 20 * dpr) * clamp((d - dLo) / (dHi - dLo), -0.02, 1.02); };
-  ctx.fillStyle = 'rgba(14,17,24,.9)'; ctx.fillRect(0, 0, W, H); ctx.font = `${9.5 * dpr}px "Pretendard Variable", sans-serif`; ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1;
-  [0.5, 0.7, 1, 1.5, 2, 3, 5, 8, 12].filter(m => 1 / m >= dLo && 1 / m <= dHi).forEach(m => { ctx.beginPath(); ctx.moveTo(pad, Y(m)); ctx.lineTo(W, Y(m)); ctx.stroke(); ctx.fillText(m + 'm', 2 * dpr, Y(m) + 3 * dpr); });
+  ctx.fillStyle = '#151618'; ctx.fillRect(0, 0, W, H); ctx.font = `500 ${12 * dpr}px "Archivo Narrow","Pretendard Variable",sans-serif`; ctx.fillStyle = C.muted; ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; let low = -1e9;
+  [0.5, 0.7, 1, 1.5, 2, 3, 5, 8, 12].filter(m => 1 / m >= dLo && 1 / m <= dHi).forEach(m => { ctx.beginPath(); ctx.moveTo(pad, Y(m)); ctx.lineTo(W, Y(m)); ctx.stroke(); });
+  [12, 8, 5, 3, 2, 1.5, 1, 0.7, 0.5].filter(m => 1 / m >= dLo && 1 / m <= dHi).forEach(m => { if (Y(m) - low < 14 * dpr) return; low = Y(m); ctx.fillText(m + 'm', 4 * dpr, low + 4 * dpr); });
   for (let s = 1; s < t1; s++) ctx.fillText(s + 's', X(s) - 5 * dpr, H - 3 * dpr);
-  (fp.v.cues || []).slice(1).forEach(([t]) => { ctx.strokeStyle = 'rgba(255,209,102,.5)'; ctx.setLineDash([4 * dpr, 4 * dpr]); ctx.beginPath(); ctx.moveTo(X(t), 0); ctx.lineTo(X(t), H - 14 * dpr); ctx.stroke(); ctx.setLineDash([]); });
+  (fp.v.cues || []).slice(1).forEach(([t]) => { ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.setLineDash([4 * dpr, 4 * dpr]); ctx.beginPath(); ctx.moveTo(X(t), 0); ctx.lineTo(X(t), H - 14 * dpr); ctx.stroke(); ctx.setLineDash([]); });
   ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); T.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[4]))); for (let i = T.length - 1; i >= 0; i--) ctx.lineTo(X(T[i][0]), Y(T[i][3])); ctx.closePath(); ctx.fill();
   ctx.lineWidth = 2 * dpr; ctx.strokeStyle = C.accent; ctx.beginPath(); T.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1]))); ctx.stroke();
   for (let i = 1; i < T.length; i++) { ctx.strokeStyle = T[i][5] ? '#ECEDEE' : C.warn; ctx.beginPath(); ctx.moveTo(X(T[i - 1][0]), Y(T[i - 1][2])); ctx.lineTo(X(T[i][0]), Y(T[i][2])); ctx.stroke(); } }
@@ -6996,7 +7003,7 @@ $('#engModal').addEventListener('change', e => { const t = e.target, k = t.datas
 $('#engModal').addEventListener('keydown', e => { const h = e.target.closest && e.target.closest('h4[data-fold]'); if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); h.click(); } });
 $('#engModal').addEventListener('click', e => { const h = e.target.closest('h4[data-fold]'); if (h) { const b = h.closest('.ebox'), open = b.classList.contains('shut'); b.classList.toggle('shut', !open); h.setAttribute('aria-expanded', open); engFold[h.dataset.fold] = open; return; }
   if (e.target.id === 'engModal') return engClose(); const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (b.id === 'engClose' || b.id === 'engBack') return engClose();
+  if (b.id === 'engClose') return engClose();
   if (d.etab) { eng.tab = d.etab; engRender(); $('#engBody').scrollTop = 0; return; }
   if (d.cmpf) { const f = +d.cmpf, i = eng.cmp.indexOf(f); if (i >= 0) { if (eng.cmp.length > 1) eng.cmp.splice(i, 1); } else { eng.cmp.push(f); if (eng.cmp.length > 3) eng.cmp.shift(); } eng.cmp.sort((a, b) => a - b); return engOut(); }
   const s = cur(), done = m => { toast(m, { label: '되돌리기', action: undo }); engLoad(); engRender(); };
@@ -7147,10 +7154,11 @@ function markDraw() { const c = $('#pmCanvas'), x = c.getContext('2d'); x.drawIm
   // the part of the photo the frame will show (the overlay's crop), the rest dimmed
   const af = aspectV(), W = c.width, H = c.height; let fx = 0, fy = 0, fw = W, fh = H; if (pm.ap > af) { fw = H * af; fx = (W - fw) / 2; } else { fh = W / af; fy = (H - fh) / 2; }
   x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(0, 0, W, fy); x.fillRect(0, fy + fh, W, H - fy - fh); x.fillRect(0, fy, fx, fh); x.fillRect(fx + fw, fy, W - fx - fw, fh);
-  if (document.activeElement === c && pm.pts.length < 2) { x.strokeStyle = '#ECEDEE'; x.lineWidth = 2; const px = pm.cx * W, py = pm.cy * H, r = Math.max(10, W / 50); x.beginPath(); x.moveTo(px - r, py); x.lineTo(px + r, py); x.moveTo(px, py - r); x.lineTo(px, py + r); x.stroke(); }
-  x.fillStyle = '#C9DD4F'; x.strokeStyle = '#0D0E0F'; x.lineWidth = 3;
-  pm.pts.forEach(p => { x.beginPath(); x.arc(p.x * c.width, p.y * c.height, Math.max(6, c.width / 90), 0, 7); x.fill(); x.stroke(); });
-  $('#pmStep').textContent = pm.pts.length === 0 ? '사진에서 머리 꼭대기를 눌러 주세요.' : pm.pts.length === 1 ? '이제 가장 아래 보이는 곳(발, 또는 잘린 곳)을 눌러 주세요.' : '아래 점이 몸의 어디인지 고르고 「적용」을 눌러요.'; $('#pmApply').disabled = pm.pts.length < 2; }
+  if (document.activeElement === c && c.matches(':focus-visible') && pm.pts.length < 2) { x.strokeStyle = '#ECEDEE'; x.lineWidth = 2; const px = pm.cx * W, py = pm.cy * H, r = Math.max(10, W / 50); x.beginPath(); x.moveTo(px - r, py); x.lineTo(px + r, py); x.moveTo(px, py - r); x.lineTo(px, py + r); x.stroke(); }
+  // the two points, 12 px across on the screen whatever the size of the photo
+  const k = c.width / (c.getBoundingClientRect().width || c.width); x.fillStyle = '#fff'; x.strokeStyle = '#0D0E0F'; x.lineWidth = 2 * k;
+  pm.pts.forEach(p => { x.beginPath(); x.arc(p.x * c.width, p.y * c.height, 6 * k, 0, 7); x.fill(); x.stroke(); });
+  $('#pmStep').textContent = pm.pts.length === 0 ? '사진에서 머리 꼭대기를 눌러 주세요.' : pm.pts.length === 1 ? '이제 발, 또는 가장 아래 보이는 곳을 눌러 주세요.' : '아래 점이 몸의 어디인지 고르고 「적용」을 눌러요.'; $('#pmApply').disabled = pm.pts.length < 2; $('.pmparts').hidden = pm.pts.length < 2; $('#pmReset').hidden = !pm.pts.length; }
 function markApply(m) { markClose(); const ap = pm.ap || aspectV(), [a, b] = (m.top.y <= m.bottom.y ? [m.top, m.bottom] : [m.bottom, m.top]).map(q => photoToFrame(q, ap)); photoApply(markToShot(a, b, m.part)); }
 $('#pmCanvas').addEventListener('pointerdown', e => { const r = e.currentTarget.getBoundingClientRect(); if (pm.pts.length >= 2) pm.pts = []; pm.pts.push({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); markDraw(); });
 $('#photoMark').addEventListener('click', e => { const b = e.target.closest('[data-pmpart]'); if (b) { pm.part = b.dataset.pmpart; document.querySelectorAll('[data-pmpart]').forEach(x => x.setAttribute('aria-pressed', x === b)); } });
@@ -7768,7 +7776,7 @@ $('#scriptText').addEventListener('input', scriptInfo);
 $('#scriptGo').onclick = () => { const b = parseScript($('#scriptText').value); if (!b.some(x => x.kind !== 'scene')) return;
   const r = scriptShots(b, $('#scriptReplace').checked); $('#scriptModal').hidden = true; if (view === 'board') updateBoardIfOpen();
   toast(`대본으로 컷 ${r.n}개를 만들었어요${r.people ? ` · 인물 ${r.people}명` : ''}`, { label: '되돌리기', action: undo }); };
-document.addEventListener('keydown', e => { if (e.key !== 'Escape' || (e.target.matches && e.target.matches('.numedit'))) return; for (const id of ['#infoModal', '#callModal', '#scriptModal', '#questCard']) if (!$(id).hidden) { e.preventDefault(); e.stopImmediatePropagation(); $(id).hidden = true; } }, true);
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || (e.target.matches && e.target.matches('.numedit'))) return; for (const id of ['#infoModal', '#callModal', '#scriptModal', '#aiModal', '#questCard']) if (!$(id).hidden) { e.preventDefault(); e.stopImmediatePropagation(); $(id).hidden = true; } }, true);
 
 /* ---------- 간편 모드 on a phone: a quieter 3D view ----------
    Only the view switch (three pictures: 3D · 모니터 · 탑) and the camera preview stay on the picture; full screen and the
