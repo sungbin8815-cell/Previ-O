@@ -182,6 +182,7 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:44px;min-hei
   :is(.drawer,.dock) :is(.ax-chips button,.astryx-segmented-control-item){height:44px;min-height:44px;padding-top:10px}
   :is(.drawer,.dock) :is(.ax-choice-name,:is(.lh,.xrow):has(> .ax-host > :is(.ax-chips,.astryx-segmented-control)) > :is(.mini,label,span:not(.ax-host):not(.ax-c1-x))){padding-top:17px}
   :is(.drawer,.dock) .ax-chips button{padding-inline:14px} .app.inspx .drawer .ax-chips button{min-width:44px}
+  .app.inspx .drawer :is(.lh,.xrow):has(> .ax-host > .ax-chips > button:nth-child(7):last-child):not([hidden]){grid-template-columns:minmax(0,1fr)!important;row-gap:8px!important} /* seven places for a finger need the whole width: the name stands over them */
   .drawer .ax-host:has(+ .ptabs) .astryx-segmented-control-item::after{content:"";position:absolute;inset:0 -10px} /* two-letter tabs: the space between the words is pressed too */
   .drawer .ptab .ax-button > button:not([aria-pressed]):not(.astryx-button-primary),.drawer .edit .ax-button > button:not([aria-pressed]),.drawer .ax-button > button[aria-pressed]{height:44px;min-height:44px}
   .drawer .ldel .ax-host button{width:100%;justify-content:center}

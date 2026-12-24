@@ -285,3 +285,19 @@ test('a new piece starts where it can be seen: a wall lamp on the wall that is i
     // what is moved stays where it is until it is told where to go
     const same = await p.evaluate(() => { const o = state.set.props[2], a = [o.x, o.z, o.yaw]; startPlace(o.type, o); const b = [placing.o.x, placing.o.z, placing.o.yaw]; cancelPlace(); return [a, b]; }); assert.deepEqual(same[0], same[1]); assert.deepEqual(errs, []); await b.close(); }
 });
+
+test('a new piece starts in the shot: its front to the lens, beside person A and not before anyone; a small thing on the table, a picture on the wall the lens sees, a rug under A', { timeout: 240_000 }, async () => {
+  const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p);
+  const start = L => p.evaluate(L => L.map(t => { startPlace(t); const o = placing.o, why = placing.why, s = cur(), V = shotBasis(s), hf = optics(s).hf / 2, see = q => { const x = q.x - s.cam.x, z = q.z - s.cam.z; return { a: Math.atan2(x * V.rh.x + z * V.rh.z, x * V.fh.x + z * V.fh.z), d: Math.hypot(x, z) }; }, q = see(o), h = Math.atan2(propDims(o).w / 2, q.d), A = see(s.A), f = (o.yaw || 0) * DEG;
+    const r = { t, why, in: Math.abs(q.a) + h < hf + 0.02, front: +(-(Math.sin(f) * V.fh.x + Math.cos(f) * V.fh.z)).toFixed(2), before: q.d < A.d - 0.1 && Math.abs(q.a - A.a) < h, of: o.of ? (findPiece(o.of) || { type: 'room' }).type : null, y: +yOf(o).toFixed(2), sight: inSight(o), by: +Math.hypot(o.x - s.A.x, o.z - s.A.z).toFixed(2) }; cancelPlace(); return r; }), L);
+  const ok = (r, by) => assert.ok(!r.why && r.in && r.front === 1 && !r.before && r.sight && r.by > (by || 0.5), JSON.stringify(r));
+  for (const r of await start(['chair', 'armchair', 'sofa', 'shelf', 'bed', 'table', 'fridge', 'flatdoor', 'car'])) ok(r);
+  // the lens looks another way: the piece turns with it
+  await p.evaluate(() => { const s = cur(); s.cam.x = s.A.x + 3.4; s.cam.z = s.A.z; s.cam.pan = 270; changed(true, true); fitViewer(true); }); await p.waitForTimeout(900); for (const r of await start(['armchair', 'tv'])) ok(r);
+  // a room with a table: what is small begins on it, what hangs on a wall on one that faces the lens
+  await p.evaluate(() => { newProject('r', 'set:cafe'); }); await p.waitForTimeout(1200); const [wine, pic, win, rug] = await start(['wine', 'frame3', 'flatwin', 'rug']);
+  assert.ok(wine.of === 'cafe' && wine.y > 0.6 && wine.sight, JSON.stringify(wine)); assert.ok(pic.of && pic.y > 1 && pic.in && pic.front > 0.9 && pic.sight && !pic.why, JSON.stringify(pic)); assert.ok(win.in && win.front > 0.9 && win.sight && !win.why, JSON.stringify(win)); assert.ok(!rug.why && rug.sight, JSON.stringify(rug));
+  // what was turned by hand stays so, and a copy keeps its own direction
+  const y = await p.evaluate(() => { startPlace('chair'); rotPlace(90); const a = placing.o.yaw; movePlace({ x: placing.o.x + 0.3, z: placing.o.z }); const k = placing.o.yaw; cancelPlace(); const o = state.set.props.find(q => q.type === 'chair' || SEATS.has(q.type)); startPlace(o.type, null, o); const c = [o.yaw || 0, placing.o.yaw || 0]; cancelPlace(); return [a === k, c[0] === c[1]]; });
+  assert.deepEqual(y, [true, true]); assert.deepEqual(errs, []);
+});

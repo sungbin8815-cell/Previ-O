@@ -518,16 +518,18 @@ const inCar = pose => !!(POSES[pose] && POSES[pose].car), sitsDown = pose => pos
 // the places to sit on a piece: { o, i, x, z, face, h = height of the seat, car }
 function seatsOf(o) { const q = SITS[o.type] || SITS[PROPS[o.type].base]; if (!q) return []; const list = Array.isArray(q), n = list ? q[2] || 1 : 0, at = list ? Array.from({ length: n }, (_, i) => [((i * 2 + 1 - n) / 2) * (q[3] || 0), q[1] || 0, 0]) : q.at, F = yawFrame({ x: o.x, y: 0, z: o.z }, o.yaw || 0);
   return at.map(([r, f, t], i) => { const p = fp3(F, r * (o.sx ?? 1), 0, f * (o.sd ?? 1)); return { o, i, x: p.x, z: p.z, face: ((o.yaw || 0) + t + 360) % 360, h: q.car ? 0 : (list ? q[0] : q.h) * (o.sh ?? 1), car: !!q.car }; }); }
-// the free place nearest to a spot, for a pose that sits: chairs, sofas and beds; behind the wheel; beside the driver and then the back of the nearest car (all: whichever seat is nearest, the driver's too)
-function seatFor(s, k, pose, x, z, reach, all) { if (!sitsDown(pose) || castOf(k).who === 'dog') return null; const car = inCar(pose), who = subjKeys(s).filter(j => j !== k).map(j => s[j]); let best = null, d = reach;
-  for (const o of state.set.props) for (const q of seatsOf(o)) { if (q.car !== car || (car && !all && (pose === 'drive') !== !q.i) || who.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 0.3 && Math.abs((p.y || 0) - yOf(o)) < 0.5)) continue; const e = car && !all ? Math.hypot(o.x - x, o.z - z) + q.i * 0.001 : Math.hypot(q.x - x, q.z - z); if (e < d) { d = e; best = q; } }
+// the free place nearest to a spot, for a pose that sits: chairs, sofas and beds; behind the wheel; beside the driver and then the back of the nearest car (all, someone held over the spot: whichever seat is nearest, the driver's too; and
+// over the furniture itself, where nobody can stand, its nearest one however far. In a bus shelter and under a swing one can stand)
+const STAND_IN = ['busstop', 'swing'], overIt = (o, x, z) => !STAND_IN.includes(o.type) && !PROPS[o.type].plat && pieceBoxes(o).some(b => { const l = toBox(b, { x, y: 0, z }); return Math.abs(l.x) < b.hx && Math.abs(l.z) < b.hz; });
+function seatFor(s, k, pose, x, z, reach, all) { if (!sitsDown(pose) || castOf(k).who === 'dog') return null; const car = inCar(pose), who = subjKeys(s).filter(j => j !== k).map(j => s[j]); let best = null, d = Infinity;
+  for (const o of state.set.props) { const S = seatsOf(o), far = all && !car && S.length && !S[0].car && overIt(o, x, z) ? Infinity : reach; for (const q of S) { if (q.car !== car || (car && !all && (pose === 'drive') !== !q.i) || who.some(p => Math.hypot(p.x - q.x, p.z - q.z) < 0.3 && Math.abs((p.y || 0) - yOf(o)) < 0.5)) continue; const e = car && !all ? Math.hypot(o.x - x, o.z - z) + q.i * 0.001 : Math.hypot(q.x - x, q.z - z); if (e < far && e < d) { d = e; best = q; } } }
   return best; }
 function sitOn(p, q, turn = 0) { p.x = +q.x.toFixed(3); p.z = +q.z.toFixed(3); p.face = +(((q.face + turn) % 360 + 360) % 360).toFixed(1); if (q.h && Math.abs(q.h - 0.46) > 0.004) p.seat = +q.h.toFixed(3); else delete p.seat; const y = yOf(q.o); if (y > 0.012) p.y = +y.toFixed(3); else delete p.y; }
 // the seat someone is on now
 function seatUnder(p) { if (!sitsDown(p.pose)) return null; const car = inCar(p.pose); for (const o of state.set.props) for (const q of seatsOf(o)) if (q.car === car && Math.hypot(q.x - p.x, q.z - p.z) < 0.15) return q; return null; }
 // someone taken hold of and dragged: onto a seat they sit down, off it they get up. Who was set sitting where there is no seat, or was posed by hand, keeps the pose
 const heldAs = (k, p) => castOf(k).who === 'dog' ? null : { pose: p.pose || 'stand', face: p.face, rig: p.rig && JSON.stringify(p.rig), on: !!seatUnder(p), up: (p.pose || 'stand') === 'stand' && !['aL', 'aR', 'lL', 'lR'].some(m => p.rig && p.rig[m]) };
-function heldOver(s, k, h, g) { if (!h) return false; const p = s[k], q = seatFor(s, k, h.up ? 'sit' : h.pose, g.x, g.z, h.up ? 0.22 : 0.35, true), pose = q ? (h.up ? 'sit' : h.pose) : h.on ? 'stand' : h.pose;
+function heldOver(s, k, h, g) { if (!h) return false; const p = s[k], q = seatFor(s, k, h.up ? 'sit' : h.pose, g.x, g.z, h.up ? 0.28 : 0.35, true), pose = q ? (h.up ? 'sit' : h.pose) : h.on ? 'stand' : h.pose;
   if (pose !== (p.pose || 'stand')) { setPose(p, pose); if (h.rig && pose === h.pose) p.rig = JSON.parse(h.rig); } if (q) sitOn(p, q); else p.face = h.face; return !!q; }
 // everyone, in every shot, who sits on a piece: they go along when it is moved, turned or made larger
 function sittersOf(o) { const S = seatsOf(o), out = []; if (S.length) for (const s of state.shots) for (const k of CAST_KEYS) { const p = s[k], e = p && s.end && s.end.actors && s.end.actors[k]; if (!p || castOf(k).who === 'dog') continue;
@@ -541,6 +543,19 @@ function takePose(k, p, pose) { const s = cur(), was = castOf(k).who === 'dog' ?
     if (q) { sitOn(p, q); toast(`${PROPS[q.o.type].name}${pose === 'drive' ? ' 운전석' : ''}에 앉혔어요`); } else if (inCar(pose) && !(was && was.car)) toast('가까이에 차가 없어요. 세트에서 승용차를 놓으면 그 안에 앉아요', { ms: 4200 }); return; }
   delete p.seat; if (!was) return; const F = yawFrame({ x: p.x, y: 0, z: p.z }, was.face), c = was.car && propDims(was.o), go = was.car ? [[(was.i === 0 || was.i === 3 ? -1 : 1) * (c.w / 2 + 0.05), 0.25], [(was.i === 0 || was.i === 3 ? 1 : -1) * (c.w + 0.1), 0.25]] : [[0, 0.5], [0.62, 0.1], [-0.62, 0.1]];
   const B = setBoxes().filter(b => b.cy + b.hy > 0.12 && b.cy - b.hy < 1.6), rm = roomInfo(); for (const [r, f] of go) { const q = fp3(F, r, 0, f); if (rm && !inRoom(q, rm)) continue; if (B.some(b => { const l = toBox(b, q); return Math.abs(l.x) < b.hx + 0.16 && Math.abs(l.z) < b.hz + 0.16; })) continue; p.x = +q.x.toFixed(2); p.z = +q.z.toFixed(2); break; } }
+
+// where someone stands who joins the shot: beside the others in the camera's picture, not in front of them, clear of the furniture. B turns to A (straight across when A is seen from the side, a step round when A looks into
+// the lens or away from it), the rest look where A looks. Nowhere free: the plain spot next to A
+function stepIn(s, k) { const base = castSlot(s, k), a = s.A, c = s.cam, V = shotBasis(s), hf = optics(s).hf / 2, rm = roomInfo(), L = subjKeys(s).filter(j => j !== k).map(j => s[j]), B = setBoxes(), two = k === 'B', r0 = two ? 1.1 : 0.7;
+  const see = p => { const x = p.x - c.x, z = p.z - c.z, d = Math.hypot(x, z); return { a: Math.atan2(x * V.rh.x + z * V.rh.z, x * V.fh.x + z * V.fh.z), d, w: Math.atan2(0.3, Math.max(0.3, d)) }; };
+  const hits = (p, y, pad, tall) => B.some(b => { if (b.cy + b.hy < y + 0.12 || b.cy - b.hy > y + 1.6 || (tall && b.hy < 0.75)) return false; const l = toBox(b, p); return Math.abs(l.x) < b.hx + pad && Math.abs(l.z) < b.hz + pad; });
+  const va = see(a), shown = Math.abs(va.a) < hf, turn = Math.abs(wrap180(Math.atan2(c.x - a.x, c.z - a.z) / DEG - a.face)), want = !two ? 90 : turn < 60 ? 70 : turn > 120 ? 45 : 0; let best = base, low = Infinity;
+  for (const r of two ? [1.1, 0.9, 1.3, 0.75] : [0.7, 0.9, 1.1, 1.4, 1.8]) for (let g = -180; g < 180; g += 15) { const th = (a.face + g) * DEG, p = { x: +(a.x + Math.sin(th) * r).toFixed(2), z: +(a.z + Math.cos(th) * r).toFixed(2) }, y = floorAt(p.x, p.z, a.y || 0), q = see(p);
+    if (rm && (p.x < rm.x0 + 0.3 || p.x > rm.x1 - 0.3 || p.z < rm.z0 + 0.3 || p.z > rm.z1 - 0.3)) continue; if (hits(p, y, 0.2) || [0.25, 0.5, 0.75].some(t => hits({ x: a.x + (p.x - a.x) * t, z: a.z + (p.z - a.z) * t }, y, 0.02, true))) continue;
+    let v = Math.abs(Math.abs(g) - want) / 45 + Math.abs(r - r0) * 2; for (const o of L) { const w = see(o), over = q.w + w.w - Math.abs(q.a - w.a); if (Math.hypot(o.x - p.x, o.z - p.z) < 0.55) v += 50; if (over > 0) v += 6 + 20 * over; }
+    if (shown) { if (Math.abs(q.a) + q.w * 0.7 > hf) v += 5; if (q.d < 0.9) v += 8; if (va.a * (q.a - va.a) > 0) v += 0.6 * Math.abs(va.a) / hf; } // in the frame, not right before the lens, on the side with more room
+    if (v < low - 1e-6) { low = v; best = { ...p, face: two ? Math.round((Math.atan2(a.x - p.x, a.z - p.z) / DEG + 360) % 360) : a.face, ...(y > 0.012 ? { y: +y.toFixed(3) } : {}) }; } }
+  return best; }
 
 /* ---------- the set in the 3D picture. The ground with its backdrop, the room and each piece are built once and kept; only what changed is built again,
    and a piece that is merely moved keeps its meshes ---------- */
@@ -644,12 +659,28 @@ function ghostGL() { const g = gl.parts.ghost, L = placing ? [placing.o, ...(pla
 const pieceId = () => 'P' + Date.now().toString(36) + (pieceId.n = (pieceId.n || 0) + 1).toString(36);
 // where on itself a piece is held: its foot, or its middle when it hangs or is set into a wall
 const gripOf = o => { const k = landOf(o.type), b = boxOf(o); return k === 'floor' || k === 'top' ? { x: o.x, y: yOf(o), z: o.z } : { x: b.x, y: b.y + b.h / 2, z: b.z }; };
+// the quarter turn that shows a piece's front to the lens
+const frontYaw = s => { const f = shotBasis(s).fh; return (Math.round(Math.atan2(-f.x, -f.z) / DEG / 90) * 90 + 360) % 360; };
+// where a new piece starts: in the picture the shot takes, hiding nobody in it. What hangs on a wall or goes into one: a wall the lens sees; a small thing: a table near person A; a rug: under A; the rest beside A, a broad one behind.
+// The spots in their order, the best one first; on: what it has to come to stand on
+function firstSpots(s, o) { const c = s.cam, V = shotBasis(s), hf = Math.min(1.1, optics(s).hf / 2), f = V.fh, r = V.rh, A = s.A, d = PROPS[o.type], m = propDims(o), kind = landOf(o.type), down = (l, e, p = A) => downAt({ x: p.x + r.x * l + f.x * e, z: p.z + r.z * l + f.z * e });
+  const see = p => { const x = p.x - c.x, z = p.z - c.z; return { a: Math.atan2(x * r.x + z * r.z, x * f.x + z * f.z), d: Math.hypot(x, z) }; }, half = (w, q) => Math.atan2(w, Math.max(0.3, q)), P = subjKeys(s).map(k => ({ ...s[k], ...see(s[k]) })), side = see(A).a > 0 ? -1 : 1;
+  if (kind === 'wall' || kind === 'open') { const y = kind === 'wall' ? (d.hy ?? 1.2) + m.h / 2 : (OPENINGS[o.type].sill ?? 0) + holeOf(o).h / 2; const eye = mode === '3d' ? viewNow().P : null, W = [0.5, -0.5, 0.25, -0.25, 0.75, -0.75, 0].map((u, i) => { const t = Math.tan(hf) * u * side, R = { P: { x: c.x, y, z: c.z }, D: norm({ x: f.x + r.x * t, y: 0, z: f.z + r.z * t }) }, h = wallHit(R), n = h && h.W.n, q = h && along(R, h.t); return h && (!eye || (eye.x - q.x) * n.x + (eye.z - q.z) * n.z > 0) ? { R, on: 'wall', v: i / 10 + (n.x * f.x + n.z * f.z < -0.6 ? 0 : 1) } : null; }).filter(Boolean);
+    if (kind === 'wall' || W.length) return W.sort((p, q) => p.v - q.v); } // one that faces the lens and the eye of the 3D view first
+  const L = []; if (LIES(o.type)) L.push({ R: down(0, 0), v: -9 });
+  if (kind === 'top') for (const q of state.set.props) { if (!TABLES.has(q.type) || Math.hypot(q.x - A.x, q.z - A.z) > 3 || Math.abs(see(q).a) > hf || yOf(q) > 1.2) continue; const e = propDims(q), g = (Math.min(e.w, e.d) / 2 - 0.12) * 0.6; for (const [l, b, k] of [[0, -g, 0], [g, -g, 0.1], [-g, -g, 0.1], [0, 0, 0.2], [g, 0, 0.3], [-g, 0, 0.3]]) L.push({ R: down(l, b, q), on: q.id, v: Math.hypot(q.x - A.x, q.z - A.z) - 4 + k }); }
+  const w = m.w / 2, b = m.d / 2, gap = 0.55, put = (l, e, v) => { const p = { x: A.x + r.x * l + f.x * e, z: A.z + r.z * l + f.z * e }, q = see(p), h = half(w, q.d); v += 4 * clamp((Math.abs(q.a) + h - hf) / (2 * h), 0, 1); if (kind !== 'ceil' && q.d - b < 0.9) v += 8;
+    for (const n of P) { if (kind === 'ceil') break; const x = Math.abs((n.x - p.x) * r.x + (n.z - p.z) * r.z), z = Math.abs((n.x - p.x) * f.x + (n.z - p.z) * f.z), hw = half(0.28, n.d), over = h + hw - Math.abs(q.a - n.a); if (x < w + 0.28 && z < b + 0.28) return; if (over > 0) v += q.d < n.d + 0.2 ? 6 * Math.min(1, over / (2 * hw)) : 1.2 * Math.min(1, over / (2 * h)); }
+    L.push({ R: down(l, e), v }); };
+  for (const g of [0, 0.35, 0.8, 1.3]) for (const k of [side, -side]) for (const e of [0, 0.5, 1.1]) put(k * (w + gap + g), e, g + e * 0.3 + (k === side ? 0 : 0.2)); for (const e of [0, 0.4, 0.9, 1.5]) for (const l of [0, side * 0.6, -side * 0.6, side * 1.2, -side * 1.2]) put(l, b + gap + e, e * 0.5 + Math.abs(l) * 0.2);
+  return L.sort((p, q) => p.v - q.v); }
 function startPlace(type, src, copy) { const P = src || copy ? party(src || copy) : null, G = copy ? partyCopy(P) : P;
   const tab = build.tool === 'open' && !src && !copy && buildSeen(); if (mode === 'mon') setMode('3d'); if (!tab) { if (small()) openPane(null); if (build.on || build.tool !== 'pick') buildTool('pick'); }
-  const s = cur(), a = s.A.face * DEG, o = G ? { ...G.lead } : { id: pieceId(), type, x: s.A.x + Math.sin(a) * 1.6, z: s.A.z + Math.cos(a) * 1.6, yaw: Math.round(((s.A.face + 180) % 360) / 90) * 90 % 360, ...(PROPS[type].wall ? { fin: 'white' } : {}), ...(litNew(type) === undefined ? {} : { lit: litNew(type) }) };
-  placing = { o, src: src ? o.id : null, P: G || party(o, [o]), from: copy ? P.base : null, riders: [] }; selObj = null; const at = (x, z) => putAt(downAt({ x, z }));
+  const s = cur(), a = s.A.face * DEG, o = G ? { ...G.lead } : { id: pieceId(), type, x: s.A.x + Math.sin(a) * 1.6, z: s.A.z + Math.cos(a) * 1.6, yaw: frontYaw(s), ...(PROPS[type].wall ? { fin: 'white' } : {}), ...(litNew(type) === undefined ? {} : { lit: litNew(type) }) };
+  placing = { o, src: src ? o.id : null, P: G || party(o, [o]), from: copy ? P.base : null, riders: [] }; selObj = null; const at = (x, z) => putAt(downAt({ x, z })), x0 = o.x, z0 = o.z; let placed = false;
   if (src) { placing.riders = G.was; placing.why = placeCheck(o, G.own); } // it stays where it is until it is told where to go
-  else { const c = copy && propDims(o), g = copy && ['open', 'wall'].includes(landOf(o.type)) ? wallAxis(P.lead) : null; if (g) at(o.x + g.x * (c.w + 0.15), o.z + g.z * (c.w + 0.15)); else at(o.x + (copy ? 0.5 : 0), o.z + (copy ? 0.5 : 0));
+  else { const yaw = o.yaw; if (!copy) { const L = firstSpots(s, o); for (const see of [true, false]) for (const q of placed ? [] : L) { o.yaw = yaw; putAt(q.R); placed = !placing.why && (!q.on || (q.on === 'wall' ? landOf(o.type) === 'wall' || !!hostOf(o) : o.of === q.on)) && (!see || inSight(o)); if (placed) break; o.x = x0; o.z = z0; delete o.y; delete o.of; } }
+    const c = copy && propDims(o), g = copy && ['open', 'wall'].includes(landOf(o.type)) ? wallAxis(P.lead) : null; if (g) at(o.x + g.x * (c.w + 0.15), o.z + g.z * (c.w + 0.15)); else if (!placed) { o.yaw = yaw; at(o.x + (copy ? 0.5 : 0), o.z + (copy ? 0.5 : 0)); }
     for (let r = 0.5; r < 6 && placing.why; r += 0.5) for (let k = 0; k < 8 && placing.why; k++) at(s.A.x + Math.sin(k * Math.PI / 4) * r, s.A.z + Math.cos(k * Math.PI / 4) * r);
     if (!copy && !placing.why && !inSight(o)) startInSight(o); }
   syncSet(); syncBars(); renderWorld(); if (!src && mode === '3d' && !placing.why && !inSight(o)) stepBackFor(o); }
@@ -671,7 +702,7 @@ function placeRay(R) { if (!placing || !R) return; putAt(R); syncBars(); renderW
 function rotPlace(d) { if (!placing) return; const o = placing.o, k = landOf(o.type); if (k === 'wall') return; if (k === 'open' && hostOf(o)) { if (o.back) delete o.back; else o.back = 1; o.yaw = ((o.yaw || 0) + 180) % 360; } else o.yaw = ((o.yaw || 0) + d + 360) % 360; placing.turned = true; const q = partyAt(placing.P, o); placing.riders = q.list; placing.why = placeCheck(o, placing.P.own) || q.why; syncBars(); renderWorld(); }
 function confirmPlace() { if (!placing) return; if (placing.why) { toast(`${placing.why} · 다른 곳을 골라 주세요`); if (navigator.vibrate) navigator.vibrate(30); return; }
   const { o, src, riders, P: G, from } = placing, L = state.set.props; placing = null; if (src) for (const p of [o, ...riders]) { const q = findPiece(p.id), P = q ? sittersOf(q) : []; if (q) { putAs(q, p); if (p.back) q.back = 1; else delete q.back; } seatBack(P); } else L.push(o, ...riders); hangAll(); [o.id, ...G.roots.map(r => r[0])].forEach(k => guessed(findPiece(k)));
-  if (build.tool === 'open') build.id = o.id; else chooseAll(G.pick, false); if (navigator.vibrate) navigator.vibrate(12); changed(true, true); syncBars(); if (from) offerAgain({ a: from, b: spotOf(o) }, G.pick, 1); }
+  if (build.tool === 'open') build.id = o.id; else chooseAll(G.pick, false); if (navigator.vibrate) navigator.vibrate(12); changed(true, true); syncBars(); if (mode !== 'top') topShow(...[o, ...riders].map(p => findPiece(p.id))); if (from) offerAgain({ a: from, b: spotOf(o) }, G.pick, 1); }
 const handName = () => placing.P.pick.length > 1 ? `소품 ${placing.P.pick.length}개` : PROPS[placing.o.type].name; // what is in hand
 function cancelPlace() { placing = null; syncBars(); changed(false, true); }
 // the chosen piece turned by d degrees, with what stands on it

@@ -3182,7 +3182,7 @@ function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document
   st.style.setProperty('--ob-l', b.l + 'px'); st.style.setProperty('--ob-t', (b.t + VP_HEAD) + 'px'); st.style.setProperty('--ob-w', b.w + 'px'); st.style.setProperty('--ob-h', (b.h - VP_HEAD) + 'px');
   app.classList.toggle('vpcam', vpCamPane() >= 0 && !!R[vpCamPane()]);
   if (vpPending && !ww.hidden) { vpPending = false; requestAnimationFrame(vpLoadActive); }
-  $('#pip').hidden = mode === 'mon' || app.classList.contains('vpcam'); }
+  $('#pip').hidden = mode === 'mon' || app.classList.contains('vpcam'); placeKf(); }
 function applyVp() { const app = $('#app'); if (!app) return; const m3 = vp3(), changed = app.classList.contains('vpm') !== m3 || app.classList.contains('vp3') !== m3 || app.classList.contains('vp2');
   if (changed) { app.classList.remove('vp2'); app.classList.toggle('vp3', m3); app.classList.toggle('vpm', m3); VP.max = null;
     document.querySelectorAll('#vpLay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vp === vpLay));
@@ -3265,9 +3265,8 @@ function paceRest() { const c = PACE.coarse; PACE.rough = false; PACE.last = PAC
 const paceK = (sc, dpr) => PACE.rough ? Math.max(sc * PACE.k, Math.min(sc, 1 / dpr)) : sc; // never under one point of the screen's own measure
 function renderWorld() { if (!worldV) return drawWorld(); if (!worldRaf) worldRaf = requestAnimationFrame(() => { worldRaf = 0; drawWorld(); w2Soon(); }); }
 function w2Soon() { if (!vp3() || w2T) return; w2T = setTimeout(() => { w2T = 0; drawPassive(); }, 100); }
-// a pane's own viewpoint for a view it has not been given one for yet: 3D from the last 3D view, top framed on the shot like topViewer
-function vpDefaultView(view, sz) { if (view === '3d') return { ...(view3d || { tx: 0, ty: 1, tz: -1.5, az: 235, el: 28, dist: 9, fov: 30 }) };
-  const s = cur(), { c, r } = framePts(s, true), fov = 18, k = halfMin(sz.W, sz.H, fov); return { tx: c.x, ty: 0, tz: c.z, el: 89.9, az: 180, fov, dist: (r + 1.4) / k }; }
+// a pane's own viewpoint for a view it has not been given one for yet: 3D from the last 3D view, or framed on the shot; top as topViewer frames it
+function vpDefaultView(view, sz) { return view === '3d' ? view3d ? { ...view3d } : fit3d(sz) : planView(sz); }
 // the panes that are not active, each from its own saved viewpoint, by borrowing the globals drawWorld uses for one draw
 // what the open panel adds to the pictures: the lamps' cones, the sun and its way over the day, the focus planes, the lengths of the walls. When that changes they are drawn again
 let marksDrawn = '';
@@ -3275,7 +3274,7 @@ const paneMarks = () => [paneOn('light'), paneOn('light', 'sky'), focusOpen(), b
 function vpSceneKey() { try { return JSON.stringify([state.sel, cur(), state.set, kf, paneMarks(), play || seq ? performance.now() : 0]); } catch (e) { return String(Math.random()); } }
 function drawPassive(force) { if (!vp3()) return; const sk = vpSceneKey();
   VP.panes.forEach((q, i) => { if (i === VP.act || q.view === 'cam' || !q.el || q.el.hidden) return; const cv = q.el.querySelector('canvas'); if (!cv || !cv.parentElement.clientWidth) return;
-    const pw = cv.parentElement.clientWidth, ph = cv.parentElement.clientHeight; if (!q.v[q.view]) q.v[q.view] = vpDefaultView(q.view, { W: pw, H: ph });
+    const pw = cv.parentElement.clientWidth, ph = cv.parentElement.clientHeight; if (!q.v[q.view]) q.v[q.view] = vpDefaultView(q.view, { W: pw, H: ph }); else refit(q.v[q.view], q.view, pw, ph);
     const key = [sk, q.view, JSON.stringify(q.v[q.view]), pw, ph, q.grid, devicePixelRatio].join('|'); if (!force && q.key === key && (PACE.rough || !q.coarse)) return; q.key = key; q.coarse = PACE.rough;
     const save = { v: { ...viewer }, wsz, worldV, worldHandles, gizmoSpot, gridInfo, mode, camSel, selObj, grid: showGrid, hits: setupHits }; window.__vpDraws = (window.__vpDraws || 0) + 1;
     try { worldCv = cv; w2sz = sizeWorld(); wsz = w2sz;
@@ -3287,10 +3286,10 @@ function drawWorld() {
   if (mode === 'mon') return;
   if (!worldCv && multi() && $('#worldwrap').hidden) return; // three views with another pane maximized: nothing on screen to draw
   if (!worldCv) { paceTick('world'); PACE.coarse.world = PACE.rough; marksDrawn = paneMarks(); }
-  if (!wsz) wsz = sizeWorld();
+  if (!wsz) wsz = sizeWorld(); if (!worldCv) refit(viewer, mode, wsz.W, wsz.H);
   const { W, H, dpr } = wsz, ctx = (worldCv || $('#world')).getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const s = cur(), o = optics(s), V = viewerBasis(W, H), SB = shotBasis(s), LC = lightCtx(s); worldV = V;
+  const s = cur(), o = optics(s), V = viewerBasis(W, H), SB = shotBasis(s), LC = lightCtx(s), names = []; worldV = V; // names: where the people's names stand in the picture
   const opts = {
     gridC: { x: viewer.tx, z: viewer.tz }, gridR: clamp(viewer.dist * 2, 10, 60), world: true, LC, heat: showHeat ? LC : null,
     extra: push => { push(rigFaces(s)); push(camFaces(s)); },
@@ -3300,7 +3299,7 @@ function drawWorld() {
       // lens height marker, only while the camera is picked
       if (camSel) { ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); seg(P, { x: P.x, y: 0, z: P.z }); ctx.stroke(); ctx.setLineDash([]);
       const g = toC({ x: P.x, y: 0, z: P.z });
-      if (g.z > 0.1) { const gp = scr(g); ctx.fillStyle = C.ink; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(` ${fmt(P.y, 2)}m`, gp.x + 4, gp.y); } }
+      if (g.z > 0.1) { const gp = scr(g); ctx.fillStyle = C.ink; ctx.font = '500 12px "Pretendard Variable", sans-serif'; const t = `${fmt(P.y, 2)}m`, w = ctx.measureText(t).width; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, gp.x + 8 + w > W - 4 ? gp.x - 8 - w : gp.x + 8, gp.y); } }
       // frustum through the real (distorted) image edges, out to the focus plane
       const L = clamp(o.fd, 0.4, 60), Lx = L * 1.25;
       const corner = (sx, sy, d) => { const q = o.dirAt(sx, sy), w = add(add({ x: SB.r.x * q.x, y: SB.r.y * q.x, z: SB.r.z * q.x }, SB.u, q.y), SB.f, q.z);
@@ -3313,7 +3312,10 @@ function drawWorld() {
       ctx.stroke();
       const fq = border.map(toC);
       if (camSel && fq.every(q => q.z > 0.05)) { ctx.globalAlpha = .05; ctx.fillStyle = C.accent; ctx.beginPath(); fq.map(scr).forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.fill();
-        const up = scr(toC(corner(-1, 1, L))); ctx.globalAlpha = 1; ctx.fillStyle = C.accent; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(`초점면 ${fmtM(o.fd)}`, up.x + 2, up.y - 2); }
+        // its name stands on the upper edge: at the corner, or where the edge comes into the picture, and beside the people's names
+        ctx.globalAlpha = 1; ctx.fillStyle = C.accent; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; const t = `초점면 ${fmtM(o.fd)}`, w = ctx.measureText(t).width, a = scr(toC(corner(-1, 1, L))), b = scr(toC(corner(1, 1, L)));
+        const along = x => clamp(Math.abs(b.x - a.x) > 1 ? (x - a.x) / (b.x - a.x) : 0, 0, 1), yAt = x => a.y + along(x) * (b.y - a.y) - 2; let x = clamp(a.x + 2, 8, W - 8 - w); for (const [x0, y0, x1, y1] of names) if (x < x1 + 6 && x + w > x0 - 6 && yAt(x) > y0 - 2 && yAt(x) - 14 < y1 + 2) x = x1 + 8;
+        if (x + w < W - 4 && x > Math.min(a.x, b.x) - 1 && x < Math.max(a.x, b.x) + 1) ctx.fillText(t, x, yAt(x)); }
       ctx.globalAlpha = 1;
       drawLights(ctx, toC, scr, s, LC);
       if (placing) drawPlaceGrid(ctx, toC, scr, placing.o, !!placing.why, placing.lines);
@@ -3331,7 +3333,7 @@ function drawWorld() {
   subjKeys(s).forEach(k => { const sb = s[k]; const q = toC({ x: sb.x, y: skeleton(k, sb).top + 0.25, z: sb.z }); if (q.z < 0.2) return; const p = scr(q); if (p.y > 0) p.y = Math.max(p.y, topRow() + 20);
     const t = castName(k) === k ? k : `${k} ${castName(k)}`, w = Math.max(18, ctx.measureText(t).width + 10), c = compassAt();
     if (sunSeen().compass && Math.abs(p.y - 9 - c.y) < c.r + 8 && Math.abs(p.x - c.x) < c.r + w / 2) p.x = c.x + c.r + w / 2; // beside the compass, not under it
-    ctx.fillStyle = CAST_COL[k]; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(p.x - w / 2, p.y - 17, w, 16, 5) : ctx.rect(p.x - w / 2, p.y - 17, w, 16); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(t, p.x, p.y - 3); });
+    ctx.fillStyle = CAST_COL[k]; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(p.x - w / 2, p.y - 17, w, 16, 5) : ctx.rect(p.x - w / 2, p.y - 17, w, 16); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(t, p.x, p.y - 3); names.push([p.x - w / 2, p.y - 17, p.x + w / 2, p.y - 1]); });
   if (showGrid && wDrag && wDrag.moved && !['orbit', 'pan', 'two'].includes(wDrag.t)) drawGridLabels(ctx, toC, scr, W, H);
   opts.after(ctx, toC, scr);
 }
@@ -3454,9 +3456,9 @@ function drawPaths(ctx, toC, scr) {
     ps.forEach(p => { if (!p) { on = false; return; } on ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); on = true; }); ctx.stroke(); ctx.setLineDash([]);
     const a = ps[ps.length - 1], b = ps[ps.length - 2]; if (a && b) { const t = Math.atan2(a.y - b.y, a.x - b.x); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x - 9 * Math.cos(t - 0.45), a.y - 9 * Math.sin(t - 0.45)); ctx.lineTo(a.x - 9 * Math.cos(t + 0.45), a.y - 9 * Math.sin(t + 0.45)); ctx.closePath(); ctx.fill(); }
     return ps; };
-  const tag = (p, txt, col) => { if (!p) return; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#0D0E0F'; ctx.font = '700 9.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, p.x, p.y + 0.5); };
-  const cp = line(d.cams, C.accent, [], 2.2); if (cp) { tag(cp[0], 'S', C.accent); tag(cp[cp.length - 1], 'E', SEL); }
-  for (const k of Object.keys(d.acts)) { const ap = line(d.acts[k], CAST_COL[k], [5, 4], 2); if (ap) { tag(ap[0], 'S', CAST_COL[k]); tag(ap[ap.length - 1], 'E', CAST_COL[k]); } }
+  const back = kf === 'end' && !play, tag = (ps, col) => { const p = ps[back ? 0 : ps.length - 1], txt = back ? '시작' : '끝'; if (!p) return; ctx.font = '600 12px "Pretendard Variable", sans-serif'; const w = ctx.measureText(txt).width + 10; ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(p.x - w / 2, p.y - 9, w, 18, 4); ctx.fill(); ctx.fillStyle = '#0D0E0F'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, p.x, p.y + 0.5); }; // the other end is where the camera or the person stands now
+  const cp = line(d.cams, C.accent, [], 2.2); if (cp) tag(cp, SEL);
+  for (const k of Object.keys(d.acts)) { const ap = line(d.acts[k], CAST_COL[k], [5, 4], 2); if (ap) tag(ap, CAST_COL[k]); }
 }
 // actor marks: a tape T on the floor where each person starts (and ends, when they walk) — toes on the bar, as the crew lays them. Top view.
 function drawMarks(ctx, toC, scr) { if (mode !== 'top') return;
@@ -3684,7 +3686,7 @@ function syncPose() { const box = $('#poseBody'); if (!box || pane !== 'person')
     <div class="jfoot"><button class="btn sm ghost" data-pclearall ${rigOf(o) ? '' : 'disabled'}>모든 관절 되돌리기</button></div>`;
   box.innerHTML = who + poses + face + (isPro() ? joints : `<details class="fold" data-keep="joints"${foldOpen.has('joints') ? ' open' : ''}><summary>관절로 세밀하게</summary>${joints}</details>`); show(); }
 $('#poseBody').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const { o } = poseWho();
-  if (b.dataset.pk) { poseK = b.dataset.pk; selObj = { id: 'SUBJ_' + poseK, kind: 'subj', k: poseK }; syncBars(); renderAll(); return; }
+  if (b.dataset.pk) { pickPerson(b.dataset.pk); syncBars(); renderAll(); return; }
   if (b.dataset.part) { posePart = b.dataset.part; poseSig = ''; syncPose(); renderWorld(); return; }
   if (b.dataset.ppose) { takePose(poseWho().k, o, b.dataset.ppose); changed(true, true); return; }
   if (b.dataset.pexpr) { if (b.dataset.pexpr === EXPR0) delete o.expr; else o.expr = b.dataset.pexpr; changed(true, true); return; }
@@ -3892,8 +3894,9 @@ function jointDrag(s, d, p, e) { const sb = s[d.k]; if (!sb) return; const part 
   const t = dot(sub3(d.w0, V.P), V.f) / den; if (!(t > 0)) return; const w = add(V.P, ray, t), th = sb.face * DEG, fw = { x: Math.sin(th), z: Math.cos(th) }, rg = { x: Math.cos(th), z: -Math.sin(th) };
   const ex = w.x - sb.x, ez = w.z - sb.z, T = [ex * rg.x + ez * rg.z, w.y - footY(sb), ex * fw.x + ez * fw.z], sk = skelOf(d.k, sb);
   const v = rigReach(sk.J, sb.pose || 'stand', sb.rig || {}, part[0], part[1], T); v.forEach((x, i) => put(i, x)); }
-// a tap on a person, a light or a piece of furniture turns an open panel to it (the closed panel stays closed; a drag only moves)
-function followPane(p) { if (!pane || pane === p || small()) return; const t = { person: 'cast', light: 'placed', set: 'props' }[p]; openPane(p); if (t) paneTab(p, t); }
+// a tap on a person, a light or a piece of furniture turns an open panel to it (the closed panel stays closed; a drag only moves). The set's sheet of a phone is left at the tab the piece was picked from
+function followPane(p) { if (!pane) return; if (p === 'light' && selObj) lightPage = selObj.id;
+  if (pane !== p) { if (small() && pane === 'set' && paneTabSel.set === 'props') paneTab('set', setFrom || 'room'); const t = { person: 'cast', light: 'placed', set: 'props' }[p]; openPane(p); if (t) paneTab(p, t); } if (p === 'light') syncSet(); }
 wcv.addEventListener('pointerup', endW); wcv.addEventListener('pointercancel', endW);
 wcv.addEventListener('wheel', e => { e.preventDefault(); viewer.dist = clamp(viewer.dist * Math.exp(e.deltaY * 0.0012), 1.2, 160); renderWorld(); }, { passive: false });
 function framePts(s, withLights) {
@@ -3914,17 +3917,23 @@ function tweenViewer(to, ms = 460) {
 }
 // The opening 3D view: from behind the camera and to one side, a little above, close enough that the camera and everyone it films just fill the picture.
 // The camera and the people are measured as bodies, not points, and are kept out from under the row of buttons and the small monitor at the top.
+// how the app itself framed each view last: the values, the size of the picture they were made for, and what was taken in. A view nobody has turned, moved or zoomed since is framed again on the same things when its picture gets another size
+// (the panel beside it opened or closed, a line between the views dragged, the window). On an upright phone only another width counts: full screen and the keyboard change the height alone
+const FITS = {};
+const fitted = (view, { W, H }, to, was, again) => { FITS[view] = { W, H, to: { ...to }, was, again }; return to; };
+const isFit = (v, view) => { const f = FITS[view]; return !!f && ['tx', 'ty', 'tz', 'el', 'dist', 'fov'].every(k => Math.abs(v[k] - f.to[k]) < 2e-3) && Math.abs(((v.az - f.to.az) % 360 + 540) % 360 - 180) < 0.01; };
+function refit(v, view, W, H) { const f = FITS[view]; if (!f || (f.W === W && (f.H === H || phone.matches)) || wDrag || !isFit(v, view)) return; Object.assign(v, f.again({ W, H }, f.was)); }
 function fitViewer(instant) { const to = fit3d(wsz || sizeWorld()); if (!instant) tweenViewer(to); else if (Object.keys(to).some(k => viewer[k] !== to[k])) { Object.assign(viewer, to); renderWorld(); } }
-function fit3d(st) {
-  const s = cur(), { c } = framePts(s, false), tall = st.H > st.W * 1.05, el = tall ? 20 : 14, az = s.cam.pan + 180 + (tall ? 46 : 42), fov = 30;
-  const pts = [], body = (x, z, y0, y1, r) => { for (const [a, b] of [[-r, -r], [r, -r], [r, r], [-r, r]]) pts.push({ x: x + a, y: y0, z: z + b }, { x: x + a, y: y1, z: z + b }); };
+function fitPts(tall) { const s = cur(), { c } = framePts(s, false), pts = [], body = (x, z, y0, y1, r) => { for (const [a, b] of [[-r, -r], [r, -r], [r, r], [-r, r]]) pts.push({ x: x + a, y: y0, z: z + b }, { x: x + a, y: y1, z: z + b }); };
   body(s.cam.x, s.cam.z, s.cam.y * 0.5, s.cam.y + 0.2, 0.35); subjKeys(s).forEach(k => body(s[k].x, s[k].z, footY(s[k]), skeleton(k, s[k]).top, 0.3));
+  return { c, pts, el: tall ? 20 : 14, az: s.cam.pan + 180 + (tall ? 46 : 42) }; }
+function fit3d(st, was) { const tall = st.H > st.W * 1.05, f = was || fitPts(tall), { c, pts, el, az } = f, fov = 30;
   const fp = spanOf(st.W, st.H) / Math.tan(fov * DEG), x1 = st.W / 2 * 0.9, top = st.H / 2 - (tall ? 104 : st.H * 0.12), low = -st.H / 2 * 0.88, T = { x: c.x, y: 1, z: c.z }; let d = 6;
   for (let i = 0; i < 14; i++) { const e = el * DEG, a = az * DEG, P = { x: T.x + d * Math.cos(e) * Math.sin(a), y: T.y + d * Math.sin(e), z: T.z + d * Math.cos(e) * Math.cos(a) }, la = lookAngles(P, T), B = basis(P, la.pan, la.tilt, 0);
     let l = 1e9, r = -1e9, lo = 1e9, hi = -1e9, near = 1e9; for (const p of pts) { const q = sub3(p, P), z = Math.max(0.3, dot(q, B.f)), x = dot(q, B.r) / z * fp, y = dot(q, B.u) / z * fp; near = Math.min(near, dot(q, B.f)); l = Math.min(l, x); r = Math.max(r, x); lo = Math.min(lo, y); hi = Math.max(hi, y); }
     const k = Math.max((r - l) / (2 * x1), (hi - lo) / (top - low)); d = clamp(d * clamp(near < 0.6 ? 1.4 : k, 0.7, 1.4), 2.4, 120);
     const mx = (l + r) / 2 * d / fp, my = ((lo + hi) / 2 - (top + low) / 2) * d / fp; T.x += B.rh.x * mx * 0.8; T.z += B.rh.z * mx * 0.8; T.y = clamp(T.y + my * 0.8, -1.5, 4); }
-  return { tx: +T.x.toFixed(3), ty: +T.y.toFixed(3), tz: +T.z.toFixed(3), el, az, dist: +d.toFixed(3), fov };
+  return fitted('3d', st, { tx: +T.x.toFixed(3), ty: +T.y.toFixed(3), tz: +T.z.toFixed(3), el, az, dist: +d.toFixed(3), fov }, f, fit3d);
 }
 // the camera has jumped (a shot size, a lens that keeps the size): a top view it left widens to take it in, a 3D view it left frames the scene again
 function camFollow() { const c = cur().cam, i = multi() ? VP.panes.findIndex(q => q.view === '3d') : -1, live = mode === '3d' && (i < 0 || i === VP.act), r = i >= 0 && !live && vpRects()[i], sz = r ? { W: r.w, H: r.h } : wsz || sizeWorld(); topShow(c);
@@ -3933,19 +3942,26 @@ function camFollow() { const c = cur().cam, i = multi() ? VP.panes.findIndex(q =
   if (p && p.x > 20 && p.x < sz.W - 20 && p.y > 20 && p.y < sz.H - 20) return;
   if (live) fitViewer(); else if (r) { VP.panes[i].v['3d'] = fit3d(sz); view3d = { ...VP.panes[i].v['3d'] }; drawPassive(true); } else view3d = null; }
 // top view: straight down with a long lens so the floor plan reads nearly to scale
-function topViewer() {
-  const s = cur(), { c, r } = framePts(s, true), st = wsz || sizeWorld(), fov = 18, k = halfMin(st.W, st.H, fov);
-  tweenViewer({ tx: c.x, ty: 0, tz: c.z, el: 89.9, az: 180, fov, dist: (r + 1.4) / k }, 560);
-}
+// the set from above, as on a ground plan: the room (or the walls that were built) whole and in the middle, and whatever of the shot stands outside of it; where there are none, the camera, the people and the lamps.
+// It stands below the row of buttons that lies on a single view, and on an upright phone below the small picture as well when it need not be drawn much smaller for that
+function planBox() { const s = cur(), rm = roomInfo(), T = [], S = [], put = (L, x, z, r) => L.push([x - r, z - r], [x + r, z + r]), span = L => [0, 1].map(i => [Math.min(...L.map(p => p[i])), Math.max(...L.map(p => p[i]))]), wide = L => Math.max(...span(L).map(([a, b]) => b - a));
+  put(T, s.cam.x, s.cam.z, 0.6); subjKeys(s).forEach(k => put(T, s[k].x, s[k].z, 0.6)); shotLights(s).forEach(l => { if (Math.hypot(l.x - s.A.x, l.z - s.A.z) < 12) put(T, l.x, l.z, 0.6); });
+  if (rm) S.push([rm.x0 - ROOM_T, rm.z0 - ROOM_T], [rm.x1 + ROOM_T, rm.z1 + ROOM_T]); else for (const o of state.set.props) if (PROPS[o.type].wall && Math.hypot(o.x - s.A.x, o.z - s.A.z) < 9) { const b = boxOf(o), a = Math.max(b.w, b.d) / 2; put(S, o.x, o.z, a); }
+  const set = S.length && wide([...S, ...T]) < 16, [[x0, x1], [z0, z1]] = span(set ? [...S, ...T] : T); return { x0, x1, z0, z1, pad: set ? 0 : 0.8, h: set ? (rm ? rm.h : 2.7) : 0 }; } // h: the tops of the walls come nearer to the eye and lean outwards
+function planView(sz, was) { const { W, H } = sz, f = was || planBox(), { x0, x1, z0, z1, pad, h } = f, fov = 18, fp = spanOf(W, H) / Math.tan(fov * DEG);
+  const need = t => h + fp * Math.max(((x1 - x0) / 2 + pad) / (W / 2 - 8), ((z1 - z0) / 2 + pad) / ((H - t) / 2 - 8)); let t = multi() ? 0 : 44; const pip = phone.matches && !$('#pip').hidden && $('#pip').getBoundingClientRect(), pb = pip ? pip.bottom - $('#world').getBoundingClientRect().top + 8 : 0; if (pb > t && pb < H / 2 && need(pb) < need(t) * 1.1) t = pb;
+  const dist = clamp(need(t), 5, 90); return fitted('top', sz, { tx: (x0 + x1) / 2, ty: 0, tz: (z0 + z1) / 2 + t / 2 * (dist - h) / fp, el: 89.9, az: 180, fov, dist }, f, planView); }
+function topViewer() { tweenViewer(planView(wsz || sizeWorld()), 560); }
 // something new put down outside the top view (a light 2.5 m out, a chair): the top view widens to take it in, without moving otherwise
-function topShow(o) { if (!o || !Number.isFinite(o.x)) return; let v, i = -1, sz;
+function topShow(...L) { L = L.filter(o => o && Number.isFinite(o.x)); if (!L.length) return; let v, i = -1, sz;
   if (multi()) { i = VP.panes.findIndex(q => q.view === 'top'); if (i < 0) return; const r = vpRects()[i]; if (!r) return; const on = i === VP.act && mode === 'top'; sz = on ? wsz || sizeWorld() : { W: r.w, H: r.h }; v = on ? viewer : VP.panes[i].v.top; }
   else if (mode === 'top') { v = viewer; sz = wsz || sizeWorld(); } else return;
   if (!v || !sz.W) return; const k = halfMin(sz.W, sz.H, v.fov || 18);
-  if (Math.max(Math.abs(o.x - v.tx), Math.abs(o.z - v.tz)) < v.dist * k - 0.5) return;
+  if (L.every(o => Math.max(Math.abs(o.x - v.tx), Math.abs(o.z - v.tz)) < v.dist * k - 0.5)) return; const X = L.map(o => o.x), Z = L.map(o => o.z), r = 0.9;
   // the box round what is shown now and the new thing, with a metre to spare
-  const h0 = v.dist * k, x0 = Math.min(v.tx - h0, o.x), x1 = Math.max(v.tx + h0, o.x), z0 = Math.min(v.tz - h0, o.z), z1 = Math.max(v.tz + h0, o.z), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-  const to = { ...v, tx: cx, tz: cz, dist: (Math.max(x1 - x0, z1 - z0) / 2 + 0.9) / k };
+  if (isFit(v, 'top')) { const f = planBox(), to = planView(sz, { ...f, x0: Math.min(f.x0, ...X.map(x => x - r)), x1: Math.max(f.x1, ...X.map(x => x + r)), z0: Math.min(f.z0, ...Z.map(z => z - r)), z1: Math.max(f.z1, ...Z.map(z => z + r)) }); if (v === viewer) tweenViewer(to, 400); else { VP.panes[i].v.top = to; drawPassive(true); } return; }
+  const h0 = v.dist * k, x0 = Math.min(v.tx - h0, ...X), x1 = Math.max(v.tx + h0, ...X), z0 = Math.min(v.tz - h0, ...Z), z1 = Math.max(v.tz + h0, ...Z), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  const to = { ...v, tx: cx, tz: cz, dist: (Math.max(x1 - x0, z1 - z0) / 2 + r) / k };
   if (v === viewer) tweenViewer(to, 400); else { VP.panes[i].v.top = to; drawPassive(true); } }
 // a new shot or project: passive panes drop their saved viewpoints and frame it again on their next draw
 function vpForget() { VP.panes.forEach((q, i) => { if (i !== VP.act) q.v = {}; }); }
@@ -4061,8 +4077,11 @@ function syncKfBar() {
   const hud = $('#kfHud');
   if (play) hud.textContent = `${fmt(play.t * play.dur / 1000, 1)}s / ${fmt(play.dur / 1000, 0)}s${play.sizes ? ' · ' + play.sizes : ''}${play.ev.filter(x => x.t <= play.t * play.dur / 1000 + 0.01).length ? ' · ' + eventTxt(play.ev.filter(x => x.t <= play.t * play.dur / 1000 + 0.01)) : ''}`;
   else hud.textContent = ''; // the amber [끝] already says the end is being edited
-  hud.hidden = !hud.textContent; if (mode !== 'mon') bar.style.top = '';
+  hud.hidden = !hud.textContent; if (mode !== 'mon') bar.style.top = ''; placeKf();
 }
+// on a computer the guide's line stands in the same corner of the picture: where the two would meet the bar goes under it
+function placeKf() { const b = $('#kfBar'), g = $('#startList'); if (!b) return; if (b.style.marginTop) b.style.marginTop = ''; if (b.hidden || !g || g.hidden || phone.matches) return;
+  const r = b.firstElementChild.getBoundingClientRect(), q = g.getBoundingClientRect(); if (r.width && r.left < q.right + 8 && r.right > q.left - 8 && r.top < q.bottom + 4 && r.bottom > q.top - 4) b.style.marginTop = Math.round(q.bottom + 8 - r.top) + 'px'; }
 $('#kfSeg').addEventListener('click', e => { const b = e.target.closest('[data-kf]'); if (!b) return; setKf(b.dataset.kf); selObj = selObj && selObj.kind === 'subj' ? selObj : null; renderAll(); if (mode !== 'mon') renderWorld();
   if (b.dataset.kf === 'end') toast('지금 옮기면 끝 위치가 바뀌어요'); });
 $('#playBtn').onclick = () => playShot();
@@ -4441,9 +4460,9 @@ const pkFine = () => matchMedia('(hover:hover) and (pointer:fine)').matches;
 // the nearest scrolling box (the drawer body, or the picker's own result box)
 const pkScroller = el => { for (let p = el && el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p; } return null; };
 // bring el into view inside its scroller, below a sticky head; the page itself never moves (no scrollIntoView)
-function pkScrollTo(el, head) { const sc = pkScroller(el); if (!sc) return; const r = el.getBoundingClientRect(), s = sc.getBoundingClientRect();
+function pkScrollTo(el, head, up) { const sc = pkScroller(el); if (!sc) return; const r = el.getBoundingClientRect(), s = sc.getBoundingClientRect();
   const top = s.top + (head && sc.contains(head) && getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0) + 4;
-  if (r.top < top) sc.scrollTop -= top - r.top; else if (r.bottom > s.bottom - 4) sc.scrollTop += r.bottom - s.bottom + 4; }
+  if (r.top < top) sc.scrollTop -= top - r.top; else if (!up && r.bottom > s.bottom - 4) sc.scrollTop += r.bottom - s.bottom + 4; }
 // phones: while picking, the sheet stands almost to the top so the box, the keyboard and five results fit (data-sheet is kept)
 // single-choice chips read as one radio group: a box marked data-radio="<chip selector>" is a radiogroup, each chip a radio that is
 // checked while the app marks it pressed; the group is one Tab stop and the arrow keys (and Home / End) move to a chip and pick it
@@ -4489,11 +4508,13 @@ function pkNav(input, o) { let act = null;
     const ty = d > 0 ? Math.min(...cand.map(x => x.r.top)) : Math.max(...cand.map(x => x.r.top));
     const row = cand.filter(x => Math.abs(x.r.top - ty) < 3).sort((a, b) => Math.abs(a.r.left + a.r.width / 2 - cx) - Math.abs(b.r.left + b.r.width / 2 - cx) || a.r.left - b.r.left);
     show(row[0].b, true); };
+  const typed = () => document.activeElement === input; for (const t of ['focus', 'blur']) input.addEventListener(t, () => o.box.classList.toggle('pktyped', typed())); // the mark (what Enter takes) shows only while the box is typed in
   input.addEventListener('keydown', e => { if (e.isComposing || e.keyCode === 229) return; const grid = o.grid && o.grid();
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || (grid && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) || ((e.key === 'Home' || e.key === 'End') && act)) { e.preventDefault(); step(e.key); }
     else if (e.key === 'Enter' && act && act.isConnected) { e.preventDefault(); act.click(); } });
   o.box.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('[role="option"]'); if (b && b !== act && o.box.contains(b)) show(b, false); });
-  return { reset: el => { const l = list(); show(el && l.includes(el) ? el : l[0] || null, true); }, get act() { return act; } }; }
+  return { reset: el => { const l = list(), on = !!el && l.includes(el), to = on ? el : l[0] || null; show(to, on || typed()); if (to && !on && !typed()) pkScrollTo(to, o.head, true); }, // a new list starts at its top; what is in sight stays where it is
+     get act() { return act; } }; }
 // the box itself: typing (80 ms), ✕ and Esc clear, 닫기 and a drag of the results put a phone keyboard away
 function pkWire(head, o) { const input = head.querySelector('.pkq'), clr = head.querySelector('.pkclear'); let t = 0, drag = false;
   const set = v => { input.value = v; clr.hidden = !v; o.query(v); };
@@ -4607,7 +4628,7 @@ function roomResize(py) { const r0 = roomInfo(), was = state.set.room; state.set
     for (const k of subjKeys(sh)) { inside(sh[k], 0.3); if (sh.end && sh.end.actors && sh.end.actors[k]) inside(sh.end.actors[k], 0.3); } }
   return n; }
 $('#roomSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = roomResize(+b.dataset.py);
-  changed(true, true); frameViewer(); if (n) toast('방이 작아져 카메라와 인물도 안으로 옮겼어요', { label: '되돌리기', action: undo }); });
+  changed(true, true); frameViewer(true); if (n) toast('방이 작아져 카메라와 인물도 안으로 옮겼어요', { label: '되돌리기', action: undo }); });
 $('#bgSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.set.bg = b.dataset.bg; changed(true, true); } });
 $('#ceilSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && state.set.room) { state.set.room.h = +b.dataset.h; hangAll(); changed(true, true); } });
 surfWire($('#finSeg'), (attr, key) => { const R = state.set.room; if (!R) return; if (attr === 'fin') { R.fin = key; delete R.fins; } else if (attr === 'trim') { R.trim = key; delete R.trims; if (!key) delete R.tmat; } else if (attr === 'tmat' && !key) delete R.tmat; else R[attr] = key; });
@@ -4893,11 +4914,13 @@ $('#moves').addEventListener('click', e => { const b = e.target.closest('button'
 $('#aspectSeg').innerHTML = ASPECTS.map(a => `<button data-aspect="${a.k}">${a.k}</button>`).join('');
 $('#aspectSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.aspect = b.dataset.aspect; vsz = null; changed(true, true); });
 /* ---------- casting ---------- */
-// B joins facing A; the others stand in a half ring beside A, each a step further round, looking the same way
+// who joins is chosen at once, here and in the picture; who sat on a chair that is still free sits on it again
 function toggleSub(k) { const s = cur(), sb = s[k] || (s[k] = castSlot(s, k)); sb.on = !sb.on;
-  if (sb.on) Object.assign(sb, castSlot(s, k), { on: true });
-  else if (s.afT === k) s.afT = 'auto';
+  if (sb.on) { if (!seatUnder(sb) || subjKeys(s).some(j => j !== k && Math.hypot(s[j].x - sb.x, s[j].z - sb.z) < 0.3)) { if (sitsDown(sb.pose)) setPose(sb, 'stand'); delete sb.seat; delete sb.y; Object.assign(sb, stepIn(s, k), { on: true }); } pickPerson(k); }
+  else { if (s.afT === k) s.afT = 'auto'; if (selObj && selObj.k === k) selObj = null; }
   changed(true, true); }
+// the person whose looks, pose and place are being changed: the same one on both tabs and in the picture
+function pickPerson(k) { poseK = castK = k; selObj = { id: 'SUBJ_' + k, kind: 'subj', k }; }
 function addCast() {
   const k = CAST_KEYS.find(x => !castKeys().includes(x)); if (!k) { toast('인물은 8명까지 넣을 수 있어요'); return; }
   const n = CAST_KEYS.indexOf(k); state.cast[k] = { who: n % 2 ? 'f' : 'm', age: 'adult', outfit: 0 };
@@ -4928,7 +4951,7 @@ function syncCast() { const s = cur(); const ae = document.activeElement; if (ae
 $('#castList').addEventListener('input', e => { const t = e.target; if (!t.classList.contains('cname')) return; const k = t.closest('.castcard').dataset.k;
   (state.cast[k] = state.cast[k] || { ...CAST0[k] }).name = t.value; save(); syncHud(); syncBars(); renderWorld(); updateSum(); });
 $('#castList').addEventListener('change', e => { if (e.target.classList.contains('cname')) { e.target.blur(); changed(true, true); } });
-$('#castList').addEventListener('click', e => { const b = e.target.closest('button'), card = e.target.closest('.castcard'); if (b && b.dataset.ck) { castK = b.dataset.ck; syncCast(); return; } if (b && b.dataset.addcast) return addCast(); if (b && b.dataset.rmcast) return removeCast(card.dataset.k); if (!b || !card) return;
+$('#castList').addEventListener('click', e => { const b = e.target.closest('button'), card = e.target.closest('.castcard'); if (b && b.dataset.ck) { const k = b.dataset.ck; if (subjKeys(cur()).includes(k)) pickPerson(k); else { castK = k; selObj = null; } syncBars(); renderAll(); return; } if (b && b.dataset.addcast) return addCast(); if (b && b.dataset.rmcast) return removeCast(card.dataset.k); if (!b || !card) return;
   const k = card.dataset.k, s = cur(), d = b.dataset, c = state.cast[k] = state.cast[k] || { ...CAST0[k] };
   if (d.on) { toggleSub(k); return; }
   if (d.who) { if (c.who !== d.who) { c.outfit = 0; delete c.height; } c.who = d.who; } if (d.age) { c.age = d.age; delete c.height; } if (d.dsize) c.size = d.dsize;
@@ -5033,7 +5056,7 @@ if (window.Sortable) { const so = Sortable.create($('#strip'), { animation: 150,
     state.shots.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)); state.sel = state.shots.findIndex(s => s.id === id); save(); histCommit(); buildStrip(); renderAll(); } });
   const by = () => so.option('handle', phone.matches ? '' : '.grip'); by(); phone.addEventListener('change', by); }
 function select(i) { if (play) stopPlay(); kfReset(); state.sel = clamp(i, 0, state.shots.length - 1); save(); syncStripCur();
-  document.querySelectorAll('.card[data-id]').forEach((el, j) => el.setAttribute('aria-current', j === state.sel)); renderAll(); if (view === 'edit') frameViewer();
+  document.querySelectorAll('.card[data-id]').forEach((el, j) => el.setAttribute('aria-current', j === state.sel)); renderAll(); if (view === 'edit') frameViewer(true);
   const el = document.querySelector('.card[aria-current="true"]'), st = $('#strip'); if (el) st.scrollLeft = el.offsetLeft - st.offsetLeft - st.clientWidth / 2 + el.clientWidth / 2; }
 // the new shot picks up where this one is shown: its end, when the end is being edited (the next shot continues the move)
 // a new shot picks up where the last one ended: a shot that moves hands on its end (camera, lens, focus, where everyone stands and how)
@@ -5221,7 +5244,7 @@ $('#resetBtn').onclick = () => { const b = $('#resetBtn');
   if (!resetArm) { b.textContent = '모두 지울까요? 한 번 더'; b.classList.add('warn'); resetArm = setTimeout(() => { resetArm = null; b.textContent = '처음부터 새로 시작'; b.classList.remove('warn'); }, 3500); return; }
   clearTimeout(resetArm); resetArm = null; b.textContent = '처음부터 새로 시작'; b.classList.remove('warn'); xMenu(false); appMenu(false);
   state.shots = [newShot({ f: roundF(35 * imageArea().iw / 36) })]; state.sel = 0; state.title = '새 씬';
-  save(); buildStrip(); renderAll(); updateBoardIfOpen(); fitViewer('fit'); toast('빈 콘티로 시작합니다'); };
+  save(); buildStrip(); renderAll(); updateBoardIfOpen(); frameViewer(true); toast('빈 콘티로 시작합니다'); };
 
 function enFixture(fx) { const k = fixKind(fx.id);
   if (/^hmi/.test(fx.id)) return 'HMI'; if (k === 'fresnel') return /^dedo/.test(fx.id) ? 'small tungsten spotlight' : /^(red|blonde)/.test(fx.id) ? 'open-face tungsten light' : 'tungsten fresnel';
@@ -6366,9 +6389,9 @@ function normalizeState() { state = cleanData(state); if (!plainObj(state)) stat
   kf = 'start'; kfId = null;
   state.sel = clamp(state.sel | 0, 0, state.shots.length - 1); state.schema = SCHEMA;
 }
-function afterLoad() { vpForget(); evAim.clear();
+function afterLoad() { evAim.clear();
   selObj = null; placing = null; showHeat = false; syncHeatBtn(); if (gl) gl.keys = {}; cellCache = { key: '', cells: null };
-  if (mode !== '3d') setMode('3d'); setView('edit', true); /* drawn once, below */ openPane(vpRoom() ? 'cam' : null); // computers open the settings panel from the start (user decision); phones start closed
+  if (mode !== '3d') setMode('3d'); vpForget(); /* the other views frame this project, also the one worked in last */ setView('edit', true); /* drawn once, below */ openPane(vpRoom() ? 'cam' : null); // computers open the settings panel from the start (user decision); phones start closed
   buildTicks(); buildStrip(); wsz = sizeWorld(); vsz = null; fitViewer(true); renderAll(); histReset(); syncShared();
 }
 async function openProject(id) { let st = null; try { st = await store.get(id); } catch (e) {}
@@ -7875,15 +7898,15 @@ function startActive() { return startOnNow() && view === 'edit'; }
 function startBaseline() { const s = cur(); startBase = s ? { a: [s.A.x, s.A.z], c: [s.cam.x, s.cam.z, s.cam.pan, s.cam.tilt], n: state.shots.length } : null; }
 function startRender() { const box = $('#startList'); if (!box) return; const live = startOnNow(), on = live && view === 'edit'; box.hidden = !on; document.documentElement.classList.toggle('startlist', on);
   if (live) { if (!startIv) startIv = setInterval(startCheck, 500); } else { clearInterval(startIv); startIv = 0; }
-  if (!on) { startOpen(false); return; }
+  if (!on) { startOpen(false); placeKf(); return; }
   const d = startSt.done, now = startStep(), say = now ? now.s() : '기본은 다 익혔어요'; $('#startN').textContent = `${d.length}/${START.length}`; $('#startN').hidden = !now;
   if ($('#startNow').textContent !== say) $('#startNow').textContent = say; // said aloud only when it changes
   $('#startTut').hidden = !!now; $('#startList').classList.toggle('fin', !now);
   $('#startItems').innerHTML = START.map(x => `<li class="${d.includes(x.k) ? 'ok' : x === now ? 'now' : ''}"><i aria-hidden="true"></i><span><b>${x.t}</b>${x === now ? `<small>${x.p()}</small>` : ''}</span></li>`).join('');
-  if (!startLoop) { startLoop = true; requestAnimationFrame(startPoint); } }
+  placeKf(); if (!startLoop) { startLoop = true; requestAnimationFrame(startPoint); } }
 // the ring follows what the step points at; it steps aside while something covers the picture
 function startPoint() { const dot = $('#startDot'), st = startActive() && !startAll() ? startStep() : null; if (!st) { dot.hidden = true; startLoop = false; return; }
-  const covered = !$('#startCard').hidden || !$('#xMenu').hidden || (!$('#appMenu').hidden && st.k !== 'board') || (pane && phone.matches) || wDrag || document.querySelector('.modal:not([hidden]),.cmdk:not([hidden])');
+  const covered = !$('#startCard').hidden || !$('#xMenu').hidden || (!$('#appMenu').hidden && st.k !== 'board') || (pane && phone.matches) || wDrag || play || document.querySelector('.modal:not([hidden]),.cmdk:not([hidden])');
   let r = null; if (!covered) { const at = st.at();
     if (at === 'A' || at === 'cam') r = setSpot(at);
     else { const b = at && at.getBoundingClientRect(); if (b && b.width) r = { x: b.left + (st.k === 'board' && liteOn() && !$('#appMenu').hidden ? b.width - 28 : b.width / 2), y: b.top + b.height / 2 }; } }

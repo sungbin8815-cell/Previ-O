@@ -50,3 +50,12 @@ test('a zoom set by hand is put on the lens set too, and pictures drawn for the 
     o.same = JSON.stringify([kf, cur().cam, cur().f, cur().end]) === was; o.drawn = !!(projects().find(q => q.id === 'old_1') || {}).thumb; return o; });
   near(r.hand[0], 33, 0.1); near(r.hand[1], 61, 0.1); assert.deepEqual(r.fits, [true, true]); assert.equal(r.apart, true, 'still a zoom in'); assert.equal(r.drawn, true); assert.equal(r.same, true); assert.deepEqual(errs, []);
 });
+
+test('the far end of a move is named in words, the one where nobody stands now', { timeout: 120_000 }, async () => {
+  const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close());
+  await blank(p);
+  const said = await p.evaluate(() => { glDraw = () => {}; startSt.off = true; startSave(); startRender(); const was = CanvasRenderingContext2D.prototype.fillText; let L = []; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { L.push(String(t)); return was.call(this, t, ...a); };
+    const s = cur(), look = () => { L = []; renderWorld(); flushWorld(); return L.filter(t => ['시작', '끝', 'S', 'E'].includes(t)); }, out = {};
+    s.move = 'dollyout'; s.end = autoEnd(s, 'dollyout'); changed(true, true); out.start = look(); setKf('end'); out.end = look(); setKf('start'); out.again = look(); CanvasRenderingContext2D.prototype.fillText = was; return out; });
+  assert.deepEqual(said, { start: ['끝'], end: ['시작'], again: ['끝'] }); assert.deepEqual(errs, []);
+});

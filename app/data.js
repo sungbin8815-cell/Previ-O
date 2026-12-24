@@ -1015,7 +1015,8 @@ const endW = e => { ptrs.delete(e.pointerId); if (!wDrag) return; const d = wDra
   syncBars();
   if (d.t === 'two') { if (d.lock === 'dolly') changed(true); else renderWorld(); return; }
   if (!['orbit', 'pan'].includes(d.t) && d.moved) changed(true); else renderWorld(); };
-const frameViewer = () => { vpForget(); return mode === 'top' ? topViewer() : mode === '3d' ? fitViewer() : null; };
+// the view in hand framed on the shot; all: the shot or the set is another one, so the 3D view that waits beside it or behind it is framed anew as well
+const frameViewer = all => { vpForget(); if (all === true && mode !== '3d') view3d = null; return mode === 'top' ? topViewer() : mode === '3d' ? fitViewer() : null; };
 // direction keys (앞 뒤 좌 우, plus 붐 ↑↓) drive the camera in the monitor (dolly forward/back, truck sideways, boom); in 3D with a person
 // picked a joystick walks that person across the floor relative to your view (speed by how far the thumb goes), turning them to face the way they go.
 // Held keys start slow and reach full speed in under a second; for the camera the speed also follows the distance to the subject.

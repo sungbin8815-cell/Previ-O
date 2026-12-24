@@ -2,7 +2,7 @@ const { test, after } = require('node:test'); const assert = require('node:asser
 const { open } = require('../lib/harness'), { blank } = require('../lib/start');
 // turn the view until the camera's mark lies on the body of person A
 const overlap = (p, dx) => p.evaluate(dx => { const hit = (t, q) => worldHandles.some(h => h.t === t && h.hit(q) < 98);
-  const pn = cur().cam.pan; for (const az of [180, 183, 177, 186, 174, 190, 170, 0, 3, -3, 6, -6].map(d => pn + d)) { viewer.az = az; viewer.el = 8; drawWorld(); if (!gizmoSpot) continue; const q = { x: gizmoSpot.x + dx, y: gizmoSpot.y }; const r = $('#world').getBoundingClientRect();
+  const pn = cur().cam.pan, T = [0, 3, -3, 6, -6, 10, -10, 15, -15, 20, -20, 26, -26, 32, -32]; for (const [el0, az] of [8, 14, 4, 20].flatMap(e => [180, 0].flatMap(h => T.map(d => [e, pn + h + d])))) { viewer.az = az; viewer.el = el0; drawWorld(); if (!gizmoSpot) continue; const q = { x: gizmoSpot.x + dx, y: gizmoSpot.y }; const r = $('#world').getBoundingClientRect();
     const el = document.elementFromPoint(r.left + q.x, r.top + q.y); if (el === $('#world') && hit('subj', q)) return { x: r.left + q.x, y: r.top + q.y }; } return null; }, dx);
 const where = p => p.evaluate(() => ({ cam: [cur().cam.x, cur().cam.z], A: [cur().A.x, cur().A.z] }));
 const drag = async (p, q, dx, dy) => { await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.mouse.move(q.x + dx / 2, q.y + dy / 2); await p.mouse.move(q.x + dx, q.y + dy, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(200); };
