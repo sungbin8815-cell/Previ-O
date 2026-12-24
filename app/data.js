@@ -1091,7 +1091,9 @@ const linCss = rgb => `rgb(${rgb.map(v => enc(Math.min(1, v * 1.25))).join(',')}
 // actor height in 1 cm steps; the number shows the default for age and sex until it is changed
 const heightCtl = k => { const c = castOf(k), h = castHeight(k); return `<div class="hstep"><button data-hd="-1" aria-label="키 1cm 줄이기${h <= 90 ? ', 최소' : ''}"${h <= 90 ? ' aria-disabled="true"' : ''}>−</button><output class="${c.height ? 'chg' : ''}" title="${c.height ? '' : '나이·성별 기본값'}">${h}cm</output><button data-hd="1" aria-label="키 1cm 늘리기${h >= 220 ? ', 최대' : ''}"${h >= 220 ? ' aria-disabled="true"' : ''}>+</button></div><button type="button" class="c2rs" data-hrs="1" aria-label="키 기본값으로 되돌리기"${c.height ? '' : ' hidden'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>`; };
 const axisBadge = s => axisOf().show && axisCheck(s).state === 'cross' ? '<i class="axw" title="180° 가상선을 넘었어요">⚠ 180°</i>' : '';
-const cardMeta = s => `${axisBadge(s)}<b>${autoSize(s, optics(s)) || '—'}</b><span>${fmt(s.f, s.f < 20 ? 1 : 0)}mm${phone.matches ? '' : ` · ${s.dur}s`}</span>`;
+// under a shot's picture: its size in the mode's own words (nobody in the picture: none), the lens where there is room for it
+const sizeWord = s => { const z = autoSize(s, optics(s)); return z ? isPro() ? z : SIZES[z].ko : ''; };
+const cardMeta = s => { const z = sizeWord(s); return `${axisBadge(s)}${z ? `<b>${z}</b>` : ''}<span>${fmt(s.f, s.f < 20 ? 1 : 0)}mm${phone.matches || !isPro() ? '' : ` · ${s.dur}s`}</span>`; };
 const tlHead = f => { const tl = $('#tl'); if (tl) tl.style.setProperty('--ph', clamp(f, 0, 1)); };
 const nextOrder = () => Math.max(0, ...state.shots.map(x => x.order || 0)) + 1;
 /* ---------- board ---------- */

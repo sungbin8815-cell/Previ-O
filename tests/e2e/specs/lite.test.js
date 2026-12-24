@@ -32,7 +32,7 @@ test('휴대폰 간편 모드: 3D 화면 위에는 보기 전환 · 첫 안내 �
 
 test('휴대폰 프로 모드와 PC 간편 모드는 휴대폰 간편 모양을 쓰지 않는다', { timeout: 120_000 }, async () => {
   for (const [o, pro] of [[{ device: 'iPhone 13' }, true], [{}, false]]) { const { b, p, errs } = await open(o); await blank(p, pro);
-    if (!pro) { // copy and delete of a shot are one menu on the row (⌃), what stands on the row is not said twice
+    if (!pro) { // copy and delete of a shot are one menu on the row (⋯), what stands on the row is not said twice
       assert.deepEqual(await p.evaluate(() => ['#dupBtn', '#delBtn'].map(q => getComputedStyle($(q)).display)), ['none', 'none']);
       await p.click('#shotMore'); await p.waitForTimeout(200); assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#shotMenu button')].filter(x => x.getBoundingClientRect().width).map(x => x.textContent.trim())), ['이 샷 복제', '이 샷 삭제']); await p.keyboard.press('Escape'); }
     assert.deepEqual(await p.evaluate(() => [document.documentElement.classList.contains('lite'), getComputedStyle($('.ov-tl .astryx-segmented-control') || $('#modeSeg')).display !== 'none']), [false, true]);

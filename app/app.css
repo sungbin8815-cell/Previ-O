@@ -264,11 +264,11 @@ html.simple .vfbox .hud.b{display:none}
 .shots .sl b{font-size:var(--fs-2);}
 .shots .sl span{font-family:var(--f-mono);font-size:var(--fs-1);color:var(--muted)}
 .strip{flex:1;min-width:0;display:flex;gap:12px;overflow-x:auto;padding:4px 4px;scrollbar-width:thin}
-.card{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;cursor:pointer;position:relative;}
-.card canvas{display:block;background:var(--vf);}
+.card{flex:0 0 auto;width:var(--tw);display:flex;flex-direction:column;gap:4px;cursor:pointer;position:relative;}
+.card canvas{display:block;margin:0 auto;background:var(--vf);}
 .card .no{position:absolute;top:8px;left:8px;font-size:var(--fs-2);border-radius:var(--r-2);padding:0 8px;line-height:18px;pointer-events:none}
-.card .m{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--f-mono);font-size:var(--fs-1);white-space:nowrap;padding:0 4px 1px;}
-.card .m b{font-size:var(--fs-2);}
+.card .m{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 8px;height:18px;overflow:hidden;font-family:var(--f-mono);font-size:var(--fs-1);line-height:18px;white-space:nowrap;padding:0 4px;} /* what does not fit beside the size drops out of sight whole */
+.card .m b{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:var(--fs-2);}
 .card .grip{position:absolute;top:8px;right:8px;width:18px;height:18px;color:#fff;font-size:var(--fs-1);display:grid;place-items:center;cursor:grab;opacity:.85;}
 .card.add{justify-content:center;align-items:center;border-style:dashed;font-weight:600;font-size:var(--fs-2);box-shadow:none;}
 .card.add:hover{border-color:var(--on);}
@@ -501,8 +501,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
 .app.boarding .boardov{grid-area:auto;grid-column:1/-1;grid-row:2/-1}
 /* upright phone: under the picture runs one band: the pad left, the guide buttons in the middle, the lever right (sizeViewPhone sets the heights) */
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){
-  .vfbox .vf-tools{right:auto;left:50%;transform:translateX(-50%);gap:0;align-items:stretch}
-  .vfbox .vf-tools button{width:auto;min-width:88px;min-height:44px;flex-direction:row;justify-content:flex-start;gap:8px;padding:0 12px;border:0;background:transparent;box-shadow:none;color:var(--ink2);font:500 14px var(--f-body)}
+  .vfbox .vf-tools{right:auto;left:50%;transform:translateX(-50%);width:max-content;gap:0;align-items:stretch}
+  .vfbox .vf-tools button{width:auto;min-width:88px;white-space:nowrap;min-height:44px;flex-direction:row;justify-content:flex-start;gap:8px;padding:0 12px;border:0;background:transparent;box-shadow:none;color:var(--ink2);font:500 14px var(--f-body)}
   .vfbox .vf-tools button svg{width:20px;height:20px}
   .vfbox .vf-tools button[aria-pressed="true"]{background:transparent;color:var(--on);box-shadow:none}
   .vfbox .hud.t{left:50%;right:auto;width:calc(100vw - 24px);transform:translateX(-50%)} /* the readouts use the whole width, however small the picture gets */
@@ -591,15 +591,7 @@ textarea#aiText{font-size:var(--fs-1)!important}
 .vfbox .vf-tools.edge{gap:4px} .vfbox .vf-tools.edge button{width:34px;min-height:34px;opacity:.62;font-size:0;padding:4px} .vfbox .vf-tools.edge button svg{width:16px;height:16px}
 .vfbox .vf-tools.edge button:hover,.vfbox .vf-tools.edge button[aria-pressed="true"]{opacity:.9}
 /* the frame reads clearly against the dimmed surround */
-.app.anim .vfbox canvas#view{box-shadow:0 0 0 2px var(--rec), 0 0 0 3px rgba(0,0,0,.55)} /* the red frame line of a rolling camera: only while the whole scene plays (user decision) */
-/* upright phones: compact shot cards — number, size and lens only — so five or more fit across */
-@media (max-width:999px) and (orientation:portrait),(max-width:519px){
-  .strip{gap:8px} .card{width:62px;padding:4px 4px;gap:4px;justify-content:center} .card canvas{display:none}
-  .card .no{position:static;align-self:flex-start;background:var(--accent-soft,rgba(62,123,250,.18));color:var(--ink);font-size:var(--fs-1);line-height:16px;padding:0 4px}
-  .card .grip{top:5px;right:4px;width:14px;height:14px;font-size:var(--fs-1);background:transparent;color:var(--muted)}
-  .card .m{flex-direction:column;align-items:flex-start;gap:0;padding:0 4px} .card .m b{font-size:var(--fs-2)} .card .m span{font-size:var(--fs-1)}
-  .card .axw{font-size:var(--fs-1);padding:0 4px;margin:0 0 1px}
-}
+.app.anim .vfbox canvas#view{outline:2px solid var(--rec);outline-offset:-2px} /* the red frame line of a rolling camera: only while the whole scene plays (user decision); inside the picture, which is as wide as a phone */
 /* ---------- Home (PREVIO): the 3D set softly blurred behind; brand, tagline, templates and recent projects in one calm column ---------- */
 
    /* the O is a REC button */
@@ -639,10 +631,12 @@ html:not(.simple) [data-simple]{display:none!important}
 .kh-head{display:flex;align-items:center;gap:12px} .kh-head span{font-size:var(--fs-2);color:var(--ink2)} .kh-head .xbtn{margin:-8px -12px -8px auto}
 .kh-foot{display:flex;justify-content:flex-end;gap:8px} .kh-foot .btn{min-height:40px;padding:0 20px}
 /* animatic: the whole sequence plays in the monitor; editing tools step aside */
-.animhud{position:absolute;z-index:25;top:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;border-radius:var(--r-3);font:500 var(--fs-2) var(--f-mono);white-space:nowrap}
+/* the shot row is where playing is stopped and read; the bar over the picture is for the full screen, which has no row */
+.app:not(.fullscr) .animhud{display:none}
+.animhud{position:absolute;z-index:25;bottom:16px;left:16px;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;border-radius:var(--r-3);font:500 var(--fs-2) var(--f-mono);white-space:nowrap}
 .animhud[hidden]{display:none} .animhud .rec{width:8px;height:8px;border-radius:50%;background:var(--rec);box-shadow:none} .animhud .btn{min-height:36px}
 .app.anim .movepad,.app.anim .vfbox .vf-tools,.app.anim #kfBar,.app.anim #stageInfo{display:none!important}
-.seqb[aria-pressed="true"]{background:var(--on);color:#111}
+.app.anim #startList{visibility:hidden} /* the guide waits */
 /* techvis table (shot panel) and its print sheet */
 .techtbl{width:100%;border-collapse:collapse;font-size:var(--fs-2);margin:4px 0 8px}
 .techtbl th{text-align:left;font-weight:500;color:var(--ink2);padding:8px 8px 8px 0;white-space:nowrap;vertical-align:top;width:1%}
@@ -858,10 +852,6 @@ body.dragging-prop,body.dragging-prop *{cursor:grabbing!important}
   .stog{min-width:44px;min-height:44px;justify-content:center;padding:0 8px}
   .stools{gap:4px} .stools .btn{min-height:44px;min-width:44px;padding:0 12px;justify-content:center}
   .snav button{width:44px;height:44px}
-  .card{width:auto;min-width:58px;padding:4px 8px;gap:1px;justify-content:center} .card canvas{display:none}
-  .card .no{position:static;align-self:flex-start;background:var(--accent-soft,rgba(62,123,250,.18));color:var(--ink);font-size:var(--fs-1);line-height:16px;padding:0 4px}
-  .card .m{flex-direction:row;align-items:baseline;gap:4px;padding:0} .card .m b{font-size:var(--fs-2)} .card .m span{font-size:var(--fs-1)}
-  .card .grip{display:none}
 }
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){
   /* tab bar: same five tools, less height */
@@ -999,12 +989,11 @@ details.fold[open]{display:flex;flex-direction:column;gap:12px}
   .title-in{padding-top:0;padding-bottom:0;line-height:1.25}
   .logo{width:28px;height:28px} .scene{gap:0}
   .hist .btn.icon,#exportBtn{min-height:40px;min-width:40px}
-  .shots{min-height:52px;padding-top:4px;padding-bottom:4px}
-  .card{height:44px}
-  /* folded: one 44px line that still says which shot this is, adds one, plays and opens the shot menu */
-  .shots.folded{border-top:1px solid var(--line)} .shots.folded .snav{display:none}
-  .shots.folded .stog{flex:1;min-width:0;min-height:44px;justify-content:flex-start;background:transparent;padding:0 8px;color:var(--ink)}
-  .shots.folded .stog svg{flex:none;width:18px;height:18px} .shots.folded .stog span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* one 44px line that says which shot this is, plays, adds one and opens the shot menu; opened, the pictures of the shots stand above it and the line stays where it was */
+  .shots{flex-wrap:wrap;min-height:52px;padding-top:4px;padding-bottom:4px;border-top:1px solid var(--line)} .shots .snav,.shots.folded .snav{display:none}
+  .shots .stog{flex:1;min-width:0;min-height:44px;justify-content:flex-start;background:transparent;padding:0 8px;color:var(--ink)}
+  .shots .stog svg{flex:none;width:18px;height:18px} .shots .stog span{display:inline;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .shots .strip{order:-1;flex:1 0 100%;gap:8px;padding:2px 0;scrollbar-width:none} .card{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none} .card .grip{display:none}
 }
 /* first-run guide: skip and next side by side */
 /* ---------- design pass v3 (2026-11-18): restrained instrument look. Last in the sheet, so it settles what the passes above left:
@@ -1020,7 +1009,7 @@ h1,h2,h3,h4,.brand b{font-family:var(--f-display);letter-spacing:0}
 /* buttons: one shape, one weight; the primary action is a light solid, not a coloured glow */
 
 /* pressed / selected: brighter surface and full-white type; a 2 px accent mark only where a group needs to show its current item */
-:is(.btn,.fab,.chip,.seg button,.modeseg button,.vtoggle button,.sw button,.ticks button,.riglist button,.objlist button,.chips button,.seqb,.vf-tools button,.posebar button,.fsbtn)[aria-pressed="true"] {
+:is(.btn,.fab,.chip,.seg button,.modeseg button,.vtoggle button,.sw button,.ticks button,.riglist button,.objlist button,.chips button,.vf-tools button,.posebar button,.fsbtn)[aria-pressed="true"] {
   background:var(--raise);color:var(--ink);border-color:var(--muted);box-shadow:none;font-weight:600}
 .seg button[aria-pressed="true"]{border:0}
 .vtoggle button[aria-pressed="true"],.modeseg button[aria-pressed="true"]{border-color:transparent}
@@ -1072,7 +1061,7 @@ h1,h2,h3,h4,.brand b{font-family:var(--f-display);letter-spacing:0}
 .btn.primary svg{stroke:currentColor}
 .fab{border:0;border-radius:var(--r-2)} .fab:hover{background:var(--fill)}
 /* pressed / chosen: a lime-tinted fill and lime text, no outline */
-:is(.btn,.fab,.chip,.sw button,.chips button,.seqb,.vf-tools button,.posebar button,.fsbtn)[aria-pressed="true"]{
+:is(.btn,.fab,.chip,.sw button,.chips button,.vf-tools button,.posebar button,.fsbtn)[aria-pressed="true"]{
   background:var(--sel);color:var(--on);border-color:transparent;box-shadow:none;font-weight:600}
 .chip,.chips button{border:0;background:var(--fill);border-radius:var(--r-2)}
 .tag{background:var(--fill);border:0;color:var(--ink2);border-radius:var(--r-1)}
@@ -1165,7 +1154,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .card:hover{transform:none;background:#1C1D20!important}
 .card canvas{border-radius:4px!important}
 .card[aria-current="true"]::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--tally);pointer-events:none}
-.card .no,.card[aria-current="true"] .no{background:transparent;color:#F2F2F2;font-family:var(--f-num);letter-spacing:0;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.card .no,.card[aria-current="true"] .no{top:4px;left:4px;padding:0 4px;border-radius:2px;background:var(--plate);color:#F2F2F2;font-family:var(--f-num);letter-spacing:0} /* a plate: a number over a bright window is read too */
 .card .m{color:#A6A6A6} .card .m b{color:#F2F2F2;font-family:var(--f-num);letter-spacing:0}
 .card .grip{background:transparent;border-radius:0}
 .card.add{background:transparent!important;color:var(--ink)!important;border:0!important;min-width:80px}
@@ -1409,7 +1398,7 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
   .app.docked .drawer .dh .tt{display:none}
   .app.docked .drawer .dh .xbtn{width:40px;height:40px;margin:0;background:linear-gradient(var(--sheet),var(--sheet)) 0 0/100% 40px no-repeat;border-radius:0} /* only as high as the row it closes: a finger's 44 px reach further than that */
   .app.docked .drawer .ax-host:has(+ .ptabs) > *{margin-right:40px!important;width:auto!important}
-  .app.docked .drawer :is(.ax-host:has(+ .ptabs) > *,.pagehd,.edit h4){position:sticky;top:0;z-index:3;background:var(--sheet)}
+  .app.docked .drawer :is(.pagehd,.edit h4){position:sticky;top:0;z-index:3;background:var(--sheet)} /* the tabs: ui/src/bridge.css */
   .app.docked .drawer .pane:not(:has(.ptabs)){padding:40px 12px 12px}
   .app.docked .drawer,.app.docked[data-sheet] .drawer{background:var(--sheet)}
   .app.docked .drawer .kit .astryx-selector{min-height:34px}
@@ -1626,7 +1615,7 @@ html.scouting .rothint{display:none!important}
 .pickpanel{display:flex;flex-direction:column;height:min(60vh,520px);padding:0;overflow:hidden;border:0;border-radius:0;background:none}
 .pkhead{flex:none;display:flex;flex-direction:column;gap:var(--sp-2);padding:var(--sp-2) 0 0;background:none;border-bottom:1px solid var(--line)}
 #fxAdd > .pkhead,#propFind{position:sticky;top:0;z-index:3;margin:0 0 var(--sp-2);padding:var(--sp-2) 0;border-bottom:0;background:var(--raise)}
-.app.docked #fxAdd > .pkhead,.app.docked #propFind{position:static;background:var(--sheet)} /* a phone sheet is short: the search scrolls away with the list */
+.app.docked #fxAdd > .pkhead,.app.docked #propFind{position:static;z-index:auto;background:var(--sheet)} /* a phone sheet is short: the search scrolls away with the list */
 .app.inspx #fxAdd > .pkhead,.app.inspx #propFind{top:var(--psh-h,38px)} /* under the sticky section head */
 .pkfind{position:relative;display:flex;gap:var(--sp-2);align-items:center}
 .pkfind > svg{position:absolute;left:var(--sp-3);top:50%;width:16px;height:16px;translate:0 -50%;stroke:var(--muted);fill:none;pointer-events:none}
@@ -1781,9 +1770,9 @@ html.lite .app:not(.boarding) #topBoard,html.lite .app:not(.fullscr) .ov-fs,html
 html.lite .shots.folded #shotMore{display:none}
 html.lite .app.boarding .scene{min-width:0;overflow:hidden;visibility:hidden} /* the board's own heading has the title */
 /* 간편 on a phone: a shorter top bar and shot strip (the rest is in the shot ⋯ menu, 더보기 and the app menu) */
-.shotmore{display:inline-flex}
-html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled),html.lite .shots:not(.folded) #seqBtn{display:none}
-/* 대본→컷 sits on the shot row of a wide screen; a phone has it in the shot menu (⌃) */
+.shotmore{display:inline-flex} .i.dots{fill:currentColor;stroke:none}
+html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled){display:none}
+/* 대본→컷 sits on the shot row of a wide screen; a phone has it in the shot menu (⋯) */
 .shotmenu [data-go="#scriptBtn"]{display:none}
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){ #scriptBtn,.ax-host[data-for="scriptBtn"]{display:none!important} .shotmenu [data-go="#scriptBtn"]{display:flex} }
 .shotmenu{position:fixed;z-index:60;display:flex;flex-direction:column;min-width:200px;padding:4px;border-radius:var(--r-2);background:var(--sheet);box-shadow:var(--sh-float)}
@@ -1895,7 +1884,7 @@ html:not(.simple) .app.docked .ctools{padding-right:44px}
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){
   /* phone monitor: the lens chip would cover the FPS / SHUTTER / IRIS line */
   .stage[data-mode="mon"] #stageInfo{display:none}
-  html:not(.simple) :is(#dupBtn,#delBtn,.shots:not(.folded) #seqBtn){display:none}
+  html:not(.simple) :is(#dupBtn,#delBtn){display:none}
 }
 /* ---------- 프로 간편화 2 (2026-12): short shot picker, one bottom row, one 「표시」 ---------- */
 /* the shot size / angle picker in two rows: short names (the full name is the tooltip); the rare angles open from ⋯ */
@@ -1903,7 +1892,6 @@ html:not(.simple) .app.docked .ctools{padding-right:44px}
 html:not(.simple) .tlhead{display:none}
 @media (min-width:1000px),(orientation:landscape) and (min-width:520px){
   :is(#dupBtn,#delBtn){display:none}
-  .shotmenu [data-go="#seqBtn"]{display:none} /* on screen already */
 }
 /* the picture's 3분할 / 폴스 become one 「표시」 (the guide menu with 폴스컬러 in it); with the views' title bars it sits there */
 html:not(.simple) :is(#gThirds,#gFC){display:none}

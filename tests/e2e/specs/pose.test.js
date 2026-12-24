@@ -71,7 +71,7 @@ test('upright phone: the bottom bar is the five panels, 보드 is on the top bar
   const vis = sel => p.evaluate(sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 ? Math.round(r.top) : null; }, sel);
   // the shot ⋯ menu holds what is done to a shot (대본→컷 among them); 샷 settings are the bottom tab, 보드 the top bar
   await p.evaluate(() => $('#shotMore').click()); await p.waitForTimeout(300);
-  for (const n of ['전체 재생', '이 샷 복제', '대본으로 컷 만들기', '이 샷 삭제']) assert.ok(await p.getByRole('menuitem', { name: n }).isVisible(), n + ' in the shot menu');
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#shotMenu button')].filter(x => x.getClientRects().length).map(x => x.textContent.trim())), ['이 샷 복제', '대본으로 컷 만들기', '이 샷 삭제']); assert.ok(await p.getByRole('button', { name: /전체 재생/ }).first().isVisible(), 'playing stands on the row itself');
   await p.keyboard.press('Escape'); await p.evaluate(() => openPane(null)); await p.waitForTimeout(300);
   const bottom = await p.evaluate(() => [...document.querySelectorAll('#rail .ax-host, #rail > button')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.textContent.trim().replace(/\s+/g, '')));
   const tabs = await p.evaluate(() => [...document.querySelectorAll('#rail .ax-host button')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.innerText.trim().replace(/\s*[A-Z]$/, '')));

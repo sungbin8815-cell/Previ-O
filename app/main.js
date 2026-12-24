@@ -1355,8 +1355,8 @@ function kfSwap(s) { const e = s.end; if (!e) return;
   // the end also holds each person's pose (walk in, then sit); an end saved before that starts with the start's pose
   for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (!s[k]) continue; if (a.pose === undefined) a.pose = s[k].pose || 'stand'; for (const p of ['x', 'z', 'face', 'pose']) [s[k][p], a[p]] = [a[p], s[k][p]];
     for (const p of ['y', 'seat']) { const v = a[p]; if (s[k][p]) a[p] = s[k][p]; else delete a[p]; if (v) s[k][p] = v; else delete s[k][p]; } } }
-function canon(fn) { const s = kfShot(), p = play; if (s) kfSwap(s); if (p) state.shots[p.i] = p.orig;
-  try { return fn(); } finally { if (p) state.shots[p.i] = p.view; if (s) kfSwap(s); } }
+function canon(fn) { const s = kfShot(), p = play, at = p ? state.shots.indexOf(p.view) : -1; if (s) kfSwap(s); if (at >= 0) state.shots[at] = p.orig;
+  try { return fn(); } finally { if (at >= 0) state.shots[at] = p.view; if (s) kfSwap(s); } }
 function kfReset() { const s = kfShot(); if (s) kfSwap(s); kf = 'start'; kfId = null; }
 function setKf(which) { if (play) stopPlay(); const s = cur(); if (which === kf && (kf === 'start' || kfId === s.id)) return;
   kfReset(); if (which === 'end') { if (!s.end) s.end = endFrom(s); kfSwap(s); kf = 'end'; kfId = s.id; } }
@@ -1452,7 +1452,7 @@ function playShot() {
   if (play) return stopPlay(); kfReset(); const i = state.sel, orig = cur(); if (!orig.end) return toast('움직임이 없는 샷이에요. 먼저 무빙을 고르세요');
   const dur = Math.max(1, orig.dur || 3) * 1000, sz0 = autoSize(shotAt(orig, 0), optics(shotAt(orig, 0))), sz1 = autoSize(shotAt(orig, 1), optics(shotAt(orig, 1)));
   play = { i, orig, view: orig, t0: performance.now(), dur, ev: frameEvents(orig), sizes: sz0 && sz1 && sz0 !== sz1 ? `${sz0} → ${sz1}` : sz0 || '' };
-  const step = now => { if (!play) return; const t = clamp((now - play.t0) / dur, 0, 1);
+  const step = now => { if (!play) return; if (state.shots[i] !== play.view) return stopPlay(); const t = clamp((now - play.t0) / dur, 0, 1);
     play.view = shotAt(orig, ease(orig, t)); state.shots[i] = play.view; play.t = t;
     if (mode === 'mon') drawMonitor(); else renderWorld(); pipSoon(); syncKfBar(); { const tot = state.shots.reduce((a, x, j) => a + Math.max(1, (j === i ? orig : x).dur || 3), 0), before = state.shots.slice(0, i).reduce((a, x) => a + Math.max(1, x.dur || 3), 0); tlHead((before + t * dur / 1000) / tot); }
     if (t < 1) play.raf = requestAnimationFrame(step); else play.raf = setTimeout(stopPlay, 700); };
@@ -1460,22 +1460,33 @@ function playShot() {
 }
 // the animatic: every shot in story order for its own length, moves and blocking playing, cut to cut — the walk-through of the sequence.
 // It reuses `play` one shot at a time (seq marks it), so anything that stops a play (an edit, a tap on the picture) stops the animatic.
+// While it runs the play button of the shot row is the stop button, in the same place, and the row says where it is; the bar over the
+// picture is only for the full screen, which has no row. When it has run to its end, the shot and the view it was started from come back.
 let seq = null;
-function playSeq(from = 0) { if (seq) return stopSeq(); if (play) stopPlay(); kfReset(); openPane(null); if (mode !== 'mon' && !multi()) setMode('mon');
-  const len = s => Math.max(1, s.dur || 3); seq = { i: from, total: state.shots.reduce((a, s) => a + len(s), 0), done: state.shots.slice(0, from).reduce((a, s) => a + len(s), 0) };
-  $('#app').classList.add('anim'); $('#animHud').hidden = false; $('#seqBtn').setAttribute('aria-pressed', 'true'); seqShot(from); }
+function playSeq(from = 0) { if (seq) return stopSeq(); if (play) stopPlay(); kfReset(); const back = { id: cur().id, mode }; if (!inspOn()) openPane(null); /* beside the views it may stay */ if (mode !== 'mon' && !multi()) setMode('mon');
+  const len = s => Math.max(1, s.dur || 3); seq = { i: from, total: state.shots.reduce((a, s) => a + len(s), 0), done: state.shots.slice(0, from).reduce((a, s) => a + len(s), 0), back, line: '' };
+  seqFace(); seqShot(from); }
+function seqFace() { const b = $('#seqBtn'), on = !!seq; $('#app').classList.toggle('anim', on); $('#animHud').hidden = !on; b.title = on ? '정지 (P)' : '전체 재생 (P)'; vsz = null;
+  b.innerHTML = `<svg class="i" viewBox="0 0 24 24">${on ? '<rect x="7" y="7" width="10" height="10" rx="1" fill="currentColor"/>' : '<path d="M4 6.5v11l8-5.5zM15.5 7H21M15.5 12H21M15.5 17H21"/>'}</svg><span class="lab">${on ? '정지' : '전체 재생'}</span>`; }
+function seqSay(t) { const d = play.dur / 1000, at = seq.done + t * d, line = `${mmss(at)} / ${mmss(seq.total)}`; tlHead(at / seq.total); $('#animT').textContent = `S${String(seq.i + 1).padStart(2, '0')} · ${line}`;
+  if (line !== seq.line) { seq.line = line; $('#sum').textContent = line; syncStripCur(); } }
 function seqShot(i) { if (!seq) return; if (i >= state.shots.length) return stopSeq(true);
   select(i); const orig = cur(), dur = Math.max(1, orig.dur || 3) * 1000; seq.i = i;
-  play = { i, orig, view: orig, t0: performance.now(), dur, ev: [], sizes: '', seq: true };
-  const step = now => { if (!play || !seq) return; const t = clamp((now - play.t0) / dur, 0, 1);
+  play = { i, orig, view: orig, t0: performance.now(), dur, ev: [], sizes: '', seq: true }; seqSay(0);
+  const step = now => { if (!play || !seq) return; if (state.shots[i] !== play.view) return stopSeq(); const t = clamp((now - play.t0) / dur, 0, 1); seqSay(t);
     if (orig.end) { play.view = shotAt(orig, ease(orig, t)); state.shots[i] = play.view; }
-    drawMonitor(); tlHead((seq.done + t * dur / 1000) / seq.total); $('#animT').textContent = `S${String(i + 1).padStart(2, '0')} · ${fmt(t * dur / 1000, 1)} / ${dur / 1000}초 · 전체 ${mmss(seq.done + t * dur / 1000)} / ${mmss(seq.total)}`;
-    if (t < 1) play.raf = requestAnimationFrame(step); else { state.shots[i] = orig; play = null; seq.done += dur / 1000; seqShot(i + 1); } };
+    drawMonitor(); if (t < 1) play.raf = requestAnimationFrame(step); else { state.shots[i] = orig; play = null; seq.done += dur / 1000; seqShot(i + 1); } };
   play.raf = requestAnimationFrame(step); }
-function stopSeq(end) { if (!seq) return; seq = null; if (play) { cancelAnimationFrame(play.raf); state.shots[play.i] = play.orig; play = null; }
-  $('#app').classList.remove('anim'); $('#animHud').hidden = true; $('#seqBtn').setAttribute('aria-pressed', 'false'); renderAll(); if (end) toast('전체 재생을 마쳤어요'); }
-function stopPlay() { if (play && play.seq) return stopSeq();
-  if (!play) return; cancelAnimationFrame(play.raf); clearTimeout(play.raf); state.shots[play.i] = play.orig; play = null; renderAll(); }
+function stopSeq(end) { if (!seq) return; const { id, mode: m } = seq.back, i = end ? state.shots.findIndex(s => s.id === id) : -1; seq = null; unplay(); seqFace();
+  if (i >= 0) { if (i !== state.sel) select(i); if (m !== mode && !multi()) setMode(m); } updateSum(); renderAll(); }
+function stopPlay() { if (play && play.seq) return stopSeq(); if (!play) return; clearTimeout(play.raf); unplay(); renderAll(); }
+function unplay() { if (!play) return; cancelAnimationFrame(play.raf); const i = state.shots.findIndex(s => s === play.view || s.id === play.orig.id); if (i >= 0) state.shots[i] = play.orig; play = null; }
+// What is pressed while something plays is meant for the shot itself, not for the frame just being shown (a change to that would be thrown
+// away): the play ends first. Only what changes no shot goes on with it: looking round in 3D, the full screen, folding the strip.
+{ const goesOn = e => e.target.closest && e.target.closest('#playBtn,#seqBtn,#animStop,#fsBtn,#stripToggle,.ax-host:is([data-for="playBtn"],[data-for="seqBtn"],[data-for="fsBtn"])');
+  addEventListener('pointerdown', e => { if (!play || goesOn(e)) return; if (e.target.id === 'view') { stopPlay(); e.stopPropagation(); return; } /* a tap on the picture only stops it */ if (e.target.id === 'world') { const p = wLocal(e); if (!placing && !build.on && !worldHandles.some(h => h.hit(p) < 98)) return; } stopPlay(); }, true);
+  addEventListener('keydown', e => { if (!play) return; if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); stopPlay(); return; } /* and closes nothing */ if (!play.seq && !goesOn(e) && !['Shift', 'Alt', 'Control', 'Meta', 'Tab', ' '].includes(e.key)) stopPlay(); }, true);
+  addEventListener('wheel', e => { if (play && e.target.closest && e.target.closest('#view,[role="slider"]')) stopPlay(); }, { capture: true, passive: true }); }
 // m.front / m.back override the material of the +f / −f face (a glowing panel front, a monitor screen)
 function mBox(out, F, x0, y0, z0, x1, y1, z1, m) {
   const c = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]].map(p => fp3(F, p[0], p[1], p[2]));
@@ -2943,9 +2954,10 @@ function propMat(m, T) {
   if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0) m.toneMapped = true;
   m.needsUpdate = true; return m; }
 function propDirty() { renderLate(true); }
+function thumbNew() { thumbN++; thumbShared(); thumbAsk(); } // the shots' own pictures show it too
 // something the picture waits for is here (a model, a finish, a sky, the scenery): whatever comes within a moment of it is drawn together, so a slow phone does not draw the scene once for every file
 let lateT = 0, lateAt = 0, lateMs = 0, lateSet = false;
-function renderLate(set) { lateSet = lateSet || !!set; if (lateT) return; lateT = setTimeout(() => { const t = performance.now(); lateT = 0; if (gl && lateSet) gl.keys.stat = null; lateSet = false; PACE.last = PACE.end = -1e9; renderAll(); lateAt = performance.now(); lateMs = lateAt - t; }, clamp(lateAt + Math.max(120, lateMs * 1.5) - performance.now(), 16, 1200)); }
+function renderLate(set) { lateSet = lateSet || !!set; if (lateT) return; lateT = setTimeout(() => { const t = performance.now(); lateT = 0; if (gl && lateSet) gl.keys.stat = null; if (lateSet) thumbNew(); lateSet = false; PACE.last = PACE.end = -1e9; renderAll(); lateAt = performance.now(); lateMs = lateAt - t; }, clamp(lateAt + Math.max(120, lateMs * 1.5) - performance.now(), 16, 1200)); }
 // the scene is mirrored for three's camera (see root.scale.x): scanned pieces with lettering on them are turned over once, or their signs would read backwards
 function geoFlip(g) { g.applyMatrix4(new THREE.Matrix4().makeScale(-1, 1, 1)); const x = g.index; if (x) for (let i = 0; i < x.count; i += 3) { const a = x.getX(i); x.setX(i, x.getX(i + 1)); x.setX(i + 1, a); } }
 // the newer models are stored small, in whole numbers: plain ones again before they are moved
@@ -3942,7 +3954,7 @@ document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd' && $('#startScreen').hidden) { e.preventDefault(); $('#dupBtn').click(); return; }
   if (keysOff(e)) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (!$('#keyHelp').hidden) { if (k === 'Escape' || k === '?') { keyHelp(false); e.preventDefault(); } return; }
-  if (seq) { if (k === 'Escape' || k === ' ' || k === 'p') { e.preventDefault(); stopSeq(); } return; }
+  if (seq) { if (k === ' ' || k === 'p') { e.preventDefault(); stopSeq(); } return; }
   if (k === '?' || (k === '/' && e.shiftKey)) { keyHelp(true); e.preventDefault(); return; }
   if (placing) return;
   if (view !== 'edit') { if (k === 'b') $('#editBtn').click(); return; }
@@ -4014,8 +4026,8 @@ $('#kfAdd').onclick = () => { const s = cur(); if (!s.end) s.end = autoEnd(s, s.
 // sheet open the band is gone, and the picture goes up only as far as the sheet makes it
 function sizeViewPhone(st, cv, dh, asp, dpr) {
   const box = $('#vfbox'), pro = isPro(), sh = st.clientHeight, mw = st.clientWidth, top = 52 + (pro ? 38 : 26) + (tutTop || 0), foot = pro ? 24 : 0; // foot: the second line of 프로
-  const pad = Math.round(clamp(sh - top - foot - mw / asp - 32, 104, 132)), band = pad + 24, fit = b => Math.min(mw / asp, Math.max(50, sh - top - foot - b));
-  const H0 = fit(band), rest = top + (sh - top - foot - band - H0) / 2, H = Math.floor(dh ? fit(dh + 8) : H0), W = Math.floor(Math.max(80, H * asp)), y = dh ? Math.max(top, Math.min(rest, sh - dh - 8 - foot - H)) : rest;
+  const pad = Math.round(clamp(sh - top - foot - mw / asp - 32, 104, 132)), band = seq ? 12 : pad + 24 /* while the scene plays the pad is away */, fit = b => Math.min(mw / asp, Math.max(50, sh - top - foot - b));
+  const H0 = fit(band), rest = top + (sh - top - foot - band - H0) / 2, H1 = dh ? fit(dh + 8) : H0, H = Math.floor(H1), W = Math.round(Math.max(80, H1 * asp)) /* the whole width, not a pixel less */, y = dh ? Math.max(top, Math.min(rest, sh - dh - 8 - foot - H)) : rest;
   cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; box.style.width = W + 'px'; st.style.paddingBottom = '';
   box.style.transform = `translateY(${Math.round(y - (sh - H) / 2)}px)`; $('#movePad').style.setProperty('--pad', pad + 'px');
   const vt = $('.vfbox .vf-tools'); vt.classList.remove('edge'); vt.style.right = ''; vt.style.top = Math.round(sh - 12 - pad - y + (pad - vt.offsetHeight) / 2) + 'px';
@@ -4922,20 +4934,31 @@ function kfSummary(s) { const e = s.end; if (!e) return ''; const d = Math.hypot
   for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (s[k] && (k === 'A' || s[k].on)) { const m = Math.hypot(a.x - s[k].x, a.z - s[k].z); if (m > 0.05) parts.push(`${castName(k)} ${fmt(m, 1)}m`); } }
   const ev = frameEvents(s); return (parts.join(' · ') || '시작과 끝이 같아요') + (ev.length ? ' · ' + eventTxt(ev) : ''); }
 /* ---------- strip ---------- */
-function thumbSize() { const asp = aspectV(), H = phone.matches ? 40 : 54; return { W: Math.round(H * asp), H }; }
-function drawThumb(cv, s) { if (phone.matches) return; const { W, H } = thumbSize(), dpr = devicePixelRatio || 1; // upright phones show compact cards without a picture
+function thumbSize() { const asp = aspectV(), H = !phone.matches ? 54 : asp < 1 ? 72 : Math.min(56, Math.round(100 / asp)); return { W: Math.round(H * asp), H }; }
+function drawThumb(cv, s) { const { W, H } = thumbSize(), dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
   const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); renderShot(ctx, W, H, s, { labels: false, lit: state.lit !== false, slot: 'thumb' }); }
 function buildStrip() {
-  const st = $('#strip');
-  st.innerHTML = state.shots.map((s, i) => `<div class="card" data-id="${s.id}" aria-current="${i === state.sel}" tabindex="0">
-    <canvas></canvas><span class="no">S${String(i + 1).padStart(2, '0')}</span><span class="grip" title="끌어서 순서 변경">⋮⋮</span>
+  const st = $('#strip'), had = new Map([...st.querySelectorAll('.card[data-id]')].map(c => [c.dataset.id, c.querySelector('canvas')]));
+  const { W, H } = thumbSize(); st.style.setProperty('--tw', Math.max(W, 58) + 'px'); st.innerHTML = state.shots.map((s, i) => `<div class="card" data-id="${s.id}" aria-current="${i === state.sel}" tabindex="0">
+    <canvas width="${W}" height="${H}"></canvas><span class="no">S${String(i + 1).padStart(2, '0')}</span><span class="grip" title="끌어서 순서 변경">⋮⋮</span>
     <div class="m">${cardMeta(s)}</div></div>`).join('') + `<button class="card add" id="addCard">+ 샷 추가</button>`;
-  st.querySelectorAll('.card[data-id]').forEach((el, i) => drawThumb(el.querySelector('canvas'), state.shots[i]));
-  $('#addCard').onclick = addShot; updateSum();
+  st.querySelectorAll('.card[data-id]').forEach(el => { const cv = had.get(el.dataset.id); if (cv) el.querySelector('canvas').replaceWith(cv); }); // the picture it had stays until the new one is drawn
+  $('#addCard').onclick = addShot; stripSelf(); updateSum(); thumbShared(); thumbAsk(); thumbStep(true);
 }
+/* The pictures of the shots are drawn only while the strip is seen, the shot in hand at once and the others one after another while nothing
+   moves, and each only when its shot, or what all shots share (the set, the lamps, the sky, a model that has come), is not what it shows. */
+var thumbDue = new Set(), thumbWas = new WeakMap(), stripT = 0, thumbAll = '', thumbN = 0;
+const thumbSeen = () => view === 'edit' && $('#startScreen').hidden && !$('.shots').classList.contains('folded') && !(pane && phone.matches) && !$('.app').classList.contains('fullscr');
+function thumbShared() { const { W, H } = thumbSize(), was = thumbAll; thumbAll = [thumbN, W, H, JSON.stringify({ ...state, shots: 0, sel: 0, title: 0 })].join(); return thumbAll !== was; }
+const thumbAsk = () => state.shots.forEach(s => thumbDue.add(s.id));
+function thumbOne(id) { thumbDue.delete(id); const s = state.shots.find(x => x.id === id), el = s && $(`#strip .card[data-id="${id}"] canvas`); if (!el) return false;
+  const own = JSON.stringify(s), was = thumbWas.get(el); if (was && was[0] === thumbAll && was[1] === own) return false; drawThumb(el, s); thumbWas.set(el, [thumbAll, own]); return true; }
+function thumbStep(now) { clearTimeout(stripT); stripT = 0; if (!thumbDue.size || !thumbSeen()) return; if (now && thumbDue.has(cur().id)) thumbOne(cur().id); // (what is not seen stays due: renderAll asks again)
+  else if (wDrag || play || performance.now() - PACE.end < 200) { stripT = setTimeout(thumbStep, 200); return; } else { const t = performance.now(); while (thumbDue.size && performance.now() - t < 10) thumbOne(thumbDue.has(cur().id) ? cur().id : [...thumbDue][0]); }
+  if (thumbDue.size) stripT = setTimeout(thumbStep, 16); }
 function updateCurrentCard() { const el = $(`.card[data-id="${cur().id}"]`); if (!el) return buildStrip();
-  drawThumb(el.querySelector('canvas'), cur()); el.querySelector('.m').innerHTML = cardMeta(cur());
+  if (thumbShared()) thumbAsk(); else thumbDue.add(cur().id); thumbStep(true); el.querySelector('.m').innerHTML = cardMeta(cur());
   // the 180° verdict of every shot can change with this one (the reference shot, or the people), so refresh all the badges
   state.shots.forEach(s => { const c = $(`.card[data-id="${s.id}"] .m`); if (c && s !== cur()) c.innerHTML = cardMeta(s); }); updateSum(); syncStripCur(); }
 // wide screens: a timeline over the shot list — each shot as long as it lasts, a ruler in seconds, and a playhead (moves while playing)
@@ -4946,27 +4969,31 @@ function syncTimeline() { const tl = $('#tl'); if (!tl || !wide.matches) return;
   tlHead(state.shots.slice(0, state.sel).reduce((a, s) => a + Math.max(1, s.dur || 3), 0) / total); }
 $('#tl').addEventListener('click', e => { const b = e.target.closest('.tl-seg'); if (b) select(+b.dataset.i); });
 wide.addEventListener('change', () => syncTimeline());
-function updateSum() { syncStripCur(); syncTimeline(); const t = state.shots.reduce((a, s) => a + s.dur, 0), tt = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
-  $('#sum').textContent = `${state.shots.length}컷 · ${tt}`;
+const stripTime = () => { const t = state.shots.reduce((a, s) => a + s.dur, 0); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; }, stripSum = () => `${state.shots.length}컷 · ${stripTime()}`;
+function updateSum() { syncStripCur(); syncTimeline(); const tt = stripTime();
+  $('#sum').textContent = seq ? seq.line : stripSum();
   const sm = $('#sceneMeta'), full = [`${state.shots.length}컷 · 총 ${tt}`, todLabel(), `${fpsNow()}fps`, SENSOR().name.split(' (')[0], state.aspect, KIT().id === 'free' ? '자유 렌즈' : KIT().name].filter(Boolean).join(' · ');
   sm.dataset.full = full; sm.title = full; sm.textContent = small() ? full : `${state.shots.length}컷 · 총 ${tt}`; } // the long line lives in the tooltip
 $('#strip').addEventListener('click', e => { const c = e.target.closest('.card[data-id]'); if (c) select(state.shots.findIndex(s => s.id === c.dataset.id)); });
 $('#strip').addEventListener('keydown', e => { const c = e.target.closest('.card[data-id]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); } });
-if (window.Sortable) Sortable.create($('#strip'), { animation: 150, handle: '.grip', filter: '.add', draggable: '.card[data-id]', ghostClass: 'sortable-ghost',
+// a shot is moved by its grip; on a phone, which has no room for one, by a long press on its picture (the board has buttons for the same)
+if (window.Sortable) { const so = Sortable.create($('#strip'), { animation: 150, handle: '.grip', filter: '.add', draggable: '.card[data-id]', ghostClass: 'sortable-ghost', delay: 280, delayOnTouchOnly: true, touchStartThreshold: 6,
+  onStart(e) { stopPlay(); const a = Sortable.ghost && Sortable.ghost.querySelector('canvas'), c = e.item.querySelector('canvas'); if (a && c) a.getContext('2d').drawImage(c, 0, 0); }, // the card under the finger is a copy: its picture goes with it
   onEnd() { const id = cur().id, order = [...$('#strip').querySelectorAll('.card[data-id]')].map(el => el.dataset.id);
     state.shots.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)); state.sel = state.shots.findIndex(s => s.id === id); save(); histCommit(); buildStrip(); renderAll(); } });
+  const by = () => so.option('handle', phone.matches ? '' : '.grip'); by(); phone.addEventListener('change', by); }
 function select(i) { if (play) stopPlay(); kfReset(); state.sel = clamp(i, 0, state.shots.length - 1); save(); syncStripCur();
   document.querySelectorAll('.card[data-id]').forEach((el, j) => el.setAttribute('aria-current', j === state.sel)); renderAll(); if (view === 'edit') frameViewer();
   const el = document.querySelector('.card[aria-current="true"]'), st = $('#strip'); if (el) st.scrollLeft = el.offsetLeft - st.offsetLeft - st.clientWidth / 2 + el.clientWidth / 2; }
 // the new shot picks up where this one is shown: its end, when the end is being edited (the next shot continues the move)
 // a new shot picks up where the last one ended: a shot that moves hands on its end (camera, lens, focus, where everyone stands and how)
-function addShot() { kfReset(); const s = JSON.parse(JSON.stringify(cur())), e = s.end;
+function addShot() { stopPlay(); kfReset(); const s = JSON.parse(JSON.stringify(cur())), e = s.end;
   if (e && endDiffers(s)) { if (e.cam) Object.assign(s.cam, e.cam); if (e.f) s.f = e.f; if (e.afT) s.afT = e.afT;
     for (const k of Object.keys(e.actors || {})) if (s[k]) { const a = e.actors[k]; Object.assign(s[k], { x: a.x, z: a.z, face: a.face }); for (const p of ['y', 'seat']) if (a[p]) s[k][p] = a[p]; else delete s[k][p]; if (a.pose) s[k].pose = a.pose; } }
   Object.assign(s, { id: mkId(), action: '', dialogue: '', note: '', move: 'static', takes: 1, order: nextOrder(), end: null, cross: false });
   state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast(`S${String(state.sel + 1).padStart(2, '0')}을 더했어요. 앞 샷의 카메라와 배치를 이어받아요`); }
-$('#dupBtn').onclick = () => { kfReset(); const s = JSON.parse(JSON.stringify(cur())); s.id = mkId(); s.order = nextOrder(); state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('복제됨'); };
-$('#delBtn').onclick = () => { kfReset(); if (state.shots.length === 1) state.shots[0] = newShot({ f: cur().f }); else { state.shots.splice(state.sel, 1); state.sel = Math.min(state.sel, state.shots.length - 1); }
+$('#dupBtn').onclick = () => { stopPlay(); kfReset(); const s = JSON.parse(JSON.stringify(cur())); s.id = mkId(); s.order = nextOrder(); state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('복제됨'); };
+$('#delBtn').onclick = () => { stopPlay(); kfReset(); if (state.shots.length === 1) state.shots[0] = newShot({ f: cur().f }); else { state.shots.splice(state.sel, 1); state.sel = Math.min(state.sel, state.shots.length - 1); }
   save(); histCommit(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('샷 삭제됨', { label: '되돌리기', action: undo, ms: 5000 }); };
 
 // the end keyframe in the shot list: end lens and height, focus target start→end, camera travel, who walks how far
@@ -5126,7 +5153,11 @@ function stripFold(fold) {
   try { localStorage.setItem('framecontis.strip', fold ? '0' : '1'); } catch (e) {}
   syncStripCur(); wsz = null; vsz = null; requestAnimationFrame(() => { fitApp(); renderAll(); });
 }
-function syncStripCur() { requestAnimationFrame(() => { const c = document.querySelector('#strip .card[aria-current="true"]'); if (c && phone.matches) try { c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }); const s = cur(); if (s) $('#stripCur').textContent = `S${String(state.sel + 1).padStart(2, '0')} · ${(z => z ? document.documentElement.classList.contains('lite') ? SIZES[z].ko : z : '—')(autoSize(s, optics(s)))} · ${fmt(s.f, s.f < 20 ? 1 : 0)}mm`;
+// until the person opens or folds it themselves, the strip follows the scene: on a phone one line for one shot, the pictures as soon as there are two (a short screen needs the height for the set)
+function stripSelf() { let kept = null; try { kept = localStorage.getItem('framecontis.strip'); } catch (e) {} const fold = phone.matches && (state.shots.length < 2 || innerHeight < 600), box = $('.shots');
+  if (kept !== null || box.classList.contains('folded') === fold) return; box.classList.toggle('folded', fold); $('#stripToggle').setAttribute('aria-expanded', !fold); wsz = null; vsz = null; }
+var stripAt = ''; // the shot the strip was last scrolled to: another shot, another number of shots or an opened strip brings the shot in hand into sight; otherwise it stays where the person left it
+function syncStripCur() { const at = [cur() && cur().id, state.shots.length, $('.shots').classList.contains('folded'), phone.matches].join(); if (at !== stripAt) requestAnimationFrame(() => { const c = document.querySelector('#strip .card[aria-current="true"]'); if (c && c.offsetWidth) try { stripAt = at; c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }); const s = cur(); if (s) $('#stripCur').textContent = seq ? `S${String(state.sel + 1).padStart(2, '0')} · ${seq.line}` : phone.matches && !$('.shots').classList.contains('folded') ? stripSum() : [`S${String(state.sel + 1).padStart(2, '0')}`, sizeWord(s), `${fmt(s.f, s.f < 20 ? 1 : 0)}mm`].filter(Boolean).join(' · ');
   document.querySelectorAll('#tl .tl-seg').forEach(b => b.setAttribute('aria-current', +b.dataset.i === state.sel)); } // the timeline marks the picked shot too
 $('#snav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(state.sel + +b.dataset.nav); });
 $('#stripToggle').onclick = () => stripFold(!$('.shots').classList.contains('folded'));
@@ -5557,7 +5588,7 @@ function toastPlace(t) { const d = $('#drawer'), app = $('.app'), at = q => { co
   const on = app && app.classList.contains('docked') && d && !d.hidden && d.getBoundingClientRect().height > 0; let top = 0;
   if (on) { top = d.getBoundingClientRect().top; if (top < 120) top = at('.rail') || top; } else if (phone.matches && view === 'edit' && $('#startScreen').hidden) top = Math.min(...[mode === 'mon' && at('#movePad'), at('#placeBar'), at('#objBar'), at('#craneBar'), at('.shots') || at('.rail')].filter(Boolean)); if (!isFinite(top)) top = 0;
   t.classList.toggle('insheet', !!top); if (top) t.style.setProperty('--toast-b', Math.max(8, innerHeight - top + 8) + 'px'); }
-{ const ro = new ResizeObserver(() => { const t = $('#toast'); if (t.classList.contains('on')) toastPlace(t); }); ['#objBar', '#placeBar', '#drawer'].forEach(q => ro.observe($(q))); } // a bar that is drawn after the message lifts it
+{ const ro = new ResizeObserver(() => { const t = $('#toast'); if (t.classList.contains('on')) toastPlace(t); }); ['#objBar', '#placeBar', '#drawer', '#movePad', '.shots'].forEach(q => ro.observe($(q))); } // a bar that is drawn after the message lifts it
 { const t = $('#toast'), hold = () => { if (!t.classList.contains('act') || !t.classList.contains('on') || tLeft) return; tHold = true; clearTimeout(tt); tLeft = Math.max(1200, tEnd - Date.now()); },
     go = () => { tHold = t.matches(':hover') || t.contains(document.activeElement); if (tHold || !tLeft) return; tt = setTimeout(toastClear, tLeft); tEnd = Date.now() + tLeft; tLeft = 0; };
   t.addEventListener('mouseenter', hold); t.addEventListener('focusin', hold); t.addEventListener('mouseleave', () => setTimeout(go)); t.addEventListener('focusout', () => setTimeout(go)); }
@@ -5570,17 +5601,19 @@ let panAt = 0;
 function renderAll() { boardGen++; syncTlHead(); if (refURL) refPlace(); if (kf === 'end' && kfId !== cur().id) kfReset(); syncKfBar();
   // while a key or the round pad is held the picture comes first: the panels follow eight times a second, and once more at the end
   if (!mvRaf || performance.now() - panAt > 120) { panAt = performance.now(); syncPanels(); syncHud(); }
-  syncBars(); if (view === 'edit') { flushWorld(); drawPassive(true); drawMonitor(); pipSoon(); } }
+  syncBars(); if (view === 'edit') { flushWorld(); drawPassive(true); drawMonitor(); pipSoon(); if (thumbDue.size && !stripT) thumbStep(); } }
 
+// another sheet or tab starts at its top (the computer's inspector scrolls by its own rules)
+function sheetTop() { const db = $('#drawer .db'); if (db && !inspX) db.scrollTop = 0; }
 function paneTab(p, t) { pickSheet(false);
   const sec = document.querySelector(`.pane[data-pane="${p}"]`); if (!sec || !sec.querySelector('.ptabs')) return;
   const ok = b => b && !(b.hasAttribute('data-pro') && !isPro()), first = [...sec.querySelectorAll('.ptabs button')].find(ok);
   t = t || paneTabSel[p]; if (!ok(sec.querySelector(`.ptabs button[data-tab="${secOf(p, t)}"]`))) t = first.dataset.tab;
   if (p === 'cam') { if (t === 'shoot') t = camPartOf(camCv); if (CAM_PART[t]) { if (!isPro() && t !== 'fmt') t = 'lens'; if (camPartOf(camCv) !== t) camCv = CAM_PART[t]; camPart(); } }
-  const box = secOf(p, t); paneTabSel[p] = t; // a pro-only tab never stays open in 간편 모드
+  const box = secOf(p, t), was = paneTabSel[p]; paneTabSel[p] = t; // a pro-only tab never stays open in 간편 모드
   sec.querySelectorAll('.ptabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === box));
   sec.querySelectorAll('.ptab').forEach(x => x.hidden = x.dataset.tab !== box);
-  if (inspReady) { if (pane) inspShow(p, t); buildCheck(); }
+  if (inspReady) { if (pane) inspShow(p, t); if (pane === p && was !== t) sheetTop(); buildCheck(); }
 }
 // 촬영: which value has the control (간편 shows the lens and the picture shape together, with no board)
 function camPart() { const pro = isPro(), part = camPartOf(camCv); if (camCv !== 'fmt') camCvLast = camCv;
@@ -5674,8 +5707,8 @@ function sheetStage(st) { const app = $('#app'); if (!st) return app.dataset.she
   g.addEventListener('click', e => { if (e.detail === 0) { const ss = sheetSteps(); sheetStage(ss[(ss.indexOf(sheetStage()) + 1) % ss.length]); } }); } // Enter / Space
 function placeDrawer() { $('#drawer').style.bottom = ''; $('#app').classList.toggle('docked', !!pane && phone.matches); }
 function openPane(p) { pickSheet(false); if (p === 'rig') { openPane('cam'); paneTab('cam', 'rig'); return; } // 장비 is a tab of the camera now (old callers and the R key still ask for it by name)
-  const mini = false; if (p === 'person' && selObj && selObj.kind === 'subj') poseK = castK = selObj.k; if (p === 'person') poseSig = ''; if (p && !pane && small()) { let st = 'peek'; if (!phone.matches) try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && phone.matches); $('#app').classList.toggle('paneon', !!p && !mini); 
-  document.querySelectorAll('.pane').forEach(x => x.hidden = x.dataset.pane !== p);
+  const mini = false; if (p === 'person' && selObj && selObj.kind === 'subj') poseK = castK = selObj.k; if (p === 'person') poseSig = ''; if (p && !pane && small()) { let st = 'peek'; if (!phone.matches) try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } const was = pane; pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && phone.matches); $('#app').classList.toggle('paneon', !!p && !mini); 
+  document.querySelectorAll('.pane').forEach(x => x.hidden = x.dataset.pane !== p); if (p && p !== was) sheetTop();
   if (p === 'person') syncPose();
   document.querySelectorAll('#rail button[data-pane]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === p)); $('#topShot').setAttribute('aria-pressed', p === 'shot');
   if (p) { $('#drawerTitle').textContent = PANES[p]; $('#drawerIcon').innerHTML = $(`#rail button[data-pane="${p}"] svg`).outerHTML; placeDrawer(); }
@@ -5683,7 +5716,7 @@ function openPane(p) { pickSheet(false); if (p === 'rig') { openPane('cam'); pan
   if (!p || (inspFocus && !inspFocus.startsWith(p + ':'))) { inspFocus = null; inspFocusSel = false; } inspRender();
   if (p && inspX && !inspFocus) { const first = inspList().find(k => k.startsWith(p + ':')), h = first && document.querySelector(`.psh[data-sec="${first}"]`); if (h) requestAnimationFrame(() => { inspScrollTo(h); }); }
   try { if (state && state.shots && state.shots.length) syncShotPick(); } catch (e) {} buildCheck();
-  if (mode === 'mon') { vsz = null; drawMonitor(); } else if (state && state.shots && state.shots.length && $('#startScreen').hidden) renderWorld(); }
+  if (mode === 'mon') { vsz = null; drawMonitor(); } else if (state && state.shots && state.shots.length && $('#startScreen').hidden) renderWorld(); thumbStep(); }
 $('#rail').addEventListener('click', e => { const b = e.target.closest('button[data-pane]'); if (b) openPane(pane === b.dataset.pane ? null : b.dataset.pane); });
 $('#drawerClose').onclick = () => openPane(null);
 phone.addEventListener('change', () => { if (pane) openPane(pane); placeDrawer(); buildStrip(); }); // crossing the phone width swaps the quick bar and the phone panel
@@ -6014,7 +6047,7 @@ function lessons() { const pro = isPro(), three = multi(), pad = !matchMedia('(h
         el: () => kf !== 'end' ? '#kfSeg [data-kf="end"]' : mode === 'mon' && !three ? (pad ? '#movePad' : '#view') : null, at: () => kf === 'end' && (mode !== 'mon' || three) ? 'cam' : null, go: () => { end0 = null; tut3d(); },
         test: () => { const c = cur().cam; if (kf !== 'end') { end0 = null; return false; } if (!end0) { end0 = { x: c.x, z: c.z }; camSel = true; renderWorld(); return false; } return Math.hypot(c.x - end0.x, c.z - end0.z) > 0.2; } }, S.play] },
     { id: 'p6', t: '콘티와 내보내기', steps: [
-      { t: '전체 재생', p: '「전체 재생」을 눌러 처음부터 봐요.', el: () => tutSeen('#seqBtn') || ($('#shotMenu').hidden ? '#shotMore' : '#shotMenu [data-go="#seqBtn"]'), go: tutClear, test: () => !!seq }, S.board, S.out] }]; }
+      { t: '전체 재생', p: '「전체 재생」을 눌러 처음부터 봐요.', el: '#seqBtn', go: tutClear, test: () => !!seq }, S.board, S.out] }]; }
 // what is finished, and where the tutorial was put away (both kept on this device). Whoever finished the nine chapters of before has finished these
 let lessonDone = new Set(), tutPause = null; try { lessonDone = new Set(JSON.parse(localStorage.getItem('previo.lessons') || '[]')); tutPause = JSON.parse(localStorage.getItem('previo.tutpause') || 'null'); } catch (e) {}
 if (['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'].every(k => lessonDone.has(k))) ['s1', 's2', 's3', 's4', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6'].forEach(k => lessonDone.add(k));
@@ -7599,10 +7632,11 @@ addEventListener('resize', () => { sc.L = null; if (sc.on && sc.tool === 'sun') 
 $('#msScout').onclick = () => { sc.from = document.activeElement; scOpen(); };
 $('#scoutOpen').onclick = () => { stopPlay(); kfReset(); sc.from = $('#scoutOpen'); scOpen(); }; // the scout from inside the editor too, not only from home
 // full-screen viewport: the chrome steps aside; on devices that allow it the browser goes full screen too
+let fullPane = null; // the panel that stood beside the views comes back with them
 function setFull(on) { $('#app').classList.toggle('fullscr', on); $('#fsBtn').setAttribute('aria-pressed', on); $('#fsBtn').setAttribute('aria-label', on ? '전체 화면 끝내기' : '뷰포트 전체 화면');
   const d = document, el = d.documentElement;
   try { if (on && el.requestFullscreen && !d.fullscreenElement) el.requestFullscreen().catch(() => {}); else if (!on && d.fullscreenElement && d.exitFullscreen) d.exitFullscreen().catch(() => {}); } catch (e) {}
-  if (on) openPane(null); }
+  if (on) { fullPane = inspOn() ? pane : null; openPane(null); } else if (fullPane) { const p = fullPane; fullPane = null; openPane(p); } }
 $('#fsBtn').onclick = () => setFull(!$('#app').classList.contains('fullscr'));
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('#app').classList.contains('fullscr')) setFull(false); });
 document.addEventListener('keydown', e => { const t = e.target; if (t && /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
@@ -7728,9 +7762,7 @@ document.addEventListener('keydown', e => { if (e.key !== 'Escape' || (e.target.
    storyboard are in ☰, undo stays on the top bar. data-lite on a button is the word it carries here (the bridge reads it). Shot size and angle are already in the shot strip and the monitor readout; the camera tools live in the camera pane
    (the same buttons, by proxy); the compass shows only with the sun on. */
 function liteOn() { return uiMode === 'simple' && small(); }
-function syncLite() { const on = liteOn(); document.documentElement.classList.toggle('lite', on); liteFold(on); startRender(); renderAll(); }
-// the shot strip starts as its one line here, until the person opens or folds it themselves (then their choice stands)
-function liteFold(on) { let kept = null; try { kept = localStorage.getItem('framecontis.strip'); } catch (e) {} if (kept === null) { $('.shots').classList.toggle('folded', on); $('#stripToggle').setAttribute('aria-expanded', !on); wsz = null; vsz = null; } syncStripCur(); }
+function syncLite() { const on = liteOn(); document.documentElement.classList.toggle('lite', on); stripSelf(); buildStrip(); startRender(); renderAll(); }
 $('#appBoard').onclick = () => { appMenu(false); setView('board'); };
 $('#appFull').onclick = () => { appMenu(false); if (view !== 'edit') setView('edit'); setFull(true); };
 // the folded switch opens a short list with names (the icons alone mean little to someone new); each item presses the real one
@@ -7738,9 +7770,9 @@ const MODE_HINT = { '3d': '세트를 둘러봐요', mon: '카메라에 찍히는
 phone.addEventListener('change', syncLite);
 syncLite();
 
-/* ---------- 간편 on a phone: the shot strip keeps ＋ 샷 and one ⋯ menu (전체 재생 · 복제 · 스토리보드 · 삭제); the top bar keeps the
+/* ---------- 간편 on a phone: the shot strip keeps play, ＋ 샷 and one ⋯ menu (복제 · 대본 · 삭제); the top bar keeps the
    menu, the title, undo (redo only once there is something to redo) and export. The hidden buttons stay; the menu presses them. ---------- */
-function shotMenu(o) { const m = $('#shotMenu'), b = $('#shotMore'); m.hidden = !o; b.setAttribute('aria-expanded', String(o)); if (!o) return;
+function shotMenu(o) { const m = $('#shotMenu'), b = $('#shotMore'); m.hidden = !o; b.setAttribute('aria-expanded', String(o)); if (!o) return; toastClear(); // (a message would stand over it)
   const r = (b.previousElementSibling && b.previousElementSibling.classList.contains('ax-host') ? b.previousElementSibling.firstElementChild : b) || b, br = r.getBoundingClientRect();
   m.style.right = Math.max(8, innerWidth - br.right) + 'px'; m.style.bottom = Math.max(8, innerHeight - br.top + 8) + 'px'; const f = m.querySelector('button'); if (f) f.focus(); }
 $('#shotMore').addEventListener('click', () => shotMenu($('#shotMenu').hidden));
@@ -7788,7 +7820,7 @@ function startPoint() { const dot = $('#startDot'), st = startActive() && !start
     else { const b = at && at.getBoundingClientRect(); if (b && b.width) r = { x: b.left + (st.k === 'board' && liteOn() && !$('#appMenu').hidden ? b.width - 28 : b.width / 2), y: b.top + b.height / 2 }; } }
   dot.hidden = !r; dot.classList.toggle('drag', !!r && (st.at() === 'A' || st.at() === 'cam')); if (r) dot.style.transform = `translate(${Math.round(r.x)}px,${Math.round(r.y)}px)`;
   requestAnimationFrame(startPoint); }
-function startCheck() { if (fp) return; /* the focus practice puts a scene of its own in place: nothing in it counts */ if (!startOnNow()) return startRender();
+function startCheck() { if (fp || play) return; /* the focus practice puts a scene of its own in place, and what plays moves by itself: nothing in them counts */ if (!startOnNow()) return startRender();
   if ($('#startList').hidden !== (view !== 'edit')) { startRender(); if (view === 'edit' && startAll()) toastClear(); } // back from the board: the line says it is finished and offers the tutorial, so the message goes
   if (startAll()) return; const s = cur(); if (!s) return; const d = startSt.done;
   const tick = k => { if (d.includes(k)) return; d.push(k); startSave(); if (startAll() && view !== 'edit') toast('기본은 다 익혔어요', { action: () => $('#startTut').click(), label: '튜토리얼 이어 하기' }); startRender(); };

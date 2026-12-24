@@ -250,6 +250,7 @@ function RingSlider({ el, name, k }) {
   let marks = null; try { marks = JSON.parse(el.dataset.marks || 'null'); } catch { marks = null; }
   const span = +el.dataset.span || 2.6, ppu = w * span / Math.max(1e-9, max - min);
   const clampV = v => Math.min(max, Math.max(min, v));
+  useLayoutEffect(() => { const n = box.current, c = n && getComputedStyle(n), at = n && n.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); if (at) setW(Math.max(80, at)); }, [el]); // its real width before it is first seen
   useEffect(() => { const n = box.current; if (!n) return; const ro = new ResizeObserver(e => setW(Math.max(80, e[0].contentRect.width))); ro.observe(n);
     let wt = 0; const wheel = e => { if (el.disabled) return; const vert = Math.abs(e.deltaY) >= Math.abs(e.deltaX); if (vert && performance.now() - lastScroll < 400) return;
       e.preventDefault(); const d = vert ? -e.deltaY : e.deltaX; if (!d) return; setVal(el, +el.value + Math.sign(d) * stepFor(rangeOf(el), e.shiftKey)); clearTimeout(wt); wt = setTimeout(() => fire(el, 'change'), 300); redraw(); };
@@ -295,12 +296,12 @@ function App() {
       for (const r of recs) {
         if (r.type === 'attributes' && r.oldValue === r.target.getAttribute(r.attributeName)) continue; // the app writes every value on every step: most are the same as before
         const t = r.target.nodeType === 1 ? r.target : r.target.parentElement; if (!t || t.closest('.ax-host, #ax-root, .ax-c1-x')) continue;
+        if (r.type === 'attributes' && r.attributeName === 'hidden' && (t.matches('.drawer, .ptab, .csub, [data-pane]') || touches(t))) { all = now = true; continue; }
         if (r.type === 'attributes' && (t === document.body || t === document.documentElement || t.matches('.drawer, .ptab, .csub, .app, #rail, .bar, .stage, .shots, .ov, .toolbar, [data-pane]'))) { all = true; kick(); continue; }
         const o = owner(t); if (o) { dirty.add(o); kick(); continue; }
         if (r.type === 'childList' && ([...r.addedNodes].some(touches) || [...r.removedNodes].some(n => n.nodeType === 1 && (reg.has(n) || touches(n))))) { now = true; continue; }
-        if (r.type === 'attributes' && r.attributeName === 'hidden' && touches(t)) { all = true; kick(); }
       }
-      // controls the app just built are swapped before the browser paints, so the panel never shows them for a frame or jumps
+      // a panel that opens and controls the app just built are swapped before the browser paints, so nothing shows for a frame without them or jumps
       if (now) { if (raf) { cancelAnimationFrame(raf); raf = 0; } flushSync(go); }
     });
     mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeOldValue: true, characterData: true, attributeFilter: ['aria-pressed', 'aria-selected', 'aria-expanded', 'disabled', 'hidden', 'class', 'title', 'aria-label'] });
