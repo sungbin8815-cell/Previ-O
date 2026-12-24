@@ -456,7 +456,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 Poly Haven (https://polyhaven.com)
 
-The scanned models and surface textures are from Poly Haven and are in the public domain (CC0 1.0).
+The scanned models, surface textures and sky photographs are from Poly Haven and are in the public domain (CC0 1.0).
 https://creativecommons.org/publicdomain/zero/1.0/
 
 ========================================================================

@@ -17,7 +17,7 @@ test('each tool on the index has its own sections, no 샷 | 씬 tabs', { timeout
   assert.deepEqual(await secs(p), ['샷 크기 · 앵글', '촬영', '장비']);
   await p.screenshot({ path: path.join(OUT, 'insp2-shot.png') });
   await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['무빙', '가상선', '메모', '촬영 순서', '테크비즈']);
-  await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['배치된 조명', '조명 추가', '시간 · 날씨']);
+  await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['놓은 조명', '조명 추가', '시간 · 날씨']);
   await p.click('#rail [data-pane="set"]'); await p.waitForTimeout(300); const set = await secs(p);
   for (const n of ['공간', '짓기', '소품', '놓은 소품']) assert.ok(set.includes(n), set.join());
   await p.click('#rail [data-pane="person"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['인물', '동작']);
@@ -68,7 +68,7 @@ test('picking switches to the picked thing and back', { timeout: 180_000 }, asyn
   await p.evaluate(() => { selObj = { id: shotLights()[0].id, kind: 'light' }; syncBars(); }); await p.waitForTimeout(300);
   assert.deepEqual([await secs(p), await shown(p, '#lightEdit h4'), await shown(p, '#lightList')], [[], true, false], 'the picked light has the panel to itself');
   await p.click('.pane[data-pane="light"] [data-back]'); await p.waitForTimeout(300); // 「목록」
-  assert.deepEqual(await secs(p), ['배치된 조명', '조명 추가', '시간 · 날씨'], 'back to the whole 조명 panel'); assert.equal(await p.evaluate(() => selObj), null);
+  assert.deepEqual(await secs(p), ['놓은 조명', '조명 추가', '시간 · 날씨'], 'back to the whole 조명 panel'); assert.equal(await p.evaluate(() => selObj), null);
 });
 
 test('sections open and close on their own, and what is open is remembered', { timeout: 180_000 }, async () => {

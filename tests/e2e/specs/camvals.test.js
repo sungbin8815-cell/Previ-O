@@ -11,13 +11,15 @@ for (const [name, opts] of [['컴퓨터', { viewport: { width: 1440, height: 900
   test(`${name}: 카메라 값은 한 판에 다 보이고, 누른 값만 조절 칸이 나온다`, { timeout: 180_000 }, async () => {
     const { p, errs } = await start(opts);
     assert.deepEqual(await rows(p), ['lens']); let v = await board(p);
-    assert.equal(v.lens, '35mm'); assert.equal(v.iris, 'T2.8'); assert.match(v.focus, /^AF [\d.]+m$/); assert.deepEqual([v.sh, v.iso, v.nd, v.wb], ['1/48', '800', '없음', '5600K']);
+    assert.equal(v.lens, '35mm'); assert.match(v.focus, /^AF [\d.]+m$/); assert.deepEqual([v.sh, v.iso, v.wb], ['1/48', '800', '5600K']);
+    // the empty scene stands in the evening sun: a filter takes the light down until the iris is near T2.8
+    const t0 = v.iris; assert.ok(+t0.slice(1) >= 2 && +t0.slice(1) <= 4, t0); assert.ok(+v.nd > 1, v.nd); assert.ok(Math.abs(await p.evaluate(() => faceLight(cur()).ev)) < 0.2);
     for (const [k, r] of [['iris', 'expo:iris'], ['focus', 'focus'], ['sh', 'expo:sh'], ['iso', 'expo:iso'], ['nd', 'expo:nd'], ['wb', 'expo:wb']]) { await p.click(`#camVals [data-cv="${k}"]`); await p.waitForTimeout(250);
       assert.deepEqual(await rows(p), [r]); assert.equal(await p.locator('#camVals [aria-pressed="true"]').count(), 1); }
     // the board follows the control under it
     await p.click('#camVals [data-cv="iso"]'); await p.locator('.csub .ax-host[data-for="isoSeg"] button', { hasText: '1600' }).click(); await p.waitForTimeout(300);
     assert.equal((await board(p)).iso, '1600'); assert.equal(await p.evaluate(() => cur().iso), 1600);
-    await p.click('#camVals [data-cv="iris"]'); await p.locator('.csub .ax-ring[role=slider]:visible').focus(); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(300); assert.notEqual((await board(p)).iris, 'T2.8');
+    await p.click('#camVals [data-cv="iris"]'); await p.locator('.csub .ax-ring[role=slider]:visible').focus(); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(300); assert.notEqual((await board(p)).iris, t0);
     assert.ok(await p.evaluate(() => [...document.querySelectorAll('#camVals button')].every(b => b.scrollWidth <= b.clientWidth && b.getBoundingClientRect().height >= 44)), 'values fit and are easy to press');
     assert.deepEqual(errs, []);
   });

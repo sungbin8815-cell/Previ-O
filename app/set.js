@@ -390,6 +390,10 @@ function removePiece(id) { const L = state.set.props, o = findPiece(id); if (!o)
   for (const p of [o, ...gone]) { const i = L.indexOf(p); if (i >= 0) L.splice(i, 1); } for (const p of R) if (!gone.includes(p) && p.of === id) settle(p); return gone.length; }
 // down (or up) to what is under it now
 function settle(p) { const top = landOf(p.type) === 'top', q = landAt({ P: { x: p.x, y: yOf(p) + 0.05, z: p.z }, D: { x: 0, y: -1, z: 0 } }, top, w => w.id === p.id || w.of === p.id); const a = spotOf(p), R = ridersOf(p.id); setY(p, q ? q.y : 0, q && q.y > 0.012 ? q.of : null); for (const r of R) putAs(r, carried(r, a, spotOf(p))); }
+// a piece put on another whose model is still on its way stands at the height of a plain box: it comes down as soon as the real shape is there
+const onGuess = new Set();
+function guessed(o) { const h = o.of && findPiece(o.of), S = h && propSrc[h.type]; if (h && PROP_GLB.has(h.type) && !(S && S.state === 'ready')) onGuess.add(o.id); else onGuess.delete(o.id); }
+function modelCame(type) { let n = 0; for (const id of [...onGuess]) { const p = findPiece(id), h = p && p.of && findPiece(p.of); if (h && h.type !== type) continue; onGuess.delete(id); if (h) { settle(p); n++; } } if (n) save(); }
 // a piece changed its size: what stands on it keeps its place in proportion
 function reseat(o, was) { const d0 = PROPS[o.type], P = d0.free || !d0.w ? [] : sittersOf({ ...o, sx: was.w / d0.w, sd: was.d / d0.d, sh: was.h / d0.h }).map(v => ({ ...v, o })), a = was, b = propDims(o), c = Math.cos((o.yaw || 0) * DEG), s = Math.sin((o.yaw || 0) * DEG); for (const p of state.set.props) { if (p.of !== o.id) continue; const dx = p.x - o.x, dz = p.z - o.z, lx = (dx * c - dz * s) * b.w / a.w, lz = (dx * s + dz * c) * b.d / a.d, q = spotOf(p), n = { x: +(o.x + lx * c + lz * s).toFixed(3), z: +(o.z - lx * s + lz * c).toFixed(3) }, on = PROPS[p.type].on === 'wall', y = on ? yOf(p) : (topOf(o, n.x, n.z) ?? yOf(o) + (yOf(p) - yOf(o)) * b.h / a.h), R = ridersOf(p.id); Object.assign(p, n); if (!on) setY(p, y, o.id); for (const r of R) putAs(r, carried(r, q, spotOf(p))); } seatBack(P); }
 
@@ -537,7 +541,7 @@ function placeRay(R) { if (!placing || !R) return; putAt(R); syncBars(); renderW
 // a door or a window turns to the wall's other side; what hangs on a wall does not turn
 function rotPlace(d) { if (!placing) return; const o = placing.o, k = landOf(o.type); if (k === 'wall') return; if (k === 'open' && hostOf(o)) { if (o.back) delete o.back; else o.back = 1; o.yaw = ((o.yaw || 0) + 180) % 360; } else o.yaw = ((o.yaw || 0) + d + 360) % 360; placing.turned = true; placing.riders = placing.r0.map(p => carried(p, placing.base, spotOf(o))); placing.why = placeCheck(o, placing.src); syncBars(); renderWorld(); }
 function confirmPlace() { if (!placing) return; if (placing.why) { toast(`${placing.why} · 다른 곳을 골라 주세요`); if (navigator.vibrate) navigator.vibrate(30); return; }
-  const { o, src, riders } = placing, L = state.set.props; placing = null; if (src) for (const p of [o, ...riders]) { const q = findPiece(p.id), P = q ? sittersOf(q) : []; if (q) { putAs(q, p); if (p.back) q.back = 1; else delete q.back; } seatBack(P); } else L.push(o, ...riders);
+  const { o, src, riders } = placing, L = state.set.props; placing = null; if (src) for (const p of [o, ...riders]) { const q = findPiece(p.id), P = q ? sittersOf(q) : []; if (q) { putAs(q, p); if (p.back) q.back = 1; else delete q.back; } seatBack(P); } else L.push(o, ...riders); guessed(src ? findPiece(o.id) : o);
   if (build.tool === 'open') build.id = o.id; else selObj = { id: o.id, kind: 'prop' }; if (navigator.vibrate) navigator.vibrate(12); changed(true, true); syncBars(); }
 function cancelPlace() { placing = null; syncBars(); changed(false, true); }
 // the chosen piece turned by d degrees, with what stands on it
@@ -575,7 +579,7 @@ function pieceHandles(ctx, toC, scr, k) { const open = paneOn('set'), V = worldV
       worldHandles.push({ t: 'objrot', id: o.id, hit: m => Math.hypot(m.x - rp.x, m.y - rp.y) < 12 * k ? 0 : 99, near: m => Math.hypot(m.x - rp.x, m.y - rp.y) / (12 * k) }); } }); }
 // carrying the chosen piece: d = the drag, p = the pointer. What goes with it is taken from how it lay when the drag began
 function dragPiece(d, p) { const o = findPiece(d.id); if (!o) return; if (!d.r0) { const R = ridersOf(o.id); d.r0 = R.map(q => ({ ...q })); d.base0 = spotOf(o); d.p0 = [o, ...R].flatMap(sittersOf); } const c = { ...o }, own = new Set([o.id, ...d.r0.map(q => q.id)]), r = landOn(c, rayAt({ x: p.x - d.off.x, y: p.y - d.off.y }, d.V), { skip: q => own.has(q.id) });
-  d.ghost = c; d.lines = r.lines; d.why = r.why || placeCheck(c, o.id); if (d.why) return; putAs(o, c); for (const q of d.r0) putAs(findPiece(q.id), carried(q, d.base0, spotOf(o))); seatBack(d.p0); }
+  d.ghost = c; d.lines = r.lines; d.why = r.why || placeCheck(c, o.id); if (d.why) return; putAs(o, c); for (const q of d.r0) putAs(findPiece(q.id), carried(q, d.base0, spotOf(o))); seatBack(d.p0); guessed(o); }
 
 /* ---------- the set on paper and in the file ---------- */
 // the set in the crew's plan: walls solid with their real openings (a window with its glass, a door with its leaf and swing), furniture, platforms, what hangs above dashed

@@ -7,7 +7,7 @@
 
 ## PREVIO와 Astryx
 
-- PREVIO는 React 없이 빌드 과정 없는 앱이다. `index.html`은 화면 뼈대(마크업)이고, 스타일은 `app/app.css`, 고정 데이터와 작은 도우미는 `app/data.js`, 세트(벽·문·가구를 놓고 그리는 일)는 `app/set.js`, 짓기 도구와 마감 고르기는 `app/build.js`, 직접 지은 세트 안의 하늘빛은 `app/sky.js`, 나머지 앱 코드는 `app/main.js`에 있다(다섯 스크립트는 전역을 같이 쓴다. `main.js`를 뺀 넷에는 불러오는 순간 다른 함수를 부르는 코드를 넣지 않고, 같은 이름을 두 파일에서 선언하지 않는다). 벽·바닥 마감 그림은 `surf/`, 가구와 소품 모형은 `props/`에 있다. Astryx 부품은 `ui/`의 연결 장치(`ui/src/main.jsx`)가 앱의 기존 버튼·입력칸 자리에 그려 넣는다. 자세한 구조는 `ui/README.md`를 본다.
+- PREVIO는 React 없이 빌드 과정 없는 앱이다. `index.html`은 화면 뼈대(마크업)이고, 스타일은 `app/app.css`, 고정 데이터와 작은 도우미는 `app/data.js`, 늘린 소품의 표와 소품 전등은 `app/props.js`, 세트(벽·문·가구를 놓고 그리는 일)는 `app/set.js`, 짓기 도구와 마감 고르기, 세트 도면은 `app/build.js`, 하늘(보이는 하늘 사진, 세트와 차 안에 드는 하늘빛, 바다)은 `app/sky.js`, 나머지 앱 코드는 `app/main.js`에 있다(여섯 스크립트는 전역을 같이 쓰고 이 순서로 불러온다. `main.js`를 뺀 다섯에는 불러오는 순간 다른 함수를 부르는 코드를 넣지 않고, 같은 이름을 두 파일에서 선언하지 않는다. 새 스크립트는 `sw.js`의 목록에도 넣는다). 벽·바닥 마감 그림은 `surf/`, 가구와 소품 모형과 목록 그림은 `props/`, 하늘 사진과 배경은 `env/`에 있다. 값과 그림의 출처는 `docs/data-sources.md`에 적는다. Astryx 부품은 `ui/`의 연결 장치(`ui/src/main.jsx`)가 앱의 기존 버튼·입력칸 자리에 그려 넣는다. 자세한 구조는 `ui/README.md`를 본다.
 - 앱 코드는 기존 요소(id·class·data 속성)를 그대로 쓴다. 기존 요소를 지우거나 이름을 바꾸지 말고, 바꿀 때는 기능이 그대로인지 테스트한다.
 - `ui/`를 고친 뒤에는 `cd ui && npm run build`로 `ui/dist/`를 다시 만들어 함께 커밋한다.
 - 아래 Astryx 안내의 React 전용 규칙(예: `<div>` 금지, 템플릿에서 시작)은 `ui/src/` 안의 React 코드에만 적용한다.

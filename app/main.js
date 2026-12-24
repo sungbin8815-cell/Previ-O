@@ -2906,7 +2906,7 @@ function propLoad(type) {
     files.forEach((glb, i) => { glb.scene.updateMatrixWorld(true);
       glb.scene.traverse(o => { if (!o.isMesh) return; const g = geoPlain(o.geometry.clone()); g.applyMatrix4(o.matrixWorld); if (PH_PROPS.includes(i ? d.base : type)) geoFlip(g); g.userData.shared = true; if (i && /^paint/.test(o.material.name)) o.material.color.setRGB(...d.paint); if (type === 'car' || d.base === 'car') { o.material.userData.car = /^(fab_|plast_(in|dash)$)/.test(o.material.name || '') ? 'in' : 'out'; o.material.shadowSide = THREE.DoubleSide; } // its sheet metal is one skin thick
         propMat(o.material, T); parts.push({ geo: g, mat: o.material, emit: /^emit|^glass_(head|lamp)/.test(o.material.name || '') || o.material.transparent && o.material.opacity < 0.5 }); }); }); // what shines and clear glass throw no shadow
-    if (!parts.length) throw new Error('empty'); propSrc[type] = { state: 'ready', parts }; propDirty();
+    if (!parts.length) throw new Error('empty'); propSrc[type] = { state: 'ready', parts }; modelCame(type); propDirty();
   }).catch(e => { console.warn('set piece', type, e); const n = (propSrc[type].n || 0) + 1; propSrc[type] = { state: 'error', n, t: Date.now() }; });
 }
 // fire on three crossed cards: tongues painted once from soft dabs, white-yellow at the foot to a thin red at the tip, added to what is behind them like light is
@@ -3210,7 +3210,8 @@ function drawWorld() {
   const toC = p => { const d = sub3(p, V.P); return { x: dot(d, V.r), y: dot(d, V.u), z: dot(d, V.f) }; }, scr = V.proj;
   ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
   subjKeys(s).forEach(k => { const sb = s[k]; const q = toC({ x: sb.x, y: skeleton(k, sb).top + 0.25, z: sb.z }); if (q.z < 0.2) return; const p = scr(q); if (p.y > 0) p.y = Math.max(p.y, topRow() + 20);
-    const t = castName(k) === k ? k : `${k} ${castName(k)}`, w = Math.max(18, ctx.measureText(t).width + 10);
+    const t = castName(k) === k ? k : `${k} ${castName(k)}`, w = Math.max(18, ctx.measureText(t).width + 10), c = COMPASS;
+    if (sunSeen().compass && Math.abs(p.y - 9 - c.y) < c.r + 8 && Math.abs(p.x - c.x) < c.r + w / 2) p.x = c.x + c.r + w / 2; // beside the compass, not under it
     ctx.fillStyle = CAST_COL[k]; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(p.x - w / 2, p.y - 17, w, 16, 5) : ctx.rect(p.x - w / 2, p.y - 17, w, 16); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(t, p.x, p.y - 3); });
   if (showGrid && wDrag && wDrag.moved && !['orbit', 'pan', 'two'].includes(wDrag.t)) drawGridLabels(ctx, toC, scr, W, H);
   opts.after(ctx, toC, scr);
@@ -3531,7 +3532,12 @@ const foldOpen = new Set(); // folds in the panels that stay as they were left w
 let poseK = 'A', posePart = 'aR', poseSig = '';
 function poseVals(o, part) { const r = o.rig || {}, pose = o.pose || 'stand';
   if (!limbPart(part)) return POSE_PARTS[part].rows.map(([k]) => r[k] || 0);
-  return (r[part] || (part[0] === 'a' ? rigArm0(pose, part[1]) : rigLeg0(pose, part[1]))).slice(); }
+  return (r[part] || limbNow(o, part)).slice(); }
+// a limb nobody has moved yet: the angles it is drawn with. A hand that lies on a knee or a wheel and a leg on a low seat are placed by where they rest, not by the
+// pose's own angles, so the sliders start from there and the limb does not jump at the first touch
+function limbNow(o, part) { const pose = o.pose || 'stand', sd = part[1], arm = part[0] === 'a', p0 = (arm ? rigArm0 : rigLeg0)(pose, sd).slice(0, 3), s = cur(), k = CAST_KEYS.find(q => s[q] === o || (s.end && s.end.actors && s.end.actors[q] === o)) || 'A';
+  if (castOf(k).who === 'dog') return p0; const J = skeleton(k, o).J, at = v => skeleton(k, { ...o, rig: { ...(o.rig || {}), [part]: v } }).J, ends = arm ? ['el', 'ha'] : ['kn', 'an'], off = v => { const Q = at(v); return ends.reduce((m, n) => m + Math.hypot(...J[n + sd].map((x, i) => x - Q[n + sd][i])), 0); };
+  const q = rigReach(J, pose, o.rig || {}, part[0], sd, J[ends[1] + sd]).map((v, i) => clamp(v, POSE_PARTS[part].rows[i][2], POSE_PARTS[part].rows[i][3])); return off(q) < off(p0) ? q : p0; }
 function poseSet(o, part, i, v) { const r = { ...(o.rig || {}) };
   if (limbPart(part)) { const a = poseVals(o, part); a[i] = v; r[part] = a; } else { const k = POSE_PARTS[part].rows[i][0]; if (v) r[k] = v; else delete r[k]; }
   if (Object.keys(r).length) o.rig = r; else delete o.rig; }
@@ -3609,10 +3615,12 @@ const sunR = V => Math.min(0.36 * Math.min(V.W, V.cy * 2) / V.fp, 0.6) * viewer.
 // the hour whose place on that way lies nearest to a point of the picture, not far from the hour it is
 function sunHourAt(V, m, sn) { const T = { x: viewer.tx, y: 0, z: viewer.tz }, R = sunR(V); let best = null, bd = 1e9;
   for (let h = Math.max(4, sn.hour - 2); h <= Math.min(21, sn.hour + 2); h += 0.05) { const w = add(T, sunDirAt(sn, h), R); if (dot(sub3(w, V.P), V.f) < 0.2) continue; const q = projW(V, w), d = Math.hypot(q.x - m.x, q.y - m.y); if (d < bd) { bd = d; best = h; } } return best; }
+const COMPASS = { x: 34, y: 82, r: 33 };
+// what there is of the sun to see: on = the light is what is being worked on, day = its way over the day. The compass steps back for that ring (it has its own directions) and for a lesson's plate
+function sunSeen() { const sn = state.set.sun, cl = document.documentElement.classList, sel = !!selObj && selObj.id === 'SUN', on = pane === 'light' || sel, day = sn.on && (sel || paneOn('light', 'sky')); return { sel, on, day, compass: !(day || cl.contains('simple') && !on || cl.contains('tut') && !sn.on) }; }
 function drawSunAndCompass(ctx, toC, scr) {
-  const sn = state.set.sun, north = sn.north || 0, T = { x: viewer.tx, y: 0, z: viewer.tz }, cl = document.documentElement.classList, sel = !!selObj && selObj.id === 'SUN', on = pane === 'light' || sel, day = sn.on && (sel || paneOn('light', 'sky'));
-  const q0 = toC(T), q1 = toC(add(T, dirFrom(north, 0))), quiet = day || cl.contains('simple') && !on || cl.contains('tut') && !sn.on; // a lesson's plate stays clear of the compass, and the ring over the day has its own directions
-  if (!quiet && q0.z > 0.05 && q1.z > 0.05) { const a = scr(q0), b = scr(q1), ang = Math.atan2(b.y - a.y, b.x - a.x), cx = 34, cy = 82;
+  const sn = state.set.sun, north = sn.north || 0, T = { x: viewer.tx, y: 0, z: viewer.tz }, { sel, on, day, compass } = sunSeen(), q0 = toC(T), q1 = toC(add(T, dirFrom(north, 0)));
+  if (compass && q0.z > 0.05 && q1.z > 0.05) { const a = scr(q0), b = scr(q1), ang = Math.atan2(b.y - a.y, b.x - a.x), cx = COMPASS.x, cy = COMPASS.y;
     ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = 'rgba(17,21,27,.55)'; ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill(); ctx.rotate(ang + Math.PI / 2);
     ctx.fillStyle = '#E5483A'; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill();
     ctx.rotate(-(ang + Math.PI / 2)); ctx.fillStyle = '#fff'; ctx.font = '700 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -4115,7 +4123,7 @@ async function vcamToggle() { if (vcam.on) { vcam.on = false; removeEventListene
   toast('폰을 돌려 구도를 잡아 보세요. 다시 누르면 고정돼요');
   setTimeout(() => { if (vcam.on && !vcam.base) { vcamToggle(); toast('동작 센서 신호가 없어요. 휴대폰에서 해 보세요'); } }, 1500); }
 $('#gVcam').onclick = vcamToggle;
-// 바닥 조도 히트맵 (프로): how much light reaches the floor, in the 3D and top views; switched in 조명 › 배치된 조명
+// 바닥 조도 히트맵 (프로): how much light reaches the floor, in the 3D and top views; switched in 조명 › 놓은 조명
 function syncHeatBtn() { const b = $('#heatBtn'); if (b) b.setAttribute('aria-pressed', showHeat); }
 $('#heatBtn').onclick = () => { showHeat = !showHeat; syncHeatBtn(); renderWorld(); renderAll(); };
 let aimT = 0;
