@@ -2127,8 +2127,10 @@ function rigFaces(s) {
     mBox(out, yawFrame({ x: side.x, y: 0, z: side.z }, SB.yaw), -0.16, gy - 0.35, -0.1, 0.16, gy + 0.15, 0.1, bk); }
   else if (r.kind === 'arm') { const base = add({ x: c.x, y: 0, z: c.z }, SB.fh, -2.8);
     if (!G('car', yawFrame({ x: base.x, y: 0, z: base.z }, SB.yaw))) propFaces({ id: 'rigcar', type: 'car', x: base.x, z: base.z, yaw: SB.yaw }).forEach(f => out.push(f));
-    const col = { x: base.x, y: 1.95, z: base.z }; mRod(out, { x: base.x, y: 1.45, z: base.z }, col, 0.16, mt); mBox(out, hf, -0.15, 1.92, -0.15, 0.15, 2.05, 0.15, bk);
-    const tip = { x: c.x, y: c.y + 0.2, z: c.z }; mRod(out, col, tip, 0.11, mt); mRod(out, tip, { x: c.x, y: c.y + 0.13, z: c.z }, 0.05, bk);
+    // on the roof: a plate, the turret, and the arm balanced on it, thick to the middle, with its weights behind
+    const bf = yawFrame({ x: base.x, y: 0, z: base.z }, SB.yaw), col = { x: base.x, y: 1.95, z: base.z }, tip = { x: c.x, y: c.y + 0.2, z: c.z }, along = norm(sub3(tip, col)), on = d => add(col, along, d), wt = on(-1.05);
+    mBox(out, bf, -0.52, 1.43, -0.4, 0.52, 1.49, 0.4, bk); mRod(out, { x: base.x, y: 1.48, z: base.z }, { x: base.x, y: 1.84, z: base.z }, 0.26, mt); mBox(out, bf, -0.17, 1.82, -0.2, 0.17, 2.08, 0.2, bk);
+    mRod(out, on(-1.2), tip, 0.09, mt); mRod(out, on(-0.7), on(1.3), 0.15, mt); mBox(out, yawFrame({ x: wt.x, y: 0, z: wt.z }, SB.yaw), -0.19, wt.y - 0.17, -0.2, 0.19, wt.y + 0.17, 0.2, bk); mRod(out, tip, { x: c.x, y: c.y + 0.13, z: c.z }, 0.05, bk);
     if (!rhead()) { mBox(out, hf, -0.13, c.y + 0.13, -0.12, 0.13, c.y + 0.19, 0.08, bk); mBox(out, hf, 0.11, c.y - 0.1, -0.12, 0.13, c.y + 0.13, 0.08, bk); } }
   else if (r.kind === 'cable') { const ty = c.y + 4, car = { x: c.x, y: c.y + 0.25, z: c.z };
     for (const k of [-15, 15]) { const tw = add({ x: c.x, y: 0, z: c.z }, SB.rh, k), tt = { x: tw.x, y: ty, z: tw.z };
@@ -2909,13 +2911,16 @@ function propLoad(type) {
 }
 // fire on three crossed cards: tongues painted once from soft dabs, white-yellow at the foot to a thin red at the tip, added to what is behind them like light is
 // one: the still flame of a candle, a single drop, white-yellow with a red-brown skirt and a dark blue foot
-function flameMat(one) { const id = one ? 'flame1' : 'flame'; if (gl.mats[id]) return gl.mats[id]; const c = document.createElement('canvas'), w = c.width = 192, h = c.height = 256, x = c.getContext('2d'), r = hashRnd('flame'); x.globalCompositeOperation = 'lighter';
+function flameMat(one) { const id = one ? 'flame1' : 'flame'; if (gl.mats[id]) return gl.mats[id]; const c = document.createElement('canvas'), w = c.width = 192, h = c.height = 256, x = c.getContext('2d'), r = hashRnd('flame'); x.fillRect(0, 0, w, h); /* on black: the light is added as it is drawn, not thinned a second time by its own alpha */ x.globalCompositeOperation = 'lighter';
   const dab = (px, py, R, col, a) => { const g = x.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(0.5, `rgba(${col},${a * 0.45})`); g.addColorStop(1, `rgba(${col},0)`); x.save(); x.translate(px, py); x.scale(1, 1.7); x.fillStyle = g; x.fillRect(-R, -R, 2 * R, 2 * R); x.restore(); };
   if (one) for (let i = 0; i < 40; i++) { const t = i / 39, y = h - 22 - t * (h - 60), q = 40 * Math.sin(Math.pow(1 - t, 0.62) * Math.PI * 0.86 + 0.14) * (1 - t * 0.3) + 4; dab(w / 2, y, q * 1.2, '255,95,14', 0.09); if (t > 0.12) dab(w / 2, y, q * 0.85, '255,190,80', 0.16); if (t > 0.2 && t < 0.8) dab(w / 2, y, q * 0.5, '255,240,190', 0.2); if (t < 0.2) dab(w / 2, y, q * 0.9, '30,60,255', 0.06); }
   else for (const [bx, top, R, p] of [[0, 0.93, 30, 0.4], [-26, 0.7, 24, 2.1], [27, 0.62, 23, 3.7], [-48, 0.42, 17, 5.2], [47, 0.38, 16, 1.2]]) for (let i = 0; i < 46; i++) { const t = i / 45, k = Math.pow(1 - t, 0.75), px = w / 2 + bx * (1 - t * 0.55) + Math.sin(p + t * 5.2) * 15 * t + (r() - 0.5) * 5, py = h - 14 - t * top * (h - 40), q = R * (0.35 + 0.75 * Math.sin(Math.min(1, t * 2.2 + 0.25) * Math.PI / 2)) * k + 3;
     dab(px, py, q * 1.25, '255,70,8', 0.1); if (t < 0.8) dab(px, py + 6, q * 0.8, '255,130,20', 0.13); if (t < 0.5) dab(px, py + 10, q * 0.5, '255,215,110', 0.16); }
   const T = new THREE.CanvasTexture(c); if ('colorSpace' in T) T.colorSpace = THREE.SRGBColorSpace; else T.encoding = THREE.sRGBEncoding; T._keep = true;
-  const m = new THREE.MeshBasicMaterial({ map: T, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); m.userData.shared = true; return gl.mats[id] = m; }
+  const m = new THREE.MeshBasicMaterial({ map: T, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); m.userData.shared = true;
+  // a sheet of flame that is seen from its edge fades out, or it stands there as a thin line
+  m.onBeforeCompile = sh => { sh.vertexShader = 'varying float vFlat;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vFlat = abs(dot(normalize(normalMatrix * vec3(0., 0., 1.)), normalize(mvPosition.xyz)));'); sh.fragmentShader = 'varying float vFlat;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= smoothstep(.1, .55, vFlat);'); };
+  return gl.mats[id] = m; }
 function flameGL(P, w, h, g, one) { const out = []; for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(gl.geo.plane || (gl.geo.plane = Object.assign(new THREE.PlaneGeometry(1, 1), { userData: { shared: true } })), flameMat(one)); m.scale.set(i === 1 ? -w : w, h, 1); m.position.set(P.x, P.y + h * 0.47, P.z); m.rotation.y = i * Math.PI / 3 + 0.3; m.renderOrder = 3; g.add(m); out.push(m); } return out; }
 /* trees, bushes, hedges, beds and palms with real leaves: the backdrop's own trees at the piece's spot and size, and cards cut from the same leaf picture for the
    rest. Until the picture is here (or with ?env=0) the piece is drawn from its faces like any other. */
@@ -3019,7 +3024,9 @@ function gearWith(fn, g, cast) {
     if (k === 'stand') { if (!gearA.f_sbase) return false; const at = y => yawFrame({ x: o.x, y, z: o.z }, 0);
       add('f_sbase', gearM(at(0), [0, 0, 0], [1, o.j / 0.5, 1])); add('f_slow', gearM(at(o.j - 0.06), [0, 0, 0], [1, Math.max(0.01, o.mid - o.j + 0.06), 1]));
       if (o.top - o.mid > 0.005) add('f_sup', gearM(at(o.mid), [0, 0, 0], [1, o.top - o.mid, 1])); return true; }
-    if (k === 'car') { const S = propSrc.car; if (!S || S.state !== 'ready') { propLoad('car'); return false; } put.push([S.parts, gearM(F)]); return true; }
+    if (k === 'car') { const S = propSrc.car; if (!S || S.state !== 'ready') { propLoad('car'); return false; }
+      if (!S.crew) S.crew = S.parts.map(p => { if (!/^paint/.test(p.mat.name || '')) return p; const mat = p.mat.clone(); mat.color.setRGB(0.014, 0.014, 0.015); mat.roughness = 0.6; return { ...p, mat }; }); // a camera car is a dull black: it must not show in what it films
+      put.push([S.crew, gearM(F)]); return true; }
     return add(k, gearM(F, o.t || [0, 0, 0], o.s || [o.sx ?? 1, o.sy ?? 1, o.sz ?? 1]));
   };
   let faces; try { faces = fn(); } finally { gearSink = prev; }
