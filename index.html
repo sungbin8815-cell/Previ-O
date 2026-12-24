@@ -52,7 +52,7 @@
   <div class="xmenu glass" id="xMenu" role="menu" aria-label="내보내기" hidden>
     <button id="aiBtn" role="menuitem">AI 프롬프트</button><button id="printBtn" role="menuitem">콘티 PDF</button><button id="techMenuBtn" role="menuitem" data-pro>테크비즈 PDF</button><button id="shareLinkBtn" role="menuitem">링크로 공유</button>
     <hr><button id="xMore" class="more" role="menuitem" data-simple aria-expanded="false" aria-controls="xMoreBox">더 보기</button>
-    <div class="morebox" id="xMoreBox" role="group" aria-label="더 보기"><button id="callBtn" role="menuitem">콜시트 PDF</button><button id="copyBtn" role="menuitem">샷 리스트 복사</button><button id="csvBtn" role="menuitem">샷 리스트 CSV</button><button id="expFileBtn" role="menuitem">프로젝트 파일 저장</button><button id="shareFileBtn" role="menuitem">프로젝트 파일 보내기</button></div>
+    <div class="morebox" id="xMoreBox" role="group" aria-label="더 보기"><button id="callBtn" role="menuitem">콜시트 PDF</button><button id="setPlanBtn" role="menuitem">세트 도면 PDF</button><button id="copyBtn" role="menuitem">샷 리스트 복사</button><button id="csvBtn" role="menuitem">샷 리스트 CSV</button><button id="expFileBtn" role="menuitem">프로젝트 파일 저장</button><button id="shareFileBtn" role="menuitem">프로젝트 파일 보내기</button></div>
     <div id="copyFallback" hidden></div>
   </div>
 
@@ -255,6 +255,7 @@
           <div class="lh" id="bSizeRow"><span class="mini">높이</span><div class="seg kr" id="bSize" role="group"></div></div>
           <div id="bInfo" hidden></div>
           <div id="bOpt"></div>
+          <div class="bsum" id="bSum" hidden><b></b><button type="button" id="bPlan">세트 도면</button></div>
           <div class="bgo"><span class="pstat" id="buildStat" aria-live="polite"></span>
             <button class="btn sm" id="bAll" aria-pressed="false" hidden>이어진 벽 모두</button><button class="btn sm" id="bCut" hidden>여기서 끊기</button><button class="btn sm primary" id="bDone">완료</button></div>
         </div></div>
@@ -424,6 +425,7 @@
 </div>
 <div id="mapPrint" class="pdoc" aria-hidden="true"></div>
 <div id="techPrint" class="pdoc" aria-hidden="true"></div>
+<div id="setPrint" class="pdoc" aria-hidden="true"></div>
 <div id="callSheet" class="pdoc" aria-hidden="true"></div>
 <div class="modal" id="callModal" hidden role="dialog" aria-labelledby="callT"><div class="msheet aisheet callsheet">
   <div class="aihead"><h2 id="callT">콜시트</h2><button class="xbtn" id="callClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>

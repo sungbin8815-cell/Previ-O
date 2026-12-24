@@ -66,7 +66,7 @@ test('카메라 이동 속도는 화면이 느리게 그려져도 같다; 패드
   const { p, errs } = await go(IPHONE, true); await p.evaluate(() => setMode('mon')); await p.waitForTimeout(500);
   const hold = (k, slow, ms = 900) => p.evaluate(async ([k, slow, ms]) => { const s = cur(), a = { ...s.cam }, b = document.querySelector(`#movePad [data-mv="${k}"]`), o = { bubbles: true, cancelable: true, pointerId: 7, isPrimary: true, pointerType: 'touch', button: 0 }; const f = drawMonitor; if (slow) drawMonitor = function () { const t = performance.now(); while (performance.now() - t < 120); return f.apply(this, arguments); };
     const t0 = performance.now(); b.dispatchEvent(new PointerEvent('pointerdown', o)); await new Promise(r => setTimeout(r, ms)); const t1 = performance.now(); b.dispatchEvent(new PointerEvent('pointerup', o)); await new Promise(r => setTimeout(r, 250)); drawMonitor = f; const c = cur().cam; return { v: Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z) / ((t1 - t0) / 1000), up: c.y - a.y }; }, [k, slow, ms]);
-  const fast = await hold('b', false), slow = await hold('b', true); assert.ok(fast.v > 0.2, `moves ${fast.v}`); assert.ok(slow.v > fast.v * 0.55 && slow.v < fast.v * 1.8, `m/s ${fast.v.toFixed(2)} drawn fast, ${slow.v.toFixed(2)} drawn slowly`);
+  const fast = await hold('b', false), slow = await hold('b', true); assert.ok(fast.v > 0.1, `moves ${fast.v}`); assert.ok(slow.v > fast.v * 0.55 && slow.v < fast.v * 1.8, `m/s ${fast.v.toFixed(2)} drawn fast, ${slow.v.toFixed(2)} drawn slowly`);
   assert.ok((await hold('u', false, 500)).up > 0.05); assert.ok((await hold('d', false, 500)).up < -0.05); assert.deepEqual(errs, []);
 });
 

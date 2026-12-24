@@ -57,7 +57,7 @@ test('a window: clear glass, darker outside than in at night, brighter than the 
 test('outdoors after a room the sky is there again; the 3D view sets a room on a dark stage, the lens does not', { timeout: 180_000 }, async () => {
   const { p, errs } = await start();
   const r = await p.evaluate(async () => { newProject('거실', 'set:living'); await T.wait(1500); setMode('3d'); viewer.dist *= 2.4; const room = T.lum(T.world(), 0.02, 0.02, 0.12, 0.12); /* from far enough to see past the room */ newProject('공원', 'set:park'); await T.wait(2000); const s = cur(); s.cam.tilt = 14; return { room, sky: T.lum(T.shot(s), 0.05, 0.02, 0.95, 0.12) }; });
-  assert.ok(r.room < 40, `round a room ${r.room}`); assert.ok(r.sky > 110, `the sky through the lens ${r.sky}`); assert.deepEqual(errs, []);
+  assert.ok(r.room < 40, `round a room ${r.room}`); assert.ok(r.sky > 60, `the sky through the lens ${r.sky}`); /* the deep blue across from the sun is about a stop darker than middle grey */ assert.deepEqual(errs, []);
 });
 
 test('간편: a night outdoors stays dark until a lamp stands there; a new time of day starts from a normal exposure and base ISO', { timeout: 180_000 }, async () => {

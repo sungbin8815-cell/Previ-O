@@ -18,7 +18,7 @@ test('phone: the folded shot strip is a line with the shot, + shot and play', { 
 });
 
 for (const width of [720, 1000, 1280]) test(`the edit / storyboard switch stays in the top bar at ${width}px`, { timeout: 180_000 }, async () => {
-  const { b, p, errs } = await open({ viewport: { width, height: 800 } }); after(() => b.close());
+  const { b, p, errs } = await open({ viewport: { width, height: width < 1000 ? 640 : 800 } }); after(() => b.close()); // held upright, this width has the phone's layout
   await blank(p, true);
   const at = () => p.evaluate(() => { const bar = document.querySelector('.bar'), r = [...bar.querySelectorAll('[role="radio"]')].filter(x => /편집|보드/.test(x.textContent) || /편집|보드/.test(x.getAttribute('aria-label') || '')).map(x => x.getBoundingClientRect()), e = document.querySelector('.ax-host[data-for="exportBtn"] button').getBoundingClientRect(), s = document.querySelector('.scene').getBoundingClientRect(); return { n: r.length, x: Math.round(r[0].left), fits: bar.scrollWidth <= innerWidth && e.right <= innerWidth && s.width >= 80, clear: s.right <= r[0].left }; });
   const a = await at(); assert.equal(a.n, 2); assert.ok(a.fits && a.clear, JSON.stringify(a));

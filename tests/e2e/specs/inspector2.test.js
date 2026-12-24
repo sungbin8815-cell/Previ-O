@@ -144,7 +144,7 @@ test('the shot picker belongs to the camera panel only', { timeout: 180_000 }, a
 test('a short choice, a catalogue\'s groups and a long list are all chips', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(true);
   await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.waitForTimeout(400);
-  const chips = '.ax-host[data-for="aspectSeg"] .ax-chips';
+  const chips = '.ax-host[data-for="aspectSeg"] .ax-chips'; await p.waitForFunction(s => { const e = document.querySelector(s); return e && e.getBoundingClientRect().width > 0; }, chips, { timeout: 8000 }).catch(() => {}); // the first opening draws the pictures anew, which takes the test computer a while
   assert.equal(await shown(p, chips), true, '화면비 shows every option');
   await p.locator(`${chips} button`, { hasText: '4:3' }).click(); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => state.aspect), '4:3', 'one press picks it');

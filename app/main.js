@@ -959,7 +959,9 @@ function blockGeo(name, rings) { gl.blocks = gl.blocks || {}; if (gl.blocks[name
   const all = [[fine[0][0], 0, 0, fine[0][3]], ...fine, [last[0], 0, 0, last[3]]];
   for (const [y, w, d, z] of all) for (let n = 0; n <= N; n++) { const a = n / N * Math.PI * 2; pos.push(sg(Math.sin(a)) * w, y - 0.5, sg(Math.cos(a)) * d + z); }
   for (let r = 0; r < all.length - 1; r++) for (let n = 0; n < N; n++) { const a = r * (N + 1) + n, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); g.userData.shared = true; return gl.blocks[name] = g; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = g.attributes.normal, v = new THREE.Vector3(), w = new THREE.Vector3(); for (let r = 0; r < all.length; r++) { const a = r * (N + 1), b = a + N; v.fromBufferAttribute(m, a).add(w.fromBufferAttribute(m, b)).normalize(); m.setXYZ(a, v.x, v.y, v.z); m.setXYZ(b, v.x, v.y, v.z); } // no seam down the middle of the chest
+  g.userData.shared = true; return gl.blocks[name] = g; }
 function headEggGeo() { if (gl.egg) return gl.egg; const pts = [];
   for (let i = 0; i <= 32; i++) { const t = -Math.cos(i / 32 * Math.PI); pts.push(new THREE.Vector2(Math.max(1e-4, eggR(t)), t)); }
   const g = new THREE.LatheGeometry(pts, 40); g.userData.shared = true; return gl.egg = g; }
@@ -2620,7 +2622,7 @@ function glBuildFixtures(L) {
       if (casters.has(li.l.id)) { lt.castShadow = true; const ms = small() ? 256 : 512; lt.shadow.mapSize.set(ms, ms); lt.shadow.radius = clamp(size * 0.021 * ms, 1, 12); lt.shadow.bias = -0.0002; lt.shadow.normalBias = 0.015;
         lt.shadow.camera.near = near || Math.max(0.32, size / 2 + 0.12); lt.shadow.camera.far = 45; } } // its own shade, bulb and holder stand nearer than that and are left out
     else { lt = new THREE.SpotLight(0xffffff, li.I0, 0, li.fld, clamp(1 - li.a / li.fld, 0, 1), 2); lt.target.position.set(P.x + li.D.x, P.y + li.D.y, P.z + li.D.z); g.add(lt.target);
-      if (casters.has(li.l.id)) { lt.castShadow = true; const ms = small() ? 512 : 1024; lt.shadow.mapSize.set(ms, ms); /* as soft as the source is large: about 4 cm to each side for every metre of a 90 cm source, whatever the cone and the map */ lt.shadow.radius = clamp(size * 0.042 * ms / (2 * Math.tan(li.fld)), 1, 12); lt.shadow.bias = -0.0002 * Math.min(1, (near || 0.15) / 0.15); lt.shadow.normalBias = 0.015; lt.shadow.camera.near = near || 0.15; lt.shadow.camera.far = 45;
+      if (casters.has(li.l.id)) { lt.castShadow = true; const wide = li.fld > 1.1, ms = (small() ? 512 : 1024) * (wide ? 2 : 1), px = 2 * Math.tan(li.fld) / ms; /* one point of the map, 1 m from the lamp */ lt.shadow.mapSize.set(ms, ms); /* as soft as the source is large: about 4 cm to each side for every metre of a 90 cm source, whatever the cone and the map */ lt.shadow.radius = clamp(size * 0.042 * ms / (2 * Math.tan(li.fld)), 1, 12); lt.shadow.bias = -0.0002 * Math.min(1, (near || 0.15) / 0.15); lt.shadow.normalBias = clamp(5 * px, 0.015, 0.035); lt.shadow.camera.near = near || 0.15; lt.shadow.camera.far = 45;
         if (goboOn(li)) { lt.map = goboTex(li.l.gobo || 'win'); lt.shadow.radius = 1.5; } } }
     lt.position.set(P.x, P.y, P.z); g.add(lt); gl.lights.push(lt); if (li.prop) { gl.glows.push(null); return; }
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: gl.glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
@@ -4629,7 +4631,7 @@ function syncSet() {
   document.querySelectorAll('#ceilSeg button').forEach(b => { b.setAttribute('aria-pressed', !!rm && +b.dataset.h === rm.h); b.disabled = !rm; });
   $('#ceilSeg').parentElement.hidden = $('#finSeg').hidden = !rm; if (rm) surfBox($('#finSeg'), [['fin', rm.fin || 'white', '벽', SURF_WALL], ['floor', state.set.room.floor || 'oak', '바닥', SURF_FLOOR]]); $('#bgSeg').parentElement.hidden = !!rm;
   document.querySelectorAll('#bgSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.bg === bgOf()));
-  if (rm) { const camIn = inRoom(s.cam, rm), outL = L.lights.filter(x => !x.inRoom).length;
+  if (rm) { const camIn = inRoom(s.cam, rm), outL = L.lights.filter(x => !x.inRoom && !x.prop).length;
     $('#roomInfo').innerHTML = `${rm.py}평 · ${fmt(rm.side, 2)} × ${fmt(rm.side, 2)}m · 천장 ${rm.h}m · 창 ${L.nWin || 0}개` +
       (camIn ? '' : '<br><span class="warn-t">카메라가 방 밖에 있어요</span>') + (outL ? `<br><span class="warn-t">방 밖 조명 ${outL}개는 벽에 막혀요</span>` : ''); }
   else $('#roomInfo').innerHTML = ''; $('#roomInfo').hidden = !rm;
@@ -5061,6 +5063,9 @@ function lookWords(k, ko) { const c = castOf(k);
 }
 // where a shot plays, for the papers and prompts: the ready-made room, or a set of one's own that shuts out the sky; null outdoors
 function placeOf(L) { const rm = L.rm, R = !rm && L.ins && L.ins.shut ? L.ins.R : null; return rm ? { py: rm.py, area: rm.area, h: rm.h, fin: rm.fin, n: L.nWin || 0 } : R ? { own: 1, area: R.area, h: +R.h.toFixed(1), fin: R.fin, n: R.wins } : null; }
+const WHEELS = new Set(['car', 'taxi', 'policecar', 'ambulance', 'van', 'bus', 'truck', 'kickboard']);
+// the English words for so many of a piece, without its article: 'floor lamp', 'floor lamps', 'candelabras with candles'
+function lampWord(t, n) { const w = (EN_PROP[t] || 'lamp').replace(/^(an?|the|some) /, ''); return n < 2 ? w : w.replace(/^.*?(?= (?:of|with|on) |$)/, m => /(lights|bras)$/.test(m) ? m : m + (/(s|x|ch|sh)$/.test(m) ? 'es' : 's')); }
 function promptParts(s, lang = 'en') {
   const ko = lang === 'ko', o = optics(s), B = shotBasis(s), L = lightCtx(s), sz = autoSize(s, o), an = autoAngle(s), keys = subjKeys(s), WB = s.wb || 5600;
   const scr = p => { const d = sub3(p, B.P), z = dot(d, B.f); return z > 0.1 ? { x: dot(d, B.r) / z / o.tanH, y: dot(d, B.u) / z / o.tanV, z } : null; };
@@ -5070,7 +5075,7 @@ function promptParts(s, lang = 'en') {
   const people = keys.map(k => { const c = castOf(k), sb = s[k], nm = (c.name || '').trim(), q = scr({ x: sb.x, y: headY(s, sb), z: sb.z });
     const fa = sb.face * DEG, toC = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z), da = Math.abs(((fa - toC) / DEG + 540) % 360 - 180), fi = da < 30 ? 0 : da < 75 ? 1 : da < 115 ? 2 : 3;
     const facing = (ko ? ['카메라를 정면으로 봄', '3/4 측면', '옆모습', '뒷모습'] : ['facing the camera', 'in three-quarter view', 'in profile', 'with their back to the camera'])[fi];
-    const out = !q || Math.abs(q.x) > 1.05, pose = ko ? KO_POSE[sb.pose || 'stand'] : EN_POSE[sb.pose || 'stand'];
+    const out = !q || Math.abs(q.x) > 1.05, on = c.who !== 'dog' && sb.pose === 'sit' && seatUnder(sb), pose = on ? (ko ? `${PROPS[on.o.type].name}에 앉아 있다` : `sitting on ${EN_PROP[on.o.type] || 'a chair'}`) : ko ? KO_POSE[sb.pose || 'stand'] : EN_POSE[sb.pose || 'stand'];
     return { k, out, look: lookWords(k, ko), line: `${k}${nm ? ` (${nm})` : ''}: ${lookWords(k, ko)}, ${pose}${c.who !== 'dog' && EXPRS[sb.expr] ? ', ' + (ko ? EXPR_KO : EXPR_EN)[sb.expr] : ''}, ${facing}, ${out ? (ko ? '화면 밖' : 'outside the frame') : third(q.x)}` }; });
   // the place, and the time of day — only from the time-of-day field and the weather
   const q = placeOf(L), t = todOf(), wx = state.set.sun.wx || 'clear', daylight = t !== 'night' && t !== 'studio';
@@ -5080,15 +5085,22 @@ function promptParts(s, lang = 'en') {
   const props = [...new Set(state.set.props.filter(p => { const d = propDims(p), q = scr({ x: p.x, y: d.h / 2, z: p.z }); return q && Math.abs(q.x) < 1.1 && Math.abs(q.y) < 1.2 && q.z < 25; }).map(p => ko ? PROPS[p.type].name : EN_PROP[p.type]).filter(Boolean))];
   // lights, from the placed fixtures and the sun the time of day sets: role, fixture, direction, quality, colour
   const fk = afKey(s), T = { x: s[fk].x, y: headY(s, s[fk]), z: s[fk].z };
-  const lit = L.lights.map(li => { const d = sub3(li.P, T), E = li.I0 / Math.max(0.2, dot(d, d)); return { li, E, dw: dirWords(s, li.P, T, ko) }; }).sort((a, b) => b.E - a.E);
+  const all = L.lights.map(li => { const d = sub3(li.P, T), E = li.I0 / Math.max(0.2, dot(d, d)); return { li, E, dw: dirWords(s, li.P, T, ko) }; }).sort((a, b) => b.E - a.E), set = {};
+  // the lamps, signs and headlights of the set are told by kind, when they are in the frame or light the person
+  for (const x of all) { const o = x.li.prop; if (!o) continue; const g = set[o.type] || (set[o.type] = { ...x, E: 0, at: new Map() }); g.E += x.E; if (!g.at.has(o.id)) { const q = scr({ x: o.x, y: yOf(o) + propDims(o).h * 0.7, z: o.z }); g.at.set(o.id, q && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 ? q : null); } }
+  const most = Math.max(0, ...all.filter(x => !x.li.prop).map(x => x.E), ...Object.values(set).map(g => g.E));
+  const lit = [...all.filter(x => !x.li.prop), ...Object.values(set).filter(g => g.E > most * 0.05 || [...g.at.values()].some(Boolean))].sort((a, b) => b.E - a.E);
   const ambient = (L.ins && L.ins.R ? 0 : L.env.sky || 0) * 0.5 + (L.Eind || 0), key = lit[0];
-  const lights = lit.map((x, i) => { const l = x.li.l, fx = FIX(l.fx), md = modOf(l, fx), si = x.li.size >= 0.5 ? 0 : x.li.size >= 0.2 ? 1 : 2;
+  const lights = lit.map((x, i) => { if (x.at) { const o = x.li.prop, see = [...x.at.values()].filter(Boolean), n = x.at.size, warm = !lampOf(o).rgb && !lampOf(o).own && !/^pic_/.test(Object.keys(lampOf(o).glow || {})[0] || '') && x.li.K < 3500, ride = WHEELS.has(o.type);
+      return ko ? `${i ? '실용등' : '키 라이트(실용등)'}: ${warm ? '따뜻한 빛의 ' : ''}${PROPS[o.type].name}${n > 1 ? ` ${n}개` : ''}${ride ? '의 등' : ''}, ${see.length ? third(see[0].x) + '에 보임' : '화면 밖, ' + x.dw.text}`
+        : `${i ? 'practical' : 'key light (practical)'}: ${n > 1 ? n + ' ' : ''}${warm ? 'warm ' : ''}${lampWord(o.type, n)}${ride ? ' with the lights on' : ''}, ${see.length ? 'visible in frame, ' + third(see[0].x) : 'off-screen, ' + x.dw.text}, glowing`; }
+    const l = x.li.l, fx = FIX(l.fx), md = modOf(l, fx), si = x.li.size >= 0.5 ? 0 : x.li.size >= 0.2 ? 1 : 2;
     const coloured = fx.rgb ? (l.cmode === 'rgb' || l.cmode === 'gel') : GELS[l.gel] && GELS[l.gel].t, hw = coloured && hueWord(x.li.col);
     const practical = /^(bulb|china|street)$/.test(fixKind(l.fx)), ri = practical ? 4 : x.dw.a > 115 ? 3 : i === 0 ? 0 : x.E > key.E * 0.4 ? 1 : 2;
     const role = (ko ? ['키 라이트', '보조 키', '필 라이트', '역광·림 라이트', '실용등'] : ['key light', 'second key', 'fill light', 'backlight / rim light', 'practical'])[ri];
     const col = hw ? (ko ? `${HUE_KO[hw]}색` : `${hw}-coloured`) : x.li.K < WB - 700 ? (ko ? `따뜻한 빛(${x.li.K}K)` : `warm (${x.li.K}K)`) : x.li.K > WB + 1200 ? (ko ? `푸른 빛(${x.li.K}K)` : `cool blue-ish (${x.li.K}K)`) : (ko ? `중성 흰빛(${x.li.K}K)` : `neutral white (${x.li.K}K)`);
     if (practical) { const q = scr(x.li.P), vis = q && Math.abs(q.x) < 1 && Math.abs(q.y) < 1;
-      return ko ? `실용등: ${col} ${{ china: '종이 등', street: '가로등' }[fixKind(l.fx)] || '테이블 램프'}, ${vis ? '화면 안 ' + third(q.x) : '화면 밖'}` : `practical: ${hw ? hw + ' ' : x.li.K < 3500 ? 'warm ' : ''}${{ china: 'paper lantern', street: 'street lamp' }[fixKind(l.fx)] || 'table lamp'} ${vis ? 'visible in frame, ' + third(q.x) : 'off-screen'}, glowing`; }
+      return ko ? `실용등: ${col} ${{ china: '종이 등', street: '가로등' }[fixKind(l.fx)] || '테이블 램프'}, ${vis ? third(q.x) + '에 보임' : '화면 밖'}` : `practical: ${hw ? hw + ' ' : x.li.K < 3500 ? 'warm ' : ''}${{ china: 'paper lantern', street: 'street lamp' }[fixKind(l.fx)] || 'table lamp'} ${vis ? 'visible in frame, ' + third(q.x) : 'off-screen'}, glowing`; }
     const q = (ko ? ['부드러운', '조금 부드러운', '딱딱한(하드)'] : ['soft', 'semi-soft', 'hard'])[si], cut = x.li.cut < 0.99 ? (ko ? ', 네트·실크로 줄임' : `, cut down by ${x.li.cut <= 0.55 ? 'a net / silk (about one stop)' : 'a single net'}`) : '';
     if (ko) return `${role}: ${q} ${col} ${fixName(l.fx).replace(/ \(.*\)/, '')}${md && EN_MOD[md.id] ? ` (${md.name})` : ''}${fx.gobo ? ` · ${GOBOS[l.gobo || 'win']} 패턴` : ''}, ${x.dw.text}${cut}`;
     return `${role}: ${q} ${col} ${enFixture(fx)}${md && EN_MOD[md.id] ? ' ' + EN_MOD[md.id] : ''}${fx.gobo ? ` projecting ${EN_GOBO[l.gobo || 'win'] || 'a pattern'}` : ''}, ${x.dw.text}${cut}`; });
@@ -5245,7 +5257,7 @@ function drawSetupMap(ctx, W, H) {
     const q = [[x + r, y, 0], [x - r - w, y, 0], [x - w / 2, y - r - 5, 0], [x - w / 2, y + r + 5, 0]].map(([a, b]) => ({ x0: a, x1: a + w, y0: b - 6, y1: b + 6 })).reduce((a, b) => over(b) < over(a) - 0.5 ? b : a); used.push(q); text(t, q.x0, (q.y0 + q.y1) / 2, font, col); };
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = '#EDEEF0'; ctx.lineWidth = 1; // 1 m grid over the whole sheet
   for (let i = Math.ceil(cx - W / 2 / k); X(i) < W; i++) line([X(i), 0], [X(i), H - 26]); for (let i = Math.ceil(cz - H / k); Y(i) > 0; i++) if (Y(i) < H - 26) line([0, Y(i)], [W, Y(i)]);
-  planSet(ctx, { X, Y, k, dark: DARK });
+  planSet(ctx, { X, Y, k, dark: DARK, pic: planPic(k * 3) });
   const s0 = sh.find(s => s.id === ax.master) || sh[0];
   if (s0 && s0[ax.a] && s0[ax.b] && (ax.b === 'A' || s0[ax.b].on)) { const A = s0[ax.a], B = s0[ax.b], L = Math.hypot(B.x - A.x, B.z - A.z) || 1, u = { x: (B.x - A.x) / L, z: (B.z - A.z) / L };
     ctx.strokeStyle = '#C98A00'; ctx.lineWidth = 1.2; ctx.setLineDash([7, 4]); line([X(A.x - u.x * 4), Y(A.z - u.z * 4)], [X(B.x + u.x * 4), Y(B.z + u.z * 4)]); ctx.setLineDash([]); label(`180° ${ax.a}–${ax.b}`, X(B.x + u.x * 3), Y(B.z + u.z * 3), 4, `600 11px ${N}`, '#8A5F00'); }
@@ -5267,7 +5279,7 @@ function drawSetupMap(ctx, W, H) {
   ctx.save(); ctx.translate(W - 16, 26); ctx.rotate(-(state.set.sun.north || 0) * DEG); path([[0, -13], [6, 7], [0, 3], [-6, 7]]); ctx.fillStyle = '#C2412D'; ctx.fill(); text('N', 0, -19, `700 11px ${N}`, '#222', 'center'); ctx.restore();
 }
 const mapLights = () => [...new Map(state.shots.flatMap(s => shotLights(s)).map(l => [l.id, l])).values()];
-function exportSetupMap() { kfReset(); if (play) stopPlay();
+async function exportSetupMap() { kfReset(); if (play) stopPlay(); await draftReady();
   // drawn at the size it has on the page (273 mm wide, up to 118 mm high), three dots to a pixel
   const W = 1032, L = mapLights(), b = mapBounds(L), H = Math.round(clamp((W - 24) * (b.z1 - b.z0) / (b.x1 - b.x0) + 40, 260, 446)), cv = document.createElement('canvas'); cv.width = W * 3; cv.height = H * 3; const mc = cv.getContext('2d'); mc.scale(3, 3); drawSetupMap(mc, W, H);
   const { of } = setupGroups(), rows = state.shots.map((s, i) => ({ s, i })).sort((a, b) => (a.s.order || 0) - (b.s.order || 0)), n = new Map(); L.forEach(l => { const t = fixName(l.fx); n.set(t, (n.get(t) || 0) + 1); });
@@ -6087,7 +6099,7 @@ function fixProject() { const st = state;
       w: +S.w > 0 && +S.w < 100 ? +S.w : 36, h: +S.h > 0 && +S.h < 100 ? +S.h : 24 }; } else st.sensor = { ...SENSORS[0] }; }
   // the set
   if (!plainObj(st.set)) st.set = blankSet(); const set = st.set; fixShape(set, { env: 'magic', bg: 'street', sun: { on: false, month: 10, hour: 17.5, north: 0, wx: 'clear' } });
-  if (!Array.isArray(set.props)) set.props = []; set.props = set.props.filter(p => plainObj(p) && PROPS[p.type]); set.props.forEach(p => { fixShape(p, { x: 0, z: 0, rot: 0 }); fixPiece(p); });
+  if (!Array.isArray(set.props)) set.props = []; set.props = set.props.filter(p => plainObj(p) && PROPS[p.type]); const had = new Set(); set.props.forEach(p => { fixShape(p, { x: 0, z: 0, rot: 0 }); fixPiece(p); if (had.has(p.id)) p.id = pieceId(); had.add(p.id); });
   if (set.lights !== undefined && !Array.isArray(set.lights)) delete set.lights;
   if (set.room !== null && set.room !== undefined) { const r = set.room; set.room = plainObj(r) && +r.py > 0 ? fixRoom({ ...r, py: +r.py, h: +r.h > 0 ? +r.h : 2.7 }) : null; }
   set.sun.wx = okOf(set.sun.wx, v => WEATHER[v], 'clear');
@@ -6414,7 +6426,9 @@ if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]
   addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { swReg = r; r.update().catch(() => {}); }).catch(() => {}));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && swReg) swReg.update().catch(() => {}); });
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadSW) { const c = navigator.serviceWorker.controller; if (c) c.postMessage({ keep: [...new Set(performance.getEntriesByType('resource').map(x => x.name.split('#')[0]).filter(u => u.startsWith(location.origin)))] }); return; } // first visit: what is already on the page works without a network next time
+    if (!hadSW) { const c = navigator.serviceWorker.controller; if (!c) return; // first visit: what the page has loaded without the worker, and what was still on its way when it came, works without a network next time
+      const t = performance.now() + 200, name = L => { const keep = [...new Set(L.filter(x => x.startTime <= t).map(x => x.name.split('#')[0]).filter(u => u.startsWith(location.origin)))]; if (keep.length) c.postMessage({ keep }); };
+      name(performance.getEntriesByType('resource')); try { new PerformanceObserver(l => name(l.getEntries())).observe({ type: 'resource', buffered: true }); } catch (e) {} return; }
     if (!$('#startScreen').hidden) location.reload(); else toast('새 버전이 도착했어요', { action: () => location.reload(), label: '새로고침', ms: 15000 }); });
 }
 $('#updBtn').onclick = () => { xMenu(false);
