@@ -41,7 +41,6 @@ test('furniture has plain sliders: no light knob, no lens ring; the rings stay o
   await p.waitForTimeout(800);
   const r = await p.evaluate(() => [document.querySelectorAll('#propEdit input[type=range]').length, document.querySelectorAll('#propEdit .ax-ring').length]);
   assert.ok(r[0] > 0 && r[1] === 0, JSON.stringify(r));
-  await p.evaluate(() => { selObj = null; syncSet(); openPane('cam'); paneTab('cam', 'expo'); }); await p.waitForTimeout(800);
-  assert.ok(await p.evaluate(() => document.querySelectorAll('.drawer .ax-ring').length) >= 1);
+  await p.evaluate(() => { selObj = null; syncSet(); openPane('cam'); paneTab('cam', 'expo'); }); await p.waitForSelector('.drawer .ax-ring', { state: 'attached', timeout: 8000 });
   assert.deepEqual(errs, []);
 });

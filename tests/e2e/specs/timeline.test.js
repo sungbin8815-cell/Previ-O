@@ -46,9 +46,9 @@ test('timeline height drags and is remembered', { timeout: 180_000 }, async () =
   assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.app')).getPropertyValue('--tlh').trim()), h1 + 'px');
 });
 
-test('only export is a lime button; delete reads as danger (간편: 삭제 is on the bottom row)', { timeout: 180_000 }, async () => {
+test('only ＋ 샷 is a lime button; delete reads as danger in the shot menu', { timeout: 180_000 }, async () => {
   const { p } = await setup(false);
   const lime = await p.evaluate(() => [...document.querySelectorAll('.ax-host button')].filter(b => b.offsetParent && getComputedStyle(b).backgroundColor === 'rgb(201, 221, 79)').length);
-  assert.equal(lime, 1);
-  assert.equal(await p.evaluate(() => getComputedStyle(PREVIO_UI.reg.get(document.getElementById('delBtn')).host.querySelector('button')).color), 'rgb(229, 103, 92)');
+  assert.equal(lime, 1); assert.equal(await p.evaluate(() => getComputedStyle(PREVIO_UI.reg.get($('#addBtn')).host.querySelector('button')).backgroundColor), 'rgb(201, 221, 79)');
+  await p.click('#shotMore'); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('#shotMenu [data-go="#delBtn"]')).color), 'rgb(229, 103, 92)');
 });

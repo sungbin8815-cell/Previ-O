@@ -86,10 +86,25 @@ test('focus practice: the lens list is C5 and the wheel is a slider with the sha
   await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); assert.deepEqual(await p.evaluate(() => [$('#pkf-fpKit').hidden, !!fp]), [true, true]);
   await p.click('[aria-controls="pkf-fpKit"]'); await p.fill('#pkf-fpKit .pkq', 'master'); await p.waitForTimeout(200); await p.click('#pkf-fpKit .pki');
   assert.ok(await p.evaluate(() => fpLens && $('#fpKit').value === fpLens.kit && !!$('#fpF')));
-  await p.evaluate(() => { fpDiff = 'easy'; $('#fpList [data-fpl]').click(); }); await p.waitForTimeout(400);
+  await p.evaluate(() => { fpDiff = 'easy'; $('#fpList [data-fpl]').click(); }); await p.waitForTimeout(400); await p.evaluate(() => fpSync(fp.lens.throw / 2)); // this round starts with the ring anywhere, also at its end
   await p.focus('#fpWheel'); const r0 = await p.evaluate(() => fp.ring); await p.keyboard.press('ArrowUp'); const r1 = await p.evaluate(() => fp.ring); assert.ok(r1 > r0);
   // the practice scene is not the project: the first-use checklist counts nothing in it
   await p.waitForTimeout(700); assert.deepEqual(await p.evaluate(() => startSt.done), []);
   await p.keyboard.press('PageUp'); assert.ok(await p.evaluate(() => fp.ring) > r1 + 3);
   assert.equal(await p.evaluate(() => +$('#fpWheel').getAttribute('aria-valuenow') === Math.round(fp.ring)), true);
   assert.deepEqual(errs, []); await b.close(); });
+
+// what a finger on the middle of a button meets
+const met = (p, sel) => p.evaluate(sel => { const x = document.querySelector(sel); if (!x || !x.offsetWidth) return 'not shown'; const r = x.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e && x.contains(e) ? 'ok' : 'covered by ' + (e && (e.id || e.className)); }, sel);
+
+test('focus practice: a way out on every page; hands off is 0 points, not a record; a ring that follows is an S', T, async () => {
+  const { b, p, errs } = await open({ device: 'iPhone 13' }); await blank(p, false); await p.evaluate(() => { startSt.off = true; startSave(); startRender(); fpOpen(); }); await p.waitForTimeout(500);
+  assert.equal(await met(p, '#fpExit'), 'ok', 'the list'); assert.equal(await met(p, '#fpLevels'), 'not shown', 'the list leads nowhere else');
+  await p.evaluate(() => { const S = fpScore; window.__hand = false; fpScore = (R, dt) => { if (window.__hand) { const s = cur(); fpSync(RING.angle(fp.lens, depthTo(s, s[fpCue(fp.v, R.t).k]))); } S(R, dt); }; });
+  const take = async hand => { await p.evaluate(hand => { window.__hand = hand; fpPick(FP_LEVELS.find(l => !l.speed).id); }, hand); await p.waitForTimeout(400); for (const q of ['#fpExit', '#fpLevels', '#fpShoot']) assert.equal(await met(p, q), 'ok', 'an exercise: ' + q);
+    await p.click('#fpShoot'); await p.waitForFunction(() => !$('#fpRes').hidden, null, { timeout: 120000 }); for (const q of ['#fpExit', '#fpLevels', '#fpAgain']) assert.equal(await met(p, q), 'ok', 'a result: ' + q);
+    return p.evaluate(() => { const c = $('#fpGraph'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let red = 0, white = 0; for (let i = 0; i < d.length; i += 4) { if (d[i] > 180 && d[i + 1] < 150 && d[i + 2] < 130) red++; if (d[i] > 200 && d[i + 1] > 200 && d[i + 2] > 200) white++; }
+      const t = $('#fpRes').innerText.replace(/\s+/g, ' '); return { grade: $('#fpRes .fp-grade').textContent, pts: +t.match(/(\d+)점/)[1], record: t.includes('최고 기록'), err: +t.match(/평균 오차 (\d+)cm/)[1], red, white, best: fpBest[fp.lv.id + ':' + fpDiff] || 0, z: cur().A.z }; }); };
+  const off = await take(false); assert.deepEqual([off.grade, off.pts, off.record, off.best], ['F', 0, false, 0]); assert.ok(off.err > 0 && off.err <= 1200, 'no kilometres: ' + off.err); assert.ok(off.red > 100, 'the target\'s line is drawn: ' + off.red);
+  const on = await take(true); assert.deepEqual([on.grade, on.record], ['S', true]); assert.ok(on.pts > 950 && on.best === on.pts, JSON.stringify(on)); assert.ok(on.err <= 2 && on.white > 100 && on.red === 0, JSON.stringify(on));
+  await p.click('#fpExit'); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => $('#fp').hidden && !fp), true); assert.deepEqual(errs, []); await b.close(); });

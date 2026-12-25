@@ -6,237 +6,238 @@ cam('일반 규격', '', '규격', [
   ['mft', '마이크로포서드 (17.3×13)', '포서드 계열', 17.3, 13.0],
   ['one', '1형 (13.2×8.8)', '1인치형 센서', 13.2, 8.8]]);
 cam('Apple', 'Apple', '스마트폰', [
-  ['iphone', 'iPhone 15 Pro · 16 Pro 메인 (근사)', '1/1.28형 · 실제 초점거리 6.86mm', 9.8, 7.35, { approx: 1 }]]);
+  ['iphone', 'iPhone 15 Pro · 16 Pro 메인 (근사)', '1/1.28형 · 실제 초점거리 6.765mm', 9.8, 7.35, { iso: 'phone', approx: 1 }]]);
 cam('ARRI', 'ARRI', '시네마', [
-  ['alexa265', 'ALEXA 265', '6.5K Open Gate', 54.12, 25.58, { iso: 'alexa65', res: [6560, 3100] }],
-  ['alexa265c', 'ALEXA 265', '5.1K 크롭', 42.24, 25.58, { iso: 'alexa65' }],
-  ['alexa65', 'ALEXA 65', '6.5K Open Gate', 54.12, 25.58],
-  ['alexa35', 'ALEXA 35', '4.6K 3:2 Open Gate', 27.99, 19.22],
-  ['alexa35uhd', 'ALEXA 35', '4K 16:9', 24.88, 14.00],
-  ['alexa35x', 'ALEXA 35 Xtreme', '4.6K 3:2 Open Gate', 27.99, 19.22, { iso: 'alexa35', res: [4608, 3164] }],
-  ['alexalf', 'ALEXA Mini LF', '4.5K LF Open Gate', 36.70, 25.54],
-  ['alexalfuhd', 'ALEXA Mini LF', 'UHD 16:9', 31.68, 17.82],
-  ['alexalf0', 'ALEXA LF', '4.5K LF Open Gate', 36.70, 25.54, { iso: 'alexalf', res: [4448, 3096] }],
-  ['alexamini', 'ALEXA Mini', '3.4K Open Gate', 28.25, 18.17],
-  ['alexamini32', 'ALEXA Mini', '3.2K 16:9', 26.40, 14.85, { iso: 'alexamini', res: [3200, 1800] }],
-  ['alexamini43', 'ALEXA Mini', '2.8K 4:3 (아나모픽)', 23.76, 17.82],
-  ['alexasxt', 'ALEXA SXT', '3.4K Open Gate', 28.25, 18.17, { iso: 'alexamini', res: [3424, 2202] }],
-  ['alexaxt', 'ALEXA XT', '3.4K Open Gate', 28.25, 18.17, { iso: 'alexamini', res: [3424, 2202] }],
-  ['alexaxt169', 'ALEXA XT · ALEXA', '2.8K 16:9 (HD)', 23.76, 13.37, { iso: 'alexamini' }],
-  ['amira', 'AMIRA', '3.2K 16:9', 26.40, 14.85, { iso: 'alexamini', res: [3200, 1800] }]]);
+  ['alexa265', 'ALEXA 265', '6.5K Open Gate', 54.12, 25.58, { iso: 'arri64', res: [6560, 3100] }],
+  ['alexa265c', 'ALEXA 265', '5.1K 크롭', 42.24, 25.58, { iso: 'arri64' }],
+  ['alexa65', 'ALEXA 65', '6.5K Open Gate', 54.12, 25.58, { iso: 'arri65' }],
+  ['alexa35', 'ALEXA 35', '4.6K 3:2 Open Gate', 27.99, 19.22, { iso: 'arri64' }],
+  ['alexa35uhd', 'ALEXA 35', '4K 16:9', 24.88, 14.00, { iso: 'arri64' }],
+  ['alexa35x', 'ALEXA 35 Xtreme', '4.6K 3:2 Open Gate', 27.99, 19.22, { iso: 'arri64', res: [4608, 3164] }],
+  ['alexalf', 'ALEXA Mini LF', '4.5K LF Open Gate', 36.70, 25.54, { iso: 'arri32' }],
+  ['alexalfuhd', 'ALEXA Mini LF', 'UHD 16:9', 31.68, 17.82, { iso: 'arri32' }],
+  ['alexalf0', 'ALEXA LF', '4.5K LF Open Gate', 36.70, 25.54, { iso: 'arri32', res: [4448, 3096] }],
+  ['alexamini', 'ALEXA Mini', '3.4K Open Gate', 28.25, 18.17, { iso: 'arri32' }],
+  ['alexamini32', 'ALEXA Mini', '3.2K 16:9', 26.40, 14.85, { iso: 'arri32', res: [3200, 1800] }],
+  ['alexamini43', 'ALEXA Mini', '2.8K 4:3 (아나모픽)', 23.76, 17.82, { iso: 'arri32' }],
+  ['alexasxt', 'ALEXA SXT', '3.4K Open Gate', 28.25, 18.17, { iso: 'arri32', res: [3424, 2202] }],
+  ['alexaxt', 'ALEXA XT', '3.4K Open Gate', 28.25, 18.17, { iso: 'arri32', res: [3424, 2202] }],
+  ['alexaxt169', 'ALEXA XT · ALEXA', '2.8K 16:9 (HD)', 23.76, 13.37, { iso: 'arri32' }],
+  ['amira', 'AMIRA', '3.2K 16:9', 26.40, 14.85, { iso: 'arri32', res: [3200, 1800] }]]);
 cam('Blackmagic Design', 'Blackmagic', '시네마', [
-  ['ursacine17k', 'URSA Cine 17K 65', '17K 65mm Open Gate', 50.81, 23.32, { iso: 'ursacine', res: [17520, 8040] }],
-  ['ursacine', 'URSA Cine 12K LF', '12K 3:2 Open Gate', 35.64, 23.32],
-  ['bmcc6k', 'Cinema Camera 6K', '6K 3:2 Open Gate', 36.0, 24.0],
-  ['pyxis6k', 'PYXIS 6K', '6K 3:2 Open Gate', 36.0, 24.0, { iso: 'bmcc6k', res: [6048, 4032] }],
-  ['ursa12k', 'URSA Mini Pro 12K', '12K 17:9 S35', 27.03, 14.25],
-  ['ursa46g2', 'URSA Mini Pro 4.6K G2', '4.6K 16:9 S35', 25.34, 14.25, { iso: 'ursa12k', res: [4608, 2592] }],
-  ['ursa46', 'URSA Mini 4.6K', '4.6K 16:9 S35', 25.34, 14.25, { iso: 'ursa12k', res: [4608, 2592] }],
-  ['ursa4k', 'URSA Mini 4K', '4K S35', 21.12, 11.88, { iso: 'ursa12k' }],
-  ['ursabg2', 'URSA Broadcast G2', '6K 16:9', 23.10, 12.99, { iso: 'bm6k', res: [6144, 3456] }],
-  ['bmpc4k', 'Production Camera 4K', '4K S35', 21.12, 11.88, { iso: 'ursa12k' }],
-  ['bmcc25', 'Cinema Camera 2.5K (2012)', '2.5K', 15.81, 8.88, { iso: 'bm4k' }]]);
+  ['ursacine17k', 'URSA Cine 17K 65', '17K 65mm Open Gate', 50.81, 23.32, { iso: 'bm800', res: [17520, 8040] }],
+  ['ursacine', 'URSA Cine 12K LF', '12K 3:2 Open Gate', 35.64, 23.32, { iso: 'bm800' }],
+  ['bmcc6k', 'Cinema Camera 6K', '6K 3:2 Open Gate', 36.0, 24.0, { iso: 'bmdual' }],
+  ['pyxis6k', 'PYXIS 6K', '6K 3:2 Open Gate', 36.0, 24.0, { iso: 'bmdual', res: [6048, 4032] }],
+  ['pyxis12k', 'PYXIS 12K', '12K 3:2 Open Gate', 35.64, 23.32, { iso: 'bm800', res: [12288, 8040] }],
+  ['ursa12k', 'URSA Mini Pro 12K', '12K 17:9 S35', 27.03, 14.25, { iso: 'bm800' }],
+  ['ursa46g2', 'URSA Mini Pro 4.6K G2', '4.6K 16:9 S35', 25.34, 14.25, { iso: 'bm800', res: [4608, 2592] }],
+  ['ursa46', 'URSA Mini 4.6K', '4.6K 16:9 S35', 25.34, 14.25, { iso: 'bmold', res: [4608, 2592] }],
+  ['ursa4k', 'URSA Mini 4K', '4K S35', 21.12, 11.88, { iso: 'bm4k400' }],
+  ['ursabg2', 'URSA Broadcast G2', '6K 16:9', 23.10, 12.99, { iso: 'bmdual', res: [6144, 3456] }],
+  ['bmpc4k', 'Production Camera 4K', '4K S35', 21.12, 11.88, { iso: 'bm4k400' }],
+  ['bmcc25', 'Cinema Camera 2.5K (2012)', '2.5K', 15.81, 8.88, { iso: 'bmold' }]]);
 cam('Blackmagic Design', 'Blackmagic', '포켓 · 소형', [
-  ['bm6k', 'Pocket Cinema Camera 6K', '6K 16:9 S35', 23.10, 12.99],
-  ['bm6kpro', 'Pocket Cinema Camera 6K Pro · 6K G2', '6K 16:9 S35', 23.10, 12.99, { iso: 'bm6k', res: [6144, 3456] }],
-  ['bm4k', 'Pocket Cinema Camera 4K', '4K MFT', 18.96, 10.00],
-  ['bmpcc', 'Pocket Cinema Camera (1세대)', 'HD S16', 12.48, 7.02, { iso: 'bm4k', res: [1920, 1080] }],
-  ['bmmicro', 'Micro Cinema Camera', 'HD S16', 12.48, 7.02, { iso: 'bm4k', res: [1920, 1080] }]]);
+  ['bm6k', 'Pocket Cinema Camera 6K', '6K 16:9 S35', 23.10, 12.99, { iso: 'bmdual' }],
+  ['bm6kpro', 'Pocket Cinema Camera 6K Pro · 6K G2', '6K 16:9 S35', 23.10, 12.99, { iso: 'bmdual', res: [6144, 3456] }],
+  ['bm4k', 'Pocket Cinema Camera 4K', '4K MFT', 18.96, 10.00, { iso: 'bmdual' }],
+  ['bmpcc', 'Pocket Cinema Camera (1세대)', 'HD S16', 12.48, 7.02, { iso: 'bmold', res: [1920, 1080] }],
+  ['bmmicro', 'Micro Cinema Camera', 'HD S16', 12.48, 7.02, { iso: 'bmold', res: [1920, 1080] }]]);
 cam('Canon', 'Canon EOS', '시네마 EOS', [
-  ['c400', 'C400', '6K FF', 36.0, 19.0, { res: [6000, 3164] }],
-  ['c80', 'C80', '6K FF', 36.0, 19.0, { iso: 'c400', res: [6000, 3164] }],
-  ['c50', 'C50', '7K 3:2 Open Gate', 36.0, 24.0, { iso: 'c400', approx: 1 }],
-  ['c500', 'C500 Mark II', '5.9K FF', 38.1, 20.1],
-  ['c700ff', 'C700 FF', '5.9K FF', 38.1, 20.1, { iso: 'c500', res: [5952, 3140] }],
-  ['c70', 'C70', '4K DCI S35', 26.2, 13.8],
-  ['c300iii', 'C300 Mark III', '4K DCI S35', 26.2, 13.8, { iso: 'c70' }],
-  ['c300ii', 'C300 Mark II', '4K DCI S35', 26.2, 13.8, { iso: 'c70' }],
-  ['c200', 'C200', '4K DCI S35', 26.2, 13.8, { iso: 'c70' }],
-  ['c100ii', 'C100 Mark II', 'HD S35', 24.6, 13.8, { iso: 'c70' }],
-  ['c300', 'C300', 'HD S35', 24.6, 13.8, { iso: 'c70' }]]);
+  ['c400', 'C400', '6K FF', 36.0, 19.0, { iso: 'ctriple', res: [6000, 3164] }],
+  ['c80', 'C80', '6K FF', 36.0, 19.0, { iso: 'ctriple', res: [6000, 3164] }],
+  ['c50', 'C50', '7K 3:2 Open Gate', 35.9, 23.9, { iso: 'c50', res: [6960, 4640] }],
+  ['c500', 'C500 Mark II', '5.9K FF', 38.1, 20.1, { iso: 'c800' }],
+  ['c700ff', 'C700 FF', '5.9K FF', 38.1, 20.1, { iso: 'c800', res: [5952, 3140] }],
+  ['c70', 'C70', '4K DCI S35', 26.2, 13.8, { iso: 'c800' }],
+  ['c300iii', 'C300 Mark III', '4K DCI S35', 26.2, 13.8, { iso: 'c800' }],
+  ['c300ii', 'C300 Mark II', '4K DCI S35', 26.2, 13.8, { iso: 'c800' }],
+  ['c200', 'C200', '4K DCI S35', 26.2, 13.8, { iso: 'c800' }],
+  ['c100ii', 'C100 Mark II', 'HD S35', 24.6, 13.8, { iso: 'c850' }],
+  ['c300', 'C300', 'HD S35', 24.6, 13.8, { iso: 'c850' }]]);
 cam('Canon', 'Canon EOS', '미러리스 EOS R', [
-  ['r5c', 'R5 C', '8K FF', 36.0, 19.0],
-  ['canr1', 'R1', FFS, 36.0, 24.0, { iso: 'r5c' }], ['canr3', 'R3', FFS, 36.0, 24.0, { iso: 'r5c' }],
-  ['canr5ii', 'R5 Mark II', FFS, 36.0, 24.0, { iso: 'r5c' }], ['canr5', 'R5', FFS, 36.0, 24.0, { iso: 'r5c' }],
-  ['canr6iii', 'R6 Mark III', FFS, 36.0, 24.0, { iso: 'r5c' }], ['canr6ii', 'R6 Mark II', FFS, 35.9, 23.9, { iso: 'r5c' }],
-  ['canr6', 'R6', FFS, 35.9, 23.9, { iso: 'r5c' }], ['canr8', 'R8', FFS, 35.9, 23.9, { iso: 'r5c' }],
-  ['canr', 'R', FFS, 36.0, 24.0, { iso: 'r5c' }], ['canrp', 'RP', FFS, 35.9, 24.0, { iso: 'r5c' }],
-  ['canr7', 'R7', '센서 전체 (APS-C 1.6x)', 22.3, 14.8, { iso: 'r5c' }], ['canr10', 'R10', '센서 전체 (APS-C 1.6x)', 22.3, 14.9, { iso: 'r5c' }],
-  ['canr50v', 'R50 V', '센서 전체 (APS-C 1.6x)', 22.3, 14.9, { iso: 'r5c' }], ['canr50', 'R50', '센서 전체 (APS-C 1.6x)', 22.3, 14.9, { iso: 'r5c' }],
-  ['canr100', 'R100', '센서 전체 (APS-C 1.6x)', 22.3, 14.9, { iso: 'r5c' }]]);
+  ['r5c', 'R5 C', '8K FF', 36.0, 19.0, { iso: 'dual32' }],
+  ['canr1', 'R1', FFS, 36.0, 24.0, { iso: 'photo' }], ['canr3', 'R3', FFS, 36.0, 24.0, { iso: 'photo' }],
+  ['canr5ii', 'R5 Mark II', FFS, 36.0, 24.0, { iso: 'photo' }], ['canr5', 'R5', FFS, 36.0, 24.0, { iso: 'photo' }],
+  ['canr6iii', 'R6 Mark III', FFS, 36.0, 24.0, { iso: 'photo' }], ['canr6ii', 'R6 Mark II', FFS, 35.9, 23.9, { iso: 'photo' }],
+  ['canr6', 'R6', FFS, 35.9, 23.9, { iso: 'photo' }], ['canr8', 'R8', FFS, 35.9, 23.9, { iso: 'photo' }],
+  ['canr', 'R', FFS, 36.0, 24.0, { iso: 'photo' }], ['canrp', 'RP', FFS, 35.9, 24.0, { iso: 'photo' }],
+  ['canr7', 'R7', '센서 전체 (APS-C 1.6x)', 22.3, 14.8, { iso: 'photo' }], ['canr10', 'R10', '센서 전체 (APS-C 1.6x)', 22.3, 14.9, { iso: 'photo' }],
+  ['canr50v', 'R50 V', '센서 전체 (APS-C 1.6x)', 22.3, 14.9, { iso: 'photo' }], ['canr50', 'R50', '센서 전체 (APS-C 1.6x)', 22.3, 14.9, { iso: 'photo' }],
+  ['canr100', 'R100', '센서 전체 (APS-C 1.6x)', 22.3, 14.9, { iso: 'photo' }]]);
 cam('Canon', 'Canon EOS', 'DSLR', [
-  ['can1dx3', '1D X Mark III', FFS, 36.0, 24.0, { iso: 'r5c' }],
-  ['can5d4', '5D Mark IV', '센서 전체 (4K 동영상은 1.74배 크롭)', 36.0, 24.0, { iso: 'r5c' }],
-  ['can6d2', '6D Mark II', FFS, 35.9, 24.0, { iso: 'r5c' }],
-  ['can90d', '90D', '센서 전체 (APS-C 1.6x)', 22.3, 14.8, { iso: 'r5c' }]]);
+  ['can1dx3', '1D X Mark III', FFS, 36.0, 24.0, { iso: 'photo' }],
+  ['can5d4', '5D Mark IV', '센서 전체 (4K 동영상은 1.74배 크롭)', 36.0, 24.0, { iso: 'photo' }],
+  ['can6d2', '6D Mark II', FFS, 35.9, 24.0, { iso: 'photo' }],
+  ['can90d', '90D', '센서 전체 (APS-C 1.6x)', 22.3, 14.8, { iso: 'photo' }]]);
 cam('Digital Bolex', 'Digital Bolex', '시네마', [
-  ['d16', 'D16', '2K 16:9 (2048×1152)', 11.26, 6.34, { iso: 's16', res: [2048, 1152] }]]);
+  ['d16', 'D16', '2K 16:9 (2048×1152)', 11.26, 6.34, { iso: 'd16', res: [2048, 1152] }]]);
 cam('DJI', 'DJI', '시네마 · 짐벌', [
-  ['r4d8k', 'Ronin 4D 8K (Zenmuse X9-8K)', '8K FF', 36.0, 24.0, { iso: 'r4d', approx: 1 }],
-  ['r4d', 'Ronin 4D 6K (Zenmuse X9-6K)', '6K FF', 35.9, 24.0]]);
+  ['r4d8k', 'Ronin 4D 8K (Zenmuse X9-8K)', '8K FF', 36.0, 24.0, { iso: 'dual40', approx: 1 }],
+  ['r4d', 'Ronin 4D 6K (Zenmuse X9-6K)', '6K FF', 35.9, 24.0, { iso: 'dual50' }]]);
 cam('DJI', 'DJI', '드론 · 소형', [
-  ['inspire3', 'Inspire 3 (Zenmuse X9-8K Air)', '8K FF', 36.0, 24.0, { iso: 'r4d', approx: 1 }],
-  ['djix7', 'Inspire 2 (Zenmuse X7)', '6K S35', 23.5, 15.7, { iso: 'r4d' }],
-  ['mavic3', 'Mavic 3 Pro · Cine (Hasselblad 카메라)', '센서 전체 (포서드)', 17.3, 13.0, { iso: 'r4d' }],
-  ['pocket3', 'Osmo Pocket 3', '센서 전체 (1형)', 13.2, 8.8, { iso: 'iphone' }]]);
+  ['inspire3', 'Inspire 3 (Zenmuse X9-8K Air)', '8K FF', 36.0, 24.0, { iso: 'dual40', approx: 1 }],
+  ['djix7', 'Inspire 2 (Zenmuse X7)', '6K S35', 23.5, 15.7, { iso: 'photo' }],
+  ['mavic3', 'Mavic 3 Pro · Cine (Hasselblad 카메라)', '센서 전체 (포서드)', 17.3, 13.0, { iso: 'photo' }],
+  ['pocket3', 'Osmo Pocket 3', '센서 전체 (1형)', 13.2, 8.8, { iso: 'phone' }]]);
 cam('필름', '', '필름', [
-  ['imax', 'IMAX 15/70 필름', '15-perf 70mm', 70.41, 52.63, { iso: 's35film' }],
-  ['film65', '65mm 필름 5퍼프', '5-perf 65mm', 52.48, 23.01, { iso: 's35film' }],
-  ['vista', 'VistaVision 8퍼프', '8-perf 35mm (가로 주행)', 37.72, 24.92, { iso: 's35film' }],
-  ['still35', '35mm 스틸 필름 (135)', '36 × 24', 36.0, 24.0, { iso: 's35film' }],
-  ['s35film', '35mm 필름 4퍼프 (Super 35)', 'S35 4-perf', 24.89, 18.66],
-  ['film3p', '35mm 필름 3퍼프', 'S35 3-perf', 24.89, 13.87],
-  ['film2p', '35mm 필름 2퍼프 (테크니스코프)', 'S35 2-perf', 24.89, 9.35, { iso: 's35film' }],
-  ['academy', '35mm 아카데미', 'Academy 4-perf', 21.95, 16.00, { iso: 's35film' }],
-  ['s16', '슈퍼 16mm 필름', 'S16', 12.52, 7.41],
-  ['std16', '16mm 필름 (표준)', '16mm', 10.26, 7.49, { iso: 's16' }],
-  ['s8', '슈퍼 8 필름', 'Super 8', 5.79, 4.01, { iso: 's16' }],
-  ['film645', '120 필름 6×4.5', '6×4.5 (56 × 41.5)', 56.0, 41.5, { iso: 's35film' }],
-  ['film67', '120 필름 6×7', '6×7 (56 × 70, 공칭)', 56.0, 70.0, { iso: 's35film' }]]);
+  ['imax', 'IMAX 15/70 필름', '15-perf 70mm', 70.41, 52.63, { iso: 'film' }],
+  ['film65', '65mm 필름 5퍼프', '5-perf 65mm', 52.48, 23.01, { iso: 'film' }],
+  ['vista', 'VistaVision 8퍼프', '8-perf 35mm (가로 주행)', 37.72, 24.92, { iso: 'film' }],
+  ['still35', '35mm 스틸 필름 (135)', '36 × 24', 36.0, 24.0, { iso: 'film' }],
+  ['s35film', '35mm 필름 4퍼프 (Super 35)', 'S35 4-perf', 24.89, 18.66, { iso: 'film' }],
+  ['film3p', '35mm 필름 3퍼프', 'S35 3-perf', 24.89, 13.87, { iso: 'film' }],
+  ['film2p', '35mm 필름 2퍼프 (테크니스코프)', 'S35 2-perf', 24.89, 9.35, { iso: 'film' }],
+  ['academy', '35mm 아카데미', 'Academy 4-perf', 21.95, 16.00, { iso: 'film' }],
+  ['s16', '슈퍼 16mm 필름', 'S16', 12.52, 7.41, { iso: 'film' }],
+  ['std16', '16mm 필름 (표준)', '16mm', 10.26, 7.49, { iso: 'film' }],
+  ['s8', '슈퍼 8 필름', 'Super 8', 5.79, 4.01, { iso: 'film' }],
+  ['film645', '120 필름 6×4.5', '6×4.5 (56 × 41.5)', 56.0, 41.5, { iso: 'film' }],
+  ['film67', '120 필름 6×7', '6×7 (56 × 70, 공칭)', 56.0, 70.0, { iso: 'film' }]]);
 cam('Freefly', 'Freefly', '고속 시네마', [
-  ['embers5k', 'Ember S5K', '5K S35 (5120×4096)', 23.04, 18.43, { res: [5120, 4096] }]]);
+  ['embers5k', 'Ember S5K', '5K S35 (5120×4096)', 23.04, 18.43, { iso: 'ember', res: [5120, 4096] }]]);
 cam('Fujifilm', 'Fujifilm', '시네마 · 중형', [
-  ['eterna55', 'GFX ETERNA 55', 'GF 4:3 Open Gate', 43.8, 32.9, { iso: 'gfx' }],
-  ['gfx', 'GFX100 II', 'GF 4:3', 43.8, 32.9],
-  ['gfx100s2', 'GFX100S II', GF, 43.8, 32.9, { iso: 'gfx' }], ['gfx100s', 'GFX100S', GF, 43.8, 32.9, { iso: 'gfx' }],
-  ['gfx100', 'GFX100', GF, 43.8, 32.9, { iso: 'gfx' }], ['gfx100rf', 'GFX100RF (렌즈 일체형)', GF, 43.8, 32.9, { iso: 'gfx' }],
-  ['gfx50s2', 'GFX50S II', GF, 43.8, 32.9, { iso: 'gfx' }]]);
+  ['eterna55', 'GFX ETERNA 55', 'GF 4:3 Open Gate', 43.8, 32.9, { iso: 'dual32' }],
+  ['gfx', 'GFX100 II', 'GF 4:3', 43.8, 32.9, { iso: 'photo' }],
+  ['gfx100s2', 'GFX100S II', GF, 43.8, 32.9, { iso: 'photo' }], ['gfx100s', 'GFX100S', GF, 43.8, 32.9, { iso: 'photo' }],
+  ['gfx100', 'GFX100', GF, 43.8, 32.9, { iso: 'photo' }], ['gfx100rf', 'GFX100RF (렌즈 일체형)', GF, 43.8, 32.9, { iso: 'photo' }],
+  ['gfx50s2', 'GFX50S II', GF, 43.8, 32.9, { iso: 'photo' }]]);
 cam('Fujifilm', 'Fujifilm', 'X 시리즈 (APS-C)', [
-  ['xh2s', 'X-H2S', APS, 23.5, 15.6, { iso: 'fx30' }], ['xh2', 'X-H2', APS, 23.5, 15.6, { iso: 'fx30' }],
-  ['xt5', 'X-T5', APS, 23.5, 15.6, { iso: 'fx30' }], ['xt50', 'X-T50', APS, 23.5, 15.6, { iso: 'fx30' }],
-  ['xt4', 'X-T4', APS, 23.5, 15.6, { iso: 'fx30' }], ['xs20', 'X-S20', APS, 23.5, 15.6, { iso: 'fx30' }],
-  ['xm5', 'X-M5', APS, 23.5, 15.6, { iso: 'fx30' }], ['xe5', 'X-E5', APS, 23.5, 15.6, { iso: 'fx30' }],
-  ['x100vi', 'X100VI (렌즈 일체형)', APS, 23.5, 15.6, { iso: 'fx30' }]]);
+  ['xh2s', 'X-H2S', APS, 23.5, 15.6, { iso: 'xh2s' }], ['xh2', 'X-H2', APS, 23.5, 15.6, { iso: 'photo' }],
+  ['xt5', 'X-T5', APS, 23.5, 15.6, { iso: 'photo' }], ['xt50', 'X-T50', APS, 23.5, 15.6, { iso: 'photo' }],
+  ['xt4', 'X-T4', APS, 23.5, 15.6, { iso: 'photo' }], ['xs20', 'X-S20', APS, 23.5, 15.6, { iso: 'photo' }],
+  ['xm5', 'X-M5', APS, 23.5, 15.6, { iso: 'photo' }], ['xe5', 'X-E5', APS, 23.5, 15.6, { iso: 'photo' }],
+  ['x100vi', 'X100VI (렌즈 일체형)', APS, 23.5, 15.6, { iso: 'photo' }]]);
 cam('Hasselblad', 'Hasselblad', '중형', [
-  ['x2d2', 'X2D II 100C', GF, 43.8, 32.9, { iso: 'gfx' }], ['x2d', 'X2D 100C', GF, 43.8, 32.9, { iso: 'gfx' }],
-  ['x1d2', 'X1D II 50C', GF, 43.8, 32.9, { iso: 'gfx' }], ['h907x', '907X & CFV 100C', GF, 43.8, 32.9, { iso: 'gfx' }],
-  ['h6d100', 'H6D-100c', MF54, 53.4, 40.0, { iso: 'gfx' }], ['h6d50', 'H6D-50c', GF, 43.8, 32.9, { iso: 'gfx' }]]);
+  ['x2d2', 'X2D II 100C', GF, 43.8, 32.9, { iso: 'photo' }], ['x2d', 'X2D 100C', GF, 43.8, 32.9, { iso: 'photo' }],
+  ['x1d2', 'X1D II 50C', GF, 43.8, 32.9, { iso: 'photo' }], ['h907x', '907X & CFV 100C', GF, 43.8, 32.9, { iso: 'photo' }],
+  ['h6d100', 'H6D-100c', MF54, 53.4, 40.0, { iso: 'photo' }], ['h6d50', 'H6D-50c', GF, 43.8, 32.9, { iso: 'photo' }]]);
 cam('Kinefinity', 'Kinefinity', '시네마', [
-  ['mavoedge8k', 'MAVO Edge 8K', '8K 3:2 FF', 36.0, 24.0, { iso: 'bmcc6k', res: [8192, 5456] }],
-  ['mavoedge6k', 'MAVO Edge 6K', '6K 3:2 FF', 36.0, 24.0, { iso: 'bmcc6k', res: [6016, 3984] }],
-  ['mavolf2', 'MAVO mark2 LF', '6K 3:2 FF', 36.0, 24.0, { iso: 'bmcc6k', res: [6016, 3984] }],
-  ['mavolf', 'MAVO LF', '6K 3:2 FF', 36.0, 24.0, { iso: 'bmcc6k', res: [6016, 3984] }],
-  ['mavos35', 'MAVO mark2 S35', '6K 3:2 S35 Open Gate', 24.0, 16.0, { iso: 'bmcc6k', res: [6144, 4016] }]]);
+  ['mavoedge8k', 'MAVO Edge 8K', '8K 3:2 FF', 36.0, 24.0, { iso: 'kine8', res: [8192, 5456] }],
+  ['mavoedge6k', 'MAVO Edge 6K', '6K 3:2 FF', 36.0, 24.0, { iso: 'kinelf', res: [6016, 3984] }],
+  ['mavolf2', 'MAVO mark2 LF', '6K 3:2 FF', 36.0, 24.0, { iso: 'kinelf', res: [6016, 3984] }],
+  ['mavolf', 'MAVO LF', '6K 3:2 FF', 36.0, 24.0, { iso: 'kinelf', res: [6016, 3984] }],
+  ['mavos35', 'MAVO mark2 S35', '6K 3:2 S35 Open Gate', 24.0, 16.0, { iso: 'bm800', res: [6144, 4016] }]]);
 cam('Leica', 'Leica', '미러리스', [
-  ['sl3', 'SL3', FFS, 36.0, 24.0, { iso: 's1h' }], ['sl3s', 'SL3-S', FFS, 36.0, 24.0, { iso: 's1h' }],
-  ['sl2', 'SL2', FFS, 36.0, 24.0, { iso: 's1h' }], ['sl2s', 'SL2-S', FFS, 36.0, 24.0, { iso: 's1h' }],
-  ['q3', 'Q3 (렌즈 일체형)', FFS, 36.0, 24.0, { iso: 's1h' }], ['leicas3', 'S3 (중형)', '센서 전체 (45 × 30)', 45.0, 30.0, { iso: 'gfx' }]]);
+  ['sl3', 'SL3', FFS, 36.0, 24.0, { iso: 'leicalow' }], ['sl3s', 'SL3-S', FFS, 36.0, 24.0, { iso: 'sl3s' }],
+  ['sl2', 'SL2', FFS, 36.0, 24.0, { iso: 'sl2' }], ['sl2s', 'SL2-S', FFS, 36.0, 24.0, { iso: 'sl2' }],
+  ['q3', 'Q3 (렌즈 일체형)', FFS, 36.0, 24.0, { iso: 'leicalow' }], ['leicas3', 'S3 (중형)', '센서 전체 (45 × 30)', 45.0, 30.0, { iso: 'photo' }]]);
 cam('Mamiya', 'Mamiya', '중형', [
-  ['credo80', '645DF+ · Leaf Credo 80', MF54, 53.7, 40.3, { iso: 'gfx' }],
-  ['mamiyazd', 'ZD', '센서 전체 (48 × 36)', 48.0, 36.0, { iso: 'gfx' }],
-  ['mamiya645', '645 (필름)', '6×4.5 (56 × 41.5)', 56.0, 41.5, { iso: 's35film' }],
-  ['mamiya67', 'RZ67 · RB67 · Mamiya 7 (필름)', '6×7 (56 × 70, 공칭)', 56.0, 70.0, { iso: 's35film' }]]);
+  ['credo80', '645DF+ · Leaf Credo 80', MF54, 53.7, 40.3, { iso: 'photo' }],
+  ['mamiyazd', 'ZD', '센서 전체 (48 × 36)', 48.0, 36.0, { iso: 'photo' }],
+  ['mamiya645', '645 (필름)', '6×4.5 (56 × 41.5)', 56.0, 41.5, { iso: 'film' }],
+  ['mamiya67', 'RZ67 · RB67 · Mamiya 7 (필름)', '6×7 (56 × 70, 공칭)', 56.0, 70.0, { iso: 'film' }]]);
 cam('Nikon', 'Nikon', '시네마 · 미러리스', [
-  ['nikzr', 'ZR', '6K 16:9 (R3D NE)', 35.9, 20.2, { iso: 'z9', res: [6048, 3402] }],
-  ['z9', 'Z9', 'FX 8K', 35.9, 20.2], ['z8', 'Z8', 'FX 8K', 35.9, 20.2, { iso: 'z9' }],
-  ['z6iii', 'Z6III', FFS, 35.9, 23.9, { iso: 'z9' }], ['z6ii', 'Z6II', FFS, 35.9, 23.9, { iso: 'z9' }],
-  ['z7ii', 'Z7II', FFS, 35.9, 23.9, { iso: 'z9' }], ['zf', 'Zf', FFS, 35.9, 23.9, { iso: 'z9' }],
-  ['z5ii', 'Z5II', FFS, 35.9, 23.9, { iso: 'z9' }], ['z5', 'Z5', FFS, 35.9, 23.9, { iso: 'z9' }],
-  ['z50ii', 'Z50II', '센서 전체 (DX)', 23.5, 15.7, { iso: 'z9' }], ['zfc', 'Zfc', '센서 전체 (DX)', 23.5, 15.7, { iso: 'z9' }],
-  ['z30', 'Z30', '센서 전체 (DX)', 23.5, 15.7, { iso: 'z9' }]]);
+  ['nikzr', 'ZR', '6K 16:9 (R3D NE)', 35.9, 20.2, { iso: 'c50', res: [6048, 3402] }],
+  ['z9', 'Z9', 'FX 8K', 35.9, 20.2, { iso: 'photo' }], ['z8', 'Z8', 'FX 8K', 35.9, 20.2, { iso: 'photo' }],
+  ['z6iii', 'Z6III', FFS, 35.9, 23.9, { iso: 'photo' }], ['z6ii', 'Z6II', FFS, 35.9, 23.9, { iso: 'photo' }],
+  ['z7ii', 'Z7II', FFS, 35.9, 23.9, { iso: 'photo' }], ['zf', 'Zf', FFS, 35.9, 23.9, { iso: 'photo' }],
+  ['z5ii', 'Z5II', FFS, 35.9, 23.9, { iso: 'photo' }], ['z5', 'Z5', FFS, 35.9, 23.9, { iso: 'photo' }],
+  ['z50ii', 'Z50II', '센서 전체 (DX)', 23.5, 15.7, { iso: 'photo' }], ['zfc', 'Zfc', '센서 전체 (DX)', 23.5, 15.7, { iso: 'photo' }],
+  ['z30', 'Z30', '센서 전체 (DX)', 23.5, 15.7, { iso: 'photo' }]]);
 cam('Nikon', 'Nikon', 'DSLR', [
-  ['d6', 'D6', FFS, 35.9, 23.9, { iso: 'z9' }], ['d850', 'D850', FFS, 35.9, 23.9, { iso: 'z9' }],
-  ['d780', 'D780', FFS, 35.9, 23.9, { iso: 'z9' }], ['d500', 'D500', '센서 전체 (DX)', 23.5, 15.7, { iso: 'z9' }]]);
+  ['d6', 'D6', FFS, 35.9, 23.9, { iso: 'photo' }], ['d850', 'D850', FFS, 35.9, 23.9, { iso: 'photo' }],
+  ['d780', 'D780', FFS, 35.9, 23.9, { iso: 'photo' }], ['d500', 'D500', '센서 전체 (DX)', 23.5, 15.7, { iso: 'photo' }]]);
 cam('OM System · Olympus', '', '미러리스 (포서드)', [
-  ['om1ii', 'OM System OM-1 Mark II', M43, 17.3, 13.0, { iso: 'mft' }], ['om1', 'OM System OM-1', M43, 17.3, 13.0, { iso: 'mft' }],
-  ['om3', 'OM System OM-3', M43, 17.3, 13.0, { iso: 'mft' }], ['om5', 'OM System OM-5', M43, 17.3, 13.0, { iso: 'mft' }],
-  ['em1x', 'Olympus OM-D E-M1X', M43, 17.3, 13.0, { iso: 'mft' }], ['em1iii', 'Olympus OM-D E-M1 Mark III', M43, 17.3, 13.0, { iso: 'mft' }],
-  ['em5iii', 'Olympus OM-D E-M5 Mark III', M43, 17.3, 13.0, { iso: 'mft' }], ['em10iv', 'Olympus OM-D E-M10 Mark IV', M43, 17.3, 13.0, { iso: 'mft' }]]);
+  ['om1ii', 'OM System OM-1 Mark II', M43, 17.3, 13.0, { iso: 'photo' }], ['om1', 'OM System OM-1', M43, 17.3, 13.0, { iso: 'photo' }],
+  ['om3', 'OM System OM-3', M43, 17.3, 13.0, { iso: 'photo' }], ['om5', 'OM System OM-5', M43, 17.3, 13.0, { iso: 'photo' }],
+  ['em1x', 'Olympus OM-D E-M1X', M43, 17.3, 13.0, { iso: 'photo' }], ['em1iii', 'Olympus OM-D E-M1 Mark III', M43, 17.3, 13.0, { iso: 'photo' }],
+  ['em5iii', 'Olympus OM-D E-M5 Mark III', M43, 17.3, 13.0, { iso: 'photo' }], ['em10iv', 'Olympus OM-D E-M10 Mark IV', M43, 17.3, 13.0, { iso: 'photo' }]]);
 cam('Panasonic', 'Panasonic', '시네마', [
-  ['eva1', 'AU-EVA1', '5.7K S35', 24.60, 12.97, { iso: 's1h', res: [5720, 3016] }],
-  ['varicamlt', 'VariCam LT', '4K S35', 24.6, 13.8, { iso: 's1h', approx: 1 }],
-  ['varicam35', 'VariCam 35', '4K S35', 24.6, 13.8, { iso: 's1h', approx: 1 }],
-  ['bs1h', 'LUMIX BS1H', '6K 3:2 FF', 35.6, 23.8, { iso: 's1h', res: [5952, 3968] }],
-  ['bgh1', 'LUMIX BGH1', M43, 17.3, 13.0, { iso: 'mft' }]]);
+  ['eva1', 'AU-EVA1', '5.7K S35', 24.60, 12.97, { iso: 'dual25', res: [5720, 3016] }],
+  ['varicamlt', 'VariCam LT', '4K S35', 24.6, 13.8, { iso: 'dual50', approx: 1 }],
+  ['varicam35', 'VariCam 35', '4K S35', 24.6, 13.8, { iso: 'dual50', approx: 1 }],
+  ['bs1h', 'LUMIX BS1H', '6K 3:2 FF', 35.6, 23.8, { iso: 'lumix', res: [5952, 3968] }],
+  ['bgh1', 'LUMIX BGH1', M43, 17.3, 13.0, { iso: 'photo' }]]);
 cam('Panasonic', 'Panasonic LUMIX', '미러리스 풀프레임', [
-  ['s1h', 'S1H', '6K 3:2 FF', 35.6, 23.8],
-  ['s1ii', 'S1II', FFS, 35.6, 23.8, { iso: 's1h' }], ['s1iie', 'S1IIE', FFS, 35.6, 23.8, { iso: 's1h' }],
-  ['s1rii', 'S1RII', FFS, 35.8, 23.9, { iso: 's1h' }], ['s5ii', 'S5II · S5IIX', FFS, 35.6, 23.8, { iso: 's1h' }],
-  ['s9', 'S9', FFS, 35.6, 23.8, { iso: 's1h' }], ['s5', 'S5', FFS, 35.6, 23.8, { iso: 's1h' }],
-  ['s1', 'S1', FFS, 35.6, 23.8, { iso: 's1h' }], ['s1r', 'S1R', FFS, 36.0, 24.0, { iso: 's1h' }]]);
+  ['s1h', 'S1H', '6K 3:2 FF', 35.6, 23.8, { iso: 'lumix' }],
+  ['s1ii', 'S1II', FFS, 35.6, 23.8, { iso: 'photo' }], ['s1iie', 'S1IIE', FFS, 35.6, 23.8, { iso: 'photo' }],
+  ['s1rii', 'S1RII', FFS, 35.8, 23.9, { iso: 'photo' }], ['s5ii', 'S5II · S5IIX', FFS, 35.6, 23.8, { iso: 'lumix' }],
+  ['s9', 'S9', FFS, 35.6, 23.8, { iso: 'lumix' }], ['s5', 'S5', FFS, 35.6, 23.8, { iso: 'lumix' }],
+  ['s1', 'S1', FFS, 35.6, 23.8, { iso: 'lumix' }], ['s1r', 'S1R', FFS, 36.0, 24.0, { iso: 'photo' }]]);
 cam('Panasonic', 'Panasonic LUMIX', '미러리스 포서드', [
-  ['gh7', 'GH7', M43, 17.3, 13.0, { iso: 'mft' }], ['gh6', 'GH6', M43, 17.3, 13.0, { iso: 'mft' }],
-  ['gh5ii', 'GH5 II', M43, 17.3, 13.0, { iso: 'mft' }], ['gh5s', 'GH5S', M43, 17.3, 13.0, { iso: 'mft' }],
-  ['gh5', 'GH5', M43, 17.3, 13.0, { iso: 'mft' }], ['g9ii', 'G9 II', M43, 17.3, 13.0, { iso: 'mft' }],
-  ['g9', 'G9', M43, 17.3, 13.0, { iso: 'mft' }]]);
+  ['gh7', 'GH7', M43, 17.3, 13.0, { iso: 'photo' }], ['gh6', 'GH6', M43, 17.3, 13.0, { iso: 'photo' }],
+  ['gh5ii', 'GH5 II', M43, 17.3, 13.0, { iso: 'photo' }], ['gh5s', 'GH5S', M43, 17.3, 13.0, { iso: 'photo' }],
+  ['gh5', 'GH5', M43, 17.3, 13.0, { iso: 'photo' }], ['g9ii', 'G9 II', M43, 17.3, 13.0, { iso: 'photo' }],
+  ['g9', 'G9', M43, 17.3, 13.0, { iso: 'photo' }]]);
 cam('Panavision', 'Panavision', '시네마', [
-  ['dxl2', 'Millennium DXL2', '8K VV (RED MONSTRO)', 40.96, 21.60, { iso: 'vraptor', res: [8192, 4320] }]]);
+  ['dxl2', 'Millennium DXL2', '8K VV (RED MONSTRO)', 40.96, 21.60, { iso: 'red1600', res: [8192, 4320] }]]);
 cam('Pentax', 'Pentax', 'DSLR · 중형', [
-  ['p645z', '645Z', '센서 전체 (중형 44×33)', 43.8, 32.8, { iso: 'gfx' }],
-  ['k1ii', 'K-1 Mark II', FFS, 35.9, 24.0, { iso: 'z9' }],
-  ['k3iii', 'K-3 Mark III', APS, 23.3, 15.5, { iso: 'z9' }],
-  ['kp', 'KP', APS, 23.5, 15.6, { iso: 'z9' }], ['kf', 'KF', APS, 23.5, 15.6, { iso: 'z9' }]]);
+  ['p645z', '645Z', '센서 전체 (중형 44×33)', 43.8, 32.8, { iso: 'photo' }],
+  ['k1ii', 'K-1 Mark II', FFS, 35.9, 24.0, { iso: 'photo' }],
+  ['k3iii', 'K-3 Mark III', APS, 23.3, 15.5, { iso: 'photo' }],
+  ['kp', 'KP', APS, 23.5, 15.6, { iso: 'photo' }], ['kf', 'KF', APS, 23.5, 15.6, { iso: 'photo' }]]);
 cam('Phantom', 'Phantom', '고속 시네마', [
-  ['flex4k', 'Flex4K', '4K 16:9', 27.6, 15.5, { iso: 'komodo', res: [4096, 2304] }],
-  ['veo4k', 'VEO4K 990 · 590', '4K 16:9', 27.6, 15.5, { iso: 'komodo', res: [4096, 2304] }],
-  ['tmx7510', 'TMX 7510', '1280 × 800', 23.7, 14.8, { iso: 'komodo', res: [1280, 800] }],
-  ['v2640', 'v2640', '2048 × 1952', 27.65, 26.35, { iso: 'komodo', res: [2048, 1952] }]]);
+  ['flex4k', 'Flex4K', '4K 16:9', 27.6, 15.5, { iso: 'phantom', res: [4096, 2304] }],
+  ['veo4k', 'VEO4K 990 · 590', '4K 16:9', 27.6, 15.5, { iso: 'phantom', res: [4096, 2304] }],
+  ['tmx7510', 'TMX 7510', '1280 × 800', 23.7, 14.8, { iso: 'phantom', res: [1280, 800] }],
+  ['v2640', 'v2640', '2048 × 1952', 27.65, 26.35, { iso: 'phantom', res: [2048, 1952] }]]);
 cam('Phase One', 'Phase One', '중형', [
-  ['iq4150', 'IQ4 150MP', MF54, 53.4, 40.0, { iso: 'gfx' }],
-  ['iq4100t', 'IQ4 100MP Trichromatic', MF54, 53.4, 40.0, { iso: 'gfx' }],
-  ['iq3100', 'IQ3 100MP', MF54, 53.7, 40.4, { iso: 'gfx' }]]);
+  ['iq4150', 'IQ4 150MP', MF54, 53.4, 40.0, { iso: 'photo' }],
+  ['iq4100t', 'IQ4 100MP Trichromatic', MF54, 53.4, 40.0, { iso: 'photo' }],
+  ['iq3100', 'IQ3 100MP', MF54, 53.7, 40.4, { iso: 'photo' }]]);
 cam('RED', 'RED', 'DSMC3 (현행)', [
-  ['vraptorx', 'V-RAPTOR [X] 8K VV', '8K 17:9 VV', 40.96, 21.60, { iso: 'vraptor', res: [8192, 4320] }],
-  ['vraptor', 'V-RAPTOR 8K VV', '8K 17:9', 40.96, 21.60],
-  ['vraptorxl', 'V-RAPTOR XL 8K VV', '8K 17:9 VV', 40.96, 21.60, { iso: 'vraptor', res: [8192, 4320] }],
-  ['vraps35', 'V-RAPTOR [X] 8K S35', '8K 17:9 S35', 26.21, 13.82],
-  ['komodox', 'KOMODO-X 6K', '6K 17:9 S35', 27.03, 14.26, { iso: 'komodo', res: [6144, 3240] }],
-  ['komodo', 'KOMODO 6K', '6K 17:9 S35', 27.03, 14.26]]);
+  ['vraptorx', 'V-RAPTOR [X] 8K VV', '8K 17:9 VV', 40.96, 21.60, { iso: 'red', res: [8192, 4320] }],
+  ['vraptor', 'V-RAPTOR 8K VV', '8K 17:9', 40.96, 21.60, { iso: 'red' }],
+  ['vraptorxl', 'V-RAPTOR XL 8K VV', '8K 17:9 VV', 40.96, 21.60, { iso: 'red', res: [8192, 4320] }],
+  ['vraps35', 'V-RAPTOR [X] 8K S35', '8K 17:9 S35', 26.21, 13.82, { iso: 'red' }],
+  ['komodox', 'KOMODO-X 6K', '6K 17:9 S35', 27.03, 14.26, { iso: 'red', res: [6144, 3240] }],
+  ['komodo', 'KOMODO 6K', '6K 17:9 S35', 27.03, 14.26, { iso: 'red' }]]);
 cam('RED', 'RED', 'DSMC2 · 이전', [
-  ['monstro', 'DSMC2 MONSTRO 8K VV', '8K 17:9 VV', 40.96, 21.60, { iso: 'vraptor', res: [8192, 4320] }],
-  ['helium', 'DSMC2 HELIUM 8K S35', '8K 17:9 S35', 29.90, 15.77, { iso: 'vraptor', res: [8192, 4320] }],
-  ['gemini', 'DSMC2 GEMINI 5K S35', '5K 3:2 S35', 30.72, 18.00, { iso: 'vraptor', res: [5120, 3000] }],
-  ['dragonx', 'DSMC2 DRAGON-X 6K S35', '6K 17:9 S35', 30.72, 15.80, { iso: 'vraptor', res: [6144, 3160] }],
-  ['scarletw', 'SCARLET-W 5K', '5K 17:9', 25.60, 13.50, { iso: 'vraptor', res: [5120, 2700] }],
-  ['raven', 'RAVEN 4.5K', '4.5K 17:9', 23.04, 10.80, { iso: 'vraptor', res: [4608, 2160] }],
-  ['epicmx', 'EPIC-M MYSTERIUM-X 5K', '5K 17:9', 27.7, 14.6, { iso: 'vraptor', res: [5120, 2700] }],
-  ['redonemx', 'RED ONE MYSTERIUM-X', '4.5K', 24.2, 12.5, { iso: 'vraptor' }]]);
+  ['monstro', 'DSMC2 MONSTRO 8K VV', '8K 17:9 VV', 40.96, 21.60, { iso: 'red', res: [8192, 4320] }],
+  ['helium', 'DSMC2 HELIUM 8K S35', '8K 17:9 S35', 29.90, 15.77, { iso: 'red', res: [8192, 4320] }],
+  ['gemini', 'DSMC2 GEMINI 5K S35', '5K 전체 (1.7:1) S35', 30.72, 18.00, { iso: 'gemini', res: [5120, 3000] }],
+  ['dragonx', 'DSMC2 DRAGON-X 6K S35', '6K 17:9 S35', 30.72, 15.80, { iso: 'red', res: [6144, 3160] }],
+  ['scarletw', 'SCARLET-W 5K', '5K 17:9', 25.60, 13.50, { iso: 'red', res: [5120, 2700] }],
+  ['raven', 'RAVEN 4.5K', '4.5K 전체 (2.13:1)', 23.04, 10.80, { iso: 'red', res: [4608, 2160] }],
+  ['epicmx', 'EPIC-M MYSTERIUM-X 5K', '5K 17:9', 27.7, 14.6, { iso: 'red', res: [5120, 2700] }],
+  ['redonemx', 'ONE MYSTERIUM-X', '4.5K', 24.2, 12.5, { iso: 'red' }]]);
 cam('Sigma', 'Sigma', '미러리스', [
-  ['sigmafp', 'fp', FFS, 35.9, 23.9, { iso: 'fx' }], ['sigmafpl', 'fp L', FFS, 35.7, 23.8, { iso: 'fx' }],
-  ['sigmabf', 'BF', FFS, 35.9, 23.9, { iso: 'fx', approx: 1 }],
-  ['sdqh', 'sd Quattro H', '센서 전체 (APS-H)', 26.7, 17.9, { iso: 'fx' }]]);
+  ['sigmafp', 'fp', FFS, 35.9, 23.9, { iso: 'sigmafp' }], ['sigmafpl', 'fp L', FFS, 35.7, 23.8, { iso: 'photo' }],
+  ['sigmabf', 'BF', FFS, 35.9, 23.9, { iso: 'photo', approx: 1 }],
+  ['sdqh', 'sd Quattro H', '센서 전체 (APS-H)', 26.7, 17.9, { iso: 'photo' }]]);
 cam('Sony', 'Sony', '시네마 라인', [
-  ['venice2', 'VENICE 2 8K', '8.6K 3:2 FF', 36.2, 24.1],
-  ['venice26k', 'VENICE 2 6K', '6K 3:2 FF', 35.9, 24.0, { iso: 'venice2', res: [6048, 4032] }],
-  ['venice', 'VENICE', '6K 3:2 FF', 35.9, 24.0, { iso: 'venice2', res: [6048, 4032] }],
-  ['burano', 'BURANO', '8.6K 3:2 FF', 35.9, 24.0],
-  ['fx9', 'FX9', '6K FF 16:9', 35.7, 18.8],
+  ['venice2', 'VENICE 2 8K', '8.6K 3:2 FF', 36.2, 24.1, { iso: 'dual32' }],
+  ['venice26k', 'VENICE 2 6K', '6K 3:2 FF', 35.9, 24.0, { iso: 'venice', res: [6048, 4032] }],
+  ['venice', 'VENICE', '6K 3:2 FF', 35.9, 24.0, { iso: 'venice', res: [6048, 4032] }],
+  ['burano', 'BURANO', '8.6K 16:9 FF', 35.9, 20.2, { iso: 'dual32', res: [8632, 4856] }],
+  ['fx9', 'FX9', '6K 17:9 FF', 35.7, 18.8, { iso: 'dual40' }],
   ['fx6', 'FX6', FFS, 35.6, 23.8, { iso: 'fx' }],
-  ['fx', 'FX3', FFS, 35.6, 23.8],
-  ['fx2', 'FX2', FFS, 35.9, 23.9, { iso: 'fx' }],
+  ['fx', 'FX3', FFS, 35.6, 23.8, { iso: 'fx' }],
+  ['fx2', 'FX2', FFS, 35.9, 23.9, { iso: 'dual40' }],
   ['fr7', 'FR7', FFS, 35.6, 23.8, { iso: 'fx' }],
-  ['fx30', 'FX30', 'S35 (APS-C)', 23.3, 15.5],
-  ['f55', 'PMW-F55', '4K S35', 24.0, 12.7, { iso: 'fx9', approx: 1 }],
-  ['f5', 'PMW-F5', '4K S35', 24.0, 12.7, { iso: 'fx9', approx: 1 }],
-  ['fs7', 'PXW-FS7 · FS7 II', '4K S35', 24.0, 12.7, { iso: 'fx9', approx: 1 }],
-  ['fs5', 'PXW-FS5 · FS5 II', '4K S35', 24.0, 12.7, { iso: 'fx9', approx: 1 }],
-  ['fs700', 'NEX-FS700', '4K S35', 23.6, 13.3, { iso: 'fx9', approx: 1 }]]);
+  ['fx30', 'FX30', 'S35 (APS-C)', 23.3, 15.5, { iso: 'dual25' }],
+  ['f55', 'PMW-F55', '4K S35', 24.0, 12.7, { iso: 'f55', approx: 1 }],
+  ['f5', 'PMW-F5', '4K S35', 24.0, 12.7, { iso: 'f5', approx: 1 }],
+  ['fs7', 'PXW-FS7 · FS7 II', '4K S35', 24.0, 12.7, { iso: 'f5', approx: 1 }],
+  ['fs5', 'PXW-FS5 · FS5 II', '4K S35', 24.0, 12.7, { iso: 'f5', approx: 1 }],
+  ['fs700', 'NEX-FS700', '4K S35', 23.6, 13.3, { iso: 'photo', approx: 1 }]]);
 cam('Sony', 'Sony', '알파 풀프레임', [
-  ['sa1ii', 'α1 II', FFS, 35.9, 24.0, { iso: 'fx' }], ['sa1', 'α1', FFS, 35.9, 24.0, { iso: 'fx' }],
-  ['sa9iii', 'α9 III', FFS, 35.6, 23.8, { iso: 'fx' }], ['sa7v', 'α7 V', FFS, 35.9, 23.9, { iso: 'fx' }],
-  ['sa7iv', 'α7 IV', FFS, 35.9, 23.9, { iso: 'fx' }], ['sa7siii', 'α7S III', FFS, 35.6, 23.8, { iso: 'fx' }],
-  ['sa7sii', 'α7S II', FFS, 35.6, 23.8, { iso: 'fx' }], ['sa7rv', 'α7R V', FFS, 35.7, 23.8, { iso: 'fx' }],
-  ['sa7riv', 'α7R IV', FFS, 35.7, 23.8, { iso: 'fx' }], ['sa7iii', 'α7 III', FFS, 35.6, 23.8, { iso: 'fx' }],
-  ['sa7cii', 'α7C II', FFS, 35.9, 23.9, { iso: 'fx' }], ['sa7cr', 'α7CR', FFS, 35.7, 23.8, { iso: 'fx' }],
-  ['zve1', 'ZV-E1', FFS, 35.6, 23.8, { iso: 'fx' }]]);
+  ['sa1ii', 'α1 II', FFS, 35.9, 24.0, { iso: 'photo' }], ['sa1', 'α1', FFS, 35.9, 24.0, { iso: 'photo' }],
+  ['sa9iii', 'α9 III', FFS, 35.6, 23.8, { iso: 'photo' }], ['sa7v', 'α7 V', FFS, 35.9, 23.9, { iso: 'photo' }],
+  ['sa7iv', 'α7 IV', FFS, 35.9, 23.9, { iso: 'photo' }], ['sa7siii', 'α7S III', FFS, 35.6, 23.8, { iso: 'a7s' }],
+  ['sa7sii', 'α7S II', FFS, 35.6, 23.8, { iso: 'photo' }], ['sa7rv', 'α7R V', FFS, 35.7, 23.8, { iso: 'photo' }],
+  ['sa7riv', 'α7R IV', FFS, 35.7, 23.8, { iso: 'photo' }], ['sa7iii', 'α7 III', FFS, 35.6, 23.8, { iso: 'photo' }],
+  ['sa7cii', 'α7C II', FFS, 35.9, 23.9, { iso: 'photo' }], ['sa7cr', 'α7CR', FFS, 35.7, 23.8, { iso: 'photo' }],
+  ['zve1', 'ZV-E1', FFS, 35.6, 23.8, { iso: 'a7s' }]]);
 cam('Sony', 'Sony', '알파 APS-C', [
-  ['sa6700', 'α6700', APS, 23.3, 15.5, { iso: 'fx30' }], ['sa6400', 'α6400', APS, 23.5, 15.6, { iso: 'fx30' }],
-  ['zve10ii', 'ZV-E10 II', APS, 23.3, 15.5, { iso: 'fx30' }], ['zve10', 'ZV-E10', APS, 23.5, 15.6, { iso: 'fx30' }]]);
+  ['sa6700', 'α6700', APS, 23.3, 15.5, { iso: 'dual25' }], ['sa6400', 'α6400', APS, 23.5, 15.6, { iso: 'photo' }],
+  ['zve10ii', 'ZV-E10 II', APS, 23.3, 15.5, { iso: 'photo' }], ['zve10', 'ZV-E10', APS, 23.5, 15.6, { iso: 'photo' }]]);
 cam('Z CAM', 'Z CAM', '시네마', [
-  ['e2f8ii', 'E2-F8 Mark II', '8K FF', 35.9, 24.0, { iso: 'bmcc6k' }],
-  ['e2f8', 'E2-F8', '8K FF', 35.97, 23.98, { iso: 'bmcc6k' }],
-  ['e2f6ii', 'E2-F6 Mark II', '6K FF', 35.9, 24.0, { iso: 'bmcc6k' }],
-  ['e2f6pro', 'E2-F6 Pro', '6K FF', 37.09, 24.75, { iso: 'bmcc6k' }],
-  ['e2f6', 'E2-F6', '6K FF', 36.0, 24.0, { iso: 'bmcc6k', approx: 1 }],
-  ['e2s6ii', 'E2-S6 Mark II', '6K S35', 23.5, 15.7, { iso: 'bmcc6k' }],
-  ['e2s6', 'E2-S6', '6K S35', 23.4, 15.67, { iso: 'bmcc6k' }],
-  ['e2m4', 'E2-M4', '4K 포서드', 17.3, 13.0, { iso: 'mft', approx: 1 }]]);
+  ['e2f8ii', 'E2-F8 Mark II', '8K FF', 35.9, 24.0, { iso: 'photo' }],
+  ['e2f8', 'E2-F8', '8K FF', 35.97, 23.98, { iso: 'e2dual12' }],
+  ['e2f6ii', 'E2-F6 Mark II', '6K FF', 35.9, 24.0, { iso: 'photo' }],
+  ['e2f6pro', 'E2-F6 Pro', '6K FF', 37.09, 24.75, { iso: 'photo' }],
+  ['e2f6', 'E2-F6', '6K FF', 36.0, 24.0, { iso: 'e2dual25', approx: 1 }],
+  ['e2s6ii', 'E2-S6 Mark II', '6K S35', 23.5, 15.7, { iso: 'photo' }],
+  ['e2s6', 'E2-S6', '6K S35', 23.4, 15.67, { iso: 'e2dual12' }],
+  ['e2m4', 'E2-M4', '4K 포서드', 17.3, 13.0, { iso: 'e2m4', approx: 1 }]]);
 KITS.push(
-  { id: 's7', name: 'Cooke S7/i', type: 'prime', cover: 'FF', circle: 46.3, f: [16, 18, 21, 25, 27, 32, 40, 50, 65, 75, 100, 135, 180, 300], T: { d: 2, 300: 3 } },
+  { id: 's7', name: 'Cooke S7/i', type: 'prime', cover: 'FF', circle: 46.3, f: [16, 18, 21, 25, 27, 32, 40, 50, 65, 75, 100, 135, 180, 300], T: { d: 2, 300: 3.3 } },
   { id: 'summilux', name: 'Leitz Summilux-C', type: 'prime', cover: 'S35', circle: 33.5, f: [16, 18, 21, 25, 29, 35, 40, 50, 65, 75, 100, 135], T: { d: 1.4 } },
-  { id: 'primo70', name: 'Panavision Primo 70', type: 'prime', cover: 'VV', circle: 52, f: [24, 27, 35, 40, 50, 65, 80, 100, 125, 150, 200, 250], T: { d: 2 } },
+  { id: 'primo70', name: 'Panavision Primo 70', type: 'prime', cover: 'VV', circle: 52, f: [14, 24, 27, 35, 40, 50, 65, 80, 100, 125, 150, 200, 250], T: { d: 2, 14: 3.1, 200: 2.8, 250: 2.8 } },
   { id: 'xeen', name: 'XEEN CF (저예산 풀프레임)', type: 'prime', cover: 'FF', circle: 46.3, f: [16, 24, 35, 50, 85], T: { d: 1.5, 16: 2.6 } },
-  { id: 'vespid', name: 'DZOFilm Vespid', type: 'prime', cover: 'FF', circle: 46.3, f: [12, 16, 21, 25, 35, 40, 50, 75, 90, 100, 125], T: { d: 2.1, 12: 2.9, 16: 2.8, 90: 2.8 } },
+  { id: 'vespid', name: 'DZOFilm Vespid', type: 'prime', cover: 'FF', circle: 46.3, f: [12, 16, 21, 25, 35, 40, 50, 75, 90, 100, 125], T: { d: 2.1, 12: 2.8, 16: 2.8, 90: 2.8 } },
   { id: 'gecko', name: 'Laowa 24mm Probe (매크로)', type: 'prime', cover: 'FF', circle: 46.3, f: [24], T: { d: 14 } },
   { id: 'ultra12', name: 'Angénieux Optimo Ultra 12x 36-435', type: 'zoom', cover: 'FF', circle: 46.3, range: [36, 435], T: { d: 4.2 } },
   { id: 'cn7', name: 'Canon CN7x17 KAS S 17-120', type: 'zoom', cover: 'S35', circle: 31.1, range: [17, 120], T: { d: 2.95 } },
@@ -244,15 +245,15 @@ KITS.push(
   { id: 'eanam', name: 'Angénieux EZ-1 30-90 (S35)', type: 'zoom', cover: 'S35', circle: 31.1, range: [30, 90], T: { d: 2 } });
 // more cine sets
 KITS.push(
-  { id: 'panchro', name: 'Cooke Panchro/i Classic FF', type: 'prime', cover: 'FF', circle: 46.3, f: [18, 21, 25, 32, 40, 50, 65, 75, 100, 135, 152], T: { d: 2.2, 152: 3 } },
-  { id: 'vista', name: 'Tokina Vista Prime', type: 'prime', cover: 'VV', circle: 46.7, f: [18, 25, 35, 50, 85, 105, 135], T: { d: 1.5 } },
+  { id: 'panchro', name: 'Cooke Panchro/i Classic FF', type: 'prime', cover: 'FF', circle: 46.3, f: [18, 21, 25, 27, 32, 40, 50, 65, 75, 100, 135, 152], T: { d: 2.2, 65: 2.4, 100: 2.6, 135: 2.8, 152: 3 } },
+  { id: 'vista', name: 'Tokina Vista Prime', type: 'prime', cover: 'VV', circle: 46.7, f: [18, 21, 25, 29, 35, 40, 50, 65, 85, 105, 135], T: { d: 1.5 } },
   { id: 'pavo', name: 'DZOFilm Pavo 2x Anamorphic', type: 'prime', cover: 'S35', circle: 31.1, sq: 2, f: [28, 32, 40, 55, 75, 100], T: { d: 2.1 } },
   { id: 'prem1945', name: 'Fujinon Premista 19-45', type: 'zoom', cover: 'FF', circle: 46.3, range: [19, 45], T: { d: 2.9 } });
 // photo (stills) lenses are marked in f-numbers, not T-stops: stop: 'f'
 KITS.push(
   { id: 'gm', name: 'Sony G Master (FE)', stop: 'f', type: 'prime', cover: 'FF', circle: 43.3, f: [14, 20, 24, 35, 50, 85, 135], T: { d: 1.4, 14: 1.8, 20: 1.8, 50: 1.2, 135: 1.8 } },
   { id: 'rfl', name: 'Canon RF L', stop: 'f', type: 'prime', cover: 'FF', circle: 43.3, f: [24, 35, 50, 85, 100, 135], T: { d: 1.2, 24: 1.4, 35: 1.4, 100: 2.8, 135: 1.8 } },
-  { id: 'art', name: 'Sigma Art DG DN', stop: 'f', type: 'prime', cover: 'FF', circle: 43.3, f: [14, 20, 24, 35, 50, 85, 105, 135], T: { d: 1.4, 35: 1.2 } },
+  { id: 'art', name: 'Sigma Art DG DN', stop: 'f', type: 'prime', cover: 'FF', circle: 43.3, f: [14, 20, 24, 35, 50, 85, 105, 135], T: { d: 1.4, 35: 1.2, 50: 1.2, 105: 2.8 } },
   { id: 'zs', name: 'Nikon NIKKOR Z S', stop: 'f', type: 'prime', cover: 'FF', circle: 43.3, f: [20, 24, 35, 50, 85, 135], T: { d: 1.8, 35: 1.2, 50: 1.2, 85: 1.2 } },
   { id: 'batis', name: 'ZEISS Batis', stop: 'f', type: 'prime', cover: 'FF', circle: 43.3, f: [18, 25, 40, 85, 135], T: { d: 2, 18: 2.8, 85: 1.8, 135: 2.8 } },
   { id: 'xf', name: 'Fujifilm XF (APS-C)', stop: 'f', type: 'prime', cover: 'APS-C', circle: 28.4, f: [16, 23, 33, 56, 90], T: { d: 1.4, 56: 1.2, 90: 2 } },
@@ -263,11 +264,11 @@ KITS.push({ id: 'fish', name: '피시아이 프라임 (등거리 투영)', type:
 // more lenses: cine primes (current and vintage), budget cine, anamorphic, cine zooms and photo zooms
 KITS.push(
   { id: 'masterp', name: 'ARRI/ZEISS Master Prime', type: 'prime', cover: 'S35', circle: 31.1, f: [12, 14, 16, 18, 21, 25, 27, 32, 35, 40, 50, 65, 75, 100, 135, 150], T: { d: 1.3 } },
-  { id: 's8', name: 'Cooke S8/i FF', type: 'prime', cover: 'FF', circle: 46.3, f: [18, 21, 25, 27, 32, 40, 50, 65, 75, 100, 135], T: { d: 1.4 } },
-  { id: 's5', name: 'Cooke S5/i', type: 'prime', cover: 'S35', circle: 31.1, f: [12, 14, 16, 18, 21, 25, 27, 32, 35, 40, 50, 65, 75, 100, 135], T: { d: 1.4 } },
+  { id: 's8', name: 'Cooke S8/i FF', type: 'prime', cover: 'FF', circle: 46.3, f: [18, 21, 25, 27, 32, 35, 40, 50, 65, 75, 100, 135], T: { d: 1.4 } },
+  { id: 's5', name: 'Cooke S5/i', type: 'prime', cover: 'S35', circle: 31.1, f: [18, 25, 32, 40, 50, 65, 75, 100, 135], T: { d: 1.4 } },
   { id: 'summicron', name: 'Leitz Summicron-C', type: 'prime', cover: 'S35', circle: 33.5, f: [15, 18, 21, 25, 29, 35, 40, 50, 75, 100, 135], T: { d: 2 } },
   { id: 'primo', name: 'Panavision Primo', type: 'prime', cover: 'S35', circle: 31.1, f: [10, 14.5, 17.5, 21, 27, 35, 40, 50, 75, 100, 150], T: { d: 1.9 } },
-  { id: 'nano', name: 'ZEISS Nano Prime', type: 'prime', cover: 'FF', circle: 46.3, f: [18, 24, 35, 50, 85, 100], T: { d: 1.5 } },
+  { id: 'nano', name: 'ZEISS Nano Prime', type: 'prime', cover: 'FF', circle: 46.3, f: [18, 24, 35, 50, 75, 100], T: { d: 1.5 } },
   { id: 'k35', name: 'Canon K35 (빈티지)', type: 'prime', cover: 'S35', circle: 31.1, f: [18, 24, 35, 55, 85], T: { d: 1.5, 35: 1.4, 55: 1.3, 85: 1.3 } },
   { id: 'cne', name: 'Canon CN-E Prime', type: 'prime', cover: 'FF', circle: 46.3, f: [14, 20, 24, 35, 50, 85, 135], T: { d: 1.5, 14: 3.1, 50: 1.3, 85: 1.3, 135: 2.2 } },
   { id: 'samyang', name: 'Samyang VDSLR (저예산 풀프레임)', type: 'prime', cover: 'FF', circle: 43.3, f: [14, 24, 35, 50, 85, 135], T: { d: 1.5, 14: 3.1, 135: 2.2 } },
@@ -466,20 +467,18 @@ KITS.push(
   {id: "k_tribe7blackwing7", name: "Tribe7 Blackwing7", type: "prime", cover: "FF", circle: 46.3, f: [17, 20.7, 23.7, 27, 37, 47, 57, 77, 107, 137], T: {d: 1.9}, src: "Keslow Camera"},
   {id: "k_zeisscontax", name: "ZEISS Contax", type: "prime", cover: "FF", circle: 46.3, f: [21, 28, 35, 50, 85, 100, 135], T: {d: 2.1, 21: 2.9, 35: 1.5, 50: 1.5, 85: 1.5}, src: "Keslow Camera"},
   {id: "k_zeisssupremeradiance", name: "ZEISS Supreme Radiance", type: "prime", cover: "FF", circle: 46.3, f: [18, 21, 25, 29, 35, 40, 50, 65, 85, 100, 135], T: {d: 1.5}, src: "Keslow Camera"},
-  {id: "k_6mmnikkorfisheyet28", name: "6mm Nikkor Fisheye T2.8", type: "prime", cover: "FF", circle: 46.3, f: [6], T: {d: 2.8}, fish: true, fish: true, src: "Keslow Camera"},
-  {id: "k_8mmnikkorfisheyet28", name: "8mm Nikkor Fisheye T2.8", type: "prime", cover: "FF", circle: 46.3, f: [8], T: {d: 2.8}, fish: true, fish: true, src: "Keslow Camera"},
-  {id: "k_8mmnikkorfisheyet32", name: "8mm Nikkor Fisheye T3.2", type: "prime", cover: "FF", circle: 46.3, f: [8], T: {d: 3.2}, fish: true, fish: true, src: "Keslow Camera"},
-  {id: "k_laowat29fffish815", name: "LAOWA T2.9 FF Fisheye Cine 8-15", type: "zoom", cover: "FF", circle: 46.3, range: [8, 15], T: {d: 2.9}, fish: true, fish: true, src: "Keslow Camera"},
+  {id: "k_6mmnikkorfisheyet28", name: "6mm Nikkor Fisheye T2.8", type: "prime", cover: "FF", circle: 46.3, f: [6], T: {d: 2.8}, fish: true, src: "Keslow Camera"},
+  {id: "k_8mmnikkorfisheyet28", name: "8mm Nikkor Fisheye T2.8", type: "prime", cover: "FF", circle: 46.3, f: [8], T: {d: 2.8}, fish: true, src: "Keslow Camera"},
+  {id: "k_8mmnikkorfisheyet32", name: "8mm Nikkor Fisheye T3.2", type: "prime", cover: "FF", circle: 46.3, f: [8], T: {d: 3.2}, fish: true, src: "Keslow Camera"},
+  {id: "k_laowat29fffish815", name: "LAOWA T2.9 FF Fisheye Cine 8-15", type: "zoom", cover: "FF", circle: 46.3, range: [8, 15], T: {d: 2.9}, fish: true, src: "Keslow Camera"},
   {id: "k_dzofilmxtractp1828", name: "DZOFilm X-Tract Probe 18-28", type: "zoom", cover: "FF", circle: 46.3, range: [18, 28], T: {d: 8.0}, src: "Keslow Camera"},
   {id: "k_laowapro2be", name: "Laowa Pro2be", type: "prime", cover: "FF", circle: 46.3, f: [24], T: {d: 8.0}, src: "Keslow Camera"},
-  {id: "k_laowaprobe", name: "Laowa Probe", type: "prime", cover: "FF", circle: 46.3, f: [24], T: {d: 14.0}, src: "Keslow Camera"},
   {id: "k_laowaprobe1524", name: "Laowa Probe 15-24", type: "zoom", cover: "FF", circle: 46.3, range: [15, 24], T: {d: 8.0}, src: "Keslow Camera"},
   {id: "k_laowaprobe1535", name: "Laowa Probe 15-35", type: "zoom", cover: "FF", circle: 46.3, range: [15, 35], T: {d: 12.0}, src: "Keslow Camera"},
   {id: "k_optexexcellenceprobet5", name: "Optex Excellence Probe T5.6", type: "prime", cover: "S35", circle: 31.1, f: [10, 14, 20, 28], T: {d: 5.6}, src: "Keslow Camera"},
   {id: "k_canontelephotos", name: "Canon Telephotos", type: "prime", cover: "FF", circle: 46.3, f: [200, 300, 400, 500, 800], T: {d: 2.8, 200: 1.8, 500: 4.5, 800: 5.6}, src: "Keslow Camera"},
   {id: "k_clairmont1000mmtelepho", name: "Clairmont 1000mm Telephoto", type: "prime", cover: "FF", circle: 46.3, f: [1000], T: {d: 4.5}, src: "Keslow Camera"},
   {id: "k_leitztelephoto", name: "Leitz Telephoto", type: "prime", cover: "FF", circle: 46.3, f: [280, 400, 560, 800], T: {d: 2.8, 560: 4.0, 800: 5.6}, stop: "f", src: "Keslow Camera"},
-  {id: "k_nikkortelephotos", name: "Nikkor Telephotos", type: "prime", cover: "FF", circle: 46.3, f: [200, 300, 400, 600, 800], T: {d: 2.0, 400: 2.8, 600: 4.0, 800: 5.6}, src: "Keslow Camera"},
   {id: "pv_panavisionprimo65", name: "Panavision Primo 65", type: "prime", cover: "65", circle: 60, f: [21, 27, 30, 35, 45, 50, 65, 80, 100, 125, 170, 225], T: {d: 2.0, 225: 2.5}, src: "Panavision"},
   {id: "pv_panavisionanam3785", name: "Panavision Anamorphic 37-85", type: "zoom", cover: "S35", circle: 31.1, range: [37, 85], T: {d: 2.8}, sq: 2, src: "Panavision"},
   {id: "pv_panavisionanam4080", name: "Panavision Anamorphic 40-80", type: "zoom", cover: "S35", circle: 31.1, range: [40, 80], T: {d: 2.8}, sq: 2, src: "Panavision"},
@@ -509,13 +508,19 @@ KITS.push(
   {id: "pv_panavision65vintage", name: "Panavision 65 Vintage", type: "prime", cover: "65", circle: 60, f: [24, 29, 35, 40, 50, 65, 80, 100, 135, 180, 300], T: {d: 1.4, 40: 2.0, 135: 1.8, 180: 2.0, 300: 2.8}, src: "Panavision"},
   {id: "pv_panavisionva", name: "Panavision VA", type: "prime", cover: "VV", circle: 52, f: [14, 21, 24, 28, 35, 40, 50, 65, 80, 100, 135], T: {d: 1.4, 14: 2.8, 65: 1.8, 100: 1.8, 135: 2.0}, src: "Panavision"});
 { const S = {"Keslow Camera": "Keslow Camera 대여 카탈로그 (필름면 기준)", "Panavision": "Panavision 렌즈 사양표"};
-  const CF = {k_centuryprime16mm: {3.5: 0.305, 6: 0.305}, k_cookesk416mm: {6: 0.203, 9.5: 0.203, 12: 0.203}, k_eliteprime16mm: {4.5: 0.152, 7: 0.203, 20: 0.254, 35: 0.254}, k_optexprime16mm: {4: 0.61, 5.5: 0.203}, k_zeisssuperspeed16mm: {8: 0.203, 9.5: 0.254, 12: 0.203, 16: 0.203, 25: 0.254, 50: 0.711}, k_zeissultra16mm: {6: 0.203, 8: 0.305, 9.5: 0.305, 12: 0.305, 14: 0.305, 18: 0.305, 25: 0.305, 35: 0.356, 50: 0.406}, k_arrizeissmastermacro: {100: 0.349}, k_arrizeissmasteruncoate: {18: 0.356, 21: 0.356, 25: 0.356, 27: 0.356, 35: 0.356, 40: 0.406, 50: 0.508, 75: 0.838, 100: 1.067}, k_arrimacro: {16: 0.152, 24: 0.178, 32: 0.229, 40: 0.254, 50: 0.203, 100: 0.356, 200: 0.584}, k_blurtarprime: {40: 0.61, 75: 1.219}, k_caldwellneosuperbaltar: {20: 0.279, 25: 0.279, 35: 0.33, 50: 0.381, 75: 0.508, 152: 1.041}, k_cookeminis4iregularunc: {18: 0.254, 21: 0.254, 25: 0.254, 32: 0.305, 40: 0.406, 50: 0.508, 65: 0.686, 75: 0.762, 100: 0.914, 135: 0.991}, k_cookespeedpanchrotlsco: {18: 0.203, 25: 0.203, 32: 0.229, 40: 0.33, 50: 0.381, 75: 0.711, 100: 0.61, 152: 1.448}, k_ironglassmkiisovietreh: {20: 0.178, 28: 0.203, 37: 0.381, 58: 0.457, 85: 0.762, 135: 1.219}, k_kinoptiktegea: {9.8: 0.197}, k_leitzhektor: {18: 0.229, 25: 0.305, 35: 0.356, 50: 0.533, 73: 0.762, 100: 0.838}, k_lensworksx65largeforma: {25: 0.254, 35: 0.305, 40: 0.457, 50: 0.61, 68: 0.61, 85: 0.762, 100: 0.762}, k_minihawkhybrid: {17.5: 0.254, 20: 0.254, 25: 0.254, 32.5: 0.254, 37.5: 0.254, 50: 0.254, 67.5: 0.254, 90: 0.254}, k_nisiaureus: {18: 0.254, 24: 0.33, 35: 0.356, 50: 0.559, 85: 0.914}, k_optikaelite: {12: 0.254}, k_petzvalprime: {58: 0.61, 85: 0.991}, k_vantageonet1: {17.5: 0.305, 21: 0.305, 25: 0.305, 32: 0.305, 40: 0.381, 50: 0.305, 65: 0.457, 90: 0.61, 120: 0.838}, k_zeissstandardspeed: {10: 0.356, 12: 0.254, 14: 0.229, 16: 0.254, 20: 0.203, 24: 0.356, 28: 0.279, 32: 0.61, 40: 0.406, 50: 0.457, 60: 0.279, 85: 0.914, 100: 1.016, 135: 1.524, 180: 1.524}, k_zeissstandardspeedunco: {16: 0.254, 85: 0.914}, k_zeisssuperspeed: {18: 0.254, 25: 0.254, 35: 0.356, 50: 0.762, 65: 0.762, 85: 0.914}, k_zeisssuperspeeduncoate: {18: 0.254, 25: 0.254, 35: 0.356, 50: 0.762, 65: 0.762, 85: 0.914}, k_zeisssuperspeeduncoatex: {18: 0.254, 25: 0.254, 35: 0.381, 50: 0.762, 65: 0.762, 85: 0.914}, k_zeissultralds: {14: 0.229, 16: 0.305, 20: 0.305, 24: 0.305, 28: 0.305, 32: 0.381, 40: 0.381, 50: 0.61, 65: 0.686, 85: 0.914, 100: 0.991, 135: 1.524}, k_zeissultraldsuncoated: {16: 0.305, 20: 0.305, 24: 0.3, 28: 0.305, 32: 0.381, 40: 0.381, 50: 0.61, 65: 0.686, 85: 0.914, 100: 0.991, 135: 1.524}, k_cooketelepanchrotlscon: {152: 1.448}, k_kowacineprominarspheri: {15: 0.178, 20: 0.254, 25: 0.279, 32: 0.254, 40: 0.33, 50: 0.483, 75: 0.711, 100: 0.991}, k_lomostandardspeedspher: {18: 0.508, 22: 0.508, 28: 0.508, 35: 0.508, 50: 0.61, 75: 0.991, 100: 1.245, 150: 2.007, 200: 2.007, 300: 2.997}, k_superbaltar: {20: 0.457, 25: 0.457, 35: 0.457, 50: 0.457, 75: 0.559, 100: 1.219}, k_superbaltartlsconversi: {20: 0.305, 25: 0.305, 35: 0.356, 50: 0.381, 75: 0.508, 100: 0.991}, k_atlasmercuryanamorphic: {24: 0.457, 27: 0.457, 32: 0.457, 36: 0.457, 42: 0.61, 54: 0.762, 72: 0.914, 95: 0.914, 138: 1.219}, k_atlasorionanamorphicsi: {32: 0.044, 40: 0.61, 50: 0.064, 65: 0.07, 80: 0.914, 100: 0.089}, k_caldwellchameleonscser: {32: 0.787, 40: 0.787, 50: 0.787, 60: 0.787, 75: 0.787, 100: 0.787}, k_caldwellchameleonxcser: {48: 0.787, 60: 0.787, 75: 0.787, 90: 0.787, 112: 0.787, 150: 0.787}, k_canonk35anamorphic: {35: 0.089, 55: 0.914, 85: 1.128}, k_clairmontanamorphics: {32: 0.686, 40: 0.914, 50: 0.914, 75: 0.914, 100: 1.524}, k_cookeanamorphicisf: {25: 0.914, 32: 0.838, 40: 0.838, 50: 0.838, 65: 0.457, 75: 0.991, 100: 1.143, 135: 1.524, 180: 1.6, 300: 2.54}, k_eliteanamorphic: {24.5: 1.016, 32: 1.016, 50: 1.016, 75: 1.016, 100: 1.016, 135: 1.524}, k_hawkcseriesanamorphic: {30: 1.067, 40: 1.067, 50: 1.067, 60: 1.067, 75: 1.067, 100: 1.067, 135: 1.067}, k_hawkvliteanamorphic: {28: 0.787, 35: 0.991, 45: 0.991, 55: 0.991, 65: 0.991, 80: 0.762, 110: 0.762, 140: 0.762}, k_hawkvlitevintage74anam: {28: 0.787, 35: 0.991, 45: 0.991, 55: 0.991, 65: 0.991, 80: 0.991, 110: 0.991, 140: 1.067}, k_hawkvseriesanamorphic: {25: 1.067, 35: 0.914, 50: 0.61, 60: 0.61, 100: 1.067, 135: 1.067, 180: 1.981, 250: 1.981}, k_kowaanamorphic: {40: 0.914, 50: 0.914, 75: 0.914, 100: 1.524}, k_laowaproteussilverambe: {28: 0.483, 35: 0.549, 45: 0.549, 60: 0.701, 85: 0.823, 100: 0.991}, k_lomoanamorphic: {35: 1.067, 50: 0.914, 75: 0.991, 150: 1.067, 300: 3.962, 500: 3.962}, k_neoaoanamorphic: {32: 0.914, 40: 0.762, 50: 0.61, 60: 0.61, 75: 0.61, 85: 0.61, 100: 0.838, 127: 0.914}, k_nikkortelephotoanamorp: {400: 2.743}, k_scorpiofullframe2xanam: {20: 0.381, 25: 0.457, 35: 0.457, 40: 0.508, 50: 0.559, 60: 0.305, 75: 0.762, 100: 0.991, 135: 1.295, 150: 1.524}, k_secondreefcoral15xanam: {35: 0.521, 50: 0.45, 75: 0.635, 90: 0.635}, k_stateraanamorphic: {35: 0.584, 40: 0.457, 50: 0.559, 75: 0.457, 95: 0.686, 135: 0.686}, k_toddaoanamorphic: {28: 4.572, 35: 0.762, 38: 0.914, 50: 0.914, 55: 0.914, 75: 0.914, 100: 0.914, 200: 0.45}, k_xelmusapolloanamorphic: {32: 0.381, 40: 0.381, 50: 0.406, 60: 0.419, 75: 0.533, 100: 0.445, 135: 0.749}, k_cookeanamorphic18xfull: {32: 0.889, 40: 0.889, 50: 0.838, 75: 0.991, 85: 0.559, 100: 1.168, 135: 1.473, 180: 1.981}, k_cookeanamorphic18xfullx: {32: 0.889, 40: 0.889, 50: 0.838, 75: 0.991, 85: 0.559, 100: 1.168, 135: 1.473, 180: 1.981}, k_laowananomorphlfanamor: {32: 0.483, 42: 0.508, 55: 0.559, 85: 0.991}, k_fujiebc: {19: 0.203, 24: 0.203, 28: 0.305, 35: 0.305, 50: 0.406, 70: 0.457, 100: 0.66, 135: 1.067}, k_petzvaluxprimeanciento: {27: 0.305, 38: 0.356, 44: 0.432, 55: 0.61, 66: 0.686, 80: 0.838, 120: 0.914}, k_series65: {25: 0.356, 30: 0.203, 35: 0.203, 45: 0.305, 55: 0.381, 65: 0.508, 85: 0.483, 125: 0.737, 175: 1.6}, k_tamashiiprimeancientop: {18: 0.254, 22: 0.203, 26: 0.305, 29: 0.305, 36: 0.254, 42: 0.381, 52: 0.406, 58: 0.483, 72: 0.457, 88: 0.559, 110: 0.762, 140: 0.686}, k_angnieuxoptimo: {18: 0.356, 21: 0.356, 24: 0.356, 28: 0.356, 32: 0.356, 40: 0.356, 50: 0.406, 60: 0.356, 75: 0.61, 100: 0.711, 135: 0.991, 200: 1.219}, k_asctoddao65mm: {18: 0.318, 28: 0.203, 40: 0.343, 50: 0.406, 55: 0.445, 60: 0.495, 80: 0.61, 105: 0.762, 135: 1.194}, k_canonfdglopticsrehouse: {14: 0.203, 20: 0.254, 24: 0.305, 28: 0.279, 35: 0.305, 55: 0.508, 85: 0.914, 100: 0.991, 135: 1.295}, k_canonfdtlsrehoused: {14: 0.203, 20: 0.254, 24: 0.305, 28: 0.305, 35: 0.305, 55: 0.559, 85: 0.914, 100: 0.66, 135: 1.118, 200: 2.286}, k_canonfdwhitepointoptic: {20: 0.203, 24: 0.33, 35: 0.305, 55: 0.559, 85: 0.864, 100: 0.914}, k_canonfdzerooptikrehous: {20: 0.254, 24: 0.305, 28: 0.305, 35: 0.305, 55: 0.356, 85: 0.889, 100: 0.711, 135: 1.219}, k_canonfdssctlsrehoused: {18: 0.279, 20: 0.254, 24: 0.305, 28: 0.305, 35: 0.305, 55: 0.61, 85: 0.914, 100: 0.66, 135: 1.118}, k_canonrangefindertlsreh: {19: 0.203, 25: 0.203, 28: 0.203, 35: 0.305, 40: 0.279, 50: 0.406, 58: 0.483, 85: 0.66, 100: 0.66, 135: 1.067}, k_canontypesk: {20: 0.203, 25: 0.229, 28: 0.254, 35: 0.305, 40: 0.356, 45: 0.254, 50: 0.305, 60: 0.356, 85: 0.508, 100: 0.686, 135: 1.092}, k_cookeffmacro: {60: 0.056, 90: 0.114, 150: 0.173}, k_cookesp3: {25: 0.254, 32: 0.33, 50: 0.508, 75: 0.914, 100: 0.914}, k_dalsa4kleicar: {180: 1.372, 200: 2.438}, k_dzofilmarlesvistavisio: {25: 0.356, 35: 0.356, 50: 0.483, 75: 0.762, 100: 0.889}, k_dzofilmgnosismacro: {24: 0.155, 32: 0.168, 65: 0.238, 90: 0.259}, k_dzofilmvespidretro: {16: 0.254, 25: 0.305, 35: 0.305, 50: 0.457, 75: 0.61, 100: 0.711, 125: 0.787}, k_geckocamgenesisg35vint: {14.5: 0.279, 16: 0.279, 20: 0.203, 25: 0.254, 35: 0.305, 50: 0.432, 85: 1.118, 100: 0.305, 135: 0.762}, k_geckocamgenesisg65vint: {24: 0.432, 32: 0.432, 40: 0.432, 50: 0.787, 60: 0.686, 80: 0.838, 110: 1.168, 145: 1.88}, k_iberaptormacros: {60: 0.19, 100: 0.312, 150: 0.381, 180: 0.47}, k_ironglassblueflare: {28: 0.203, 37: 0.61, 58: 0.483, 85: 0.737, 135: 1.219}, k_ironglassgoldflare: {28: 0.203, 37: 0.61, 58: 0.483, 85: 0.813, 135: 1.219}, k_ironglassorangeflare: {37: 0.61, 58: 0.483, 85: 0.813, 135: 1.219}, k_laowazerod: {12: 0.178}, k_leicamsummiluxnoctilux: {24: 0.356, 50: 0.432, 75: 0.457}, k_leicargloptics: {15: 0.152, 19: 0.279, 28: 0.229, 35: 0.61, 50: 0.508, 80: 0.686, 100: 0.457, 135: 1.524}, k_leicartlscinescope: {19: 0.229, 24: 0.254, 28: 0.229, 35: 0.508, 50: 0.432, 60: 0.279, 80: 0.559, 100: 0.432, 135: 1.016}, k_leitzhugo: {18: 0.229, 21: 0.305, 24: 0.305, 28: 0.356, 35: 0.356, 50: 0.508, 66: 0.61, 75: 0.762, 90: 0.864, 135: 0.991}, k_leitzm08: {21: 0.762, 24: 0.762, 28: 0.762, 35: 0.762, 50: 1.016, 75: 0.711, 90: 1.016}, k_leitzprime: {18: 0.356, 21: 0.559, 25: 0.559, 29: 0.356, 35: 0.457, 40: 0.356, 50: 0.483, 65: 0.66, 75: 0.762, 100: 1.194, 135: 1.194, 180: 1.499}, k_leitzthalias: {24: 0.198, 30: 0.508, 35: 0.559, 45: 0.61, 55: 0.297, 70: 0.508, 90: 0.914, 100: 0.711, 120: 0.572, 180: 1.524}, k_masterbuiltanastigmat: {160: 1.397}, k_masterbuiltclassic: {18: 0.457, 25: 0.356, 35: 0.406, 40: 0.457, 50: 0.483, 65: 0.711, 85: 0.991, 105: 1.143, 135: 1.397}, k_masterbuiltportrait: {32: 0.406, 55: 0.483, 100: 1.143}, k_masterbuiltsoftflare: {18: 0.457, 25: 0.356, 28: 0.356, 35: 0.406, 40: 0.457, 50: 0.483, 65: 0.711, 85: 0.991, 105: 1.143, 135: 1.397}, k_masterbuiltsuperwidelf: {14.5: 0.254}, k_nikkortelephoto: {200: 2.743, 300: 3.962, 400: 4.572, 600: 7.62, 800: 7.62}, k_nikonzerooptik: {15: 0.305, 20: 0.254, 24: 0.305, 28: 0.305, 35: 0.305, 50: 0.279, 58: 0.33, 85: 0.559, 135: 1.219}, k_nikonnikkoraiswhitepoi: {20: 0.229, 24: 0.33, 35: 0.305, 58: 0.432, 85: 0.686, 105: 0.914}, k_olympuszerooptik: {21: 0.203, 24: 0.254, 28: 0.305, 35: 0.229, 40: 0.279, 50: 0.279, 60: 0.356, 85: 0.889, 100: 0.711, 135: 0.889, 180: 1.473}, k_tokinaatxmacro: {100: 0.3}, k_tokinavistaone: {18: 0.45, 25: 0.351, 35: 0.406, 50: 0.483, 85: 0.953, 105: 1.143, 135: 1.397}, k_tribe7blackwing7: {17: 0.221, 20.7: 0.191, 23.7: 0.356, 27: 0.343, 37: 0.47, 47: 0.47, 57: 0.457, 77: 0.66, 107: 0.711, 137: 0.94}, k_zeisssupremeradiance: {18: 0.356, 21: 0.356, 25: 0.254, 29: 0.33, 35: 0.33, 40: 0.432, 50: 0.457, 65: 0.61, 85: 0.838, 100: 1.143, 135: 1.372}, k_6mmnikkorfisheyet28: {6: 0.279}, k_8mmnikkorfisheyet28: {8: 0.305}, k_8mmnikkorfisheyet32: {8: 0.305}, k_laowapro2be: {24: 0.004}, k_laowaprobe: {24: 0.02}, k_optexexcellenceprobet5: {10: 0.889, 14: 0.889, 20: 0.889, 28: 0.94}, k_canontelephotos: {200: 3.048, 300: 3.048, 400: 3.734, 500: 4.648, 800: 13.716}, k_clairmont1000mmtelepho: {1000: 18.288}, k_leitztelephoto: {280: 1.829, 400: 3.708, 560: 3.937, 800: 3.912}, k_nikkortelephotos: {200: 2.743, 300: 3.962, 400: 4.572, 600: 7.62, 800: 7.62}, pv_panavisionprimo65: {21: 0.457, 27: 0.381, 30: 0.381, 35: 0.381, 45: 0.438, 50: 0.457, 65: 0.483, 80: 0.711, 100: 0.991, 125: 1.168, 170: 1.219, 225: 1.499}, pv_panavisioncseriesanamo: {35: 1.219, 40: 0.762, 50: 0.762, 60: 0.5, 75: 1.372, 100: 1.372, 150: 1.524, 180: 2.134}, pv_panavisioneseriesanamo: {28: 1.219, 35: 1.067, 40: 1.219, 50: 1.219, 75: 1.524, 100: 1.524, 135: 1.143, 180: 1.372}, pv_panavisiongseriesanamo: {25: 0.762, 30: 0.762, 35: 0.914, 40: 0.914, 50: 0.914, 60: 0.914, 75: 0.914, 100: 0.914}, pv_panavisionhseries: {18: 0.61, 20: 0.94, 24: 0.61, 28: 0.61, 29: 0.61, 32: 0.61, 35: 0.61, 40: 0.61, 50: 0.61, 55: 0.762, 65: 0.61, 75: 0.838, 85: 0.762, 135: 1.067, 150: 1.524}, pv_panavisionmacroanamorp: {55: 0.254, 90: 0.432, 150: 0.432, 200: 0.457, 250: 0.737}, pv_panavisionarray: {20: 0.203, 24: 0.254, 35: 0.305}, pv_panavisionpanaspeed: {17: 0.432, 21: 0.356, 24: 0.356, 29: 0.381, 35: 0.406, 40: 0.406, 50: 0.483, 65: 0.61, 80: 0.94, 100: 1.067, 135: 1.219, 180: 1.067}, pv_panavisionmacro: {50: 0.229, 100: 0.457, 200: 0.686}, pv_panavisionflare: {14: 0.61, 20: 0.762, 24: 0.686, 28: 0.61, 35: 0.508, 40: 0.61, 50: 0.686, 75: 0.61, 100: 1.219, 125: 1.067}, pv_panavisiontseriesanamo: {28: 0.61, 35: 0.61, 40: 0.457, 50: 0.61, 60: 0.457, 75: 0.61, 100: 0.61, 135: 0.838, 150: 1.067, 180: 1.067}, pv_panavisionultrapanatar: {35: 0.61, 40: 0.61, 50: 0.61, 65: 0.61, 85: 0.914, 100: 0.762, 135: 1.067, 180: 0.991}, pv_panavisionva: {14: 0.203, 21: 0.305, 24: 0.305, 28: 0.305, 35: 0.305, 40: 0.406, 50: 0.457, 65: 0.61, 80: 0.914, 100: 0.914, 135: 0.991}};
+  const CF = {k_centuryprime16mm: {3.5: 0.305, 6: 0.305}, k_cookesk416mm: {6: 0.203, 9.5: 0.203, 12: 0.203}, k_eliteprime16mm: {4.5: 0.152, 7: 0.203, 20: 0.254, 35: 0.254}, k_optexprime16mm: {4: 0.61, 5.5: 0.203}, k_zeisssuperspeed16mm: {8: 0.203, 9.5: 0.254, 12: 0.203, 16: 0.203, 25: 0.254, 50: 0.711}, k_zeissultra16mm: {6: 0.203, 8: 0.305, 9.5: 0.305, 12: 0.305, 14: 0.305, 18: 0.305, 25: 0.305, 35: 0.356, 50: 0.406}, k_arrizeissmastermacro: {100: 0.349}, k_arrizeissmasteruncoate: {18: 0.356, 21: 0.356, 25: 0.356, 27: 0.356, 35: 0.356, 40: 0.406, 50: 0.508, 75: 0.838, 100: 1.067}, k_arrimacro: {16: 0.152, 24: 0.178, 32: 0.229, 40: 0.254, 50: 0.203, 100: 0.356, 200: 0.584}, k_blurtarprime: {40: 0.61, 75: 1.219}, k_caldwellneosuperbaltar: {20: 0.279, 25: 0.279, 35: 0.33, 50: 0.381, 75: 0.508, 152: 1.041}, k_cookeminis4iregularunc: {18: 0.254, 21: 0.254, 25: 0.254, 32: 0.305, 40: 0.406, 50: 0.508, 65: 0.686, 75: 0.762, 100: 0.914, 135: 0.991}, k_cookespeedpanchrotlsco: {18: 0.203, 25: 0.203, 32: 0.229, 40: 0.33, 50: 0.381, 75: 0.711, 100: 0.61, 152: 1.448}, k_ironglassmkiisovietreh: {20: 0.178, 28: 0.203, 37: 0.381, 58: 0.457, 85: 0.762, 135: 1.219}, k_kinoptiktegea: {9.8: 0.197}, k_leitzhektor: {18: 0.229, 25: 0.305, 35: 0.356, 50: 0.533, 73: 0.762, 100: 0.838}, k_lensworksx65largeforma: {25: 0.254, 35: 0.305, 40: 0.457, 50: 0.61, 68: 0.61, 85: 0.762, 100: 0.762}, k_minihawkhybrid: {17.5: 0.254, 20: 0.254, 25: 0.254, 32.5: 0.254, 37.5: 0.254, 50: 0.254, 67.5: 0.254, 90: 0.254}, k_nisiaureus: {18: 0.254, 24: 0.33, 35: 0.356, 50: 0.559, 85: 0.914}, k_optikaelite: {12: 0.254}, k_petzvalprime: {58: 0.61, 85: 0.991}, k_vantageonet1: {17.5: 0.305, 21: 0.305, 25: 0.305, 32: 0.305, 40: 0.381, 50: 0.305, 65: 0.457, 90: 0.61, 120: 0.838}, k_zeissstandardspeed: {10: 0.356, 12: 0.254, 14: 0.229, 16: 0.254, 20: 0.203, 24: 0.356, 28: 0.279, 32: 0.61, 40: 0.406, 50: 0.457, 60: 0.279, 85: 0.914, 100: 1.016, 135: 1.524, 180: 1.524}, k_zeissstandardspeedunco: {16: 0.254, 85: 0.914}, k_zeisssuperspeed: {18: 0.254, 25: 0.254, 35: 0.356, 50: 0.762, 65: 0.762, 85: 0.914}, k_zeisssuperspeeduncoate: {18: 0.254, 25: 0.254, 35: 0.356, 50: 0.762, 65: 0.762, 85: 0.914}, k_zeisssuperspeeduncoatex: {18: 0.254, 25: 0.254, 35: 0.381, 50: 0.762, 65: 0.762, 85: 0.914}, k_zeissultralds: {14: 0.229, 16: 0.305, 20: 0.305, 24: 0.305, 28: 0.305, 32: 0.381, 40: 0.381, 50: 0.61, 65: 0.686, 85: 0.914, 100: 0.991, 135: 1.524}, k_zeissultraldsuncoated: {16: 0.305, 20: 0.305, 24: 0.3, 28: 0.305, 32: 0.381, 40: 0.381, 50: 0.61, 65: 0.686, 85: 0.914, 100: 0.991, 135: 1.524}, k_cooketelepanchrotlscon: {152: 1.448}, k_kowacineprominarspheri: {15: 0.178, 20: 0.254, 25: 0.279, 32: 0.254, 40: 0.33, 50: 0.483, 75: 0.711, 100: 0.991}, k_lomostandardspeedspher: {18: 0.508, 22: 0.508, 28: 0.508, 35: 0.508, 50: 0.61, 75: 0.991, 100: 1.245, 150: 2.007, 200: 2.007, 300: 2.997}, k_superbaltar: {20: 0.457, 25: 0.457, 35: 0.457, 50: 0.457, 75: 0.559, 100: 1.219}, k_superbaltartlsconversi: {20: 0.305, 25: 0.305, 35: 0.356, 50: 0.381, 75: 0.508, 100: 0.991}, k_atlasmercuryanamorphic: {24: 0.457, 27: 0.457, 32: 0.457, 36: 0.457, 42: 0.61, 54: 0.762, 72: 0.914, 95: 0.914, 138: 1.219}, k_atlasorionanamorphicsi: {32: 0.533, 40: 0.61, 50: 0.762, 65: 0.838, 80: 0.914, 100: 1.067}, k_caldwellchameleonscser: {32: 0.787, 40: 0.787, 50: 0.787, 60: 0.787, 75: 0.787, 100: 0.787}, k_caldwellchameleonxcser: {48: 0.787, 60: 0.787, 75: 0.787, 90: 0.787, 112: 0.787, 150: 0.787}, k_canonk35anamorphic: {35: 1.067, 55: 0.914, 85: 1.128}, k_clairmontanamorphics: {32: 0.686, 40: 0.914, 50: 0.914, 75: 0.914, 100: 1.524}, k_cookeanamorphicisf: {25: 0.914, 32: 0.838, 40: 0.838, 50: 0.838, 65: 0.457, 75: 0.991, 100: 1.143, 135: 1.524, 180: 1.6, 300: 2.54}, k_eliteanamorphic: {24.5: 1.016, 32: 1.016, 50: 1.016, 75: 1.016, 100: 1.016, 135: 1.524}, k_hawkcseriesanamorphic: {30: 1.067, 40: 1.067, 50: 1.067, 60: 1.067, 75: 1.067, 100: 1.067, 135: 1.067}, k_hawkvliteanamorphic: {28: 0.787, 35: 0.991, 45: 0.991, 55: 0.991, 65: 0.991, 80: 0.762, 110: 0.762, 140: 0.762}, k_hawkvlitevintage74anam: {28: 0.787, 35: 0.991, 45: 0.991, 55: 0.991, 65: 0.991, 80: 0.991, 110: 0.991, 140: 1.067}, k_hawkvseriesanamorphic: {25: 1.067, 35: 0.914, 50: 0.61, 60: 0.61, 100: 1.067, 135: 1.067, 180: 1.981, 250: 1.981}, k_kowaanamorphic: {40: 0.914, 50: 0.914, 75: 0.914, 100: 1.524}, k_laowaproteussilverambe: {28: 0.483, 35: 0.549, 45: 0.549, 60: 0.701, 85: 0.823, 100: 0.991}, k_lomoanamorphic: {35: 1.067, 50: 0.914, 75: 0.991, 150: 1.067, 300: 3.962, 500: 3.962}, k_neoaoanamorphic: {32: 0.914, 40: 0.762, 50: 0.61, 60: 0.61, 75: 0.61, 85: 0.61, 100: 0.838, 127: 0.914}, k_nikkortelephotoanamorp: {400: 2.743}, k_scorpiofullframe2xanam: {20: 0.381, 25: 0.457, 35: 0.457, 40: 0.508, 50: 0.559, 60: 0.305, 75: 0.762, 100: 0.991, 135: 1.295, 150: 1.524}, k_secondreefcoral15xanam: {35: 0.521, 50: 0.45, 75: 0.635, 90: 0.635}, k_stateraanamorphic: {35: 0.584, 40: 0.457, 50: 0.559, 75: 0.457, 95: 0.686, 135: 0.686}, k_toddaoanamorphic: {35: 0.762, 38: 0.914, 50: 0.914, 55: 0.914, 75: 0.914, 100: 0.914}, k_xelmusapolloanamorphic: {32: 0.381, 40: 0.381, 50: 0.406, 60: 0.419, 75: 0.533, 100: 0.445, 135: 0.749}, k_cookeanamorphic18xfull: {32: 0.889, 40: 0.889, 50: 0.838, 75: 0.991, 85: 0.559, 100: 1.168, 135: 1.473, 180: 1.981}, k_cookeanamorphic18xfullx: {32: 0.889, 40: 0.889, 50: 0.838, 75: 0.991, 85: 0.559, 100: 1.168, 135: 1.473, 180: 1.981}, k_laowananomorphlfanamor: {32: 0.483, 42: 0.508, 55: 0.559, 85: 0.991}, k_fujiebc: {19: 0.203, 24: 0.203, 28: 0.305, 35: 0.305, 50: 0.406, 70: 0.457, 100: 0.66, 135: 1.067}, k_petzvaluxprimeanciento: {27: 0.305, 38: 0.356, 44: 0.432, 55: 0.61, 66: 0.686, 80: 0.838, 120: 0.914}, k_series65: {25: 0.356, 30: 0.203, 35: 0.203, 45: 0.305, 55: 0.381, 65: 0.508, 85: 0.483, 125: 0.737, 175: 1.6}, k_tamashiiprimeancientop: {18: 0.254, 22: 0.203, 26: 0.305, 29: 0.305, 36: 0.254, 42: 0.381, 52: 0.406, 58: 0.483, 72: 0.457, 88: 0.559, 110: 0.762, 140: 0.686}, k_angnieuxoptimo: {18: 0.356, 21: 0.356, 24: 0.356, 28: 0.356, 32: 0.356, 40: 0.356, 50: 0.406, 60: 0.356, 75: 0.61, 100: 0.711, 135: 0.991, 200: 1.219}, k_asctoddao65mm: {18: 0.318, 28: 0.203, 40: 0.343, 50: 0.406, 55: 0.445, 60: 0.495, 80: 0.61, 105: 0.762, 135: 1.194}, k_canonfdglopticsrehouse: {14: 0.203, 20: 0.254, 24: 0.305, 28: 0.279, 35: 0.305, 55: 0.508, 85: 0.914, 100: 0.991, 135: 1.295}, k_canonfdtlsrehoused: {14: 0.203, 20: 0.254, 24: 0.305, 28: 0.305, 35: 0.305, 55: 0.559, 85: 0.914, 100: 0.66, 135: 1.118, 200: 2.286}, k_canonfdwhitepointoptic: {20: 0.203, 24: 0.33, 35: 0.305, 55: 0.559, 85: 0.864, 100: 0.914}, k_canonfdzerooptikrehous: {20: 0.254, 24: 0.305, 28: 0.305, 35: 0.305, 55: 0.356, 85: 0.889, 100: 0.711, 135: 1.219}, k_canonfdssctlsrehoused: {18: 0.279, 20: 0.254, 24: 0.305, 28: 0.305, 35: 0.305, 55: 0.61, 85: 0.914, 100: 0.66, 135: 1.118}, k_canonrangefindertlsreh: {19: 0.203, 25: 0.203, 28: 0.203, 35: 0.305, 40: 0.279, 50: 0.406, 58: 0.483, 85: 0.66, 100: 0.66, 135: 1.067}, k_canontypesk: {20: 0.203, 25: 0.229, 28: 0.254, 35: 0.305, 40: 0.356, 45: 0.254, 50: 0.305, 60: 0.356, 85: 0.508, 100: 0.686, 135: 1.092}, k_cookesp3: {25: 0.254, 32: 0.33, 50: 0.508, 75: 0.914, 100: 0.914}, k_dalsa4kleicar: {180: 1.372, 200: 2.438}, k_dzofilmarlesvistavisio: {25: 0.356, 35: 0.356, 50: 0.483, 75: 0.762, 100: 0.889}, k_dzofilmgnosismacro: {24: 0.155, 32: 0.168, 65: 0.238, 90: 0.259}, k_dzofilmvespidretro: {16: 0.254, 25: 0.305, 35: 0.305, 50: 0.457, 75: 0.61, 100: 0.711, 125: 0.787}, k_geckocamgenesisg35vint: {14.5: 0.279, 16: 0.279, 20: 0.203, 25: 0.254, 35: 0.305, 50: 0.432, 85: 1.118, 100: 0.305, 135: 0.762}, k_geckocamgenesisg65vint: {24: 0.432, 32: 0.432, 40: 0.432, 50: 0.787, 60: 0.686, 80: 0.838, 110: 1.168, 145: 1.88}, k_iberaptormacros: {60: 0.19, 100: 0.312, 150: 0.381, 180: 0.47}, k_ironglassblueflare: {28: 0.203, 37: 0.61, 58: 0.483, 85: 0.737, 135: 1.219}, k_ironglassgoldflare: {28: 0.203, 37: 0.61, 58: 0.483, 85: 0.813, 135: 1.219}, k_ironglassorangeflare: {37: 0.61, 58: 0.483, 85: 0.813, 135: 1.219}, k_laowazerod: {12: 0.178}, k_leicamsummiluxnoctilux: {24: 0.356, 50: 0.432, 75: 0.457}, k_leicargloptics: {15: 0.152, 19: 0.279, 28: 0.229, 35: 0.61, 50: 0.508, 80: 0.686, 100: 0.457, 135: 1.524}, k_leicartlscinescope: {19: 0.229, 24: 0.254, 28: 0.229, 35: 0.508, 50: 0.432, 60: 0.279, 80: 0.559, 100: 0.432, 135: 1.016}, k_leitzhugo: {18: 0.229, 21: 0.305, 24: 0.305, 28: 0.356, 35: 0.356, 50: 0.508, 66: 0.61, 75: 0.762, 90: 0.864, 135: 0.991}, k_leitzm08: {21: 0.762, 24: 0.762, 28: 0.762, 35: 0.762, 50: 1.016, 75: 0.711, 90: 1.016}, k_leitzprime: {18: 0.356, 21: 0.559, 25: 0.559, 29: 0.356, 35: 0.457, 40: 0.356, 50: 0.483, 65: 0.66, 75: 0.762, 100: 1.194, 135: 1.194, 180: 1.499}, k_leitzthalias: {24: 0.198, 30: 0.508, 35: 0.559, 45: 0.61, 55: 0.297, 70: 0.508, 90: 0.914, 100: 0.711, 120: 0.572, 180: 1.524}, k_masterbuiltanastigmat: {160: 1.397}, k_masterbuiltclassic: {18: 0.457, 25: 0.356, 35: 0.406, 40: 0.457, 50: 0.483, 65: 0.711, 85: 0.991, 105: 1.143, 135: 1.397}, k_masterbuiltportrait: {32: 0.406, 55: 0.483, 100: 1.143}, k_masterbuiltsoftflare: {18: 0.457, 25: 0.356, 28: 0.356, 35: 0.406, 40: 0.457, 50: 0.483, 65: 0.711, 85: 0.991, 105: 1.143, 135: 1.397}, k_masterbuiltsuperwidelf: {14.5: 0.254}, k_nikkortelephoto: {200: 2.743, 300: 3.962, 400: 4.572, 600: 7.62, 800: 7.62}, k_nikonzerooptik: {15: 0.305, 20: 0.254, 24: 0.305, 28: 0.305, 35: 0.305, 50: 0.279, 58: 0.33, 85: 0.559, 135: 1.219}, k_nikonnikkoraiswhitepoi: {20: 0.229, 24: 0.33, 35: 0.305, 58: 0.432, 85: 0.686, 105: 0.914}, k_olympuszerooptik: {21: 0.203, 24: 0.254, 28: 0.305, 35: 0.229, 40: 0.279, 50: 0.279, 60: 0.356, 85: 0.889, 100: 0.711, 135: 0.889, 180: 1.473}, k_tokinaatxmacro: {100: 0.3}, k_tokinavistaone: {18: 0.45, 25: 0.351, 35: 0.406, 50: 0.483, 85: 0.953, 105: 1.143, 135: 1.397}, k_tribe7blackwing7: {17: 0.221, 20.7: 0.191, 23.7: 0.356, 27: 0.343, 37: 0.47, 47: 0.47, 57: 0.457, 77: 0.66, 107: 0.711, 137: 0.94}, k_zeisssupremeradiance: {18: 0.356, 21: 0.356, 25: 0.254, 29: 0.33, 35: 0.33, 40: 0.432, 50: 0.457, 65: 0.61, 85: 0.838, 100: 1.143, 135: 1.372}, k_6mmnikkorfisheyet28: {6: 0.279}, k_8mmnikkorfisheyet28: {8: 0.305}, k_8mmnikkorfisheyet32: {8: 0.305}, k_optexexcellenceprobet5: {10: 0.889, 14: 0.889, 20: 0.889, 28: 0.94}, k_canontelephotos: {200: 3.048, 300: 3.048, 400: 3.734, 500: 4.648, 800: 13.716}, k_clairmont1000mmtelepho: {1000: 18.288}, k_leitztelephoto: {280: 1.829, 400: 3.708, 560: 3.937, 800: 3.912}, pv_panavisionprimo65: {21: 0.457, 27: 0.381, 30: 0.381, 35: 0.381, 45: 0.438, 50: 0.457, 65: 0.483, 80: 0.711, 100: 0.991, 125: 1.168, 170: 1.219, 225: 1.499}, pv_panavisioncseriesanamo: {35: 1.219, 40: 0.762, 50: 0.762, 60: 0.5, 75: 1.372, 100: 1.372, 150: 1.524, 180: 2.134}, pv_panavisioneseriesanamo: {28: 1.219, 35: 1.067, 40: 1.219, 50: 1.219, 75: 1.524, 100: 1.524, 135: 1.143, 180: 1.372}, pv_panavisiongseriesanamo: {25: 0.762, 30: 0.762, 35: 0.914, 40: 0.914, 50: 0.914, 60: 0.914, 75: 0.914, 100: 0.914}, pv_panavisionhseries: {18: 0.61, 20: 0.94, 24: 0.61, 28: 0.61, 29: 0.61, 32: 0.61, 35: 0.61, 40: 0.61, 50: 0.61, 55: 0.762, 65: 0.61, 75: 0.838, 85: 0.762, 135: 1.067, 150: 1.524}, pv_panavisionmacroanamorp: {55: 0.254, 90: 0.432, 150: 0.432, 200: 0.457, 250: 0.737}, pv_panavisionarray: {20: 0.203, 24: 0.254, 35: 0.305}, pv_panavisionpanaspeed: {17: 0.432, 21: 0.356, 24: 0.356, 29: 0.381, 35: 0.406, 40: 0.406, 50: 0.483, 65: 0.61, 80: 0.94, 100: 1.067, 135: 1.219, 180: 1.067}, pv_panavisionmacro: {50: 0.229, 100: 0.457, 200: 0.686}, pv_panavisionflare: {14: 0.61, 20: 0.762, 24: 0.686, 28: 0.61, 35: 0.508, 40: 0.61, 50: 0.686, 75: 0.61, 100: 1.219, 125: 1.067}, pv_panavisiontseriesanamo: {28: 0.61, 35: 0.61, 40: 0.457, 50: 0.61, 60: 0.457, 75: 0.61, 100: 0.61, 135: 0.838, 150: 1.067, 180: 1.067}, pv_panavisionultrapanatar: {35: 0.61, 40: 0.61, 50: 0.61, 65: 0.61, 85: 0.914, 100: 0.762, 135: 1.067, 180: 0.991}, pv_panavisionva: {14: 0.203, 21: 0.305, 24: 0.305, 28: 0.305, 35: 0.305, 40: 0.406, 50: 0.457, 65: 0.61, 80: 0.914, 100: 0.914, 135: 0.991}};
   for (const [id, mod] of Object.entries(CF)) LENS_DATA[id] = { mod, src: S[KITS.find(k => k.id === id).src] };
-  const ZCF = {k_angnieux781: 0.61, k_angnieux9557: 0.61, k_angnieux115138: 1.524, k_canon6666: 0.61, k_canon763: 0.61, k_canon864: 0.61, k_canon106180: 1.016, k_canon11165: 0.991, k_cooke18100varota: 0.711, k_cooke20100varota: 0.711, k_cooke2060varopa: 0.711, k_cooke25250cineva: 1.676, k_cooke25250cineta: 1.676, k_zeiss11110: 1.524, k_angnieuxuncoat2876: 0.61, k_angnieuxuncoat25250: 1.829, k_angnieux25250vintag: 1.829, k_canonfd50300: 1.829, k_canonk35macro25120: 1.219, k_angnieux6x33198: 0.94, k_angnieuxoptimo26320: 1.245, k_angnieuxoptimo1540: 0.61, k_angnieuxoptimo1642: 0.61, k_angnieuxoptimo1780: 0.61, k_angnieuxoptimo45120: 0.94, k_angnieuxoptimo19594: 0.622, k_angnieuxoptimo28340: 1.232, k_angnieuxoptimo29351: 1.245, k_angnieuxtypeez2260: 0.61, k_angnieuxtypeez45135: 0.61, k_arriultrawide9518: 0.533, k_arrifujinonalu15545: 0.61, k_arrifujinonalu1880: 0.711, k_arrifujinonalu3080: 0.61, k_arrifujinonalu45250: 1.219, k_canoncenturyco1735: 0.406, k_canoncenturyco2870: 0.914, k_canoncenturyco150600: 3.048, k_canoncineservo501000: 3.505, k_canoncinema30300: 1.524, k_canonfd3x35105: 0.838, k_duclostokina1116: 0.305, k_fujinoncabrio20120: 1.118, k_fujinoncabrio85300: 1.219, k_fujinoncabrio25300: 1.219, k_fujinonduvosup14100: 0.279, k_fujinonduvosup24300: 1.219, k_fujinonpremier14545: 0.711, k_fujinonpremier1885: 0.838, k_fujinonpremier24180: 1.245, k_fujinonpremier75400: 2.057, k_laowaproteus2x4585: 0.889, k_zeisscompact1530: 0.533, k_zeisscompact2880: 0.838, k_zeisscompact70200: 1.524, k_angnieuxanamor3072: 0.66, k_angnieuxanamor42420: 1.245, k_angnieuxanamor44440: 1.245, k_angnieuxanamor56152: 0.635, k_angnieuxconver50500hr: 1.702, k_angnieuxconver48580optimo: 1.219, k_arrianamorphic1936: 0.61, k_cookeanamorphi35140: 1.219, k_hawkvplusanamo4590: 0.762, k_hawkvplusanamo80180: 1.067, k_pstechniktechn3570: 1.829, k_scorpioanamorp138405: 1.524, k_phnixancientop2870: 0.533, k_voigtlanderzoo3682: 0.838, k_laowat29fffish815: 0.16, k_dzofilmxtractp1828: 0.483, k_laowaprobe1524: 0.005, k_laowaprobe1535: 0.005, pv_panavisionanam3785: 0.838, pv_panavisionanam4080: 0.991, pv_panavisionanam42425: 1.219, pv_panavisionanam48550: 1.245, pv_panavisionanam70200: 1.753, pv_panavisionanam270840: 2.616, pv_panavisionlarg1530: 0.533, pv_panavisionlarg2036: 0.279, pv_panavisionlarg2880: 0.838, pv_panavisionlarg70185: 1.524, pv_panavisionlarg150600: 3.048, pv_panavisionlarg200400: 1.981};
+  const ZCF = {k_angnieux781: 0.61, k_angnieux9557: 0.61, k_angnieux115138: 1.524, k_canon6666: 0.61, k_canon763: 0.61, k_canon864: 0.61, k_canon106180: 1.016, k_canon11165: 0.991, k_cooke18100varota: 0.711, k_cooke20100varota: 0.711, k_cooke2060varopa: 0.711, k_cooke25250cineva: 1.676, k_cooke25250cineta: 1.676, k_zeiss11110: 1.524, k_angnieuxuncoat2876: 0.61, k_angnieuxuncoat25250: 1.829, k_angnieux25250vintag: 1.829, k_canonfd50300: 1.829, k_canonk35macro25120: 1.219, k_angnieux6x33198: 0.94, k_angnieuxoptimo26320: 1.245, k_angnieuxoptimo1540: 0.61, k_angnieuxoptimo1642: 0.61, k_angnieuxoptimo1780: 0.61, k_angnieuxoptimo45120: 0.94, k_angnieuxoptimo19594: 0.622, k_angnieuxoptimo28340: 1.232, k_angnieuxoptimo29351: 1.245, k_angnieuxtypeez2260: 0.61, k_angnieuxtypeez45135: 0.61, k_arriultrawide9518: 0.533, k_arrifujinonalu15545: 0.61, k_arrifujinonalu1880: 0.711, k_arrifujinonalu3080: 0.61, k_arrifujinonalu45250: 1.219, k_canoncenturyco1735: 0.406, k_canoncenturyco2870: 0.914, k_canoncenturyco150600: 3.048, k_canoncineservo501000: 3.505, k_canoncinema30300: 1.524, k_canonfd3x35105: 0.838, k_duclostokina1116: 0.305, k_fujinoncabrio20120: 1.118, k_fujinoncabrio85300: 1.219, k_fujinoncabrio25300: 1.219, k_fujinonduvosup14100: 0.279, k_fujinonduvosup24300: 1.219, k_fujinonpremier14545: 0.711, k_fujinonpremier1885: 0.838, k_fujinonpremier24180: 1.245, k_fujinonpremier75400: 2.057, k_laowaproteus2x4585: 0.889, k_zeisscompact1530: 0.533, k_zeisscompact2880: 0.838, k_zeisscompact70200: 1.524, k_angnieuxanamor3072: 0.66, k_angnieuxanamor42420: 1.245, k_angnieuxanamor44440: 1.245, k_angnieuxanamor56152: 0.635, k_angnieuxconver50500hr: 1.702, k_angnieuxconver48580optimo: 1.219, k_arrianamorphic1936: 0.61, k_cookeanamorphi35140: 1.219, k_hawkvplusanamo4590: 0.762, k_hawkvplusanamo80180: 1.067, k_pstechniktechn3570: 1.829, k_scorpioanamorp138405: 1.524, k_phnixancientop2870: 0.533, k_voigtlanderzoo3682: 0.838, k_laowat29fffish815: 0.16, k_dzofilmxtractp1828: 0.483, k_laowaprobe1524: 0.039, k_laowaprobe1535: 0.05, pv_panavisionanam3785: 0.838, pv_panavisionanam4080: 0.991, pv_panavisionanam42425: 1.219, pv_panavisionanam48550: 1.245, pv_panavisionanam70200: 1.753, pv_panavisionanam270840: 2.616, pv_panavisionlarg1530: 0.533, pv_panavisionlarg2036: 0.279, pv_panavisionlarg2880: 0.838, pv_panavisionlarg70185: 1.524, pv_panavisionlarg150600: 3.048, pv_panavisionlarg200400: 1.981};
   for (const [id, m] of Object.entries(ZCF)) { KIT_MODZ[id] = m; KIT_MODZ_SRC[id] = S[KITS.find(k => k.id === id).src]; }
   // sets the app already had: the rental table fills in only where no maker table was read
   const OLD = {masterp: {12.0: 0.4, 14.0: 0.35, 16.0: 0.35, 18.0: 0.35, 21.0: 0.35, 25.0: 0.35, 27.0: 0.35, 32.0: 0.35, 35.0: 0.35, 40.0: 0.4, 50.0: 0.5, 65.0: 0.65, 75.0: 0.8, 100.0: 1.06, 135.0: 0.95, 150.0: 1.5}, s5: {18.0: 0.686, 25.0: 0.762, 32.0: 0.254, 40.0: 0.33, 50.0: 0.33, 75.0: 0.457, 100.0: 0.61}, s4: {40.0: 0.406, 300.0: 2.134, 180.0: 1.295, 150.0: 1.067, 135.0: 0.838, 100.0: 0.914, 75.0: 0.762, 65.0: 0.686, 50.0: 0.508, 12.0: 0.229, 35.0: 0.356, 32.0: 0.305, 27.0: 0.254, 25.0: 0.229, 21.0: 0.229, 18.0: 0.229, 16.0: 0.229, 14.0: 0.229}, summicron: {15.0: 0.305, 18.0: 0.305, 21.0: 0.305, 25.0: 0.305, 29.0: 0.305, 35.0: 0.356, 40.0: 0.457, 50.0: 0.61, 75.0: 0.914, 100.0: 1.016, 135.0: 1.524}, summilux: {16.0: 0.356, 18.0: 0.457, 21.0: 0.381, 25.0: 0.381, 29.0: 0.457, 35.0: 0.457, 40.0: 0.457, 50.0: 0.61, 65.0: 0.457, 75.0: 0.762, 100.0: 0.991, 135.0: 1.397}, ultra: {8.0: 0.381, 10.0: 0.381, 12.0: 0.305, 14.0: 0.229, 16.0: 0.305, 20.0: 0.305, 24.0: 0.305, 28.0: 0.305, 32.0: 0.381, 40.0: 0.381, 50.0: 0.61, 65.0: 0.686, 85.0: 0.914, 100.0: 0.991, 135.0: 1.524, 180.0: 2.591}, k35: {18.0: 0.305, 24.0: 0.305, 35.0: 0.305, 55.0: 0.559, 85.0: 0.838}, master: {28.0: 0.686, 35.0: 0.762, 40.0: 0.762, 50.0: 0.762, 60.0: 0.914, 75.0: 0.914, 100.0: 0.991, 135.0: 1.219, 180.0: 1.524}, orion: {21.0: 0.457, 25.0: 0.457, 28.0: 0.457, 32.0: 0.533, 40.0: 0.61, 50.0: 0.61, 65.0: 0.838, 80.0: 0.914, 100.0: 1.067}, cookeana: {25.0: 0.914, 32.0: 0.838, 40.0: 0.838, 50.0: 0.838, 65.0: 0.457, 75.0: 0.991, 100.0: 1.143, 135.0: 1.524, 180.0: 1.981, 300.0: 3.048}, pavo: {28.0: 0.406, 32.0: 0.406, 40.0: 0.457, 55.0: 0.61, 65.0: 0.356, 75.0: 0.838, 100.0: 0.94, 135.0: 0.991, 180.0: 1.041}, sig: {12.0: 0.356, 15.0: 0.356, 18.0: 0.356, 21.0: 0.356, 25.0: 0.356, 29.0: 0.356, 35.0: 0.356, 40.0: 0.356, 47.0: 0.457, 58.0: 0.457, 75.0: 0.66, 95.0: 0.838, 125.0: 1.016, 150.0: 1.524, 200.0: 1.829, 280.0: 2.515}, s7: {18.0: 0.406, 21.0: 0.356, 25.0: 0.356, 32.0: 0.356, 40.0: 0.457, 50.0: 0.508, 60.0: 0.056, 75.0: 0.483, 90.0: 0.114, 100.0: 0.762, 135.0: 0.991, 150.0: 0.173}, s8: {18.0: 0.61, 21.0: 0.61, 25.0: 0.559, 27.0: 0.61, 32.0: 0.686, 35.0: 0.686, 40.0: 0.686, 50.0: 0.686, 65.0: 0.762, 75.0: 0.838, 100.0: 0.838, 135.0: 1.219}, vespid: {12.0: 0.203, 16.0: 0.254, 21.0: 0.279, 25.0: 0.305, 35.0: 0.305, 40.0: 0.305, 50.0: 0.457, 75.0: 0.61, 100.0: 0.711, 125.0: 0.787}, sigma: {14.0: 0.279, 20.0: 0.279, 24.0: 0.254, 28.0: 0.305, 35.0: 0.305, 40.0: 0.406, 50.0: 0.406, 65.0: 0.66, 85.0: 0.864, 105.0: 1.016, 135.0: 0.889}, supreme: {15.0: 0.356, 18.0: 0.356, 21.0: 0.348, 25.0: 0.254, 29.0: 0.33, 35.0: 0.33, 40.0: 0.406, 50.0: 0.457, 65.0: 0.61, 85.0: 0.838, 100.0: 1.143, 135.0: 0.787, 150.0: 1.499, 200.0: 2.012}, primo: {10.0: 0.61, 14.5: 0.61, 17.5: 0.61, 21.0: 0.61, 27.0: 0.61, 35.0: 0.61, 40.0: 0.61, 50.0: 0.61, 65.0: 0.61, 75.0: 0.914, 85.0: 0.61, 100.0: 0.914, 125.0: 0.66, 150.0: 1.543}}, OLDSRC = {masterp: "Panavision", s5: "Panavision", s4: "Keslow Camera", summicron: "Keslow Camera", summilux: "Keslow Camera", ultra: "Keslow Camera", k35: "Keslow Camera", master: "Keslow Camera", orion: "Keslow Camera", cookeana: "Keslow Camera", pavo: "Keslow Camera", sig: "Keslow Camera", s7: "Keslow Camera", s8: "Keslow Camera", vespid: "Keslow Camera", sigma: "Keslow Camera", supreme: "Keslow Camera", primo: "Panavision"};
-  for (const [id, mod] of Object.entries(OLD)) if (!LENS_DATA[id] && Object.keys(mod).length) LENS_DATA[id] = { mod, src: S[OLDSRC[id]] }; }
+  for (const [id, all] of Object.entries(OLD)) { if (LENS_DATA[id]) continue; const F = KITS.find(k => k.id === id).f, mod = Object.fromEntries(Object.entries(all).filter(([f]) => F.includes(+f))); // the house's macro lenses are another set
+    if (Object.keys(mod).length) LENS_DATA[id] = { mod, src: S[OLDSRC[id]] }; }
+  // macro and probe lenses: the maker gives the distance from the lens front (front, m) and the largest magnification (mag). The focus ring
+  // runs down to the object distance of that magnification, u = f(1 + 1/m), so the closest frame shows the size the maker states
+  const nearAt = (f, m) => +(f * (1 + 1 / m) / 1000).toFixed(3), FRONT = { gecko: [2, { 24: 0.02 }, 'Laowa 24mm f/14 2X Macro Probe'], k_laowapro2be: [2, { 24: 0.004 }, 'Laowa Pro2be 24mm T8 2X'], k_cookeffmacro: [1, { 60: 0.046, 90: 0.092, 150: 0.162 }, 'Cooke Macro/i FF'] };
+  for (const [id, [mag, front, src]] of Object.entries(FRONT)) LENS_DATA[id] = { mod: Object.fromEntries(Object.keys(front).map(f => [f, nearAt(+f, mag)])), front, mag, src: `${src} 사양 (렌즈 앞면 기준)` };
+  LENS_DATA.k_laowaprobe1524 = { mod: {}, front: { z: 0.005 }, mag: 1.6 }; LENS_DATA.k_laowaprobe1535 = { mod: {}, front: { z: 0.005 }, mag: 2.3 }; }
  { const raw = k => (LENS_BRANDS_RE.find(([r]) => r.test(k.name)) || [0, k.name.split(/[ -]/)[0]])[1];
   const n = {}; KITS.forEach(k => n[raw(k)] = (n[raw(k)] || 0) + 1); KITS.forEach(k => { const b = raw(k); LENS_BRAND[k.id] = n[b] > 1 || b === '일반' ? b : '기타'; }); }
 function lensInfo(k) { if (k.id === 'free') return { facts: ['렌즈 세트 없이 초점거리를 자유롭게 고릅니다'] };
@@ -524,8 +529,9 @@ function lensInfo(k) { if (k.id === 'free') return { facts: ['렌즈 세트 없�
   fs.push(k.type === 'zoom' ? `${k.range[0]}–${k.range[1]}mm 줌` : k.f.length > 1 ? `단렌즈 ${k.f.length}개 (${k.f[0]}–${k.f[k.f.length - 1]}mm)` : `${k.f[0]}mm 단렌즈`);
   fs.push(`최대 개방 ${stopTxt(k.T.d, k)}`);
   fs.push(k.sq ? `아나모픽 ${k.sq}x 스퀴즈` : '구면');
-  const mod = k.type === 'zoom' ? KIT_MODZ[k.id] : LENS_DATA[k.id] && Math.min(...Object.values(LENS_DATA[k.id].mod));
-  if (mod) fs.push(`최소 초점거리 ${fmtM(mod)}${k.type === 'zoom' ? '' : ' (세트 중 가장 가까운 렌즈)'}`);
+  const D = LENS_DATA[k.id], mod = k.type === 'zoom' ? KIT_MODZ[k.id] : D && Math.min(...Object.values(D.mod));
+  if (D && D.front) fs.push(`렌즈 앞 ${Math.round(Math.min(...Object.values(D.front)) * 1000)}mm까지 초점 · 최대 배율 ${D.mag}:1`);
+  else if (mod) fs.push(`최소 초점거리 ${fmtM(mod)}${k.type === 'zoom' ? '' : ' (세트 중 가장 가까운 렌즈)'}`);
   LENS_KIND.forEach(([r, t]) => { if (r.test(n)) fs.push(t); });
   if (k.stop === 'f') fs.push('사진 렌즈 (f값 표기)');
   return { facts: fs }; }
@@ -533,7 +539,7 @@ const LENS_BRANDS = [...new Set(KITS.map(lensBrandOf))].sort((a, b) => (a === '�
 function kitMOD(k, f) { if (k.id === 'free') return 0; const d = LENS_DATA[k.id]; if (d && d.mod[f]) return d.mod[f]; if (KIT_MODZ[k.id]) return KIT_MODZ[k.id]; const m = KIT_MAG[k.id] ?? 0.1; return Math.max(0.15, f * (2 + m + 1 / m) / 1000); }
 // what the app knows about one lens, and how sure it is
 function lensSpec(k, f) { const d = LENS_DATA[k.id], cat = !!(d && d.mod[f]);
-  return { f, mod: kitMOD(k, f) || 0.3, throw: d && d.throw || DEF_THROW, throwKnown: !!(d && d.throw), modKnown: cat || !!KIT_MODZ[k.id], breath: d && d.breath || 'unit', src: cat ? d.src : KIT_MODZ[k.id] ? KIT_MODZ_SRC[k.id] || '제조사 공칭 최소 초점거리' : '추정치 (같은 계열의 전형적인 최대 배율로 계산)' }; }
+  return { f, mod: kitMOD(k, f) || 0.3, front: d && d.front && (d.front[f] ?? d.front.z), throw: d && d.throw || DEF_THROW, throwKnown: !!(d && d.throw), modKnown: cat || !!KIT_MODZ[k.id], breath: d && d.breath || 'unit', src: cat ? d.src : KIT_MODZ[k.id] ? KIT_MODZ_SRC[k.id] || '제조사 공칭 최소 초점거리' : '추정치 (같은 계열의 전형적인 최대 배율로 계산)' }; }
 // snap a focal length to what the kit can actually do
 function kitF(f, k = KIT()) {
   if (k.type === 'prime') return k.f.reduce((b, x) => Math.abs(Math.log(x / f)) < Math.abs(Math.log(b / f)) ? x : b, k.f[0]);
@@ -721,7 +727,7 @@ function monitorView(s, W, H) {
 function bodyInFrame(s, k, o = optics(s)) {
   const sb = s[k], sk = skeleton(k, sb), J = sk.J, f = sb.face * DEG, B = shotBasis(s), R = { x: Math.cos(f), z: -Math.sin(f) }, F = { x: Math.sin(f), z: Math.cos(f) };
   const W = p => ({ x: sb.x + R.x * p[0] + F.x * p[2], y: p[1], z: sb.z + R.z * p[0] + F.z * p[2] });
-  const foot = sk.dog ? [0, 0, 0] : [(J.anL[0] + J.anR[0]) / 2, 0, (J.anL[2] + J.anR[2]) / 2], top = [J.hd[0], sk.top, J.hd[2]];
+  const foot = sk.dog ? [0, sk.y || 0, 0] : [(J.anL[0] + J.anR[0]) / 2, sk.y || 0, (J.anL[2] + J.anR[2]) / 2], top = [J.hd[0], sk.top, J.hd[2]];
   const lo = sb.pose === 'lie' && J.anL ? [(J.anL[0] + J.anR[0]) / 2, (J.anL[1] + J.anR[1]) / 2, (J.anL[2] + J.anR[2]) / 2] : foot;
   let t0 = null, t1 = null, y0 = null, y1 = null; const N = 48;
   for (let i = 0; i <= N; i++) { const t = i / N, p = W(lo.map((v, a) => v + (top[a] - v) * t)), d = sub3(p, B.P), z = dot(d, B.f); if (z < 0.05) continue;
@@ -749,62 +755,69 @@ function autoAngle(s, k = afKey(s)) {
 /* ---------- shot size / angle by a press: the camera is placed for the person in focus so that the automatic reading gives exactly the
    size and angle pressed. The camera stays on its side of the person; the distance is found by scanning, and the middle of the range
    that reads right is used (the most robust spot). The lens never changes. ---------- */
-function shotPlace(want = {}) { const s = cur(), k = afKey(s), sb = s[k], o = optics(s), eye = headY(s, sb), commit = () => { if (want.commit !== false) changed(true); };
+function shotPlace(want = {}) { const s = cur(), k = afKey(s), sb = s[k], o = optics(s), eye = headY(s, sb), fy = footY(sb), commit = () => { if (want.commit !== false) changed(true); };
   if (want.dutch !== undefined) { s.cam.roll = want.dutch ? 10 : 0; commit(); return true; }
   const size = want.size || autoSize(s, o, k) || 'MS', ang = want.angle || autoAngle(s, k).k, roll = s.cam.roll;
   let dx = s.cam.x - sb.x, dz = s.cam.z - sb.z, L = Math.hypot(dx, dz); if (L < 0.05) { const f = sb.face * DEG; dx = Math.sin(f); dz = Math.cos(f); L = 1; } dx /= L; dz /= L;
-  const T = { x: sb.x, y: Math.max(0.1, eye * SIZE_AIM[size]), z: sb.z }, keep = { ...s.cam }, aim0 = SIZE_AIM[size];
+  const aimY = k => fy + Math.max(0.1, (eye - fy) * k), T = { x: sb.x, y: aimY(SIZE_AIM[size]), z: sb.z }, keep = { ...s.cam }, aim0 = SIZE_AIM[size];
   const place = (d, a, phiDeg) => { const phi = phiDeg * DEG, y = a === 'EYE' ? Math.max(0.12, eye - 0.05) : Math.max(0.12, T.y + d * Math.sin(phi)), h = a === 'EYE' ? d : Math.max(0.05, d * Math.cos(phi));
     s.cam.x = +(T.x + dx * h).toFixed(3); s.cam.z = +(T.z + dz * h).toFixed(3); s.cam.y = +y.toFixed(3); const la = lookAngles(s.cam, T); s.cam.pan = +la.pan.toFixed(2); s.cam.tilt = +la.tilt.toFixed(2); s.cam.roll = roll; };
   const ds = []; for (let d = 0.25; d < 150; d *= 1.035) ds.push(d);
-  // a size only counts with the head whole in the picture and the eyes in its upper half (ECU: the eyes in the picture), and inside the room
-  const room = roomInfo(), E = { x: sb.x, y: eye, z: sb.z };
+  // a size only counts with the head whole in the picture and the eyes in its upper half (ECU: the eyes in the picture), and inside the room; when the room is too
+  // small the camera may stand behind a wall taken out for the shot, as long as both edges of the frame still look into the set
+  const rm = roomInfo(), wild = !!rm && (want.wild || wildWalls(s.cam, rm).some(Boolean)), E = { x: sb.x, y: eye, z: sb.z }; let room = rm;
+  const intoSet = B => [-1, 1].every(e => { let t0 = 0, t1 = 1e9; for (const [p, v, a, b] of [[B.P.x, B.f.x + B.r.x * o.tanH * e, rm.x0, rm.x1], [B.P.z, B.f.z + B.r.z * o.tanH * e, rm.z0, rm.z1]]) {
+    if (Math.abs(v) < 1e-6) { if (p < a || p > b) return false; continue; } const u = (a - p) / v, w = (b - p) / v; t0 = Math.max(t0, Math.min(u, w)); t1 = Math.min(t1, Math.max(u, w)); } return t0 < t1; });
   const framed = () => { if (room && (s.cam.x < room.x0 + 0.2 || s.cam.x > room.x1 - 0.2 || s.cam.z < room.z0 + 0.2 || s.cam.z > room.z1 - 0.2)) return false;
     if (subjKeys(s).some(j => j !== k && Math.hypot(s.cam.x - s[j].x, s.cam.z - s[j].z) < 0.42 && s.cam.y < headY(s, s[j]) + 0.25)) return false; // never inside another person
     const B = shotBasis(s), q = sub3(E, B.P), z = dot(q, B.f); if (z <= 0.05) return false; const ey = 0.5 - dot(q, B.u) / z / o.tanV / 2, ex = 0.5 + dot(q, B.r) / z / o.tanH / 2;
-    if (ex < 0.05 || ex > 0.95) return false; if (size === 'ECU') return ey > 0.1 && ey < 0.9; const v = bodyInFrame(s, k, o); return !!v && v.t1 >= SIZE_RULES.crown && ey > 0.06 && ey < 0.52; };
+    if (ex < 0.05 || ex > 0.95 || (rm && !room && !intoSet(B))) return false; if (size === 'ECU') return ey > 0.1 && ey < 0.9; const v = bodyInFrame(s, k, o); return !!v && v.t1 >= SIZE_RULES.crown && ey > 0.06 && ey < 0.52; };
   // the run of distances that read right: a quarter of the way in from the near end keeps wide shots close to the set
   const pick = (a, phiDeg, test) => { let best = null, run = []; const flush = () => { if (run.length && (!best || run.length > best.length)) best = run.slice(); run = []; };
     ds.forEach(d => { place(d, a, phiDeg); if (test() && framed()) run.push(d); else flush(); }); flush(); return best && best[Math.floor((best.length - 1) * 0.25)]; };
   // the pressed angle at its usual steepness, then steeper / flatter; if no distance reads both, the size wins at eye level
   // looking down shows more below the aim point (and up, more above): the aim height is tried a little higher and lower too
-  for (const ph of ANG_PHI[ang]) for (const da of [0, 0.08, -0.08, 0.16, -0.16]) { T.y = Math.max(0.1, eye * Math.min(1.02, aim0 + da)); const d = pick(ang, ph, () => autoSize(s, o, k) === size && autoAngle(s, k).k === ang); if (d != null) { place(d, ang, ph); if (autoSize(s, o, k) === size && autoAngle(s, k).k === ang) { commit(); return true; } } }
-  T.y = Math.max(0.1, eye * aim0); const d = pick('EYE', 0, () => autoSize(s, o, k) === size);
-  if (d == null) { Object.assign(s.cam, keep); toast(room ? '방 안에서는 이 렌즈로 그 크기를 만들 수 없어요 · 렌즈를 바꿔 보세요' : sb.pose === 'lie' ? '누운 자세로는 그 크기를 만들 수 없어요' : '이 렌즈로는 그 크기를 만들 수 없어요'); return false; }
-  place(d, 'EYE', 0); if (want.angle || ang !== 'EYE') toast(`${SIZES[size].ko}에서는 ${SHOT_ANGLES.find(x => x[0] === ang)[1]} 앵글을 만들 수 없어 크기만 맞췄어요`);
+  const find = () => { for (const ph of ANG_PHI[ang]) for (const da of [0, 0.08, -0.08, 0.16, -0.16]) { T.y = aimY(Math.min(1.02, aim0 + da)); const d = pick(ang, ph, () => autoSize(s, o, k) === size && autoAngle(s, k).k === ang); if (d != null) { place(d, ang, ph); if (autoSize(s, o, k) === size && autoAngle(s, k).k === ang) return 'both'; } }
+    T.y = aimY(aim0); const d = pick('EYE', 0, () => autoSize(s, o, k) === size); if (d == null) return null; place(d, 'EYE', 0); return 'size'; };
+  let got = find(); if (!got && rm) { room = null; got = find();
+    if (got && !wild) { Object.assign(s.cam, keep); toast('방이 좁아 이 렌즈로는 그 크기가 안 나와요', { label: '벽 떼고 찍기', action: () => { syncHud.told = true; shotPlace({ ...want, wild: true }); syncShotPick(); } }); return false; } }
+  if (!got) { Object.assign(s.cam, keep); toast(sb.pose === 'lie' ? '누운 자세로는 그 크기를 만들 수 없어요' : rm ? '방이 좁아 이 렌즈로는 그 크기가 안 나와요 · 더 넓은 렌즈로 바꿔 보세요' : '이 렌즈로는 그 크기를 만들 수 없어요'); return false; }
+  if (want.commit !== false) camFollow(); if (got === 'both') { commit(); return true; }
+  if (want.angle || ang !== 'EYE') toast(`${SIZES[size].ko}에서는 ${SHOT_ANGLES.find(x => x[0] === ang)[1]} 앵글을 만들 수 없어 크기만 맞췄어요`);
   commit(); return false; }
 var spMore = false; // 프로: the rare angles (버즈아이 · 웜즈아이 · 더치) wait behind ⋯
 function shotPickHtml(pro) { const sizes = SIZE_ORDER; // every size in both modes (user: 간편 모드에도 익스트림 와이드)
-  const photo = `<button type="button" data-sphoto><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>사진으로 구도</button><button type="button" data-sref aria-pressed="false" hidden>사진 겹치기</button>`;
-  if (pro) { // 프로: short names in two rows; the full name is the tooltip and the spoken name
-    const rare = ['BIRD', 'WORM'], ang = ([k, n]) => k === 'EYE' ? `<button type="button" data-sangle="${k}" aria-pressed="false" title="${n}" aria-label="${n}">아이</button>` : `<button type="button" data-sangle="${k}" aria-pressed="false">${n}</button>`;
-    return `<div class="shotpick compact" role="group" aria-label="샷 크기와 앵글"><div class="sprow spsize" data-radio="[data-ssize]" aria-label="샷 크기">${sizes.map(k => `<button type="button" data-ssize="${k}" aria-pressed="false" title="${SIZES[k].ko}" aria-label="${k} ${SIZES[k].ko}"><b>${k}</b></button>`).join('')}</div>
-    <div class="sprow" role="group" aria-label="앵글">${SHOT_ANGLES.filter(([k]) => !rare.includes(k)).map(ang).join('')}<button type="button" class="spmore" data-smore aria-expanded="false" title="다른 앵글" aria-label="다른 앵글: 버즈아이 · 웜즈아이 · 더치">⋯</button>${photo}</div>
-    <div class="sprow sprare" role="group" aria-label="다른 앵글" hidden>${SHOT_ANGLES.filter(([k]) => rare.includes(k)).map(ang).join('')}<button type="button" data-sdutch aria-pressed="false">더치</button></div></div>`; }
-  return `<div class="shotpick" role="group" aria-label="샷 크기와 앵글"><div class="sprow" data-radio="[data-ssize]" aria-label="샷 크기">${sizes.map(k => `<button type="button" data-ssize="${k}" aria-pressed="false" title="${SIZES[k].ko}"><b>${k}</b>${SIZES[k].ko}</button>`).join('')}</div>
-    <div class="sprow" data-radio="[data-sangle]" aria-label="앵글">${SHOT_ANGLES.map(([k, n]) => `<button type="button" data-sangle="${k}" aria-pressed="false">${n}</button>`).join('')}<button type="button" data-sdutch aria-pressed="false">더치</button></div>
-    <div class="sprow">${photo}</div></div>`; }
+  const row = (name, sel, btns, cls = '') => `<div class="sprow ${cls}"${cls === 'sprare' ? ' hidden' : ''}><span class="spname" aria-hidden="true">${name}</span>${cls === 'spsize' ? '<b class="spval" aria-hidden="true"></b>' : ''}<div class="spscale" ${sel ? `data-radio="${sel}"` : 'role="group"'} aria-label="${cls === 'sprare' ? '다른 앵글' : name}">${btns}</div>${cls === 'spsize' ? '<span class="spends" aria-hidden="true"><i>멀리</i><i>가까이</i></span>' : ''}</div>`;
+  const size = k => `<button type="button" data-ssize="${k}" aria-pressed="false" title="${SIZES[k].ko}" aria-label="${pro ? k + ' ' : ''}${SIZES[k].ko}">${pro ? k : SIZES[k].ko}</button>`, ang = ([k, n]) => `<button type="button" data-sangle="${k}" aria-pressed="false" title="${n}" aria-label="${n}">${n.replace(/ 레벨$/, '')}</button>`;
+  const dutch = '<button type="button" data-sdutch aria-pressed="false">더치</button>', rare = ['BIRD', 'WORM'];
+  const photo = `<div class="spphoto"><button type="button" class="btn sm" data-sphoto><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>사진으로 구도</button><button type="button" class="btn sm" data-sref aria-pressed="false" hidden>사진 겹치기</button></div>`;
+  // 프로: the sizes by their codes; the rare angles behind ⋯. 간편: every size by its name, every angle
+  return `<div class="shotpick${pro ? ' compact' : ''}" role="group" aria-label="샷 크기와 앵글">${row('샷 크기', '[data-ssize]', sizes.map(size).join(''), 'spsize')}
+    ${pro ? row('앵글', '', SHOT_ANGLES.filter(([k]) => !rare.includes(k)).map(ang).join('') + '<button type="button" class="spmore" data-smore aria-expanded="false" title="다른 앵글" aria-label="다른 앵글: 버즈아이 · 웜즈아이 · 더치">⋯</button>') + row('', '', SHOT_ANGLES.filter(([k]) => rare.includes(k)).map(ang).join('') + dutch, 'sprare')
+      : row('앵글', '[data-sangle]', SHOT_ANGLES.map(ang).join('') + dutch)}
+    ${photo}</div>`; }
 function syncShotPick() { const s = cur(); if (!s) return; let sz = null, an = null; try { sz = autoSize(s, optics(s)); an = autoAngle(s); } catch (e) {}
   syncQuick(s, sz, an);
-  document.querySelectorAll('[data-ssize]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ssize === sz));
+  document.querySelectorAll('[data-ssize]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ssize === sz)); document.querySelectorAll('.spval').forEach(b => b.textContent = sz ? SIZES[sz].ko : '');
   document.querySelectorAll('[data-sangle]').forEach(b => b.setAttribute('aria-pressed', !!an && b.dataset.sangle === an.k));
   document.querySelectorAll('[data-sdutch]').forEach(b => b.setAttribute('aria-pressed', !!an && an.dutch));
+  if (!mvRaf) document.querySelectorAll('.spscale').forEach(n => { const b = n.scrollWidth > n.clientWidth + 1 && n.querySelector('[aria-pressed="true"]'); if (!b) return; const x = b.offsetLeft - n.offsetLeft, on = x + '/' + n.clientWidth; if (n.dataset.at === on) return; n.dataset.at = on; n.scrollLeft = x + b.offsetWidth / 2 - n.clientWidth / 2; });
   document.querySelectorAll('.shotpick .sprare').forEach(r => { const act = !!r.querySelector('[aria-pressed="true"]'), m = r.closest('.shotpick').querySelector('[data-smore]'); r.hidden = !(spMore || act); // the shot's own angle always shows
     if (m) { m.setAttribute('aria-expanded', String(!r.hidden)); m.classList.toggle('on', act); } }); }
 
 /* the shot in one row under the camera picture: who (aims and focuses), how big, which lens, what angle. The right panel holds the
    same choices with more; this row is for making shot after shot without crossing the screen. Computers only. */
-const QB_F = [24, 35, 50, 85], QB_ANG = ['EYE', 'HIGH', 'LOW'], QB_SIZE = ['WS', 'FS', 'MLS', 'MS', 'MCU', 'CU']; // the usual few; the panel has every lens and angle
+const QB_F = [24, 35, 50, 85], QB_ANG = ['EYE', 'HIGH', 'LOW'], QB_SIZE = ['WS', 'FS', 'MLS', 'MS', 'MCU', 'CU'], QB_EASY = ['WS', 'FS', 'MLS', 'MS', 'CU']; // the usual few; the panel has every lens and angle. 간편: fewer, and in words
 function quickLenses() { const out = []; for (const f of QB_F) { const g = roundF(kitF(f)); if (!out.some(x => Math.abs(Math.log(x / g)) < 0.08)) out.push(g); } return out; }
 // the camera pane's title bar names the rig the shot is on; pressing it opens 장비 beside it (no trip to the far rail)
 function syncRigTag() { const b = document.querySelector('.vpopt [data-vrig]'); if (!b) return; let n = ''; try { const s = cur(), ev = shotRig(s); n = ev.r.name + (!s.rig || s.rig === 'auto' ? ' · 자동' : ''); } catch (e) {} const t = '장비 · ' + n; if (b.textContent !== t) b.textContent = t; b.setAttribute('aria-pressed', pane === 'rig'); }
-function syncQuick(s, sz, an) { syncRigTag(); const el = $('#quickBar'); if (!el) return; const show = !small() && !$('#vf').hidden && view === 'edit' && !(isPro() && pane === 'cam') /* 프로: the camera panel has the full picker, one at a time */; if (el.hidden === show) { el.hidden = !show; vsz = null; requestAnimationFrame(() => renderAll()); } if (!show) return;
-  const who = subjKeys(s), lens = quickLenses(), sig = who.join() + '|' + lens.join();
+function syncQuick(s, sz, an) { syncRigTag(); const el = $('#quickBar'); if (!el) return; const show = !small() && !$('#vf').hidden && view === 'edit' && pane !== 'cam'; /* the camera panel has the full picker, one at a time */ if (el.hidden === show) { el.hidden = !show; vsz = null; requestAnimationFrame(() => renderAll()); } if (!show) return;
+  const who = subjKeys(s), lens = quickLenses(), easy = !isPro(), sig = easy + '|' + who.join() + '|' + lens.join();
   if (el.dataset.sig !== sig) { el.dataset.sig = sig; vsz = null; const g = (n, h) => `<span class="qg" data-radio="button" aria-label="${n}">${h}</span>`;
     el.innerHTML = g('인물', who.map(k => `<button type="button" data-qaim="${k}" aria-pressed="false" title="${esc(castOf(k).name || k)} 바라보고 초점 맞추기">${k}</button>`).join(''))
-      + g('샷 크기', QB_SIZE.map(k => `<button type="button" data-qsize="${k}" aria-pressed="false" title="${SIZES[k].ko}">${k}</button>`).join(''))
+      + g('샷 크기', (easy ? QB_EASY : QB_SIZE).map(k => `<button type="button" data-qsize="${k}" aria-pressed="false"${easy ? '' : ` title="${SIZES[k].ko}"`}>${easy ? SIZES[k].ko : k}</button>`).join(''))
       + g('렌즈', lens.map(f => `<button type="button" data-qf="${f}" aria-pressed="false" title="${fmt(f, f < 10 ? 1 : 0)}mm">${fmt(f, f < 10 ? 1 : 0)}</button>`).join(''))
-      + g('앵글', SHOT_ANGLES.filter(([k]) => QB_ANG.includes(k)).map(([k, n]) => `<button type="button" data-qangle="${k}" aria-pressed="false" title="${n}">${n.replace('아이 레벨', '아이')}</button>`).join('')); }
+      + (easy ? '' : g('앵글', SHOT_ANGLES.filter(([k]) => QB_ANG.includes(k)).map(([k, n]) => `<button type="button" data-qangle="${k}" aria-pressed="false" title="${n}">${n.replace('아이 레벨', '아이')}</button>`).join(''))); }
   const ak = afKey(s); el.querySelectorAll('button').forEach(b => { const d = b.dataset;
     b.setAttribute('aria-pressed', d.qaim ? d.qaim === ak : d.qsize ? d.qsize === sz : d.qf ? Math.abs(+d.qf - s.f) < 0.05 : !!an && d.qangle === an.k); }); }
 function labOf(r, g, b) { const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }, R = lin(r), G = lin(g), Bb = lin(b);
@@ -850,14 +863,22 @@ function poseLimbs(J, P) {
   const pv = J.pv, lean = (P.lean || 0) * DEG, up = ['n0', 'n1', 'hd', 'shL', 'shR', 'ch', 'elL', 'elR', 'haL', 'haR'];
   const arm = {}; for (const sd of ['L', 'R']) arm[sd] = [v(J['sh' + sd], J['el' + sd]), v(J['el' + sd], J['ha' + sd])];
   for (const n of up) { const y = J[n][1] - pv[1], z = J[n][2] - pv[2]; J[n] = [J[n][0], pv[1] + y * Math.cos(lean) - z * Math.sin(lean), pv[2] + y * Math.sin(lean) + z * Math.cos(lean)]; }
-  for (const sd of ['L', 'R']) { const hi = J['hi' + sd], th = v(hi, J['kn' + sd]), sh = v(J['kn' + sd], J['an' + sd]), toe = J['to' + sd].map((x, i) => x - J['an' + sd][i]), [a, b] = P.legs[sd];
-    const d1 = dir(a), d2 = dir(a - b); J['kn' + sd] = [hi[0], hi[1] + d1[1] * th, hi[2] + d1[0] * th]; const kn = J['kn' + sd];
+  for (const sd of ['L', 'R']) { const hi = J['hi' + sd], th = v(hi, J['kn' + sd]), sh = v(J['kn' + sd], J['an' + sd]), toe = P.car ? [0, 0.02, 0.165] : P.heel ? [0, -0.05, -0.16] : J['to' + sd].map((x, i) => x - J['an' + sd][i]), [a, b0] = P.legs[sd];
+    const d1 = dir(a), b = P.foot === undefined ? b0 : a - Math.acos(clamp((P.hip + d1[1] * th - P.foot - 0.09) / sh, 0, 1)) / DEG, d2 = dir(a - b); // in a car the shins reach for its floor
+     J['kn' + sd] = [hi[0], hi[1] + d1[1] * th, hi[2] + d1[0] * th]; const kn = J['kn' + sd];
     J['an' + sd] = [hi[0], kn[1] + d2[1] * sh, kn[2] + d2[0] * sh]; J['to' + sd] = J['an' + sd].map((x, i) => x + toe[i]);
     const s0 = J['sh' + sd], [ua, eb, out] = P.arms[sd], sx = sd === 'L' ? -1 : 1, e1 = dir(ua + lean / DEG), e2 = dir(ua + eb + lean / DEG), [l1, l2] = arm[sd], o = Math.sin(out * DEG);
     J['el' + sd] = [s0[0] + sx * o * l1, s0[1] + e1[1] * l1 * Math.cos(out * DEG), s0[2] + e1[0] * l1]; const el = J['el' + sd];
     J['ha' + sd] = [el[0] + sx * o * l2 * 0.5, el[1] + e2[1] * l2, el[2] + e2[0] * l2]; }
-  // stand on the ground: the lowest ankle sits at ankle height
-  const dy = Math.min(J.anL[1], J.anR[1]) - 0.09; for (const n in J) J[n] = [J[n][0], J[n][1] - dy, J[n][2]];
+  // stand on the ground: the lowest ankle sits at ankle height; someone who sits has the hips at the height of the seat
+  const dy = P.hip !== undefined ? J.hiL[1] - P.hip : Math.min(J.anL[1], J.anR[1]) - 0.09; for (const n in J) J[n] = [J[n][0], J[n][1] - dy, J[n][2]];
+  // legs folded across each other: the knees out and low, the shins crossing in the middle, the left one in front; the hands rest over the knees
+  if (P.cross) for (const sd of ['L', 'R']) { const sx = sd === 'L' ? -1 : 1, hi = J['hi' + sd], th = v(hi, J['kn' + sd]), sh = v(J['kn' + sd], J['an' + sd]), kn = J['kn' + sd] = [hi[0] + sx * th * 0.62, hi[1] + 0.015, hi[2] + th * 0.78], dz = sd === 'L' ? 0.055 : -0.065, dy2 = kn[1] - 0.075;
+    J['an' + sd] = [kn[0] - sx * Math.sqrt(Math.max(0.01, sh * sh - dz * dz - dy2 * dy2)), 0.075, kn[2] + dz]; J['to' + sd] = [J['an' + sd][0] - sx * 0.13, 0.05, J['an' + sd][2] + 0.06]; }
+  // the hands go where they rest, the elbows hang down and a little out
+  if (P.hands) for (const sd of ['L', 'R']) { const sx = sd === 'L' ? -1 : 1, S = J['sh' + sd], kn = J['kn' + sd], hi = J['hi' + sd], [l1, l2] = arm[sd];
+    const T = P.hands === 'knees' ? [kn[0] * 0.94, kn[1] + 0.085, kn[2] - 0.05] : P.hands === 'wheel' ? [sx * 0.168, 0.815, 0.425] : hi.map((x, i) => x + (kn[i] - x) * 0.66 + [0, 0.1, 0][i]), t = T.map((x, i) => x - S[i]), q = Math.hypot(...t), u = t.map(x => x / q), D = Math.min(q, (l1 + l2) * 0.995), a = (l1 * l1 - l2 * l2 + D * D) / (2 * D);
+    const o = [sx * 0.45, -1, -0.25], k = o[0] * u[0] + o[1] * u[1] + o[2] * u[2], p = o.map((x, i) => x - k * u[i]), m = Math.sqrt(Math.max(0, l1 * l1 - a * a)) / Math.hypot(...p); J['el' + sd] = S.map((x, i) => x + u[i] * a + p[i] * m); J['ha' + sd] = S.map((x, i) => x + u[i] * D); }
 }
 function rigLimbs(J, rig, pose) {
   const v = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), lean = (POSES[pose] && POSES[pose].lean) || 0;
@@ -867,7 +888,7 @@ function rigLimbs(J, rig, pose) {
     const hi = J['hi' + sd], th = v(hi, J['kn' + sd]), sh = v(J['kn' + sd], J['an' + sd]), toe = J['to' + sd].map((x, i) => x - J['an' + sd][i]), sx = sd === 'L' ? -1 : 1;
     const d1 = limbDir(l[0], l[2], sx), d2 = limbDir(l[0] - l[1], l[2], sx);
     J['kn' + sd] = hi.map((x, i) => x + d1[i] * th); J['an' + sd] = J['kn' + sd].map((x, i) => x + d2[i] * sh); J['to' + sd] = J['an' + sd].map((x, i) => x + toe[i]); }
-  if (legs && pose !== 'sit' && pose !== 'lie') { const dy = Math.min(J.anL[1], J.anR[1]) - 0.09; for (const n in J) J[n] = [J[n][0], J[n][1] - dy, J[n][2]]; }
+  if (legs && pose !== 'sit' && pose !== 'lie' && !(POSES[pose] && POSES[pose].hip !== undefined)) { const dy = Math.min(J.anL[1], J.anR[1]) - 0.09; for (const n in J) J[n] = [J[n][0], J[n][1] - dy, J[n][2]]; }
   for (const sd of ['L', 'R']) { const a = rig['a' + sd]; if (!a) continue;
     const s0 = J['sh' + sd], l1 = v(s0, J['el' + sd]), l2 = v(J['el' + sd], J['ha' + sd]), sx = sd === 'L' ? -1 : 1, co = Math.cos(a[2] * DEG), so = Math.sin(a[2] * DEG);
     const d = t => { const r = (t + lean) * DEG; return [sx * Math.cos(r) * so, -Math.cos(r) * co, Math.sin(r)]; }, e1 = d(a[0]), e2 = d(a[0] + a[1]);
@@ -897,8 +918,11 @@ function castSlot(s, k) { const a = s.A, th = a.face * DEG;
   if (k === 'B') return { on: false, x: +(a.x + Math.sin(th) * 1.1).toFixed(2), z: +(a.z + Math.cos(th) * 1.1).toFixed(2), face: (a.face + 180) % 360 };
   const n = CAST_KEYS.indexOf(k) - 1, side = n % 2 ? -1 : 1, r = th + side * Math.PI / 2, d = 0.7 * Math.ceil(n / 2);
   return { on: false, x: +(a.x + Math.sin(r) * d).toFixed(2), z: +(a.z + Math.cos(r) * d).toFixed(2), face: a.face }; }
-function skeleton(k, sb) {
-  const c = castOf(k), rig = c.who !== 'dog' && rigOf(sb), key = JSON.stringify([c.who, c.age, c.size, c.height, sb.pose || 'stand', rig || 0]); let sk = skelCache.get(key); if (sk) return sk;
+// (someone standing on a platform: the same figure raised by its height, sk.y)
+function skeleton(k, sb) { const y = footY(sb), a = skelOf(k, sb); if (!y) return a; const m = a.up || (a.up = new Map()); let q = m.get(y); if (!q) { if (m.size > 40) m.clear();
+  m.set(y, q = { ...a, y, up: null, J: Object.fromEntries(Object.entries(a.J).map(([n, v]) => [n, [v[0], v[1] + y, v[2]]])), top: a.top + y, eye: a.eye + y }); } return q; }
+function skelOf(k, sb) {
+  const c = castOf(k), rig = c.who !== 'dog' && rigOf(sb), key = JSON.stringify([c.who, c.age, c.size, c.height, sb.pose || 'stand', rig || 0, sb.pose === 'sit' && sb.seat || 0]); let sk = skelCache.get(key); if (sk) return sk;
   if (skelCache.size > 600) skelCache.clear();
   const sit = sb.pose === 'sit';
   if (c.who === 'dog') { const sc = DOG_SC[c.size || 'm'], J0 = sit ? { ...DOG_J, ...DOG_SIT } : DOG_J, J = {};
@@ -910,41 +934,21 @@ function skeleton(k, sb) {
     for (const n in J0H) { const [x, y, z] = J0H[n], wx = /^(sh|el|ha)/.test(n) ? wsh : /^(hi|kn|an|to)/.test(n) ? whp : 1; J[n] = [x * wx, y * ky, z * ky]; }
     J.hd = [0, J.n1[1] + headR * 0.95, J.n1[2] + 0.005];
     if (age === 'senior') { J.hd[2] += 0.05; J.hd[1] -= 0.02; J.n1[2] += 0.03; J.n0[2] += 0.015; J.shL[2] += 0.02; J.shR[2] += 0.02; }
-    if (sit) { const seat = Math.min(0.46, 0.27 * H + 0.03), dy = J.hiL[1] - seat, thigh = J.hiL[1] - J.knL[1], shin = J.knL[1] - J.anL[1];
-      for (const n of ['n0', 'n1', 'hd', 'shL', 'shR', 'ch', 'pv', 'elL', 'elR', 'haL', 'haR', 'hiL', 'hiR']) J[n] = [J[n][0], J[n][1] - dy, J[n][2] - 0.04];
-      for (const sd of ['L', 'R']) { const h = J['hi' + sd]; J['kn' + sd] = [h[0], h[1] + 0.03, h[2] + thigh]; J['an' + sd] = [h[0], h[1] + 0.03 - shin, h[2] + thigh + 0.03];
-        J['to' + sd] = [h[0], J['an' + sd][1] - 0.05, J['an' + sd][2] + 0.17 * ky]; J['ha' + sd] = [h[0] * 1.5, h[1] + 0.1, h[2] + thigh * 0.62];
+    // seated: the thighs rest on the seat (their middle a thigh's half thickness above it), eyes 0.77 m over the seat; toes reach for the floor when the seat is high for the legs (a child's hang).
+    // On a low seat the knees come up; on a bar stool the thighs slope down and the feet rest on its ring
+    if (sit) { const seat = sb.seat || 0.46, dy = J.hiL[1] - seat, thigh = J.hiL[1] - J.knL[1], shin = J.knL[1] - J.anL[1];
+      for (const n of ['n0', 'n1', 'hd', 'shL', 'shR', 'ch', 'pv', 'elL', 'elR', 'haL', 'haR', 'hiL', 'hiR']) J[n] = [J[n][0], J[n][1] - dy + (/^(pv|hi)/.test(n) ? 0.06 : 0.03), J[n][2] - 0.04];
+      for (const sd of ['L', 'R']) { const h = J['hi' + sd], hang = h[1] - 0.015 - shin - 0.09, dn = hang > 0.12 ? thigh * 0.3 : Math.max(-thigh * 0.85, 0.015 + Math.min(0, hang)); J['kn' + sd] = [h[0], h[1] - dn, h[2] + Math.sqrt(thigh * thigh - dn * dn)]; const n = J['kn' + sd], b = hang > 0.12 ? -0.24 : 0.03 / shin; J['an' + sd] = [h[0], n[1] - shin * Math.sqrt(1 - b * b), n[2] + shin * b];
+        J['to' + sd] = [h[0], Math.max(0.035, J['an' + sd][1] - 0.09), J['an' + sd][2] + 0.17 * ky]; J['ha' + sd] = [h[0] * 1.5, h[1] + (n[1] - h[1] + 0.015) * 0.62 + 0.1, h[2] + (n[2] - h[2]) * 0.62];
         J['el' + sd] = [J['sh' + sd][0] * 1.08, (J['sh' + sd][1] + J['ha' + sd][1]) / 2 - 0.02, J['ha' + sd][2] * 0.3]; } }
     if (POSES[sb.pose] && POSES[sb.pose].legs) poseLimbs(J, POSES[sb.pose]);
     if (rig) rigLimbs(J, rig, sb.pose || 'stand');
     if (sb.pose === 'lie') for (const n in J) J[n] = [J[n][0], J[n][2] + 0.12, LIE_Z - J[n][1]];
-    const half = sb.pose === 'lie' ? [0.24 * wsh, 0.95 * ky] : [0.21 * wsh, 0.14 * ky + (sit ? 0.2 : sb.pose === 'run' || sb.pose === 'walk' || sb.pose === 'squat' ? 0.15 : 0)];
+    const half = sb.pose === 'lie' ? [0.24 * wsh, 0.95 * ky] : sb.pose === 'floor' ? [0.4 * ky, 0.34 * ky] : [0.21 * wsh, 0.14 * ky + (sit ? 0.2 : sb.pose === 'run' || sb.pose === 'walk' || sb.pose === 'squat' ? 0.15 : sb.pose === 'kneel' ? 0.14 : POSES[sb.pose] && POSES[sb.pose].car ? 0.3 : 0)];
     sk = { dog: false, f, age, child, J, wsh, whp, segs: SEGS.map(([a, b, w]) => [a, b, w * (child ? 0.82 : 1) * (f ? 0.93 : 1)]), headR, top: Math.max(...Object.values(J).map(v => v[1])) + headR * 1.15, eye: J.hd[1] + 0.02, half }; }
   skelCache.set(key, sk); return sk;
 }
 
-// characters are drawn like game characters: toon shading in three bands and a dark outline around every part
-function toonGrad() { if (!gl.toonGrad) { const t = new THREE.DataTexture(new Uint8Array([70, 70, 70, 255, 160, 160, 160, 255, 255, 255, 255, 255]), 3, 1);
-  t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; t.userData.shared = true; gl.toonGrad = t; } return gl.toonGrad; }
-function toonOutline(g) {
-  const om = gl.outlineMat || (gl.outlineMat = Object.assign(new THREE.MeshBasicMaterial({ color: 0x0a0c10, side: THREE.BackSide }), { userData: { shared: true } }));
-  const walk = grp => [...grp.children].forEach(o => { if (o.isGroup) return walk(o); if (!o.isMesh || o.userData.noOutline) return;
-    const cyl = o.geometry.type === 'CylinderGeometry', sc = o.scale, size = Math.min(sc.x, sc.z, cyl ? 1 : sc.y); if (size < 0.012) return;
-    const e = new THREE.Mesh(o.geometry, om); e.position.copy(o.position); e.quaternion.copy(o.quaternion);
-    const f = 1 + 0.008 / size; e.scale.set(sc.x * f, cyl ? sc.y : sc.y * f, sc.z * f); grp.add(e); });
-  walk(g); return g;
-}
-// a 3D character: tapered capsule limbs, shaped torso, a large head with big eyes, cheeks and a smile; hair with bangs by gender and age; jacket collar, belt, soled shoes; dogs with snout, ears, tail and collar
-// one smooth torso from hips to the base of the neck: elliptical rings through hip, waist, chest and shoulder sections
-function torsoGeo(f, child) { const key = (f ? 'f' : 'm') + (child ? 'c' : ''); gl.torso = gl.torso || {}; if (gl.torso[key]) return gl.torso[key];
-  const S = child ? [[0, 0.15, 0.1, 0], [0.35, 0.14, 0.1, 0], [0.7, 0.15, 0.1, 0], [0.9, 0.15, 0.085, 0], [1, 0.07, 0.055, 0]]
-    : f ? [[0, 0.158, 0.102, 0], [0.32, 0.116, 0.084, 0], [0.66, 0.148, 0.1, 0.02], [0.9, 0.15, 0.08, 0], [1, 0.07, 0.052, 0]]
-    : [[0, 0.15, 0.1, 0], [0.32, 0.136, 0.094, 0], [0.7, 0.176, 0.112, 0.006], [0.9, 0.178, 0.088, 0], [1, 0.075, 0.056, 0]];
-  const R = 20, N = 28, pos = [], idx = [];
-  const sec = t => { let i = 0; while (i < S.length - 2 && t > S[i + 1][0]) i++; const a = S[i], b = S[i + 1], u = clamp((t - a[0]) / (b[0] - a[0]), 0, 1), w = u * u * (3 - 2 * u); return [1, 2, 3].map(j => a[j] + (b[j] - a[j]) * w); };
-  for (let r = 0; r <= R; r++) { const t = r / R, q = sec(t); for (let n = 0; n <= N; n++) { const a = Math.PI + n / N * Math.PI * 2; pos.push(Math.sin(a) * q[0], t - 0.5, Math.cos(a) * q[1] + q[2]); } }
-  for (let r = 0; r < R; r++) for (let n = 0; n < N; n++) { const a = r * (N + 1) + n, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); g.userData.shared = true; return gl.torso[key] = g; }
 // a rounded block: superellipse rings [height 0–1, half width, half depth, forward offset] closed at both ends, height −0.5 to 0.5
 function blockGeo(name, rings) { gl.blocks = gl.blocks || {}; if (gl.blocks[name]) return gl.blocks[name];
   const N = 36, p = 2.8, pos = [], idx = [], e = 2 / p, sg = v => Math.sign(v) * Math.pow(Math.abs(v), e);
@@ -955,21 +959,23 @@ function blockGeo(name, rings) { gl.blocks = gl.blocks || {}; if (gl.blocks[name
   const all = [[fine[0][0], 0, 0, fine[0][3]], ...fine, [last[0], 0, 0, last[3]]];
   for (const [y, w, d, z] of all) for (let n = 0; n <= N; n++) { const a = n / N * Math.PI * 2; pos.push(sg(Math.sin(a)) * w, y - 0.5, sg(Math.cos(a)) * d + z); }
   for (let r = 0; r < all.length - 1; r++) for (let n = 0; n < N; n++) { const a = r * (N + 1) + n, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); g.userData.shared = true; return gl.blocks[name] = g; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = g.attributes.normal, v = new THREE.Vector3(), w = new THREE.Vector3(); for (let r = 0; r < all.length; r++) { const a = r * (N + 1), b = a + N; v.fromBufferAttribute(m, a).add(w.fromBufferAttribute(m, b)).normalize(); m.setXYZ(a, v.x, v.y, v.z); m.setXYZ(b, v.x, v.y, v.z); } // no seam down the middle of the chest
+  g.userData.shared = true; return gl.blocks[name] = g; }
 function headEggGeo() { if (gl.egg) return gl.egg; const pts = [];
   for (let i = 0; i <= 32; i++) { const t = -Math.cos(i / 32 * Math.PI); pts.push(new THREE.Vector2(Math.max(1e-4, eggR(t)), t)); }
   const g = new THREE.LatheGeometry(pts, 40); g.userData.shared = true; return gl.egg = g; }
 function faceShape(expr) { const E = FACE_EYE, arc = (w, y0, bend, n = 12) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n * 2 - 1; return [y0 - bend * (1 - u * u), u * w]; });
   const both = l => [l, l.map(([a, b]) => [a, -b])];
-  switch (EXPRS[expr] ? expr : 'smile') {
-    case 'calm': return { eye: 0.012, lines: [arc(0.26, -0.36, 0)] };
+  switch (EXPRS[expr] ? expr : EXPR0) {
+    case 'smile': return { eye: 0.012, lines: [arc(0.44, -0.2, 0.2, 16)] };
     case 'sad': return { eye: 0.012, lines: [arc(0.3, -0.46, -0.1), ...both([[E + 0.2, 0.5], [E + 0.27, 0.18]])] };
     case 'wow': return { eye: 0.016, lines: [Array.from({ length: 17 }, (_, i) => { const a = i / 16 * Math.PI * 2; return [-0.4 + Math.sin(a) * 0.1, Math.cos(a) * 0.085]; })] };
     case 'angry': return { eye: 0.012, lines: [arc(0.26, -0.42, -0.05), ...both([[E + 0.24, 0.52], [E + 0.15, 0.16]])] };
-    default: return { eye: 0.012, lines: [arc(0.44, -0.2, 0.2, 16)] };
+    default: return { eye: 0.012, lines: [arc(0.26, -0.36, 0)] };
   } }
 // the face as meshes on an egg of radii rx, ry, rz: small flattened eyes and thin tubes, lifted off the surface
-function faceGeo(expr, rx, ry, rz) { const key = [expr || 'smile', rx, ry, rz].map(v => typeof v === 'number' ? v.toFixed(4) : v).join('/'); gl.faces = gl.faces || {}; if (gl.faces[key]) return gl.faces[key];
+function faceGeo(expr, rx, ry, rz) { const key = [expr || EXPR0, rx, ry, rz].map(v => typeof v === 'number' ? v.toFixed(4) : v).join('/'); gl.faces = gl.faces || {}; if (gl.faces[key]) return gl.faces[key];
   const sh = faceShape(expr), on = ([la, lo], lift = 0.0022) => { const t = Math.sin(la), r = eggR(t), p = v3(rx * r * Math.sin(lo), ry * t, rz * r * Math.cos(lo));
     const n = v3(p.x / (rx * rx), p.y / (ry * ry), p.z / (rz * rz)).normalize(); return { p: p.addScaledVector(n, lift), n }; };
   const out = [], sc = rx / 0.08;
@@ -980,13 +986,10 @@ function faceGeo(expr, rx, ry, rz) { const key = [expr || 'smile', rx, ry, rz].m
   return gl.faces[key] = out; }
 function glCharacter(s, k) {
   if (s[k].pose === 'lie' && castOf(k).who !== 'dog') { // built standing, then laid on its back: (x, y, z) → (x, z + 0.12, LIE_Z − y), as in skeleton()
-    const sb = s[k], o = new THREE.Group(), inner = glCharacter({ ...s, [k]: { ...sb, pose: 'stand', x: 0, z: 0, face: 0 } }, k);
-    inner.rotation.x = -Math.PI / 2; inner.position.set(0, 0.12, LIE_Z); o.add(inner); o.position.set(sb.x, 0, sb.z); o.rotation.y = sb.face * DEG; return o; }
-  const sb = s[k], c = castOf(k), sk = skeleton(k, sb), g = new THREE.Group(), Gs = gl.geo.sph, Y = v3(0, 1, 0);
-  g.position.set(sb.x, 0, sb.z); g.rotation.y = sb.face * DEG;
-  let mat = (rgb, rough = 0.8) => { const key = rgb.map(v => v.toFixed(3)).join(',') + '/' + rough; let m = gl.charMats[key];
-    if (!m) { m = new THREE.MeshToonMaterial({ gradientMap: toonGrad() }); m.color.setRGB(...rgb); m.userData.shared = true; gl.charMats[key] = m; } return m; };
-  const softMat = (rgb, rough = 0.8, extra) => { const key = 's' + rgb.map(v => v.toFixed(3)).join(',') + '/' + rough + (extra ? '/' + extra : ''); let m = gl.charMats[key];
+    const sb = s[k], o = new THREE.Group(), inner = glCharacter({ ...s, [k]: { ...sb, pose: 'stand' } }, k);
+    inner.rotation.x = -Math.PI / 2; inner.position.set(0, 0.12, LIE_Z); o.add(inner); return o; }
+  const sb = s[k], c = castOf(k), sk = skelOf(k, sb), g = new THREE.Group(), Gs = gl.geo.sph, Y = v3(0, 1, 0); // where they stand and face is put on the group by glSync
+  const mat = (rgb, rough = 0.8, extra) => { const key = 's' + rgb.map(v => v.toFixed(3)).join(',') + '/' + rough + (extra ? '/' + extra : ''); let m = gl.charMats[key];
     if (!m) { m = new THREE.MeshStandardMaterial({ roughness: rough, metalness: 0 }); m.color.setRGB(...rgb); m.userData.shared = true; gl.charMats[key] = m; } return m; };
   const P = n => typeof n === 'string' ? v3(...sk.J[n]) : n.clone();
   let into = g; const put = o => { o.castShadow = o.receiveShadow = true; into.add(o); return o; };
@@ -1007,24 +1010,24 @@ function glCharacter(s, k) {
     for (const sd of ['L', 'R']) { limb('fl' + sd, 'fp' + sd, 0.045 * S, 0.034 * S, m, 0); sph(off('fp' + sd, 0, 0.0, 0.015 * S), [0.04 * S, 0.03 * S, 0.05 * S], light);
       limb('bl' + sd, 'bk' + sd, 0.062 * S, 0.045 * S, m, 1); limb('bk' + sd, 'bp' + sd, 0.045 * S, 0.034 * S, m, 0); sph(off('bp' + sd, 0, 0, 0.015 * S), [0.04 * S, 0.03 * S, 0.05 * S], light); }
     limb('t0', 't1', 0.032 * S, 0.014 * S, m, 2);
-    const col = new THREE.Mesh(gl.geo.torus, mat([0.75, 0.12, 0.1], 0.5)), nd = P('hd').sub(P('ch')).normalize(); col.position.copy(P('nk').lerp(P('ch'), 0.2)); col.quaternion.setFromUnitVectors(v3(0, 0, 1), nd); col.scale.setScalar(0.075 * S); put(col);
-    return toonOutline(g); }
-  const toon = mat; mat = softMat;
+    const col = new THREE.Mesh(gl.geo.torus, mat(castRGB(k), 0.5)), nd = P('hd').sub(P('ch')).normalize(); col.position.copy(P('nk').lerp(P('ch'), 0.2)); col.quaternion.setFromUnitVectors(v3(0, 0, 1), nd); col.scale.setScalar(0.075 * S); put(col);
+    return g; }
   // a wooden artist's mannequin in true human proportions: a chest block the shoulder balls sink into, a short waist, a pelvis
   // block, barrel limbs between ball joints, paddle hands and a short neck under an egg head with a drawn face (two dots and a
-  // mouth), which shows where the figure looks and how it feels. Every part takes the cast member's colour; body type from sex,
-  // age, height and build.
+  // mouth), which shows where the figure looks and how it feels. One matte clay all over, so light and shade read on the whole
+  // figure: head and hands about as bright as skin (exposure falls on them as it would on a person), the body a step darker so
+  // the face reads first; the ball joints carry the cast member's colour. Body type from sex, age, height and build.
   const child = sk.child, f = sk.f, build = BUILDS[c.build] ? c.build : 'normal', bw = { slim: 0.88, normal: 1, fit: 1.04, muscle: 1.12, big: 1.2 }[build];
-  const ws = sk.wsh * bw, wh = sk.whp * bw, dz = 0.5 + bw / 2, tint = castRGB(k), col = tint.map(v => 0.2 + v * 0.62);
+  const ws = sk.wsh * bw, wh = sk.whp * bw, dz = 0.5 + bw / 2, tint = castRGB(k);
   const satin = (rgb, rough, key = '') => { const id = 'mq' + key + rgb.map(v => v.toFixed(3)).join(',') + rough; let m = gl.charMats[id];
     if (!m) { m = new THREE.MeshStandardMaterial({ roughness: rough, metalness: 0 }); m.color.setRGB(...rgb); m.userData.shared = true; gl.charMats[id] = m; } return m; };
-  const shell = satin(col, 0.55), joint = satin(col.map(v => v * 0.86), 0.5), ink = satin([0.018, 0.018, 0.02], 0.35, 'i');
+  const clay = [0.46, 0.44, 0.415], skin = satin(clay, 0.6), shell = satin(clay.map(v => v * 0.62), 0.6), joint = satin(tint.map(v => 0.03 + v * 0.8), 0.45), ink = satin([0.018, 0.018, 0.02], 0.35, 'i');
   const L0 = P('n0').distanceTo(P('pv')), uc = P('n0').sub(P('pv')).normalize(), up = P('ch').sub(P('pv')).normalize();
   // a block along an axis, its right side towards the line from a to b; ring widths are metres for an average man
   const block = (name, rings, from, to, ax, a, b, sx) => { const A = P('pv').addScaledVector(ax, from * L0), B = P('pv').addScaledVector(ax, to * L0);
     const r = P(b).sub(P(a)); r.addScaledVector(ax, -r.dot(ax)); if (r.lengthSq() < 1e-6) r.set(1, 0, 0); r.normalize();
     const fw = new THREE.Vector3().crossVectors(r, ax), o = new THREE.Mesh(blockGeo(name, rings), shell);
-    o.position.copy(A).add(B).multiplyScalar(0.5); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, ax, fw)); o.scale.set(sx, A.distanceTo(B), dz); put(o); o.receiveShadow = false; return o; }; // no self-shadow stripes on the broad blocks
+    o.position.copy(A).add(B).multiplyScalar(0.5); o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(r, ax, fw)); o.scale.set(sx, A.distanceTo(B), dz); return put(o); };
   // chest: widest across the shoulders, narrowing to the ribs; the shoulder balls sit half inside its top corners
   block('chest', [[0, 0.075, 0.05, 0], [0.04, 0.118, 0.078, 0], [0.1, 0.13, 0.088, 0], [0.3, 0.145, 0.097, 0.004], [0.62, 0.172, 0.104, 0.01], [0.8, 0.186, 0.1, 0.006], [0.9, 0.176, 0.088, 0], [0.97, 0.13, 0.07, 0], [1, 0.07, 0.05, 0]],
     0.5, 1.17, uc, 'shL', 'shR', ws);
@@ -1034,12 +1037,12 @@ function glCharacter(s, k) {
   block('pelvis', [[0, 0.07, 0.05, 0], [0.07, 0.12, 0.08, 0], [0.22, 0.155, 0.095, 0], [0.5, 0.165, 0.1, 0], [0.8, 0.15, 0.094, 0], [0.93, 0.13, 0.085, 0], [1, 0.07, 0.05, 0]],
     -0.43, 0.2, up, 'hiL', 'hiR', wh);
   // neck: short, from inside the chest top to under the jaw
-  { const top = P('pv').addScaledVector(uc, 1.1 * L0); limb(top, P('hd').add(v3(0, -0.08, 0.004)), 0.045 * ws, 0.04 * ws, shell, 0); }
+  { const top = P('pv').addScaledVector(uc, 1.1 * L0); limb(top, P('hd').add(v3(0, -0.08, 0.004)), 0.045 * ws, 0.04 * ws, skin, 0); }
   for (const sd of ['L', 'R']) {
     // arms: barrel segments between ball joints, a paddle hand
     sph('sh' + sd, 0.052 * ws, joint); limb('sh' + sd, 'el' + sd, 0.042 * ws, 0.036 * ws, shell, 0); sph('el' + sd, 0.038 * ws, joint);
     limb('el' + sd, 'ha' + sd, 0.034 * ws, 0.026 * ws, shell, 0); sph('ha' + sd, 0.028 * ws, joint);
-    { const H = P('ha' + sd), dir = H.clone().sub(P('el' + sd)).normalize(); sph(H.clone().addScaledVector(dir, 0.06), [0.034 * ws, 0.064, 0.016], shell, new THREE.Quaternion().setFromUnitVectors(Y, dir)); }
+    { const H = P('ha' + sd), dir = H.clone().sub(P('el' + sd)).normalize(); sph(H.clone().addScaledVector(dir, 0.06), [0.034 * ws, 0.064, 0.016], skin, new THREE.Quaternion().setFromUnitVectors(Y, dir)); }
     // legs: thigh, knee, shin, ankle and a shoe-shaped foot
     sph('hi' + sd, 0.074 * wh, joint); limb('hi' + sd, 'kn' + sd, 0.072 * wh, 0.05 * wh, shell, 0); sph('kn' + sd, 0.052 * wh, joint);
     limb('kn' + sd, 'an' + sd, 0.048 * wh, 0.032 * wh, shell, 0); sph('an' + sd, 0.034 * wh, joint);
@@ -1048,7 +1051,7 @@ function glCharacter(s, k) {
   const hd = P('hd'), hg = new THREE.Group(); hg.position.copy(hd); g.add(hg); into = hg;
   { const r = rigOf(sb); if (r) { hg.rotation.order = 'YXZ'; hg.rotation.set((-(r.hp || 0) + (r.lb || 0)) * DEG, ((r.hy || 0) + (r.tw || 0)) * DEG, ((r.hr || 0) - (r.sb || 0)) * DEG); } }
   const hs = (child ? 0.97 : 1) * (f ? 0.95 : 1), RX = 0.08 * hs, RY = 0.116 * hs, RZ = 0.094 * hs, hc = ((sk.eye - hd.y) || 0.02) - RY * Math.sin(FACE_EYE);
-  { const o = new THREE.Mesh(headEggGeo(), shell); o.scale.set(RX, RY, RZ); o.position.set(0, hc, 0); put(o); }
+  { const o = new THREE.Mesh(headEggGeo(), skin); o.scale.set(RX, RY, RZ); o.position.set(0, hc, 0); put(o); }
   { const fg = faceGeo(sb.expr, RX, RY, RZ); for (const m of fg) { const o = new THREE.Mesh(m, ink); o.position.set(0, hc, 0); put(o); } }
   return g;
 }
@@ -1065,11 +1068,12 @@ function fitCheck(base, rad, pts, topY) {
   if (rm) {
     if (base.x - rad < rm.x0 || base.x + rad > rm.x1 || base.z - rad < rm.z0 || base.z + rad > rm.z1) return '베이스가 벽에 걸려요';
     if (pts.some(p => p.x < rm.x0 + 0.05 || p.x > rm.x1 - 0.05 || p.z < rm.z0 + 0.05 || p.z > rm.z1 - 0.05)) return '암이나 카운터웨이트가 벽에 걸려요';
-    if (topY > rm.h) return `천장 높이 부족 (필요 ${fmt(topY, 2)}m, 천장 ${fmt(rm.h, 1)}m)`;
   }
-  for (const b of setBoxes().filter(b => b.kind === 'prop' || b.kind === 'flat')) {
+  const up = ceilOver(base.x, base.z); if (topY > up) return `천장 높이 부족 (필요 ${fmt(topY, 2)}m, 천장 ${fmt(up, 1)}m)`;
+  // a rug, a floor piece or a painted crossing is something to stand on, not something in the way
+  for (const b of setBoxes().filter(b => (b.kind === 'prop' || b.kind === 'flat') && b.cy + b.hy > 0.08)) {
     const p = toBox(b, { x: base.x, y: 0.5, z: base.z });
-    if (Math.abs(p.x) < b.hx + rad && Math.abs(p.z) < b.hz + rad) return `베이스가 ${josa(b.name, '과', '와')} 겹쳐요`;
+    if (b.cy - b.hy < 1.2 && Math.abs(p.x) < b.hx + rad && Math.abs(p.z) < b.hz + rad) return `베이스가 ${josa(b.name, '과', '와')} 겹쳐요`;
     if (pts.some(q => { const l = toBox(b, q); return Math.abs(l.x) < b.hx && Math.abs(l.z) < b.hz && Math.abs(l.y) < b.hy; })) return `암이 ${b.name}에 닿아요`;
   }
   return '';
@@ -1085,7 +1089,7 @@ function craneLive(s, r) {
   const g = craneGeo(r, cr); return Math.hypot(g.tip.x - s.cam.x, g.tip.y - HEAD_DROP - s.cam.y, g.tip.z - s.cam.z) < 0.02 ? g : null;
 }
 function rigEval(r, s) {
-  const rg = rigRange(r), c = s.cam, why = [], rm = roomInfo();
+  const rg = rigRange(r), c = s.cam, why = [], up = ceilOver(c.x, c.z), rm = roomInfo() || up < 1e6;
   if (c.y < rg.min - 0.005) why.push(`렌즈 높이 ${fmt(c.y, 2)}m가 최저 ${fmt(rg.min, 2)}m보다 낮아요`);
   if (c.y > rg.max + 0.005) why.push(`렌즈 높이 ${fmt(c.y, 2)}m가 최고 ${fmt(rg.max, 2)}m보다 높아요`);
   let geo = null;
@@ -1113,10 +1117,12 @@ function rigEval(r, s) {
     const f = fitCheck({ x: c.x, z: c.z }, r.foot / 2, [], c.y + 0.3); if (f) why.push(f);
     geo = { base: { x: c.x, z: c.z } };
   } else if (r.kind === 'drone' && rm) why.push('실내라 일반 드론은 어렵고 소형 FPV만 가능해요');
-  else if (rm && c.y + 0.2 > rm.h) why.push('천장에 닿아요');
+  else if (c.y + 0.2 > up) why.push('천장에 닿아요');
   return { r, rg, ok: why.length === 0, why, geo };
 }
-function autoRig(s) { for (const id of AUTO_RIGS) { const e = rigEval(RIG(id), s); if (e.ok) return e; } return rigEval(RIG('tc50'), s); }
+// the first support that reaches the lens height and fits where it has to stand; when none fits (a camera set into a wall, say), the one a crew would bring for that height, with what is in its way
+function autoRig(s) { for (const id of AUTO_RIGS) { const e = rigEval(RIG(id), s); if (e.ok) return e; }
+  const y = s.cam.y, id = AUTO_RIGS.find(id => { const g = rigRange(RIG(id)); return y >= g.min - 0.005 && y <= g.max + 0.005; }) || 'tc50'; return rigEval(RIG(id), s); }
 // take the crane in hand where it stands now; the shot is pinned to this crane so the automatic choice can't swap it mid-move
 function craneTake(s) {
   const ev = shotRig(s), r = ev.r; if (!isCrane(r)) return null; s.rig = r.id;
@@ -1169,73 +1175,6 @@ function backdropDistance(s, sb) {
   const h = shotBasis(s).fh, b = sb.x * h.x + sb.z * h.z, R = BD_FAR[bgOf()], c = sb.x * sb.x + sb.z * sb.z - R * R; if (!isFinite(R)) return Infinity;
   return -b + Math.sqrt(Math.max(0, b * b - c));
 }
-function propDims(o) { const d = PROPS[o.type];
-  if (d.free) return { w: o.sx ?? d.w, d: o.sd ?? d.d, h: o.sh ?? d.h };
-  if (o.type === 'flatwin') { const ww = o.ww ?? 1.0, wh = o.wh ?? 1.05, sill = o.sill ?? 0.9; return { w: Math.max(d.w, ww + 0.22), d: d.d, h: Math.max(d.h, sill + wh + 0.2), ww, wh, sill }; }
-  if (o.type === 'flatdoor') { const dw = o.dw ?? 0.9, dh = o.dh ?? 2.05; return { w: Math.max(d.w, dw + 0.32), d: d.d, h: Math.max(d.h, dh + 0.25), dw, dh }; }
-  return { w: d.w * (o.sx ?? 1), d: d.d * (o.sd ?? 1), h: d.h * (o.sh ?? 1) }; }
-// a drawn wall runs along its local x; it is drawn t/2 longer at each end so corners close
-function wallAxis(o) { const c = Math.cos((o.yaw || 0) * DEG), sn = Math.sin((o.yaw || 0) * DEG); return { x: c, z: -sn }; }
-function wallEnds(o) { const dm = propDims(o), a = wallAxis(o), h = Math.max(0, dm.w - dm.d) / 2; return [{ x: o.x - a.x * h, z: o.z - a.z * h }, { x: o.x + a.x * h, z: o.z + a.z * h }]; }
-// a door or window flat lined up inside a drawn wall: parallel, on its centre line, and within its length → { u: offset along the wall }
-function inWall(p, w) { const dw = propDims(w), dp = propDims(p), a = wallAxis(w), dx = p.x - w.x, dz = p.z - w.z, u = dx * a.x + dz * a.z, v = -dx * a.z + dz * a.x;
-  const dy = Math.abs((((p.yaw || 0) - (w.yaw || 0)) % 180 + 180) % 180); if (Math.min(dy, 180 - dy) > 3 || Math.abs(v) > dw.d / 2 + 0.06) return null;
-  return Math.abs(u) + dp.w / 2 <= dw.w / 2 + 0.02 ? { u, half: dp.w / 2, top: dp.h } : null; }
-// the solid parts of a drawn wall as [x0, x1, y0, y1] in its own frame: the full wall, minus each door / window flat standing in it (the flat fills its own gap)
-function wallPieces(o) { const dm = propDims(o), W = dm.w / 2, H = dm.h, out = [];
-  const holes = state.set.props.filter(p => WALLED[p.type]).map(p => inWall(p, o)).filter(Boolean).sort((a, b) => a.u - b.u);
-  let u = -W; for (const h of holes) { const a = Math.max(u, h.u - h.half), b = Math.min(W, h.u + h.half); if (b <= a) continue;
-    if (a - u > 0.01) out.push([u, a, 0, H]); if (H - h.top > 0.01) out.push([a, b, h.top, H]); u = b; }
-  if (W - u > 0.01) out.push([u, W, 0, H]); return out; }
-function roomWindows(rm) { const t = 0.12, out = [], half = rm.side / 2;
-  const walls = [[rm.z1 + t / 2, true], [rm.z0 - t / 2, true], [rm.x1 + t / 2, false], [rm.x0 - t / 2, false]];
-  state.set.props.filter(p => p.type === 'flatwin').forEach(p => walls.forEach(([w, ax], i) => { const d = Math.abs((ax ? p.z : p.x) - w), u = ax ? p.x : p.z, dm = propDims(p), hw = dm.ww / 2;
-    if (d < 0.45 && u - hw > -half && u + hw < half && dm.sill + dm.wh < rm.h) out.push({ i, u, id: p.id, half: hw, y0: dm.sill, y1: dm.sill + dm.wh }); }));
-  return out; }
-function setBoxes() {
-  const out = [], set = state.set, rm = roomInfo();
-  if (rm) { const t = 0.12, h = rm.h, rgb = FINISH[rm.fin].rgb, wins = roomWindows(rm);
-    [[0, rm.z1 + t / 2, rm.side / 2 + t, t / 2], [0, rm.z0 - t / 2, rm.side / 2 + t, t / 2], [rm.x1 + t / 2, 0, t / 2, rm.side / 2], [rm.x0 - t / 2, 0, t / 2, rm.side / 2]]
-      .forEach(([x, z, hx, hz], i) => { const ax = i < 2, lo = ax ? x - hx : z - hz, hi = ax ? x + hx : z + hz;
-        const piece = (u0, u1, y0, y1, k) => { if (u1 - u0 < 0.01 || y1 - y0 < 0.01) return; const cu = (u0 + u1) / 2, hu = (u1 - u0) / 2;
-          out.push({ id: 'wall' + i + (k ? '_' + k : ''), wi: i, kind: 'wall', name: '벽', cx: ax ? cu : x, cz: ax ? z : cu, cy: (y0 + y1) / 2, hx: ax ? hu : hx, hy: (y1 - y0) / 2, hz: ax ? hz : hu, yaw: 0, rgb }); };
-        let u = lo, k = 0;
-        for (const w of wins.filter(w => w.i === i).sort((a, b) => a.u - b.u)) { const c = w.u; if (c - w.half < u) continue;
-          piece(u, c - w.half, 0, h, k++); piece(c - w.half, c + w.half, 0, w.y0, k++); piece(c - w.half, c + w.half, w.y1, h, k++); u = c + w.half; }
-        piece(u, hi, 0, h, k++); }); }
-  set.props.forEach(p => { if (placing && p.id === placing.src) return; const d = PROPS[p.type], dm = propDims(p);
-    const main = { id: p.id, kind: d.wall ? 'flat' : 'prop', name: d.name, cx: p.x, cz: p.z, cy: dm.h / 2, hx: dm.w / 2, hy: dm.h / 2, hz: dm.d / 2, yaw: p.yaw || 0, rgb: d.wall ? FINISH[p.fin || 'white'].rgb : d.rgb, obj: p };
-    // a window flat is four solid pieces around an open 1.0 × 1.05 m opening, so light and sun pass through the glass
-    if (p.type === 'flatwin') { const W = dm.w / 2, a = dm.ww / 2, y0 = dm.sill, y1 = dm.sill + dm.wh;
-      [[-W, W, 0, y0], [-W, W, y1, dm.h], [-W, -a, y0, y1], [a, W, y0, y1]].forEach(([x0, x1, y0, y1], i) => { const c = fromBox(main, { x: (x0 + x1) / 2, y: 0, z: 0 });
-        out.push({ ...main, cx: c.x, cz: c.z, cy: (y0 + y1) / 2, hx: (x1 - x0) / 2, hy: (y1 - y0) / 2, part: i }); }); }
-    else if (p.type === 'wall') wallPieces(p).forEach(([x0, x1, y0, y1], i) => { const c = fromBox(main, { x: (x0 + x1) / 2, y: 0, z: 0 });
-      out.push({ ...main, cx: c.x, cz: c.z, cy: (y0 + y1) / 2, hx: (x1 - x0) / 2, hy: (y1 - y0) / 2, part: i }); });
-    else out.push(main); });
-  return out;
-}
-function toBox(b, p) { const dx = p.x - b.cx, dz = p.z - b.cz, c = Math.cos(b.yaw * DEG), sn = Math.sin(b.yaw * DEG); return { x: dx * c - dz * sn, y: p.y - b.cy, z: dx * sn + dz * c }; }
-function fromBox(b, l) { const c = Math.cos(b.yaw * DEG), sn = Math.sin(b.yaw * DEG); return { x: b.cx + l.x * c + l.z * sn, y: b.cy + l.y, z: b.cz - l.x * sn + l.z * c }; }
-// entry parameter t of segment a→e into box b (slab test), or null
-function segBox(b, a, e) {
-  const p = toBox(b, a), q = toBox(b, e); let t0 = 0, t1 = 1;
-  for (const [k, h] of [['x', b.hx], ['y', b.hy], ['z', b.hz]]) { const d = q[k] - p[k];
-    if (Math.abs(d) < 1e-9) { if (Math.abs(p[k]) > h) return null; }
-    else { let u = (-h - p[k]) / d, v = (h - p[k]) / d; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); if (t0 > t1) return null; } }
-  return t0;
-}
-// faces of a box (no bottom), each with its world normal and corners
-function boxFaces(b) {
-  const P = (x, y, z) => fromBox(b, { x, y, z }), R = (x, z) => { const c = Math.cos(b.yaw * DEG), sn = Math.sin(b.yaw * DEG); return { x: x * c + z * sn, y: 0, z: -x * sn + z * c }; };
-  const { hx, hy, hz } = b;
-  return [
-    { n: R(0, 1), c: [P(-hx, -hy, hz), P(hx, -hy, hz), P(hx, hy, hz), P(-hx, hy, hz)], w: 2 * hx, h: 2 * hy },
-    { n: R(0, -1), c: [P(hx, -hy, -hz), P(-hx, -hy, -hz), P(-hx, hy, -hz), P(hx, hy, -hz)], w: 2 * hx, h: 2 * hy },
-    { n: R(1, 0), c: [P(hx, -hy, hz), P(hx, -hy, -hz), P(hx, hy, -hz), P(hx, hy, hz)], w: 2 * hz, h: 2 * hy },
-    { n: R(-1, 0), c: [P(-hx, -hy, -hz), P(-hx, -hy, hz), P(-hx, hy, hz), P(-hx, hy, -hz)], w: 2 * hz, h: 2 * hy },
-    { n: UP, c: [P(-hx, hy, hz), P(hx, hy, hz), P(hx, hy, -hz), P(-hx, hy, -hz)], w: 2 * hx, h: 2 * hz },
-  ];
-}
 
 
 function rgbMode(wb, hue, sat) {
@@ -1256,15 +1195,26 @@ function beamOf(l, fx = FIX(l.fx)) { const md = modOf(l, fx);
   const r = md && md.range ? md.range : (!md || md.spot) && fx.beam[0] < fx.beam[1] ? fx.beam : null;
   if (r) return { beam: clamp(l.beam ?? r[1], r[0], r[1]) + (md && md.beamAdd || 0), range: r, v: clamp(l.beam ?? r[1], r[0], r[1]) };
   return { beam: md && md.beam ? md.beam : fx.beam[1] }; }
-function kelvinRGB(K) { // linear RGB of a black body, luminance-normalized (Tanner Helland fit)
-  const t = K / 100;
-  const r = t <= 66 ? 255 : 329.698727446 * Math.pow(t - 60, -0.1332047592);
-  const g = t <= 66 ? 99.4708025861 * Math.log(t) - 161.1195681661 : 288.1221695283 * Math.pow(t - 60, -0.0755148492);
-  const b = t >= 66 ? 255 : t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
-  const lin = v => { v = clamp(v, 0, 255) / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
-  const c = [lin(r), lin(g), lin(b)], Y = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; return c.map(v => v / Y);
-}
-function wbf(K, WB) { const a = kelvinRGB(K), b = kelvinRGB(WB), f = a.map((v, i) => v / b[i]), Y = 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; return f.map(v => v / Y); }
+// what leaves a light: its flux and its intensity on the axis, with the dimmer, the modifier and how tight it is focused
+function lightOut(l, fx = FIX(l.fx), md = modOf(l, fx), bm = beamOf(l, fx), cut = 1) { const beam = bm.beam >= 360 ? 360 : clamp(bm.beam, 5, 170), max = bm.range ? bm.range[1] : fx.beam[1];
+  const lm = fx.lm * (l.dim ?? 1) * cut * (md ? md.trans : 1) * focusEff(md && md.foc || fx.foc, bm.v ?? max, max);
+  if (md && md.keep) { const I0 = ENG.cdOfCone(lm, md.of || fx.beam[1]) * md.keep; return { I0, flux: I0 * ENG.srOfCone(beam) }; }
+  return { I0: ENG.cdOfCone(lm, beam), flux: lm }; }
+// how bright a light made before schema 11 was, per unit of its dimmer: the output and modifier values of that time
+function lightWas(l) { const fx = FIX(l.fx), md = modOf(l, fx), t = md ? { grid: 0.7, domegrid: 0.38, hyper: 0.95, fresatt: 0.7 }[md.id] ?? md.trans : 1; return ENG.cdOfCone((LM_WAS[fx.id] ?? fx.lm) * t, beamOf(l, fx).beam); }
+// a black body at K kelvins as CIE X, Y, Z with Y = 1: Planck's law under the 1931 observer (Wyman, Sloan and Shirley's fits)
+const bbMemo = new Map();
+function bbXYZ(K) { let v = bbMemo.get(K); if (v) return v; const g = (l, m, a, b) => Math.exp(-0.5 * ((l - m) / (l < m ? a : b)) ** 2); let X = 0, Y = 0, Z = 0;
+  for (let l = 380; l <= 780; l += 5) { const B = (l / 560) ** -5 / (Math.exp(1.4387769e7 / (l * K)) - 1);
+    X += B * (1.056 * g(l, 599.8, 37.9, 31) + 0.362 * g(l, 442, 16, 26.7) - 0.065 * g(l, 501.1, 20.4, 26.2)); Y += B * (0.821 * g(l, 568.8, 46.9, 40.5) + 0.286 * g(l, 530.9, 16.3, 31.1)); Z += B * (1.217 * g(l, 437, 11.8, 36) + 0.681 * g(l, 459, 26, 13.8)); }
+  v = [X / Y, 1, Z / Y]; if (bbMemo.size > 400) bbMemo.clear(); bbMemo.set(K, v); return v; }
+const mat3 = (m, v) => [0, 3, 6].map(i => m[i] * v[0] + m[i + 1] * v[1] + m[i + 2] * v[2]);
+// linear sRGB of X, Y, Z at a luminance of 1; what lies outside the screen's colours is cut off
+const xyzRGB = v => { const c = mat3([3.2406, -1.5372, -0.4986, -0.9689, 1.8758, 0.0415, 0.0557, -0.204, 1.057], v).map(x => Math.max(0, x)), Y = lumRgb(c); return c.map(x => x / Y); };
+const kelvinRGB = K => xyzRGB(bbXYZ(K));
+// how light of K kelvins looks to a camera balanced for WB: the Bradford adaptation, as cameras and raw converters do it
+const BRAD = [0.8951, 0.2664, -0.1614, -0.7502, 1.7135, 0.0367, 0.0389, -0.0685, 1.0296], BRAD_I = [0.9869929, -0.1470543, 0.1599627, 0.4323053, 0.5183603, 0.0492912, -0.0085287, 0.0400428, 0.9684867];
+function wbf(K, WB) { const a = mat3(BRAD, bbXYZ(K)), b = mat3(BRAD, bbXYZ(WB)), d = mat3(BRAD, [0.95047, 1, 1.08883]); return xyzRGB(mat3(BRAD_I, a.map((x, i) => x / b[i] * d[i]))); }
 // exposure from the reflected-light meter equation N²/t = L·S/K (K = 12.5): luminance Lmg renders as 18% grey
 function expo(s) { const t = (s.shutter ?? 180) / 360 / fpsNow(), S = s.iso ?? 800, nd = Math.pow(2, -(s.nd ?? 0));
   const T = tNum(s.N); return { t, S, nd, Lmg: 12.5 * T * T / (t * S), Eneed: Math.PI * 12.5 / 0.18 * T * T / (t * S) / nd }; }
@@ -1281,16 +1231,15 @@ function sunPos(month, hour) {
   const c0 = (Math.sin(-0.833 * DEG) - Math.sin(phi) * Math.sin(dec)) / (Math.cos(phi) * Math.cos(dec)), H0 = Math.acos(clamp(c0, -1, 1)) / DEG / 15, noon = 12 - (4 * (LON - 135) + eot) / 60;
   return { el: el / DEG, az: (az / DEG + 360) % 360, rise: noon - H0, set: noon + H0, noon };
 }
-// clear sky: direct beam from air-mass extinction (Kasten–Young air mass), sky on a horizontal plane growing with the sun's height; twilight fades about tenfold every 2.4°
+// daylight (IES Lighting Handbook): the sun behind the air it crosses (Kasten–Young air mass), the sky on level ground by the sun's height; twilight fades about tenfold every 2.4°
 function sunEnv(sn) {
-  const p = sunPos(sn.month, sn.hour), e = p.el; let dn = 0, sky;
-  if (e > 0) { const am = 1 / (Math.sin(e * DEG) + 0.50572 * Math.pow(e + 6.07995, -1.6364)); dn = 127500 * Math.exp(-0.21 * am); sky = 800 + 15000 * Math.pow(Math.sin(e * DEG), 0.8); }
-  else sky = e > -12 ? 800 * Math.pow(10, e / 2.4) : 0.3;
-  if (sn.wx === 'partly') { dn *= 0.5; sky *= 1.3; }
-  if (sn.wx === 'overcast') { sky = e > 0 ? 0.28 * (dn * Math.sin(e * DEG) + sky) : sky * 0.5; dn = 0; }
+  const p = sunPos(sn.month, sn.hour), e = p.el, up = Math.sin(Math.max(0, e) * DEG), wx = sn.wx || 'clear', [A, B, C] = wx === 'overcast' ? [300, 21000, 1] : [800, 15500, 0.5];
+  let dn = e > 0 ? 127500 * Math.exp(-0.21 / (up + 0.50572 * Math.pow(e + 6.07995, -1.6364))) : 0, sky = e > 0 ? A + B * Math.pow(up, C) : A * Math.pow(10, e / 2.4);
+  if (wx === 'partly') { dn *= 0.5; sky *= 1.3; } if (wx === 'overcast') dn = 0;
+  sky = Math.max(0.3, sky); // what the town sends up is left when the twilight has gone (sun about eight degrees down)
   const sunK = lerpK([[0, 2200], [3, 2800], [8, 3600], [15, 4300], [25, 5000], [40, 5600]], e);
-  const skyK = sn.wx === 'overcast' ? 6800 : e < 0 ? lerpK([[-8, 12000], [0, 9000]], e) : lerpK([[0, 6500], [10, 7500], [30, 8000]], e);
-  return { name: `햇빛 ${sn.month}월 ${hhmm(sn.hour)} · ${WEATHER[sn.wx || 'clear']}`, sky, sun: dn, K: skyK, sunK, az: (sn.north || 0) + p.az, el: e, pos: p };
+  const skyK = sn.wx === 'overcast' ? lerpK([[-8, 10500], [0, 6800]], e) : e < 0 ? lerpK([[-8, 12000], [0, 9000]], e) : lerpK([[0, 6500], [10, 7500], [30, 8000]], e);
+  return { name: `햇빛 ${sn.month}월 ${hhmm(sn.hour)} · ${WEATHER[sn.wx || 'clear']}`, sky, sun: dn, K: skyK, sunK, wx: sn.wx || 'clear', az: (sn.north || 0) + p.az, el: e, pos: p };
 }
 /* ---------- time of day: ONE field per project that sets the sun (height, direction, colour), the sky and the ambient light,
    and is the only thing the AI prompt's time line is written from ---------- */
@@ -1303,6 +1252,8 @@ function todOf(set = state.set) { const sn = set.sun;
   let best = 'noon', bd = 1e9; for (const k of ['dawn', 'morning', 'noon', 'afternoon', 'golden', 'blue']) { const d = Math.abs(todHour(k, sn.month) - sn.hour); if (d < bd) { bd = d; best = k; } } return best; }
 function skyOnly(set, tod) { const sn = set.sun || (set.sun = { on: false, month: 10, hour: 12, north: 0, wx: 'clear' }); if (tod) setTod(set, tod);
   if (sn.on) { sn.on = false; set.env = tod === 'golden' || tod === 'dawn' || (!tod && sn.hour > 16.5) ? 'magic' : tod === 'blue' ? 'blue' : 'shade'; } return set; }
+// a new scene outdoors has its sun; a room starts with the soft sky alone, for the sun through a window burns out what it falls on
+function daylight(set, tod) { if (set.room) return skyOnly(set, tod); if (tod) setTod(set, tod); return set; }
 function setTod(set, tod) { const sn = set.sun || (set.sun = { on: true, month: 10, hour: 12, north: 0, wx: 'clear' });
   if (tod === 'night' || tod === 'studio') { sn.on = false; set.env = tod === 'night' ? 'night' : 'studio'; }
   else { sn.on = true; sn.hour = +clamp(todHour(tod, sn.month), 4, 21).toFixed(3); } }
@@ -1310,16 +1261,15 @@ function lightCtx(s) {
   const set = state.set, rm = roomInfo(), WB = s.wb || 5600, env0 = envNow();
   const grips = shotLights(s).filter(isGrip), cuts = grips.filter(g => GRIPS[g.fx].kind !== 'flag').map(g => ({ b: gripBox(g), G: GRIPS[g.fx] })), solid = grips.filter(g => GRIPS[g.fx].kind === 'flag').map(gripBox);
   const lights = shotLights(s).filter(l => !isGrip(l)).map(l => {
-    const fx = FIX(l.fx), md = modOf(l, fx), df = { trans: md ? md.trans : 1, size: md ? md.size : 0 }, bm = beamOf(l, fx), omni = bm.beam >= 360, P = { x: l.x, y: l.y, z: l.z };
+    const fx = FIX(l.fx), md = modOf(l, fx), df = { size: md ? md.size : 0 }, bm = beamOf(l, fx), omni = bm.beam >= 360, P = { x: l.x, y: l.y, z: l.z };
     const beam = omni ? 360 : clamp(bm.beam, 5, 170);
     const D = l.track ? norm(sub3({ x: subjOf(s, l.track).x, y: headY(s, subjOf(s, l.track)) - 0.1, z: subjOf(s, l.track).z }, P)) : dirFrom(l.pan || 0, l.tilt || 0);
     // silks and nets between the light and the subject it lights: a silk cuts about a stop and the source grows to the silk's size;
     // a net only cuts (single ½ stop, double 1 stop)
     const tgt = subjOf(s, l.track || 'A'), hit = cuts.filter(c => { const t = segBox(c.b, P, { x: tgt.x, y: headY(s, tgt), z: tgt.z }); return t !== null && t > 0 && t < 1; });
     const sk = hit.find(c => c.G.kind === 'silk'), cut = hit.reduce((m, c) => m * (c.G.kind === 'silk' ? 0.5 : c.G.t), 1);
-    const flux = fx.lm * (l.dim ?? 1) * df.trans * cut, a = beam / 2 * DEG, fld = Math.min(a * 1.35, Math.PI * 0.95);
-    // luminous intensity (cd) on the beam axis: flux spread over the cone's solid angle
-    const I0 = ENG.cdOfCone(flux, omni ? 360 : beam);
+    // flux (lm) and luminous intensity (cd) on the beam axis: flux spread over the cone's solid angle
+    const { flux, I0 } = lightOut(l, fx, md, bm, cut), fld = Math.min(beam / 2 * DEG * 1.35, SPOT_MAX), a = Math.min(beam / 2 * DEG, fld * 0.74);
     const size = Math.max(fx.size, df.size, sk ? sk.b.hx * 2 : 0), K = Array.isArray(fx.K) ? (l.K ?? 5600) : fx.K, samples = [];
     if (size > 0.25) { const ax = norm(cross(D, Math.abs(D.y) > 0.95 ? { x: 1, y: 0, z: 0 } : UP)), ay = cross(ax, D);
       for (let i = 0; i < 4; i++) { const t = i / 4 * Math.PI * 2 + 0.4; samples.push(add(add(P, ax, Math.cos(t) * size * 0.35), ay, Math.sin(t) * size * 0.35)); } }
@@ -1328,23 +1278,30 @@ function lightCtx(s) {
     const col = cm === 'rgb' ? rgbMode(wb, l.hue ?? 0, (l.sat ?? 100) / 100) : cm === 'gel' && gel ? ledGel(wb, gel) : !fx.rgb && gel ? wb.map((v, i) => v * gel[i]) : wb;
     return { l, P, D, I0, a, fld, omni, flux, K, col, samples, size, cuts: hit.map(c => c.b.id), cut, inRoom: inRoom(P, rm) };
   });
+  // the lamps, signs and screens among the pieces: the strongest light the scene like the fixtures do, all of them add to the bounce
+  const ceil = rm ? [{ id: 'ceil', kind: 'ceil', cx: 0, cz: 0, cy: rm.h + 0.06, hx: rm.side / 2 + 0.12, hy: 0.06, hz: rm.side / 2 + 0.12, yaw: 0 }] : [], boxes = setBoxes().concat(figBoxes(s), ceil, solid), lamps = propLamps(s, rm, WB, boxes), every = lights.concat(lamps);
   // interreflection inside a closed room (integrating-sphere estimate): E = Φ·ρ̄ / (A·(1 − ρ̄))
   let Eind = 0, indCol = [1, 1, 1], rho = 0, Atot = 0;
-  if (rm) { const Aw = 4 * rm.side * rm.h, Af = rm.area; Atot = Aw + 2 * Af; rho = (Aw * FINISH[rm.fin].rho + Af * 0.3 + Af * 0.8) / Atot;
-    const inn = lights.filter(x => x.inRoom), Phi = inn.reduce((m, x) => m + x.flux, 0); Eind = Phi * rho / (Atot * (1 - rho));
+  if (rm) { const Aw = 4 * rm.side * rm.h, Af = rm.area; Atot = Aw + 2 * Af; rho = (Aw / 4 * [0, 1, 2, 3].reduce((m, i) => m + rhoOf(roomFin(rm, i)), 0) + Af * rhoOf(roomFloor(rm)) + Af * 0.8) / Atot;
+    const inn = every.filter(x => x.inRoom), Phi = inn.reduce((m, x) => m + x.flux, 0); Eind = Phi * rho / (Atot * (1 - rho));
     if (Phi > 0) indCol = [0, 1, 2].map(i => inn.reduce((m, x) => m + x.flux * x.col[i], 0) / Phi); }
   // daylight in a room comes only through its windows. Sky: average daylight factor DF = T·Aw·θ / (A·(1 − ρ̄²)) (θ = 65°, T = 0.8) spread over the room;
   // sun: a ray test where walls, window frames and the ceiling block it, so a sunlit patch falls through each opening.
-  const nWin = rm ? roomWindows(rm).length : 0, envCol = wbf(env0.K, WB);
+  const wins = rm ? roomWindows(rm) : [], nWin = wins.length, envCol = wbf(env0.K, WB);
   const env = rm && !nWin ? { ...env0, sky: 0, sun: 0 } : env0;
   let DF = 0, Eday = 0;
-  if (rm && nWin) { DF = 0.8 * roomWindows(rm).reduce((m, w) => m + 2 * w.half * (w.y1 - w.y0), 0) * 65 / (Atot * (1 - rho * rho)); Eday = env0.sky * DF / 100;
+  if (rm && nWin) { DF = 0.8 * wins.reduce((m, w) => m + 2 * w.half * (w.y1 - w.y0) * w.see, 0) * 65 / (Atot * (1 - rho * rho)); Eday = env0.sky * DF / 100;
     if (Eday > 0) { indCol = [0, 1, 2].map(i => (indCol[i] * Eind + envCol[i] * Eday) / (Eind + Eday)); Eind += Eday; } }
-  const ceil = rm ? [{ id: 'ceil', kind: 'ceil', cx: 0, cz: 0, cy: rm.h + 0.06, hx: rm.side / 2 + 0.12, hy: 0.06, hz: rm.side / 2 + 0.12, yaw: 0 }] : [];
-  return { lights, grips, boxes: setBoxes().concat(figBoxes(s), ceil, solid), rm, env, envCol, sunCol: wbf(env0.sunK || env0.K, WB), sunDir: env.sun ? dirFrom(env0.az, env0.el) : null, Eind, indCol, rho, Atot, nWin, DF, Eday, X: expo(s), fc: false };
+  // a set drawn piece by piece with something over it: the sky and the lamps' bounce by the map in sky.js
+  const F = rm ? null : skyField(), ind = F && skyLamps(F, every), sf = s[afKey(s)] || s.A, ins = F && skyIns(F, { x: sf.x, y: footY(sf) + 1.2, z: sf.z });
+  if (ins && ins.R) { const q = env.sky * skyE(F.c, ins.i * 4, 0, 1, 0), e = [0, 1, 2].map(i => q * envCol[i] + (ind ? ind.reduce((m, v, k) => m + v[i] * F.w[k][ins.i], 0) : 0)); Eind = lumRgb(e); if (Eind > 0) indCol = e.map(v => v / Eind); }
+  // what a mirror in there shows on the whole (lux per channel): the light of the room, or of the covered space the person stands in
+  const refl = rm ? indCol.map(c => c * Eind) : ins && ins.R ? [0, 1, 2].map(i => ins.R.sky * env.sky * envCol[i] + (ind ? ind.reduce((m, v, k) => m + v[i] * F.w[k][ins.i], 0) : 0)) : null;
+  return { F, ind, ins, refl, lights: lights.concat(lamps.filter(x => x.flux >= LAMP_FAINT).slice(0, lampMost())), grips, boxes, rm, env, envCol, sunCol: wbf(env0.sunK || env0.K, WB), sunDir: env.sun ? dirFrom(env0.az, env0.el) : null, Eind, indCol, rho, Atot, nWin, DF, Eday, X: expo(s), fc: false };
 }
 function blocked(boxes, a, b, ex) { for (const bx of boxes) { if (bx.id === ex) continue; const t = segBox(bx, a, b); if (t !== null && t > 0.0005 && t < 0.999) return true; } return false; }
 // irradiance (lux per colour channel, white-balanced) at P with surface normal n: inverse-square + Lambert cosine + shadows
+const SPOT_MAX = 1.4; // the widest half cone a lamp is drawn with (80°): past it its shadow map would be spread too thin to hold a shape
 function irr(L, P, n, ex, skipL) {
   const out = [0, 0, 0], Po = add(P, n, 0.03);
   for (const li of L.lights) {
@@ -1352,14 +1309,16 @@ function irr(L, P, n, ex, skipL) {
     const dv = sub3(li.P, P), d2 = Math.max(0.09, dot(dv, dv)), d = Math.sqrt(d2), l = { x: dv.x / d, y: dv.y / d, z: dv.z / d }, cosI = dot(n, l);
     if (cosI <= 0) continue;
     let fall = 1;
-    if (!li.omni) { const th = Math.acos(clamp(-dot(l, li.D), -1, 1)); if (th >= li.fld) continue; if (th > li.a) { const t = (th - li.a) / (li.fld - li.a); fall = 1 - t * t * (3 - 2 * t); } }
-    let vis = 0; for (const sp of li.samples) if (!blocked(L.boxes, Po, sp, ex)) vis++; if (!vis) continue;
+    if (!li.omni) { const c = -dot(l, li.D), lo = Math.cos(li.fld), hi = Math.cos(li.a); if (c <= lo) continue; if (c < hi) { const t = (c - lo) / (hi - lo); fall = t * t * (3 - 2 * t); } } // the cone's edge as the 3-D picture draws it
+    let vis = 0; for (const sp of li.samples) if (!blocked(li.boxes || L.boxes, Po, sp, ex)) vis++; if (!vis) continue;
     const E = li.I0 * fall * cosI / d2 * vis / li.samples.length; for (let i = 0; i < 3; i++) out[i] += E * li.col[i];
   }
   const ev = L.env;
   if (ev.sun && L.sunDir) { const c = dot(n, L.sunDir); if (c > 0 && !blocked(L.boxes, Po, add(P, L.sunDir, 80), ex)) for (let i = 0; i < 3; i++) out[i] += ev.sun * c * L.sunCol[i]; }
-  if (ev.sky && !(L.rm && inRoom(P, L.rm))) { const E = ev.sky * (0.5 + 0.5 * n.y) + ev.sky * 0.2 * (0.5 - 0.5 * n.y); for (let i = 0; i < 3; i++) out[i] += E * L.envCol[i]; }
-  if (L.Eind && inRoom(P, L.rm)) for (let i = 0; i < 3; i++) out[i] += L.Eind * L.indCol[i];
+  const q = skyAt(L, P, n), cab = cabAt(P, n); // in a covered set of one's own; in a car
+  if (ev.sky && !(L.rm && inRoom(P, L.rm))) { const E = ev.sky * cab * (q ? q.k : 0.6 + 0.4 * n.y); for (let i = 0; i < 3; i++) out[i] += E * L.envCol[i]; }
+  if (q && L.ind) L.ind.forEach((e, k) => { const w = L.F.w[k][q.i] * cab; for (let i = 0; i < 3; i++) out[i] += e[i] * w; });
+  if (L.Eind && inRoom(P, L.rm)) for (let i = 0; i < 3; i++) out[i] += L.Eind * L.indCol[i] * cab;
   return out;
 }
 // irradiance → pixel: luminance L = E·ρ/π, scaled so the metered luminance lands on 18 % grey
@@ -1394,14 +1353,15 @@ let kf = 'start', kfId = null, play = null;
 function kfSwap(s) { const e = s.end; if (!e) return;
   [s.cam, e.cam] = [e.cam, s.cam]; [s.f, e.f] = [e.f, s.f]; [s.afT, e.afT] = [e.afT, s.afT];
   // the end also holds each person's pose (walk in, then sit); an end saved before that starts with the start's pose
-  for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (!s[k]) continue; if (a.pose === undefined) a.pose = s[k].pose || 'stand'; for (const p of ['x', 'z', 'face', 'pose']) [s[k][p], a[p]] = [a[p], s[k][p]]; } }
-function canon(fn) { const s = kfShot(), p = play; if (s) kfSwap(s); if (p) state.shots[p.i] = p.orig;
-  try { return fn(); } finally { if (p) state.shots[p.i] = p.view; if (s) kfSwap(s); } }
+  for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (!s[k]) continue; if (a.pose === undefined) a.pose = s[k].pose || 'stand'; for (const p of ['x', 'z', 'face', 'pose']) [s[k][p], a[p]] = [a[p], s[k][p]];
+    for (const p of ['y', 'seat']) { const v = a[p]; if (s[k][p]) a[p] = s[k][p]; else delete a[p]; if (v) s[k][p] = v; else delete s[k][p]; } } }
+function canon(fn) { const s = kfShot(), p = play, at = p ? state.shots.indexOf(p.view) : -1; if (s) kfSwap(s); if (at >= 0) state.shots[at] = p.orig;
+  try { return fn(); } finally { if (at >= 0) state.shots[at] = p.view; if (s) kfSwap(s); } }
 function kfReset() { const s = kfShot(); if (s) kfSwap(s); kf = 'start'; kfId = null; }
 function setKf(which) { if (play) stopPlay(); const s = cur(); if (which === kf && (kf === 'start' || kfId === s.id)) return;
   kfReset(); if (which === 'end') { if (!s.end) s.end = endFrom(s); kfSwap(s); kf = 'end'; kfId = s.id; } }
 // an end that matches the start: the starting point for blocking a static shot, and what old shots migrate to
-function endFrom(s) { const actors = {}; for (const k of castKeys()) if (s[k]) actors[k] = { x: s[k].x, z: s[k].z, face: s[k].face, pose: s[k].pose || 'stand' };
+function endFrom(s) { const actors = {}; for (const k of castKeys()) if (s[k]) actors[k] = { x: s[k].x, z: s[k].z, ...(s[k].y ? { y: s[k].y } : {}), ...(s[k].seat ? { seat: s[k].seat } : {}), face: s[k].face, pose: s[k].pose || 'stand' };
   return { cam: { ...s.cam }, f: s.f, afT: s.afT, actors }; }
 // the default end of each move (the work order's table): dolly ±1 m (never closer than 30 % of the way to the subject), arc 30° round
 // the subject, boom ±1.5 m re-aimed at the subject, zoom ×2 / ×0.5, rack focus to the other person, whip pan 90°, steadicam 2 m with the subject
@@ -1421,8 +1381,28 @@ function autoEnd(s, move) {
   if (move === 'steadi') { const f = sb.face * DEG, dx = Math.sin(f) * 2, dz = Math.cos(f) * 2; c.x += dx; c.z += dz; e.actors[k] = { ...e.actors[k], x: sb.x + dx, z: sb.z + dz }; }
   for (const p of ['x', 'y', 'z', 'pan', 'tilt']) c[p] = +c[p].toFixed(3); c.pan = wrap180(c.pan);
   for (const a of Object.values(e.actors)) { a.x = +a.x.toFixed(3); a.z = +a.z.toFixed(3); }
+  if (move === 'steadi') stepTo(e.actors[k]);
   return e;
 }
+// A move goes along with its start. What of the end was never set by hand is the start's own value ('same') or what the move makes of it ('auto'); when the start is changed afterwards it is set anew, so that a dolly stays
+// that dolly under another lens and from another place, and whoever stands still in it is not pulled back to where they once stood. What was set by hand stays where it was put
+const endTied = new WeakMap(); // shot → what of its end is tied to the start, and how the end looked then
+const spotIs = (a, b) => !!a && !!b && Math.hypot(a.x - b.x, a.z - b.z) < 0.004 && Math.abs((a.y || 0) - (b.y || 0)) < 0.004, turnIs = (a, b) => Math.abs(wrap180((a || 0) - (b || 0))) < 0.06;
+function endTies(s) { const e = s.end, w = autoEnd({ ...s }, s.move), tie = (a, b) => a ? 'auto' : b ? 'same' : '', flat = c => c && { x: c.x, z: c.z }, own = spotIs(flat(w && w.cam), flat(e.cam)), T = { sig: JSON.stringify(e), who: {}, pos: tie(own, spotIs(flat(s.cam), flat(e.cam))) };
+  T.y = tie(own && Math.abs(w.cam.y - e.cam.y) < 0.004, Math.abs(s.cam.y - e.cam.y) < 0.004); for (const p of ['pan', 'tilt', 'roll']) T[p] = tie(own && turnIs(w.cam[p], e.cam[p]), turnIs(s.cam[p], e.cam[p]));
+  T.f = tie(w && Math.abs(w.f - e.f) < 0.06, Math.abs(s.f - e.f) < 0.06); T.afT = tie(w && w.afT === e.afT, s.afT === e.afT);
+  for (const [k, a] of Object.entries(e.actors || {})) { const b = s[k], v = w && w.actors[k]; if (!b) continue; const here = spotIs(a, b), face = turnIs(a.face, b.face), pose = (a.pose || 'stand') === (b.pose || 'stand') && Math.abs((a.seat || 0) - (b.seat || 0)) < 0.004, pos = tie(spotIs(a, v), here); T.who[k] = { pos, face, pose: here && pose, hand: !(pos && face && pose) }; }
+  return T; }
+function endFollow(s) { const e = s.end, T = endTied.get(s); if (!e) return; if (!T || T.sig !== JSON.stringify(e)) { endTied.set(s, endTies(s)); return; } // the end itself was changed: that stands
+  const h = endFrom(s), w = autoEnd({ ...s }, s.move) || h, of = t => t === 'auto' ? w : h;
+  if (T.pos) { e.cam.x = of(T.pos).cam.x; e.cam.z = of(T.pos).cam.z; } for (const p of ['y', 'pan', 'tilt', 'roll']) if (T[p]) e.cam[p] = of(T[p]).cam[p]; if (T.f) e.f = of(T.f).f; if (T.afT) e.afT = of(T.afT).afT;
+  for (const [k, t] of Object.entries(T.who)) { const a = e.actors[k], b = s[k], v = t.pos && of(t.pos).actors[k]; if (!a || !b) continue; if (v) { a.x = v.x; a.z = v.z; if (v.y) a.y = v.y; else delete a.y; } if (t.face) a.face = b.face; if (t.pose) { a.pose = b.pose || 'stand'; if (b.seat) a.seat = b.seat; else delete a.seat; } }
+  T.sig = JSON.stringify(e); }
+// every shot's focal lengths put on what the lens set has: `was` × k. An end that goes along with its start is left to changed()
+const lensesOf = s => [s.f, s.end && (s.end.f || s.f)];
+function fitLenses(was, k) { state.shots.forEach((s, i) => { const [f, g] = was[i] || lensesOf(s), T = endTied.get(s), fit = v => roundF(kitF(v * k)); s.f = fit(f); s.N = Math.max(s.N, maxT(KIT(), s.f)); if (s.end && g && (s === kfShot() || !(T && T.f))) s.end.f = fit(g); }); }
+// looked at whenever the panels are drawn, so that it is known before the next change. Not while the end is being edited or the move is played: then the shot's own fields hold something else
+function endsSeen() { if (play) return; const c = cur(), k = kfShot(); for (const s of state.shots) if (s.end && s !== k) { const T = endTied.get(s); if (!T || (s === c && T.sig !== JSON.stringify(s.end))) endTied.set(s, endTies(s)); } }
 // the shot at time t (0 → 1 already eased): camera along a line (round the subject for an arc), angles the short way round, focal length
 // geometric, focus target switching halfway, people walking (or running, when fast) between their marks
 function shotAt(s, t) {
@@ -1433,9 +1413,9 @@ function shotAt(s, t) {
   v.cam.y = L(s.cam.y, e.cam.y); v.cam.pan = LA(s.cam.pan, e.cam.pan); v.cam.tilt = L(s.cam.tilt, e.cam.tilt); v.cam.roll = L(s.cam.roll || 0, e.cam.roll || 0);
   v.f = s.f * Math.pow((e.f || s.f) / s.f, t); v.afT = t < 0.5 ? s.afT : e.afT;
   for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (!s[k]) continue; const dist = Math.hypot(a.x - s[k].x, a.z - s[k].z);
-    v[k] = { ...s[k], x: L(s[k].x, a.x), z: L(s[k].z, a.z), face: LA(s[k].face, a.face) };
+    v[k] = { ...s[k], x: L(s[k].x, a.x), z: L(s[k].z, a.z), face: LA(s[k].face, a.face) }; if (s[k].y || a.y) v[k].y = L(s[k].y || 0, a.y || 0);
     if (dist > 0.3 && t > 0.02 && t < 0.98 && (s[k].pose || 'stand') === 'stand') v[k].pose = dist / (s.dur || 3) > 2.5 ? 'run' : 'walk';
-    if (t >= 0.98 && a.pose) v[k].pose = a.pose; }
+    if (t >= 0.98 && a.pose) { v[k].pose = a.pose; if (a.seat) v[k].seat = a.seat; else delete v[k].seat; } }
   return v;
 }
 // which way a move really goes, read from its start and end (pan + = right, as everywhere): also while the end is being edited,
@@ -1472,12 +1452,12 @@ function techRows(s) {
   const kit = s.move === 'steadi' ? '스테디캠 · 짐벌' : Math.abs(rise) > 0.4 ? `지브 · 크레인 (높이 ${rise > 0 ? '+' : ''}${fmt(rise, 2)}m)` : track > 0.05 ? (s.move === 'arc' ? '돌리 + 커브 트랙' : '돌리 + 직선 트랙') : '삼각대 (헤드만)';
   rows.push(['장비', kit, '']);
   if (track > 0.05) rows.push(['이동 거리 · 트랙', `${fmt(track, 2)}m 이동 · 트랙 ${fmt(Math.ceil((track + 0.6) * 2) / 2, 1)}m 이상`, '양끝 여유 30cm씩'],
-    ['이동 속도', `${fmt(sp, 2)}m/s (${len}초)`, sp > 1.5 ? '아주 빠름 — 그립과 안전 확인' : sp > 0.8 ? '빠른 편' : sp < 0.08 ? '아주 느림 — 슬라이더 · 모터 돌리 추천' : '']);
+    ['이동 속도', `${fmt(sp, 2)}m/s (${len}초)`, sp > 1.5 ? '아주 빠름 · 그립과 안전 확인' : sp > 0.8 ? '빠른 편' : sp < 0.08 ? '아주 느림 · 슬라이더나 모터 돌리 추천' : '']);
   if (Math.abs(rise) > 0.05) rows.push(['높이 변화', `${fmt(s.cam.y, 2)} → ${fmt(e.cam.y, 2)}m`, '']);
   if (dir && Math.abs(dir.pan) > 1) rows.push(['팬', `${dir.pan > 0 ? '오른쪽' : '왼쪽'} ${Math.abs(Math.round(dir.pan))}° (${fmt(Math.abs(dir.pan) / len, 0)}°/초)`, Math.abs(dir.pan) / len > 60 ? '휘 팬 속도' : '']);
   if (Math.abs((e.f || s.f) - s.f) > 0.5) rows.push(['줌', `${Math.round(s.f)} → ${Math.round(e.f)}mm`, '']);
   const o1 = optics(v1), pull = Math.abs(o1.fd - o.fd);
-  if (pull > 0.05 || e.afT !== s.afT) rows.push(['포커스 풀', `${fmtM(o.fd)} → ${fmtM(o1.fd)}${e.afT !== s.afT ? ` (${castName(s.afT === 'auto' ? k : s.afT)} → ${castName(e.afT)})` : ''}`, pull > 1 && o.near > 0 && o.far - o.near < 0.6 ? '심도가 얕아 큰 풀 — 포커스 풀러 리허설' : '']);
+  if (pull > 0.05 || e.afT !== s.afT) rows.push(['포커스 풀', `${fmtM(o.fd)} → ${fmtM(o1.fd)}${e.afT !== s.afT ? ` (${castName(s.afT === 'auto' ? k : s.afT)} → ${castName(e.afT)})` : ''}`, pull > 1 && o.near > 0 && o.far - o.near < 0.6 ? '심도가 얕아 크게 당겨요 · 포커스 풀러 리허설' : '']);
   for (const a of Object.keys(e.actors || {})) { const p = s[a], q = e.actors[a]; if (!p || (a !== 'A' && !p.on)) continue; const w = Math.hypot(q.x - p.x, q.z - p.z); if (w < 0.05) continue;
     const ws = w / len; rows.push([`${castName(a)} 동선`, `${fmt(w, 1)}m · ${fmt(ws, 1)}m/s (${ws > 2.5 ? '뛰기' : ws > 1.6 ? '빠른 걸음' : '걷기'})`, '시작 · 끝 마크에 테이프']); }
   return rows; }
@@ -1488,10 +1468,10 @@ function frameEvents(s) { const out = [], keys = subjKeys(s); let prev = null;
   return out; }
 // play the shot through its length: camera and people on one timeline; the HUD shows the size change and who leaves the frame
 function playShot() {
-  if (play) return stopPlay(); kfReset(); const i = state.sel, orig = cur(); if (!orig.end) return toast('이 샷은 시작과 끝이 같아요 — 무빙을 고르거나 [끝]을 편집하세요');
+  if (play) return stopPlay(); kfReset(); const i = state.sel, orig = cur(); if (!orig.end) return toast('움직임이 없는 샷이에요. 먼저 무빙을 고르세요');
   const dur = Math.max(1, orig.dur || 3) * 1000, sz0 = autoSize(shotAt(orig, 0), optics(shotAt(orig, 0))), sz1 = autoSize(shotAt(orig, 1), optics(shotAt(orig, 1)));
   play = { i, orig, view: orig, t0: performance.now(), dur, ev: frameEvents(orig), sizes: sz0 && sz1 && sz0 !== sz1 ? `${sz0} → ${sz1}` : sz0 || '' };
-  const step = now => { if (!play) return; const t = clamp((now - play.t0) / dur, 0, 1);
+  const step = now => { if (!play) return; if (state.shots[i] !== play.view) return stopPlay(); const t = clamp((now - play.t0) / dur, 0, 1);
     play.view = shotAt(orig, ease(orig, t)); state.shots[i] = play.view; play.t = t;
     if (mode === 'mon') drawMonitor(); else renderWorld(); pipSoon(); syncKfBar(); { const tot = state.shots.reduce((a, x, j) => a + Math.max(1, (j === i ? orig : x).dur || 3), 0), before = state.shots.slice(0, i).reduce((a, x) => a + Math.max(1, x.dur || 3), 0); tlHead((before + t * dur / 1000) / tot); }
     if (t < 1) play.raf = requestAnimationFrame(step); else play.raf = setTimeout(stopPlay, 700); };
@@ -1499,49 +1479,96 @@ function playShot() {
 }
 // the animatic: every shot in story order for its own length, moves and blocking playing, cut to cut — the walk-through of the sequence.
 // It reuses `play` one shot at a time (seq marks it), so anything that stops a play (an edit, a tap on the picture) stops the animatic.
+// While it runs the play button of the shot row is the stop button, in the same place, and the row says where it is; the bar over the
+// picture is only for the full screen, which has no row. When it has run to its end, the shot and the view it was started from come back.
 let seq = null;
-function playSeq(from = 0) { if (seq) return stopSeq(); if (play) stopPlay(); kfReset(); openPane(null); if (mode !== 'mon' && !multi()) setMode('mon');
-  const len = s => Math.max(1, s.dur || 3); seq = { i: from, total: state.shots.reduce((a, s) => a + len(s), 0), done: state.shots.slice(0, from).reduce((a, s) => a + len(s), 0) };
-  $('#app').classList.add('anim'); $('#animHud').hidden = false; $('#seqBtn').setAttribute('aria-pressed', 'true'); seqShot(from); }
+function playSeq(from = 0) { if (seq) return stopSeq(); if (play) stopPlay(); kfReset(); const back = { id: cur().id, mode }; if (!inspOn()) openPane(null); /* beside the views it may stay */ if (mode !== 'mon' && !multi()) setMode('mon');
+  const len = s => Math.max(1, s.dur || 3); seq = { i: from, total: state.shots.reduce((a, s) => a + len(s), 0), done: state.shots.slice(0, from).reduce((a, s) => a + len(s), 0), back, line: '' };
+  seqFace(); seqShot(from); }
+function seqFace() { const b = $('#seqBtn'), on = !!seq; $('#app').classList.toggle('anim', on); $('#animHud').hidden = !on; b.title = on ? '정지 (P)' : '전체 재생 (P)'; vsz = null;
+  b.innerHTML = `<svg class="i" viewBox="0 0 24 24">${on ? '<rect x="7" y="7" width="10" height="10" rx="1" fill="currentColor"/>' : '<path d="M4 6.5v11l8-5.5zM15.5 7H21M15.5 12H21M15.5 17H21"/>'}</svg><span class="lab">${on ? '정지' : '전체 재생'}</span>`; }
+function seqSay(t) { const d = play.dur / 1000, at = seq.done + t * d, line = `${mmss(at)} / ${mmss(seq.total)}`; tlHead(at / seq.total); $('#animT').textContent = `S${String(seq.i + 1).padStart(2, '0')} · ${line}`;
+  if (line !== seq.line) { seq.line = line; $('#sum').textContent = line; syncStripCur(); } }
 function seqShot(i) { if (!seq) return; if (i >= state.shots.length) return stopSeq(true);
   select(i); const orig = cur(), dur = Math.max(1, orig.dur || 3) * 1000; seq.i = i;
-  play = { i, orig, view: orig, t0: performance.now(), dur, ev: [], sizes: '', seq: true };
-  const step = now => { if (!play || !seq) return; const t = clamp((now - play.t0) / dur, 0, 1);
+  play = { i, orig, view: orig, t0: performance.now(), dur, ev: [], sizes: '', seq: true }; seqSay(0);
+  const step = now => { if (!play || !seq) return; if (state.shots[i] !== play.view) return stopSeq(); const t = clamp((now - play.t0) / dur, 0, 1); seqSay(t);
     if (orig.end) { play.view = shotAt(orig, ease(orig, t)); state.shots[i] = play.view; }
-    drawMonitor(); tlHead((seq.done + t * dur / 1000) / seq.total); $('#animT').textContent = `S${String(i + 1).padStart(2, '0')} · ${fmt(t * dur / 1000, 1)} / ${dur / 1000}초 · 전체 ${mmss(seq.done + t * dur / 1000)} / ${mmss(seq.total)}`;
-    if (t < 1) play.raf = requestAnimationFrame(step); else { state.shots[i] = orig; play = null; seq.done += dur / 1000; seqShot(i + 1); } };
+    drawMonitor(); if (t < 1) play.raf = requestAnimationFrame(step); else { state.shots[i] = orig; play = null; seq.done += dur / 1000; seqShot(i + 1); } };
   play.raf = requestAnimationFrame(step); }
-function stopSeq(end) { if (!seq) return; seq = null; if (play) { cancelAnimationFrame(play.raf); state.shots[play.i] = play.orig; play = null; }
-  $('#app').classList.remove('anim'); $('#animHud').hidden = true; $('#seqBtn').setAttribute('aria-pressed', 'false'); renderAll(); if (end) { toast('전체 재생을 마쳤어요'); questMark('play'); } }
-function stopPlay() { if (play && play.seq) return stopSeq();
-  if (!play) return; cancelAnimationFrame(play.raf); clearTimeout(play.raf); state.shots[play.i] = play.orig; play = null; renderAll(); }
+function stopSeq(end) { if (!seq) return; const { id, mode: m } = seq.back, i = end ? state.shots.findIndex(s => s.id === id) : -1; seq = null; unplay(); seqFace();
+  if (i >= 0) { if (i !== state.sel) select(i); if (m !== mode && !multi()) setMode(m); } updateSum(); renderAll(); }
+function stopPlay() { if (play && play.seq) return stopSeq(); if (!play) return; clearTimeout(play.raf); unplay(); renderAll(); }
+function unplay() { if (!play) return; cancelAnimationFrame(play.raf); const i = state.shots.findIndex(s => s === play.view || s.id === play.orig.id); if (i >= 0) state.shots[i] = play.orig; play = null; }
+// What is pressed while something plays is meant for the shot itself, not for the frame just being shown (a change to that would be thrown
+// away): the play ends first. Only what changes no shot goes on with it: looking round in 3D, the full screen, folding the strip.
+{ const goesOn = e => e.target.closest && e.target.closest('#playBtn,#seqBtn,#animStop,#fsBtn,#stripToggle,.ax-host:is([data-for="playBtn"],[data-for="seqBtn"],[data-for="fsBtn"])');
+  addEventListener('pointerdown', e => { if (!play || goesOn(e)) return; if (e.target.id === 'view') { stopPlay(); e.stopPropagation(); return; } /* a tap on the picture only stops it */ if (e.target.id === 'world') { const p = wLocal(e); if (!placing && !build.on && !worldHandles.some(h => h.hit(p) < 98)) return; } stopPlay(); }, true);
+  addEventListener('keydown', e => { if (!play) return; if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); stopPlay(); return; } /* and closes nothing */ if (!play.seq && !goesOn(e) && !['Shift', 'Alt', 'Control', 'Meta', 'Tab', ' '].includes(e.key)) stopPlay(); }, true);
+  addEventListener('wheel', e => { if (play && e.target.closest && e.target.closest('#view,[role="slider"]')) stopPlay(); }, { capture: true, passive: true }); }
 // m.front / m.back override the material of the +f / −f face (a glowing panel front, a monitor screen)
 function mBox(out, F, x0, y0, z0, x1, y1, z1, m) {
   const c = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]].map(p => fp3(F, p[0], p[1], p[2]));
-  for (const [a, b, cc, d, nx, ny, nz] of BOXF) out.push({ p: [c[a], c[b], c[cc], c[d]], n: fv3(F, nx, ny, nz), m: (nz > 0 && m.front) || (nz < 0 && m.back) || m });
+  const s = { F, box: [x0, y0, z0, x1, y1, z1], m };
+  for (const [a, b, cc, d, nx, ny, nz] of BOXF) out.push({ p: [c[a], c[b], c[cc], c[d]], n: fv3(F, nx, ny, nz), m: (nz > 0 && m.front) || (nz < 0 && m.back) || m, s });
 }
 // cylinder or cone frustum from base centre c along local axis ax, radius r0 → r1 over length h; caps: 1 = start, 2 = end
 function mCyl(out, F, ax, c, r0, r1, h, n, m, caps = 3) {
   const A = ax === 'x' ? [1, 0, 0] : ax === 'y' ? [0, 1, 0] : [0, 0, 1], U = ax === 'x' ? [0, 1, 0] : [1, 0, 0], W = ax === 'z' ? [0, 1, 0] : [0, 0, 1];
   const at = (t, rr, a) => { const cs = Math.cos(a) * rr, sn = Math.sin(a) * rr; return fp3(F, c[0] + A[0] * t + U[0] * cs + W[0] * sn, c[1] + A[1] * t + U[1] * cs + W[1] * sn, c[2] + A[2] * t + U[2] * cs + W[2] * sn); };
-  const s0 = [], s1 = [], sl = (r0 - r1) / h;
+  const s0 = [], s1 = [], sl = (r0 - r1) / h, s = n > 6 ? { F, cyl: [A, U, W, c, r0, r1, h], caps, m } : undefined; // six sides or fewer are meant to be flat
   for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * Math.PI * 2; s0.push(at(0, r0, a)); s1.push(at(h, r1, a)); }
   for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = (i + 1) / n * Math.PI * 2, cs = Math.cos(a), sn = Math.sin(a);
-    out.push({ p: [s0[i], s0[j], s1[j], s1[i]], n: norm(fv3(F, U[0] * cs + W[0] * sn + A[0] * sl, U[1] * cs + W[1] * sn + A[1] * sl, U[2] * cs + W[2] * sn + A[2] * sl)), m }); }
-  if (caps & 1 && r0 > 0) out.push({ p: s0, n: fv3(F, -A[0], -A[1], -A[2]), m: m.cap0 || m });
-  if (caps & 2 && r1 > 0) out.push({ p: s1, n: fv3(F, A[0], A[1], A[2]), m: m.cap1 || m });
+    out.push({ p: [s0[i], s0[j], s1[j], s1[i]], n: norm(fv3(F, U[0] * cs + W[0] * sn + A[0] * sl, U[1] * cs + W[1] * sn + A[1] * sl, U[2] * cs + W[2] * sn + A[2] * sl)), m, s }); }
+  if (caps & 1 && r0 > 0) out.push({ p: s0, n: fv3(F, -A[0], -A[1], -A[2]), m: m.cap0 || m, s });
+  if (caps & 2 && r1 > 0) out.push({ p: s1, n: fv3(F, A[0], A[1], A[2]), m: m.cap1 || m, s });
 }
-function mRod(out, a, b, w, m) { const d = sub3(b, a), L = Math.hypot(d.x, d.y, d.z); if (L < 1e-4) return; mBox(out, dirFrame(a, d), -w / 2, -w / 2, 0, w / 2, w / 2, L, m); }
-function mSphere(out, P, R, m, n = 7) { const F = yawFrame(P, 0);
-  for (let i = 0; i < n; i++) { const a0 = -Math.PI / 2 + i / n * Math.PI, a1 = a0 + Math.PI / n; mCyl(out, F, 'y', [0, Math.sin(a0) * R, 0], Math.cos(a0) * R, Math.cos(a1) * R, (Math.sin(a1) - Math.sin(a0)) * R, 16, m, 0); } }
+// a rod: a square bar in the flat views, a round tube as a solid (timber stays square)
+function mRod(out, a, b, w, m) { const d = sub3(b, a), L = Math.hypot(d.x, d.y, d.z); if (L < 1e-4) return; const F = dirFrame(a, d), i0 = out.length; mBox(out, F, -w / 2, -w / 2, 0, w / 2, w / 2, L, m);
+  if (m.tex !== 'wood') { const s = { F, cyl: [[0, 0, 1], [1, 0, 0], [0, 1, 0], [0, 0, 0], w / 2, w / 2, L], caps: 3, m }; for (let i = i0; i < out.length; i++) out[i].s = s; } }
+function mSphere(out, P, R, m, n = 7) { const F = yawFrame(P, 0), i0 = out.length, s = { P, R, m };
+  for (let i = 0; i < n; i++) { const a0 = -Math.PI / 2 + i / n * Math.PI, a1 = a0 + Math.PI / n; mCyl(out, F, 'y', [0, Math.sin(a0) * R, 0], Math.cos(a0) * R, Math.cos(a1) * R, (Math.sin(a1) - Math.sin(a0)) * R, 16, m, 0); }
+  for (let i = i0; i < out.length; i++) out[i].s = s; }
 function mQuad(out, pts, m) { out.push({ p: pts, n: norm(cross(sub3(pts[1], pts[0]), sub3(pts[3], pts[0]))), m: { ...m, two: true } }); }
 
 // furniture and flats; the lighting still treats each piece as its bounding box
+// a skin stretched over a row of outlines, each a ring of [x, y, z] in the piece's frame: hulls, basins, car bodies, cloth. Two equal outlines in a row make a crease;
+// m may be a function (row, spot) → material; open: the outlines are strips, not rings (cloth); caps: 1 = first, 2 = last
+function mLoft(out, F, R, m, { caps = 0, open = false } = {}) {
+  const nr = R.length, n = R[0].length, P = R.map(r => r.map(p => fp3(F, p[0], p[1], p[2]))), M = typeof m === 'function' ? m : () => m, nx = (j, k) => open ? clamp(j + k, 0, n - 1) : (j + k + n) % n;
+  let N = P.map((r, i) => r.map((p, j) => { for (const k of [0, 1, -1, 2, -2]) { const q = P[clamp(i + k, 0, nr - 1)], c = cross(sub3(q[nx(j, 1)], q[nx(j, -1)]), sub3(P[Math.min(nr - 1, i + 1)][j], P[Math.max(0, i - 1)][j])), l = axLen(c); if (l > 1e-9) return mul3(c, 1 / l); } return F.u; }));
+  if (!open) { const i = Math.min(1, nr - 1), c = P[i].reduce((a, p) => ({ x: a.x + p.x / n, y: a.y + p.y / n, z: a.z + p.z / n }), { x: 0, y: 0, z: 0 }); if (P[i].reduce((a, p, j) => a + dot(sub3(p, c), N[i][j]), 0) < 0) N = N.map(r => r.map(v => mul3(v, -1))); } // outward, judged at the first full outline
+  const al = [0]; for (let i = 1; i < nr; i++) al.push(al[i - 1] + axLen(sub3(P[i][0], P[i - 1][0]))); const ar = P[nr >> 1].reduce((a, p, j, r) => { a.push(j ? a[j - 1] + axLen(sub3(p, r[j - 1])) : 0); return a; }, []);
+  for (let i = 0; i < nr - 1; i++) for (let j = 0; j < (open ? n - 1 : n); j++) { const k = nx(j, 1), Q = [P[i][j], P[i][k], P[i + 1][k], P[i + 1][j]], c = cross(sub3(Q[2], Q[0]), sub3(Q[3], Q[1])), l = axLen(c); if (l < 1e-9) continue;
+    const V = [N[i][j], N[i][k], N[i + 1][k], N[i + 1][j]], av = V.reduce((a, v) => ({ x: a.x + v.x, y: a.y + v.y, z: a.z + v.z }), { x: 0, y: 0, z: 0 }), fn = mul3(c, (dot(c, av) < 0 ? -1 : 1) / l), ak = k ? ar[k] : ar[n - 1] + (ar[1] || 0);
+    out.push({ p: Q, n: fn, vn: V.map(v => dot(v, fn) > 0.1 ? v : fn), tc: [[al[i], ar[j]], [al[i], ak], [al[i + 1], ak], [al[i + 1], ar[j]]], m: M(i, j) }); }
+  const end = (r, q) => { const c = r.reduce((a, p) => ({ x: a.x + p.x / n, y: a.y + p.y / n, z: a.z + p.z / n }), { x: 0, y: 0, z: 0 }), c2 = q.reduce((a, p) => ({ x: a.x + p.x / n, y: a.y + p.y / n, z: a.z + p.z / n }), { x: 0, y: 0, z: 0 }); return norm(sub3(c, c2)); };
+  if (caps & 1) out.push({ p: P[0], n: end(P[0], P[1]), m: M(-1, 0) }); if (caps & 2) out.push({ p: P[nr - 1], n: end(P[nr - 1], P[nr - 2]), m: M(nr - 1, 0) });
+}
+// outlines: lying flat at height y (e: 2 = oval, higher = squarer), or standing across z
+const ringY = (y, rx, rz, cx = 0, cz = 0, e = 2, n = 24) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, c = Math.cos(a), k = Math.sin(a); return [cx + rx * Math.sign(c) * Math.abs(c) ** (2 / e), y, cz + rz * Math.sign(k) * Math.abs(k) ** (2 / e)]; });
+const ringZ = (z, rx, ry, cx = 0, cy = 0, e = 2, n = 24) => ringY(z, rx, ry, cx, cy, e, n).map(p => [p[0], p[2], p[1]]);
+// a tyre or a ring standing on its edge, turning about the x axis
+function mTyre(out, F, c, R, r, m, n = 28, wide = 1) { const T = Array.from({ length: n + 1 }, (_, i) => { const a = i / n * Math.PI * 2; return Array.from({ length: 10 }, (_, j) => { const b = j / 10 * Math.PI * 2, q = R + Math.cos(b) * r; return [c[0] + Math.sin(b) * r * wide, c[1] + Math.cos(a) * q, c[2] + Math.sin(a) * q]; }); }); mLoft(out, F, T, m); }
+// a car's skin along z from its sections [z, bottom, belt, top, half width, half width at the roof]; glass(i, side) says where the side windows are, front(i) where the windscreen is
+function mCarSkin(out, F, S, paint, dark, side, front) {
+  const sec = ([z, yb, yl, yt, w, wt]) => { const y3 = Math.max(yl + 0.012, yt - 0.1), h = [[w - 0.1, yb], [w - 0.01, yb + 0.07], [w, (yb + yl) / 2], [w, yl], [w - 0.004, yl + 0.004], [wt, y3], [wt - 0.004, y3 + 0.004], [wt - 0.07, yt - 0.018], [wt * 0.5, yt]]; return [...h, ...h.slice().reverse().map(([x, y]) => [-x, y])].map(([x, y]) => [x, y, z]); };
+  const glass = { rgb: [0.02, 0.026, 0.032], gloss: 1 }, n = 18; mLoft(out, F, S.map(sec), (i, j) => (j === 4 || j === n - 6) && side(i) ? glass : j > 5 && j < n - 7 && front(i) ? glass : j === n - 1 ? dark : paint, { caps: 3 }); }
+function mWheel(out, F, x, y, z, R, w, rim) { const sx = Math.sign(x) || 1; mTyre(out, F, [x, y, z], R * 0.8, R * 0.2, { rgb: [0.022, 0.022, 0.024] }, 28, w / (R * 0.4)); mCyl(out, F, 'x', [x - w * 0.42, y, z], R * 0.66, R * 0.66, w * 0.84, 28, rim); mCyl(out, F, 'x', [x + (sx > 0 ? w * 0.42 : -w * 0.42 - 0.012), y, z], R * 0.2, R * 0.16, 0.012, 16, MAT.grey); }
+
+// a wood fire: tongues of flame, brightest at the foot, each with a yellow heart
+function fireFaces(out, F, k = 1) { const T = [[0, 0, 0.12, 0.52, 0.3], [0.1, 0.05, 0.08, 0.36, 1.7], [-0.1, 0.06, 0.085, 0.4, 3.1], [0.03, -0.1, 0.08, 0.33, 4.4], [-0.05, 0.12, 0.06, 0.26, 5.6]], S = [[0, 0.5], [0.08, 0.85], [0.2, 1], [0.36, 0.86], [0.54, 0.6], [0.72, 0.36], [0.88, 0.15], [1, 0.01]];
+  for (const [x, z, r, h, p] of T) for (const [q, ht, dim] of [[1, 1, 0.16], [0.6, 0.62, 0.5]]) mLoft(out, F, S.map(([t, w]) => ringY((0.04 + t * h * ht) * k, r * w * q * k, r * w * q * 0.8 * k, (x * (1 - t * 0.5) + 0.05 * t * Math.sin(p + t * 4.4)) * k, (z * (1 - t * 0.5) + 0.04 * t * Math.cos(p * 1.7 + t * 3.8)) * k, 2, 14)), i => ({ emit: 1900, col: q < 1 ? [1, 0.62, 0.2] : [1, 0.36, 0.05], dim: dim * (1 - i * 0.09), alpha: true })); }
+// what the code-made pieces are made of, for the 3-D picture: wood grain, a weave, or a gloss coat (lacquer, enamel, plastic, vinyl)
+const PROP_TEX = Object.fromEntries(Object.entries({ wood: 'picnic fence log bunkbed podium boat gazebo easel director mirror coffeebar pallet table desk chair shelf coffee dresser cafe counter crate',
+  fab: 'tent beanbag curtain parasol campchair cubicle amp sofa armchair stall', gloss: 'bathtub toilet sink vending cooler van bus truck motorbike bike mailbox phonebooth slide seesaw stove atm printer piano drums streetsign trafficlight register watertank fridge car hydrant booth antenna crib vanity' })
+  .flatMap(([k, v]) => v.split(' ').map(n => [n, k === 'gloss' ? { gloss: 1 } : { tex: k }])));
 function propFaces(o) {
-  const d0 = PROPS[o.type], dm = propDims(o), par = !!PARAM[o.type] || !!d0.free, k = par ? [1, 1, 1] : [o.sx ?? 1, o.sd ?? 1, o.sh ?? 1], F0 = yawFrame({ x: o.x, y: 0, z: o.z }, o.yaw || 0);
+  const d = PROPS[o.type], F0 = yawFrame({ x: o.x, y: yOf(o), z: o.z }, o.yaw || 0); if (d.free || d.wall) { const f = []; setFaces(f, F0, o); return f; } // drawn shapes, flats, doors and windows
+  const k = [o.sx ?? 1, o.sd ?? 1, o.sh ?? 1];
   const scaled = k.some(v => Math.abs(v - 1) > 1e-3), F = frm(F0.P, mul3(F0.r, k[0]), mul3(F0.u, k[2]), mul3(F0.f, k[1])), out = [];
-  const d = par ? { ...d0, w: dm.w, d: dm.d, h: dm.h } : d0, W = d.w / 2, D = d.d / 2;
-  const base = { rgb: d.wall ? (FINISH[o.fin] || FINISH.white).rgb : d.free ? bmatOf(o).rgb : d.rgb }, lite = { rgb: base.rgb.map(v => Math.min(0.9, v * 1.4)) }, dark = { rgb: base.rgb.map(v => v * 0.55) };
+  const W = d.w / 2, D = d.d / 2;
+  const tx = PROP_TEX[o.type], base = { rgb: d.rgb, ...tx }, lite = { ...tx, rgb: base.rgb.map(v => Math.min(0.9, v * 1.4)) }, dark = { ...tx, rgb: base.rgb.map(v => v * 0.55) }, soft = r => ({ ...base, rnd: r }), linen = { rgb: [0.88, 0.88, 0.86], tex: 'fab', rnd: 0.05 };
   const B = (x0, y0, z0, x1, y1, z1, m) => mBox(out, F, x0, y0, z0, x1, y1, z1, m);
   const legs = (ix, iz, w, h, m) => { for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) B(sx * (W - ix) - w / 2, 0, sz * (D - iz) - w / 2, sx * (W - ix) + w / 2, h, sz * (D - iz) + w / 2, m); };
   switch (o.type) {
@@ -1569,21 +1596,6 @@ function propFaces(o) {
       lv.slice(0, 5).forEach(y => { let x = -W + t + 0.01;
         while (x < W - 0.12) { const bw = 0.05 + rnd() * 0.12, bh = Math.min(0.34, 0.2 + rnd() * 0.15); if (rnd() < 0.18) { x += bw * 0.6; continue; }
           B(x, y, -D + 0.03, Math.min(W - t - 0.01, x + bw), y + bh, D - 0.03 - rnd() * 0.05, { rgb: pal[Math.floor(rnd() * pal.length)] }); x += bw + 0.004; } });
-      break; }
-    case 'wall': for (const [x0, x1, y0, y1] of wallPieces(o)) B(x0, y0, -D, x1, y1, D, base); break;
-    case 'floor': case 'block': B(-W, 0, -D, W, d.h, D, base); break;
-    case 'flatdoor': case 'flatwin': case 'flat': {
-      if (o.type === 'flat') B(-W, 0, -D, W, d.h, D, base);
-      else if (o.type === 'flatdoor') { const a = dm.dw / 2, t = dm.dh; B(-W, 0, -D, -a - 0.01, d.h, D, base); B(a + 0.01, 0, -D, W, d.h, D, base); B(-a - 0.01, t + 0.01, -D, a + 0.01, d.h, D, base);
-        B(-a, 0, -D + 0.015, a, t, D - 0.015, MAT.wood); B(a - 0.13, t * 0.48, D - 0.015, a - 0.07, t * 0.5, D + 0.03, MAT.metal); }
-      else { const a = dm.ww / 2, y0 = dm.sill, y1 = dm.sill + dm.wh, ym = (y0 + y1) / 2, wf = { rgb: [0.9, 0.9, 0.88] };
-        B(-W, 0, -D, W, y0, D, base); B(-W, y1, -D, W, d.h, D, base); B(-W, y0, -D, -a, y1, D, base); B(a, y0, -D, W, y1, D, base);
-        mQuad(out, [fp3(F, -a, y0, 0), fp3(F, a, y0, 0), fp3(F, a, y1, 0), fp3(F, -a, y1, 0)], { rgb: [0.55, 0.7, 0.85], alpha: 0.22 });
-        for (let i = 1; i < Math.max(2, Math.round(dm.ww / 0.6)); i++) { const x = -a + 2 * a * i / Math.max(2, Math.round(dm.ww / 0.6)); B(x - 0.02, y0, -0.02, x + 0.02, y1, 0.02, wf); }
-        B(-a, ym - 0.02, -0.02, a, ym + 0.02, 0.02, wf); B(-a - 0.05, y0 - 0.04, -D, a + 0.05, y0, D + 0.06, wf); }
-      if (o.id && !String(o.id).startsWith('thumb_') && freeWallOf(o)) break; // set into a drawn wall: no timber frame or braces behind it
-      for (const [x0, x1, y0, y1] of [[-W, W, 0, 0.06], [-W, W, d.h - 0.06, d.h], [-W, -W + 0.06, 0, d.h], [W - 0.06, W, 0, d.h], [-W, W, d.h / 2 - 0.03, d.h / 2 + 0.03]]) B(x0, y0, -D - 0.02, x1, y1, -D, MAT.wood);
-      for (const sx of [-0.35, 0.35]) { mRod(out, fp3(F, sx, 1.8, -D - 0.02), fp3(F, sx, 0.05, -D - 1.05), 0.035, MAT.wood); B(sx - 0.14, 0, -D - 1.25, sx + 0.14, 0.13, -D - 0.95, { rgb: [0.32, 0.29, 0.2] }); }
       break; }
     case 'armchair': legs(0.08, 0.08, 0.05, 0.12, MAT.wood); B(-W, 0.12, -D, W, 0.42, D, base); B(-W, 0.42, -D, W, d.h, -D + 0.18, base);
       B(-W, 0.42, -D + 0.18, -W + 0.15, 0.62, D, base); B(W - 0.15, 0.42, -D + 0.18, W, 0.62, D, base); B(-W + 0.16, 0.42, -D + 0.19, W - 0.16, 0.53, D - 0.02, lite); break;
@@ -1620,8 +1632,9 @@ function propFaces(o) {
     case 'rock': mSphere(out, fp3(F, -0.12, 0.12, 0), 0.42, base, 5); mSphere(out, fp3(F, 0.25, 0.05, 0.1), 0.3, dark, 5); break;
     case 'fence': for (const x of [-W + 0.05, 0, W - 0.05]) B(x - 0.05, 0, -D, x + 0.05, d.h, D, dark);
       for (const y of [0.25, 0.65, 0.95]) B(-W, y, -0.03, W, y + 0.1, 0.03, base); break;
-    case 'parasol': mCyl(out, F, 'y', [0, 0, 0], 0.025, 0.025, 2.2, 8, MAT.metal, 0); mCyl(out, F, 'y', [0, 0, 0], 0.28, 0.28, 0.06, 14, MAT.black);
-      mCyl(out, F, 'y', [0, 2.0, 0], 1.2, 0.04, 0.42, 16, { ...base, two: true }, 0); break;
+    case 'parasol': { mCyl(out, F, 'y', [0, 0, 0], 0.02, 0.02, 2.36, 10, MAT.metal, 0); mCyl(out, F, 'y', [0, 0, 0], 0.27, 0.25, 0.07, 20, MAT.black);
+      const n = 48, R = [[1, 1.98], [1, 2.05], [0.66, 2.24], [0.33, 2.36], [0.03, 2.42]].map(([k, y]) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, sag = Math.abs(Math.sin(a * 4)); return [Math.cos(a) * W * k * (1 - 0.055 * sag), y - 0.035 * sag * k, Math.sin(a) * W * k * (1 - 0.055 * sag)]; })); mLoft(out, F, R, { ...base, two: true });
+      for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; mRod(out, fp3(F, 0, 2.37, 0), fp3(F, Math.cos(a) * W * 0.98, 2.03, Math.sin(a) * W * 0.98), 0.014, MAT.metal); mRod(out, fp3(F, 0, 1.85, 0), fp3(F, Math.cos(a) * W * 0.55, 2.22, Math.sin(a) * W * 0.55), 0.01, MAT.metal); } break; }
     case 'picnic': { const wd = base; B(-W, 0.72, -0.4, W, 0.76, 0.4, wd); for (const sz of [-1, 1]) B(-W, 0.42, sz * 0.62 - 0.14, W, 0.46, sz * 0.62 + 0.14, wd);
       for (const sx of [-1, 1]) { const x = sx * (W - 0.25); B(x - 0.04, 0, -0.1, x + 0.04, 0.72, 0.1, dark); B(x - 0.04, 0.38, -D, x + 0.04, 0.42, D, dark);
         for (const sz of [-1, 1]) mRod(out, fp3(F, x, 0, sz * 0.7), fp3(F, x, 0.72, sz * 0.1), 0.06, dark); } break; }
@@ -1630,11 +1643,15 @@ function propFaces(o) {
       for (let i = 0; i < 3; i++) B(-W, 0.55 + i * 0.1, -D, W, 0.62 + i * 0.1, -D + 0.04, base); break; }
     case 'lamp': mCyl(out, F, 'y', [0, 0, 0], 0.12, 0.09, 0.4, 12, base); mCyl(out, F, 'y', [0, 0.4, 0], 0.06, 0.045, 3.75, 10, base, 0);
       mRod(out, fp3(F, 0, 4.1, 0), fp3(F, 0, 4.12, 0.55), 0.05, base); B(-0.14, 3.98, 0.45, 0.14, 4.1, 0.75, base); B(-0.12, 3.96, 0.48, 0.12, 3.98, 0.72, { rgb: [0.9, 0.88, 0.78] }); break;
-    case 'bike': { const tyre = { ...MAT.black, cap0: MAT.black, cap1: MAT.black };
-      for (const sz of [-1, 1]) mCyl(out, F, 'x', [-0.02, 0.34, sz * 0.52], 0.34, 0.34, 0.04, 18, tyre);
-      const P = (y, z) => fp3(F, 0, y, z), bb = P(0.3, 0), seat = P(0.85, -0.18), head = P(0.85, 0.38), rear = P(0.34, -0.52), front = P(0.34, 0.52);
-      for (const [a, b] of [[bb, seat], [bb, head], [seat, head], [bb, rear], [seat, rear], [head, front]]) mRod(out, a, b, 0.035, base);
-      B(-0.06, 0.88, -0.28, 0.06, 0.93, -0.08, MAT.black); mRod(out, P(0.98, 0.34), P(0.85, 0.38), 0.03, MAT.metal); B(-0.27, 0.97, 0.3, 0.27, 1.0, 0.36, MAT.black); break; }
+    case 'bike': { const V = (y, z, x = 0) => fp3(F, x, y, z), tyre = { rgb: [0.025, 0.025, 0.027] }, bb = [0.29, -0.02], R = 0.335, hub = [[0.34, -0.53], [0.34, 0.53]], pt = { ...base, gloss: 1 };
+      for (const [y, z] of hub) { mTyre(out, F, [0, y, z], R - 0.014, 0.018, tyre, 40); mTyre(out, F, [0, y, z], R - 0.04, 0.009, MAT.metal, 40); mCyl(out, F, 'x', [-0.045, y, z], 0.02, 0.02, 0.09, 12, MAT.metal);
+        for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; mRod(out, V(y, z, i % 2 ? 0.03 : -0.03), V(y + Math.cos(a) * (R - 0.045), z + Math.sin(a) * (R - 0.045)), 0.003, MAT.metal); } }
+      for (const [a, b, w] of [[[0.29, -0.02], [0.8, -0.19], 0.032], [[0.29, -0.02], [0.72, 0.36], 0.038], [[0.74, -0.17], [0.8, 0.345], 0.034]]) mRod(out, V(...a), V(...b), w, pt);
+      for (const x of [-1, 1]) { mRod(out, V(0.29, -0.03, x * 0.03), V(0.34, -0.53, x * 0.055), 0.018, pt); mRod(out, V(0.74, -0.175, x * 0.02), V(0.34, -0.53, x * 0.055), 0.016, pt); mRod(out, V(0.7, 0.37, x * 0.045), V(0.34, 0.53, x * 0.05), 0.022, pt); mRod(out, V(1.02, 0.38, x * 0.02), V(1.03, 0.33, x * 0.27), 0.022, MAT.metal); mRod(out, V(1.03, 0.335, x * 0.18), V(1.03, 0.32, x * 0.3), 0.034, tyre);
+        mRod(out, V(0.29, -0.02, x * 0.075), V(0.29 - x * 0.12, -0.02 + x * 0.12, x * 0.085), 0.018, MAT.metal); B(x * 0.13 - 0.045, 0.28 - x * 0.12, -0.05 + x * 0.12, x * 0.13 + 0.045, 0.3 - x * 0.12, 0.02 + x * 0.12, tyre); }
+      mRod(out, V(0.68, 0.375), V(1.02, 0.325), 0.034, pt); mRod(out, V(1.02, 0.325), V(1.02, 0.385), 0.03, MAT.black); mRod(out, V(0.78, -0.183), V(0.93, -0.235), 0.026, MAT.metal); mCyl(out, F, 'x', [0.045, bb[0], bb[1]], 0.09, 0.09, 0.006, 28, MAT.grey); mCyl(out, F, 'x', [0.04, 0.34, -0.53], 0.035, 0.035, 0.02, 18, MAT.grey);
+      for (const y of [0.085, -0.085]) mRod(out, V(0.29 + y, -0.02, 0.048), V(0.34 + y * 0.4, -0.53, 0.048), 0.006, MAT.black);
+      mLoft(out, F, [[-0.36, 0.05, 0.02], [-0.34, 0.075, 0.03], [-0.25, 0.07, 0.03], [-0.16, 0.03, 0.022], [-0.09, 0.022, 0.016], [-0.08, 0.008, 0.008]].map(([z, rx, ry]) => ringZ(z, rx, ry, 0, 0.945, 2.4, 14)), { rgb: [0.03, 0.03, 0.032] }, { caps: 3 }); break; }
     case 'cone': B(-W, 0, -D, W, 0.03, D, base); mCyl(out, F, 'y', [0, 0.03, 0], 0.14, 0.025, 0.69, 14, base, 2);
       mCyl(out, F, 'y', [0, 0.32, 0], 0.085, 0.07, 0.1, 14, { rgb: [0.9, 0.9, 0.88] }, 0); break;
     case 'bin': mCyl(out, F, 'y', [0, 0, 0], 0.22, 0.25, 0.88, 16, base); mCyl(out, F, 'y', [0, 0.88, 0], 0.26, 0.24, 0.07, 16, dark); break;
@@ -1650,13 +1667,14 @@ function propFaces(o) {
       for (let i = 0; i < 4; i++) { const y = 0.1 + i * 0.185; B(-W + 0.03, y, D - 0.02, W - 0.03, y + 0.17, D, lite); B(-0.08, y + 0.075, D, 0.08, y + 0.095, D + 0.02, MAT.metal); } break;
     case 'floorlamp': mCyl(out, F, 'y', [0, 0, 0], 0.17, 0.17, 0.03, 16, base); mCyl(out, F, 'y', [0, 0.03, 0], 0.015, 0.015, 1.32, 8, MAT.metal, 0);
       mCyl(out, F, 'y', [0, 1.33, 0], 0.2, 0.13, 0.3, 16, { rgb: [0.92, 0.88, 0.76], two: true }, 0); break;
-    case 'mirror': B(-W, 0.05, -0.02, W, d.h, 0.02, base); mQuad(out, [fp3(F, -W + 0.04, 0.09, 0.025), fp3(F, W - 0.04, 0.09, 0.025), fp3(F, W - 0.04, d.h - 0.04, 0.025), fp3(F, -W + 0.04, d.h - 0.04, 0.025)], { rgb: [0.62, 0.68, 0.72] });
+    case 'mirror': B(-W, 0.05, -0.025, W, d.h, 0.012, { ...base, rnd: 0.012 }); for (const [x0, x1, y0, y1] of [[-W, W, 0.05, 0.095], [-W, W, d.h - 0.045, d.h], [-W, -W + 0.045, 0.05, d.h], [W - 0.045, W, 0.05, d.h]]) B(x0, y0, 0, x1, y1, 0.032, base);
+      mQuad(out, [fp3(F, -W + 0.04, 0.09, 0.016), fp3(F, W - 0.04, 0.09, 0.016), fp3(F, W - 0.04, d.h - 0.04, 0.016), fp3(F, -W + 0.04, d.h - 0.04, 0.016)], { rgb: [0.62, 0.68, 0.72], gloss: 1 });
       for (const sx of [-1, 1]) mRod(out, fp3(F, sx * (W - 0.06), 1.1, -0.02), fp3(F, sx * (W - 0.06), 0, -D), 0.025, base); break;
     case 'piano': { const ivory = { rgb: [0.92, 0.91, 0.88] }; B(-W, 0, -D, W, d.h, -D + 0.34, base); B(-W, 0.68, -D + 0.34, W, 0.74, D - 0.06, base); B(-W + 0.06, 0.74, -D + 0.36, W - 0.06, 0.765, -D + 0.52, ivory);
       for (let x = -W + 0.1; x < W - 0.1; x += 0.035) B(x, 0.765, -D + 0.36, x + 0.014, 0.78, -D + 0.45, MAT.black);
       for (const sx of [-1, 1]) B(sx * (W - 0.05) - 0.04, 0, D - 0.1, sx * (W - 0.05) + 0.04, 0.68, D - 0.04, base); break; }
-    case 'curtain': mCyl(out, F, 'x', [-W - 0.05, d.h - 0.05, 0], 0.015, 0.015, 2 * W + 0.1, 8, MAT.metal);
-      for (let i = 0, n = 14; i < n; i++) { const x0 = -W + i * 2 * W / n, z = i % 2 ? 0.03 : -0.03; B(x0, 0.02, z - 0.025, x0 + 2 * W / n + 0.01, d.h - 0.08, z + 0.025, i % 2 ? base : dark); } break;
+    case 'curtain': { mCyl(out, F, 'x', [-W - 0.05, d.h - 0.05, 0], 0.015, 0.015, 2 * W + 0.1, 12, MAT.metal); for (const sx of [-1, 1]) mSphere(out, fp3(F, sx * (W + 0.06), d.h - 0.05, 0), 0.028, MAT.metal, 5);
+      const n = Math.round(W * 60), row = (y, a) => Array.from({ length: n + 1 }, (_, i) => { const x = -W + 2 * W * i / n; return [x, y, a * Math.sin(x * 34) + 0.012 * Math.sin(x * 11 + y)]; }); mLoft(out, F, [row(0.02, 0.05), row(0.8, 0.046), row(1.6, 0.04), row(d.h - 0.09, 0.03), row(d.h - 0.03, 0.022)], { ...base, two: true }, { open: true }); break; }
     // ---- office · school
     case 'officechair': { for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; mRod(out, fp3(F, 0, 0.08, 0), fp3(F, Math.sin(a) * 0.3, 0.06, Math.cos(a) * 0.3), 0.04, MAT.black); mSphere(out, fp3(F, Math.sin(a) * 0.3, 0.03, Math.cos(a) * 0.3), 0.03, MAT.black, 5); }
       mCyl(out, F, 'y', [0, 0.08, 0], 0.03, 0.03, 0.36, 8, MAT.metal, 0); B(-0.25, 0.44, -0.24, 0.25, 0.52, 0.25, base); B(-0.23, 0.6, -0.3, 0.23, d.h, -0.24, base); mRod(out, fp3(F, 0, 0.5, -0.24), fp3(F, 0, 0.62, -0.28), 0.04, MAT.black);
@@ -1667,55 +1685,69 @@ function propFaces(o) {
     case 'locker': B(-W, 0, -D, W, d.h, D - 0.015, base); for (let i = 0; i < 3; i++) { const x0 = -W + i * 2 * W / 3 + 0.01, x1 = x0 + 2 * W / 3 - 0.02;
         B(x0, 0.05, D - 0.015, x1, d.h - 0.03, D, lite); for (let k = 0; k < 4; k++) B(x0 + 0.06, d.h - 0.2 - k * 0.04, D, x1 - 0.06, d.h - 0.19 - k * 0.04, D + 0.005, dark); B(x1 - 0.06, 0.9, D, x1 - 0.03, 1.0, D + 0.02, MAT.metal); } break;
     case 'filing': B(-W, 0, -D, W, d.h, D - 0.015, base); for (let i = 0; i < 4; i++) { const y = 0.04 + i * 0.315; B(-W + 0.02, y, D - 0.015, W - 0.02, y + 0.3, D, lite); B(-0.08, y + 0.2, D, 0.08, y + 0.22, D + 0.03, MAT.metal); } break;
-    case 'podium': mCyl(out, F, 'y', [0, 0, 0], 0.36, 0.3, 0.06, 4, dark); B(-W + 0.06, 0.06, -D + 0.06, W - 0.06, 1.0, D - 0.06, base); B(-W, 1.0, -D, W, d.h, D, lite); mRod(out, fp3(F, 0.15, d.h, D - 0.08), fp3(F, 0.1, d.h + 0.3, D + 0.05), 0.012, MAT.black); break;
+    case 'podium': B(-W, 0, -D, W, 0.06, D, dark); B(-W + 0.06, 0.06, -D + 0.06, W - 0.06, 1.0, D - 0.06, base); B(-W, 1.0, -D, W, d.h, D, lite); mRod(out, fp3(F, 0.15, d.h, D - 0.08), fp3(F, 0.1, d.h + 0.3, D + 0.05), 0.012, MAT.black); mSphere(out, fp3(F, 0.1, d.h + 0.3, D + 0.05), 0.02, MAT.black, 5); break;
     // ---- shop · restaurant
-    case 'booth': { const seat = base, tbl = { rgb: [0.25, 0.2, 0.16] };
-      for (const sz of [-1, 1]) { B(-W, 0, sz * (D - 0.3) - 0.25, W, 0.45, sz * (D - 0.3) + 0.25, seat); B(-W, 0.45, sz > 0 ? D - 0.12 : -D, W, d.h, sz > 0 ? D : -D + 0.12, seat); }
-      B(-W + 0.1, 0.72, -0.28, W - 0.1, 0.76, 0.28, tbl); mCyl(out, F, 'y', [0, 0, 0], 0.05, 0.05, 0.72, 8, MAT.metal, 0); mCyl(out, F, 'y', [0, 0, 0], 0.25, 0.25, 0.02, 12, MAT.metal); break; }
-    case 'vending': B(-W, 0, -D, W, d.h, D - 0.03, base); mQuad(out, [fp3(F, -W + 0.08, 0.75, D - 0.02), fp3(F, 0.2, 0.75, D - 0.02), fp3(F, 0.2, d.h - 0.12, D - 0.02), fp3(F, -W + 0.08, d.h - 0.12, D - 0.02)], { rgb: [0.85, 0.9, 0.95] });
-      for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) B(-W + 0.12 + c * 0.15, 0.82 + r * 0.24, D - 0.2, -W + 0.22 + c * 0.15, 0.97 + r * 0.24, D - 0.06, { rgb: [[0.9, 0.2, 0.2], [0.2, 0.5, 0.9], [0.95, 0.75, 0.2], [0.2, 0.7, 0.35]][(r + c) % 4] });
-      B(0.26, 0.9, D - 0.03, W - 0.08, 1.35, D, MAT.grey); B(-W + 0.1, 0.25, D - 0.03, W - 0.1, 0.45, D, MAT.black); break;
-    case 'storeshelf': { const rnd = hashRnd(o.id), pal = [[0.85, 0.2, 0.15], [0.15, 0.45, 0.8], [0.95, 0.8, 0.2], [0.2, 0.65, 0.3], [0.9, 0.9, 0.88], [0.55, 0.3, 0.6]];
-      B(-W, 0, -0.03, W, d.h, 0.03, base); for (const sx of [-1, 1]) B(sx * W - 0.03, 0, -D, sx * W + 0.03, d.h, D, base);
-      for (const y of [0.1, 0.5, 0.9, 1.3]) { B(-W, y - 0.02, -D, W, y, D, base);
-        for (const sz of [-1, 1]) { let x = -W + 0.04; while (x < W - 0.12) { const bw = 0.08 + rnd() * 0.1, bh = 0.12 + rnd() * 0.2; B(x, y, sz > 0 ? 0.05 : -D + 0.04, x + bw, y + bh, sz > 0 ? D - 0.04 : -0.05, { rgb: pal[Math.floor(rnd() * pal.length)] }); x += bw + 0.01; } } } break; }
-    case 'register': B(-W, 0, -D, W, 0.92, D, base); B(-W, 0.92, -D, W, d.h, D, lite); B(0.2, 1.0, -0.1, 0.5, 1.02, 0.15, MAT.black); mRod(out, fp3(F, 0.35, 1.02, -0.05), fp3(F, 0.35, 1.25, -0.08), 0.03, MAT.black);
-      B(0.18, 1.2, -0.12, 0.52, 1.42, -0.09, { ...MAT.black, front: { rgb: [0.2, 0.35, 0.5] } }); break;
+    case 'booth': { const vin = { ...base, gloss: 1, rnd: 0.045 }, n = Math.max(3, Math.round(2 * W / 0.24)), cw = 2 * W / n;
+      for (const sz of [-1, 1]) { const z1 = sz * D, zs = sz * (D - 0.55), bk = sz * (D - 0.13), Z = (a, b) => [Math.min(a, b), Math.max(a, b)], [za, zb] = Z(z1 - sz * 0.01, zs + sz * 0.04), [sa, sb] = Z(bk, zs), [ba, bb] = Z(z1 - sz * 0.03, bk - sz * 0.02), [ca, cb] = Z(z1, z1 - sz * 0.04);
+        B(-W + 0.02, 0, za, W - 0.02, 0.3, zb, MAT.black); B(-W, 0.3, sa, W, 0.47, sb, vin); B(-W, 0, ca, W, d.h, cb, { rgb: [0.26, 0.17, 0.11], tex: 'wood' }); for (let i = 0; i < n; i++) B(-W + i * cw + 0.002, 0.46, ba, -W + (i + 1) * cw - 0.002, d.h - 0.02, bb, vin); }
+      B(-W + 0.1, 0.72, -0.3, W - 0.1, 0.755, 0.3, { rgb: [0.3, 0.2, 0.13], tex: 'wood' }); mCyl(out, F, 'y', [0, 0.02, 0], 0.04, 0.04, 0.7, 14, MAT.metal, 0); mCyl(out, F, 'y', [0, 0, 0], 0.25, 0.23, 0.025, 24, MAT.metal); break; }
+    case 'vending': { const z = D - 0.03, x0 = -W + 0.07, x1 = W - 0.07, y0 = 0.72, y1 = d.h - 0.12, blk = { ...MAT.black, gloss: 1 }, frame = { ...base, rgb: base.rgb };
+      B(-W, 0.04, -D, W, d.h, D - 0.2, frame); B(-W + 0.04, 0, -D + 0.04, W - 0.04, 0.04, D - 0.08, MAT.black); B(-W, 0.04, D - 0.2, W, y0, z, frame); B(-W, y1, D - 0.2, W, d.h, z, frame); B(-W, y0, D - 0.2, x0, y1, z, frame); B(x1, y0, D - 0.2, W, y1, z, frame);
+      B(x0, y0, D - 0.2, x1, y1, D - 0.195, { emit: 6000, dim: 0.07 }); const n0 = Math.floor(hashRnd(o.id)() * 12); for (let r = 0; r < 3; r++) { const y = y0 + 0.03 + r * 0.33, kind = r === 2 ? 'can' : 'bottle', L = DRINKS[kind].split(' '); B(x0, y - 0.03, D - 0.19, x1, y, D - 0.06, { rgb: [0.8, 0.81, 0.82] }); for (let c = 0; c < 9; c++) { const x = x0 + 0.055 + c * (x1 - x0 - 0.11) / 8, h = r === 2 ? 0.135 : 0.225; goodsPut(out, F, kind, L[(n0 + r * 5 + (c >> 1)) % L.length], x, y, D - 0.06, 1, { w: 0.068, h, q: 0.026 }); B(x - 0.022, y - 0.024, D - 0.06, x + 0.022, y - 0.008, D - 0.056, c % 4 === 1 ? { emit: 4000, col: [1, 0.12, 0.06], dim: 0.05 } : { emit: 5600, col: [0.2, 0.55, 1], dim: 0.05 }); } }
+      mQuad(out, [fp3(F, x0, y0, D - 0.035), fp3(F, x1, y0, D - 0.035), fp3(F, x1, y1, D - 0.035), fp3(F, x0, y1, D - 0.035)], { rgb: [0.6, 0.75, 0.85], alpha: 0.12 }); B(-W + 0.1, 0.2, z - 0.005, W - 0.34, 0.42, D, blk); B(-W + 0.13, 0.23, D - 0.001, W - 0.37, 0.39, D + 0.004, { ...MAT.grey, gloss: 1 });
+      B(W - 0.27, 0.36, z - 0.005, W - 0.08, 0.66, D, { ...MAT.grey, gloss: 1 }); B(W - 0.25, 0.59, D, W - 0.1, 0.635, D + 0.003, { emit: 4000, col: [0.1, 1, 0.4], dim: 0.03 }); B(W - 0.235, 0.52, D, W - 0.165, 0.535, D + 0.003, MAT.black); mCyl(out, F, 'z', [W - 0.125, 0.53, D], 0.014, 0.012, 0.012, 14, MAT.metal); B(W - 0.22, 0.4, D - 0.004, W - 0.13, 0.46, D + 0.003, MAT.black); break; }
+    case 'storeshelf': { const rnd = hashRnd(o.id), lv = [0.15, 0.52, 0.88, 1.23], rail = { rgb: [0.3, 0.31, 0.33] }, S = D - 0.012, pick = L => L[Math.floor(rnd() * L.length)]; // each side is one department, from its foot up
+      const dept = [['pack', 'bag', 'bag', 'bag'], ['pack', 'cup', 'cup', 'bag'], ['bottle', 'can', 'can', 'pack'], ['pack', 'bottle', 'pack', 'pack'], ['pack', 'pack', 'bag', 'cup']];
+      B(-W + 0.02, 0.08, -0.012, W - 0.02, d.h, 0.012, base); B(-W + 0.03, 0, -D + 0.05, W - 0.03, 0.1, D - 0.05, MAT.grey); for (const sx of [-1, 1]) B(sx * W - (sx > 0 ? 0.024 : 0), 0, -D, sx * W + (sx > 0 ? 0 : 0.024), d.h, D, base);
+      for (const sz of [-1, 1]) { const Q = pick(dept); lv.forEach((y, i) => { B(-W + 0.024, y - 0.02, sz > 0 ? 0.012 : -S, W - 0.024, y, sz > 0 ? S : -0.012, base); B(-W + 0.024, y - 0.036, sz > 0 ? S : -S - 0.003, W - 0.024, y - 0.001, sz > 0 ? S + 0.003 : -S, rail);
+        goodsRow(out, F, { x0: -W + 0.035, x1: W - 0.035, y, z: sz * (S + 0.003), dir: sz, dep: S - 0.012, room: (lv[i + 1] || d.h + 0.02) - y - 0.02, kinds: i ? [Q[i], Q[i], Q[i], 'pack'] : [Q[0]], rnd, big: !i, tags: true }); }); } break; }
+    case 'register': { const top = d.h - 0.02, belt = { rgb: [0.03, 0.03, 0.032] }; B(-W, 0.06, -D, W, 0.86, D, base); B(-W + 0.03, 0, -D + 0.03, W - 0.03, 0.06, D - 0.04, MAT.black); B(-W - 0.015, 0.86, -D - 0.01, W + 0.015, 0.92, D + 0.015, { ...lite, rgb: [0.62, 0.63, 0.64] }); B(-W, 0.62, D, W, 0.7, D + 0.006, { rgb: [0.62, 0.08, 0.06], gloss: 1 });
+      B(-W + 0.05, 0.92, -D + 0.09, 0.1, 0.945, D - 0.09, belt); for (const x of [-W + 0.05, 0.1]) mCyl(out, F, 'z', [x, 0.93, -D + 0.09], 0.016, 0.016, 2 * D - 0.18, 14, MAT.metal); B(0.16, 0.92, -0.12, 0.38, 0.93, 0.12, { rgb: [0.05, 0.06, 0.07], gloss: 1 }); B(0.2, 0.93, -0.012, 0.34, 0.932, 0.012, { emit: 3000, col: [1, 0.05, 0.03], dim: 0.05 });
+      mCyl(out, F, 'y', [0.5, 0.92, -0.16], 0.08, 0.075, 0.015, 22, MAT.black); mRod(out, fp3(F, 0.5, 0.93, -0.16), fp3(F, 0.5, 1.12, -0.16), 0.03, MAT.black); { const Fm = dirFrame(fp3(F, 0.5, 1.2, -0.15), fv3(F, 0, 0.22, -1)); mBox(out, Fm, -0.17, -0.12, -0.015, 0.17, 0.12, 0.015, { ...MAT.black, rnd: 0.008, front: { emit: 6000, col: [0.35, 0.6, 1], dim: 0.05 } }); }
+      B(0.52, 0.92, 0.1, 0.6, 0.945, 0.24, { ...MAT.black, rnd: 0.008 }); B(0.53, 0.945, 0.12, 0.59, 0.948, 0.17, { emit: 5600, dim: 0.03 }); break; }
     // ---- bathroom
-    case 'bathtub': { const shade = { rgb: base.rgb.map(v => v * 0.8) }; B(-W, 0, -D, W, d.h, -D + 0.07, base); B(-W, 0, D - 0.07, W, d.h, D, base); B(-W, 0, -D, -W + 0.07, d.h, D, base); B(W - 0.07, 0, -D, W, d.h, D, base); B(-W + 0.07, 0, -D + 0.07, W - 0.07, 0.12, D - 0.07, shade);
-      mRod(out, fp3(F, -W + 0.12, d.h, 0), fp3(F, -W + 0.12, d.h + 0.2, 0), 0.025, MAT.metal); mRod(out, fp3(F, -W + 0.12, d.h + 0.2, 0), fp3(F, -W + 0.25, d.h + 0.18, 0), 0.022, MAT.metal); break; }
-    case 'toilet': mCyl(out, F, 'y', [0, 0, 0.08], 0.13, 0.17, 0.38, 14, base); mCyl(out, F, 'y', [0, 0.38, 0.08], 0.19, 0.19, 0.04, 16, base); B(-W, 0.38, -D, W, d.h, -D + 0.2, base); B(-W - 0.01, d.h, -D - 0.01, W + 0.01, d.h + 0.03, -D + 0.21, base); break;
-    case 'sink': mCyl(out, F, 'y', [0, 0, 0], 0.09, 0.12, 0.72, 12, base); B(-W, 0.72, -D, W, d.h, D, base); B(-W + 0.06, d.h - 0.02, -D + 0.12, W - 0.06, d.h + 0.001, D - 0.06, { rgb: base.rgb.map(v => v * 0.78) });
-      mRod(out, fp3(F, 0, d.h, -D + 0.06), fp3(F, 0, d.h + 0.15, -D + 0.06), 0.025, MAT.metal); mRod(out, fp3(F, 0, d.h + 0.15, -D + 0.06), fp3(F, 0, d.h + 0.13, -D + 0.18), 0.02, MAT.metal); break;
+    case 'bathtub': { const e = 4.5, n = 40; mLoft(out, F, [[0, W * 0.88, D * 0.76], [0.05, W * 0.9, D * 0.8], [0.4, W * 0.97, D * 0.95], [d.h - 0.03, W, D], [d.h - 0.03, W, D], [d.h, W - 0.004, D - 0.004], [d.h, W - 0.004, D - 0.004], [d.h, W - 0.06, D - 0.06], [d.h - 0.012, W - 0.072, D - 0.072], [0.3, W * 0.86, D * 0.74], [0.16, W * 0.78, D * 0.62], [0.12, W * 0.6, D * 0.42], [0.115, 0.02, 0.02]].map(([y, a, b]) => ringY(y, a, b, 0, 0, e, n)), base);
+      mCyl(out, F, 'y', [W * 0.45, 0.118, 0], 0.025, 0.025, 0.004, 16, MAT.metal); mRod(out, fp3(F, -W + 0.05, d.h, 0), fp3(F, -W + 0.05, d.h + 0.16, 0), 0.028, MAT.metal); mRod(out, fp3(F, -W + 0.04, d.h + 0.155, 0), fp3(F, -W + 0.21, d.h + 0.135, 0), 0.026, MAT.metal); for (const z of [-0.09, 0.09]) mCyl(out, F, 'y', [-W + 0.05, d.h, z], 0.022, 0.018, 0.045, 14, MAT.metal); break; }
+    case 'toilet': { const w2 = { ...base, rnd: 0.025 }, c = 0.07; mLoft(out, F, [[0, 0.105, 0.2, 0], [0.03, 0.105, 0.2, 0], [0.16, 0.1, 0.19, 0.01], [0.28, 0.14, 0.23, 0.05], [0.36, 0.178, 0.262, c], [0.395, 0.182, 0.267, c], [0.395, 0.182, 0.267, c], [0.402, 0.175, 0.26, c], [0.4, 0.13, 0.2, c], [0.37, 0.122, 0.19, c], [0.28, 0.1, 0.15, c], [0.22, 0.05, 0.07, c], [0.215, 0.004, 0.004, c]].map(([y, a, b, z]) => ringY(y, a, b, 0, z, 2.3, 32)), base);
+      mLoft(out, F, [[0.404, 0.12, 0.185], [0.404, 0.186, 0.27], [0.416, 0.19, 0.274], [0.427, 0.18, 0.264], [0.427, 0.13, 0.196], [0.416, 0.12, 0.185]].map(([y, a, b]) => ringY(y, a, b, 0, c, 2.3, 32)), { ...base, gloss: 1 });
+      B(-0.16, 0.3, -D + 0.02, 0.16, 0.4, -0.12, w2); B(-W, 0.4, -D, W, d.h - 0.035, -D + 0.19, w2); B(-W - 0.008, d.h - 0.035, -D - 0.004, W + 0.008, d.h, -D + 0.198, { ...base, rnd: 0.014 }); mCyl(out, F, 'y', [0, d.h, -D + 0.095], 0.022, 0.022, 0.008, 16, MAT.metal);
+      B(-0.172, 0.43, -D + 0.195, 0.172, 0.76, -D + 0.222, { ...base, rnd: 0.012, gloss: 1 }); break; }
+    case 'sink': { mLoft(out, F, [[0, 0.115, 0.1], [0.04, 0.11, 0.095], [0.3, 0.075, 0.07], [0.6, 0.09, 0.08], [0.74, 0.13, 0.11]].map(([y, a, b]) => ringY(y, a, b, 0, -0.03, 2.4, 24)), base);
+      mLoft(out, F, [[0.7, W * 0.42, D * 0.42], [0.74, W * 0.72, D * 0.74], [0.82, W * 0.97, D * 0.96], [d.h - 0.012, W, D], [d.h - 0.012, W, D], [d.h, W - 0.008, D - 0.008], [d.h, W - 0.008, D - 0.008]].map(([y, a, b]) => ringY(y, a, b, 0, 0, 4, 36)).concat([[d.h, W - 0.055, D * 0.66], [d.h - 0.015, W - 0.065, D * 0.63], [0.78, W * 0.62, D * 0.48], [0.745, W * 0.3, D * 0.22], [0.74, 0.004, 0.004]].map(([y, a, b]) => ringY(y, a, b, 0, 0.045, 3, 36))), base);
+      mCyl(out, F, 'y', [0, 0.746, 0.045], 0.02, 0.02, 0.004, 14, MAT.metal); mCyl(out, F, 'y', [0, d.h, -D + 0.06], 0.026, 0.02, 0.03, 16, MAT.metal); mRod(out, fp3(F, 0, d.h, -D + 0.06), fp3(F, 0, d.h + 0.14, -D + 0.06), 0.028, MAT.metal); mRod(out, fp3(F, 0, d.h + 0.132, -D + 0.05), fp3(F, 0, d.h + 0.1, -D + 0.19), 0.024, MAT.metal); mRod(out, fp3(F, 0, d.h + 0.14, -D + 0.06), fp3(F, 0.055, d.h + 0.165, -D + 0.05), 0.012, MAT.metal); break; }
     // ---- set pieces · film set
     case 'stairs': { const n = 9, run = 2 * D / n, rise = d.h / n; for (let i = 0; i < n; i++) B(-W, 0, -D + i * run, W, (n - i) * rise, -D + (i + 1) * run, i % 2 ? base : lite); break; }
     case 'riser': B(-W, 0.02, -D, W, d.h, D, base); B(-W + 0.03, 0, -D + 0.03, W - 0.03, 0.02, D - 0.03, MAT.black); B(-W, d.h - 0.02, -D, W, d.h, D, { rgb: [0.25, 0.25, 0.26] }); break;
     case 'pillar': B(-W, 0, -D, W, d.h, D, base); B(-W - 0.03, 0, -D - 0.03, W + 0.03, 0.12, D + 0.03, lite); B(-W - 0.03, d.h - 0.1, -D - 0.03, W + 0.03, d.h, D + 0.03, lite); break;
     case 'backdrop': { const steel = MAT.black; for (const sx of [-1, 1]) { mRod(out, fp3(F, sx * (W - 0.05), 0, -D + 0.1), fp3(F, sx * (W - 0.05), d.h, -D + 0.1), 0.035, steel);
         for (const a of [-1, 1]) mRod(out, fp3(F, sx * (W - 0.05), 0.6, -D + 0.1), fp3(F, sx * (W - 0.05) + a * 0.3, 0, -D + 0.1 + (a > 0 ? 0.3 : -0.05)), 0.025, steel); }
-      mCyl(out, F, 'x', [-W, d.h - 0.06, -D + 0.12], 0.05, 0.05, 2 * W, 12, steel); B(-W + 0.1, 0.35, -D + 0.16, W - 0.1, d.h - 0.1, -D + 0.18, base);
-      for (let i = 0; i < 6; i++) { const a0 = i / 6 * Math.PI / 2, a1 = (i + 1) / 6 * Math.PI / 2, R = 0.35, z0 = -D + 0.17 + Math.sin(a0) * R, z1 = -D + 0.17 + Math.sin(a1) * R, y0 = 0.35 - Math.sin(Math.PI / 2 - a0) * R + 0.0001, y1 = 0.35 - Math.cos(a1) * R;
-        mQuad(out, [fp3(F, -W + 0.1, 0.35 - Math.cos(a0) * R, z0), fp3(F, W - 0.1, 0.35 - Math.cos(a0) * R, z0), fp3(F, W - 0.1, y1, z1), fp3(F, -W + 0.1, y1, z1)], base); }
-      B(-W + 0.1, 0, -D + 0.52, W - 0.1, 0.005, D, base); break; }
+      mCyl(out, F, 'x', [-W, d.h - 0.06, -D + 0.12], 0.05, 0.05, 2 * W, 12, steel); // one sheet of paper: down from its roll, round the bend and out over the floor, so a figure stands on it with no line behind
+      const R = 0.5, z0 = -D + 0.17, prof = [[d.h - 0.1, z0], [1.6, z0], [R, z0], ...Array.from({ length: 10 }, (_, i) => { const a = (i + 1) / 10 * Math.PI / 2; return [0.012 + (R - 0.012) * (1 - Math.sin(a)), z0 + R * (1 - Math.cos(a))]; }), [0.012, D + 0.6], [0.012, D + 1.25]];
+      mLoft(out, F, prof.map(([y, z]) => [1, 0.33, -0.33, -1].map(x => [x * (W - 0.1), y, z])), { ...base, two: true }, { open: true }); break; }
     case 'director': { const wd = { rgb: [0.35, 0.25, 0.16] }; for (const sz of [-1, 1]) { mRod(out, fp3(F, -W + 0.03, 0, sz * (D - 0.03)), fp3(F, W - 0.03, 0.48, -sz * (D - 0.03)), 0.03, wd); mRod(out, fp3(F, W - 0.03, 0, sz * (D - 0.03)), fp3(F, -W + 0.03, 0.48, -sz * (D - 0.03)), 0.03, wd); }
       B(-W + 0.03, 0.46, -D + 0.03, W - 0.03, 0.5, D - 0.03, base); for (const sx of [-1, 1]) { mRod(out, fp3(F, sx * (W - 0.03), 0.48, -D + 0.04), fp3(F, sx * (W - 0.03), d.h, -D + 0.04), 0.03, wd); B(sx * (W - 0.03) - 0.03, 0.68, -D + 0.04, sx * (W - 0.03) + 0.03, 0.71, D - 0.04, wd); }
       B(-W + 0.03, 0.85, -D + 0.03, W - 0.03, d.h - 0.02, -D + 0.05, base); break; }
     case 'monitorcart': { const steel = MAT.grey; B(-W, 0.15, -D, W, 0.18, D, steel); B(-W, 0.8, -D, W, 0.83, D, steel); for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { mRod(out, fp3(F, sx * (W - 0.03), 0.08, sz * (D - 0.03)), fp3(F, sx * (W - 0.03), 0.95, sz * (D - 0.03)), 0.03, steel); mSphere(out, fp3(F, sx * (W - 0.03), 0.05, sz * (D - 0.03)), 0.05, MAT.black, 5); }
       mRod(out, fp3(F, 0, 0.83, 0), fp3(F, 0, 1.02, 0), 0.04, MAT.black); B(-0.33, 1.02, -0.06, 0.33, d.h, 0.0, { ...MAT.black, front: { rgb: [0.18, 0.28, 0.4] } }); B(-0.2, 0.83, 0.05, 0.2, 0.95, 0.25, MAT.black); break; }
-    case 'cstand': { const steel = base; for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; mRod(out, fp3(F, 0, 0.35, 0), fp3(F, Math.sin(a) * 0.33, 0, Math.cos(a) * 0.33), 0.022, steel); }
-      mCyl(out, F, 'y', [0, 0, 0], 0.018, 0.018, 2.0, 8, steel, 0); mRod(out, fp3(F, 0, 1.95, 0), fp3(F, 0, 1.95, 0.9), 0.02, steel); B(-0.04, 1.9, -0.04, 0.04, 2.0, 0.04, MAT.black); break; }
+    case 'cstand': { const st = { ...MAT.metal, rgb: MAT.metal.rgb }, V = (x, y, z) => fp3(F, x, y, z), blk = MAT.black; // turtle base with its three legs at three heights, a column of three risers, grip head and arm
+      for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2, s = Math.sin(a), c = Math.cos(a), y = 0.17 + i * 0.055, L = [[0.02, y], [0.15, y], [0.19, y - 0.015], [0.27, 0.035], [0.3, 0.014], [0.345, 0.012]]; for (let k = 0; k < 5; k++) mRod(out, V(s * L[k][0], L[k][1], c * L[k][0]), V(s * L[k + 1][0], L[k + 1][1], c * L[k + 1][0]), 0.024, st); for (let k = 1; k < 5; k++) mSphere(out, V(s * L[k][0], L[k][1], c * L[k][0]), 0.012, st, 5); mSphere(out, V(s * 0.345, 0.013, c * 0.345), 0.014, blk, 5); mCyl(out, F, 'y', [0, y - 0.022, 0], 0.028, 0.028, 0.044, 18, st); }
+      for (const [y0, y1, r] of [[0.13, 1.0, 0.0175], [1.0, 1.52, 0.015], [1.52, d.h, 0.0127]]) mCyl(out, F, 'y', [0, y0, 0], r, r, y1 - y0, 16, st); const knob = (x, y, z) => { mRod(out, V(x, y, z), V(x + 0.05, y, z), 0.012, st); mRod(out, V(x + 0.05, y - 0.028, z), V(x + 0.05, y + 0.028, z), 0.011, blk); };
+      for (const y of [0.985, 1.505]) { mCyl(out, F, 'y', [0, y - 0.03, 0], 0.024, 0.024, 0.055, 18, blk); knob(0.02, y - 0.004, 0); } const head = z => { mCyl(out, F, 'x', [-0.024, 1.95, z], 0.032, 0.032, 0.02, 24, st); mCyl(out, F, 'x', [0.004, 1.95, z], 0.032, 0.032, 0.02, 24, st); mCyl(out, F, 'x', [-0.005, 1.95, z], 0.024, 0.024, 0.01, 18, blk); knob(0.024, 1.95, z); };
+      head(0); mCyl(out, F, 'z', [0.014, 1.972, -0.1], 0.008, 0.008, 1.0, 12, st); head(0.89); break; }
     // ---- outdoor · nature
     case 'pine': { const bark = { rgb: [0.27, 0.18, 0.11] }; mCyl(out, F, 'y', [0, 0, 0], 0.16, 0.1, 2.2, 10, bark, 0);
       [[1.6, 1.1, 1.8], [2.9, 0.85, 1.6], [4.1, 0.6, 1.5], [5.1, 0.35, 1.0]].forEach(([y, r, h], i) => mCyl(out, F, 'y', [0, y - 0.6, 0], r * 1.0, 0.02, h, 9, i % 2 ? base : dark)); break; }
     case 'hedge': { const rnd = hashRnd(o.id); B(-W, 0, -D, W, d.h - 0.15, D, base); for (let x = -W + 0.2; x < W; x += 0.35) mSphere(out, fp3(F, x, d.h - 0.2, (rnd() - 0.5) * 0.1), 0.28, x % 0.7 < 0.35 ? base : dark, 5); break; }
     case 'flowerbed': { const rnd = hashRnd(o.id), soil = { rgb: [0.18, 0.12, 0.08] }, pal = [[0.85, 0.15, 0.25], [0.95, 0.85, 0.2], [0.9, 0.5, 0.7], [0.9, 0.9, 0.9], [0.55, 0.3, 0.75]];
       B(-W, 0, -D, W, 0.3, -D + 0.08, base); B(-W, 0, D - 0.08, W, 0.3, D, base); B(-W, 0, -D, -W + 0.08, 0.3, D, base); B(W - 0.08, 0, -D, W, 0.3, D, base); B(-W + 0.08, 0, -D + 0.08, W - 0.08, 0.26, D - 0.08, soil);
-      for (let i = 0; i < 18; i++) { const x = -W + 0.15 + rnd() * (2 * W - 0.3), z = -D + 0.15 + rnd() * (2 * D - 0.3); mSphere(out, fp3(F, x, 0.33, z), 0.07, { rgb: [0.15, 0.35, 0.12] }, 4); mSphere(out, fp3(F, x, 0.4, z), 0.045, { rgb: pal[i % pal.length] }, 4); } break; }
-    case 'log': mCyl(out, F, 'x', [-W, 0.22, 0], 0.22, 0.2, 2 * W, 12, { ...base, cap0: { rgb: [0.7, 0.55, 0.35] }, cap1: { rgb: [0.7, 0.55, 0.35] } }); break;
-    case 'tent': mCyl(out, F, 'y', [0, 0, 0], W * 1.38, 0.03, d.h, 4, { ...base, two: true }, 0); B(-0.35, 0, D * 0.62, 0.35, 0.8, D * 0.66, dark); break;
-    case 'campfire': { const rnd = hashRnd(o.id); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; mSphere(out, fp3(F, Math.sin(a) * 0.32, 0.06, Math.cos(a) * 0.32), 0.08 + rnd() * 0.03, i % 2 ? base : dark, 4); }
-      for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + 0.4; mRod(out, fp3(F, Math.sin(a) * 0.25, 0.03, Math.cos(a) * 0.25), fp3(F, 0, 0.3, 0), 0.06, { rgb: [0.3, 0.2, 0.12] }); }
-      mCyl(out, F, 'y', [0, 0.05, 0], 0.16, 0.02, 0.38, 8, { css: '#FF8A2A', glow: true }, 0); break; }
+      if (!o.bare) for (let i = 0; i < 18; i++) { const x = -W + 0.15 + rnd() * (2 * W - 0.3), z = -D + 0.15 + rnd() * (2 * D - 0.3); mSphere(out, fp3(F, x, 0.33, z), 0.07, { rgb: [0.15, 0.35, 0.12] }, 4); mSphere(out, fp3(F, x, 0.4, z), 0.045, { rgb: pal[i % pal.length] }, 4); } break; }
+    case 'log': { const cut = { rgb: [0.62, 0.47, 0.3], tex: 'wood' }, rnd = hashRnd(o.id), b = Array.from({ length: 22 }, () => 0.94 + rnd() * 0.12), R = []; for (let i = 0; i <= 10; i++) { const x = -W + i / 10 * 2 * W, r = 0.215 - i * 0.0015 + 0.006 * Math.sin(i * 2.1); R.push(Array.from({ length: 22 }, (_, j) => { const a = j / 22 * Math.PI * 2; return [x, 0.218 + Math.sin(a) * r * b[j], Math.cos(a) * r * b[j]]; })); }
+      mLoft(out, F, R, i => i < 0 || i >= 10 ? cut : base, { caps: 3 }); mCyl(out, F, 'y', [W * 0.3, 0.36, 0.02], 0.045, 0.035, 0.13, 12, { ...base, cap1: cut }, 2); break; }
+    case 'tent': { const n = 36, K = [[0, 1], [0.12, 0.985], [0.32, 0.92], [0.54, 0.8], [0.72, 0.63], [0.86, 0.43], [0.95, 0.24], [1, 0.02]], door = { ...dark, two: true }, fly = { ...base, two: true };
+      mLoft(out, F, K.map(([t, k]) => ringY(t * d.h * 0.97, W * k, D * k, 0, 0, 5.5 - 3 * t, n)), (i, j) => i < 5 && j >= 7 && j <= 10 ? door : fly);
+      for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { let p = null; for (const [t, k] of K) { const c = Math.SQRT1_2 ** (2 / (5.5 - 3 * t)) * 1.012, q = fp3(F, sx * W * k * c, t * d.h * 0.97 + 0.012, sz * D * k * c); if (p) mRod(out, p, q, 0.018, MAT.grey); p = q; } } // the poles run up the four corners
+      B(-W + 0.02, 0, -D + 0.02, W - 0.02, 0.012, D - 0.02, MAT.black); break; }
+    case 'campfire': { const rnd = hashRnd(o.id); for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2; mSphere(out, fp3(F, Math.sin(a) * 0.5, 0.08, Math.cos(a) * 0.5), 0.13 + rnd() * 0.03, i % 2 ? base : dark, 5); } fireFaces(out, F); break; }
     // ---- outdoor · street
     case 'busstop': { const glass = { rgb: [0.55, 0.68, 0.78], alpha: 0.25 }; for (const sx of [-1, 1]) for (const sz of [-1, 1]) mRod(out, fp3(F, sx * (W - 0.05), 0, sz * (D - 0.05)), fp3(F, sx * (W - 0.05), d.h - 0.1, sz * (D - 0.05)), 0.07, base);
       B(-W, d.h - 0.12, -D, W, d.h, D, base); mQuad(out, [fp3(F, -W + 0.05, 0.15, -D + 0.05), fp3(F, W - 0.05, 0.15, -D + 0.05), fp3(F, W - 0.05, d.h - 0.15, -D + 0.05), fp3(F, -W + 0.05, d.h - 0.15, -D + 0.05)], glass);
@@ -1724,18 +1756,30 @@ function propFaces(o) {
       ['#E5483A', '#F2B22E', '#2FBF71'].forEach((c, i) => mCyl(out, F, 'z', [0, 3.47 - i * 0.22, 0.13], 0.08, 0.08, 0.02, 12, { css: c, glow: i === 0 })); break;
     case 'streetsign': mCyl(out, F, 'y', [0, 0, 0], 0.035, 0.035, 2.4, 8, MAT.metal, 0); B(-W, 1.7, 0.035, W, d.h, 0.06, base); B(-W + 0.04, 1.74, 0.06, W - 0.04, d.h - 0.04, 0.065, { rgb: [0.92, 0.92, 0.9] }); break;
     case 'bollard': mCyl(out, F, 'y', [0, 0, 0], W, W * 0.9, d.h, 12, base); mCyl(out, F, 'y', [0, d.h * 0.7, 0], W * 0.93, W * 0.93, 0.08, 12, MAT.black, 0); break;
-    case 'guardrail': for (let x = -W + 0.1; x <= W; x += 1.4) B(x - 0.05, 0, -0.05, x + 0.05, d.h, 0.05, dark); B(-W, d.h - 0.35, 0.05, W, d.h - 0.05, D, base); break;
+    case 'guardrail': { for (let x = -W + 0.1; x <= W; x += 1.4) { B(x - 0.05, 0, -0.05, x + 0.05, d.h, 0.0, dark); B(x - 0.05, d.h - 0.34, 0.0, x + 0.05, d.h - 0.06, 0.045, dark); }
+      const prof = [[0.31, 0.055], [0.3, 0.045], [0.272, 0.05], [0.235, 0.115], [0.2, 0.125], [0.17, 0.1], [0.155, 0.062], [0.14, 0.1], [0.11, 0.125], [0.075, 0.115], [0.038, 0.05], [0.01, 0.045], [0, 0.055]]; mLoft(out, F, [-W, -W / 3, W / 3, W].map(x => prof.map(([y, z]) => [x, d.h - 0.355 + y, z])), { ...MAT.metal, rgb: MAT.metal.rgb, two: true }, { open: true });
+      for (let x = -W + 0.1; x <= W; x += 1.4) mCyl(out, F, 'z', [x, d.h - 0.2, 0.062], 0.016, 0.014, 0.012, 10, dark); break; }
     case 'crosswalk': for (let i = 0, n = 8; i < n; i++) { const x0 = -W + i * 2 * W / n; B(x0, 0, -D, x0 + W / n, d.h, D, base); } break;
-    case 'motorbike': { const tyre = { ...MAT.black, cap0: MAT.grey, cap1: MAT.grey }; for (const sz of [-1, 1]) mCyl(out, F, 'x', [-0.07, 0.32, sz * 0.68], 0.32, 0.32, 0.14, 16, tyre);
-      B(-0.18, 0.35, -0.55, 0.18, 0.75, 0.45, base); B(-0.15, 0.75, -0.6, 0.15, 0.86, 0.05, MAT.black); B(-0.2, 0.7, 0.1, 0.2, 0.95, 0.45, base);
-      mRod(out, fp3(F, 0, 0.95, 0.45), fp3(F, 0, 0.32, 0.7), 0.05, MAT.metal); B(-0.36, 1.08, 0.42, 0.36, 1.12, 0.48, MAT.black); mRod(out, fp3(F, 0, 0.95, 0.45), fp3(F, 0, 1.1, 0.45), 0.04, MAT.black); break; }
-    case 'van': { const glass = { rgb: [0.015, 0.02, 0.025] }, trim = { rgb: [0.03, 0.03, 0.035] };
-      B(-W, 0.35, -D, W, d.h - 0.05, D - 0.9, base); B(-W, 0.35, D - 0.9, W, 1.15, D, base); B(-W + 0.05, 1.15, D - 0.9, W - 0.05, d.h - 0.15, D - 0.75, glass);
-      B(-W - 0.005, 1.2, -D + 0.6, W + 0.005, 1.65, D - 1.0, glass); B(-W + 0.02, 0.18, -D - 0.04, W - 0.02, 0.45, -D + 0.1, trim); B(-W + 0.02, 0.18, D - 0.1, W - 0.02, 0.45, D + 0.04, trim);
-      for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) mCyl(out, F, 'x', [sx > 0 ? W - 0.2 : -W - 0.02, 0.35, sz * (D - 0.9)], 0.35, 0.35, 0.22, 16, { ...MAT.black, cap0: MAT.grey, cap1: MAT.grey }); break; }
-    case 'stall': { const tarp = base, wd = { rgb: [0.45, 0.32, 0.2] }; for (const sx of [-1, 1]) for (const sz of [-1, 1]) mRod(out, fp3(F, sx * (W - 0.05), 0, sz * (D - 0.05)), fp3(F, sx * (W - 0.05), d.h - 0.2, sz * (D - 0.05)), 0.05, MAT.metal);
-      B(-W - 0.1, d.h - 0.22, -D - 0.1, W + 0.1, d.h, D + 0.1, { ...tarp, two: true }); B(-W, 0.9, -D, -W + 0.02, d.h - 0.22, D, { ...tarp, two: true }); B(W - 0.02, 0.9, -D, W, d.h - 0.22, D, { ...tarp, two: true });
-      B(-W + 0.1, 0, D - 0.6, W - 0.1, 0.85, D - 0.1, wd); B(-W + 0.1, 0.85, D - 0.62, W - 0.1, 0.9, D - 0.05, { rgb: [0.75, 0.74, 0.72] }); break; }
+    case 'motorbike': { const V = (y, z, x = 0) => fp3(F, x, y, z), pt = { rgb: [0.42, 0.05, 0.05], gloss: 1 }, seat = { rgb: [0.03, 0.03, 0.032], rnd: 0.035 }, eng = { ...MAT.metal, rnd: 0.02 };
+      for (const z of [-0.68, 0.69]) { mTyre(out, F, [0, 0.31, z], 0.245, 0.068, { rgb: [0.025, 0.025, 0.027] }, 36, 0.95); mTyre(out, F, [0, 0.31, z], 0.185, 0.016, MAT.metal, 32); mCyl(out, F, 'x', [-0.07, 0.31, z], 0.045, 0.045, 0.14, 18, MAT.metal); mCyl(out, F, 'x', [0.055, 0.31, z], 0.12, 0.12, 0.006, 28, MAT.grey); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; mRod(out, V(0.31, z), V(0.31 + Math.cos(a) * 0.18, z + Math.sin(a) * 0.18), 0.03, MAT.grey); } }
+      B(-0.13, 0.24, -0.2, 0.13, 0.46, 0.24, eng); for (const [z, t] of [[0.1, 0.12], [-0.08, -0.1]]) for (let i = 0; i < 5; i++) mCyl(out, F, 'y', [0, 0.46 + i * 0.035, z + t * i * 0.12], 0.085, 0.085, 0.022, 22, i % 2 ? MAT.grey : MAT.metal);
+      mLoft(out, F, [[-0.16, 0.05, 0.04, 0.76], [-0.13, 0.1, 0.075, 0.765], [0.02, 0.145, 0.105, 0.785], [0.2, 0.16, 0.12, 0.8], [0.34, 0.12, 0.1, 0.8], [0.4, 0.05, 0.05, 0.79]].map(([z, a, b, y]) => ringZ(z, a, b, 0, y, 2.4, 24)), pt, { caps: 3 }); mCyl(out, F, 'y', [0, 0.91, 0.18], 0.035, 0.035, 0.012, 18, MAT.metal);
+      B(-0.14, 0.7, -0.6, 0.14, 0.785, -0.1, seat); B(-0.12, 0.76, -0.62, 0.12, 0.83, -0.32, seat); B(-0.1, 0.62, -0.86, 0.1, 0.66, -0.4, { ...pt, rnd: 0.018 }); B(-0.05, 0.66, -0.88, 0.05, 0.7, -0.84, { css: '#E5483A' }); B(-0.115, 0.48, -0.42, 0.115, 0.68, -0.16, { ...pt, rnd: 0.03 });
+      for (const x of [-1, 1]) { mRod(out, V(0.31, 0.69, x * 0.09), V(0.86, 0.5, x * 0.09), 0.042, MAT.metal); mRod(out, V(0.31, -0.68, x * 0.09), V(0.36, -0.15, x * 0.09), 0.04, MAT.black); mRod(out, V(0.33, -0.6, x * 0.11), V(0.66, -0.42, x * 0.11), 0.05, MAT.grey); mRod(out, V(0.98, 0.46, x * 0.03), V(1.05, 0.4, x * 0.22), 0.024, MAT.metal); mRod(out, V(1.05, 0.4, x * 0.22), V(1.03, 0.33, x * 0.36), 0.034, { rgb: [0.03, 0.03, 0.032] }); mRod(out, V(1.05, 0.4, x * 0.2), V(1.14, 0.42, x * 0.27), 0.01, MAT.black); mCyl(out, F, 'z', [x * 0.29, 1.14, 0.42], 0.045, 0.04, 0.016, 18, MAT.black); }
+      mLoft(out, F, [[0.3, 0.05], [0.42, 0.075], [0.6, 0.08], [0.78, 0.075], [0.9, 0.05]].map(([z, w]) => { const a = Math.asin(clamp((z - 0.69) / 0.34, -1, 1)); return [[-w, 0.31 + Math.cos(a) * 0.34 - 0.02, z], [0, 0.31 + Math.cos(a) * 0.34 + 0.012, z], [w, 0.31 + Math.cos(a) * 0.34 - 0.02, z]]; }), { ...pt, two: true }, { open: true });
+      mCyl(out, F, 'z', [0, 0.88, 0.52], 0.075, 0.09, 0.1, 24, { ...MAT.black, cap1: { rgb: [0.85, 0.86, 0.84], gloss: 1 } }); mRod(out, V(0.78, 0.46), V(0.99, 0.46), 0.05, MAT.black);
+      mRod(out, V(0.5, 0.2, 0.12), V(0.24, 0.12, 0.14), 0.04, MAT.metal); mRod(out, V(0.24, 0.13, 0.14), V(0.28, -0.35, 0.15), 0.04, MAT.metal); mRod(out, V(0.28, -0.32, 0.15), V(0.36, -0.85, 0.16), 0.08, MAT.metal); break; }
+    case 'van': { const pt = { ...base, gloss: 1 }, trim = { rgb: [0.03, 0.03, 0.035] }, t = d.h - 0.02, w = W, r = W - 0.12;
+      const S = [[-D + 0.02, 0.42, 1.05, t - 0.14, w - 0.05, r - 0.05], [-D + 0.08, 0.36, 1.08, t - 0.05, w - 0.01, r], [-2.2, 0.34, 1.08, t, w, r], [-1.42, 0.34, 1.08, t, w, r], [-1.34, 0.34, 1.08, t, w, r], [-0.5, 0.34, 1.08, t, w, r], [-0.42, 0.34, 1.08, t, w, r], [0.45, 0.34, 1.07, t, w, r], [0.53, 0.34, 1.07, t, w, r], [1.02, 0.34, 1.05, t - 0.03, w, r - 0.01], [1.12, 0.34, 1.05, t - 0.09, w, r - 0.02], [1.88, 0.34, 1.0, 1.13, w - 0.01, w - 0.1], [2.3, 0.36, 0.86, 0.98, w - 0.05, w - 0.17], [2.47, 0.4, 0.72, 0.84, w - 0.12, w - 0.26], [D - 0.02, 0.44, 0.62, 0.72, w - 0.22, w - 0.36]];
+      mCarSkin(out, F, S, pt, trim, i => [2, 4, 6, 8].includes(i), i => i === 10); B(-0.62, 1.12, -D + 0.0, 0.62, t - 0.28, -D + 0.075, { rgb: [0.02, 0.026, 0.032], gloss: 1, rnd: 0.02 });
+      B(-W + 0.05, 0.28, -D - 0.03, W - 0.05, 0.5, -D + 0.12, { ...trim, rnd: 0.05 }); B(-W + 0.12, 0.26, D - 0.2, W - 0.12, 0.5, D + 0.03, { ...trim, rnd: 0.06 }); B(-0.42, 0.55, D - 0.06, 0.42, 0.66, D + 0.0, { ...MAT.black, rnd: 0.02 });
+      for (const x of [-1, 1]) { B(x * 0.62 - 0.17, 0.62, D - 0.16, x * 0.62 + 0.17, 0.76, D - 0.035, { rgb: [0.85, 0.86, 0.84], gloss: 1, rnd: 0.04 }); B(x * (W - 0.1) - 0.05, 0.75, -D - 0.005, x * (W - 0.1) + 0.05, 1.1, -D + 0.08, { css: '#E5483A' }); B(x * (W + 0.06) - 0.06, 1.05, 1.25, x * (W + 0.06) + 0.06, 1.24, 1.36, { ...MAT.black, rnd: 0.035 }); B(x * W - 0.004, 0.9, -0.3, x * W + 0.012, 0.93, -0.16, MAT.black); B(x * W - 0.004, 0.9, 0.58, x * W + 0.012, 0.93, 0.72, MAT.black);
+        for (const z of [-D + 0.95, D - 0.92]) { mCyl(out, F, 'x', [x > 0 ? W - 0.24 : -W - 0.004, 0.35, z], 0.385, 0.385, 0.244, 32, { rgb: [0.015, 0.015, 0.017] }); mWheel(out, F, x * (W - 0.08), 0.335, z, 0.335, 0.22, MAT.metal); } } break; }
+    case 'stall': { const tarp = { ...base, tex: 'fab', two: true }, wd = { rgb: [0.45, 0.32, 0.2], tex: 'wood' }; for (const sx of [-1, 1]) for (const sz of [-1, 1]) mRod(out, fp3(F, sx * (W - 0.05), 0, sz * (D - 0.05)), fp3(F, sx * (W - 0.05), d.h - 0.2, sz * (D - 0.05)), 0.05, MAT.metal);
+      const roof = Array.from({ length: 13 }, (_, i) => { const t = i / 12, z = -D - 0.12 + t * (2 * D + 0.24), y = d.h - 0.24 + 0.24 * Math.sin(t * Math.PI) ** 0.8; return Array.from({ length: 9 }, (_, j) => [-W - 0.1 + j / 8 * (2 * W + 0.2), y - 0.012 * Math.sin(j / 8 * Math.PI * 4) ** 2, z]); }); mLoft(out, F, roof, tarp, { open: true });
+      for (const z of [-D - 0.12, D + 0.12]) mLoft(out, F, [d.h - 0.24, d.h - 0.45].map((y, i) => Array.from({ length: 49 }, (_, j) => [-W - 0.1 + j / 48 * (2 * W + 0.2), y - (i ? 0.03 * Math.abs(Math.sin(j / 48 * Math.PI * 8)) : 0), z + (i ? 0.01 * Math.sign(z) : 0)])), tarp, { open: true });
+      for (const x of [-W, W]) mLoft(out, F, [d.h - 0.22, 1.6, 0.9].map((y, i) => Array.from({ length: 25 }, (_, j) => [x + 0.012 * i * Math.sin(j * 0.9), y, -D + j / 24 * 2 * D])), tarp, { open: true });
+      B(-W + 0.1, 0, D - 0.6, W - 0.1, 0.85, D - 0.1, wd); B(-W + 0.1, 0.85, D - 0.62, W - 0.1, 0.9, D - 0.05, { ...MAT.metal, rgb: [0.62, 0.62, 0.61] }); break; }
     // ---- warehouse · construction
     case 'crate': B(-W, 0, -D, W, d.h, D, base); for (const y of [0.04, d.h / 2, d.h - 0.06]) for (const sz of [-1, 1]) B(-W - 0.005, y, sz * D - 0.005, W + 0.005, y + 0.05, sz * D + 0.005, dark); break;
     case 'barrel': mCyl(out, F, 'y', [0, 0, 0], W, W, d.h, 16, { ...base, cap1: { rgb: base.rgb.map(v => v * 0.8) } }); for (const y of [0.28, 0.6]) mCyl(out, F, 'y', [0, y, 0], W + 0.01, W + 0.01, 0.03, 16, dark, 0); break;
@@ -1745,72 +1789,85 @@ function propFaces(o) {
         if (sz > 0) for (let i = 1; i < 6; i++) { const t = i / 6, z = D * (1 - t) + 0.05 * t; B(-W + 0.04 + t * 0.03, t * d.h - 0.015, z - 0.04, W - 0.04 - t * 0.03, t * d.h + 0.015, z + 0.04, base); } }
       B(-W, d.h - 0.04, -0.12, W, d.h, 0.12, { css: '#E8A317' }); break; }
     // ---- music · performance
-    case 'drums': { const shell = base, head = { rgb: [0.92, 0.91, 0.88] }, brass = { rgb: [0.75, 0.6, 0.25] };
+    case 'drums': { const shell = base, head = { rgb: [0.92, 0.91, 0.88] }, brass = { rgb: [0.62, 0.47, 0.17] }, hoop = (ax, c, r) => { const R = Array.from({ length: 29 }, (_, i) => { const a = i / 28 * Math.PI * 2; return Array.from({ length: 6 }, (_, j) => { const b = j / 6 * Math.PI * 2, q = r + Math.cos(b) * 0.008, u = Math.sin(b) * 0.012; return ax === 'z' ? [c[0] + Math.cos(a) * q, c[1] + Math.sin(a) * q, c[2] + u] : [c[0] + Math.cos(a) * q, c[1] + u, c[2] + Math.sin(a) * q]; }); }); mLoft(out, F, R, MAT.metal); };
+      hoop('z', [0, 0.28, 0.1], 0.285); hoop('z', [0, 0.28, 0.5], 0.285); for (const [x, y, z, r] of [[-0.18, 0.72, 0.2, 0.152], [0.18, 0.72, 0.2, 0.152], [0.55, 0.6, 0.05, 0.222], [-0.45, 0.67, -0.15, 0.172]]) hoop('y', [x, y - 0.012, z], r); for (let i = 0; i < 3; i++) { for (const [x, z, y, q] of [[0.55, 0.05, 0.4, 0.2], [-0.45, -0.15, 0.56, 0.16], [0, -0.45, 0.42, 0.18]]) { const a = i * 2.094 + 0.5; mRod(out, fp3(F, x + Math.cos(a) * q * 0.3, y, z + Math.sin(a) * q * 0.3), fp3(F, x + Math.cos(a) * q, 0.01, z + Math.sin(a) * q), 0.016, MAT.metal); } } mRod(out, fp3(F, -0.18, 0.5, 0.2), fp3(F, 0.18, 0.5, 0.2), 0.02, MAT.metal); mRod(out, fp3(F, 0, 0.5, 0.2), fp3(F, 0, 0.55, 0.2), 0.03, MAT.metal);
+      
       mCyl(out, F, 'z', [0, 0.28, 0.1], 0.28, 0.28, 0.4, 18, { ...shell, cap0: head, cap1: head });
       for (const [x, y, z, r] of [[-0.18, 0.72, 0.2, 0.15], [0.18, 0.72, 0.2, 0.15]]) mCyl(out, F, 'y', [x, y - 0.18, z], r, r, 0.18, 14, { ...shell, cap1: head });
       mCyl(out, F, 'y', [0.55, 0.35, 0.05], 0.22, 0.22, 0.25, 16, { ...shell, cap1: head }); mCyl(out, F, 'y', [-0.45, 0.55, -0.15], 0.17, 0.17, 0.12, 14, { rgb: [0.7, 0.7, 0.72], cap1: head });
-      for (const [x, z, h] of [[-0.7, 0.15, 1.05], [0.75, 0.35, 1.15], [-0.6, -0.3, 0.85]]) { mRod(out, fp3(F, x, 0, z), fp3(F, x, h, z), 0.025, MAT.metal); mCyl(out, F, 'y', [x, h, z], 0.22, 0.22, 0.01, 16, brass); }
-      mCyl(out, F, 'y', [0, 0, -0.45], 0.17, 0.17, 0.5, 12, MAT.black); break; }
+      for (const [x, z, h] of [[-0.7, 0.15, 1.05], [0.75, 0.35, 1.15], [-0.6, -0.3, 0.85]]) { mRod(out, fp3(F, x, 0.25, z), fp3(F, x, h + 0.03, z), 0.02, MAT.metal); for (let i = 0; i < 3; i++) { const a = i * 2.094 + x; mRod(out, fp3(F, x, 0.28, z), fp3(F, x + Math.cos(a) * 0.2, 0.01, z + Math.sin(a) * 0.2), 0.014, MAT.metal); } mLoft(out, F, [[h - 0.016, 0.21], [h - 0.012, 0.215], [h + 0.004, 0.06], [h + 0.016, 0.035], [h + 0.018, 0.004]].map(([y, r]) => ringY(y, r, r, x, z, 2, 32)), { ...brass, gloss: 1, two: true }); }
+      mLoft(out, F, [[0.42, 0.15], [0.43, 0.165], [0.47, 0.17], [0.495, 0.16], [0.5, 0.13]].map(([y, r]) => ringY(y, r, r, 0, -0.45, 2, 28)), MAT.black, { caps: 3 }); break; }
     case 'micstand': for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2; mRod(out, fp3(F, 0, 0.12, 0), fp3(F, Math.sin(a) * 0.22, 0, Math.cos(a) * 0.22), 0.02, base); }
       mCyl(out, F, 'y', [0, 0.1, 0], 0.012, 0.012, 1.45, 8, base, 0); mRod(out, fp3(F, 0, d.h - 0.05, 0), fp3(F, 0, d.h - 0.02, 0.16), 0.03, MAT.black); mSphere(out, fp3(F, 0, d.h - 0.02, 0.18), 0.03, MAT.metal, 5); break;
-    case 'amp': B(-W, 0, -D, W, d.h, D, base); B(-W + 0.03, 0.04, D, W - 0.03, d.h - 0.12, D + 0.005, { rgb: [0.15, 0.14, 0.12] }); B(-W + 0.03, d.h - 0.11, D, W - 0.03, d.h - 0.03, D + 0.005, { rgb: [0.75, 0.65, 0.4] }); break;
-    case 'speaker': B(-W, 0, -D, W, d.h, D, base); mCyl(out, F, 'z', [0, 0.32, D - 0.01], 0.18, 0.18, 0.02, 16, { rgb: [0.12, 0.12, 0.12] }); mCyl(out, F, 'z', [0, 0.75, D - 0.01], 0.09, 0.09, 0.02, 12, { rgb: [0.12, 0.12, 0.12] }); break;
+    case 'amp': B(-W, 0.015, -D, W, d.h - 0.02, D - 0.02, { ...base, tex: 'fab', rnd: 0.016 }); B(-W + 0.025, 0.05, D - 0.03, W - 0.025, d.h - 0.135, D, { rgb: [0.3, 0.27, 0.22], tex: 'fab', rnd: 0.008 }); B(-W + 0.025, d.h - 0.12, D - 0.03, W - 0.025, d.h - 0.045, D - 0.002, { rgb: [0.62, 0.52, 0.3], gloss: 1 });
+      for (let i = 0; i < 7; i++) mCyl(out, F, 'z', [-W + 0.1 + i * 0.062, d.h - 0.083, D - 0.002], 0.013, 0.011, 0.018, 16, MAT.black); mRod(out, fp3(F, -0.1, d.h - 0.022, 0), fp3(F, -0.1, d.h, 0), 0.02, MAT.black); mRod(out, fp3(F, 0.1, d.h - 0.022, 0), fp3(F, 0.1, d.h, 0), 0.02, MAT.black); mRod(out, fp3(F, -0.11, d.h, 0), fp3(F, 0.11, d.h, 0), 0.022, MAT.black);
+      for (const sx of [-1, 1]) for (const y of [0.015, d.h - 0.02]) for (const z of [-D + 0.02, D - 0.04]) mSphere(out, fp3(F, sx * (W - 0.018), y + (y < 0.1 ? 0.016 : -0.016), z), 0.024, MAT.metal, 5); for (const sx of [-1, 1]) for (const z of [-D + 0.04, D - 0.06]) mCyl(out, F, 'y', [sx * (W - 0.06), 0, z], 0.018, 0.018, 0.016, 12, MAT.black); break;
+    case 'speaker': { B(-W, 0, -D, W, d.h, D - 0.02, { ...base, rnd: 0.02 }); B(-W + 0.025, 0.03, D - 0.03, W - 0.025, d.h - 0.03, D, { rgb: [0.035, 0.035, 0.038], tex: 'fab', rnd: 0.02 }); const cone = (y, r) => { mLoft(out, F, [[D, r], [D + 0.012, r], [D + 0.012, r], [D + 0.012, r * 0.9], [D + 0.002, r * 0.84], [D - 0.012, r * 0.35], [D - 0.002, r * 0.3], [D + 0.006, r * 0.16], [D + 0.009, 0.002]].map(([z, q]) => ringZ(z, q, q, 0, y, 2, 32)), { rgb: [0.075, 0.075, 0.08] }); }; cone(0.32, 0.19); cone(0.76, 0.09);
+      B(-0.05, 0.53, D, 0.05, 0.56, D + 0.004, MAT.metal); for (const sx of [-1, 1]) B(sx * W - 0.012, 0.55, -0.09, sx * W + 0.004, 0.62, 0.09, MAT.grey); break; }
     case 'synth': { for (const sx of [-1, 1]) { mRod(out, fp3(F, sx * 0.35, 0, -0.2), fp3(F, -sx * 0.35, 0.82, 0.05), 0.035, MAT.metal); mRod(out, fp3(F, sx * 0.35, 0, 0.2), fp3(F, -sx * 0.35, 0.82, -0.05), 0.035, MAT.metal); }
       B(-W, 0.82, -D + 0.1, W, 0.9, D - 0.1, base); B(-W + 0.05, 0.9, -D + 0.2, W - 0.05, 0.92, D - 0.12, { rgb: [0.92, 0.91, 0.88] }); for (let x = -W + 0.06; x < W - 0.06; x += 0.032) B(x, 0.92, -D + 0.2, x + 0.013, 0.935, -D + 0.32, MAT.black); break; }
-    case 'cooler': { const glass = { rgb: [0.6, 0.75, 0.85], alpha: 0.3 }, pal = [[0.85, 0.15, 0.15], [0.15, 0.45, 0.85], [0.95, 0.75, 0.2], [0.2, 0.65, 0.3]];
-      B(-W, 0, -D, W, d.h, D - 0.04, base); B(-W, d.h - 0.22, D - 0.04, W, d.h, D, { css: '#E5483A' });
-      for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) B(-W + 0.08 + c * 0.13, 0.12 + r * 0.33, D - 0.3, -W + 0.17 + c * 0.13, 0.36 + r * 0.33, D - 0.08, { rgb: pal[(r + c) % 4] });
-      for (const x of [-W + 0.04, 0.005]) mQuad(out, [fp3(F, x, 0.08, D - 0.03), fp3(F, x + W - 0.045, 0.08, D - 0.03), fp3(F, x + W - 0.045, d.h - 0.24, D - 0.03), fp3(F, x, d.h - 0.24, D - 0.03)], glass); break; }
+    case 'cooler': { const glass = { rgb: [0.6, 0.75, 0.85], alpha: 0.12 }, fr = { ...MAT.black, gloss: 1 }, lit = { emit: 6000, dim: 0.16 }, top = d.h - 0.22;
+      B(-W, 0, -D, W, d.h, -D + 0.05, base); for (const x of [-1, 1]) B(Math.min(x * W, x * (W - 0.05)), 0, -D + 0.05, Math.max(x * W, x * (W - 0.05)), d.h, D - 0.05, base); B(-W + 0.05, 0, -D + 0.05, W - 0.05, 0.13, D - 0.06, base); B(-W + 0.05, top, -D + 0.05, W - 0.05, d.h, D - 0.05, base);
+      B(-W, top + 0.01, D - 0.05, W, d.h, D, { ...base, front: { rgb: [0.62, 0.06, 0.05] } }); B(-W, 0, D - 0.06, W, 0.09, D - 0.02, MAT.grey); for (let i = 0; i < 9; i++) B(-W + 0.12, 0.018 + i * 0.007, D - 0.021, W - 0.12, 0.0205 + i * 0.007, D - 0.018, MAT.black);
+      { const rnd = hashRnd(o.id); for (let r = 0; r < 5; r++) { const y = 0.14 + r * 0.325; if (r) B(-W + 0.05, y - 0.012, -D + 0.05, W - 0.05, y, D - 0.1, { rgb: [0.82, 0.83, 0.84] }); for (const x0 of [-W + 0.07, 0.02]) goodsRow(out, F, { x0, x1: x0 + W - 0.09, y, z: D - 0.105, dir: 1, dep: 0.3, room: 0.3, kinds: [r % 2 ? 'can' : 'bottle'], rnd, tags: r > 0 }); } }
+      for (const x of [-W + 0.055, W - 0.067, -0.006]) B(x, 0.14, D - 0.095, x + 0.012, top - 0.02, D - 0.085, lit);
+      for (const x0 of [-W + 0.005, 0.004]) { const x1 = x0 + W - 0.009, y0 = 0.1, y1 = top; for (const [a, b, c, e] of [[x0, y0, x0 + 0.03, y1], [x1 - 0.03, y0, x1, y1], [x0 + 0.03, y0, x1 - 0.03, y0 + 0.035], [x0 + 0.03, y1 - 0.035, x1 - 0.03, y1]]) B(a, b, D - 0.055, c, e, D - 0.02, fr); mQuad(out, [fp3(F, x0 + 0.03, y0 + 0.035, D - 0.036), fp3(F, x1 - 0.03, y0 + 0.035, D - 0.036), fp3(F, x1 - 0.03, y1 - 0.035, D - 0.036), fp3(F, x0 + 0.03, y1 - 0.035, D - 0.036)], glass); }
+      for (const x of [-0.035, 0.035]) mRod(out, fp3(F, x, 0.85, D + 0.005), fp3(F, x, 1.25, D + 0.005), 0.018, MAT.metal); break; }
     case 'schoolchair': { const steel = { rgb: [0.25, 0.3, 0.32] }; legs(0.03, 0.03, 0.025, 0.44, steel); B(-W, 0.44, -D, W, 0.47, D, base); B(-W + 0.02, 0.58, -D, W - 0.02, d.h, -D + 0.025, base);
       for (const sx of [-1, 1]) B(sx * (W - 0.03) - 0.012, 0.47, -D, sx * (W - 0.03) + 0.012, 0.6, -D + 0.025, steel); break; }
-    case 'cubicle': B(-W, 0.02, -D, W, d.h, D, base); B(-W, 0, -D - 0.01, W, 0.04, D + 0.01, MAT.grey); B(-W - 0.02, 0, -D - 0.01, -W, d.h, D + 0.01, MAT.grey); B(W, 0, -D - 0.01, W + 0.02, d.h, D + 0.01, MAT.grey); break;
-    case 'watercooler': B(-W, 0, -D, W, 0.95, D, base); B(-W + 0.06, 0.55, D, W - 0.06, 0.75, D + 0.01, MAT.grey); mCyl(out, F, 'y', [0, 0.95, 0], 0.15, 0.15, 0.3, 14, { rgb: [0.45, 0.65, 0.9], alpha: 0.5 }); break;
+    case 'cubicle': B(-W, 0.02, -D, W, d.h, D, base); B(-W, d.h - 0.02, -D - 0.01, W, d.h + 0.004, D + 0.01, MAT.grey); B(-W, 0, -D - 0.01, W, 0.04, D + 0.01, MAT.grey); B(-W - 0.02, 0, -D - 0.01, -W, d.h, D + 0.01, MAT.grey); B(W, 0, -D - 0.01, W + 0.02, d.h, D + 0.01, MAT.grey); break;
+    case 'watercooler': { B(-W, 0, -D, W, 0.95, D, { ...base, rnd: 0.025 }); B(-W + 0.05, 0.52, D - 0.03, W - 0.05, 0.76, D + 0.006, { ...MAT.grey, rnd: 0.012 }); B(-W + 0.05, 0.5, D - 0.02, W - 0.05, 0.525, D + 0.05, { ...MAT.grey, rnd: 0.008 }); for (const [x, c] of [[-0.05, [0.75, 0.1, 0.08]], [0.05, [0.1, 0.25, 0.7]]]) { B(x - 0.018, 0.68, D, x + 0.018, 0.71, D + 0.045, { rgb: [0.9, 0.9, 0.9] }); B(x - 0.012, 0.71, D + 0.015, x + 0.012, 0.725, D + 0.045, { rgb: c }); }
+      mLoft(out, F, [[0.93, 0.05], [0.97, 0.055], [1.0, 0.12], [1.02, 0.133], [1.1, 0.135], [1.11, 0.128], [1.13, 0.128], [1.14, 0.135], [1.24, 0.135], [d.h - 0.015, 0.125], [d.h, 0.1]].map(([y, r]) => ringY(y, r, r, 0, 0, 2, 32)), { rgb: [0.4, 0.62, 0.88], alpha: 0.5 }, { caps: 2 }); break; }
     case 'printer': B(-W, 0, -D, W, 0.85, D, base); B(-W, 0.85, -D, W, 1.0, D - 0.15, lite); B(-W + 0.05, 1.0, -D + 0.05, W - 0.05, d.h, D - 0.2, MAT.grey); B(0.05, 0.88, D - 0.15, W - 0.04, 0.95, D, MAT.black);
       for (let i = 0; i < 3; i++) B(-W + 0.04, 0.1 + i * 0.24, D, W - 0.04, 0.3 + i * 0.24, D + 0.01, lite); break;
     case 'showerbooth': { const glass = { rgb: [0.75, 0.85, 0.9], alpha: 0.22 }; B(-W, 0, -D, W, 0.1, D, base);
       for (const [a, b] of [[[-W, -D], [W, -D]], [[W, -D], [W, D]], [[-W, D], [W, D]], [[-W, -D], [-W, D]]]) mQuad(out, [fp3(F, a[0], 0.1, a[1]), fp3(F, b[0], 0.1, b[1]), fp3(F, b[0], d.h, b[1]), fp3(F, a[0], d.h, a[1])], glass);
       for (const [x, z] of [[-W, -D], [W, -D], [W, D], [-W, D]]) B(x - 0.02, 0.1, z - 0.02, x + 0.02, d.h, z + 0.02, MAT.metal); mRod(out, fp3(F, 0, 1.9, -D + 0.05), fp3(F, 0, 1.9, -D + 0.25), 0.03, MAT.metal); break; }
-    case 'hospitalbed': { const steel = MAT.metal, linen = { rgb: [0.85, 0.9, 0.95] }; legs(0.08, 0.1, 0.04, 0.45, steel);
+    case 'hospitalbed': { const steel = MAT.metal, linen = { rgb: [0.85, 0.9, 0.95], tex: 'fab', rnd: 0.05 }; for (const x of [-1, 1]) for (const z of [-D + 0.12, D - 0.12]) { mRod(out, fp3(F, x * (W - 0.08), 0.1, z), fp3(F, x * (W - 0.08), 0.46, z), 0.04, steel); mTyre(out, F, [x * (W - 0.08), 0.055, z], 0.04, 0.015, MAT.black, 18); mCyl(out, F, 'x', [x * (W - 0.08) - 0.012, 0.055, z], 0.034, 0.034, 0.024, 16, MAT.grey); }
       B(-W, 0.45, -D, W, 0.6, D, steel); B(-W + 0.03, 0.6, -D + 0.05, W - 0.03, 0.75, D - 0.05, linen); B(-W + 0.03, 0.75, -D + 0.05, W - 0.03, 0.85, -D + 0.55, linen);
-      B(-W, 0.45, -D, W, d.h, -D + 0.05, steel); B(-W, 0.45, D - 0.05, W, 0.85, D, steel); for (const sx of [-1, 1]) B(sx * W - 0.02, 0.62, -D + 0.5, sx * W + 0.02, 0.85, D - 0.5, steel); break; }
+      B(-W, 0.5, -D, W, d.h, -D + 0.045, { ...base, rnd: 0.02 }); B(-W, 0.5, D - 0.045, W, 0.85, D, { ...base, rnd: 0.02 }); for (const sx of [-1, 1]) { for (const y of [0.66, 0.75, 0.84]) mRod(out, fp3(F, sx * W, y, -D + 0.45), fp3(F, sx * W, y, D - 0.55), 0.022, steel); for (const z of [-D + 0.45, 0, D - 0.55]) mRod(out, fp3(F, sx * W, 0.5, z), fp3(F, sx * W, 0.845, z), 0.024, steel); } break; }
     case 'ivstand': for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; mRod(out, fp3(F, 0, 0.08, 0), fp3(F, Math.sin(a) * 0.24, 0.02, Math.cos(a) * 0.24), 0.025, base); }
       mCyl(out, F, 'y', [0, 0.05, 0], 0.012, 0.012, 1.8, 8, base, 0); mRod(out, fp3(F, -0.12, 1.82, 0), fp3(F, 0.12, 1.82, 0), 0.02, base); B(0.06, 1.5, -0.04, 0.14, 1.78, 0.04, { rgb: [0.85, 0.92, 0.95], alpha: 0.6 }); break;
-    case 'fountain': { const water = { rgb: [0.4, 0.62, 0.8], alpha: 0.65 }; mCyl(out, F, 'y', [0, 0, 0], W, W, 0.45, 20, base); mCyl(out, F, 'y', [0, 0.38, 0], W - 0.12, W - 0.12, 0.05, 20, water);
-      mCyl(out, F, 'y', [0, 0.45, 0], 0.15, 0.12, 0.55, 12, base); mCyl(out, F, 'y', [0, 0.95, 0], 0.55, 0.45, 0.12, 16, base); mCyl(out, F, 'y', [0, 1.07, 0], 0.08, 0.02, 0.25, 8, water); break; }
-    case 'campchair': { const fr = MAT.black; for (const sz of [-1, 1]) { mRod(out, fp3(F, -W + 0.03, 0, sz * (D - 0.03)), fp3(F, W - 0.03, 0.42, -sz * (D - 0.03)), 0.02, fr); mRod(out, fp3(F, W - 0.03, 0, sz * (D - 0.03)), fp3(F, -W + 0.03, 0.42, -sz * (D - 0.03)), 0.02, fr); }
-      B(-W + 0.03, 0.36, -D + 0.05, W - 0.03, 0.42, D - 0.05, { ...base, two: true }); B(-W + 0.03, 0.42, -D + 0.03, W - 0.03, d.h, -D + 0.07, { ...base, two: true }); break; }
+    case 'fountain': { const water = { rgb: [0.3, 0.5, 0.62], alpha: 0.65 }; mLoft(out, F, [[0, W - 0.04], [0.06, W], [0.06, W], [0.12, W - 0.06], [0.36, W - 0.06], [0.42, W], [0.45, W], [0.45, W], [0.455, W - 0.01], [0.455, W - 0.15], [0.455, W - 0.15], [0.12, W - 0.17], [0.12, 0.02]].map(([y, r]) => ringY(y, r, r, 0, 0, 2, 44)), base); mCyl(out, F, 'y', [0, 0.37, 0], W - 0.16, W - 0.16, 0.012, 40, water, 2);
+      mLoft(out, F, [[0.12, 0.2], [0.2, 0.2], [0.26, 0.13], [0.5, 0.1], [0.72, 0.14], [0.8, 0.12], [0.86, 0.3], [0.95, 0.5], [1.0, 0.55], [1.02, 0.55], [1.02, 0.5], [0.94, 0.4], [0.92, 0.05], [1.0, 0.05], [1.12, 0.075], [1.18, 0.03], [1.19, 0.004]].map(([y, r]) => ringY(y, r, r, 0, 0, 2, 32)), base); mCyl(out, F, 'y', [0, 0.985, 0], 0.47, 0.47, 0.012, 32, water, 2);
+      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; for (let k = 0; k < 4; k++) { const f = t => fp3(F, Math.cos(a) * (0.54 + 0.13 * t), 1.0 - 0.62 * t * t, Math.sin(a) * (0.54 + 0.13 * t)); mRod(out, f(k / 4), f((k + 1) / 4), 0.016, { rgb: [0.8, 0.87, 0.92], alpha: 0.4 }); } } break; }
+    case 'campchair': { const fr = MAT.black, cl = { ...base, two: true }, rows = [[d.h, -D + 0.03], [d.h - 0.02, -D + 0.035], [0.7, -D + 0.075], [0.55, -D + 0.12], [0.44, -D + 0.17], [0.385, -0.04], [0.38, 0.06], [0.41, 0.17], [0.44, D - 0.05]];
+      mLoft(out, F, rows.map(([y, z], i) => Array.from({ length: 11 }, (_, j) => { const t = j / 10 * 2 - 1; return [t * (W - 0.045), y - (i > 2 ? 0.035 : 0) * (1 - t * t), z - (i < 5 ? 0.04 : 0) * (1 - t * t)]; })), cl, { open: true });
+      for (const sx of [-1, 1]) { const x = sx * (W - 0.03), V = (a, y, z) => fp3(F, a, y, z); mRod(out, V(x, 0, -D + 0.03), V(x, d.h, -D + 0.03), 0.018, fr); mRod(out, V(x, 0, D - 0.03), V(x, 0.62, D - 0.05), 0.018, fr); mRod(out, V(x, 0.03, D - 0.03), V(-x, 0.44, D - 0.05), 0.016, fr); mRod(out, V(x, 0.03, -D + 0.03), V(-x, 0.44, -D + 0.05), 0.016, fr); mRod(out, V(x, 0.03, -D + 0.03), V(x, 0.44, D - 0.05), 0.016, fr); mRod(out, V(x, 0.03, D - 0.03), V(x, 0.44, -D + 0.05), 0.016, fr);
+        B(x - 0.035, 0.6, -D + 0.03, x + 0.035, 0.625, D - 0.02, { ...base, rnd: 0.01 }); for (const z of [-D + 0.03, D - 0.03]) mCyl(out, F, 'y', [x, 0, z], 0.022, 0.018, 0.02, 12, fr); } break; }
     case 'watertank': mCyl(out, F, 'y', [0, 0.3, 0], W - 0.05, W - 0.05, d.h - 0.4, 18, base); mCyl(out, F, 'y', [0, d.h - 0.1, 0], W - 0.05, 0.25, 0.1, 18, base);
       B(-W, 0, -W, W, 0.3, W, MAT.grey); break;
     case 'acunit': B(-W, 0.05, -D, W, d.h, D, base); mCyl(out, F, 'z', [-0.12, 0.33, D - 0.01], 0.22, 0.22, 0.02, 18, MAT.grey); for (let i = 0; i < 6; i++) B(-0.32 + i * 0.01, 0.12 + i * 0.07, D + 0.005, 0.1, 0.13 + i * 0.07, D + 0.012, MAT.grey);
       B(-W + 0.05, 0, -D + 0.05, -W + 0.12, 0.05, D - 0.05, MAT.black); B(W - 0.12, 0, -D + 0.05, W - 0.05, 0.05, D - 0.05, MAT.black); break;
-    case 'slide': { const steel = { rgb: [0.2, 0.45, 0.75] }; for (const sx of [-1, 1]) { mRod(out, fp3(F, sx * (W - 0.05), 0, -D + 0.05), fp3(F, sx * (W - 0.05), 1.55, -D + 0.05), 0.06, steel); mRod(out, fp3(F, sx * (W - 0.05), 0, -D + 0.75), fp3(F, sx * (W - 0.05), 1.55, -D + 0.75), 0.06, steel); }
+    case 'slide': { const steel = { rgb: [0.12, 0.3, 0.6], gloss: 1 }; for (const sx of [-1, 1]) { mRod(out, fp3(F, sx * (W - 0.05), 0, -D + 0.05), fp3(F, sx * (W - 0.05), 1.55, -D + 0.05), 0.06, steel); mRod(out, fp3(F, sx * (W - 0.05), 0, -D + 0.75), fp3(F, sx * (W - 0.05), 1.55, -D + 0.75), 0.06, steel); }
       B(-W, 1.45, -D, W, 1.55, -D + 0.8, steel); for (let i = 1; i < 6; i++) B(-W + 0.1, i * 0.27 - 0.02, -D - 0.02, W - 0.1, i * 0.27 + 0.02, -D + 0.04, steel);
       const sl = 12; for (let i = 0; i < sl; i++) { const t0 = i / sl, t1 = (i + 1) / sl, z0 = -D + 0.8 + t0 * (2 * D - 0.8), z1 = -D + 0.8 + t1 * (2 * D - 0.8), y0 = 1.5 * (1 - t0) + 0.15, y1 = 1.5 * (1 - t1) + 0.15;
         mQuad(out, [fp3(F, -W + 0.12, y0, z0), fp3(F, W - 0.12, y0, z0), fp3(F, W - 0.12, y1, z1), fp3(F, -W + 0.12, y1, z1)], base); for (const sx of [-1, 1]) mRod(out, fp3(F, sx * (W - 0.12), y0 + 0.12, z0), fp3(F, sx * (W - 0.12), y1 + 0.12, z1), 0.03, base); } break; }
-    case 'swing': { const steel = { rgb: [0.2, 0.45, 0.75] }; for (const sx of [-1, 1]) for (const sz of [-1, 1]) mRod(out, fp3(F, sx * (W - 0.05), 0, sz * (D - 0.05)), fp3(F, sx * (W - 0.05), d.h, 0), 0.06, steel);
+    case 'swing': { const steel = { rgb: [0.12, 0.3, 0.6], gloss: 1 }; for (const sx of [-1, 1]) for (const sz of [-1, 1]) mRod(out, fp3(F, sx * (W - 0.05), 0, sz * (D - 0.05)), fp3(F, sx * (W - 0.05), d.h, 0), 0.06, steel);
       mCyl(out, F, 'x', [-W, d.h, 0], 0.05, 0.05, 2 * W, 10, steel); for (const x of [-0.6, 0.6]) { for (const dx of [-0.2, 0.2]) mRod(out, fp3(F, x + dx, d.h, 0), fp3(F, x + dx, 0.45, 0), 0.015, MAT.metal); B(x - 0.23, 0.42, -0.1, x + 0.23, 0.46, 0.1, base); } break; }
     case 'dining': B(-W, 0.71, -D, W, 0.75, D, base); legs(0.08, 0.08, 0.07, 0.71, dark); B(-W + 0.1, 0.63, -D + 0.1, W - 0.1, 0.71, -D + 0.12, dark); B(-W + 0.1, 0.63, D - 0.12, W - 0.1, 0.71, D - 0.1, dark); break;
     case 'meeting': B(-W, 0.71, -D, W, 0.75, D, base); for (const sx of [-1, 1]) { const x = sx * (W - 0.55); B(x - 0.04, 0.04, -D + 0.3, x + 0.04, 0.71, D - 0.3, dark); B(x - 0.25, 0, -D + 0.2, x + 0.25, 0.04, D - 0.2, dark); } break;
-    case 'bunkbed': { const linen = { rgb: [0.9, 0.9, 0.88] }; legs(0.035, 0.035, 0.07, d.h, base);
-      for (const y of [0.3, 1.2]) { B(-W, y, -D, W, y + 0.1, D, base); B(-W + 0.04, y + 0.1, -D + 0.05, W - 0.04, y + 0.24, D - 0.05, linen); B(-W + 0.12, y + 0.24, -D + 0.1, W - 0.12, y + 0.32, -D + 0.5, lite); }
+    case 'bunkbed': { legs(0.035, 0.035, 0.07, d.h, base);
+      for (const y of [0.3, 1.2]) { B(-W, y, -D, W, y + 0.1, D, base); B(-W + 0.04, y + 0.1, -D + 0.05, W - 0.04, y + 0.24, D - 0.05, linen); B(-W + 0.12, y + 0.225, -D + 0.1, W - 0.12, y + 0.33, -D + 0.5, linen); B(-W + 0.03, y + 0.14, -D + 0.62, W - 0.03, y + 0.27, D - 0.04, { rgb: [0.3, 0.38, 0.52], tex: 'fab', rnd: 0.045 }); }
       B(-W, 1.3, -D, -W + 0.03, 1.62, D, base); B(W - 0.03, 1.3, -D, W, 1.62, D - 0.55, base); for (let i = 0; i < 4; i++) B(W - 0.02, 0.25 + i * 0.3, D - 0.5, W + 0.015, 0.29 + i * 0.3, D - 0.08, dark); break; }
-    case 'crib': { legs(0.025, 0.025, 0.05, d.h, base); B(-W, 0.35, -D, W, 0.42, D, base); B(-W + 0.03, 0.42, -D + 0.03, W - 0.03, 0.5, D - 0.03, { rgb: [0.92, 0.92, 0.9] });
+    case 'crib': { legs(0.025, 0.025, 0.05, d.h, base); B(-W, 0.35, -D, W, 0.42, D, base); B(-W + 0.03, 0.42, -D + 0.03, W - 0.03, 0.5, D - 0.03, linen);
       for (const sx of [-1, 1]) { B(sx * W - 0.02, d.h - 0.04, -D, sx * W + 0.02, d.h, D, base); for (let z = -D + 0.1; z < D - 0.05; z += 0.11) B(sx * W - 0.012, 0.42, z - 0.012, sx * W + 0.012, d.h - 0.04, z + 0.012, lite); }
-      for (const sz of [-1, 1]) B(-W, 0.42, sz * D - 0.015, W, d.h, sz * D + 0.015, base); break; }
+      for (const sz of [-1, 1]) { B(-W, d.h - 0.05, sz * D - 0.02, W, d.h, sz * D + 0.02, base); for (let x = -W + 0.09; x < W - 0.04; x += 0.1) B(x - 0.012, 0.42, sz * D - 0.012, x + 0.012, d.h - 0.05, sz * D + 0.012, lite); } break; }
     case 'vanity': B(-W, 0.72, -D, W, 0.76, D, base); legs(0.04, 0.04, 0.04, 0.72, dark); B(-W + 0.05, 0.6, -D + 0.03, W - 0.05, 0.72, D - 0.01, lite); B(-0.32, 0.76, -D, 0.32, d.h, -D + 0.03, base);
-      mQuad(out, [fp3(F, -0.28, 0.8, -D + 0.035), fp3(F, 0.28, 0.8, -D + 0.035), fp3(F, 0.28, d.h - 0.04, -D + 0.035), fp3(F, -0.28, d.h - 0.04, -D + 0.035)], { rgb: [0.62, 0.68, 0.72] });
+      mQuad(out, [fp3(F, -0.28, 0.8, -D + 0.035), fp3(F, 0.28, 0.8, -D + 0.035), fp3(F, 0.28, d.h - 0.04, -D + 0.035), fp3(F, -0.28, d.h - 0.04, -D + 0.035)], { rgb: [0.62, 0.68, 0.72], mirror: 1 });
       B(-W + 0.12, 0.76, -0.05, -W + 0.2, 0.9, 0.03, { rgb: [0.8, 0.4, 0.5] }); B(W - 0.25, 0.76, -0.08, W - 0.1, 0.82, 0.06, { rgb: [0.85, 0.8, 0.7] }); break;
     case 'fireplace': B(-W, 0, -D, -W + 0.3, 1.0, D, base); B(W - 0.3, 0, -D, W, 1.0, D, base); B(-W + 0.3, 0.7, -D, W - 0.3, 1.0, D, base); B(-W + 0.3, 0, -D, W - 0.3, 0.7, -D + 0.08, MAT.black);
       B(-W - 0.05, 1.0, -D, W + 0.05, 1.08, D + 0.06, MAT.wood); B(-W + 0.15, 1.08, -D, W - 0.15, d.h, D - 0.12, base); B(-W + 0.3, 0, -D + 0.08, W - 0.3, 0.03, D, MAT.grey);
       mCyl(out, F, 'x', [-0.26, 0.09, 0], 0.055, 0.055, 0.52, 8, MAT.wood); mCyl(out, F, 'x', [-0.2, 0.17, -0.05], 0.05, 0.05, 0.42, 8, MAT.wood);
-      mCyl(out, F, 'y', [-0.08, 0.2, -0.02], 0.09, 0, 0.3, 8, { rgb: [0.95, 0.5, 0.1] }, 0); mCyl(out, F, 'y', [0.1, 0.2, -0.04], 0.07, 0, 0.22, 8, { rgb: [0.98, 0.72, 0.15] }, 0); break;
-    case 'beanbag': mCyl(out, F, 'y', [0, 0, 0], W * 0.88, W, 0.2, 16, base, 1); mCyl(out, F, 'y', [0, 0.2, 0], W, W * 0.74, 0.25, 16, base, 0); mCyl(out, F, 'y', [0, 0.45, -0.08], W * 0.74, 0.2, d.h - 0.45, 16, lite, 2); break;
+      if (!o.bare) { mCyl(out, F, 'y', [-0.08, 0.2, -0.02], 0.09, 0, 0.3, 8, { rgb: [0.95, 0.5, 0.1] }, 0); mCyl(out, F, 'y', [0.1, 0.2, -0.04], 0.07, 0, 0.22, 8, { rgb: [0.98, 0.72, 0.15] }, 0); } break;
+    case 'beanbag': mLoft(out, F, [[0, 0.3, 0], [0.012, 0.37, 0], [0.07, 0.435, 0], [0.17, W, 0], [0.28, 0.43, -0.01], [0.38, 0.375, -0.03], [0.48, 0.3, -0.06], [0.58, 0.2, -0.09], [0.65, 0.11, -0.11], [0.69, 0.05, -0.12], [d.h, 0.004, -0.12]].map(([y, r, z], i) => ringY(y, r, r * 0.97, 0, z, 2, 36).map(([x, yy, zz], j) => { const w = 1 + 0.02 * Math.sin(j / 36 * Math.PI * 12) * (i > 2 && i < 9 ? 1 : 0); return [x * w, yy - (i > 1 ? 0.012 * Math.cos(j / 36 * Math.PI * 4 + i) : 0), z + (zz - z) * w]; })), base); break;
     case 'fan': mCyl(out, F, 'y', [0, 0, 0], 0.19, 0.16, 0.04, 16, base); mCyl(out, F, 'y', [0, 0.04, 0], 0.016, 0.016, 0.9, 8, MAT.metal, 0); B(-0.05, 0.9, -0.14, 0.05, 1.04, -0.02, base);
-      mCyl(out, F, 'z', [0, 0.98, -0.03], 0.2, 0.2, 0.1, 18, { rgb: [0.7, 0.72, 0.74], alpha: 0.35, two: true }); mCyl(out, F, 'z', [0, 0.98, 0], 0.04, 0.04, 0.05, 10, MAT.grey);
-      for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.4; mRod(out, fp3(F, 0, 0.98, 0.025), fp3(F, Math.cos(a) * 0.17, 0.98 + Math.sin(a) * 0.17, 0.025), 0.05, { rgb: [0.3, 0.5, 0.75] }); } break;
+      for (const [z, q] of [[0.075, 0], [0.066, 0.075], [0.046, 0.145], [0.01, 0.2], [-0.03, 0.2], [-0.066, 0.14]]) if (q) { const T = Array.from({ length: 33 }, (_, i) => { const a = i / 32 * Math.PI * 2; return Array.from({ length: 5 }, (_, j) => { const b = j / 5 * Math.PI * 2, r = q + Math.cos(b) * 0.004; return [Math.cos(a) * r, 0.98 + Math.sin(a) * r, z + Math.sin(b) * 0.004]; }); }); mLoft(out, F, T, MAT.metal); }
+      for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, c = Math.cos(a), q = Math.sin(a), pt = [[0.03, 0.078], [0.12, 0.056], [0.19, 0.022], [0.2, -0.02], [0.14, -0.066], [0.04, -0.076]]; for (let j = 0; j < 5; j++) mRod(out, fp3(F, c * pt[j][0], 0.98 + q * pt[j][0], pt[j][1]), fp3(F, c * pt[j + 1][0], 0.98 + q * pt[j + 1][0], pt[j + 1][1]), 0.0026, MAT.metal); } mCyl(out, F, 'z', [0, 0.98, 0.07], 0.034, 0.03, 0.012, 20, { rgb: [0.3, 0.5, 0.75] }); mCyl(out, F, 'z', [0, 0.98, 0], 0.04, 0.04, 0.05, 10, MAT.grey);
+      for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.4; const c = Math.cos(a), q = Math.sin(a); mLoft(out, F, [0.03, 0.08, 0.13, 0.172, 0.18].map((r, i) => { const w = [0.02, 0.05, 0.062, 0.05, 0.03][i]; return [-1, -0.4, 0.4, 1].map(t => [c * r - q * w * t, 0.98 + q * r + c * w * t, 0.02 + t * 0.018]); }), { rgb: [0.3, 0.5, 0.75], two: true }, { open: true }); } break;
     case 'aquarium': { const rnd = hashRnd(o.id); B(-W, 0, -D, W, 0.7, D, base); B(-W + 0.01, 0.7, -D + 0.01, W - 0.01, 0.76, D - 0.01, { rgb: [0.75, 0.7, 0.55] });
-      for (let i = 0; i < 4; i++) { const x = -W + 0.15 + rnd() * (2 * W - 0.3); B(x - 0.012, 0.76, -0.02, x + 0.012, 0.9 + rnd() * 0.22, 0.02, { rgb: [0.15, 0.5, 0.2] }); }
-      for (let i = 0; i < 4; i++) { const x = -W + 0.15 + rnd() * (2 * W - 0.3), y = 0.85 + rnd() * 0.25; B(x - 0.04, y, -0.012, x + 0.04, y + 0.035, 0.012, { rgb: [[0.95, 0.5, 0.1], [0.9, 0.2, 0.2], [0.95, 0.85, 0.2]][i % 3] }); }
+      for (let i = 0; i < 4; i++) { const x = -W + 0.15 + rnd() * (2 * W - 0.3); const h = 0.14 + rnd() * 0.22, z = (rnd() - 0.5) * 0.2; for (let q = 0; q < 5; q++) { const a = q * 1.257 + i; mLoft(out, F, [0, 0.4, 0.75, 1].map(t => [-1, 1].map(e => [x + Math.cos(a) * 0.05 * t * t + e * 0.009 * (1.05 - t) - 0.006 * Math.sin(t * 5 + q), 0.755 + h * t * (0.75 + q * 0.06), z + Math.sin(a) * 0.05 * t * t])), { rgb: [0.05, 0.27, 0.07], two: true }, { open: true }); } }
+      for (let i = 0; i < 4; i++) { const x = -W + 0.15 + rnd() * (2 * W - 0.3), y = 0.85 + rnd() * 0.25; const s = i % 2 ? 1 : -1, z = (rnd() - 0.5) * 0.2, m = { rgb: [[0.85, 0.3, 0.03], [0.75, 0.06, 0.05], [0.9, 0.65, 0.06]][i % 3], two: true }; mLoft(out, F, [[-0.045, 0.003, 0.002], [-0.03, 0.013, 0.007], [-0.005, 0.02, 0.01], [0.018, 0.013, 0.007], [0.034, 0.005, 0.003], [0.058, 0.02, 0.0015]].map(([a, b, c]) => ringY(0, b, c, 0, 0, 2, 12).map(q => [x + s * a, y + q[0], z + q[2]])), m, { caps: 1 }); }
       B(-W + 0.005, 0.7, -D + 0.005, W - 0.005, 1.22, D - 0.005, { rgb: [0.3, 0.6, 0.78], alpha: 0.4 }); B(-W, 1.22, -D, W, d.h, D, MAT.black); break; }
     case 'easel': for (const sx of [-1, 1]) mRod(out, fp3(F, sx * 0.28, 0, 0.2), fp3(F, sx * 0.04, d.h, 0), 0.035, base); mRod(out, fp3(F, 0, 0, -0.28), fp3(F, 0, d.h - 0.1, 0), 0.035, base);
       B(-0.3, 0.75, 0.06, 0.3, 0.78, 0.17, base); B(-0.27, 0.78, 0.1, 0.27, 1.45, 0.12, { rgb: [0.93, 0.92, 0.88] }); B(-0.16, 0.95, 0.12, 0.1, 1.25, 0.124, { rgb: [0.3, 0.5, 0.7] }); break;
@@ -1822,7 +1879,8 @@ function propFaces(o) {
       B(-W, 0.5, -D, W, d.h, D, glass); B(-W, d.h - 0.03, -D, W, d.h, D, dark); break; }
     case 'stove': B(-W, 0, -D, W, 0.86, D, base); B(-W, 0.86, -D, W, 0.9, D, MAT.black); B(-W, 0.9, -D, W, d.h, -D + 0.04, base); B(-W + 0.08, 0.22, D, W - 0.08, 0.62, D + 0.008, MAT.black);
       mRod(out, fp3(F, -W + 0.1, 0.7, D + 0.03), fp3(F, W - 0.1, 0.7, D + 0.03), 0.02, MAT.metal);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) mCyl(out, F, 'y', [sx * 0.14, 0.9, sz * 0.14], 0.09, 0.09, 0.015, 12, MAT.grey); break;
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x = sx * 0.14, z = sz * 0.13 + 0.01; mCyl(out, F, 'y', [x, 0.9, z], 0.045, 0.04, 0.014, 22, MAT.grey); mCyl(out, F, 'y', [x, 0.914, z], 0.03, 0.028, 0.006, 20, MAT.black); for (const [a, b] of [[1, 0], [0, 1]]) for (const e of [-1, 1]) B(x + e * a * 0.055 - (a ? 0.045 : 0.005), 0.918, z + e * b * 0.055 - (b ? 0.045 : 0.005), x + e * a * 0.055 + (a ? 0.045 : 0.005), 0.93, z + e * b * 0.055 + (b ? 0.045 : 0.005), MAT.black); for (const e of [-1, 1]) { B(x - 0.105, 0.904, z + e * 0.1 - 0.005, x + 0.105, 0.93, z + e * 0.1 + 0.005, MAT.black); B(x + e * 0.1 - 0.005, 0.904, z - 0.105, x + e * 0.1 + 0.005, 0.93, z + 0.105, MAT.black); } }
+      for (let i = 0; i < 5; i++) mCyl(out, F, 'z', [-W + 0.1 + i * (2 * W - 0.2) / 4, 0.79, D], 0.021, 0.018, 0.024, 18, MAT.black); break;
     case 'menuboard': { const board = { rgb: [0.09, 0.1, 0.1] }; for (const sz of [-1, 1]) { mQuad(out, [fp3(F, -W + 0.03, 0.08, sz * (D - 0.02)), fp3(F, W - 0.03, 0.08, sz * (D - 0.02)), fp3(F, W - 0.03, d.h - 0.03, sz * 0.03), fp3(F, -W + 0.03, d.h - 0.03, sz * 0.03)], board);
         for (const sx of [-1, 1]) mRod(out, fp3(F, sx * (W - 0.02), 0, sz * D), fp3(F, sx * (W - 0.02), d.h, sz * 0.02), 0.035, base);
         for (let i = 0; i < 3; i++) { const t = 0.3 + i * 0.2, z = sz * (D - 0.02 - (D - 0.05) * t) + sz * 0.006; mRod(out, fp3(F, -W + 0.12, 0.08 + (d.h - 0.11) * t, z), fp3(F, W - 0.12 - i * 0.08, 0.08 + (d.h - 0.11) * t, z), 0.012, { rgb: [0.9, 0.9, 0.86] }); } }
@@ -1831,60 +1889,71 @@ function propFaces(o) {
       B(-W, 0.85, -0.08, W, d.h - 0.06, -0.065, { rgb: [0.93, 0.93, 0.92] }); B(-W - 0.03, d.h - 0.08, -0.11, W + 0.03, d.h, -0.03, MAT.black); B(-W, 0.83, -0.085, W, 0.86, -0.06, MAT.black); break;
     case 'serverrack': B(-W, 0, -D, W, d.h, D, base); B(-W + 0.04, 0.06, D, W - 0.04, d.h - 0.06, D + 0.006, MAT.black);
       for (let i = 0; i < 10; i++) { B(-W + 0.07, 0.14 + i * 0.18, D + 0.006, W - 0.07, 0.27 + i * 0.18, D + 0.01, MAT.grey); B(-W + 0.09, 0.19 + i * 0.18, D + 0.01, -W + 0.13, 0.21 + i * 0.18, D + 0.013, { rgb: i % 3 ? [0.2, 0.9, 0.4] : [0.95, 0.6, 0.1] }); } break;
-    case 'cart': { const wire = { rgb: [0.6, 0.62, 0.64], alpha: 0.4 }, y0 = 0.52, y1 = 0.95; B(-W + 0.04, y0, -D + 0.12, W - 0.04, y0 + 0.02, D - 0.02, MAT.metal);
-      for (const [a, b] of [[[-W + 0.04, -D + 0.12], [W - 0.04, -D + 0.12]], [[W - 0.04, -D + 0.12], [W - 0.04, D - 0.02]], [[-W + 0.04, D - 0.02], [W - 0.04, D - 0.02]], [[-W + 0.04, -D + 0.12], [-W + 0.04, D - 0.02]]]) {
-        mQuad(out, [fp3(F, a[0], y0, a[1]), fp3(F, b[0], y0, b[1]), fp3(F, b[0], y1, b[1]), fp3(F, a[0], y1, a[1])], wire); mRod(out, fp3(F, a[0], y1, a[1]), fp3(F, b[0], y1, b[1]), 0.015, MAT.metal); }
+    case 'cart': { const y0 = 0.5, y1 = 0.95, wr = { ...MAT.metal }, T = [[-W + 0.04, -D + 0.1], [W - 0.04, -D + 0.1], [W - 0.05, D - 0.02], [-W + 0.05, D - 0.02]], L = [[-W + 0.09, -D + 0.16], [W - 0.09, -D + 0.16], [W - 0.1, D - 0.14], [-W + 0.1, D - 0.14]], at = (Q, i, t, y) => { const a = Q[i], b = Q[(i + 1) % 4]; return fp3(F, a[0] + (b[0] - a[0]) * t, y, a[1] + (b[1] - a[1]) * t); };
+      for (let i = 0; i < 4; i++) { const n = i % 2 ? 13 : 8; for (let k = 0; k < n; k++) mRod(out, at(L, i, k / n, y0), at(T, i, k / n, y1), 0.005, wr); for (let q = 0; q <= 5; q++) { const t = q / 5, Q = L.map((l, j) => [l[0] + (T[j][0] - l[0]) * t, l[1] + (T[j][1] - l[1]) * t]); mRod(out, at(Q, i, 0, y0 + (y1 - y0) * t), at(Q, i, 1, y0 + (y1 - y0) * t), q % 5 ? 0.005 : 0.013, wr); } }
+      for (let k = 1; k < 13; k++) mRod(out, at(L, 1, k / 13, y0), at(L, 3, 1 - k / 13, y0), 0.005, wr);
       mRod(out, fp3(F, -W + 0.04, 1.0, -D + 0.03), fp3(F, W - 0.04, 1.0, -D + 0.03), 0.03, base);
-      for (const sx of [-1, 1]) { mRod(out, fp3(F, sx * (W - 0.05), 0.1, D - 0.1), fp3(F, sx * (W - 0.05), 1.0, -D + 0.03), 0.02, MAT.metal); mRod(out, fp3(F, sx * (W - 0.05), 0.12, -D + 0.15), fp3(F, sx * (W - 0.05), 0.12, D - 0.08), 0.02, MAT.metal);
-        for (const z of [-D + 0.15, D - 0.12]) mCyl(out, F, 'x', [sx * (W - 0.05) - 0.015, 0.05, z], 0.05, 0.05, 0.03, 10, MAT.black); } break; }
-    case 'mannequin': mCyl(out, F, 'y', [0, 0, 0], 0.17, 0.17, 0.02, 16, MAT.metal); for (const sx of [-1, 1]) { mCyl(out, F, 'y', [sx * 0.075, 0.02, 0], 0.045, 0.07, 0.82, 10, base, 0); mRod(out, fp3(F, sx * 0.19, 1.4, 0), fp3(F, sx * 0.21, 0.86, 0.03), 0.06, base); }
-      mCyl(out, F, 'y', [0, 0.84, 0], 0.13, 0.11, 0.22, 12, base, 0); mCyl(out, F, 'y', [0, 1.06, 0], 0.11, 0.16, 0.3, 12, base, 0); mCyl(out, F, 'y', [0, 1.36, 0], 0.16, 0.05, 0.1, 12, base, 0); mCyl(out, F, 'y', [0, 1.46, 0], 0.04, 0.04, 0.1, 8, base, 0);
-      mSphere(out, fp3(F, 0, 1.66, 0), 0.105, base); break;
+      for (const sx of [-1, 1]) { const x = sx * (W - 0.05); mRod(out, fp3(F, x, 0.12, -D + 0.17), fp3(F, x, 1.0, -D + 0.03), 0.022, wr); mRod(out, fp3(F, x, 0.12, -D + 0.17), fp3(F, x, 0.12, D - 0.1), 0.022, wr); mRod(out, fp3(F, x, 0.12, D - 0.1), fp3(F, sx * (W - 0.1), y0, 0.05), 0.02, wr);
+        for (const z of [-D + 0.15, D - 0.12]) { mTyre(out, F, [x, 0.05, z], 0.037, 0.013, MAT.black, 18); mCyl(out, F, 'x', [x - 0.012, 0.05, z], 0.03, 0.03, 0.024, 14, MAT.grey); mRod(out, fp3(F, x, 0.05, z), fp3(F, x, 0.13, z), 0.02, wr); } } break; }
+    case 'mannequin': { const pl = { ...base, gloss: 1 }, O = L => mLoft(out, F, L.map(([y, a, b, x = 0, z = 0]) => ringY(y, a, b, x, z, 2.2, 22)), pl, { caps: 3 }); mCyl(out, F, 'y', [0, 0, 0], 0.17, 0.165, 0.016, 32, MAT.metal); mRod(out, fp3(F, 0.02, 0.01, -0.03), fp3(F, 0.02, 0.3, -0.03), 0.02, MAT.metal);
+      O([[0.8, 0.06, 0.07], [0.83, 0.14, 0.1], [0.92, 0.158, 0.108], [1.0, 0.14, 0.095], [1.08, 0.118, 0.082], [1.18, 0.132, 0.095], [1.28, 0.152, 0.11, 0, 0.006], [1.37, 0.165, 0.098], [1.43, 0.15, 0.075], [1.47, 0.08, 0.058], [1.5, 0.05, 0.052], [1.55, 0.048, 0.05]]);
+      O([[1.54, 0.035, 0.04, 0, 0.01], [1.565, 0.058, 0.072, 0, 0.018], [1.61, 0.072, 0.09, 0, 0.012], [1.67, 0.078, 0.1], [1.72, 0.07, 0.09], [1.755, 0.042, 0.055], [d.h, 0.006, 0.008]]);
+      for (const x of [-1, 1]) { O([[0.02, 0.042, 0.12, x * 0.09, 0.04], [0.05, 0.04, 0.1, x * 0.09, 0.03], [0.09, 0.036, 0.045, x * 0.09], [0.2, 0.04, 0.046, x * 0.088], [0.34, 0.054, 0.06, x * 0.086, -0.008], [0.46, 0.05, 0.054, x * 0.084], [0.52, 0.054, 0.058, x * 0.083, 0.006], [0.68, 0.072, 0.078, x * 0.08], [0.82, 0.08, 0.09, x * 0.078], [0.88, 0.05, 0.07, x * 0.07]]);
+        O([[0.74, 0.014, 0.03, x * 0.225, 0.03], [0.8, 0.022, 0.042, x * 0.224, 0.028], [0.86, 0.026, 0.03, x * 0.222, 0.02], [0.98, 0.034, 0.036, x * 0.216, 0.006], [1.1, 0.034, 0.037, x * 0.208], [1.24, 0.044, 0.048, x * 0.196], [1.36, 0.05, 0.054, x * 0.18], [1.42, 0.034, 0.04, x * 0.165]]); } break; }
     case 'hanger': { const rnd = hashRnd(o.id), pal = [[0.85, 0.85, 0.82], [0.12, 0.14, 0.2], [0.6, 0.15, 0.15], [0.2, 0.35, 0.55], [0.75, 0.65, 0.45], [0.15, 0.3, 0.2]];
-      for (const sx of [-1, 1]) { const x = sx * (W - 0.03); B(x - 0.015, 0.03, -0.015, x + 0.015, d.h, 0.015, MAT.metal); B(x - 0.02, 0, -D, x + 0.02, 0.03, D, MAT.metal); }
-      mRod(out, fp3(F, -W + 0.03, d.h - 0.02, 0), fp3(F, W - 0.03, d.h - 0.02, 0), 0.025, MAT.metal);
-      for (let x = -W + 0.14, i = 0; x < W - 0.1; x += 0.13, i++) B(x - 0.015, d.h - 0.75 - rnd() * 0.35, -0.2, x + 0.015, d.h - 0.06, 0.2, { rgb: pal[i % pal.length] }); break; }
+      for (const sx of [-1, 1]) { const x = sx * (W - 0.03); mRod(out, fp3(F, x, 0.03, 0), fp3(F, x, d.h, 0), 0.028, MAT.metal); mRod(out, fp3(F, x, 0.03, -D), fp3(F, x, 0.03, D), 0.028, MAT.metal); for (const z of [-D, D]) mCyl(out, F, 'x', [x - 0.012, 0.025, z], 0.025, 0.025, 0.024, 14, MAT.black); }
+      mRod(out, fp3(F, -W + 0.03, d.h - 0.02, 0), fp3(F, W - 0.03, d.h - 0.02, 0), 0.028, MAT.metal); mRod(out, fp3(F, -W + 0.03, 0.12, 0), fp3(F, W - 0.03, 0.12, 0), 0.022, MAT.metal);
+      for (let x = -W + 0.14, i = 0; x < W - 0.1; x += 0.115, i++) { const top = d.h - 0.13, len = 0.6 + rnd() * 0.45, m = { rgb: pal[i % pal.length], tex: 'fab' }, tw = (rnd() - 0.5) * 0.03; mRod(out, fp3(F, x, d.h - 0.01, 0), fp3(F, x, top, 0), 0.005, MAT.metal);
+        mLoft(out, F, [[top + 0.005, 0.012, 0.05], [top - 0.02, 0.02, 0.11], [top - 0.07, 0.028, 0.2], [top - 0.1, 0.03, 0.215], [top - 0.3, 0.026, 0.19], [top - len * 0.8, 0.03, 0.2], [top - len, 0.034, 0.21]].map(([y, a, b], k) => ringY(y, a, b, x + tw * k / 6, 0, 2.6, 20)), m, { caps: 3 }); } break; }
     case 'atm': B(-W, 0, -D, W, d.h, D, base); B(-W + 0.1, 1.05, D, W - 0.1, 1.4, D + 0.008, { rgb: [0.1, 0.25, 0.5] }); B(-W + 0.08, 0.85, D, W - 0.08, 0.9, D + 0.18, MAT.grey); B(-W + 0.14, 0.9, D + 0.03, W - 0.14, 0.92, D + 0.15, MAT.black);
       B(-W, d.h - 0.2, D, W, d.h - 0.02, D + 0.02, { rgb: [0.15, 0.4, 0.8] }); B(-W + 0.14, 0.62, D, W - 0.14, 0.66, D + 0.008, MAT.black); break;
-    case 'wheelchair': B(-0.22, 0.48, -0.2, 0.22, 0.52, 0.22, base); B(-0.22, 0.52, -0.24, 0.22, 0.92, -0.2, base);
-      for (const sx of [-1, 1]) { mCyl(out, F, 'x', [sx > 0 ? W - 0.05 : -W, 0.3, -0.14], 0.3, 0.3, 0.05, 18, MAT.grey); mCyl(out, F, 'x', [sx * 0.22 - 0.015, 0.07, 0.36], 0.07, 0.07, 0.03, 10, MAT.black);
-        mRod(out, fp3(F, sx * 0.22, 0.92, -0.22), fp3(F, sx * 0.22, 0.95, -0.42), 0.025, MAT.black); mRod(out, fp3(F, sx * 0.22, 0.3, -0.14), fp3(F, sx * 0.22, 0.92, -0.22), 0.025, MAT.metal); mRod(out, fp3(F, sx * 0.22, 0.5, 0.2), fp3(F, sx * 0.22, 0.12, 0.38), 0.025, MAT.metal);
-        B(sx * 0.22 - 0.02, 0.66, -0.2, sx * 0.22 + 0.02, 0.69, 0.14, MAT.black); B(sx * 0.13 - 0.07, 0.1, 0.36, sx * 0.13 + 0.07, 0.12, D, MAT.black); } break;
-    case 'examtable': legs(0.06, 0.12, 0.05, 0.5, MAT.metal); B(-W, 0.5, -D, W, 0.6, D, base); B(-W + 0.02, 0.6, -D + 0.02, W - 0.02, d.h, -D + 0.5, lite); B(-W + 0.04, 0.6, -D + 0.5, W - 0.04, 0.604, D - 0.05, { rgb: [0.93, 0.93, 0.92] }); break;
-    case 'palm': { const rnd = hashRnd(o.id), bark = { rgb: [0.36, 0.27, 0.18] }, N = 6, top = d.h - 0.5; let px = 0;
-      for (let i = 0; i < N; i++) { const nx = 0.25 * Math.pow((i + 1) / N, 2); mRod(out, fp3(F, px, i * top / N, 0), fp3(F, nx, (i + 1) * top / N, 0), 0.24 - i * 0.02, bark); px = nx; }
-      for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + rnd() * 0.3, c = Math.cos(a), sn = Math.sin(a), wx = -sn * 0.2, wz = c * 0.2, L = Math.min(W, 1.2) * (0.85 + rnd() * 0.25), up = 0.25 + rnd() * 0.25, m = i % 2 ? base : { rgb: [0.2, 0.38, 0.14] };
-        mQuad(out, [fp3(F, px - wx * 0.4, top, -wz * 0.4), fp3(F, px + wx * 0.4, top, wz * 0.4), fp3(F, px + c * L * 0.55 + wx, top + up, sn * L * 0.55 + wz), fp3(F, px + c * L * 0.55 - wx, top + up, sn * L * 0.55 - wz)], m);
-        mQuad(out, [fp3(F, px + c * L * 0.55 - wx, top + up, sn * L * 0.55 - wz), fp3(F, px + c * L * 0.55 + wx, top + up, sn * L * 0.55 + wz), fp3(F, px + c * L + wx * 0.2, top - 0.35, sn * L + wz * 0.2), fp3(F, px + c * L - wx * 0.2, top - 0.35, sn * L - wz * 0.2)], m); }
-      for (let i = 0; i < 3; i++) mSphere(out, fp3(F, px + Math.cos(i * 2.1) * 0.12, top - 0.1, Math.sin(i * 2.1) * 0.12), 0.09, { rgb: [0.3, 0.2, 0.1] }, 4); break; }
-    case 'snowman': mSphere(out, fp3(F, 0, 0.32, 0), 0.34 * k[0], base); mSphere(out, fp3(F, 0, 0.8, 0), 0.25 * k[0], base); mSphere(out, fp3(F, 0, 1.13, 0), 0.17 * k[0], base);
-      mCyl(out, F, 'z', [0, 1.13, 0.15], 0.03, 0, 0.14, 8, { rgb: [0.95, 0.5, 0.1] }, 0); for (const sx of [-1, 1]) { B(sx * 0.06 - 0.012, 1.17, 0.15, sx * 0.06 + 0.012, 1.195, 0.165, MAT.black); mRod(out, fp3(F, sx * 0.22, 0.85, 0), fp3(F, sx * 0.4, 1.05, 0.05), 0.025, MAT.wood); }
-      mCyl(out, F, 'y', [0, 1.27, 0], 0.17, 0.17, 0.015, 14, MAT.black); mCyl(out, F, 'y', [0, 1.285, 0], 0.105, 0.105, 0.14, 14, MAT.black); mCyl(out, F, 'y', [0, 0.97, 0], 0.15, 0.15, 0.05, 14, { rgb: [0.75, 0.15, 0.15] }, 0); break;
-    case 'boat': { const z0 = -D + 0.3, z1 = D - 0.9; B(-W + 0.08, 0, z0, W - 0.08, 0.1, z1, dark); B(-W, 0.08, z0, -W + 0.06, d.h, z1, base); B(W - 0.06, 0.08, z0, W, d.h, z1, base); B(-W, 0.08, z0 - 0.06, W, d.h, z0, base);
-      for (const sx of [-1, 1]) mQuad(out, [fp3(F, sx * W, 0.08, z1), fp3(F, 0, 0.12, D), fp3(F, 0, d.h + 0.1, D), fp3(F, sx * W, d.h, z1)], base);
-      mQuad(out, [fp3(F, -W + 0.08, 0.02, z1), fp3(F, W - 0.08, 0.02, z1), fp3(F, 0.01, 0.12, D), fp3(F, -0.01, 0.12, D)], dark);
-      for (const z of [z0 + 0.5, z0 + 1.5]) B(-W + 0.06, 0.36, z, W - 0.06, 0.4, z + 0.25, lite); break; }
+    case 'wheelchair': { const fr = { ...MAT.metal, rgb: MAT.metal.rgb }, V = (x, y, z) => fp3(F, x, y, z), rub = { rgb: [0.025, 0.025, 0.027] }, cl = { ...base, tex: 'fab', two: true }, T = (L, w, m) => { for (let i = 0; i < L.length - 1; i++) { mRod(out, V(...L[i]), V(...L[i + 1]), w, m); if (i) mSphere(out, V(...L[i]), w / 2, m, 5); } };
+      const sag = (y, z, k) => Array.from({ length: 11 }, (_, j) => { const t = j / 10 * 2 - 1; return [t * 0.215, y - 0.018 * (1 - t * t) * k, z - 0.012 * (1 - t * t) * (1 - k)]; }); mLoft(out, F, [sag(0.5, 0.22, 1), sag(0.495, 0.05, 1), sag(0.49, -0.18, 1)], cl, { open: true }); mLoft(out, F, [sag(0.52, -0.2, 0), sag(0.7, -0.215, 0), sag(0.9, -0.235, 0)], cl, { open: true });
+      for (const s of [-1, 1]) { const x = s * 0.225, X = s * 0.285; mTyre(out, F, [X, 0.3, -0.14], 0.285, 0.014, rub, 40); mTyre(out, F, [X, 0.3, -0.14], 0.266, 0.008, fr, 40); mTyre(out, F, [X + s * 0.026, 0.3, -0.14], 0.238, 0.008, fr, 36); mCyl(out, F, 'x', [X - 0.03, 0.3, -0.14], 0.024, 0.024, 0.06, 16, fr); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; mRod(out, V(X + (i % 2 ? 0.018 : -0.018), 0.3, -0.14), V(X, 0.3 + Math.cos(a) * 0.262, -0.14 + Math.sin(a) * 0.262), 0.003, fr); }
+        T([[x, 0.16, -0.22], [x, 0.92, -0.235], [x, 0.94, -0.26], [x, 0.94, -0.33]], 0.022, fr); mRod(out, V(x, 0.94, -0.31), V(x, 0.94, -0.42), 0.034, rub); T([[x, 0.5, -0.22], [x, 0.5, 0.21], [x, 0.47, 0.25], [x * 0.9, 0.14, 0.36]], 0.022, fr); T([[x, 0.2, -0.22], [x, 0.2, 0.2], [x, 0.5, 0.2]], 0.02, fr); T([[x, 0.5, -0.16], [x, 0.69, -0.16], [x, 0.7, -0.14], [x, 0.7, 0.13], [x, 0.68, 0.15], [x, 0.5, 0.16]], 0.018, fr); B(x - 0.028, 0.7, -0.15, x + 0.028, 0.732, 0.1, { rgb: [0.03, 0.03, 0.033], rnd: 0.012 }); mRod(out, V(x, 0.2, -0.05), V(-x, 0.48, -0.05), 0.018, fr);
+        mTyre(out, F, [x, 0.075, 0.26], 0.058, 0.016, rub, 24); mCyl(out, F, 'x', [x - 0.012, 0.075, 0.26], 0.05, 0.05, 0.024, 20, MAT.grey); mRod(out, V(x, 0.075, 0.26), V(x, 0.21, 0.19), 0.024, fr); B(x * 0.55 - 0.075, 0.1, 0.33, x * 0.55 + 0.075, 0.115, D, { ...MAT.black, rnd: 0.005 }); } break; }
+    case 'examtable': legs(0.06, 0.12, 0.05, 0.5, MAT.metal); B(-W, 0.5, -D, W, 0.6, D, { ...base, gloss: 1, rnd: 0.035 }); B(-W + 0.02, 0.59, -D + 0.02, W - 0.02, d.h, -D + 0.45, { ...lite, gloss: 1, rnd: 0.04 }); B(-W + 0.04, 0.6, -D + 0.5, W - 0.04, 0.604, D - 0.05, { rgb: [0.93, 0.93, 0.92] }); break;
+    case 'palm': { const rnd = hashRnd(o.id), bark = { rgb: [0.34, 0.27, 0.19] }, top = d.h - 0.75, cx = t => 0.28 * t * t, R = []; for (let i = 0; i <= 30; i++) { const t = i / 30, r = 0.13 - 0.05 * t + (i < 2 ? 0.05 - i * 0.02 : 0); for (const q of [1.09, 0.95]) R.push(ringY(t * top + (q < 1 ? 0.06 : 0), r * q, r * q, cx(t), 0, 2, 14)); } mLoft(out, F, R, bark);
+      const px = cx(1); if (!o.bare) for (let i = 0; i < 16; i++) { const a = i * 2.4 + rnd() * 0.3, c = Math.cos(a), sn = Math.sin(a), L = Math.min(W, 1.3) * (0.95 + rnd() * 0.25), up = 0.75 - (i / 16) * 1.05, m = { rgb: [[0.13, 0.27, 0.07], [0.17, 0.33, 0.09], [0.1, 0.22, 0.06]][i % 3], two: true }, at = t => [px + c * L * t, top + 0.05 + up * t - (0.55 + 0.35 * (1 - up)) * t * t, sn * L * t]; let p0 = at(0);
+        for (let q = 1; q <= 14; q++) { const t = q / 14, p1 = at(t), w = 0.34 * Math.sin(Math.min(1, t * 1.15 + 0.12) * Math.PI) ** 0.7 * 0.62; if (q % 2) mRod(out, fp3(F, ...at((q - 1) / 14)), fp3(F, ...at(Math.min(1, (q + 1) / 14))), 0.018 * (1.2 - t), m);
+          for (const sd of [-1, 1]) { const tx2 = p1[0] + c * w * 0.55 - sn * sd * w, tz2 = p1[2] + sn * w * 0.55 + c * sd * w, ty = p1[1] - w * 0.5; mQuad(out, [fp3(F, ...p0), fp3(F, p0[0] + c * 0.045, p0[1], p0[2] + sn * 0.045), fp3(F, tx2, ty, tz2), fp3(F, tx2, ty, tz2)].slice(0, 3).concat([fp3(F, (p0[0] + tx2) / 2, (p0[1] + ty) / 2 + 0.012, (p0[2] + tz2) / 2)]), m); } p0 = p1; } }
+      for (let i = 0; i < 4; i++) mSphere(out, fp3(F, px + Math.cos(i * 1.6) * 0.13, top - 0.04, Math.sin(i * 1.6) * 0.13), 0.085, { rgb: [0.25, 0.17, 0.08] }, 6); break; }
+    case 'snowman': mSphere(out, fp3(F, 0, 0.32, 0), 0.34 * k[0], base, 12); mSphere(out, fp3(F, 0, 0.8, 0), 0.25 * k[0], base, 12); mSphere(out, fp3(F, 0, 1.13, 0), 0.17 * k[0], base, 12);
+      mCyl(out, F, 'z', [0, 1.13, 0.15], 0.024, 0.002, 0.15, 12, { rgb: [0.95, 0.42, 0.08] }, 0); for (const sx of [-1, 1]) { mSphere(out, fp3(F, sx * 0.055, 1.18, 0.158), 0.013, MAT.black, 5); mRod(out, fp3(F, sx * 0.22, 0.85, 0), fp3(F, sx * 0.42, 1.05, 0.05), 0.02, { rgb: [0.25, 0.17, 0.1] }); mRod(out, fp3(F, sx * 0.36, 0.99, 0.035), fp3(F, sx * 0.4, 0.93, 0.07), 0.01, { rgb: [0.25, 0.17, 0.1] }); }
+      for (const y of [0.74, 0.84, 0.93]) mSphere(out, fp3(F, 0, y, y > 0.9 ? 0.215 : 0.243), 0.014, MAT.black, 5);
+      mCyl(out, F, 'y', [0, 1.265, 0], 0.17, 0.17, 0.014, 32, MAT.black); mCyl(out, F, 'y', [0, 1.278, 0], 0.1, 0.108, 0.15, 32, MAT.black); mCyl(out, F, 'y', [0, 1.28, 0], 0.103, 0.104, 0.03, 32, { rgb: [0.6, 0.1, 0.1] }, 0);
+      mLoft(out, F, Array.from({ length: 29 }, (_, i) => { const a = i / 28 * Math.PI * 2; return Array.from({ length: 10 }, (_, j) => { const b = j / 10 * Math.PI * 2, q = 0.148 + Math.cos(b) * 0.026; return [Math.cos(a) * q, 0.99 + Math.sin(b) * 0.03, Math.sin(a) * q]; }); }), { rgb: [0.7, 0.1, 0.1], tex: 'fab' }); B(0.05, 0.76, 0.2, 0.11, 0.98, 0.225, { rgb: [0.7, 0.1, 0.1], tex: 'fab', rnd: 0.008 }); break;
+    case 'boat': { const S = [[-D, 0.78, 0], [-D + 0.02, 0.8, 0], [-1.2, 0.95, 0], [-0.4, 1, 0], [0.4, 0.97, 0.01], [1.0, 0.8, 0.04], [1.4, 0.52, 0.09], [1.66, 0.24, 0.14], [D, 0.03, 0.18]], sec = ([z, k, up]) => { const w = W * k, h = d.h + up * 0.9, t = Math.min(0.035, w * 0.6), y0 = up; return [[-w, h], [-w * 0.97, h * 0.62 + y0 * 0.4], [-w * 0.78, 0.13 + y0], [-w * 0.4, 0.03 + y0], [0, y0], [w * 0.4, 0.03 + y0], [w * 0.78, 0.13 + y0], [w * 0.97, h * 0.62 + y0 * 0.4], [w, h], [w, h], [w - t, h], [w - t, h], [(w - t) * 0.95, h * 0.62 + y0 * 0.4], [(w - t) * 0.72, 0.17 + y0], [0, 0.07 + y0], [-(w - t) * 0.72, 0.17 + y0], [-(w - t) * 0.95, h * 0.62 + y0 * 0.4], [-(w - t), h], [-(w - t), h], [-w, h]].map(([x, y]) => [x, y, z]); };
+      mLoft(out, F, S.map(sec), (i, j) => j > 10 && j < 17 ? lite : base); B(-W * 0.76, 0.08, -D - 0.004, W * 0.76, d.h - 0.004, -D + 0.03, base); for (const [z, kk] of [[-1.35, 0.88], [-0.35, 0.93], [0.75, 0.8]]) B(-W * kk, 0.36, z, W * kk, 0.395, z + 0.24, lite);
+      for (const sx of [-1, 1]) { mRod(out, fp3(F, sx * 0.2, 0.42, -1.2), fp3(F, sx * 0.34, 0.47, 0.85), 0.034, { rgb: [0.55, 0.42, 0.28] }); B(sx * 0.34 - 0.06, 0.46, 0.82, sx * 0.34 + 0.06, 0.48, 1.22, { rgb: [0.55, 0.42, 0.28], rnd: 0.008 }); } break; }
     case 'seesaw': { B(-0.12, 0, -0.15, 0.12, 0.45, 0.15, MAT.metal); const a = fp3(F, 0, 0.18, -D), b = fp3(F, 0, 0.72, D), dv = sub3(b, a), L = Math.hypot(dv.x, dv.y, dv.z), Fp = dirFrame(a, dv);
       mBox(out, Fp, -0.13 * k[0], -0.025, 0, 0.13 * k[0], 0.025, L, base); for (const t of [0.14, 0.86]) mBox(out, Fp, -0.13 * k[0], 0.025, L * t - 0.015, 0.13 * k[0], 0.2, L * t + 0.015, MAT.metal); break; }
     case 'gazebo': { const roof = { rgb: [0.25, 0.27, 0.3] }; B(-W, 0, -D, W, 0.2, D, base); for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) B(sx * (W - 0.15) - 0.07, 0.2, sz * (D - 0.15) - 0.07, sx * (W - 0.15) + 0.07, 2.25, sz * (D - 0.15) + 0.07, dark);
       B(-W - 0.1, 2.25, -D - 0.1, W + 0.1, 2.33, D + 0.1, dark); mCyl(out, F, 'y', [0, 2.33, 0], (W + 0.25) * 1.414, 0, d.h - 2.33, 4, roof, 0);
       B(-W + 0.2, 0.7, -D + 0.12, W - 0.2, 0.76, -D + 0.18, dark); for (const sx of [-1, 1]) B(sx * (W - 0.15) - 0.03, 0.7, -D + 0.2, sx * (W - 0.15) + 0.03, 0.76, D - 0.2, dark);
       B(-W + 0.25, 0.2, -D + 0.25, W - 0.25, 0.62, -D + 0.6, lite); break; }
-    case 'bus': { const glass = { rgb: [0.015, 0.02, 0.025] }, trim = { rgb: [0.03, 0.03, 0.035] }; B(-W, 0.35, -D, W, d.h, D, base); B(-W - 0.004, 0.95, -D, W + 0.004, 1.2, D, lite);
-      B(-W - 0.006, 1.45, -D + 0.4, W + 0.006, 2.35, D - 0.7, glass); B(-W + 0.08, 1.25, D - 0.02, W - 0.08, 2.5, D + 0.006, glass); B(-W + 0.3, 2.6, D, W - 0.3, 2.9, D + 0.008, { rgb: [0.95, 0.6, 0.1] });
-      B(-W + 0.2, 1.5, -D - 0.006, W - 0.2, 2.3, -D + 0.02, glass); B(-W, 0.3, D - 0.05, W, 0.6, D + 0.05, trim); B(-W, 0.3, -D - 0.05, W, 0.6, -D + 0.05, trim); B(W, 0.5, D - 1.6, W + 0.008, 2.45, D - 0.75, trim);
-      for (const sx of [-1, 1]) for (const z of [D - 2.3, -D + 2.6]) mCyl(out, F, 'x', [sx > 0 ? W - 0.3 : -W - 0.01, 0.5, z], 0.5, 0.5, 0.31, 16, trim);
-      for (const sx of [-1, 1]) B(sx * (W - 0.35) - 0.15, 0.7, D, sx * (W - 0.35) + 0.15, 0.85, D + 0.01, { rgb: [0.95, 0.93, 0.8] }); break; }
-    case 'truck': { const glass = { rgb: [0.015, 0.02, 0.025] }, trim = { rgb: [0.03, 0.03, 0.035] }, cz = D - 1.5; B(-W, 0.45, cz, W, d.h, D, base); B(-W + 0.08, 1.2, D - 0.02, W - 0.08, 1.8, D + 0.006, glass);
-      B(-W - 0.005, 1.25, cz + 0.45, W + 0.005, 1.75, D - 0.25, glass); B(-W + 0.3, 0.4, -D, W - 0.3, 0.75, cz, trim); B(-W, 0.75, -D, W, 0.85, cz - 0.05, MAT.grey);
-      B(-W, 0.85, -D, -W + 0.04, 1.22, cz - 0.05, lite); B(W - 0.04, 0.85, -D, W, 1.22, cz - 0.05, lite); B(-W, 0.85, -D, W, 1.22, -D + 0.04, lite); B(-W, 0.85, cz - 0.09, W, 1.5, cz - 0.05, lite);
-      B(-W, 0.35, D - 0.04, W, 0.6, D + 0.05, trim); for (const sx of [-1, 1]) { B(sx * (W - 0.25) - 0.12, 0.7, D, sx * (W - 0.25) + 0.12, 0.82, D + 0.01, { rgb: [0.95, 0.93, 0.8] });
-        for (const z of [D - 0.9, -D + 1.1]) mCyl(out, F, 'x', [sx > 0 ? W - 0.22 : -W - 0.01, 0.33, z], 0.33, 0.33, 0.23, 14, trim); } break; }
+    case 'bus': { const pt = { ...base, gloss: 1 }, trim = { rgb: [0.03, 0.03, 0.035] }, t = d.h, w = W, r = W - 0.06, z0 = -D + 0.55, step = (2 * D - 1.75) / 6, S = [[-D + 0.02, 0.5, 1.4, t - 0.16, w - 0.09, r - 0.1], [-D + 0.12, 0.42, 1.4, t - 0.05, w - 0.02, r - 0.02], [-D + 0.35, 0.38, 1.4, t, w, r]], gl2 = [];
+      for (let i = 0; i < 6; i++) { gl2.push(S.length); S.push([z0 + i * step, 0.38, 1.4, t, w, r], [z0 + (i + 1) * step - 0.07, 0.38, 1.4, t, w, r]); } S.push([D - 1.15, 0.38, 1.4, t, w, r], [D - 0.35, 0.38, 1.3, t, w, r]); gl2.push(S.length - 2); const fr = S.length - 1; S.push([D - 0.2, 0.38, 1.25, t - 0.03, w - 0.01, r - 0.03], [D - 0.03, 0.42, 1.2, t - 0.12, w - 0.07, r - 0.12], [D, 0.5, 1.15, t - 0.24, w - 0.13, r - 0.2]);
+      mCarSkin(out, F, S, pt, trim, i => gl2.includes(i), () => false); const pane = { rgb: [0.02, 0.026, 0.032], gloss: 1, rnd: 0.05 };
+      B(-W + 0.16, 1.2, D - 0.06, W - 0.16, 2.42, D + 0.025, pane); B(-W + 0.22, 2.5, D - 0.12, W - 0.22, 2.8, D + 0.012, { ...pane, rnd: 0.03 }); B(-W + 0.4, 2.56, D + 0.012, W - 0.4, 2.74, D + 0.016, { rgb: [0.95, 0.55, 0.1] }); B(-W + 0.22, 1.5, -D - 0.005, W - 0.22, 2.4, -D + 0.09, pane);
+      B(-W + 0.05, 0.34, D - 0.16, W - 0.05, 0.62, D + 0.05, { ...trim, rnd: 0.06 }); B(-W + 0.05, 0.34, -D - 0.04, W - 0.05, 0.62, -D + 0.16, { ...trim, rnd: 0.06 }); for (const x of [-1, 1]) B(x * W - 0.006, 1.0, -D + 0.4, x * W + 0.006, 1.22, D - 1.75, lite);
+      B(W - 0.02, 0.45, D - 1.62, W + 0.008, 2.5, D - 0.6, trim); for (const z of [D - 1.58, D - 1.09]) B(W, 0.55, z, W + 0.014, 2.42, z + 0.45, pane);
+      for (const x of [-1, 1]) { B(x * (W - 0.32) - 0.2, 0.72, D - 0.06, x * (W - 0.32) + 0.2, 0.9, D + 0.02, { rgb: [0.9, 0.9, 0.84], gloss: 1, rnd: 0.05 }); B(x * (W - 0.14) - 0.07, 0.8, -D - 0.005, x * (W - 0.14) + 0.07, 1.25, -D + 0.09, { css: '#E5483A' }); B(x * (W + 0.1) - 0.08, 2.0, D - 0.02, x * (W + 0.1) + 0.08, 2.4, D + 0.1, { ...MAT.black, rnd: 0.04 });
+        for (const z of [D - 2.45, -D + 2.6]) { mCyl(out, F, 'x', [x > 0 ? W - 0.4 : -W - 0.004, 0.52, z], 0.56, 0.56, 0.404, 36, { rgb: [0.015, 0.015, 0.017] }); mWheel(out, F, x * (W - 0.1), 0.48, z, 0.48, 0.28, MAT.metal); } } break; }
+    case 'truck': { const pt = { ...base, gloss: 1 }, trim = { rgb: [0.03, 0.03, 0.035] }, cz = D - 1.6, w = W - 0.02, r = W - 0.13, t = d.h, side = { ...pt, rnd: 0.012 };
+      mCarSkin(out, F, [[cz, 0.5, 1.12, t - 0.12, w - 0.04, r - 0.03], [cz + 0.08, 0.46, 1.12, t - 0.03, w, r], [cz + 0.3, 0.46, 1.12, t, w, r], [cz + 0.38, 0.46, 1.12, t, w, r], [cz + 1.0, 0.46, 1.1, t - 0.02, w, r], [cz + 1.08, 0.46, 1.08, t - 0.08, w, r], [D - 0.14, 0.46, 1.02, 1.14, w - 0.02, w - 0.08], [D - 0.04, 0.48, 0.9, 1.02, w - 0.05, w - 0.14], [D - 0.005, 0.52, 0.8, 0.9, w - 0.1, w - 0.22]], pt, trim, i => i === 3, i => i === 5);
+      B(-W + 0.35, 0.4, -D + 0.1, W - 0.35, 0.62, cz + 0.1, trim); B(-W, 0.74, -D, W, 0.82, cz - 0.06, MAT.grey); for (let i = 0; i < 6; i++) B(-W + 0.05, 0.66, -D + 0.25 + i * 0.52, W - 0.05, 0.74, -D + 0.31 + i * 0.52, trim);
+      for (const x of [-1, 1]) { B(Math.min(x * W, x * (W - 0.035)), 0.82, -D, Math.max(x * W, x * (W - 0.035)), 1.2, cz - 0.06, side); for (const y of [0.93, 1.08]) B(Math.min(x * (W - 0.004), x * (W + 0.008)), y - 0.012, -D + 0.05, Math.max(x * (W - 0.004), x * (W + 0.008)), y + 0.012, cz - 0.1, dark); } B(-W, 0.82, -D, W, 1.2, -D + 0.035, side);
+      for (const x of [-W + 0.03, -0.3, 0.3, W - 0.03]) mRod(out, fp3(F, x, 0.82, cz - 0.08), fp3(F, x, 1.62, cz - 0.08), 0.04, MAT.metal); for (const y of [1.22, 1.62]) mRod(out, fp3(F, -W + 0.03, y, cz - 0.08), fp3(F, W - 0.03, y, cz - 0.08), 0.04, MAT.metal);
+      B(-W + 0.04, 0.36, D - 0.14, W - 0.04, 0.58, D + 0.03, { ...trim, rnd: 0.05 }); B(-0.4, 0.66, D - 0.05, 0.4, 0.8, D + 0.004, { ...MAT.black, rnd: 0.02 });
+      for (const x of [-1, 1]) { B(x * (W - 0.27) - 0.15, 0.66, D - 0.12, x * (W - 0.27) + 0.15, 0.82, D + 0.006, { rgb: [0.88, 0.89, 0.86], gloss: 1, rnd: 0.04 }); B(x * (W + 0.07) - 0.06, 1.12, cz + 1.12, x * (W + 0.07) + 0.06, 1.4, cz + 1.2, { ...MAT.black, rnd: 0.03 }); B(x * (W - 0.13) - 0.09, 0.62, -D - 0.012, x * (W - 0.13) + 0.09, 0.72, -D + 0.02, { css: '#E5483A' }); B(x * W - 0.01, 0.92, cz + 0.36, x * W + 0.006, 0.95, cz + 0.5, MAT.black);
+        for (const z of [D - 0.82, -D + 1.05]) { if (z > 0) mCyl(out, F, 'x', [x > 0 ? W - 0.26 : -W + 0.012, 0.34, z], 0.38, 0.38, 0.248, 32, { rgb: [0.015, 0.015, 0.017] }); mWheel(out, F, x * (W - 0.07), 0.33, z, 0.33, 0.2, MAT.metal); } } break; }
     case 'phonebooth': { const glass = { rgb: [0.6, 0.75, 0.85], alpha: 0.25 }; B(-W, 0, -D, W, 0.05, D, MAT.grey); legs(0.03, 0.03, 0.06, d.h - 0.2, base); B(-W, d.h - 0.2, -D, W, d.h, D, base);
       for (const [a, b] of [[[-W + 0.03, -D + 0.03], [W - 0.03, -D + 0.03]], [[W - 0.03, -D + 0.03], [W - 0.03, D - 0.03]], [[-W + 0.03, -D + 0.03], [-W + 0.03, D - 0.03]]]) mQuad(out, [fp3(F, a[0], 0.05, a[1]), fp3(F, b[0], 0.05, b[1]), fp3(F, b[0], d.h - 0.2, b[1]), fp3(F, a[0], d.h - 0.2, a[1])], glass);
       B(-0.16, 1.05, -D + 0.05, 0.16, 1.5, -D + 0.2, MAT.grey); B(-0.2, 0.95, -D + 0.05, 0.2, 0.98, -D + 0.3, MAT.metal); B(-0.13, 1.15, -D + 0.2, -0.07, 1.42, -D + 0.25, MAT.black); break; }
-    case 'mailbox': B(-0.06, 0, -0.06, 0.06, 0.55, 0.06, dark); B(-W, 0.55, -D, W, 1.08, D, base); mCyl(out, F, 'x', [-W, 1.08, 0], D, D, 2 * W, 14, base); B(-W + 0.08, 0.95, D, W - 0.08, 0.98, D + 0.006, MAT.black);
-      B(-W + 0.1, 0.65, D, W - 0.1, 0.85, D + 0.004, { rgb: [0.93, 0.93, 0.9] }); break;
+    case 'mailbox': { B(-0.06, 0, -0.06, 0.06, 0.55, 0.06, dark); B(-0.16, 0, -0.16, 0.16, 0.03, 0.16, dark); const pt = { ...base, gloss: 1 }, sec = (x, k) => [[-D * k, 0.55 + (1 - k)], [D * k, 0.55 + (1 - k)], ...Array.from({ length: 17 }, (_, i) => { const a = i / 16 * Math.PI; return [Math.cos(a) * D * k, 1.08 + Math.sin(a) * D * k]; })].map(([z, y]) => [x, y, z]);
+      mLoft(out, F, [sec(-W, 0.95), sec(-W + 0.012, 1), sec(-W + 0.012, 1), sec(W - 0.012, 1), sec(W - 0.012, 1), sec(W, 0.95)], pt, { caps: 3 }); B(-W + 0.07, 1.0, D - 0.01, W - 0.07, 1.05, D + 0.022, { ...pt, rnd: 0.01 }); B(-W + 0.08, 0.975, D - 0.01, W - 0.08, 0.998, D + 0.004, MAT.black);
+      B(-W + 0.1, 0.65, D - 0.002, W - 0.1, 0.85, D + 0.005, { rgb: [0.93, 0.93, 0.9] }); B(-W + 0.13, 0.78, D + 0.005, W - 0.13, 0.8, D + 0.007, base); B(-W + 0.13, 0.72, D + 0.005, 0.04, 0.735, D + 0.007, MAT.grey); break; }
     case 'barricade': { const wht = { rgb: [0.93, 0.93, 0.9] }; for (const sx of [-1, 1]) for (const sz of [-1, 1]) mRod(out, fp3(F, sx * (W - 0.1), 0, sz * D), fp3(F, sx * (W - 0.1), d.h, 0), 0.05, MAT.metal);
       for (const [y0, y1] of [[0.72, 0.94], [0.3, 0.46]]) for (let i = 0; i < 8; i++) B(-W + i * W / 4, y0, -0.02, -W + (i + 1) * W / 4, y1, 0.02, i % 2 ? wht : base); break; }
     case 'billboard': for (const sx of [-1, 1]) B(sx * (W - 0.6) - 0.1, 0, -0.1, sx * (W - 0.6) + 0.1, 1.6, 0.1, MAT.metal); B(-W, 1.6, -D + 0.1, W, d.h, D - 0.1, dark);
@@ -1894,28 +1963,31 @@ function propFaces(o) {
         let x = -W + 0.1; while (x < W - 0.5) { const bw = 0.4 + rnd() * 0.35, bh = 0.3 + rnd() * 0.35; if (rnd() > 0.2) B(x, y + 0.1, -D + 0.1, Math.min(W - 0.08, x + bw), y + 0.1 + bh, D - 0.1 - rnd() * 0.15, box); x += bw + 0.06; } } break; }
     case 'handtruck': for (const sx of [-1, 1]) { mCyl(out, F, 'x', [sx * 0.21 - 0.02, 0.12, -0.12], 0.12, 0.12, 0.04, 12, MAT.black); mRod(out, fp3(F, sx * 0.17, 0.04, -0.05), fp3(F, sx * 0.17, d.h, -0.2), 0.03, base); }
       B(-0.22, 0.02, -0.06, 0.22, 0.035, D, MAT.metal); for (const t of [0.3, 0.6, 1]) mRod(out, fp3(F, -0.17, 0.04 + (d.h - 0.04) * t, -0.05 - 0.15 * t), fp3(F, 0.17, 0.04 + (d.h - 0.04) * t, -0.05 - 0.15 * t), 0.03, base); break;
-    case 'antenna': { B(-0.25, 0, -0.25, 0.25, 0.05, 0.25, MAT.grey); mCyl(out, F, 'y', [0, 0.05, 0], 0.03, 0.03, 0.85, 8, MAT.metal, 0); const c = fp3(F, 0, 0.9, 0), dv = fv3(F, 0, 0.5, 0.85), Fd = dirFrame(c, dv), r = 0.42 * k[0];
-      mCyl(out, Fd, 'z', [0, 0, 0], 0.04, r, 0.2, 18, { rgb: lite.rgb, two: true }, 1); mBox(out, Fd, -0.01, -r, 0.19, 0.01, -r + 0.02, 0.5, MAT.metal); mBox(out, Fd, -0.03, -0.03 - r * 0.2, 0.46, 0.03, 0.03 - r * 0.2, 0.54, MAT.grey); break; }
+    case 'antenna': { B(-0.25, 0, -0.25, 0.25, 0.05, 0.25, MAT.grey); mCyl(out, F, 'y', [0, 0.05, 0], 0.03, 0.03, 0.85, 14, MAT.metal, 0); const c = fp3(F, 0, 0.9, 0), dv = fv3(F, 0, 0.5, 0.85), Fd = dirFrame(c, dv), r = 0.42 * k[0], dish = { rgb: lite.rgb, gloss: 1 };
+      mLoft(out, Fd, [[0.004, -0.012], [0.35, 0.012], [0.7, 0.075], [1, 0.16], [1, 0.16], [1.015, 0.17], [1, 0.176], [1, 0.176], [0.7, 0.09], [0.35, 0.026], [0.004, 0.004]].map(([t, z]) => ringZ(z, r * t, r * t, 0, 0, 2, 40)), dish); mBox(out, Fd, -0.05, -0.05, -0.1, 0.05, 0.05, -0.005, { ...MAT.grey, rnd: 0.012 });
+      for (const [x, y] of [[0, -r], [-0.36 * k[0], 0.2 * k[0]], [0.36 * k[0], 0.2 * k[0]]]) { const a = fp3(Fd, x, y, 0.17), b = fp3(Fd, 0, -0.03, 0.47); mRod(out, a, b, 0.012, MAT.metal); } mCyl(out, Fd, 'z', [0, -0.03, 0.42], 0.045, 0.035, 0.1, 18, MAT.grey); break; }
     case 'clothesline': { const rnd = hashRnd(o.id), pal = [[0.93, 0.93, 0.9], [0.3, 0.5, 0.75], [0.85, 0.35, 0.3], [0.95, 0.85, 0.4], [0.9, 0.9, 0.92], [0.4, 0.65, 0.5]];
-      for (const sx of [-1, 1]) { mCyl(out, F, 'y', [sx * (W - 0.05), 0, 0], 0.025, 0.025, d.h, 8, base, 2); mRod(out, fp3(F, sx * (W - 0.05), d.h - 0.03, -D), fp3(F, sx * (W - 0.05), d.h - 0.03, D), 0.03, base); }
-      for (const z of [-0.15, 0.15]) { mRod(out, fp3(F, -W + 0.05, d.h - 0.03, z), fp3(F, W - 0.05, d.h - 0.03, z), 0.008, MAT.grey);
-        let x = -W + 0.2, i = z > 0 ? 3 : 0; while (x < W - 0.5) { const w = 0.3 + rnd() * 0.3, len = 0.4 + rnd() * 0.45; mQuad(out, [fp3(F, x, d.h - 0.035, z), fp3(F, x + w, d.h - 0.035, z), fp3(F, x + w, d.h - 0.035 - len, z), fp3(F, x, d.h - 0.035 - len, z)], { rgb: pal[i++ % pal.length] }); x += w + 0.08 + rnd() * 0.2; } } break; }
-    case 'guitar': for (let i = 0; i < 3; i++) { const a = i * 2.094 - 1.57; mRod(out, fp3(F, 0, 0.3, -0.08), fp3(F, Math.cos(a) * 0.17, 0, -0.06 + Math.sin(a) * 0.1), 0.02, MAT.black); }
-      mRod(out, fp3(F, 0, 0.3, -0.08), fp3(F, 0, 0.85, -0.08), 0.02, MAT.black); mCyl(out, F, 'z', [0, 0.3, -0.04], 0.17, 0.17, 0.09, 16, base); mCyl(out, F, 'z', [0, 0.52, -0.04], 0.125, 0.125, 0.09, 16, base);
-      mCyl(out, F, 'z', [0, 0.42, 0.05], 0.045, 0.045, 0.003, 12, MAT.black); B(-0.025, 0.6, -0.005, 0.025, 0.98, 0.025, dark); B(-0.035, 0.98, -0.005, 0.035, d.h, 0.02, dark); B(-0.05, 0.24, 0.05, 0.05, 0.26, 0.06, dark); break;
+      for (const sx of [-1, 1]) { mCyl(out, F, 'y', [sx * (W - 0.05), 0, 0], 0.025, 0.025, d.h, 14, base, 2); mRod(out, fp3(F, sx * (W - 0.05), d.h - 0.03, -D), fp3(F, sx * (W - 0.05), d.h - 0.03, D), 0.03, base); mCyl(out, F, 'y', [sx * (W - 0.05), 0, 0], 0.17, 0.15, 0.06, 24, MAT.grey); }
+      const ln = x => d.h - 0.03 - 0.05 * (1 - (x / (W - 0.05)) ** 2);
+      for (const z of [-0.15, 0.15]) { for (let i = 0; i < 12; i++) { const x0 = -W + 0.05 + i / 12 * (2 * W - 0.1), x1 = x0 + (2 * W - 0.1) / 12; mRod(out, fp3(F, x0, ln(x0), z), fp3(F, x1, ln(x1), z), 0.007, MAT.grey); }
+        let x = -W + 0.2, i = z > 0 ? 3 : 0; while (x < W - 0.5) { const w = 0.3 + rnd() * 0.3, len = 0.4 + rnd() * 0.45, ph = rnd() * 6, m = { rgb: pal[i++ % pal.length], tex: 'fab', two: true };
+          mLoft(out, F, [0, 0.25, 0.6, 1].map(t => Array.from({ length: 15 }, (_, j) => { const xx = x + j / 14 * w; return [xx, ln(xx) - 0.004 - len * t, z + 0.035 * t * Math.sin(j * 0.75 + ph) + 0.02 * t * t]; })), m, { open: true }); for (const xx of [x + 0.03, x + w - 0.03]) B(xx - 0.006, ln(xx) - 0.045, z - 0.01, xx + 0.006, ln(xx) + 0.02, z + 0.01, { rgb: [0.62, 0.45, 0.25] }); x += w + 0.08 + rnd() * 0.2; } } break; }
+    case 'guitar': { const y0 = 0.17, spr = { ...base, gloss: 1, tex: undefined }, line = Array.from({ length: 40 }, (_, i) => { const a = i / 40 * Math.PI * 2, t = (1 - Math.cos(a)) / 2, w = t < 0.42 ? 0.195 * Math.sin(Math.min(1, t / 0.24) * Math.PI / 2) ** 0.6 - 0.07 * Math.max(0, (t - 0.24) / 0.18) ** 1.6 : t < 0.6 ? 0.125 : 0.125 + 0.018 * Math.sin((t - 0.6) / 0.22 * Math.PI) - (t > 0.82 ? 0.125 * ((t - 0.82) / 0.18) ** 2.4 : 0); return [Math.sin(a) >= 0 ? w : -w, y0 + t * 0.49]; });
+      const slab = (z, k) => line.map(([x, y]) => [x * k, y0 + 0.245 + (y - y0 - 0.245) * k, z]); mLoft(out, F, [slab(-0.05, 0.97), slab(-0.046, 1), slab(-0.046, 1), slab(0.044, 1), slab(0.044, 1), slab(0.05, 0.97)], i => i < 0 || i > 3 ? spr : dark, { caps: 3 });
+      mCyl(out, F, 'z', [0, y0 + 0.31, 0.049], 0.055, 0.055, 0.0025, 28, { rgb: [0.55, 0.42, 0.28] }); mCyl(out, F, 'z', [0, y0 + 0.31, 0.05], 0.047, 0.047, 0.003, 28, { rgb: [0.015, 0.012, 0.01] }); B(-0.075, y0 + 0.13, 0.049, 0.075, y0 + 0.155, 0.06, { rgb: [0.06, 0.04, 0.03], rnd: 0.004 });
+      B(-0.026, 0.5, 0.044, 0.026, 0.985, 0.058, { rgb: [0.06, 0.04, 0.03], rnd: 0.004 }); B(-0.024, 0.62, 0.012, 0.024, 0.99, 0.046, { ...dark, rnd: 0.012 }); B(-0.036, 0.985, 0.018, 0.036, d.h, 0.036, { ...dark, rnd: 0.006 });
+      for (let i = 0; i < 6; i++) { mRod(out, fp3(F, -0.018 + i * 0.0072, y0 + 0.145, 0.062), fp3(F, -0.016 + i * 0.0064, 0.99, 0.06), 0.0014, MAT.metal); const sx = i < 3 ? -1 : 1; mRod(out, fp3(F, sx * 0.036, 1.005 + (i % 3) * 0.026, 0.027), fp3(F, sx * 0.052, 1.005 + (i % 3) * 0.026, 0.027), 0.01, MAT.metal); }
+      for (let i = 0; i < 11; i++) B(-0.026, 0.54 + 0.44 * (1 - 2 ** (-i / 9)) / 0.57, 0.0575, 0.026, 0.5418 + 0.44 * (1 - 2 ** (-i / 9)) / 0.57, 0.0592, MAT.metal);
+      const V = (x, y, z) => fp3(F, x, y, z), st = MAT.black; mRod(out, V(0, 0.12, -0.09), V(0, 0.62, -0.09), 0.02, st); for (const a of [0.5, 2.64, -1.57]) mRod(out, V(0, 0.18, -0.09), V(Math.cos(a) * 0.18, 0.012, -0.05 + Math.sin(a) * 0.12), 0.018, st); for (const sx of [-1, 1]) { mRod(out, V(0, 0.16, -0.085), V(sx * 0.11, 0.15, -0.06), 0.016, st); mRod(out, V(sx * 0.11, 0.15, -0.06), V(sx * 0.11, 0.155, 0.07), 0.018, st); } break; }
     case 'djbooth': B(-W, 0, -D, W, 0.95, D, base); B(-W - 0.02, 0.95, -D - 0.02, W + 0.02, 0.98, D + 0.02, MAT.grey); B(-W + 0.05, 0.4, D, W - 0.05, 0.46, D + 0.006, { rgb: [0.3, 0.5, 0.95] }); B(-W + 0.05, 0.6, D, W - 0.05, 0.63, D + 0.006, { rgb: [0.9, 0.3, 0.7] });
       for (const sx of [-1, 1]) { B(sx * 0.5 - 0.2, 0.98, -0.2, sx * 0.5 + 0.2, 1.0, 0.2, MAT.black); mCyl(out, F, 'y', [sx * 0.5, 1.0, 0], 0.16, 0.16, 0.012, 16, MAT.grey); mCyl(out, F, 'y', [sx * 0.5, 1.012, 0], 0.05, 0.05, 0.004, 10, { rgb: [0.85, 0.3, 0.2] }); }
       B(-0.16, 0.98, -0.2, 0.16, 1.0, 0.2, MAT.metal); for (let i = 0; i < 4; i++) B(-0.11 + i * 0.07, 1.0, -0.12, -0.09 + i * 0.07, 1.012, 0.02 + (i % 2) * 0.08, MAT.black); break;
     default: B(-W, 0, -D, W, d.h, D, base); // a plain box until a piece has its own shape
   }
   if (scaled) out.forEach(f => { f.n = norm(f.n); if (f.vn) f.vn = f.vn.map(norm); });
-  return out;
+  return tintFaces(out, o);
 }
 
-function surfaceBelow(x, z, y) { let top = 0;
-  for (const p of state.set.props) { const d = propDims(p), b = { cx: p.x, cz: p.z, cy: d.h / 2, hx: d.w / 2, hy: d.h / 2, hz: d.d / 2, yaw: p.yaw || 0 }, l = toBox(b, { x, y: 0, z });
-    if (Math.abs(l.x) < b.hx && Math.abs(l.z) < b.hz && d.h < y) top = Math.max(top, d.h); }
-  return top; }
 function standFaces(out, x, z, top) {
   if (top < 0.25) return; const j = Math.min(0.5, top * 0.45), mid = Math.min(top, j + 0.95);
   if (typeof gearSink === 'function' && gearSink('stand', null, { x, z, top, j, mid })) return; // the Blender-made stand (3-D view)
@@ -1933,19 +2005,21 @@ function gripFaces(g) {
   return out;
 }
 function fixtureFaces(li) {
-  const l = li.l, fx = FIX(l.fx), kind = fixKind(fx.id), P = li.P, out = [], em = { emit: li.K, col: li.col }, md = modOf(l, fx), mid = md ? md.id : '', rm = roomInfo();
+  const l = li.l, fx = FIX(l.fx), kind = fixKind(fx.id), P = li.P, out = [], em = { emit: li.K, col: li.col }, md = modOf(l, fx), mid = md ? md.id : '', up = ceilOver(P.x, P.z), roof = up < 1e6 && P.y < up;
   // how the front looks: barn doors / reflector bare, a diffusion frame, or a box; a lantern is a glowing ball
   const df = /^(chimera|dome|domegrid|pbox)$/.test(mid) ? 'box' : mid === 'fdiff' ? 'diff' : mid === 'lantern' ? 'lantern' : 'none';
   if (kind === 'bulb') { // a practical lamp: bulb under a shade, stem down to the table or floor it stands on
+    if (state.set.props.some(p => /^(campfire|fireplace)$/.test(p.type) && Math.hypot(p.x - P.x, p.z - P.z) < 0.6 && P.y < 1)) return out; // the glow of a fire: the flames are its body
     const F0 = yawFrame({ x: P.x, y: 0, z: P.z }, 0), surf = surfaceBelow(P.x, P.z, P.y - 0.1);
     mCyl(out, F0, 'y', [0, P.y - 0.035, 0], 0.035, 0.035, 0.07, 10, em);
     mCyl(out, F0, 'y', [0, P.y - 0.1, 0], 0.15, 0.085, 0.2, 18, { emit: li.K, col: li.col, dim: 0.35, two: true }, 0);
-    if (P.y - 0.1 - surf > 0.05) { mCyl(out, F0, 'y', [0, surf, 0], 0.085, 0.07, 0.025, 14, MAT.black); mCyl(out, F0, 'y', [0, surf + 0.025, 0], 0.009, 0.009, P.y - 0.135 - surf, 6, MAT.metal, 0); }
+    if (roof && P.y > 1.7) mCyl(out, F0, 'y', [0, P.y + 0.1, 0], 0.005, 0.005, Math.max(0.01, up - P.y - 0.1), 6, MAT.black, 0); // up there it is a pendant on its cord
+    else if (P.y - 0.1 - surf > 0.05) { mCyl(out, F0, 'y', [0, surf, 0], 0.085, 0.07, 0.025, 14, MAT.black); mCyl(out, F0, 'y', [0, surf + 0.025, 0], 0.009, 0.009, P.y - 0.135 - surf, 6, MAT.metal, 0); }
     return out; }
-  if (kind === 'china' || kind === 'balloon') { const Rr = kind === 'china' ? 0.3 : 0.8, hang = rm && inRoom(P, rm);
+  if (kind === 'china' || kind === 'balloon') { const Rr = kind === 'china' ? 0.3 : 0.8, hang = roof;
     mSphere(out, P, Rr, { emit: li.K, col: li.col, dim: kind === 'china' ? 0.55 : 0.4 }, kind === 'china' ? 8 : 10);
     if (kind === 'china') { const top = { x: P.x, y: P.y + Rr + 0.35, z: P.z }; mRod(out, { x: P.x, y: P.y + Rr, z: P.z }, top, 0.008, MAT.black);
-      if (hang && rm.h - top.y < 0.5) mRod(out, top, { x: P.x, y: rm.h, z: P.z }, 0.008, MAT.black);
+      if (hang && up - top.y < 0.5) mRod(out, top, { x: P.x, y: up, z: P.z }, 0.008, MAT.black);
       else { const sx = P.x + 1.6, mt = { x: sx, y: top.y, z: P.z }; mRod(out, top, mt, 0.025, MAT.metal); standFaces(out, sx, P.z, top.y); } }
     else { mRod(out, { x: P.x, y: 0.5, z: P.z }, { x: P.x, y: P.y - Rr, z: P.z }, 0.06, MAT.metal); standFaces(out, P.x, P.z, 0.55); }
     return out; }
@@ -1953,6 +2027,11 @@ function fixtureFaces(li) {
     mCyl(out, F0, 'y', [0, P.y - h, 0], 0.02, 0.02, fx.size, 8, em, 0);
     mCyl(out, F0, 'y', [0, P.y - h - 0.03, 0], 0.024, 0.024, 0.03, 8, MAT.black); mCyl(out, F0, 'y', [0, P.y + h, 0], 0.024, 0.024, 0.03, 8, MAT.black);
     standFaces(out, P.x, P.z, P.y - h - 0.03); return out; }
+  if (kind === 'street') { // on a lamp post of the set only the light under its head; elsewhere it brings its own post
+    const post = state.set.props.find(p => { const a = (p.yaw || 0) * DEG; return p.type === 'lamp' && Math.hypot(p.x + Math.sin(a) * 0.6 - P.x, p.z + Math.cos(a) * 0.6 - P.z) < 0.5; });
+    const F0 = post ? yawFrame({ x: post.x, y: 0, z: post.z }, post.yaw || 0) : yawFrame({ x: P.x - Math.sin((l.pan || 0) * DEG) * 0.6, y: 0, z: P.z - Math.cos((l.pan || 0) * DEG) * 0.6 }, l.pan || 0), y = post ? 3.96 : P.y + 0.05;
+    mBox(out, F0, -0.12, y - 0.015, 0.48, 0.12, y, 0.72, em); if (post) return out;
+    mBox(out, F0, -0.14, y, 0.45, 0.14, y + 0.11, 0.75, MAT.grey); mRod(out, fp3(F0, 0, y + 0.09, 0), fp3(F0, 0, y + 0.09, 0.5), 0.05, MAT.grey); mCyl(out, F0, 'y', [0, 0, 0], 0.06, 0.045, y + 0.12, 12, MAT.grey); mCyl(out, F0, 'y', [0, 0, 0], 0.12, 0.09, Math.min(0.4, y * 0.3), 12, MAT.grey); return out; }
   const F = dirFrame(P, li.D), yf = yawFrame(P, Math.atan2(li.D.x, li.D.z) / DEG);
   const B = (x0, y0, z0, x1, y1, z1, m) => mBox(out, F, x0, y0, z0, x1, y1, z1, m), G = (k, F2, o) => typeof gearSink === 'function' && gearSink(k, F2, o);
   let R = 0.12, front = 0.12;
@@ -1990,11 +2069,11 @@ function fixtureFaces(li) {
     mQuad(out, [Q(-h, -h), Q(h, -h), Q(h, h), Q(-h, h)], { emit: li.K, col: li.col, dim: 0.5, alpha: 0.85 });
     for (const [a, b] of [[[-h, -h], [h, -h]], [[h, -h], [h, h]], [[h, h], [-h, h]], [[-h, h], [-h, -h]]]) mRod(out, Q(a[0], a[1]), Q(b[0], b[1]), 0.02, MAT.black); }
   // yoke, then a stand from the floor or a pipe from the ceiling
-  const hang = rm && inRoom(P, rm) && rm.h - P.y < 0.7, sg = hang ? 1 : -1, arm = R + 0.08, side = R + 0.03;
+  const hang = roof && up - P.y < 0.7, sg = hang ? 1 : -1, arm = R + 0.08, side = R + 0.03;
   for (const sx of [-side, side]) mRod(out, fp3(yf, sx, 0, 0), fp3(yf, sx, sg * arm, 0), 0.025, MAT.black);
   mRod(out, fp3(yf, -side, sg * arm, 0), fp3(yf, side, sg * arm, 0), 0.03, MAT.black);
   const yy = P.y + sg * arm;
-  if (hang) { mRod(out, { x: P.x, y: yy, z: P.z }, { x: P.x, y: rm.h, z: P.z }, 0.03, MAT.metal); mBox(out, yawFrame({ x: P.x, y: 0, z: P.z }, 0), -0.04, rm.h - 0.06, -0.04, 0.04, rm.h, 0.04, MAT.black); }
+  if (hang) { mRod(out, { x: P.x, y: yy, z: P.z }, { x: P.x, y: up, z: P.z }, 0.03, MAT.metal); mBox(out, yawFrame({ x: P.x, y: 0, z: P.z }, 0), -0.04, up - 0.06, -0.04, 0.04, up, 0.04, MAT.black); }
   else standFaces(out, P.x, P.z, yy);
   if ((/^hmi/.test(fx.id) && fx.w >= 1200 || fx.id === 'cob1200') && !hang && !G('f_ballast', yawFrame({ x: P.x + 0.55, y: 0, z: P.z + 0.2 }, 20))) mBox(out, yawFrame({ x: P.x + 0.55, y: 0, z: P.z + 0.2 }, 20), -0.17, 0, -0.12, 0.17, 0.22, 0.12, MAT.grey); // ballast
   return out;
@@ -2079,8 +2158,10 @@ function rigFaces(s) {
     mBox(out, yawFrame({ x: side.x, y: 0, z: side.z }, SB.yaw), -0.16, gy - 0.35, -0.1, 0.16, gy + 0.15, 0.1, bk); }
   else if (r.kind === 'arm') { const base = add({ x: c.x, y: 0, z: c.z }, SB.fh, -2.8);
     if (!G('car', yawFrame({ x: base.x, y: 0, z: base.z }, SB.yaw))) propFaces({ id: 'rigcar', type: 'car', x: base.x, z: base.z, yaw: SB.yaw }).forEach(f => out.push(f));
-    const col = { x: base.x, y: 1.95, z: base.z }; mRod(out, { x: base.x, y: 1.45, z: base.z }, col, 0.16, mt); mBox(out, hf, -0.15, 1.92, -0.15, 0.15, 2.05, 0.15, bk);
-    const tip = { x: c.x, y: c.y + 0.2, z: c.z }; mRod(out, col, tip, 0.11, mt); mRod(out, tip, { x: c.x, y: c.y + 0.13, z: c.z }, 0.05, bk);
+    // on the roof: a plate, the turret, and the arm balanced on it, thick to the middle, with its weights behind
+    const bf = yawFrame({ x: base.x, y: 0, z: base.z }, SB.yaw), col = { x: base.x, y: 1.95, z: base.z }, tip = { x: c.x, y: c.y + 0.2, z: c.z }, along = norm(sub3(tip, col)), on = d => add(col, along, d), wt = on(-1.05);
+    mBox(out, bf, -0.52, 1.43, -0.4, 0.52, 1.49, 0.4, bk); mRod(out, { x: base.x, y: 1.48, z: base.z }, { x: base.x, y: 1.84, z: base.z }, 0.26, mt); mBox(out, bf, -0.17, 1.82, -0.2, 0.17, 2.08, 0.2, bk);
+    mRod(out, on(-1.2), tip, 0.09, mt); mRod(out, on(-0.7), on(1.3), 0.15, mt); mBox(out, yawFrame({ x: wt.x, y: 0, z: wt.z }, SB.yaw), -0.19, wt.y - 0.17, -0.2, 0.19, wt.y + 0.17, 0.2, bk); mRod(out, tip, { x: c.x, y: c.y + 0.13, z: c.z }, 0.05, bk);
     if (!rhead()) { mBox(out, hf, -0.13, c.y + 0.13, -0.12, 0.13, c.y + 0.19, 0.08, bk); mBox(out, hf, 0.11, c.y - 0.1, -0.12, 0.13, c.y + 0.13, 0.08, bk); } }
   else if (r.kind === 'cable') { const ty = c.y + 4, car = { x: c.x, y: c.y + 0.25, z: c.z };
     for (const k of [-15, 15]) { const tw = add({ x: c.x, y: 0, z: c.z }, SB.rh, k), tt = { x: tw.x, y: ty, z: tw.z };
@@ -2183,8 +2264,8 @@ function renderScene(ctx, W, H, V, s, opt = {}) {
   } };
   // room walls as tiled boxes (tiles let light fall off across a wall and keep depth sorting sane); furniture as models
   const outline = L ? 'rgba(0,0,0,.28)' : C.ink, rmS = roomInfo();
-  setBoxes().forEach(b => {
-    if (b.kind === 'prop' || b.kind === 'flat') { if (!b.part) pushFaces(propFaces(b.obj), b.id); return; }
+  state.set.props.forEach(o => { if (!placingAway(o.id)) pushFaces(propFaces(o), o.id); });
+  setBoxes().forEach(b => { if (b.kind !== 'wall') return;
     let bb = b;
     if (opt.world && b.kind === 'wall' && rmS) { // cutaway: a wall standing between the viewer and the room drops to a skirting
       const i = b.wi; if ([V.P.z > rmS.z1, V.P.z < rmS.z0, V.P.x > rmS.x1, V.P.x < rmS.x0][i]) bb = { ...b, cy: 0.06, hy: 0.06 }; }
@@ -2203,7 +2284,7 @@ function renderScene(ctx, W, H, V, s, opt = {}) {
     });
   });
   // light fixtures and their stands (in frame on the monitor too, so a stand in shot shows up)
-  if (opt.fixtures !== false) (opt.LC || L || lightCtx(s)).lights.forEach(li => pushFaces(fixtureFaces(li), null, li.l.id));
+  if (opt.fixtures !== false) (opt.LC || L || lightCtx(s)).lights.forEach(li => { if (!li.prop) pushFaces(fixtureFaces(li), null, li.l.id); });
   const figure = (sb, fill, label, alb, fid) => {
     const sk = skeleton(keyOf(s, sb), sb), JJ = sk.J, HR = sk.headR;
     const th = sb.face * DEG, fw = { x: Math.sin(th), z: Math.cos(th) }, rg = { x: Math.cos(th), z: -Math.sin(th) };
@@ -2308,7 +2389,7 @@ function drawGuide(ctx, W, H, g, flip = 0) {
   const L = (x0, y0, x1, y1) => { ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); }, fx = flip & 1, fy = flip & 2;
   const X = x => fx ? W - x : x, Y = y => fy ? H - y : y; // mirrored corners for the turned versions
   ctx.beginPath();
-  if (g === 'thirds' || g === 'phi') { const a = g === 'phi' ? 1 / (PHI * PHI) : 1 / 3; ctx.setLineDash([4, 4]);
+  if (g === 'thirds' || g === 'phi') { const a = g === 'phi' ? 1 / (PHI * PHI) : 1 / 3;
     for (const t of [a, 1 - a]) { L(W * t, 0, W * t, H); L(0, H * t, W, H * t); } }
   if (g === 'diag') { const r = H * H / W; L(0, 0, W, H); L(W, 0, 0, H); ctx.stroke(); ctx.beginPath(); ctx.setLineDash([5, 4]);
     L(W, 0, W - r, H); L(0, H, r, 0); L(0, 0, r, H); L(W, H, W - r, 0); }
@@ -2350,29 +2431,34 @@ function drawMove(ctx, W, H, k, s) {
     if (ZI) { arrow(ctx, W * .08, H * .08, W * .23, H * .23, hw); arrow(ctx, W * .92, H * .92, W * .77, H * .77, hw); }
     else { arrow(ctx, W * .23, H * .23, W * .08, H * .08, hw); arrow(ctx, W * .77, H * .77, W * .92, H * .92, hw); } }
   if (k === 'hand') { ctx.beginPath(); for (let x = W * .3; x <= W * .7; x += 2) { const y = H * .1 + Math.sin((x - W * .3) / (W * .4) * Math.PI * 5) * H * .025; x === W * .3 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); }
-  const label = s ? moveName(s, 'en') : (MOVES.find(x => x.k === k) || {}).en; ctx.shadowBlur = 0;
+  const lang = isPro() ? 'en' : 'ko', label = s ? moveName(s, lang) : (MOVES.find(x => x.k === k) || {})[lang]; ctx.shadowBlur = 0;
   const fs = Math.max(9, W / 45); ctx.font = `600 ${fs}px "Pretendard Variable", sans-serif`;
-  const tw = ctx.measureText(label).width; ctx.fillStyle = C.accent; ctx.fillRect(W - tw - fs * 1.4, H - fs * 2.1, tw + fs * .8, fs * 1.5);
-  ctx.fillStyle = C.sheet; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, W - tw - fs, H - fs * 1.35);
+  const tw = ctx.measureText(label).width; ctx.fillStyle = 'rgba(16,17,19,.78)'; ctx.fillRect(W - tw - fs * 1.4, H - fs * 2.1, tw + fs * .8, fs * 1.5);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(label, W - tw - fs, H - fs * 1.35);
   ctx.restore();
 }
 
 /* ---------- WebGL renderer (three.js): the 3D set and the monitor drawn with real depth, physically scaled lights and shadow maps ---------- */
 // Units match the canvas renderer: spot / point intensity in candela, ambient and sky in lux, inverse-square falloff,
 // HDR render then the same exposure (N²/t = L·S/K) and tone curve in a post pass, which also applies the lens distortion and depth of field.
-let gl = null;
+let gl = null, glTry = 0, glT = 0;
+// a phone may take the graphics away while the app is in the background: the last picture stays, a new engine is made, and everything is drawn again
+function glBack() { clearTimeout(glT); glT = setTimeout(() => { if (gl || document.hidden) return; gl = initGL(); if (!gl) { if (glTry++ < 6) glBack(); return; }
+  MIRROR.length = 0; wsz = null; vsz = null; renderAll(); }, 250 << Math.min(glTry, 4)); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !gl && window.THREE) { glTry = 0; glBack(); } });
 function initGL() {
   if (!window.THREE) return null;
   const rev = +THREE.REVISION; // r152+ manages colour spaces itself: keep r128's behaviour (values are already linear)
-  if (THREE.ColorManagement && 'enabled' in THREE.ColorManagement) THREE.ColorManagement.enabled = false;
+  if (THREE.ColorManagement && 'enabled' in THREE.ColorManagement) THREE.ColorManagement.enabled = false; skyInstall();
   try {
     const canvas = document.createElement('canvas'), R = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (gl && gl.canvas === canvas) { gl = null; glTry = 0; glBack(); } });
     // HDR render target: half float where the GPU can draw into it, otherwise plain 8-bit (some older Android and iOS GPUs) rather than a black frame
     const hdr = R.capabilities.isWebGL2 ? (R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float')) : !!R.extensions.get('EXT_color_buffer_half_float');
     rtType = hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
     if (rev < 155) R.physicallyCorrectLights = true; // physical light units are the default from r155
     if ('outputColorSpace' in R) R.outputColorSpace = THREE.LinearSRGBColorSpace; else R.outputEncoding = THREE.LinearEncoding; R.toneMapping = THREE.NoToneMapping; R.setPixelRatio(1);
-    R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
+    R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false; R.debug.checkShaderErrors = false; /* the check reads logs that are not there while the device takes the graphics away */ if (R.capabilities.isWebGL2) shadowTilt(); lampShade(); // see glShadow
     const scene = new THREE.Scene(), root = new THREE.Group(); root.scale.x = -1; scene.add(root); // the app's axes are left-handed; mirroring x lets three's camera see them unflipped
     const parts = {}; ['stat', 'fix', 'figs', 'cam', 'heat', 'env', 'ghost', 'grid'].forEach(k => { parts[k] = new THREE.Group(); root.add(parts[k]); });
     const cam = new THREE.Camera(); cam.matrixAutoUpdate = false;
@@ -2380,12 +2466,15 @@ function initGL() {
     const basic = o => { const m = new THREE.MeshBasicMaterial({ vertexColors: true, ...o }); m.userData.shared = true; return m; };
     const solid = (rgb, o = {}) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0, ...o }); m.color.setRGB(...rgb); m.userData.shared = true; return m; };
     const mats = {
-      std: shared(), std2: shared({ side: THREE.DoubleSide }), metal: shared({ roughness: 0.32, metalness: 0.5 }), metal2: shared({ roughness: 0.32, metalness: 0.5, side: THREE.DoubleSide }),
-      alpha2: shared({ side: THREE.DoubleSide, transparent: true, opacity: 0.35, depthWrite: false }),
+      std: shared(), std2: shared({ side: THREE.DoubleSide }), metal: shared({ roughness: 0.32, metalness: 0.5 }), metal2: shared({ roughness: 0.32, metalness: 0.5, side: THREE.DoubleSide }), gloss: shared({ roughness: 0.28 }), gloss2: shared({ roughness: 0.28, side: THREE.DoubleSide }),
+      alpha2: shared({ side: THREE.DoubleSide, transparent: true, depthWrite: false }), // each face brings its own opacity
+      // clear glass: nothing of its own colour, only what it mirrors, laid over what stands behind it (a pane passes about 92%)
+      glass: Object.assign(shared({ vertexColors: false, side: THREE.DoubleSide, forceSinglePass: true /* flat panes: one side of each is seen */, transparent: true, opacity: 0.08, depthWrite: false, roughness: 0.06, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }), { color: new THREE.Color(0, 0, 0) }),
       emit: basic(), emit2: basic({ side: THREE.DoubleSide }), emitA: basic({ side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthWrite: false }),
-      heat: basic({ transparent: true, opacity: 0.82, depthWrite: false }),
+      heat: basic({ transparent: true, opacity: 0.82, depthWrite: false }), paper: basic({ side: THREE.DoubleSide }),
       grid: Object.assign(new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), { userData: { shared: true } }),
-      ghostOk: basic({ vertexColors: false, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }), ghostBad: basic({ vertexColors: false, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }),
+      hid: basic({ vertexColors: false, colorWrite: false, depthWrite: false, side: THREE.DoubleSide }), cut: basic({ vertexColors: false }), // hid: unseen, yet it stands in the light's way · cut: a wall cut open for the 3D view, like a section on a plan
+      ghostBad: basic({ vertexColors: false, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }),
       shirtA: solid(ALB.A, { roughness: 0.85 }), shirtB: solid([0.36, 0.12, 0.09], { roughness: 0.85 }), pants: solid([0.07, 0.075, 0.09], { roughness: 0.9 }), skin: solid(ALB.skin, { roughness: 0.6 }),
       shoe: solid([0.03, 0.03, 0.03], { roughness: 0.5 }), hair: solid([0.03, 0.022, 0.018], { roughness: 0.55 }), eye: solid([0.01, 0.01, 0.012], { roughness: 0.2 }),
     };
@@ -2393,69 +2482,102 @@ function initGL() {
     Object.values(geo).forEach(g => g.userData.shared = true);
     const tex = o => { const c = document.createElement('canvas'); c.width = c.height = o.n; o.draw(c.getContext('2d'), o.n); const t = new THREE.CanvasTexture(c);
       t.wrapS = t.wrapT = THREE.RepeatWrapping; if ('colorSpace' in t) t.colorSpace = o.lin ? THREE.NoColorSpace : THREE.SRGBColorSpace; else t.encoding = o.lin ? THREE.LinearEncoding : THREE.sRGBEncoding; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); return t; };
-    // 1 m concrete tile with a faint grid line, a 1.2 m patch of oak boards, and a soft glow for light sources
+    // 1 m of plain ground for as long as its picture is not here, and a soft glow for light sources
     const ground = tex({ n: 256, draw(x, n) { x.fillStyle = 'rgb(122,122,118)'; x.fillRect(0, 0, n, n); const r = hashRnd('ground');
       for (let i = 0; i < 2600; i++) { const g = 100 + r() * 50; x.fillStyle = `rgba(${g},${g},${g - 4},.35)`; x.fillRect(r() * n, r() * n, 1 + r() * 2, 1 + r() * 2); } } });
-    const wood = tex({ n: 512, draw(x, n) { const r = hashRnd('oak'), pw = n / 6;
-      for (let i = 0; i < 6; i++) { const t = 0.85 + r() * 0.3; x.fillStyle = `rgb(${Math.round(156 * t)},${Math.round(118 * t)},${Math.round(84 * t)})`; x.fillRect(i * pw, 0, pw, n);
-        for (let k = 0; k < 26; k++) { x.strokeStyle = `rgba(70,45,25,${0.05 + r() * 0.08})`; x.lineWidth = 1 + r() * 1.5; x.beginPath(); const xx = i * pw + r() * pw; x.moveTo(xx, 0); x.bezierCurveTo(xx + r() * 6 - 3, n / 3, xx + r() * 6 - 3, n * 2 / 3, xx + r() * 4 - 2, n); x.stroke(); }
-        const cut = r() * n; x.fillStyle = 'rgba(40,25,15,.55)'; x.fillRect(i * pw, cut, pw, 2); x.fillRect(i * pw, 0, 2, n); } } });
     const glow = tex({ n: 128, lin: true, draw(x, n) { const g = x.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.2, 'rgba(255,255,255,.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, n, n); } });
     // environment lights live for the whole session so the light count (and the compiled shaders) stay stable
     const hemi = new THREE.HemisphereLight(0, 0, 1), work = new THREE.HemisphereLight(0xffffff, 0x888888, 0), amb = new THREE.AmbientLight(0, 1), sun = new THREE.DirectionalLight(0, 0);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 90 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
-    parts.env.add(hemi, work, amb, sun, sun.target);
+    // a second, finer map of the sun's shadows round the people (lampShade): it gives no light of its own
+    const sunN = new THREE.DirectionalLight(0, 0); sunN.castShadow = true; { const n = small() ? 1024 : 2048; sunN.shadow.mapSize.set(n, n); } Object.assign(sunN.shadow.camera, { near: 1, far: 90 }); sunN.shadow.bias = -0.00012; sunN.shadow.normalBias = 0.006;
+    parts.env.add(hemi, work, amb, sun, sun.target, sunN, sunN.target);
     // sky dome: brighter at the horizon, deeper overhead; scaled to the environment's sky luminance at render time
     const sg = new THREE.SphereGeometry(250, 32, 16), sp = sg.attributes.position, scol = [];
     for (let i = 0; i < sp.count; i++) { const h = sp.getY(i) / 250, t = Math.max(0, h), z = [0.2, 0.38, 1.05], hz = [1.12, 1.0, 0.86], gr = [0.35, 0.34, 0.32];
       const c = h < 0 ? gr : hz.map((v, j) => v + (z[j] - v) * Math.pow(t, 0.6)); scol.push(...c); }
     sg.setAttribute('color', new THREE.Float32BufferAttribute(scol, 3));
-    const skyM = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false }); skyM.userData.shared = true;
+    const skyM = domeMat(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false })); skyM.userData.shared = true;
     const sky = new THREE.Mesh(sg, skyM); sky.frustumCulled = false; sky.renderOrder = -1; parts.env.add(sky);
-    const sunSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); sunSpr.frustumCulled = false; parts.env.add(sunSpr);
     const post = new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: POST_FS, depthTest: false, depthWrite: false,
       uniforms: Object.fromEntries(['tCol', 'tDep', 'renTan', 'area', 'v', 'tD', 'k', 'rc', 'distort', 'expo', 'fc', 'nearZ', 'farZ', 'blur', 'fmm', 'Nst', 'smm', 'pxmm', 'maxR', 'vig', 'circR', 'sq', 'circOn'].map(k => [k, { value: k === 'renTan' || k === 'area' ? new THREE.Vector2() : 0 }])) });
     const postScene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post); quad.frustumCulled = false; postScene.add(quad);
-    return { R, canvas, scene, root, parts, cam, mats, geo, charMats: {}, taper: {}, ground, wood, glow, hemi, work, amb, sun, sky, sunSpr, post, postScene, postCam: new THREE.Camera(), keys: {}, rts: {}, walls: [], ceiling: null, lights: [], glows: [], cw: 0, ch: 0 };
+    return { R, canvas, scene, root, parts, cam, mats, geo, charMats: {}, taper: {}, ground, glow, hemi, work, amb, sun, sunN, sky, post, postScene, postCam: new THREE.Camera(), keys: {}, rts: {}, walls: [], ceiling: null, lights: [], glows: [], glowMats: [], cw: 0, ch: 0 };
   } catch (e) { console.warn('WebGL unavailable, using the canvas renderer', e); return null; }
 }
-function clearGroup(g) { while (g.children.length) { const c = g.children.pop();
+// a picture of one white dot: a plain thing that carries it is drawn by the shader of its patterned neighbours. One shader less is one wait less before the first picture
+let dotPic = null;
+const plainPic = () => { if (!dotPic) { dotPic = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); dotPic.needsUpdate = dotPic._keep = true; } return dotPic; };
+function clearGroup(g) { while (g.children.length) { const c = g.children.pop(); c.parent = null;
   c.traverse(o => { if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.userData.shared) return; if (m.map && !m.map._keep) m.map.dispose(); m.dispose(); }); if (o.isLight && typeof o.dispose === 'function') o.dispose(); }); } }
 // the face lists from the model builders → a few merged meshes, one per material kind, wound to match each face's normal
+/* ---- the shapes built above as solids, for the 3-D picture only: boxes with a small rounded edge, round tubes, turned parts and balls without facets, wood and
+   cloth with their grain (m.tex). mBox, mCyl, mRod and mSphere leave the shape on every face they push (fc.s); the 2-D views, the catalogue and the lighting
+   maths go on using the flat faces. A solid comes back as faces with a normal and a texture spot per corner (vn, tc), so glMeshes draws both kinds alike. ---- */
+const axLen = a => Math.hypot(a.x, a.y, a.z);
+function solidFaces(s) { return s.box ? solidBox(s) : s.cyl ? solidCyl(s) : solidBall(s); }
+function solidBox({ F, box: [x0, y0, z0, x1, y1, z1], m }) {
+  const lo = [x0, y0, z0], hi = [x1, y1, z1], K = [F.r, F.u, F.f].map(axLen), len = K.map((k, i) => (hi[i] - lo[i]) * k), mn = Math.min(...len);
+  const r = m.rnd ? Math.min(m.rnd, mn * 0.48) : Math.min(0.01, mn * 0.18); if (r < 6e-4) return null; // a sheet: its flat faces do
+  const nA = [F.r, F.u, F.f].map((a, i) => ({ x: a.x / K[i], y: a.y / K[i], z: a.z / K[i] })), long = len[0] >= len[1] && len[0] >= len[2] ? 0 : len[1] >= len[2] ? 1 : 2, off = (x0 * 7.3 + y0 * 3.1 + z0 * 5.7) % 1;
+  // a point of the box in metres along its own axes → where it is, and its spot on the grain (which runs the long way)
+  const at = q => fp3(F, lo[0] + q[0] / K[0], lo[1] + q[1] / K[1], lo[2] + q[2] / K[2]), uv = (q, a) => { const o = [0, 1, 2].filter(i => i !== a), u = o.includes(long) ? long : o[0], v = o[0] === u ? o[1] : o[0]; return [q[u] + off, q[v] + off]; };
+  const out = [], side = (a, up) => (a === 2 && ((up && m.front) || (!up && m.back))) || m;
+  if (m.rnd) { // cushions, tyres, car bodies: a wide soft edge in several steps
+    const n = m.rnd > 0.03 ? 4 : 3, line = L => { const v = []; for (let i = 0; i <= n; i++) v.push([r - r * Math.tan(Math.PI / 4 * (1 - i / n)), r]); for (let i = 0; i <= n; i++) v.push([L - r + r * Math.tan(Math.PI / 4 * i / n), L - r]); return v; };
+    for (let a = 0; a < 3; a++) for (const up of [0, 1]) { const [b, c] = [0, 1, 2].filter(i => i !== a), Lb = line(len[b]), Lc = line(len[c]);
+      const G = Lb.map(([pb, qb]) => Lc.map(([pc, qc]) => { const d = [0, 0, 0]; d[a] = up ? r : -r; d[b] = pb - qb; d[c] = pc - qc; const k = r / Math.hypot(...d), q = [0, 0, 0]; q[a] = (up ? len[a] - r : r) + d[a] * k; q[b] = qb + d[b] * k; q[c] = qc + d[c] * k;
+        const N = d.map(v => v * k / r); return { p: at(q), n: { x: nA[0].x * N[0] + nA[1].x * N[1] + nA[2].x * N[2], y: nA[0].y * N[0] + nA[1].y * N[1] + nA[2].y * N[2], z: nA[0].z * N[0] + nA[1].z * N[1] + nA[2].z * N[2] }, t: uv(q, a) }; }));
+      for (let i = 0; i < Lb.length - 1; i++) for (let j = 0; j < Lc.length - 1; j++) { const Q = [G[i][j], G[i + 1][j], G[i + 1][j + 1], G[i][j + 1]]; out.push({ p: Q.map(v => v.p), vn: Q.map(v => v.n), tc: Q.map(v => v.t), n: Q[0].n, m: side(a, up) }); } }
+    return out; }
+  const put = (Q, mm) => out.push({ p: Q.map(v => at(v[0])), vn: Q.map(v => v[2] ? nA[v[1]] : mul3(nA[v[1]], -1)), tc: Q.map(v => uv(v[0], Q[0][1])), n: Q[0][2] ? nA[Q[0][1]] : mul3(nA[Q[0][1]], -1), m: mm });
+  const pt = (c, a) => [[0, 1, 2].map(i => i === a ? (c[i] ? len[i] : 0) : (c[i] ? len[i] - r : r)), a, c[a]]; // the corner c as the face across axis a has it
+  for (let a = 0; a < 3; a++) { const [b, c] = [0, 1, 2].filter(i => i !== a), C = (ia, ib, ic) => { const k = [0, 0, 0]; k[a] = ia; k[b] = ib; k[c] = ic; return k; };
+    for (const up of [0, 1]) put([pt(C(up, 0, 0), a), pt(C(up, 1, 0), a), pt(C(up, 1, 1), a), pt(C(up, 0, 1), a)], side(a, up));
+    for (const i of [0, 1]) for (const j of [0, 1]) put([pt(C(0, i, j), b), pt(C(1, i, j), b), pt(C(1, i, j), c), pt(C(0, i, j), c)], m); } // the four edges that run along a
+  for (let k = 0; k < 8; k++) { const c = [k & 1, k >> 1 & 1, k >> 2]; put([pt(c, 0), pt(c, 1), pt(c, 2)], m); }
+  return out; }
+function solidCyl({ F, cyl: [A, U, W, c, r0, r1, h], caps, m }) {
+  const K = v => axLen(fv3(F, v[0], v[1], v[2])), kA = K(A), kU = K(U), kW = K(W), R = Math.max(r0, r1) * Math.max(kU, kW), n = clamp(Math.ceil(9 + R * 90), 10, 44), H = h * kA, out = [];
+  const e0 = caps & 1 && r0 > 0 ? Math.min(0.01, r0 * kU * 0.14, H * 0.22) : 0, e1 = caps & 2 && r1 > 0 ? Math.min(0.01, r1 * kU * 0.14, H * 0.22) : 0, sl = (r0 - r1) * kU / H, rad = t => r0 + (r1 - r0) * t / h;
+  const vN = (na, nr, cs, sn) => { const a = na / kA, x = nr * cs / kU, y = nr * sn / kW; return norm(fv3(F, A[0] * a / kA + U[0] * x / kU + W[0] * y / kW, A[1] * a / kA + U[1] * x / kU + W[1] * y / kW, A[2] * a / kA + U[2] * x / kU + W[2] * y / kW)); };
+  const ring = (t, r, na, nr) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, cs = Math.cos(a), sn = Math.sin(a); return { p: fp3(F, c[0] + A[0] * t + (U[0] * cs + W[0] * sn) * r, c[1] + A[1] * t + (U[1] * cs + W[1] * sn) * r, c[2] + A[2] * t + (U[2] * cs + W[2] * sn) * r), n: vN(na, nr, cs, sn), t: [t * kA, a * R] }; });
+  const strip = (a, b) => { for (let i = 0; i < n; i++) { const j = (i + 1) % n, Q = [a[i], a[j], b[j], b[i]], tc = Q.map(v => v.t.slice()); if (!j) { tc[1][1] += Math.PI * 2 * R; tc[2][1] += Math.PI * 2 * R; } out.push({ p: Q.map(v => v.p), vn: Q.map(v => v.n), tc, n: a[i].n, m }); } };
+  const cap = (g, mm) => out.push({ p: g.map(v => v.p), vn: g.map(v => v.n), tc: g.map((v, i) => [Math.cos(i / n * Math.PI * 2) * R, Math.sin(i / n * Math.PI * 2) * R]), n: g[0].n, m: mm });
+  const b0 = ring(e0 / kA, rad(e0 / kA), sl, 1), b1 = ring(h - e1 / kA, rad(h - e1 / kA), sl, 1); strip(b0, b1);
+  if (caps & 1 && r0 > 0) { const g = ring(0, r0 - e0 / kU, -1, 0); strip(g, b0); cap(g, m.cap0 || m); }
+  if (caps & 2 && r1 > 0) { const g = ring(h, r1 - e1 / kU, 1, 0); strip(b1, g); cap(g, m.cap1 || m); }
+  return out; }
+function solidBall({ P, R, m }) { const nv = clamp(Math.round(7 + R * 18), 8, 18), nu = nv * 2, out = [], at = (i, j) => { const a = -Math.PI / 2 + i / nv * Math.PI, b = j / nu * Math.PI * 2, n = { x: Math.cos(a) * Math.cos(b), y: Math.sin(a), z: Math.cos(a) * Math.sin(b) }; return { p: { x: P.x + n.x * R, y: P.y + n.y * R, z: P.z + n.z * R }, n, t: [b * R, a * R] }; };
+  for (let i = 0; i < nv; i++) for (let j = 0; j < nu; j++) { const Q = [at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)]; out.push({ p: Q.map(v => v.p), vn: Q.map(v => v.n), tc: Q.map(v => v.t), n: norm(Q.reduce((a, v) => ({ x: a.x + v.n.x, y: a.y + v.n.y, z: a.z + v.n.z }), { x: 0, y: 0, z: 0 })), m }); }
+  return out; }
+function* solidWalk(faces) { const done = new Map(); for (const fc of faces) { if (!fc.s) { yield fc; continue; } if (!done.has(fc.s)) { const S = solidFaces(fc.s); done.set(fc.s, !!S); if (S) yield* S; } if (!done.get(fc.s)) yield fc; } }
+// the grain and weave the modelled furniture uses, for the code-made pieces: fetched once, the set is drawn again when they are here
+function texMats() { if (texMats.on || !gl || !PROPS_ON) return; texMats.on = true;
+  propTexLoad().then(T => { const M = (map, nrm, k, o) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, map, normalMap: nrm, metalness: 0, ...o }); m.color.setScalar(k); m.normalScale = new THREE.Vector2(0.6, 0.6); m.userData.shared = true; return m; };
+    for (const two of [0, 1]) { const o = two ? { side: THREE.DoubleSide } : {}, t = two ? '2' : ''; gl.mats['wood' + t] = M(T.w, T.wn, 1.22, { roughness: 0.62, ...o }); gl.mats['fab' + t] = M(T.f, T.fn, 1.12, { roughness: 0.95, ...o }); }
+    propDirty(); }).catch(() => { texMats.on = false; }); }
 function glMeshes(faces, cast) {
   const B = {};
-  for (const fc of faces) { const m = fc.m; let key, col;
+  for (const fc of solidWalk(faces)) { const m = fc.m; let key, col;
     if (m.emit) { const c = m.col || kelvinRGB(m.emit), mx = Math.max(...c), d = m.dim || 1; col = c.map(x => x / mx * d); key = m.alpha ? 'emitA' : m.two ? 'emit2' : 'emit'; }
     else if (m.css) { if (m.css === C.accent) { col = [0.02, 0.05, 0.16]; key = 'std'; } else { col = hexLin(m.css).map(x => x * (m.css === '#E5483A' ? 0.3 : 0.06)); key = 'emit'; } }
-    else if (m.alpha) { col = m.rgb; key = 'alpha2'; }
-    else { col = m.rgb; key = (m.rgb === MAT.metal.rgb ? 'metal' : 'std') + (m.two ? '2' : ''); }
-    const b = B[key] || (B[key] = { p: [], n: [], c: [] }), P = fc.p;
+    else if (m.paper) { key = 'paper'; col = m.rgb; }
+    else if (m.alpha) { key = m.alpha < 0.3 ? 'glass' : 'alpha2'; col = key === 'glass' ? m.rgb : [...m.rgb, m.alpha]; }
+    else { col = m.rgb; if (m.tex && !gl.mats[m.tex]) texMats(); const tx = m.tex && fc.tc && gl.mats[m.tex] ? m.tex : ''; key = (tx || (m.rgb === MAT.metal.rgb ? 'metal' : m.gloss ? 'gloss' : 'std')) + (m.two ? '2' : ''); }
+    const b = B[key] || (B[key] = { p: [], n: [], c: [], t: [] }), P = fc.p;
     let nx = 0, ny = 0, nz = 0; for (let i = 0; i < P.length; i++) { const a = P[i], c = P[(i + 1) % P.length]; nx += (a.y - c.y) * (a.z + c.z); ny += (a.z - c.z) * (a.x + c.x); nz += (a.x - c.x) * (a.y + c.y); }
     const idx = P.map((_, i) => i); if (nx * fc.n.x + ny * fc.n.y + nz * fc.n.z < 0) idx.reverse();
-    for (let t = 1; t < idx.length - 1; t++) for (const i of [idx[0], idx[t], idx[t + 1]]) { const p = P[i], n = fc.vn ? fc.vn[i] : fc.n; b.p.push(p.x, p.y, p.z); b.n.push(n.x, n.y, n.z); b.c.push(col[0], col[1], col[2]); }
+    for (let t = 1; t < idx.length - 1; t++) for (const i of [idx[0], idx[t], idx[t + 1]]) { const p = P[i], n = fc.vn ? fc.vn[i] : fc.n; b.p.push(p.x, p.y, p.z); b.n.push(n.x, n.y, n.z); b.c.push(...col); if (fc.tc) b.t.push(fc.tc[i][0], fc.tc[i][1]); }
   }
   return Object.entries(B).map(([key, b]) => { const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3));
-    const mesh = new THREE.Mesh(g, gl.mats[key]); mesh.castShadow = cast && (key.startsWith('std') || key.startsWith('metal')); mesh.receiveShadow = !key.startsWith('emit'); return mesh; });
+    g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, key === 'alpha2' ? 4 : 3)); if (gl.mats[key].map) g.setAttribute('uv', new THREE.Float32BufferAttribute(b.t, 2));
+    const mesh = new THREE.Mesh(g, gl.mats[key]); mesh.castShadow = cast && !/^(emit|alpha|glass)/.test(key); mesh.receiveShadow = !key.startsWith('emit'); return mesh; });
 }
-// room, floor, walls and furniture (shared by every shot)
-function glBuildStatic() {
-  const g = gl.parts.stat, rm = roomInfo(); clearGroup(g); gl.walls = []; gl.freeWalls = []; gl.ceiling = null;
-  const gm = new THREE.MeshStandardMaterial({ map: gl.ground, roughness: 0.95 }); gm.map.repeat.set(160, 160); gm.map._keep = true;
-  const gp = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), gm); gp.rotation.x = -Math.PI / 2; gp.position.y = -0.002; gp.receiveShadow = true; g.add(gp); gl.gp = gp;
-  const box = (b, rgb, o = {}) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.85, ...o }); m.color.setRGB(...rgb); const mesh = new THREE.Mesh(gl.geo.box, m);
-    mesh.scale.set(b.hx * 2, b.hy * 2, b.hz * 2); mesh.position.set(b.cx, b.cy, b.cz); mesh.rotation.y = (b.yaw || 0) * DEG; mesh.castShadow = mesh.receiveShadow = true; g.add(mesh); return mesh; };
-  if (rm) { const wm = new THREE.MeshStandardMaterial({ map: gl.wood, roughness: 0.55 }); wm.map.repeat.set(rm.side / 1.2, rm.side / 1.2); wm.map._keep = true;
-    const fl = new THREE.Mesh(new THREE.PlaneGeometry(rm.side, rm.side), wm); fl.rotation.x = -Math.PI / 2; fl.position.y = 0.001; fl.receiveShadow = true; g.add(fl);
-    gl.ceiling = box({ cx: 0, cy: rm.h + 0.05, cz: 0, hx: rm.side / 2 + 0.12, hy: 0.05, hz: rm.side / 2 + 0.12 }, [0.8, 0.8, 0.78]); }
-  if (backdropOn()) glBackdrop(g);
-  setBoxes().forEach(b => {
-    if (b.kind === 'wall') { const mesh = box(b, b.rgb); gl.walls.push({ mesh, b }); (() => { // skirting board along the inside face
-      if (b.cy - b.hy > 0.01) return; const i = b.wi, inward = [[0, -1], [0, 1], [-1, 0], [1, 0]][i], sk = { ...b, cy: 0.05, hy: 0.05, cx: b.cx + inward[0] * (b.hx + 0.008), cz: b.cz + inward[1] * (b.hz + 0.008), hx: inward[0] ? 0.008 : b.hx, hz: inward[1] ? 0.008 : b.hz };
-      box(sk, [0.6, 0.58, 0.55]); })(); }
-    else if (!b.part && !(typeof propGL === 'function' && propGL(b.obj, g))) glMeshes(propFaces(b.obj), true).forEach(m => g.add(m));
-  });
-}
+// what lies outside a room is lit by the sky; the room's own bounce light (one ambient light for the whole scene) must not reach it,
+// or a street seen through a window at night would be as grey as the wall beside it
+const OUT_U = { outHi: { value: null }, outLo: { value: null }, outOn: { value: 0 } };
+function outMat(m) { if (!m || !m.isMeshStandardMaterial || m.userData.out) return; m.userData.out = true; m.needsUpdate = true; } // see skyShade
 // gobo slides drawn once each: white passes light, black blocks it; the round gate edge comes from the spot's cone
 function goboTex(id) {
   gl.gobos = gl.gobos || {}; if (gl.gobos[id]) return gl.gobos[id];
@@ -2486,8 +2608,8 @@ function glBackdrop(g) {
     if (it.k === 'peak') { const c = new THREE.Mesh(new THREE.ConeGeometry(it.rad, it.h, 7, 1), rockM[it.tint]); c.position.set(it.x, it.h / 2 - 0.5, it.z); c.rotation.y = it.x; g.add(c);
       if (it.snow) { const s = new THREE.Mesh(new THREE.ConeGeometry(it.rad * 0.34, it.h * 0.34, 7, 1), snowM); s.position.set(it.x, it.h * 0.83 - 0.3, it.z); s.rotation.y = it.x; s.scale.set(1.04, 1, 1.04); g.add(s); } continue; }
     if (it.k === 'hill') { const h = new THREE.Mesh(gl.geo.sph, hillM[it.tint]); h.scale.set(it.rad, it.h, it.rad); h.position.set(it.x, -0.3, it.z); g.add(h); continue; }
-    if (it.k === 'land') { const d = new THREE.Mesh(new THREE.CircleGeometry(it.rad || 290, 48), std(it.rgb)); d.rotation.x = -Math.PI / 2; d.position.y = -0.002; d.receiveShadow = true; g.add(d); if (gl.gp) gl.gp.visible = false; continue; }
-    if (it.k === 'sea') { const d = new THREE.Mesh(new THREE.RingGeometry(it.r0, 290, 64), std([0.1, 0.3, 0.42], { roughness: 0.25, metalness: 0.1 })); d.rotation.x = -Math.PI / 2; d.position.y = 0.02; g.add(d); continue; }
+    if (it.k === 'land') { const d = new THREE.Mesh(landGeo(), std(it.rgb)); d.rotation.x = -Math.PI / 2; d.position.y = roomInfo() ? -0.05 : -0.002; d.receiveShadow = true; g.add(d); if (gl.gp) gl.gp.visible = gl.gp.userData.on = false; continue; }
+    if (it.k === 'sea') { g.add(seaMesh(it.r0)); continue; }
     if (it.k === 'bldg') { const geo = new THREE.BoxGeometry(it.w, it.h, it.d), uv = geo.attributes.uv;
       // faces: ±x (depth wide), ±y (roof: one flat colour), ±z (width wide); 4 vertices each
       for (let f = 0; f < 6; f++) { const wide = f < 2 ? it.d : it.w; for (let v = 0; v < 4; v++) { const i = f * 4 + v;
@@ -2497,98 +2619,236 @@ function glBackdrop(g) {
       const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(it.cr, 1), leaf[it.tint]); cr.scale.y = 1.25; cr.position.set(it.x, it.h * 0.5 + it.cr * 0.9, it.z); cr.receiveShadow = true; g.add(cr); }
   }
 }
+// the engine's soft-shadow filter, told how the surface itself leans away from the light: each tap of a wide blur is compared with the surface's own depth
+// at that tap, so a wall or a paper backdrop lit from the side gets no stripes, and the bias can stay small enough for shadows to touch what throws them.
+// A wide blur takes its taps on a disc turned from pixel to pixel: an even penumbra in place of a row of faint copies of the edge. One short loop does both:
+// every material's program holds this once for each lamp, and long programs take a phone seconds to make
+function shadowTilt() { const C = THREE.ShaderChunk, k = 'shadowmap_pars_fragment', t = C[k], i = t.indexOf('float getShadow('), a = t.indexOf('vec2 cubeToUV('), b = t.indexOf('float getPointShadow('); if (i < 0 || a < i || b < a || t.includes('tiltAt')) return;
+  const turn = 'float turn = 6.2831853 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ); vec2 ray = vec2( cos( turn ), sin( turn ) );', next = 'ray = mat2( - 0.737368878, 0.675490294, - 0.675490294, - 0.737368878 ) * ray;'; // on by the golden angle from tap to tap
+  C[k] = t.slice(0, i) + `const vec2 TAPS[ 17 ] = vec2[ 17 ]( vec2( - 1.0, - 1.0 ), vec2( 0.0, - 1.0 ), vec2( 1.0, - 1.0 ), vec2( - 0.5, - 0.5 ), vec2( 0.0, - 0.5 ), vec2( 0.5, - 0.5 ), vec2( - 1.0, 0.0 ), vec2( - 0.5, 0.0 ), vec2( 0.0 ), vec2( 0.5, 0.0 ), vec2( 1.0, 0.0 ), vec2( - 0.5, 0.5 ), vec2( 0.0, 0.5 ), vec2( 0.5, 0.5 ), vec2( - 1.0, 1.0 ), vec2( 0.0, 1.0 ), vec2( 1.0, 1.0 ) );
+	float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
+		shadowCoord.xyz /= shadowCoord.w; vec3 sdx = dFdx( shadowCoord.xyz ), sdy = dFdy( shadowCoord.xyz ); float sdt = sdx.x * sdy.y - sdx.y * sdy.x, most = 0.09 / ( shadowCoord.w * shadowCoord.w );
+		vec2 tilt = abs( sdt ) > 1e-16 ? vec2( sdy.y * sdx.z - sdx.y * sdy.z, sdx.x * sdy.z - sdy.x * sdx.z ) / sdt : vec2( 0.0 ), size = shadowRadius / shadowMapSize; shadowCoord.z += shadowBias - min( 0.5 * dot( abs( tilt ), 1.0 / shadowMapSize ), most );
+		if ( shadowCoord.x < 0.0 || shadowCoord.x > 1.0 || shadowCoord.y < 0.0 || shadowCoord.y > 1.0 || shadowCoord.z > 1.0 ) return 1.0;
+		bool disc = shadowRadius > 1.5; int n = disc ? 20 : 17; float sum = 0.0; ${turn}
+		for ( int i = 0; i < n; i ++ ) { vec2 o = ( disc ? ray * sqrt( ( float( i ) + 0.5 ) / 20.0 ) : TAPS[ i ] ) * size; ${next}
+			sum += step( shadowCoord.z + max( min( dot( o, tilt ), 0.0 ), - most ), unpackRGBAToDepth( textureLod( shadowMap, shadowCoord.xy + o, 0.0 ) ) ); } // tiltAt: the surface's own depth there
+		return sum / float( n ); }
+	` + t.slice(a, b) + `float getPointShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, float shadowRadius, vec4 shadowCoord, float shadowCameraNear, float shadowCameraFar ) {
+		vec3 way = shadowCoord.xyz, bd3D = normalize( way ), pn = cross( dFdx( way ), dFdy( way ) ), pu = normalize( cross( bd3D, abs( bd3D.y ) > 0.9 ? vec3( 1.0, 0.0, 0.0 ) : vec3( 0.0, 1.0, 0.0 ) ) ), pv = cross( bd3D, pu );
+		float texel = 0.5 / shadowMapSize.y, plen = length( way ), pd = dot( pn, way ), sum = 0.0; ${turn}
+		for ( int i = 0; i < 16; i ++ ) { vec3 dir = normalize( bd3D + ( pu * ray.x + pv * ray.y ) * sqrt( ( float( i ) + 0.5 ) / 16.0 ) * shadowRadius * 2.0 / shadowMapSize.x ); ${next}
+			float dn = dot( pn, dir ), at = abs( dn ) > 1e-12 ? clamp( pd / dn, plen - 0.6, plen ) : plen; sum += step( ( at - shadowCameraNear ) / ( shadowCameraFar - shadowCameraNear ) + shadowBias, unpackRGBAToDepth( textureLod( shadowMap, cubeToUV( dir, texel ), 0.0 ) ) ); }
+		return sum / 16.0; }
+#endif
+`; }
+// how lamps and the sun light a surface, written for short programs: those with a shadow one by one, all others in one loop. Nothing is worked out where a lamp does not reach:
+// outside its cone, on faces turned away from it, and for a spare (spareLamps).
+// The sun has two shadow maps, one for the whole scene and one of a few metres round the people whose points lie a few millimetres apart; where the fine one reaches it counts
+function lampShade() { const C = THREE.ShaderChunk, k = 'lights_fragment_begin', t = C[k], a = t.indexOf('IncidentLight directLight;'), b = t.indexOf('#if ( NUM_RECT_AREA_LIGHTS > 0 )'); if (a < 0 || b < a || t.includes('sunFine')) return;
+  const lit = 'directLight.visible && dot( geometryNormal, directLight.direction ) > 0.0', shine = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
+  const sun = i => `getShadow( directionalShadowMap[ ${i} ], directionalLightShadows[ ${i} ].shadowMapSize, directionalLightShadows[ ${i} ].shadowBias, directionalLightShadows[ ${i} ].shadowRadius, vDirectionalShadowCoord[ ${i} ] )`;
+  const lamps = (N, T, v, shade) => `#if ${N}S > 0
+	${T} ${v};
+	#if defined( USE_SHADOWMAP ) && ${N}_SHADOWS > 0
+	${T}Shadow ${v}Shadow;
+	#pragma unroll_loop_start
+	for ( int i = 0; i < ${N}_SHADOWS; i ++ ) {
+		${v} = ${v}s[ i ];
+		if ( ${v}.color != vec3( 0.0 ) ) { get${T}Info( ${v}, geometryPosition, directLight ); if ( ${lit} ) { ${v}Shadow = ${v}Shadows[ i ]; ${shade} ${shine} } }
+	}
+	#pragma unroll_loop_end
+	#endif
+	#if ${N}S > ${N}_SHADOWS
+	for ( int i = ${N}_SHADOWS; i < ${N}S; i ++ ) { ${v} = ${v}s[ i ]; if ( ${v}.color == vec3( 0.0 ) ) continue; get${T}Info( ${v}, geometryPosition, directLight ); if ( ${lit} ) ${shine} }
+	#endif
+#endif
+`;
+  C[k] = t.slice(0, a) + `IncidentLight directLight;
+#ifdef RE_Direct
+${lamps('NUM_POINT_LIGHT', 'PointLight', 'pointLight', 'if ( receiveShadow ) directLight.color *= getPointShadow( pointShadowMap[ i ], pointLightShadow.shadowMapSize, pointLightShadow.shadowBias, pointLightShadow.shadowRadius, vPointShadowCoord[ i ], pointLightShadow.shadowCameraNear, pointLightShadow.shadowCameraFar );')}
+${lamps('NUM_SPOT_LIGHT', 'SpotLight', 'spotLight', `
+		#if UNROLLED_LOOP_INDEX < NUM_SPOT_LIGHT_SHADOWS_WITH_MAPS
+		vec3 gobo = vSpotLightCoord[ i ].xyz / vSpotLightCoord[ i ].w; if ( all( lessThan( abs( gobo * 2.0 - 1.0 ), vec3( 1.0 ) ) ) ) directLight.color *= texture2D( spotLightMap[ i ], gobo.xy ).rgb;
+		#endif
+		if ( receiveShadow ) directLight.color *= getShadow( spotShadowMap[ i ], spotLightShadow.shadowMapSize, spotLightShadow.shadowBias, spotLightShadow.shadowRadius, vSpotLightCoord[ i ] );`)}
+#if NUM_DIR_LIGHTS > 0
+	getDirectionalLightInfo( directionalLights[ 0 ], directLight ); directLight.visible = directLight.color != vec3( 0.0 );
+	if ( ${lit} ) {
+		#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
+		vec3 sunFine = abs( vDirectionalShadowCoord[ 1 ].xyz - 0.5 ); if ( receiveShadow ) directLight.color *= max( sunFine.x, max( sunFine.y, sunFine.z ) ) < 0.485 ? ${sun(1)} : ${sun(0)};
+		#endif
+		${shine} }
+#endif
+#endif
+` + t.slice(b); }
+// Every material's shader is made for a fixed number of lamps, and making them all anew stops the picture, for seconds on a slow phone. Spare lamps without light fill the numbers up
+// to a few steps, so a lamp added, removed or switched on usually changes nothing: a bulb and three or six spots with a shadow, eight or sixteen of either kind without one
+// how many lamp shadows one shader can take: of the pictures it may read and the values handed on to it, the sun and the finish need up to nine
+const mapRoom = () => Math.min(gl.R.capabilities.maxTextures, gl.R.capabilities.maxVaryings) - 9;
+function spareLamps(g) { const { SpotLight: S, PointLight: P } = THREE, n = (T, on) => gl.lights.filter(l => l instanceof T && l.castShadow === on).length, eight = v => v > 16 ? v : v > 8 ? 16 : 8;
+  const cap = mapRoom() - gl.lights.filter(l => l.map).length, s = n(S, true), r = n(P, true), s2 = Math.max(s, Math.min(s > 3 ? 6 : 3, cap - Math.max(r, 1))), r2 = Math.max(r, Math.min(1, cap - s2)); // as many pictures as one shader may read (glBuildFixtures)
+  for (const [T, on, want] of [[S, true, s2], [P, true, r2], [S, false, eight(n(S, false))], [P, false, eight(n(P, false))]]) for (let i = n(T, on); i < want; i++) { const q = new T(0x000000, 0); q.castShadow = on; if (on) q.shadow.autoUpdate = false; q.position.set(0, 9, 0); if (q.target) { q.penumbra = 1; g.add(q.target); } g.add(q); } }
 // fixtures with their real light: SpotLight / PointLight in candela, soft shadow radius from the source size
 function glBuildFixtures(L) {
   const g = gl.parts.fix; clearGroup(g); gl.lights = []; gl.glows = [];
   // a gobo needs the light's shadow map to project through, so gobo spots always cast
   const goboOn = li => FIX(li.l.fx).gobo && (li.l.gobo || 'win') !== 'none';
-  const casters = new Set(L.lights.filter(li => !li.omni).sort((a, b) => goboOn(b) - goboOn(a) || b.I0 - a.I0).slice(0, small() ? 3 : 4).map(li => li.l.id));
+  // what throws shadows: the strongest lamps, one that shines all round among them if there is any (more when there is room), six maps in all, three on a phone; fewer where many patterns are projected,
+  // since one shader reads sixteen pictures at most: the sun's two maps, up to seven of the material and its sky, one for each lamp and one more for its pattern
+  const spots = L.lights.filter(li => !li.omni).sort((a, b) => goboOn(b) - goboOn(a) || b.I0 - a.I0), bulbs = L.lights.filter(li => li.omni).sort((a, b) => b.I0 - a.I0), most = small() ? 3 : clamp(mapRoom() - spots.filter(goboOn).length, 3, 6);
+  const round = bulbs.slice(0, small() ? (spots.length ? 1 : 2) : clamp(most - spots.length, 1, 3)).filter((li, i) => li.I0 > 0 || i < most - spots.length), casters = new Set([...round, ...spots.slice(0, most - round.length)].map(li => li.l.id));
   L.lights.forEach(li => {
-    if (typeof gearWith === 'function') gearWith(() => fixtureFaces(li), g, false); else glMeshes(fixtureFaces(li), false).forEach(m => g.add(m));
-    const P = li.P, size = li.size; let lt;
-    if (li.omni) lt = new THREE.PointLight(0xffffff, li.I0, 0, 2);
-    else { lt = new THREE.SpotLight(0xffffff, li.I0, 0, Math.min(li.fld, 1.55), clamp(1 - li.a / li.fld, 0, 1), 2); lt.target.position.set(P.x + li.D.x, P.y + li.D.y, P.z + li.D.z); g.add(lt.target);
-      if (casters.has(li.l.id)) { lt.castShadow = true; const ms = small() ? 512 : 1024; lt.shadow.mapSize.set(ms, ms); lt.shadow.bias = -0.0004; lt.shadow.normalBias = 0.02; lt.shadow.radius = 1 + size * 7; lt.shadow.camera.near = 0.15; lt.shadow.camera.far = 45;
+    if (li.prop) {} /* its model stands there already */ else if (typeof gearWith === 'function') gearWith(() => fixtureFaces(li), g, false); else glMeshes(fixtureFaces(li), false).forEach(m => g.add(m));
+    const P = li.P, size = li.size, near = li.near; let lt;
+    if (li.omni) { lt = new THREE.PointLight(0xffffff, li.I0, 0, 2);
+      if (casters.has(li.l.id)) { lt.castShadow = true; const ms = small() ? 256 : 512; lt.shadow.mapSize.set(ms, ms); lt.shadow.radius = clamp(size * 0.021 * ms, 1, 12); lt.shadow.bias = -0.0002; lt.shadow.normalBias = 0.015;
+        lt.shadow.camera.near = near || Math.max(0.32, size / 2 + 0.12); lt.shadow.camera.far = 45; } } // its own shade, bulb and holder stand nearer than that and are left out
+    else { lt = new THREE.SpotLight(0xffffff, li.I0, 0, li.fld, clamp(1 - li.a / li.fld, 0, 1), 2); lt.target.position.set(P.x + li.D.x, P.y + li.D.y, P.z + li.D.z); g.add(lt.target);
+      if (casters.has(li.l.id)) { lt.castShadow = true; const wide = li.fld > 1.1, ms = (small() ? 512 : 1024) * (wide ? 2 : 1), px = 2 * Math.tan(li.fld) / ms; /* one point of the map, 1 m from the lamp */ lt.shadow.mapSize.set(ms, ms); /* as soft as the source is large: about 4 cm to each side for every metre of a 90 cm source, whatever the cone and the map */ lt.shadow.radius = clamp(size * 0.042 * ms / (2 * Math.tan(li.fld)), 1, 12); lt.shadow.bias = -0.0002 * Math.min(1, (near || 0.15) / 0.15); lt.shadow.normalBias = clamp(5 * px, 0.015, 0.035); lt.shadow.camera.near = near || 0.15; lt.shadow.camera.far = 45;
         if (goboOn(li)) { lt.map = goboTex(li.l.gobo || 'win'); lt.shadow.radius = 1.5; } } }
-    lt.position.set(P.x, P.y, P.z); g.add(lt); gl.lights.push(lt);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: gl.glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+    lt.position.set(P.x, P.y, P.z); g.add(lt); gl.lights.push(lt); if (li.prop) { gl.glows.push(null); return; }
+    const n = gl.glows.length, sp = new THREE.Sprite(gl.glowMats[n] || (gl.glowMats[n] = Object.assign(new THREE.SpriteMaterial({ map: gl.glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }), { userData: { shared: true } }))); // kept: thrown away with the lamps, its shader would be made again each time
     const off = li.omni ? 0 : 0.14, sz = clamp(size * 1.6, 0.3, 1.6); sp.position.set(P.x + li.D.x * off, P.y + li.D.y * off, P.z + li.D.z * off); sp.scale.set(sz, sz, 1);
     sp.userData.k = 0.25 + 0.75 * (li.l.dim ?? 1); g.add(sp); gl.glows.push(sp);
   });
+  spareLamps(g);
   // grip frames: a flag is solid and casts a shadow; silks and nets are see-through cloth that act on the light instead
   L.grips.forEach(gp => typeof gearWith === 'function' ? gearWith(() => gripFaces(gp), g, GRIPS[gp.fx].kind === 'flag') : glMeshes(gripFaces(gp), GRIPS[gp.fx].kind === 'flag').forEach(m => g.add(m)));
 }
-// keep the scene in step with the shot; parts rebuild only when what they depend on changes
+// keep the scene in step with the shot; parts rebuild only when what they depend on changes (how bright and how warm a piece shines is written on it, without building it anew)
+const noLit = (k, v) => k === 'lit' || k === 'K' ? undefined : v;
 function glSync(s, world) {
   const L = lightCtx(s), set = state.set;
-  const k1 = JSON.stringify([set.room, set.props, placing && placing.src, set.bg]); if (gl.keys.stat !== k1) { gl.keys.stat = k1; glBuildStatic(); }
-  const k2 = JSON.stringify([shotLights(s), set.room, set.props.map(p => [p.x, p.z]), L.lights.map(li => [li.D.x.toFixed(3), li.D.y.toFixed(3), li.D.z.toFixed(3)]), phone.matches]);
-  if (gl.keys.fix !== k2) { gl.keys.fix = k2; glBuildFixtures(L); }
+  const k1 = JSON.stringify([set.room, set.props, placing && [placing.src, (placing.riders || []).length, WALLED[placing.o.type] && placing.o], set.bg], noLit); if (gl.keys.stat !== k1) { gl.keys.stat = k1; gl.built = (gl.built || 0) + 1; glBuildStatic(); }
+  const k2 = JSON.stringify([shotLights(s), set.room, set.props.map(p => [p.x, p.z, p.y, p.sh]), L.lights.map(li => [li.D.x.toFixed(3), li.D.y.toFixed(3), li.D.z.toFixed(3), ...(li.prop ? [li.l.id, li.P.x.toFixed(3), li.P.y.toFixed(3), li.P.z.toFixed(3)] : [])]), phone.matches]);
+  if (gl.keys.fix !== k2) { gl.keys.fix = k2; gl.built++; glBuildFixtures(L); }
   // figures are rebuilt only when who they are or how they stand changes; where they stand and face is set on the group each time
-  const k3 = JSON.stringify([castKeys().map(k => { const v = s[k]; if (!v) return null; const { x, z, face, ...rest } = v; return rest; }), state.cast]);
-  if (gl.keys.figs !== k3) { gl.keys.figs = k3; clearGroup(gl.parts.figs); subjKeys(s).forEach(k => { const g = glCharacter(s, k); g.userData.k = k; gl.parts.figs.add(g); }); }
-  gl.parts.figs.children.forEach(g => { const sb = s[g.userData.k]; if (sb) { g.position.set(sb.x, 0, sb.z); g.rotation.y = sb.face * DEG; } });
+  const k3 = JSON.stringify([castKeys().map(k => { const v = s[k]; if (!v) return null; const { x, z, y, face, ...rest } = v; return rest; }), state.cast]);
+  if (gl.keys.figs !== k3) { gl.keys.figs = k3; gl.built++; clearGroup(gl.parts.figs); subjKeys(s).forEach(k => { const g = glCharacter(s, k); g.userData.k = k; gl.parts.figs.add(g); }); }
+  gl.parts.figs.children.forEach(g => { const sb = s[g.userData.k]; if (sb) { g.position.set(sb.x, footY(sb), sb.z); g.rotation.y = sb.face * DEG; } });
   if (world) { const ev = shotRig(s), k4 = JSON.stringify([s.cam, s.f, state.kit, s.rig, s.move, ev.r.id, ev.ok, ev.geo, C.accent]);
-    if (gl.keys.cam !== k4) { gl.keys.cam = k4; clearGroup(gl.parts.cam); if (typeof gearBuild === 'function') gearBuild(s, gl.parts.cam); else glMeshes(rigFaces(s).concat(camFaces(s)), true).forEach(m => gl.parts.cam.add(m)); } }
+    if (gl.keys.cam !== k4) { gl.keys.cam = k4; clearGroup(gl.parts.cam); if (typeof gearBuild === 'function') gearBuild(s, gl.parts.cam); else glMeshes(rigFaces(s).concat(camFaces(s)), true).forEach(m => gl.parts.cam.add(m)); gl.camSh = true; }
+    if (gl.camSh !== !PACE.rough) { gl.camSh = !PACE.rough; gl.parts.cam.traverse(m => { if (!m.isMesh) return; if (m.userData.cs === undefined) m.userData.cs = m.castShadow; m.castShadow = gl.camSh && m.userData.cs; }); } }
   gl.parts.cam.visible = world;
   // white balance of this shot on every source
-  L.lights.forEach((li, i) => { if (gl.lights[i]) gl.lights[i].color.setRGB(...li.col); if (gl.glows[i]) gl.glows[i].material.color.setRGB(...li.col.map(c => c * gl.glows[i].userData.k)); });
-  const ev = L.env, sk = L.rm ? 0 : ev.sky; gl.hemi.color.setRGB(...L.envCol.map(c => c * sk)); gl.hemi.groundColor.setRGB(...L.envCol.map(c => c * sk * 0.2));
-  gl.amb.color.setRGB(...L.indCol.map(c => c * L.Eind));
-  if (L.sunDir) { const t = v3(s.A.x, 0, s.A.z); gl.sun.target.position.copy(t); gl.sun.position.set(t.x + L.sunDir.x * 40, L.sunDir.y * 40, t.z + L.sunDir.z * 40); gl.sun.color.setRGB(...L.sunCol); gl.sun.intensity = ev.sun; }
-  else gl.sun.intensity = 0;
-  return L;
+  for (const r of gl.set.pcs.values()) if (r.lit || r.flames) { const o = findPiece(r.id); if (o) lampTint(o, r, s.wb || 5600); }
+  L.lights.forEach((li, i) => { if (gl.lights[i]) { gl.lights[i].color.setRGB(...li.col); if (li.prop) gl.lights[i].intensity = li.I0; } if (gl.glows[i]) gl.glows[i].material.color.setRGB(...li.col.map(c => c * gl.glows[i].userData.k)); });
+  cabSet(); const ev = L.env, map = skyGL(L, 0), inn = !!L.rm || (!map && !!L.ins && !!L.ins.R), sk = inn ? 0 : ev.sky; gl.hemi.color.setRGB(...L.envCol.map(c => c * sk)); gl.hemi.groundColor.setRGB(...L.envCol.map(c => c * sk * 0.2));
+  OUT_U.outOn.value = inn ? 1 : 0; for (const [k, v] of [['outHi', 1], ['outLo', 0.2]]) (OUT_U[k].value = OUT_U[k].value || new THREE.Color()).setRGB(...L.envCol.map(c => c * ev.sky * v));
+  gl.amb.color.setRGB(...L.indCol.map(c => inn ? c * L.Eind : 0));
+  gl.mats.paper.color.setRGB(...L.envCol.map((c, i) => (c * ev.sky * 0.5 * 0.4 + (L.refl ? L.refl[i] : 0) * 0.7) / Math.PI)); // paper in a window: the sky through it, and the room's own light on it
+  if (gl.litWin) { gl.litWin.visible = !L.sunDir && ev.sky > 0 && ev.sky < 60; const c = wbf(3200, s.wb || 5600).map(v => v * 14); gl.litWin.children.forEach(m => m.material.color.setRGB(...c)); } // rooms at about 14 cd/m² through the glass
+  // the sun's shadow map covers the room or the covered set the person stands in, or 14 m round them outdoors; its edge is as soft as the sun's half degree makes it a few metres on
+  if (L.sunDir) { const rm = roomInfo(), c = L.ins && L.ins.R && L.F, t = rm ? v3(0, rm.h / 2, 0) : c ? v3(c.x0 + c.W / 2, 1.5, c.z0 + c.D / 2) : v3(s.A.x, 0, s.A.z), R = rm ? Math.hypot(rm.side * Math.SQRT1_2 + 0.17, rm.h / 2 + 0.1) : c ? clamp(Math.hypot(c.W / 2 - SKY.margin, c.D / 2 - SKY.margin, 1.8) + 0.2, 3, 40) : 14, sc = gl.sun.shadow.camera;
+    if (Math.abs(sc.right - R) > 0.01) { sc.right = sc.top = R; sc.left = sc.bottom = -R; sc.updateProjectionMatrix(); gl.sun.shadow.radius = clamp(0.014 / (2 * R / 2048), 1, 3); }
+    gl.sun.target.position.copy(t); gl.sun.position.set(t.x + L.sunDir.x * 40, t.y + L.sunDir.y * 40, t.z + L.sunDir.z * 40); gl.sun.color.setRGB(...L.sunCol); gl.sun.intensity = ev.sun;
+    // the fine map: round the person in focus and whoever is within 4 m of them
+    const f = s[afKey(s)] || s.A, who = subjKeys(s).map(k => s[k]).filter(p => Math.hypot(p.x - f.x, p.z - f.z) < 4), m = q => who.reduce((v, p) => v + p[q], 0) / who.length, n = v3(m('x'), footY(f) + 0.95, m('z')), r = Math.ceil((Math.max(...who.map(p => Math.hypot(p.x - n.x, p.z - n.z))) + 1.7) * 4) / 4, nc = gl.sunN.shadow.camera;
+    if (Math.abs(nc.right - r) > 0.01) { nc.right = nc.top = r; nc.left = nc.bottom = -r; nc.updateProjectionMatrix(); gl.sunN.shadow.radius = clamp(0.008 / (2 * r / gl.sunN.shadow.mapSize.x), 1, 3); }
+    gl.sunN.target.position.copy(n); gl.sunN.position.set(n.x + L.sunDir.x * 40, n.y + L.sunDir.y * 40, n.z + L.sunDir.z * 40); }
+  else gl.sun.intensity = 0; gl.sun.shadow.autoUpdate = gl.sunN.shadow.autoUpdate = !!L.sunDir; // while the sun is off its two maps are neither drawn nor read (lampShade), but both lights stay in the count: switching the sun makes no shader anew
+  glShadow(world, L); return L;
 }
 function ceilingShown(on) { if (!gl.ceiling) return; const m = gl.ceiling.material; m.colorWrite = on; m.depthWrite = on; }
-function glCamera(B, tx, ty, near, far) {
+function glCamera(B, tx, ty, near, far, oy = 0) { // oy: how far the picture's middle sits above its centre, as a tangent
   const m = gl.cam.matrix; m.makeBasis(v3(-B.r.x, B.r.y, B.r.z), v3(-B.u.x, B.u.y, B.u.z), v3(B.f.x, -B.f.y, -B.f.z)).setPosition(-B.P.x, B.P.y, B.P.z);
   gl.cam.updateMatrixWorld(true);
-  gl.cam.projectionMatrix.makePerspective(-tx * near, tx * near, ty * near, -ty * near, near, far); gl.cam.projectionMatrixInverse.copy(gl.cam.projectionMatrix).invert();
+  gl.cam.projectionMatrix.makePerspective(-tx * near, tx * near, (ty - oy) * near, (-ty - oy) * near, near, far); gl.cam.projectionMatrixInverse.copy(gl.cam.projectionMatrix).invert();
 }
 let rtType = 0;
 function glRT(kind, w, h) { let rt = gl.rts[kind];
   if (!rt || rt.width !== w || rt.height !== h) { if (rt) { if (rt.depthTexture) rt.depthTexture.dispose(); rt.dispose(); }
     rt = gl.rts[kind] = new THREE.WebGLRenderTarget(w, h, { type: rtType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthTexture: new THREE.DepthTexture(w, h) }); }
   return rt; }
+// the shadow maps are drawn again only when a light, or something that throws a shadow, has changed: turning the view or moving the
+// camera changes none (the gear stands in the 3D view only, so there its own place counts too)
+function glShadow(world, L) {
+  const d = L.sunDir, k = [gl.built, world && !PACE.rough ? gl.keys.cam : '', d ? [d.x, d.y, d.z].join() : '', gl.parts.figs.children.map(g => [g.position.x, g.position.y, g.position.z, g.rotation.y].join()).join(';'), d ? [...gl.sunN.target.position.toArray(), gl.sunN.shadow.camera.right].join() : ''].join('|');
+  if (gl.shK !== k) { gl.shK = k; gl.R.shadowMap.needsUpdate = true; } }
 // render into an HDR target, then expose / tone / distort into the shared canvas; the caller copies the bottom-left ow×oh region
-function glDraw(kind, rw, rh, ow, oh, u) {
-  const R = gl.R, rt = glRT(kind, rw, rh);
-  R.setRenderTarget(rt); R.render(gl.scene, gl.cam);
+// New materials, or another number of lamps: all the shader programs this picture needs are asked for at once, so that the device can make them side by side.
+// Drawing by itself asks for one, waits until it is made, and only then asks for the next.
+let askedFor = '';
+// what nearly every ready-made set has: wood and cloth, papered and tiled walls, window panes. Behind the start screens they are asked for too, and the first place chosen opens sooner
+function commonStuff() { if (!gl.common) { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); gl.common = [new THREE.MeshStandardMaterial({ map: t, normalMap: t, vertexColors: true }), new THREE.MeshStandardMaterial({ map: t, normalMap: t }), gl.mats.glass].map(m => new THREE.Mesh(g, m)); }
+  return gl.common.filter(o => o.material !== gl.mats.glass || o.material.envMap); } // glass once there is a sky for it to mirror
+// a shader outlives the last thing that used it: the ground laid anew, another wallpaper tried and put back, a step undone do not wait for it a second time. Past a hundred the oldest unused ones go
+function keepPrograms(P) { for (const q of P) if (!q.kept) { q.kept = true; q.usedTimes++; } for (let i = 0; P.length > 100 && i < P.length;) if (P[i].usedTimes === 1) P.splice(i, 1)[0].destroy(); else i++; }
+function askPrograms(more) { const R = gl.R, L = more ? commonStuff() : []; let lamps = '', fresh = false;
+  gl.scene.traverseVisible(o => { if (o.isLight) { lamps += o.type + +o.castShadow; return; } if (!o.material) return; L.push(o); if (!fresh) for (const m of [].concat(o.material)) { const p = R.properties.get(m); if (!p.currentProgram || p.__version !== m.version) fresh = true; } });
+  if (!fresh && lamps === askedFor) return; askedFor = lamps; R.compile({ traverse: f => L.forEach(f), traverseVisible() {} }, gl.cam, gl.scene); }
+// A shader that is made is still finished by the device only when something is first drawn with it, and the first place opened would wait for all of them. So behind the start screens
+// every kind of thing is drawn once into a picture of a few dots: one kind at a time, the next when the device is done with it, and the whole with its shadows last. A press comes first: then it stops
+let warmT = 0;
+function warmLater() { const q = gl.warm || (gl.warm = { list: new Set(), done: new Set(), sync: null, whole: '' }); gl.scene.traverseVisible(o => { if (o.material && !o.isLight) q.list.add(o); }); clearTimeout(warmT); warmT = setTimeout(warmUp, 200); }
+const drawKind = (o, m, P) => [P.id, m.side, m.blending, m.transparent, m.depthWrite, o.type, o.geometry.index && o.geometry.index.array.BYTES_PER_ELEMENT, ...Object.entries(o.geometry.attributes).map(([k, a]) => k + a.itemSize + a.array.BYTES_PER_ELEMENT + a.normalized)].join();
+function warmUp() { const S = $('#startScreen'), q = gl && gl.warm; clearTimeout(warmT); if (!q) return; if (S.hidden || S.classList.contains('opening')) return q.list.clear();
+  const R = gl.R, G = R.getContext(), later = ms => { warmT = setTimeout(warmUp, ms); }, tiny = () => { R.setRenderTarget(glRT('warm', 8, 8)); R.render(gl.scene, gl.cam); R.setRenderTarget(null); if (G.fenceSync) q.sync = G.fenceSync(G.SYNC_GPU_COMMANDS_COMPLETE, 0); G.flush(); later(20); };
+  if (q.sync) { if (G.getSyncParameter(q.sync, G.SYNC_STATUS) !== G.SIGNALED) return later(20); G.deleteSync(q.sync); q.sync = null; }
+  let wait = false; keepPrograms(R.info.programs);
+  for (const o of [...q.list, ...commonStuff()]) { const own = gl.common.includes(o), up = []; let r = o; while (r.parent) { up.push(r); r = r.parent; } if (!own && r !== gl.scene) { q.list.delete(o); continue; }
+    const m = [].concat(o.material)[0], P = R.properties.get(m).currentProgram; if (!P) continue; if (!P.isReady()) { wait = true; continue; } const k = drawKind(o, m, P); if (q.done.has(k)) continue; q.done.add(k);
+    // only this one is on the layer the camera looks at, with all the lamps (another number of lamps is another shader)
+    const seen = up.map(x => x.visible), cull = o.frustumCulled, sh = R.shadowMap.needsUpdate; if (own) gl.scene.add(o); up.forEach(x => { x.visible = true; }); gl.scene.traverse(x => { if (x.isLight) x.layers.enable(9); }); o.layers.enable(9); o.frustumCulled = false; gl.cam.layers.set(9); R.shadowMap.needsUpdate = false;
+    try { tiny(); } finally { gl.cam.layers.set(0); o.layers.disable(9); o.frustumCulled = cull; R.shadowMap.needsUpdate = sh; up.forEach((x, i) => { x.visible = seen[i]; }); if (own) gl.scene.remove(o); } return; }
+  if (wait) return later(80); q.list.clear(); const all = gl.built + askedFor; if (q.whole !== all) { q.whole = all; tiny(); } }
+function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R; keepPrograms(R.info.programs); if (!R.properties.get(gl.post).currentProgram) { R.setRenderTarget(null); R.compile(gl.postScene, gl.postCam); }
+  // the start screens lie over everything and are finished pictures themselves: what is behind them is got ready, not drawn (a project's card is)
+  if (!$('#startScreen').hidden && kind !== 'shotthumb') { R.setRenderTarget(null); askPrograms(true); return warmLater(); }
+  const rt = glRT(kind, rw, rh);
+  R.setRenderTarget(rt); askPrograms(); R.render(gl.scene, gl.cam);
   if (gl.cw < ow || gl.ch < oh) { gl.cw = Math.max(gl.cw, ow); gl.ch = Math.max(gl.ch, oh); R.setSize(gl.cw, gl.ch, false); }
   R.setRenderTarget(null); R.setViewport(0, 0, ow, oh);
   const U = gl.post.uniforms; U.tCol.value = rt.texture; U.tDep.value = rt.depthTexture; for (const k in u) { if (U[k].value && U[k].value.set) U[k].value.set(...u[k]); else U[k].value = u[k]; }
   R.render(gl.postScene, gl.postCam);
 }
-function sunDisc(L, P, ex) { const on = !!(L.sunDir && L.env.sun > 0); gl.sunSpr.visible = on; if (!on) return;
-  gl.sunSpr.position.set(P.x + L.sunDir.x * 230, P.y + L.sunDir.y * 230, P.z + L.sunDir.z * 230); gl.sunSpr.scale.set(26, 26, 1);
-  gl.sunSpr.material.color.setRGB(...L.sunCol.map(c => c * 6 / ex)); }
+// the sky over the scene: its picture, the sun in it, and what shiny things mirror of it
+function skySet(L, P, c, lum) { const on = !!(L.sunDir && L.env.sun > 0), m = gl.sky.material; envSky(L); domeSun(on ? L.sunDir : null, on ? L.sunCol.map(v => Math.max(0, v) * L.env.sun) : [0, 0, 0]);
+  gl.sky.position.set(P.x, 0, P.z); const k = m.map ? m.userData.k : 1; m.color.setRGB(...c.map(v => v * lum * k)); try { propEnvSet(L); } catch (e) { console.warn('mirror', e); } }
+// how bright the sky itself looks (cd/m²)
+const domeL = e => e.dome ?? e.sky / Math.PI;
 // a shot through the lens (monitor, corner monitor, cards, board)
 function glShot(ctx, W, H, s, opt) {
   const o = optics(s), V = monitorView(s, W, H), L = glSync(s, false), X = L.X, ex = 0.18 * X.nd / X.Lmg, dpr = ctx.getTransform().a || 1;
   const ow = Math.round(W * dpr), oh = Math.round(H * dpr), hw = o.iw / 2, hh = o.ih / 2;
   let tx = o.tanH, ty = o.tanV;
   if (Math.abs(o.k) > 1e-4) { const cov = (x, y) => { const r = Math.hypot(x, y), t = Math.tan(o.inv(r)); return [x / r * t, y / r * t]; }, c1 = cov(hw, hh); tx = Math.max(c1[0], cov(hw, 1e-6)[0]) * 1.01; ty = Math.max(c1[1], cov(1e-6, hh)[1]) * 1.01; }
-  const rm = roomInfo(), inside = rm && inRoom(s.cam, rm);
-  gl.walls.forEach(w => { w.mesh.scale.y = w.b.hy * 2; w.mesh.position.y = w.b.cy; }); ceilingShown(!!inside); freeCut(null);
+  const rm = roomInfo(), off = wildWalls(s.cam, rm);
+  showCuts(off, wildFree(s), false); ceilingShown(!!rm && s.cam.y < rm.h); stageOut(null);
   gl.parts.heat.visible = false; gl.parts.ghost.visible = false; gl.parts.grid.visible = false; gl.work.intensity = 0; emitScale(8, ex);
-  sunDisc(L, s.cam, ex); gl.sky.position.set(s.cam.x, 0, s.cam.z); gl.sky.material.color.setRGB(...L.envCol.map(c => c * L.env.sky / Math.PI));
-  const sc = Math.min(1.6, Math.max(1, 1.5 / dpr)), near = 0.05, far = 300;
+  skySet(L, s.cam, L.envCol, domeL(L.env));
+  const live = opt.slot === 'mon' || opt.slot === 'pip', sc = live ? paceK(Math.min(1.6, Math.max(1, 1.5 / dpr)), dpr) : Math.min(1.6, Math.max(1, 1.5 / dpr)), near = 0.05, far = 300;
   glCamera(V, tx, ty, near, far);
   const kt = KIT(), sq = state.squeeze || 1, rc = o.k < 0 ? Math.min(3, Math.sqrt(-1 / (3 * o.k)) * 0.97) : 3;
-  glDraw('shot' + (opt.slot || ''), Math.round(ow * sc * tx / o.tanH), Math.round(oh * sc * ty / o.tanV), ow, oh, {
+  glDraw('shot' + (opt.slot || '') + (live && PACE.rough ? '~' : ''), Math.round(ow * sc * tx / o.tanH), Math.round(oh * sc * ty / o.tanV), ow, oh, {
     renTan: [tx, ty], area: [o.iw, o.ih], v: o.v, tD: Math.hypot(o.iw, o.ih) / 2 / o.v, k: o.k, rc, distort: Math.abs(o.k) > 1e-4 ? 1 : 0, expo: ex, fc: opt.fc ? 1 : 0,
     nearZ: near, farZ: far, blur: opt.blur ? 1 : 0, fmm: o.f, Nst: o.N, smm: o.smm, pxmm: oh / o.ih, maxR: oh / 22, vig: 0, circR: (kt.circle || 1e4) / 2, sq,
     circOn: kt.circle && Math.hypot(o.iw / sq, o.ih) > kt.circle ? 1 : 0 });
-  ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H);
+  ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H); if (live) paceEnd();
   return V;
 }
+// In the 3D view a room, or a closed set of one's own, stands in a dark stage: no sky and no street round it, only a dark floor and a lit panel behind each window, the way a set is built.
+// (The picture itself still sees the real sky and ground outside.) Colours are given as they should look, so they are divided by the exposure.
+function stageOut(rm, L, ex) {
+  const shut = !rm && !!L && !!L.ins && L.ins.shut, bare = !rm && !shut && !!L && !backdropOn() && !(L.env.sky > 0), dark = !!rm || bare || shut; // bare: a studio or a stage with nothing round it and no sky light keeps its own floor
+  if (gl.sky) gl.sky.visible = !dark && !gl.noSky; if (gl.back) gl.back.visible = !shut; if (gl.gp) gl.gp.visible = rm ? false : shut || gl.gp.userData.on !== false; if (gl.stage) gl.stage.visible = dark; if (!dark) return;
+  if (!gl.stage) { const S = gl.stage = new THREE.Group(), col = (g, f) => { const p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) c.push(...f(p.getX(i), p.getY(i), p.getZ(i))); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; };
+    const near = [0.026, 0.0275, 0.031], far = [0.0085, 0.009, 0.0102], mix = t => near.map((v, i) => v + (far[i] - v) * t), mat = o => { const m = new THREE.MeshBasicMaterial({ vertexColors: true, ...o }); m.userData.shared = true; return m; };
+    const dome = new THREE.Mesh(col(new THREE.SphereGeometry(180, 32, 24), (x, y) => mix(1 - 0.55 * Math.pow(clamp(y / 180, 0, 1), 0.7))), mat({ side: THREE.BackSide, depthWrite: false })); dome.frustumCulled = false; dome.renderOrder = -1;
+    const fl = new THREE.Mesh(col(new THREE.CircleGeometry(1, 72, 0, Math.PI * 2), () => [1, 1, 1]), mat({})); fl.geometry.dispose(); fl.geometry = col(new THREE.RingGeometry(0.001, 60, 64, 24), (x, y) => mix(clamp(Math.hypot(x, y) / 26, 0, 1))); fl.rotation.x = -Math.PI / 2; fl.position.y = -0.06;
+    S.userData = { dome, fl, win: new THREE.Group(), key: '' }; S.add(dome, fl, S.userData.win); gl.root.add(S); }
+  const U = gl.stage.userData; U.dome.material.color.setScalar(1 / ex); U.fl.material.color.setScalar(1 / ex); U.fl.visible = U.win.visible = !!rm || shut; if (!rm && !shut) return; const F = L.F; U.fl.position.set(rm ? 0 : F.x0 + F.W / 2, -0.06, rm ? 0 : F.z0 + F.D / 2);
+  const ws = rm ? roomWindows(rm) : F.holes.filter(h => h.inn && h.see > 0), key = rm ? JSON.stringify([rm.side, ws]) : 'own' + F.v; if (U.key !== key) { U.key = key; clearGroup(U.win); const t = 0.12 + 0.02, put = (w, h, x, y, z, yaw) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.3, h + 0.3), new THREE.MeshBasicMaterial()); p.position.set(x, y, z); p.rotation.y = yaw; U.win.add(p); };
+    if (rm) ws.forEach(w => { const at = [[w.u, rm.z1 + t, Math.PI], [w.u, rm.z0 - t, 0], [rm.x1 + t, w.u, -Math.PI / 2], [rm.x0 - t, w.u, Math.PI / 2]][w.i]; put(w.half * 2, w.y1 - w.y0, at[0], (w.y0 + w.y1) / 2, at[1], at[2]); });
+    else ws.forEach(h => { const d = -h.inn * (h.t / 2 + 0.05); put(h.q.w, h.q.h, h.m.x + h.f.x * d, h.m.y, h.m.z + h.f.z * d, ((h.p.yaw || 0) + (h.inn < 0 ? 180 : 0)) * DEG); }); }
+  const k = Math.max(domeL(L.env), 0.03 / ex), c = L.env.sky ? L.envCol : [0.5, 0.6, 0.8]; U.win.children.forEach(m => m.material.color.setRGB(...c.map(v => v * k))); }
 // the 3D set view: same lights and exposure as the shot, plus a dim work light so unlit corners stay readable
 function glWorld(ctx, W, H, s, V) {
   const L = glSync(s, true), X = L.X, ex = 0.18 * X.nd / X.Lmg, dpr = ctx.getTransform().a || 1, ow = Math.round(W * dpr), oh = Math.round(H * dpr), rm = roomInfo();
-  gl.walls.forEach(w => { const cut = rm && [V.P.z > rm.z1, V.P.z < rm.z0, V.P.x > rm.x1, V.P.x < rm.x0][w.b.wi]; w.mesh.scale.y = cut ? 0.12 : w.b.hy * 2; w.mesh.position.y = cut ? 0.06 : w.b.cy; });
-  ceilingShown(false); freeCut(V);
+  cutView(V); gl.mats.cut.color.setScalar(0.09 / ex); ceilingShown(false);
   gl.work.intensity = 0.05 * Math.PI / (0.4 * ex); emitScale(8, ex);
-  const skyL = Math.max(L.env.sky / Math.PI, 0.03 / ex); sunDisc(L, V.P, ex); gl.sky.position.set(V.P.x, 0, V.P.z); gl.sky.material.color.setRGB(...(L.env.sky ? L.envCol : [0.5, 0.6, 0.8]).map(c => c * skyL));
+  skySet(L, V.P, L.env.sky ? L.envCol : [0.5, 0.6, 0.8], Math.max(domeL(L.env), 0.03 / ex)); stageOut(rm, L, ex); if (L.ins && L.ins.shut) skyGL(L, 0.01 * Math.PI / (0.4 * ex));
   // floor illuminance heat map
   if (showHeat) { const cells = floorCells(L, s), key = cellCache.key;
     if (gl.keys.heat !== key) { gl.keys.heat = key; clearGroup(gl.parts.heat); const p = [], c = [], col = new THREE.Color();
@@ -2598,27 +2858,31 @@ function glWorld(ctx, W, H, s, V) {
       const mesh = new THREE.Mesh(gg, gl.mats.heat); mesh.material.side = THREE.DoubleSide; gl.parts.heat.add(mesh); }
     gl.mats.heat.color.setScalar(1.3 / ex); }
   gl.parts.heat.visible = showHeat;
-  const gk = placing ? JSON.stringify([placing.o, !!placing.why]) : '';
-  if (gl.keys.ghost !== gk) { gl.keys.ghost = gk; clearGroup(gl.parts.ghost); if (placing) glMeshes(propFaces(placing.o), false).forEach(m => { m.material = placing.why ? gl.mats.ghostBad : gl.mats.ghostOk; m.castShadow = m.receiveShadow = false; gl.parts.ghost.add(m); }); }
-  gridInfo = glGrid(V, ex);
-  gl.parts.ghost.visible = !!placing; gl.mats.ghostOk.color.setRGB(0.15 / ex, 0.75 / ex, 0.45 / ex); gl.mats.ghostBad.color.setRGB(0.9 / ex, 0.2 / ex, 0.15 / ex);
-  const near = 0.05, far = 400, tx = W / 2 / V.fp, ty = H / 2 / V.fp, sc = Math.min(1.5, Math.max(1, 1.5 / dpr));
-  glCamera(V, tx, ty, near, far);
-  glDraw('world', Math.round(ow * sc), Math.round(oh * sc), ow, oh, { renTan: [tx, ty], area: [2 * tx, 2 * ty], v: 1, tD: 1, k: 0, rc: 3, distort: 0, expo: ex, fc: 0, nearZ: near, farZ: far, blur: 0, fmm: 50, Nst: 2, smm: 1000, pxmm: 1, maxR: 0, vig: 0.28, circR: 1e4, sq: 1, circOn: 0 });
-  ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H);
+  gridInfo = glGrid(V, ex, !!rm || !!(L.ins && L.ins.shut));
+  ghostGL(); gl.mats.ghostBad.color.setRGB(0.9 / ex, 0.2 / ex, 0.15 / ex);
+  const near = 0.05, far = 400, tx = W / 2 / V.fp, ty = H / 2 / V.fp, sc = paceK(Math.min(1.5, Math.max(1, 1.5 / dpr)), dpr);
+  glCamera(V, tx, ty, near, far, (H / 2 - V.cy) / V.fp);
+  glDraw(PACE.rough ? 'world~' : 'world', Math.round(ow * sc), Math.round(oh * sc), ow, oh, { renTan: [tx, ty], area: [2 * tx, 2 * ty], v: 1, tD: 1, k: 0, rc: 3, distort: 0, expo: ex, fc: 0, nearZ: near, farZ: far, blur: 0, fmm: 50, Nst: 2, smm: 1000, pxmm: 1, maxR: 0, vig: 0.28, circR: 1e4, sq: 1, circOn: 0 });
+  ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H); paceEnd();
 }
 // guides drawn over a GL shot: subject tags, lens chart, thirds, camera move
+// a person's name tag over the head, in the colour of their joints
+const tagPics = new Map();
+function tagPic(k, text, fs, q) { const key = [k, text, fs.toFixed(1), q, CAST_COL[k]].join('|'); let t = tagPics.get(key); if (t) return t;
+  const cv = document.createElement('canvas'), x = cv.getContext('2d'), font = `600 ${fs}px "Pretendard Variable", sans-serif`, h = fs + 6; x.font = font; const w = Math.max(h, x.measureText(text).width + fs * 0.9);
+  cv.width = Math.ceil(w * q); cv.height = Math.ceil(h * q); x.scale(q, q); x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = CAST_COL[k]; x.beginPath(); x.roundRect ? x.roundRect(0, 0, w, h, 3) : x.rect(0, 0, w, h); x.fill(); x.fillStyle = '#fff'; x.fillText(text, w / 2, h / 2 + 0.5);
+  t = { cv, w, h }; if (document.fonts && document.fonts.status === 'loaded') { if (tagPics.size > 60) tagPics.clear(); tagPics.set(key, t); } return t; }
+function nameTag(ctx, k, text, p, W) { const t = tagPic(k, text, clamp(W / 44, 9, 12), Math.min(4, ctx.getTransform().a || 1)); ctx.drawImage(t.cv, clamp(p.x, t.w / 2 + 2, W - t.w / 2 - 2) - t.w / 2, Math.max(t.h / 2 + 2, p.y - t.h / 2) - t.h / 2, t.w, t.h); }
 function shotOverlay(ctx, W, H, s, V, opt) {
   const o = V.o, toC = p => { const d = sub3(p, V.P); return { x: dot(d, V.r), y: dot(d, V.u), z: dot(d, V.f) }; }, scr = V.proj || (q => ({ x: W / 2 + q.x / q.z * V.fp, y: H / 2 - q.y / q.z * V.fp }));
-  if (opt.labels !== false) { const fs = Math.max(9, Math.min(13, W / 48)); ctx.font = `600 ${fs}px "Pretendard Variable", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-    subjKeys(s).forEach(k => { const sb = s[k]; const q = toC({ x: sb.x, y: skeleton(k, sb).top + 0.2, z: sb.z }); if (q.z < 0.2) return; const p = scr(q); if (p.y < fs || p.y > H || p.x < 0 || p.x > W) return;
-      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(p.x - fs * .6, p.y - fs * 1.15, fs * 1.2, fs * 1.15); ctx.fillStyle = '#16202B'; ctx.fillText(k, p.x, p.y - 1); }); }
-  // AF frame: corner brackets around the target's face (red when the lens can't focus that close)
+  // who is who, when more than one person is in the shot
+  if (opt.labels !== false && subjKeys(s).length > 1) subjKeys(s).forEach(k => { const sb = s[k], q = toC({ x: sb.x, y: skeleton(k, sb).top + 0.06, z: sb.z }); if (q.z < 0.2) return; const p = scr(q); if (p.y > 0 && p.y < H && p.x > 0 && p.x < W) nameTag(ctx, k, k, p, W); });
+  // AF frame: corner brackets around the target's face (in the warning colour when the lens can't focus that close)
   if (opt.af && s.focus !== 'M') { const k = afKey(s), sb = s[k], sk = skeleton(k, sb), q = toC({ x: sb.x, y: sk.eye, z: sb.z });
     if (q.z > 0.15) { const c = scr(q), r = clamp(sk.headR * 1.6 * V.fp / q.z, 10, H * 0.35), L = r * 0.45;
-      ctx.save(); ctx.strokeStyle = o.tooClose ? '#F05A4A' : '#4BE08A'; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.save(); ctx.strokeStyle = o.tooClose ? C.warn : C.accent; ctx.lineWidth = 1.5; ctx.beginPath();
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = c.x + sx * r, y = c.y + sy * r; ctx.moveTo(x, y - sy * L); ctx.lineTo(x, y); ctx.lineTo(x - sx * L, y); }
-      ctx.stroke(); ctx.font = '600 10px "Pretendard Variable", sans-serif'; ctx.fillStyle = ctx.strokeStyle; ctx.textAlign = 'left'; const below = c.y + r + 16 < H - 26; ctx.textBaseline = below ? 'top' : 'bottom'; ctx.fillText(`AF ${k}`, c.x - r, below ? c.y + r + 3 : Math.max(28, c.y - r - 3)); ctx.restore(); } } // under the box, clear of the top readout; above it only near the bottom
+      ctx.stroke(); if (!isPro()) { ctx.restore(); } else { ctx.font = '600 12px "Archivo Narrow", "Pretendard Variable", sans-serif'; ctx.fillStyle = ctx.strokeStyle; ctx.textAlign = 'left'; const below = c.y + r + 16 < H - 26; ctx.textBaseline = below ? 'top' : 'bottom'; ctx.fillText(`AF ${k}`, c.x - r, below ? c.y + r + 3 : Math.max(28, c.y - r - 3)); ctx.restore(); } } } // under the box, clear of the top readout; above it only near the bottom
   if (opt.lensGrid) { const tH = o.tanH * 1.1, tV = o.tanV * 1.1, pr = q => V.proj ? V.proj(q) : { x: W / 2 + q.x * V.fp, y: H / 2 - q.y * V.fp };
     ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.beginPath();
     const line = fn => { for (let i = 0; i <= 32; i++) { const [a, b] = fn(i / 16 - 1), p = pr({ x: a, y: b, z: 1 }); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); } };
@@ -2637,8 +2901,8 @@ let gltfLib = null;
 /* ---------- scenery made in Blender (assets/blender/build_sky.py, build_ground.py, build_scenery.py, build_facade.py): sky domes,
    ground and floor textures, trees / pines / peaks / hills, building facades. Loaded once, after the app is up; until they arrive —
    or if they cannot load, or with ?env=0 — the original procedural set is drawn exactly as before. ---------- */
-const ENV_ON = !/[?&]env=0\b/.test(location.search), ENV_V = '?v=3';
-let envA = null; // { sky: {name: {tex, scale, sunU}}, ground: {name: {map, nrm, m}}, scen: {name: [{geo, mat}]}, facade: [{map, rm}] }
+const ENV_ON = !/[?&]env=0\b/.test(location.search), ENV_V = '?v=4';
+let envA = null; // { sky: {name: {tex, scale, el}}, ground: {name: {map, nrm, m}}, scen: {name: [{geo, mat, leaf}]}, facade: [{map, rm}] }
 function envLoad() {
   if (!ENV_ON || envA || envLoad.busy || !gl) return; envLoad.busy = true;
   const TL = new THREE.TextureLoader(), tex = (f, srgb, rep = true) => new Promise((res, rej) => TL.load('env/' + f + ENV_V, t => {
@@ -2646,58 +2910,64 @@ function envLoad() {
     t.anisotropy = Math.min(8, gl.R.capabilities.getMaxAnisotropy()); t._keep = true; res(t); }, undefined, rej));
   const J = f => fetch('env/' + f + ENV_V).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   Promise.all([J('sky.json'), J('ground.json'), gltfLoadLib()]).then(async ([skyM, gM, L]) => {
-    const sky = {}; await Promise.all(Object.entries(skyM).map(async ([k, v]) => { const t = await tex(`sky_${k}.jpg`, true); t.wrapT = THREE.ClampToEdgeWrapping; sky[k] = { tex: t, scale: v.scale, sunU: v.sunU }; }));
-    const ground = {}; await Promise.all(Object.entries(gM).map(async ([k, v]) => { ground[k] = { map: await tex(k + '.jpg', true), nrm: await tex(k + '_n.jpg', false), m: v.metres }; }));
+    // a sky or a ground is fetched the first time a scene shows it: together they are most of the pack, and one scene shows one or two
+    const sky = {}, ground = {};
+    for (const [k, v] of Object.entries(skyM)) { const P = sky[k] = { tex: null, scale: v.scale, el: v.el, get: async () => { const t = await tex(`sky_${k}.jpg`, true); t.wrapT = THREE.ClampToEdgeWrapping; P.tex = t; } }; }
+    for (const [k, v] of Object.entries(gM)) { const P = ground[k] = { map: null, nrm: null, m: v.metres, get: async () => { [P.map, P.nrm] = await Promise.all([tex(k + '.jpg', true), tex(k + '_n.jpg', false)]); } }; }
+    await Promise.all([sky[envSkyK], ground[ENV_GROUND[bgOf()] || 'floor_concrete'], roomInfo() && ground.floor_oak].filter(Boolean).map(P => P.get().then(() => { P.ready = true; }).catch(() => {}))); // what the open scene shows comes with the rest
     const facade = await Promise.all(['brick', 'plaster', 'office', 'glass'].map(async k => ({ map: await tex(`facade_${k}.jpg`, true), rm: await tex(`facade_${k}_r.jpg`, false) })));
     const glb = await new L.GLTFLoader().loadAsync('env/scenery.glb' + ENV_V), scen = {};
     glb.scene.traverse(o => { if (!o.isMesh) return; let top = o; while (top.parent && top.parent !== glb.scene) top = top.parent;
       const key = (top.name.match(/^(tree|pine|peak|hill)_\d/) || [])[0]; if (!key) return; o.updateWorldMatrix(true, false);
-      const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g.userData.shared = true; const m = o.material; m.userData.shared = true;
-      if (m.map) { m.alphaTest = 0.28; m.transparent = false; m.side = THREE.DoubleSide; m.map._keep = true; } // low cut-off: far trees keep their leaves as the mipmaps thin the alpha
+      const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g.userData.shared = true; const m = o.material, leaf = !!m.map; m.userData.shared = true;
+      if (leaf) { m.alphaTest = 0.28; m.transparent = false; m.depthWrite = true; /* the file calls the leaves see-through, and a house behind them was painted over the crown */ m.side = THREE.DoubleSide; m.map._keep = true; m.map.wrapS = m.map.wrapT = THREE.ClampToEdgeWrapping; /* else the stems at the foot of the picture show as crumbs along the top of every card */ }
+      else if (m.side === THREE.DoubleSide) { m.map = plainPic(); m.alphaTest = 0.28; } // trunks, like their leaves // low cut-off: far trees keep their leaves as the mipmaps thin the alpha
       // scenery right in front of a viewpoint (the 3-D view orbiting through a tree line) is skipped instead of filling the screen
-      m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'void main() {\n  if (length(vViewPosition) < 2.5) discard;'); };
+      m.onBeforeCompile = sh => { skyShade(sh, m); sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'void main() {\n  if (length(vViewPosition) < 2.5) discard;'); };
       if (g.attributes.color) m.vertexColors = true; m.roughness = 0.9; m.metalness = 0;
-      (scen[key] = scen[key] || []).push({ geo: g, mat: m }); });
-    envA = { sky, ground, facade, scen }; gl.keys.stat = null; renderAll();
+      (scen[key] = scen[key] || []).push({ geo: g, mat: m, leaf }); });
+    envA = { sky, ground, facade, scen }; renderLate(true);
   }).catch(e => { console.warn('scenery assets', e); envA = null; }).finally(() => { envLoad.busy = false; });
 }
-// sky: the picture for this sun height (or the overcast / twilight / night one), turned so its sun sits where the app's sun is
-function envSky(L) {
-  if (!envA || !gl.sky) return; let k;
-  if (L.sunDir && L.env.sun > 0) { const el = Math.asin(clamp(L.sunDir.y, -1, 1)) / DEG; k = Object.keys(ENV_SKY).reduce((a, b) => Math.abs(ENV_SKY[b] - el) < Math.abs(ENV_SKY[a] - el) ? b : a); }
-  else k = L.env.sky >= 1000 ? 'overcast' : L.env.sky > 20 ? 'e-4' : 'night';
-  const S = envA.sky[k]; if (!S) return; const m = gl.sky.material;
-  if (m.map !== S.tex) { m.map = S.tex; m.vertexColors = false; m.needsUpdate = true; }
-  const d = L.sunDir || { x: 0, z: 1 }, phi = Math.atan2(d.z, -d.x); S.tex.offset.x = S.sunU - phi / (2 * Math.PI);
-  m.userData.k = S.scale; }
-// the dome's colour is set by the renderer each frame from the sky luminance; the picture's own scale rides along
-function envSkyHook() { const m = gl.sky.material, c = m.color; if (c._envHook) return; c._envHook = true;
-  c.setRGB = function (r, g, b) { const k = (envA && m.map && m.userData.k) || 1; return THREE.Color.prototype.setRGB.call(this, r * k, g * k, b * k); }; }
-{ const sd0 = sunDisc; sunDisc = function (L, P, ex) { if (gl && envA) { envSkyHook(); envSky(L); } return sd0.apply(this, arguments); }; }
-// ground and floor: Blender-baked textures; the ground picks its surface from the backdrop
-{ const bs0 = glBuildStatic; glBuildStatic = function () { const r = bs0.apply(this, arguments); if (!envA) { envLoad(); return r; }
-    const G = envA.ground[ENV_GROUND[bgOf()] || 'ground_paving'];
-    if (gl.gp && G) { const m = gl.gp.material; m.map = G.map; m.normalMap = G.nrm; m.normalScale = new THREE.Vector2(0.6, 0.6); const n = 160 / G.m; G.map.repeat.set(n, n); G.nrm.repeat.set(n, n); m.roughness = bgOf() === 'city' ? 0.85 : 0.95; m.needsUpdate = true; }
-    const F = envA.ground.floor_oak, rm = roomInfo();
-    if (F && rm) gl.parts.stat.children.forEach(o => { if (o.material && o.material.map === gl.wood) { o.material.map = F.map; o.material.normalMap = F.nrm; o.material.normalScale = new THREE.Vector2(0.35, 0.35); const n = rm.side / F.m; F.map.repeat.set(n, n); F.nrm.repeat.set(n, n); o.material.needsUpdate = true; } });
-    return r; }; }
+let envSkyK = 'overcast';
+// a piece of the pack that is not here yet is sent for; the scene is drawn again when it arrives
+function envNeed(P) { if (!P || P.ready) return P || null; if (!P.busy && !(P.t && Date.now() - P.t < 8000)) { P.busy = true;
+  P.get().then(() => { P.ready = true; renderLate(P.m); }).catch(() => { P.t = Date.now(); }).finally(() => { P.busy = false; }); } return null; }
+const envGround = k => envA ? envNeed(envA.ground[k]) : null;
+// sky: the picture for the sun's height and the weather, turned and stretched so that its sun stands where the app's is
+function envSky(L) { const v = L.env, up = L.sunDir && v.sun > 0, el = up ? Math.asin(clamp(L.sunDir.y, -1, 1)) / DEG : v.el; let k;
+  if (up) k = ENV_SKY[v.wx === 'partly' ? 'partly' : 'clear'].filter(q => q[1] <= el).pop()[0];
+  else { const tw = el === undefined ? v.sky > 20 : el > -8; // twilight: by the sun's height, or by its brightness for the fixed skies that have no sun
+    k = v.sky >= 1000 || tw && v.wx === 'overcast' ? 'overcast' : tw ? v.wx === 'partly' ? 'e-4c' : 'e-4' : 'night'; }
+  envSkyK = k; const S = envA && gl.sky && envNeed(envA.sky[k]); if (!S) return; const m = gl.sky.material;
+  if (m.map !== S.tex) { m.map = S.tex; m.vertexColors = false; m.needsUpdate = true; } m.userData.k = S.scale;
+  const d = L.sunDir || (v.az === undefined ? { x: 0.4, z: -1 } : dirFrom(v.az, 0)); S.tex.offset.x = 0.5 - Math.atan2(d.z, -d.x) / (2 * Math.PI); // after sunset the glow stands where the sun went down; a sky without a sun has it behind the first camera
+  domeAt(up ? el : 45, up ? clamp(S.el, 0.45 * el, 3 * el) : 45); }
+// the panes of a facade seen lit from inside: its smooth pixels (glass), brighter toward the ceiling lamp, cut out of the rest
+function glassTex(k) { const F = envA.facade[k]; if (F.lit) return F.lit; const im = F.rm.image, c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, 128, 128);
+  const D = x.getImageData(0, 0, 128, 128), p = D.data; for (let i = 0; i < p.length; i += 4) { const y = (i >> 2) >> 7, on = p[i + 1] < 45, b = 255 - Math.min(130, y * 1.35); p[i] = p[i + 1] = p[i + 2] = b; p[i + 3] = on ? 255 : 0; }
+  x.putImageData(D, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t._keep = true; return F.lit = t; }
 // the backdrop itself: Blender trees, pines, peaks and hills (instanced, one draw per piece of each kind) and facade-textured buildings
 { const bd0 = glBackdrop; glBackdrop = function (g) { if (!envA) return bd0.apply(this, arguments);
     const items = backdropItems(bgOf()), byKind = {}, rnd = hashRnd('env-' + bgOf());
-    const roofM = new THREE.MeshStandardMaterial({ roughness: 0.9 }); roofM.color.setRGB(0.18, 0.18, 0.19);
+    const dot = plainPic(), roofM = new THREE.MeshStandardMaterial({ map: dot, roughnessMap: dot, metalnessMap: dot, roughness: 0.9 }); roofM.color.setRGB(0.18, 0.18, 0.19);
     const facM = envA.facade.map(F => new THREE.MeshStandardMaterial({ map: F.map, roughnessMap: F.rm, metalnessMap: F.rm, roughness: 1, metalness: 1 }));
-    const tintK = [[1, 1, 1], [1, 0.96, 0.9], [1, 1, 1], [0.95, 0.98, 1]];
+    // after dark some rooms are lit: one card per lit bay, cut out by the glass of its own facade (shown by glSync at night and in the blue hour)
+    const lr = hashRnd('lit-' + bgOf()), bays = facM.map(() => ({ p: [], u: [], c: [] })), tone = [[1, 0.94, 0.86], [1, 0.8, 0.6], [1, 1.08, 1.2]];
+    const litBays = (it, k) => { const c = Math.cos(it.yaw), sn = Math.sin(it.yaw), W = it.w / 2 + 0.03, D = it.d / 2 + 0.03, rows = Math.max(1, Math.round(it.h / 3)), at = (x, z) => [it.x + x * c + z * sn, it.z - x * sn + z * c];
+      for (const [wide, P] of [[it.w, t => at(it.w * (0.5 - t), -D)], [it.d, t => at(W, it.d * (0.5 - t))], [it.d, t => at(-W, it.d * (t - 0.5))]]) { const n = Math.max(1, Math.round(wide / 3));
+        for (let i = 0; i < n; i++) for (let j = 0; j < rows; j++) { if (lr() > (j ? 0.3 : 0.45)) continue; const a = P(i / n), b = P((i + 1) / n), y0 = j * it.h / rows, y1 = y0 + it.h / rows, v = 0.35 + lr() * 0.9, T = tone[lr() * 3 | 0], q = bays[k];
+          for (const [s, y, U, V] of [[a, y0, 0, 0], [b, y0, 1, 0], [b, y1, 1, 1], [a, y0, 0, 0], [b, y1, 1, 1], [a, y1, 0, 1]]) { q.p.push(s[0], y, s[1]); q.u.push(U, V); q.c.push(T[0] * v, T[1] * v, T[2] * v); } } } };
     for (const it of items) {
       if (it.k === 'bldg') { const geo = new THREE.BoxGeometry(it.w, it.h, it.d), uv = geo.attributes.uv;
         for (let f = 0; f < 6; f++) { const wide = f < 2 ? it.d : it.w; for (let v = 0; v < 4; v++) { const i = f * 4 + v;
           if (f === 2 || f === 3) uv.setXY(i, 0.5, 0.5); else uv.setXY(i, uv.getX(i) * Math.max(1, Math.round(wide / 3)), uv.getY(i) * Math.max(1, Math.round(it.h / 3))); } }
         geo.clearGroups(); [0, 1, 2, 3, 4, 5].forEach(f => geo.addGroup(f * 6, 6, f === 2 || f === 3 ? 1 : 0));
-        const fm = facM[it.tint % facM.length]; const m = new THREE.Mesh(geo, [fm, roofM]); m.position.set(it.x, it.h / 2, it.z); m.rotation.y = it.yaw; m.receiveShadow = true; g.add(m); continue; }
-      if (it.k === 'land') { const G = envA.ground[bgOf() === 'sea' ? 'ground_sand' : 'ground_grass'], mat = new THREE.MeshStandardMaterial({ map: G.map, normalMap: G.nrm, roughness: 0.95 });
-        const d = new THREE.Mesh(new THREE.CircleGeometry(it.rad || 290, 64), mat); d.rotation.x = -Math.PI / 2; d.position.y = -0.002; d.receiveShadow = true; g.add(d); if (gl.gp) gl.gp.visible = false;
-        // the disc's UVs span 0..1 over its whole width: repeat so one tile covers its own metres
-        const n = 2 * (it.rad || 290) / G.m; G.map.repeat.set(n, n); G.nrm.repeat.set(n, n); continue; }
-      if (it.k === 'sea') { const d = new THREE.Mesh(new THREE.RingGeometry(it.r0, 290, 96), new THREE.MeshStandardMaterial({ roughness: 0.12, metalness: 0.0, color: new THREE.Color(0.04, 0.16, 0.24) })); d.rotation.x = -Math.PI / 2; d.position.y = 0.02; g.add(d); continue; }
+        const fm = facM[it.tint % facM.length]; const m = new THREE.Mesh(geo, [fm, roofM]); m.position.set(it.x, it.h / 2, it.z); m.rotation.y = it.yaw; m.receiveShadow = true; g.add(m); litBays(it, it.tint % facM.length); continue; }
+      if (it.k === 'land') { const sand = bgOf() === 'sea', G = envGround(sand ? 'ground_sand' : 'ground_grass'), mat = new THREE.MeshStandardMaterial({ roughness: 0.95 }); if (G) { mat.map = G.map; mat.normalMap = G.nrm; } else mat.color.setRGB(...(sand ? [0.55, 0.45, 0.3] : [0.1, 0.17, 0.06]));
+        const d = new THREE.Mesh(landGeo(), mat); d.rotation.x = -Math.PI / 2; d.position.y = roomInfo() ? -0.05 : -0.002; d.receiveShadow = true; g.add(d); if (gl.gp) gl.gp.visible = gl.gp.userData.on = false;
+        if (G) { const n = 160 / G.m; G.map.repeat.set(n, n); G.nrm.repeat.set(n, n); } continue; }
+      if (it.k === 'sea') { g.add(seaMesh(it.r0)); continue; }
       const kind = it.k === 'tree' ? 'tree' : it.k === 'pine' ? 'pine' : it.k === 'peak' ? 'peak' : it.k === 'hill' ? 'hill' : null; if (!kind) continue;
       const key = `${kind}_${(it.tint ?? 0) % 3}`; if (!envA.scen[key]) continue;
       let sx, sy, y = 0;
@@ -2707,6 +2977,8 @@ function envSkyHook() { const m = gl.sky.material, c = m.color; if (c._envHook) 
       else { sy = it.h; sx = it.rad; y = -0.3; }
       const M = new THREE.Matrix4().compose(new THREE.Vector3(it.x, y, it.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd() * Math.PI * 2), new THREE.Vector3(sx, sy, sx));
       (byKind[key] = byKind[key] || []).push(M); }
+    gl.litWin = new THREE.Group(); g.add(gl.litWin); bays.forEach((q, k) => { if (!q.p.length) return; const geo = new THREE.BufferGeometry();
+      for (const [n, a, w] of [['position', q.p, 3], ['uv', q.u, 2], ['color', q.c, 3]]) geo.setAttribute(n, new THREE.Float32BufferAttribute(a, w)); gl.litWin.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: glassTex(k), vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }))); });
     for (const [key, Ms] of Object.entries(byKind)) for (const part of envA.scen[key]) {
       const im = new THREE.InstancedMesh(part.geo, part.mat, Ms.length); Ms.forEach((M, i) => im.setMatrixAt(i, M)); im.instanceMatrix.needsUpdate = true;
       const near = key.startsWith('tree') && Ms.length <= 24; im.castShadow = near; /* street trees throw shadows; whole forests would double the work, so they don't */ im.receiveShadow = true; im.frustumCulled = false; g.add(im); }
@@ -2715,14 +2987,14 @@ function envSkyHook() { const m = gl.sky.material, c = m.color; if (c._envHook) 
    with bevelled edges, stuffed cushions and contact shading baked into the vertex colours. Each piece's file is fetched the first time a
    scene uses it; until it arrives — or if it cannot load, or with ?props=0 — the piece is drawn from its face list exactly as before.
    The catalogue thumbnails, the 2-D views and the lighting maths keep using the face lists and bounding boxes. ---------- */
-const PROPS_ON = !/[?&]props=0\b/.test(location.search), PROP_V = '?v=3';
- let propTexP = null, propDirtyRaf = 0; // shared detail textures; the models' UVs are in metres, so each texture repeats once per its own tile size
+const PROPS_ON = !/[?&]props=0\b/.test(location.search), PROP_V = '?v=4';
+ let propTexP = null; // shared detail textures; the models' UVs are in metres, so each texture repeats once per its own tile size
 function propTexLoad() {
   if (propTexP) return propTexP; const TL = new THREE.TextureLoader();
   const t = (f, srgb, tile) => new Promise((res, rej) => TL.load('props/' + f + '.jpg' + PROP_V, x => { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(1 / tile, 1 / tile);
     if ('colorSpace' in x) x.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; else x.encoding = srgb ? THREE.sRGBEncoding : THREE.LinearEncoding;
     x.anisotropy = Math.min(8, gl.R.capabilities.getMaxAnisotropy()); x._keep = true; res(x); }, undefined, rej));
-  return propTexP = Promise.all([t('tex_wood', true, 0.5), t('tex_wood_n', false, 0.5), t('tex_fabric', true, 0.1), t('tex_fabric_n', false, 0.1), t('tex_brush_n', false, 0.5)])
+  return propTexP = Promise.all([t('tex_wood', true, 1), t('tex_wood_n', false, 1), t('tex_fabric', true, 0.1), t('tex_fabric_n', false, 0.1), t('tex_brush_n', false, 0.5)])
     .then(([w, wn, f, fn, bn]) => ({ w, wn, f, fn, bn })); }
 // materials by role (the Blender material name's prefix): wood and fabric get their grain / weave, metals a brushed finish and the sky's reflection
 function propMat(m, T) {
@@ -2730,60 +3002,113 @@ function propMat(m, T) {
   if (role === 'wood') { m.map = T.w; m.normalMap = T.wn; m.normalScale = new THREE.Vector2(0.5, 0.5); m.color.multiplyScalar(1.22); }
   else if (role === 'fab') { m.map = T.f; m.normalMap = T.fn; m.normalScale = new THREE.Vector2(0.9, 0.9); m.color.multiplyScalar(1.12); }
   else if (role === 'metal') { m.normalMap = T.bn; m.normalScale = new THREE.Vector2(0.25, 0.25); }
-  if (m.metalness >= 0.6) propMetal.add(m);
+  if (m.metalness < 0.6 && m.roughness <= 0.3 && !m.roughnessMap) m.userData.gloss = true; if (m.metalness >= 0.6 || m.userData.gloss) propMetal.add(m);
   if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0) m.toneMapped = true;
   m.needsUpdate = true; return m; }
-function propDirty() { if (propDirtyRaf) return; propDirtyRaf = requestAnimationFrame(() => { propDirtyRaf = 0; if (gl) gl.keys.stat = null; renderAll(); }); }
+function propDirty() { renderLate(true); }
+function thumbNew() { thumbN++; thumbShared(); thumbAsk(); } // the shots' own pictures show it too
+// something the picture waits for is here (a model, a finish, a sky, the scenery): whatever comes within a moment of it is drawn together, so a slow phone does not draw the scene once for every file
+let lateT = 0, lateAt = 0, lateMs = 0, lateSet = false;
+function renderLate(set) { lateSet = lateSet || !!set; if (lateT) return; lateT = setTimeout(() => { const t = performance.now(); lateT = 0; if (gl && lateSet) gl.keys.stat = null; if (lateSet) thumbNew(); lateSet = false; PACE.last = PACE.end = -1e9; renderAll(); lateAt = performance.now(); lateMs = lateAt - t; }, clamp(lateAt + Math.max(120, lateMs * 1.5) - performance.now(), 16, 1200)); }
+// the scene is mirrored for three's camera (see root.scale.x): scanned pieces with lettering on them are turned over once, or their signs would read backwards
+function geoFlip(g) { g.applyMatrix4(new THREE.Matrix4().makeScale(-1, 1, 1)); const x = g.index; if (x) for (let i = 0; i < x.count; i += 3) { const a = x.getX(i); x.setX(i, x.getX(i + 1)); x.setX(i + 1, a); } }
+// the newer models are stored small, in whole numbers: plain ones again before they are moved
+function geoPlain(g) { for (const k of ['position', 'normal']) { const a = g.attributes[k]; if (!a || a.array instanceof Float32Array) continue; const f = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { f[i * 3] = a.getX(i); f[i * 3 + 1] = a.getY(i); f[i * 3 + 2] = a.getZ(i); } g.setAttribute(k, new THREE.BufferAttribute(f, 3)); } return g; }
+// the files keep a fourth number with every colour that is always full: read as three, the models share their shaders with what the app draws itself
+function geoRGB(g) { const a = g.attributes.color; if (a && a.itemSize === 4) g.setAttribute('color', a.isInterleavedBufferAttribute ? new THREE.InterleavedBufferAttribute(a.data, 3, a.offset, a.normalized) : new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(a.array, 4), 3, 0, a.normalized)); return g; }
 function propLoad(type) {
   const S0 = propSrc[type]; if (S0 && !(S0.state === 'error' && S0.n < 3 && Date.now() - S0.t > 8000)) return; propSrc[type] = { state: 'loading', n: S0 ? S0.n : 0 };
   Promise.all([gltfLoadLib(), propTexLoad()]).then(async ([L, T]) => {
-    const glb = await new L.GLTFLoader().loadAsync('props/' + type + '.glb' + PROP_V), parts = [];
-    glb.scene.updateMatrixWorld(true);
-    glb.scene.traverse(o => { if (!o.isMesh) return; const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g.userData.shared = true;
-      [].concat(o.material).forEach(m => propMat(m, T)); parts.push({ geo: g, mat: o.material, emit: /^emit|^glass_(head|lamp)/.test(o.material.name || '') }); });
-    if (!parts.length) throw new Error('empty'); propSrc[type] = { state: 'ready', parts }; propDirty();
+    // a police car or a taxi is the car in another colour (PROPS.base, paint) with parts of its own
+    const d = PROPS[type], parts = [], files = await Promise.all([type, ...(d.base ? [d.base] : [])].map(f => new L.GLTFLoader().loadAsync('props/' + f + '.glb' + PROP_V)));
+    files.forEach((glb, i) => { glb.scene.updateMatrixWorld(true);
+      glb.scene.traverse(o => { if (!o.isMesh) return; const g = geoRGB(geoPlain(o.geometry.clone())); g.applyMatrix4(o.matrixWorld); if (PH_PROPS.includes(i ? d.base : type)) geoFlip(g); g.userData.shared = true; if (i && /^paint/.test(o.material.name)) o.material.color.setRGB(...d.paint); if (type === 'car' || d.base === 'car') { o.material.userData.car = /^(fab_|plast_(in|dash)$)/.test(o.material.name || '') ? 'in' : 'out'; o.material.shadowSide = THREE.DoubleSide; } // its sheet metal is one skin thick
+        propMat(o.material, T); parts.push({ geo: g, mat: o.material, emit: /^emit|^glass_(head|lamp)/.test(o.material.name || '') || o.material.transparent && o.material.opacity < 0.5 }); }); }); // what shines and clear glass throw no shadow
+    if (!parts.length) throw new Error('empty'); propSrc[type] = { state: 'ready', parts }; modelCame(type); propDirty();
   }).catch(e => { console.warn('set piece', type, e); const n = (propSrc[type].n || 0) + 1; propSrc[type] = { state: 'error', n, t: Date.now() }; });
 }
-// a placed piece → the model at its spot, turn and size; false = not available (yet), draw the face list instead
-function freeGL(o, g) {
-  const d = PROPS[o.type], dm = propDims(o), F = yawFrame({ x: o.x, y: 0, z: o.z }, o.yaw || 0), bm = d.free && !d.wall && bmatOf(o), key = d.wall ? 'w_' + (o.fin || 'white') : 'm_' + (o.mat || '');
-  gl.freeM = gl.freeM || {}; let mat = gl.freeM[key];
-  if (!mat) { mat = new THREE.MeshStandardMaterial({ roughness: d.wall ? 0.92 : o.mat === 'tile' ? 0.35 : 0.85 }); mat.userData.shared = true;
-    const T = bm && bm.tex && envA && envA.ground[bm.tex];
-    if (T) { const cl = t => { const c = t.clone(); c.repeat.set(1, 1); c.needsUpdate = true; c._keep = true; return c; }; mat.map = cl(T.map); mat.normalMap = cl(T.nrm); mat.normalScale = new THREE.Vector2(0.5, 0.5); mat.userData.tile = T.m; mat.color.setRGB(1, 1, 1); }
-    else mat.color.setRGB(...(d.wall ? (FINISH[o.fin] || FINISH.white).rgb : bm.rgb));
-    if (!bm || !bm.tex || T) gl.freeM[key] = mat; } // without its texture yet, built fresh next time (envA may still be loading)
-  const tile = mat.userData.tile || 1, pieces = o.type === 'wall' ? wallPieces(o) : [[-dm.w / 2, dm.w / 2, 0, dm.h]];
-  for (const [x0, x1, y0, y1] of pieces) { const w = x1 - x0, h = y1 - y0, geo = new THREE.BoxGeometry(w, h, dm.d), uv = geo.attributes.uv;
-    const sz = [[dm.d, h], [dm.d, h], [w, dm.d], [w, dm.d], [w, h], [w, h]]; for (let f = 0; f < 6; f++) for (let v = 0; v < 4; v++) { const i = f * 4 + v; uv.setXY(i, uv.getX(i) * sz[f][0] / tile, uv.getY(i) * sz[f][1] / tile); }
-    geo.translate(0, h / 2, 0); const m = new THREE.Mesh(geo, mat), c = fp3(F, (x0 + x1) / 2, y0, 0); m.position.set(c.x, c.y, c.z); m.rotation.y = (o.yaw || 0) * DEG; m.castShadow = o.type !== 'floor'; m.receiveShadow = true; g.add(m);
-    if (o.type === 'wall') gl.freeWalls.push({ mesh: m, id: o.id, y0, h }); }
-  return true; }
-// a door or window set into a drawn wall is cut away with it
-function freeFlatGL(o, g, w) { glMeshes(propFaces(o), true).forEach(m => { g.add(m); gl.freeWalls.push({ mesh: m, id: w.id, y0: 0, h: propDims(o).h }); }); return true; }
-// 3D set view: a drawn wall standing between the eye and the point the view turns around drops to a skirting (like a building game's cutaway)
-function freeCut(V) { if (!gl.freeWalls || !gl.freeWalls.length) return; const cut = {};
-  if (V) { const E = V.P, T = { x: viewer.tx, z: viewer.tz }, ex = T.x - E.x, ez = T.z - E.z;
-    if (Math.hypot(ex, ez) > 0.3) for (const w of state.set.props) { if (w.type !== 'wall') continue; const [a0, a1] = wallEnds(w), ax = wallAxis(w), k = 0.5;
-      const p = { x: a0.x - ax.x * k, z: a0.z - ax.z * k }, q = { x: a1.x + ax.x * k, z: a1.z + ax.z * k }, dx = q.x - p.x, dz = q.z - p.z, den = ex * dz - ez * dx; if (Math.abs(den) < 1e-9) continue;
-      const t = ((p.x - E.x) * dz - (p.z - E.z) * dx) / den, u = ((p.x - E.x) * ez - (p.z - E.z) * ex) / den; if (t > 0 && t < 1.05 && u >= 0 && u <= 1) cut[w.id] = 1; } }
-  for (const f of gl.freeWalls) { const c = cut[f.id]; f.mesh.visible = !c || f.y0 < 0.01; f.mesh.scale.y = c ? Math.min(1, 0.12 / Math.max(0.01, f.h)) : 1; } }
-function propGL(o, g) {
-  if (gl && PROPS[o.type] && PROPS[o.type].free) return freeGL(o, g);
-  if (gl && WALLED[o.type]) { const w = freeWallOf(o); if (w) return freeFlatGL(o, g, w); }
+// fire on three crossed cards: tongues painted once from soft dabs, white-yellow at the foot to a thin red at the tip, added to what is behind them like light is
+// one: the still flame of a candle, a single drop, white-yellow with a red-brown skirt and a dark blue foot
+function flameMat(one) { const id = one ? 'flame1' : 'flame'; if (gl.mats[id]) return gl.mats[id]; const c = document.createElement('canvas'), w = c.width = 192, h = c.height = 256, x = c.getContext('2d'), r = hashRnd('flame'); x.fillRect(0, 0, w, h); /* on black: the light is added as it is drawn, not thinned a second time by its own alpha */ x.globalCompositeOperation = 'lighter';
+  const dab = (px, py, R, col, a) => { const g = x.createRadialGradient(0, 0, 0, 0, 0, R); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(0.5, `rgba(${col},${a * 0.45})`); g.addColorStop(1, `rgba(${col},0)`); x.save(); x.translate(px, py); x.scale(1, 1.7); x.fillStyle = g; x.fillRect(-R, -R, 2 * R, 2 * R); x.restore(); };
+  if (one) for (let i = 0; i < 40; i++) { const t = i / 39, y = h - 22 - t * (h - 60), q = 40 * Math.sin(Math.pow(1 - t, 0.62) * Math.PI * 0.86 + 0.14) * (1 - t * 0.3) + 4; dab(w / 2, y, q * 1.2, '255,95,14', 0.09); if (t > 0.12) dab(w / 2, y, q * 0.85, '255,190,80', 0.16); if (t > 0.2 && t < 0.8) dab(w / 2, y, q * 0.5, '255,240,190', 0.2); if (t < 0.2) dab(w / 2, y, q * 0.9, '30,60,255', 0.06); }
+  else for (const [bx, top, R, p] of [[0, 0.93, 30, 0.4], [-26, 0.7, 24, 2.1], [27, 0.62, 23, 3.7], [-48, 0.42, 17, 5.2], [47, 0.38, 16, 1.2]]) for (let i = 0; i < 46; i++) { const t = i / 45, k = Math.pow(1 - t, 0.75), px = w / 2 + bx * (1 - t * 0.55) + Math.sin(p + t * 5.2) * 15 * t + (r() - 0.5) * 5, py = h - 14 - t * top * (h - 40), q = R * (0.35 + 0.75 * Math.sin(Math.min(1, t * 2.2 + 0.25) * Math.PI / 2)) * k + 3;
+    dab(px, py, q * 1.25, '255,70,8', 0.1); if (t < 0.8) dab(px, py + 6, q * 0.8, '255,130,20', 0.13); if (t < 0.5) dab(px, py + 10, q * 0.5, '255,215,110', 0.16); }
+  const T = new THREE.CanvasTexture(c); if ('colorSpace' in T) T.colorSpace = THREE.SRGBColorSpace; else T.encoding = THREE.sRGBEncoding; T._keep = true;
+  const m = new THREE.MeshBasicMaterial({ map: T, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }); m.userData.shared = true;
+  // a sheet of flame that is seen from its edge fades out, or it stands there as a thin line
+  m.onBeforeCompile = sh => { sh.vertexShader = 'varying float vFlat;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n  vFlat = abs(dot(normalize(normalMatrix * vec3(0., 0., 1.)), normalize(mvPosition.xyz)));'); sh.fragmentShader = 'varying float vFlat;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb *= smoothstep(.1, .55, vFlat);'); };
+  return gl.mats[id] = m; }
+function flameGL(P, w, h, g, one) { const out = []; for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(gl.geo.plane || (gl.geo.plane = Object.assign(new THREE.PlaneGeometry(1, 1), { userData: { shared: true } })), flameMat(one)); m.scale.set(i === 1 ? -w : w, h, 1); m.position.set(P.x, P.y + h * 0.47, P.z); m.rotation.y = i * Math.PI / 3 + 0.3; m.renderOrder = 3; g.add(m); out.push(m); } return out; }
+/* trees, bushes, hedges, beds and palms with real leaves: the backdrop's own trees at the piece's spot and size, and cards cut from the same leaf picture for the
+   rest. Until the picture is here (or with ?env=0) the piece is drawn from its faces like any other. */
+function leafMat() { if (gl.mats.leaf) return gl.mats.leaf; const m = new THREE.MeshStandardMaterial({ map: envA.scen.tree_0.find(p => p.leaf).mat.map, alphaTest: 0.35, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85 });
+  m.onBeforeCompile = sh => { skyShade(sh, m); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;'); }; // both sides of a card are lit as the outside of the bush
+  m.userData.shared = true; return gl.mats.leaf = m; }
+const LEAF = [0.03, 0.505, 0.345, 1], SPRAY = i => [0.523, 0.13 + i * 0.147, 0.98, 0.268 + i * 0.147]; // u0, v0, u1, v1: the broad leaves, and one of the five needle sprays
+function leafMesh(Q) { const p = [], n = [], c = [], t = []; for (const q of Q) for (const i of [0, 1, 2, 0, 2, 3]) { p.push(q.p[i].x, q.p[i].y, q.p[i].z); const v = q.n[i] || q.n; n.push(v.x, v.y, v.z); c.push(q.c[0], q.c[1], q.c[2]); t.push(q.t[i][0], q.t[i][1]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(t, 2));
+  const m = new THREE.Mesh(g, leafMat()); m.castShadow = m.receiveShadow = true; return m; }
+// one card of leaves at a, facing out along N, stem towards the ground, size z, turned by a
+function leafCard(a, N, z, rnd, k, flat = 0.55) { const j = v => ({ x: v.x + (rnd() - 0.5) * flat * 2, y: v.y + (rnd() - 0.5) * flat * 2, z: v.z + (rnd() - 0.5) * flat * 2 }), f = norm(j(N)), up0 = norm({ x: (rnd() - 0.5) * 1.1, y: 1, z: (rnd() - 0.5) * 1.1 }), r = norm(cross(up0, f)), u = cross(f, r), at = (x, y) => add(add(a, r, x * z), u, y * z), [u0, v0, u1, v1] = LEAF, m = rnd() < 0.5;
+  const g = k * (0.82 + rnd() * 0.36); return { p: [at(-0.5, -0.45), at(0.5, -0.45), at(0.5, 0.4), at(-0.5, 0.4)], n: N, c: [g * (0.95 + rnd() * 0.15), g, g * 0.92], t: [[m ? u1 : u0, v1], [m ? u0 : u1, v1], [m ? u0 : u1, v0], [m ? u1 : u0, v0]] }; }
+function greenGL(o, g) {
+  if (!envA || !envA.scen || !envA.scen.tree_0) return false; const dm = propDims(o), rnd = hashRnd(o.id), F = yawFrame({ x: o.x, y: 0, z: o.z }, o.yaw || 0), W = dm.w / 2, D = dm.d / 2, H = dm.h, Q = [], solid = [], dk = { rgb: [0.016, 0.03, 0.01] };
+  if (o.type === 'tree' || o.type === 'pine') { const v = Math.floor(rnd() * 3), tree = o.type === 'tree', wide = tree ? 1.3 : 2.7, a = (o.yaw || 0) * DEG;
+    const put = (part, mat, turn, k, dy) => { const m = new THREE.Mesh(part.geo, mat); m.position.set(o.x, 0, o.z); m.rotation.y = a + turn; m.scale.set(dm.w * wide * k, H * dy / (tree ? 1.03 : 0.94), dm.d * wide * k); m.castShadow = m.receiveShadow = true; g.add(m); };
+    for (const part of envA.scen[`${o.type}_${v}`]) if (!part.leaf || !tree) { if (!part.leaf && !part.set) { part.set = part.mat.clone(); delete part.set.userData.out; } put(part, part.leaf ? leafMat() : part.set, 0, 1, 1); }
+    if (!tree) { for (const part of envA.scen[`pine_${(v + 1) % 3}`]) if (part.leaf) put(part, leafMat(), 2.2, 0.9, 0.985); return true; } // a second set of branches over the same trunk: up close one is thin
+    // the crown: leaf cards in proportion over a few round masses at the ends of the boughs
+    const R = W * 1.28, B = [[0, 0.8, 0, 0.78, 0.17]]; for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2 + rnd() * 0.5, q = 0.42 + rnd() * 0.12; B.push([Math.cos(t) * q, 0.62 + rnd() * 0.17, Math.sin(t) * q, 0.5 + rnd() * 0.12, 0.115 + rnd() * 0.03]); }
+    B.forEach(([x, y, z, r, h], b) => { const n = b ? 34 : 62; for (let i = 0; i < n; i++) { const e = 1 - (i + 0.5) / n * 1.8, w = Math.sqrt(Math.max(0, 1 - e * e)), t = i * 2.39996 + b, q = 0.72 + rnd() * 0.24, N = norm({ x: Math.cos(t) * w + x * 0.7, y: e * 0.8 + 0.3, z: Math.sin(t) * w + z * 0.7 }), py = y + e * h * q;
+      Q.push(leafCard(fp3(F, (x + Math.cos(t) * w * r * q) * R, py * H, (z + Math.sin(t) * w * r * q) * R), fv3(F, N.x, N.y, N.z), 0.3 * R + 0.12, rnd, 0.42 + 0.55 * clamp((py - 0.5) / 0.42, 0, 1), 0.75)); }
+      mSphere(solid, fp3(F, x * R, y * H, z * R), Math.min(r * R, h * H) * 0.62, dk, 6); }); }
+  else if (o.type === 'bush') { const n = 120, z = Math.min(W, D, H) * 0.82; for (let i = 0; i < n; i++) { const y = 1 - (i + 0.5) / n * 1.55, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996, q = 0.74 + rnd() * 0.16, N = norm({ x: Math.cos(a) * r, y: y + 0.25, z: Math.sin(a) * r });
+      Q.push(leafCard(fp3(F, Math.cos(a) * r * W * q, H * (0.43 + y * 0.43 * q / 0.82), Math.sin(a) * r * D * q), fv3(F, N.x, N.y, N.z), z, rnd, 0.55 + 0.5 * clamp((y + 0.6) / 1.4, 0, 1))); }
+    mLoft(solid, F, [[0, 0.3], [0.12, 0.55], [0.35, 0.66], [0.6, 0.6], [0.78, 0.36], [0.86, 0.02]].map(([y, r]) => ringY(y * H, W * r, D * r, 0, 0, 2, 16)), dk); }
+  else if (o.type === 'hedge') { const side = [[2 * W, H, [0, 0, 1]], [2 * W, H, [0, 0, -1]], [2 * D, H, [1, 0, 0]], [2 * D, H, [-1, 0, 0]], [2 * W, 2 * D, [0, 1, 0]]], z = 0.27;
+    for (const [a, b, N] of side) { const nx = Math.max(2, Math.round(a / 0.135)), ny = Math.max(2, Math.round(b / 0.135)); for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const u = (i + 0.5 + (rnd() - 0.5) * 0.7) / nx * a - a / 2, v = (j + 0.5 + (rnd() - 0.5) * 0.7) / ny * b, q = -0.05 + rnd() * 0.02;
+      const P = N[1] ? [u, H + q, v - D] : N[2] ? [u, v, N[2] * (D + q)] : [N[0] * (W + q), v, u]; Q.push(leafCard(fp3(F, ...P), fv3(F, N[0], N[1] + 0.2, N[2]), z, rnd, N[1] ? 1.02 : 0.5 + 0.45 * v / b, 0.34)); } }
+    mBox(solid, F, -W + 0.07, 0, -D + 0.07, W - 0.07, H - 0.07, D - 0.07, dk); }
+  else if (o.type === 'flowerbed') { propFaces({ ...o, bare: 1 }).forEach(f => solid.push(f)); const n = Math.round(W * 90); for (let i = 0; i < n; i++) { const x = (rnd() * 2 - 1) * (W - 0.12), z = (rnd() * 2 - 1) * (D - 0.1); Q.push(leafCard(fp3(F, x, H * 0.8 + rnd() * 0.06, z), fv3(F, x * 0.4, 1, z), 0.19, rnd, 0.75, 0.9)); }
+    const pal = [[0.85, 0.1, 0.12], [0.95, 0.75, 0.12], [0.9, 0.35, 0.55], [0.92, 0.9, 0.88], [0.55, 0.25, 0.7]]; for (let i = 0; i < Math.round(W * 26); i++) { const x = (rnd() * 2 - 1) * (W - 0.11), z = (rnd() * 2 - 1) * (D - 0.09), y = H * 0.93 + rnd() * 0.09, r = 0.026 + rnd() * 0.014, c = pal[Math.floor(rnd() * 5)];
+      mLoft(solid, F, [[y - 0.012, 0.2], [y, 0.75], [y + 0.012, 1], [y + 0.009, 0.7], [y + 0.004, 0.3]].map(([yy, k]) => ringY(yy, r * k, r * k, x, z, 2, 10).map(([a, b, e], j) => [x + (a - x) * (j % 2 ? 0.72 : 1.1), b, z + (e - z) * (j % 2 ? 0.72 : 1.1)])), { rgb: c, two: true }); mSphere(solid, fp3(F, x, y + 0.006, z), r * 0.3, { rgb: [0.85, 0.6, 0.08] }, 4); } }
+  else { propFaces({ ...o, bare: 1 }).forEach(f => solid.push(f)); const top = [0.28 * W / 1.2, H - 0.75 * H / 6, 0], n = 26; // a palm: each frond is a needle spray along an arc, folded along its rib
+    for (let i = 0; i < n; i++) { const a = i * 2.39996 + rnd() * 0.25, c = Math.cos(a), sn = Math.sin(a), e = i / n, L = W * (1.35 + rnd() * 0.3), up = 0.95 - e * 1.25, [u0, v0, u1, v1] = SPRAY(i % 5), vm = (v0 + v1) / 2, w = 0.34 * W / 1.2, k = 0.62 + rnd() * 0.35, at = (t, s) => { const y = up * L * t - (0.62 + 0.2 * e) * L * t * t, ww = w * Math.min(1, 0.35 + t * 2.2) * (1 - 0.45 * t * t); return fp3(F, top[0] + c * L * t * 0.95 - sn * s * ww, top[1] + 0.08 + y - Math.abs(s) * ww * 0.55, top[2] + sn * L * t * 0.95 + c * s * ww); };
+      for (let q = 0; q < 9; q++) for (const s of [-1, 1]) { const t0 = q / 9, t1 = (q + 1) / 9, N = fv3(F, c * 0.25 - sn * s * 0.35, 0.9, sn * 0.25 + c * s * 0.35), V = s < 0 ? v0 : v1; Q.push({ p: [at(t0, 0), at(t1, 0), at(t1, s), at(t0, s)], n: norm(N), c: [k * 1.25, k * 1.3, k * 0.7], t: [[u0 + (u1 - u0) * t0, vm], [u0 + (u1 - u0) * t1, vm], [u0 + (u1 - u0) * t1, V], [u0 + (u1 - u0) * t0, V]] }); } } }
+  glMeshes(solid, true).forEach(m => g.add(m)); g.add(leafMesh(Q)); return true; }
+const GREENS = new Set(['tree', 'pine', 'bush', 'hedge', 'flowerbed', 'palm']);
+// a piece from the catalogue → its model at its spot, turn and size; false = not available (yet), its face list is drawn instead
+function propGL(o, g, rec = {}) {
+  if (gl && PROPS_ON && GREENS.has(o.type) && greenGL(o, g)) return true;
+  if (gl && PROPS_ON && o.type === 'fireplace') { glMeshes(propFaces({ ...o, bare: 1 }), true).forEach(m => g.add(m)); const F = yawFrame({ x: o.x, y: 0, z: o.z }, o.yaw || 0); rec.flames = flameGL(fp3(F, 0, 0.16 * (o.sh ?? 1), 0.02), 0.5 * (o.sx ?? 1), 0.46 * (o.sh ?? 1), g); return true; }
   if (!PROPS_ON || !gl || !PROP_GLB.has(o.type)) return false; const S = propSrc[o.type];
   if (!S || S.state === 'error') { propLoad(o.type); return false; } if (S.state !== 'ready') return false;
   const F = yawFrame({ x: o.x, y: 0, z: o.z }, o.yaw || 0), sx = o.sx ?? 1, sd = o.sd ?? 1, sh = o.sh ?? 1, M = new THREE.Matrix4();
   M.set(F.r.x * sx, F.u.x * sh, F.f.x * sd, F.P.x, F.r.y * sx, F.u.y * sh, F.f.y * sd, F.P.y, F.r.z * sx, F.u.z * sh, F.f.z * sd, F.P.z, 0, 0, 0, 1);
-  S.parts.forEach(p => { const mesh = new THREE.Mesh(p.geo, p.mat); mesh.matrixAutoUpdate = false; mesh.matrix.copy(M); mesh.castShadow = !p.emit; mesh.receiveShadow = true; g.add(mesh); });
+  const q = PROPS[o.type].lamp, shine = q && q.glow && (o.lit !== undefined || PH_PROPS.includes(o.type)) ? q.glow : {}; // a lamp of an old project keeps the look it had
+  S.parts.forEach(p => { const lit = shine[p.mat.name] !== undefined, mesh = new THREE.Mesh(p.geo, lit ? lampMat(p.mat) : tintMat(o, p)); mesh.matrixAutoUpdate = false; mesh.matrix.copy(M); mesh.castShadow = !p.emit; mesh.receiveShadow = true; g.add(mesh); if (lit) (rec.lit = rec.lit || []).push(mesh); });
+  if (o.type === 'campfire') rec.flames = flameGL(fp3(F, 0, 0.1 * sh, 0), 0.62 * sh, 0.85 * sh, g); // the scan is the pit alone
+  else if (q && q.flame) rec.flames = flameGL(fp3(F, (PH_PROPS.includes(o.type) ? -1 : 1) * q.at[0] * sx, q.at[1] * sh, q.at[2] * sd), q.flame[0] * sh, q.flame[1] * sh, g, q.flame[1] < 0.2);
   return true; }
+// what shiny things mirror: out of doors the sky as it stands over the scene (its sun is left to the sunlight), inside a plain room, lighter above; the last few are kept
+const MIRROR = [];
+function mirrorOf(L) {
+  const m = gl.sky.material, key = L.refl ? 'room' : envA && m.map ? [m.map.uuid, Math.round(m.map.offset.x * 24), Math.round(DOME_U.domeEl.value.x * 15)].join() : ''; if (!key) return null;
+  const at = MIRROR.findIndex(q => q[0] === key); if (at >= 0) return MIRROR[at][1].texture;
+  const S = new THREE.Scene(), g = new THREE.Group(); g.scale.x = -1; S.add(g); let room = null;
+  if (L.refl) { const geo = new THREE.SphereGeometry(20, 32, 24), P = geo.attributes.position, c = [], lamp = norm({ x: 0.35, y: 0.85, z: 0.4 });
+    for (let i = 0; i < P.count; i++) { const d = norm({ x: P.getX(i), y: P.getY(i), z: P.getZ(i) }), v = (d.y < 0 ? 0.95 + 0.4 * d.y : 0.95 + 0.25 * d.y) + 3 * Math.exp(-Math.pow(Math.acos(clamp(dot(d, lamp), -1, 1)) / DEG / 16, 2)); c.push(v, v, v); }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); room = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); g.add(room); }
+  else g.add(new THREE.Mesh(gl.sky.geometry, m));
+  const c0 = m.color.clone(), s0 = DOME_U.domeCol.value.clone(), G = new THREE.PMREMGenerator(gl.R); let T; m.color.setRGB(1, 1, 1); DOME_U.domeCol.value.setRGB(0, 0, 0);
+  try { T = G.fromScene(S, 0, 1, 600); } finally { m.color.copy(c0); DOME_U.domeCol.value.copy(s0); G.dispose(); if (room) { room.geometry.dispose(); room.material.dispose(); } }
+  MIRROR.unshift([key, T]); while (MIRROR.length > 3) MIRROR.pop()[1].dispose(); return T.texture; }
 function propEnvSet(L) {
-  if (!propMetal.size) return; const sk = envA && gl.sky && gl.sky.material.map;
-  let pm = null; if (sk) { pm = propEnv[sk.uuid]; if (!pm) { try { const G = new THREE.PMREMGenerator(gl.R); pm = propEnv[sk.uuid] = G.fromEquirectangular(sk).texture; G.dispose(); } catch (e) { pm = null; } } }
-  const avg = c => (c[0] + c[1] + c[2]) / 3, I = L.rm ? avg(L.indCol) * L.Eind / Math.PI : avg(L.envCol) * L.env.sky / Math.PI * ((gl.sky.material.userData.k) || 1);
+  const pm = mirrorOf(L), avg = c => (c[0] + c[1] + c[2]) / 3, I = L.refl ? avg(L.refl) / Math.PI : avg(L.envCol) * L.env.sky / Math.PI * (gl.sky.material.userData.k || 1);
+  { const m = gl.mats.glass; if (m.envMap !== pm) { m.envMap = pm; m.needsUpdate = true; } m.envMapIntensity = pm ? 2 * I : 0; } // both faces of the pane mirror
   propMetal.forEach(m => { if (m.envMap !== pm) { m.envMap = pm; m.needsUpdate = true; } m.envMapIntensity = pm ? I : 0;
     if (m.userData.met0 === undefined) m.userData.met0 = m.metalness; m.metalness = pm ? m.userData.met0 : Math.min(0.5, m.userData.met0); }); }
-{ const sd0 = sunDisc; sunDisc = function (L) { const r = sd0.apply(this, arguments); if (gl && PROPS_ON) try { propEnvSet(L); } catch (e) { } return r; }; }
 /* ---------- camera gear and light housings / stands modelled in Blender (assets/blender/build_gear.py, build_fixtures.py): camera body, lens, matte box, rods, follow focus, fluid
    head, tripod spider and legs, dolly and its column, remote head, telescopic crane base, drone. The rigs change shape with every shot,
    so rigFaces / camFaces stay the authority on where each part goes: while the 3-D view builds the rig, they hand each part's frame to
@@ -2794,11 +3119,12 @@ let gearA = null, gearBusy = false;
 function gearLoad() {
   if (gearA || gearBusy || !gl || !PROPS_ON) return; gearBusy = true;
   Promise.all([gltfLoadLib(), propTexLoad()]).then(async ([L, T]) => {
-    const parts = {};
-    for (const f of ['gear', 'fixtures']) { const glb = await new L.GLTFLoader().loadAsync('props/' + f + '.glb' + PROP_V); glb.scene.updateMatrixWorld(true);
+    const parts = {}; let lost = null;
+    for (const f of ['gear', 'fixtures']) { let glb; try { glb = await new L.GLTFLoader().loadAsync('props/' + f + '.glb' + PROP_V); } catch (e) { lost = e; continue; } glb.scene.updateMatrixWorld(true); // one missing file does not take the other along
       glb.scene.traverse(o => { if (!o.isMesh) return; let top = o; while (top.parent && top.parent !== glb.scene) top = top.parent;
-        const m = top.name.match(/^([gf])_(\w+)/); if (!m) return; const k = m[1] === 'g' ? m[2] : 'f_' + m[2]; const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g.userData.shared = true;
+        const m = top.name.match(/^([gf])_(\w+)/); if (!m) return; const k = m[1] === 'g' ? m[2] : 'f_' + m[2]; const g = geoRGB(o.geometry.clone()); g.applyMatrix4(o.matrixWorld); g.userData.shared = true;
         propMat(o.material, T); (parts[k] = parts[k] || []).push({ geo: g, mat: o.material, emit: /^emit|^glass_lens/.test(o.material.name || '') }); }); }
+    if (!Object.keys(parts).length) throw lost;
     gearA = parts; if (gl) { gl.keys.cam = null; gl.keys.fix = null; } renderAll();
   }).catch(e => console.warn('camera gear', e)).finally(() => { gearBusy = false; });
 }
@@ -2816,7 +3142,9 @@ function gearWith(fn, g, cast) {
     if (k === 'stand') { if (!gearA.f_sbase) return false; const at = y => yawFrame({ x: o.x, y, z: o.z }, 0);
       add('f_sbase', gearM(at(0), [0, 0, 0], [1, o.j / 0.5, 1])); add('f_slow', gearM(at(o.j - 0.06), [0, 0, 0], [1, Math.max(0.01, o.mid - o.j + 0.06), 1]));
       if (o.top - o.mid > 0.005) add('f_sup', gearM(at(o.mid), [0, 0, 0], [1, o.top - o.mid, 1])); return true; }
-    if (k === 'car') { const S = propSrc.car; if (!S || S.state !== 'ready') { propLoad('car'); return false; } put.push([S.parts, gearM(F)]); return true; }
+    if (k === 'car') { const S = propSrc.car; if (!S || S.state !== 'ready') { propLoad('car'); return false; }
+      if (!S.crew) S.crew = S.parts.map(p => { if (!/^paint/.test(p.mat.name || '')) return p; const mat = p.mat.clone(); mat.color.setRGB(0.014, 0.014, 0.015); mat.roughness = 0.6; return { ...p, mat }; }); // a camera car is a dull black: it must not show in what it films
+      put.push([S.crew, gearM(F)]); return true; }
     return add(k, gearM(F, o.t || [0, 0, 0], o.s || [o.sx ?? 1, o.sy ?? 1, o.sz ?? 1]));
   };
   let faces; try { faces = fn(); } finally { gearSink = prev; }
@@ -2827,7 +3155,7 @@ function gearBuild(s, g) { gearWith(() => rigFaces(s).concat(camFaces(s)), g, tr
 let wsz = null, worldHandles = [], wDrag = null, worldV = null, view3d = null;
 const ptrs = new Map(), coarse = matchMedia('(pointer: coarse)'), pad = () => coarse.matches ? 1.8 : 1;
 // phone = the phone layout (phones are used upright only; held sideways, a wall asks to turn back); small = the same, for lighter rendering
-const phone = matchMedia('(max-width: 719px) and (orientation: portrait), (max-width: 519px)');
+const phone = matchMedia('(max-width: 999px) and (orientation: portrait), (max-width: 519px)');
 /* viewport layouts, as in a 3D package (C4D): on a computer the stage shows one view ('1', the old stage with its 3D · 모니터 · 탑 switch)
    or three panes ('3'): 3D on the left (largest), top view upper right, camera lower right. Each pane picks its own view and keeps its own
    viewpoint; the active 3D/top pane owns the interactive canvas (#world) and the global viewer, the others are drawn from their own
@@ -2858,7 +3186,7 @@ function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document
     sp[0].setAttribute('aria-valuenow', Math.round(VP.split.x * 100)); sp[1].setAttribute('aria-valuenow', Math.round(VP.split.y * 100)); }
   VP.panes.forEach((q, i) => { const f = fr[i], r = R[i]; f.hidden = !r; f.classList.toggle('act', i === VP.hot); f.dataset.view = q.view;
     f.querySelectorAll('[data-vview]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vview === q.view));
-    const o = f.querySelector('.vpopt'); if (o.dataset.view !== q.view) { o.dataset.view = q.view; o.innerHTML = q.view === 'cam' ? '<button data-vshow data-pro aria-haspopup="menu" aria-expanded="false" aria-pressed="false" title="표시: 구도 가이드 · 폴스컬러">표시</button><button data-vrig title="카메라 장비 바꾸기 (장비 패널)"></button>' : '<button data-vgrid aria-pressed="true" title="바닥 그리드 보이기">그리드</button>'; syncRigTag(); syncShowBtns(); }
+    const o = f.querySelector('.vpopt'); if (o.dataset.view !== q.view) { o.dataset.view = q.view; o.innerHTML = q.view === 'cam' ? '<button data-vshow aria-haspopup="menu" aria-expanded="false" aria-pressed="false" title="화면에 겹쳐 볼 선 고르기"><span data-pro>표시</span><span data-simple>구도선</span></button><button data-vrig title="카메라 장비 바꾸기 (장비 패널)"></button>' : '<button data-vgrid aria-pressed="true" title="바닥 그리드 보이기">그리드</button>'; syncRigTag(); syncShowBtns(); }
     const g = o.querySelector('[data-vgrid]'); if (g) g.setAttribute('aria-pressed', q.grid);
     const el = q.view === 'cam' ? vf : i === VP.act ? ww : pw[k++]; q.el = el;
     if (r) vpPlace(f, r);
@@ -2874,7 +3202,7 @@ function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document
   st.style.setProperty('--ob-l', b.l + 'px'); st.style.setProperty('--ob-t', (b.t + VP_HEAD) + 'px'); st.style.setProperty('--ob-w', b.w + 'px'); st.style.setProperty('--ob-h', (b.h - VP_HEAD) + 'px');
   app.classList.toggle('vpcam', vpCamPane() >= 0 && !!R[vpCamPane()]);
   if (vpPending && !ww.hidden) { vpPending = false; requestAnimationFrame(vpLoadActive); }
-  $('#pip').hidden = mode === 'mon' || app.classList.contains('vpcam'); }
+  $('#pip').hidden = mode === 'mon' || app.classList.contains('vpcam'); placeKf(); }
 function applyVp() { const app = $('#app'); if (!app) return; const m3 = vp3(), changed = app.classList.contains('vpm') !== m3 || app.classList.contains('vp3') !== m3 || app.classList.contains('vp2');
   if (changed) { app.classList.remove('vp2'); app.classList.toggle('vp3', m3); app.classList.toggle('vpm', m3); VP.max = null;
     document.querySelectorAll('#vpLay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vp === vpLay));
@@ -2922,11 +3250,17 @@ if (window.visualViewport) { visualViewport.addEventListener('resize', fitApp); 
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // two fingers anywhere (a key held + a drag on the picture) must never turn into a page zoom: that would cancel the drag
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+let viewCov = 0; // px of the 3D view under the open sheet, eased toward the measured value (syncSheetCover)
+// half the width that the lens of the 3D view spans, in px. On an upright phone the height counts up to 1.3 × the width: full screen shows more above and below, it does not come closer and cut the sides
+const spanOf = (W, H) => Math.max(W, (phone.matches ? Math.min(H, W * 1.3) : H) * 0.8) / 2, halfMin = (W, H, fov) => Math.min(W, H) / 2 / spanOf(W, H) * Math.tan(fov * DEG); // halfMin: metres from the middle to the nearer edge, for each metre of distance
 function viewerBasis(W, H) {
   const el = viewer.el * DEG, az = viewer.az * DEG, T = { x: viewer.tx, y: viewer.ty, z: viewer.tz };
   const P = { x: T.x + viewer.dist * Math.cos(el) * Math.sin(az), y: T.y + viewer.dist * Math.sin(el), z: T.z + viewer.dist * Math.cos(el) * Math.cos(az) };
   const la = lookAngles(P, T), B = basis(P, la.pan, la.tilt, 0), tanH = Math.tan((viewer.fov || 30) * DEG);
-  return Object.assign(B, { tanH, fp: Math.max(W, H * 0.8) / 2 / tanH, W, H });
+  // cy: the middle of the part of the picture that can be seen. On a phone an open sheet covers the bottom of it, so what is being worked on stays above the sheet
+  // The plan seen from above is drawn smaller to stay in sight whole, clear of the row of buttons at the top as well
+  const cov = worldCv ? 0 : clamp(viewCov, 0, H * 0.7), cy = (H - cov) / 2, plan = cov && mode === 'top' ? clamp((H - cov - 44) / Math.min(W, H - 44), 0.3, 1) : 1, fp = spanOf(W, H) / tanH * plan;
+  return Object.assign(B, { tanH, fp, W, H, cy, proj: q => ({ x: W / 2 + q.x / q.z * fp, y: cy - q.y / q.z * fp }) });
 }
 function sizeWorld() {
   const cv = worldCv || $('#world'), st = cv.parentElement, dpr = devicePixelRatio || 1, W = Math.max(50, st.clientWidth), H = Math.max(50, st.clientHeight);
@@ -2935,17 +3269,33 @@ function sizeWorld() {
 // drawn on demand: a burst of pointer events or edits in one frame draws the set once, on the next frame.
 // The very first draw is immediate so hit-testing has a view to work with.
 let worldRaf = 0;
+// On a device that cannot keep up, the picture is drawn a little coarser (and the camera's gear without a shadow) while it moves, and whole again the moment it rests.
+// What counts is the time from one redraw to the next, the middle one of the last five, so a finger that stops for a moment does not count; under 42 ms nothing changes at all.
+const PACE = { k: 1, steps: [1, 0.7, 0.5], gaps: [], last: -1e9, end: -1e9, who: '', up: 0, rough: false, rest: 0, coarse: {} }; // coarse: which pictures were last drawn coarse
+function paceTick(who, t = performance.now()) {
+  const d = t - PACE.last, on = d < 400 || t - PACE.end < 250, g = PACE.gaps, i = PACE.steps.indexOf(PACE.k); // on: this redraw follows another one
+  if (who === 'mon' && PACE.who === 'world' && on) return; // both drawn in one go: one redraw
+  PACE.last = t; PACE.who = who; clearTimeout(PACE.rest);
+  if (!on) { g.length = 0; if (i > 0 && t > PACE.up) { PACE.k = PACE.steps[i - 1]; PACE.up = t + 15000; } } // a new movement; now and then one step finer is tried again
+  else { g.push(d); if (g.length > 5) g.shift(); if (g.length > 2 && i < 2 && [...g].sort((a, b) => a - b)[g.length >> 1] > 42) { PACE.k = PACE.steps[i + 1]; PACE.up = t + 15000; g.length = 0; } }
+  PACE.rough = PACE.k < 1 && on && $('#fp').hidden; // focus practice is judged by eye: always whole
+}
+function paceEnd() { PACE.end = performance.now(); clearTimeout(PACE.rest); if (PACE.rough) PACE.rest = setTimeout(paceRest, 160); }
+function paceRest() { const c = PACE.coarse; PACE.rough = false; PACE.last = PACE.end = -1e9; if (view !== 'edit') return; if (c.world) flushWorld(); drawPassive(); if (c.mon) drawMonitor(); if (c.pip && !$('#pip').hidden) drawPip(); } // only what was drawn coarse is drawn again
+const paceK = (sc, dpr) => PACE.rough ? Math.max(sc * PACE.k, Math.min(sc, 1 / dpr)) : sc; // never under one point of the screen's own measure
 function renderWorld() { if (!worldV) return drawWorld(); if (!worldRaf) worldRaf = requestAnimationFrame(() => { worldRaf = 0; drawWorld(); w2Soon(); }); }
 function w2Soon() { if (!vp3() || w2T) return; w2T = setTimeout(() => { w2T = 0; drawPassive(); }, 100); }
-// a pane's own viewpoint for a view it has not been given one for yet: 3D from the last 3D view, top framed on the shot like topViewer
-function vpDefaultView(view, sz) { if (view === '3d') return { ...(view3d || { tx: 0, ty: 1, tz: -1.5, az: 235, el: 28, dist: 9, fov: 30 }) };
-  const s = cur(), { c, r } = framePts(s, true), fov = 18, k = Math.min(sz.W, sz.H) / Math.max(sz.W, sz.H * 0.8) * Math.tan(fov * DEG); return { tx: c.x, ty: 0, tz: c.z, el: 89.9, az: 180, fov, dist: (r + 1.4) / k }; }
+// a pane's own viewpoint for a view it has not been given one for yet: 3D from the last 3D view, or framed on the shot; top as topViewer frames it
+function vpDefaultView(view, sz) { return view === '3d' ? view3d ? { ...view3d } : fit3d(sz) : planView(sz); }
 // the panes that are not active, each from its own saved viewpoint, by borrowing the globals drawWorld uses for one draw
-function vpSceneKey() { try { return JSON.stringify([state.sel, cur(), state.set, kf, play || seq ? performance.now() : 0]); } catch (e) { return String(Math.random()); } }
+// what the open panel adds to the pictures: the lamps' cones, the sun and its way over the day, the focus planes, the lengths of the walls. When that changes they are drawn again
+let marksDrawn = '';
+const paneMarks = () => [paneOn('light'), paneOn('light', 'sky'), focusOpen(), buildSeen()].join(), marksCheck = () => { if (worldV && view === 'edit' && $('#startScreen').hidden && paneMarks() !== marksDrawn) renderWorld(); };
+function vpSceneKey() { try { return JSON.stringify([state.sel, cur(), state.set, kf, paneMarks(), play || seq ? performance.now() : 0]); } catch (e) { return String(Math.random()); } }
 function drawPassive(force) { if (!vp3()) return; const sk = vpSceneKey();
   VP.panes.forEach((q, i) => { if (i === VP.act || q.view === 'cam' || !q.el || q.el.hidden) return; const cv = q.el.querySelector('canvas'); if (!cv || !cv.parentElement.clientWidth) return;
-    const pw = cv.parentElement.clientWidth, ph = cv.parentElement.clientHeight; if (!q.v[q.view]) q.v[q.view] = vpDefaultView(q.view, { W: pw, H: ph });
-    const key = [sk, q.view, JSON.stringify(q.v[q.view]), pw, ph, q.grid, devicePixelRatio].join('|'); if (!force && q.key === key) return; q.key = key;
+    const pw = cv.parentElement.clientWidth, ph = cv.parentElement.clientHeight; if (!q.v[q.view]) q.v[q.view] = vpDefaultView(q.view, { W: pw, H: ph }); else refit(q.v[q.view], q.view, pw, ph);
+    const key = [sk, q.view, JSON.stringify(q.v[q.view]), pw, ph, q.grid, devicePixelRatio].join('|'); if (!force && q.key === key && (PACE.rough || !q.coarse)) return; q.key = key; q.coarse = PACE.rough;
     const save = { v: { ...viewer }, wsz, worldV, worldHandles, gizmoSpot, gridInfo, mode, camSel, selObj, grid: showGrid, hits: setupHits }; window.__vpDraws = (window.__vpDraws || 0) + 1;
     try { worldCv = cv; w2sz = sizeWorld(); wsz = w2sz;
       mode = q.view; camSel = false; selObj = null; showGrid = q.grid; Object.assign(viewer, q.v[q.view]); drawWorld(); }
@@ -2955,10 +3305,11 @@ function flushWorld() { if (worldRaf) { cancelAnimationFrame(worldRaf); worldRaf
 function drawWorld() {
   if (mode === 'mon') return;
   if (!worldCv && multi() && $('#worldwrap').hidden) return; // three views with another pane maximized: nothing on screen to draw
-  if (!wsz) wsz = sizeWorld();
+  if (!worldCv) { paceTick('world'); PACE.coarse.world = PACE.rough; marksDrawn = paneMarks(); }
+  if (!wsz) wsz = sizeWorld(); if (!worldCv) refit(viewer, mode, wsz.W, wsz.H);
   const { W, H, dpr } = wsz, ctx = (worldCv || $('#world')).getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const s = cur(), o = optics(s), V = viewerBasis(W, H), SB = shotBasis(s), LC = lightCtx(s); worldV = V;
+  const s = cur(), o = optics(s), V = viewerBasis(W, H), SB = shotBasis(s), LC = lightCtx(s), names = []; worldV = V; // names: where the people's names stand in the picture
   const opts = {
     gridC: { x: viewer.tx, z: viewer.tz }, gridR: clamp(viewer.dist * 2, 10, 60), world: true, LC, heat: showHeat ? LC : null,
     extra: push => { push(rigFaces(s)); push(camFaces(s)); },
@@ -2968,52 +3319,65 @@ function drawWorld() {
       // lens height marker, only while the camera is picked
       if (camSel) { ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); seg(P, { x: P.x, y: 0, z: P.z }); ctx.stroke(); ctx.setLineDash([]);
       const g = toC({ x: P.x, y: 0, z: P.z });
-      if (g.z > 0.1) { const gp = scr(g); ctx.fillStyle = C.ink; ctx.font = '500 10.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(` ${fmt(P.y, 2)}m`, gp.x + 4, gp.y); } }
+      if (g.z > 0.1) { const gp = scr(g); ctx.fillStyle = C.ink; ctx.font = '500 12px "Pretendard Variable", sans-serif'; const t = `${fmt(P.y, 2)}m`, w = ctx.measureText(t).width; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, gp.x + 8 + w > W - 4 ? gp.x - 8 - w : gp.x + 8, gp.y); } }
       // frustum through the real (distorted) image edges, out to the focus plane
       const L = clamp(o.fd, 0.4, 60), Lx = L * 1.25;
       const corner = (sx, sy, d) => { const q = o.dirAt(sx, sy), w = add(add({ x: SB.r.x * q.x, y: SB.r.y * q.x, z: SB.r.z * q.x }, SB.u, q.y), SB.f, q.z);
         return add(P, w, q.z > 0.15 ? d / q.z : d); };
       const cs = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
       const border = []; cs.forEach(([a, b], i) => { const [c2, d2] = cs[(i + 1) % 4]; for (let j = 0; j < 12; j++) { const t = j / 12; border.push(corner(a + (c2 - a) * t, b + (d2 - b) * t, L)); } });
-      ctx.strokeStyle = C.accent; ctx.lineWidth = 1; ctx.globalAlpha = camSel ? .6 : .32; ctx.beginPath();
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 1; ctx.globalAlpha = camSel ? .6 : .26; ctx.beginPath();
       cs.forEach(([a, b]) => seg(P, corner(a, b, Lx)));
       border.forEach((p, i) => seg(p, border[(i + 1) % border.length]));
       ctx.stroke();
       const fq = border.map(toC);
       if (camSel && fq.every(q => q.z > 0.05)) { ctx.globalAlpha = .05; ctx.fillStyle = C.accent; ctx.beginPath(); fq.map(scr).forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.fill();
-        const up = scr(toC(corner(-1, 1, L))); ctx.globalAlpha = 1; ctx.fillStyle = C.accent; ctx.font = '500 10.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(`초점면 ${fmtM(o.fd)}`, up.x + 2, up.y - 2); }
+        // its name stands on the upper edge: at the corner, or where the edge comes into the picture, and beside the people's names
+        ctx.globalAlpha = 1; ctx.fillStyle = C.accent; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; const t = `초점면 ${fmtM(o.fd)}`, w = ctx.measureText(t).width, a = scr(toC(corner(-1, 1, L))), b = scr(toC(corner(1, 1, L)));
+        const along = x => clamp(Math.abs(b.x - a.x) > 1 ? (x - a.x) / (b.x - a.x) : 0, 0, 1), yAt = x => a.y + along(x) * (b.y - a.y) - 2; let x = clamp(a.x + 2, 8, W - 8 - w); for (const [x0, y0, x1, y1] of names) if (x < x1 + 6 && x + w > x0 - 6 && yAt(x) > y0 - 2 && yAt(x) - 14 < y1 + 2) x = x1 + 8;
+        if (x + w < W - 4 && x > Math.min(a.x, b.x) - 1 && x < Math.max(a.x, b.x) + 1) ctx.fillText(t, x, yAt(x)); }
       ctx.globalAlpha = 1;
       drawLights(ctx, toC, scr, s, LC);
-      if (placing) drawPlaceGrid(ctx, toC, scr, placing.o, !!placing.why);
-      else if (wDrag && wDrag.t === 'objmove' && wDrag.ghost) drawPlaceGrid(ctx, toC, scr, wDrag.ghost, !!wDrag.why);
+      if (placing) drawPlaceGrid(ctx, toC, scr, placing.o, !!placing.why, placing.lines);
+      else if (wDrag && wDrag.t === 'objmove' && wDrag.ghost) drawPlaceGrid(ctx, toC, scr, wDrag.ghost, !!wDrag.why, wDrag.lines);
       if (showHeat) drawHeatLegend(ctx);
       if (axisOf().show) drawAxis(ctx, toC, scr, s);
-      drawPaths(ctx, toC, scr); drawSetups(ctx, toC, scr); drawMarks(ctx, toC, scr); drawTape(ctx, toC, scr); drawBuild(ctx, toC, scr);
+      drawPaths(ctx, toC, scr); drawSetups(ctx, toC, scr); drawMarks(ctx, toC, scr); drawTape(ctx, toC, scr);
       drawHandles(ctx, toC, scr, s, SB);
     },
   };
   if (!gl) return renderScene(ctx, W, H, V, s, opts);
   glWorld(ctx, W, H, s, V);
-  const toC = p => { const d = sub3(p, V.P); return { x: dot(d, V.r), y: dot(d, V.u), z: dot(d, V.f) }; }, scr = q => ({ x: W / 2 + q.x / q.z * V.fp, y: H / 2 - q.y / q.z * V.fp });
-  ctx.font = '600 11px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-  subjKeys(s).forEach(k => { const sb = s[k]; const q = toC({ x: sb.x, y: skeleton(k, sb).top + 0.25, z: sb.z }); if (q.z < 0.2) return; const p = scr(q);
-    const t = castName(k) === k ? k : `${k} ${castName(k)}`, w = Math.max(18, ctx.measureText(t).width + 10);
-    ctx.fillStyle = CAST_COL[k]; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(p.x - w / 2, p.y - 17, w, 16, 5) : ctx.rect(p.x - w / 2, p.y - 17, w, 16); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(t, p.x, p.y - 3); });
+  const toC = p => { const d = sub3(p, V.P); return { x: dot(d, V.r), y: dot(d, V.u), z: dot(d, V.f) }; }, scr = V.proj;
+  ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  subjKeys(s).forEach(k => { const sb = s[k]; const q = toC({ x: sb.x, y: skeleton(k, sb).top + 0.25, z: sb.z }); if (q.z < 0.2) return; const p = scr(q); if (p.y > 0) p.y = Math.max(p.y, topRow() + 20);
+    const t = castName(k) === k ? k : `${k} ${castName(k)}`, w = Math.max(18, ctx.measureText(t).width + 10), c = compassAt();
+    if (sunSeen().compass && Math.abs(p.y - 9 - c.y) < c.r + 8 && Math.abs(p.x - c.x) < c.r + w / 2) p.x = c.x + c.r + w / 2; // beside the compass, not under it
+    ctx.fillStyle = CAST_COL[k]; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(p.x - w / 2, p.y - 17, w, 16, 5) : ctx.rect(p.x - w / 2, p.y - 17, w, 16); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(t, p.x, p.y - 3); names.push([p.x - w / 2, p.y - 17, p.x + w / 2, p.y - 1]); });
   if (showGrid && wDrag && wDrag.moved && !['orbit', 'pan', 'two'].includes(wDrag.t)) drawGridLabels(ctx, toC, scr, W, H);
   opts.after(ctx, toC, scr);
 }
 let showHeat = false, showLensGrid = false, selObj = null, craneOn = false, camSel = false;
+// What the 3D picture carries besides the set: the camera and its frame (lime), what is chosen (white), and what the open panel is about.
+// Everything else stays a clean picture. paneOn: that panel (and tab) is the one being worked in.
+const paneOn = (p, t) => pane === p && view === 'edit' && (!t || (inspX ? inspSecShown(p, t) : paneTabSel[p] === t));
+const SEL = '#FFFFFF', SEL_BACK = 'rgba(0,0,0,.5)';
+// a white line with a dark edge under it, so it reads on a bright floor as well as in the dark
+function selStroke(ctx, draw, w = 1.5) { ctx.save(); ctx.lineJoin = 'round'; ctx.strokeStyle = SEL_BACK; ctx.lineWidth = w + 2; ctx.beginPath(); draw(); ctx.stroke(); ctx.strokeStyle = SEL; ctx.lineWidth = w; ctx.beginPath(); draw(); ctx.stroke(); ctx.restore(); }
+// a round grab point
+function selKnob(ctx, p, r = 6) { ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fillStyle = SEL; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = SEL_BACK; ctx.stroke(); }
 let showGrid = true; let gridInfo = null, gizmoSpot = null;
 // how the camera is moved in the 3D and top views: 'free' = grab it and drag it over the floor (height kept), 'axis' = along the arrows
 let camMove = (() => { try { return localStorage.getItem('previo.cammove') || 'free'; } catch (e) { return 'free'; } })();
 function syncCamMove() { const b = $('#moveModeBtn'); if (!b) return; b.setAttribute('aria-pressed', camMove === 'free'); $('#moveModeT').textContent = camMove === 'free' ? '끌기' : '축'; }
 function setCamMove(m) { camMove = m; try { localStorage.setItem('previo.cammove', m); } catch (e) {} syncCamMove(); renderWorld();
   toast(m === 'free' ? '카메라를 잡고 끌어서 옮겨요 · 높이는 그대로예요' : '화살표 축을 따라 옮겨요 · 붐(높이)도 여기서'); }
-function glGrid(V, ex) {
-  const g = gl.parts.grid; g.visible = showGrid; if (!showGrid) return null;
+function glGrid(V, ex, dark) {
+  const paint = build.on && build.tool === 'paint', moving = placing || (build.on && !paint) || (wDrag && wDrag.moved && !['orbit', 'pan', 'two'].includes(wDrag.t));
+  const g = gl.parts.grid; g.visible = showGrid && !paint && (isPro() || !roomInfo() || mode === 'top' || !!moving); if (!g.visible) return null;
   const ppm = V.fp / Math.max(0.5, viewer.dist), [mi, ma] = GRID_STEPS.find(([m]) => m * ppm >= 18) || GRID_STEPS[GRID_STEPS.length - 1];
-  const R = Math.min(clamp(viewer.dist * 1.8, 6, 160), mi * 180), cx = Math.round(viewer.tx / ma) * ma, cz = Math.round(viewer.tz / ma) * ma, y = 0.004;
-  const key = [mi, ma, Math.round(R), cx, cz].join();
+  const R = Math.min(clamp(viewer.dist * 1.8, 6, 160), mi * 180), cx = Math.round(viewer.tx / ma) * ma, cz = Math.round(viewer.tz / ma) * ma, y = state.set.props.some(p => p.type === 'floor' && yOf(p) < 0.05) ? 0.02 : 0.004; // over a floor of one's own
+  const key = [mi, ma, Math.round(R), cx, cz, y].join();
   if (gl.keys.grid !== key) { gl.keys.grid = key; clearGroup(g); const P = [], Cc = [], Mn = [], K = 10;
     const line = (along, u) => { const w = Math.sqrt(Math.max(0, R * R - (u - (along ? cx : cz)) ** 2)); if (w <= 0) return;
       const onMajor = Math.abs(u / ma - Math.round(u / ma)) < 1e-6, minor = onMajor || Math.abs(u) < 1e-6 ? 0 : 1, axis = Math.abs(u) < 1e-6, base = axis ? (along ? [0.25, 0.45, 1] : [1, 0.3, 0.28]) : onMajor ? [0.7, 0.72, 0.76] : [0.32, 0.33, 0.36];
@@ -3023,7 +3387,7 @@ function glGrid(V, ex) {
     for (let u = cz - R; u <= cz + R + 1e-6; u += mi) line(false, +u.toFixed(4));
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); geo.setAttribute('aMinor', new THREE.Float32BufferAttribute(Mn, 1));
     const ls = new THREE.LineSegments(geo, gl.mats.grid); ls.frustumCulled = false; ls.renderOrder = 2; g.add(ls); }
-  gl.mats.grid.color.setScalar(Math.max(1.6 / ex, 0.06));
+  gl.mats.grid.color.setScalar(Math.max((dark ? 0.7 : moving ? 5 : 1.6) / ex, 0.05)); // round a room the lines lie on the dark stage and need far less light; on a street in the sun they have to stand out from the paving while something is being set down
   // moiré: lines fade with view depth, and the fine lines go before they get closer than a few pixels apart
   const m = gl.mats.grid; if (!m.userData.fade) { const u = m.userData.fade = { uNear: { value: 5 }, uFar: { value: 10 }, uMiFp: { value: 100 } };
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u);
@@ -3042,37 +3406,41 @@ function drawGridLabels(ctx, toC, scr, W, H) {
   const gi = gridInfo; if (!gi) return; const step = gi.ma * gi.ppm < 46 ? gi.ma * 2 : gi.ma;
   const tg = gridTarget(); if (!tg) return;
   const zRow = Math.round(tg.z / step) * step, xCol = Math.round(tg.x / step) * step, span = step * 2;
-  ctx.save(); ctx.font = '500 10.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  let last = null; const tag = (w, t, col) => { const q = toC(w); if (q.z < 0.3) return; const p = scr(q); if (p.x < 8 || p.x > W - 8 || p.y < 8 || p.y > H - 8) return;
+  ctx.save(); ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const walls = wallsIn(worldV); let last = null; const tag = (w, t, col) => { const q = toC(w); if (q.z < 0.3 || blocked(walls, worldV.P, w)) return; const p = scr(q); if (p.x < 8 || p.x > W - 8 || p.y < 8 || p.y > H - 8) return;
     if (last && Math.hypot(p.x - last.x, p.y - last.y) < 40) return; last = p;
     const tw = ctx.measureText(t).width; ctx.fillStyle = 'rgba(7,9,12,.55)'; ctx.fillRect(p.x - tw / 2 - 4, p.y - 8, tw + 8, 16); ctx.fillStyle = col; ctx.fillText(t, p.x, p.y); };
   for (let u = xCol - span; u <= xCol + span + 1e-6; u += step) tag({ x: u, y: 0.01, z: zRow }, fmtGrid(u), Math.abs(u) < 1e-6 ? '#fff' : '#FF9B8F');
   last = null;
   for (let u = zRow - span; u <= zRow + span + 1e-6; u += step) if (Math.abs(u - zRow) > 1e-6) tag({ x: xCol, y: 0.01, z: u }, fmtGrid(u), '#9DB8FF');
-  const t = `격자 ${fmtGrid(gi.mi)} · 굵은 선 ${fmtGrid(gi.ma)}`; ctx.font = '600 11px "Pretendard Variable", sans-serif'; const tw = ctx.measureText(t).width;
+  const t = `격자 ${fmtGrid(gi.mi)} · 굵은 선 ${fmtGrid(gi.ma)}`; ctx.font = '600 12px "Pretendard Variable", sans-serif'; const tw = ctx.measureText(t).width;
   ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(7,9,12,.6)'; ctx.fillRect(12, 112, tw + 14, 20); ctx.fillStyle = '#fff'; ctx.fillText(t, 19, 122); ctx.restore();
 }
-// beam edges and a name tag for each fixture; the model itself is drawn with the scene
+// the chosen light's beam edges, ring and name (all lights while the light panel is open, and on the plan); the model itself is drawn with the scene
+// the height of the row that lies over the top of an upright phone's 3D view
+const topRow = () => phone.matches ? 44 : 0, ly0 = (p, rr) => p.y - rr * 0.7;
 function drawLights(ctx, toC, scr, s, L) {
-  L.lights.forEach(li => { const q = toC(li.P); if (q.z < 0.1) return; const p = scr(q), sel = selObj && selObj.id === li.l.id;
+  const all = paneOn('light') || mode === 'top';
+  L.lights.forEach(li => { if (li.prop) return; const q = toC(li.P), sel = selObj && selObj.id === li.l.id; if (q.z < 0.1 || (!sel && !all)) return; const p = scr(q);
     ctx.save();
-    if (!li.omni) { const ax = norm(cross(li.D, Math.abs(li.D.y) > 0.95 ? { x: 1, y: 0, z: 0 } : UP)), ay = cross(ax, li.D), Lb = 1.6;
+    if (!li.omni && (sel || isPro())) { const ax = norm(cross(li.D, Math.abs(li.D.y) > 0.95 ? { x: 1, y: 0, z: 0 } : UP)), ay = cross(ax, li.D), Lb = 1.6;
       ctx.strokeStyle = kelvinCss(li.K); ctx.globalAlpha = 0.7; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.beginPath();
       for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2, d = add(add(li.D, ax, Math.tan(li.a) * Math.cos(a)), ay, Math.tan(li.a) * Math.sin(a)), e = toC(add(li.P, norm(d), Lb));
         if (e.z > 0.05) { const ep = scr(e); ctx.moveTo(p.x, p.y); ctx.lineTo(ep.x, ep.y); } }
       ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; }
     const rr = Math.max(12, 0.36 * worldV.fp / q.z);
-    if (sel) { ctx.strokeStyle = C.accent; ctx.lineWidth = 2.5; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(p.x, p.y, rr, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+    if (sel) selStroke(ctx, () => ctx.arc(p.x, p.y, rr, 0, Math.PI * 2), 2);
     if (!sel && rr < 20) { ctx.restore(); return; }
-    const t = lightLabel(li.l); ctx.font = '600 10.5px "Pretendard Variable", sans-serif'; const tw = ctx.measureText(t).width, lx = p.x + rr * 0.7 + 4, ly = p.y - rr * 0.7;
+    if (ly0(p, rr) < topRow() + 10) { ctx.restore(); return; }
+    const t = lightLabel(li.l); ctx.font = '600 12px "Pretendard Variable", sans-serif'; const tw = ctx.measureText(t).width, lx = p.x + rr * 0.7 + 4, ly = ly0(p, rr);
     ctx.fillStyle = C.sheet; ctx.globalAlpha = 0.85; ctx.fillRect(lx - 3, ly - 8, tw + 6, 16); ctx.globalAlpha = 1;
-    ctx.fillStyle = sel ? C.accent : C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, lx, ly); ctx.restore();
+    ctx.fillStyle = sel ? SEL : C.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, lx, ly); ctx.restore();
   });
 }
 function drawHeatLegend(ctx) {
-  const x = 20, y = 70; ctx.save(); ctx.fillStyle = C.sheet; ctx.globalAlpha = 0.88; ctx.fillRect(x - 8, y - 16, 164, 40); ctx.globalAlpha = 1;
+  const x = 70, { y } = compassAt(); ctx.save(); ctx.fillStyle = C.sheet; ctx.globalAlpha = 0.88; ctx.fillRect(x - 8, y - 16, 176, 40); ctx.globalAlpha = 1; // right of the compass
   for (let i = 0; i < 140; i++) { ctx.fillStyle = heatCol(Math.pow(10, i / 140 * 4)); ctx.fillRect(x + i, y, 1.2, 8); }
-  ctx.fillStyle = C.ink; ctx.font = '500 10px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText('바닥 조도 (lux)', x, y - 4);
+  ctx.fillStyle = C.ink; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText('바닥 조도 (lux)', x, y - 4);
   ctx.textBaseline = 'top'; [[0, '1'], [35, '10'], [70, '100'], [105, '1k'], [136, '10k']].forEach(([o, t]) => ctx.fillText(t, x + o, y + 10)); ctx.restore();
 }
 function distSeg(p, a, b) { const vx = b.x - a.x, vy = b.y - a.y, l2 = vx * vx + vy * vy || 1; const t = clamp(((p.x - a.x) * vx + (p.y - a.y) * vy) / l2, 0, 1); return Math.hypot(p.x - a.x - vx * t, p.y - a.y - vy * t); }
@@ -3084,12 +3452,13 @@ function drawAxis(ctx, toC, scr, s) {
   if (on(ax.a) && on(ax.b)) { const A = s[ax.a], B = s[ax.b], dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz);
     if (L > 0.05) { const u = { x: dx / L, z: dz / L }, n = { x: -u.z, z: u.x }, M = { x: (A.x + B.x) / 2, z: (A.z + B.z) / 2 }, R = Math.max(4.5, L * 2.5), bad = chk.state === 'cross';
       if (chk.want) { const pts = []; for (let i = 0; i <= 28; i++) { const t = i / 28 * Math.PI; pts.push(P({ x: M.x + u.x * R * Math.cos(t) + n.x * chk.want * R * Math.sin(t), z: M.z + u.z * R * Math.cos(t) + n.z * chk.want * R * Math.sin(t) })); }
-        if (pts.every(Boolean)) { ctx.fillStyle = bad ? C.warn : C.ok || '#2FA36B'; ctx.globalAlpha = bad ? 0.16 : 0.15; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; } }
-      ctx.strokeStyle = bad ? C.warn : '#E8A317'; ctx.lineWidth = 2; ctx.setLineDash([7, 5]); ctx.beginPath();
+        if (pts.every(Boolean)) { ctx.fillStyle = bad ? C.warn : SEL; ctx.globalAlpha = bad ? 0.16 : mode === 'top' ? 0.09 : 0.05; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; } }
+      ctx.strokeStyle = bad ? C.warn : 'rgba(255,255,255,.75)'; ctx.lineWidth = bad ? 2 : 1.25; ctx.setLineDash([8, 6]); ctx.beginPath();
       for (let t = -R; t < L + R; t += 0.25) { const p1 = P({ x: A.x + u.x * t, z: A.z + u.z * t }), p2 = P({ x: A.x + u.x * (t + 0.25), z: A.z + u.z * (t + 0.25) }); if (p1 && p2) { ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); } }
       ctx.stroke(); ctx.setLineDash([]);
-      const lp = P({ x: B.x + u.x * Math.min(R * 0.6, 2.2), z: B.z + u.z * Math.min(R * 0.6, 2.2) });
-      if (lp) { ctx.font = '600 10.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = bad ? C.warn : '#E8A317';
+      const cw = ctx.canvas.clientWidth, ch = ctx.canvas.clientHeight - viewCov, keep = [scr(toC({ x: s.cam.x, y: s.cam.y, z: s.cam.z })), ...subjKeys(s).map(k => P(s[k], headY(s, s[k]))), ...subjKeys(s).map(k => P(s[k], 0.4))].filter(Boolean); let lp = null, far = 0;
+      for (let t = -R; t <= L + R; t += 0.25) { const p = P({ x: A.x + u.x * t, z: A.z + u.z * t }); if (!p || p.x < 48 || p.x > cw - 48 || p.y < 72 || p.y > ch - 28) continue; const d = Math.min(160, ...keep.map(k => Math.hypot(k.x - p.x, k.y - p.y))) - Math.abs(t - L - 1.5) * 4; if (d > far) { far = d; lp = p; } }
+      if (lp && far > 40 && !focusOpen()) { ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = bad ? C.warn : SEL;
         ctx.fillText(`180° ${ax.a}–${ax.b}${bad ? ' · 넘었어요' : ''}`, lp.x, lp.y - 4); } } }
   // eyelines: where each person looks, from eye height, 1.2 m out
   subjKeys(s).forEach(k => { const sb = s[k], y = headY(s, sb), f = sb.face * DEG, h = P({ x: sb.x + Math.sin(f) * 0.22, z: sb.z + Math.cos(f) * 0.22 }, y), e = P({ x: sb.x + Math.sin(f) * 1.3, z: sb.z + Math.cos(f) * 1.3 }, y);
@@ -3107,9 +3476,9 @@ function drawPaths(ctx, toC, scr) {
     ps.forEach(p => { if (!p) { on = false; return; } on ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); on = true; }); ctx.stroke(); ctx.setLineDash([]);
     const a = ps[ps.length - 1], b = ps[ps.length - 2]; if (a && b) { const t = Math.atan2(a.y - b.y, a.x - b.x); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x - 9 * Math.cos(t - 0.45), a.y - 9 * Math.sin(t - 0.45)); ctx.lineTo(a.x - 9 * Math.cos(t + 0.45), a.y - 9 * Math.sin(t + 0.45)); ctx.closePath(); ctx.fill(); }
     return ps; };
-  const tag = (p, txt, col) => { if (!p) return; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 9.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, p.x, p.y + 0.5); };
-  const cp = line(d.cams, C.accent, [], 2.2); if (cp) { tag(cp[0], 'S', C.accent); tag(cp[cp.length - 1], 'E', '#E8A317'); }
-  for (const k of Object.keys(d.acts)) { const ap = line(d.acts[k], CAST_COL[k], [5, 4], 2); if (ap) { tag(ap[0], 'S', CAST_COL[k]); tag(ap[ap.length - 1], 'E', CAST_COL[k]); } }
+  const back = kf === 'end' && !play, tag = (ps, col) => { const p = ps[back ? 0 : ps.length - 1], txt = back ? '시작' : '끝'; if (!p) return; ctx.font = '600 12px "Pretendard Variable", sans-serif'; const w = ctx.measureText(txt).width + 10; ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(p.x - w / 2, p.y - 9, w, 18, 4); ctx.fill(); ctx.fillStyle = '#0D0E0F'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, p.x, p.y + 0.5); }; // the other end is where the camera or the person stands now
+  const cp = line(d.cams, C.accent, [], 2.2); if (cp) tag(cp, SEL);
+  for (const k of Object.keys(d.acts)) { const ap = line(d.acts[k], CAST_COL[k], [5, 4], 2); if (ap) tag(ap, CAST_COL[k]); }
 }
 // actor marks: a tape T on the floor where each person starts (and ends, when they walk) — toes on the bar, as the crew lays them. Top view.
 function drawMarks(ctx, toC, scr) { if (mode !== 'top') return;
@@ -3120,7 +3489,7 @@ function drawMarks(ctx, toC, scr) { if (mode !== 'top') return;
   for (const m of marks) { const f = m.p.face * DEG, fx = Math.sin(f), fz = Math.cos(f), rx = Math.cos(f), rz = -Math.sin(f), cx = m.p.x + fx * 0.2, cz = m.p.z + fz * 0.2;
     const a = P(cx - rx * 0.18, cz - rz * 0.18), b = P(cx + rx * 0.18, cz + rz * 0.18), c = P(cx, cz), d = P(cx - fx * 0.2, cz - fz * 0.2); if (!a || !b || !c || !d) continue;
     ctx.strokeStyle = CAST_COL[m.k]; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
-    ctx.fillStyle = CAST_COL[m.k]; ctx.font = '700 10px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(`${m.k}${m.n}`, b.x + 4, b.y); }
+    ctx.fillStyle = CAST_COL[m.k]; ctx.font = '700 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; const e = a.x > b.x ? a : b; ctx.fillText(`${m.k}${m.n}`, e.x + 4, e.y); }
   ctx.restore(); }
 function drawTape(ctx, toC, scr) { if (mode !== 'top' || !tape.on || !tape.a || !tape.b) return;
   const pa = toC({ ...tape.a, y: 0.02 }), pb = toC({ ...tape.b, y: 0.02 }); if (pa.z < 0.05 || pb.z < 0.05) return; const a = scr(pa), b = scr(pb), L = Math.hypot(tape.b.x - tape.a.x, tape.b.z - tape.a.z);
@@ -3129,67 +3498,7 @@ function drawTape(ctx, toC, scr) { if (mode !== 'top' || !tape.on || !tape.a || 
   const t = `${fmt(L, 2)}m`, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; ctx.font = '700 12.5px "Pretendard Variable", sans-serif'; const w = ctx.measureText(t).width;
   ctx.fillStyle = 'rgba(10,12,16,.85)'; ctx.fillRect(mx - w / 2 - 6, my - 20, w + 12, 18); ctx.fillStyle = '#F2B22E'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, mx, my - 11); ctx.restore(); }
 $('#tapeBtn').onclick = () => { tape.on = !tape.on; tape.a = tape.b = null; $('#tapeBtn').setAttribute('aria-pressed', tape.on); renderWorld(); if (tape.on) toast('바닥에서 두 점 사이를 끌어 거리를 재요'); };
-/* ---------- 짓기 (build mode): walls, floors and blocks drawn straight onto the floor, like a building game ----------
-   Walls: tap a start point, then each next corner; the line goes on from the last corner until 완료, Esc, a tap on the same point again,
-   or a tap back on the first corner (which closes the room). Floors and blocks: tap two opposite corners.
-   Points snap to the ends of walls already drawn (35 cm), then along 15° steps from the last corner, then to a 10 cm grid.
-   A drag still turns (3D) or pans (top view) the view, so you can look around between taps. Each piece is an ordinary set piece:
-   select it later to move, turn, resize or delete it; doors and windows from the catalogue snap into a drawn wall and cut their opening. */
-function buildEnds() { const out = []; for (const w of state.set.props) if (w.type === 'wall') out.push(...wallEnds(w)); if (build.tool === 'wall' && build.pts.length > 2) out.push(build.pts[0]); return out; }
-function buildSnap(g) { if (!g) return null; const last = build.tool === 'wall' && build.pts[build.pts.length - 1];
-  let best = null, bd = 0.35; for (const q of buildEnds()) { const d = Math.hypot(q.x - g.x, q.z - g.z); if (d < bd) { bd = d; best = q; } }
-  if (best) return { x: best.x, z: best.z, snap: 'end' };
-  if (last) { const dx = g.x - last.x, dz = g.z - last.z, L = Math.hypot(dx, dz), a = Math.atan2(dz, dx) / DEG, n = Math.round(a / 15) * 15;
-    if (L > 0.05 && Math.abs(a - n) < 6) { const Ls = Math.round(L / 0.05) * 0.05; return { x: +(last.x + Math.cos(n * DEG) * Ls).toFixed(3), z: +(last.z + Math.sin(n * DEG) * Ls).toFixed(3), snap: n % 90 === 0 ? 'right' : 'angle' }; } }
-  return { x: Math.round(g.x / 0.1) * 0.1, z: Math.round(g.z / 0.1) * 0.1, snap: null }; }
-function buildAdd(o, what) { const why = placeCheck(o, null); if (why) { toast(`${why} · 다른 곳에 그려 주세요`); if (navigator.vibrate) navigator.vibrate(30); return false; }
-  state.set.props.push(o); build.made.push(o.id); if (navigator.vibrate) navigator.vibrate(10); changed(true, true); return true; }
-function buildTap(g) { const p = buildSnap(g); if (!p) return; const pts = build.pts;
-  if (!pts.length) { pts.push(p); syncBuild(); return; }
-  const a = pts[pts.length - 1], dx = p.x - a.x, dz = p.z - a.z, L = Math.hypot(dx, dz);
-  if (build.tool === 'wall') {
-    if (L < 0.1) { build.pts = []; syncBuild(); return; } // the same point again: this line is finished
-    const o = { id: buildId(), type: 'wall', x: +((a.x + p.x) / 2).toFixed(3), z: +((a.z + p.z) / 2).toFixed(3), yaw: +(((Math.atan2(-dz, dx) / DEG) % 360 + 360) % 360).toFixed(2), sx: +(L + BUILD_T).toFixed(3), sd: BUILD_T, sh: build.h.wall, fin: 'white' };
-    const same = (u, v) => Math.hypot(u.x - v.x, u.z - v.z) < 0.05;
-    if (state.set.props.some(w => { if (w.type !== 'wall') return false; const [e0, e1] = wallEnds(w); return (same(e0, a) && same(e1, p)) || (same(e0, p) && same(e1, a)); })) { toast('여기엔 이미 벽이 있어요'); return; }
-    if (!buildAdd(o)) { syncBuild(); return; }
-    const closed = pts.length > 2 && Math.hypot(p.x - pts[0].x, p.z - pts[0].z) < 0.01; if (closed) { build.pts = []; toast('벽을 이어 공간을 닫았어요'); } else pts.push(p); syncBuild(); return; }
-  const w = Math.abs(dx), d = Math.abs(dz); build.pts = [];
-  if (w < 0.2 || d < 0.2) { toast('두 모서리를 20cm 넘게 떨어뜨려 눌러 주세요'); syncBuild(); return; }
-  const o = { id: buildId(), type: build.tool, x: +((a.x + p.x) / 2).toFixed(3), z: +((a.z + p.z) / 2).toFixed(3), yaw: 0, sx: +w.toFixed(3), sd: +d.toFixed(3), mat: build.tool === 'floor' ? 'oak' : 'white' };
-  if (build.tool === 'block') o.sh = build.h.block; buildAdd(o); syncBuild(); }
-function buildToggle(on = !build.on) { if (on && mode === 'mon') setMode('3d'); if (on && placing) cancelPlace(); build.on = on; build.pts = []; build.hover = null;
-  if (on) { selObj = null; camSel = false; craneOn = false; build.made = []; if (small()) openPane(null); toast(coarse.matches ? '바닥을 눌러 점을 찍어요 · 끌면 화면이 돌아가요' : '바닥을 클릭해 점을 찍어요 · 끌면 화면이 돌아가요 · Esc 끝'); }
-  $('#buildBtn').setAttribute('aria-pressed', on); syncBuild(); syncBars(); renderWorld(); }
-function syncBuild() { const bar = $('#buildBar'); bar.hidden = !build.on; if (!build.on) return;
-  document.querySelectorAll('#bTool button').forEach(b => b.setAttribute('aria-pressed', b.dataset.bt === build.tool));
-  const H = BUILD_H[build.tool]; $('#bSize').hidden = !H; if (H) $('#bSize').innerHTML = H.map(([v, n]) => `<button data-bh="${v}" aria-pressed="${build.h[build.tool] === v}">${n}</button>`).join('');
-  const n = build.pts.length, hv = build.hover, last = build.pts[n - 1], L = hv && last ? Math.hypot(hv.x - last.x, hv.z - last.z) : 0;
-  $('#buildStat').textContent = build.tool === 'wall' ? (n ? (L ? `${fmt(L, 2)}m${hv.snap === 'end' ? ' · 끝점에 붙음' : hv.snap === 'right' ? ' · 직각' : hv.snap === 'angle' ? ' · 15° 단위' : ''}` : '다음 모서리를 누르세요') : '시작점을 누르세요')
-    : n ? (hv && last ? `${fmt(Math.abs(hv.x - last.x), 2)} × ${fmt(Math.abs(hv.z - last.z), 2)}m` : '반대쪽 모서리를 누르세요') : '첫 모서리를 누르세요';
-  $('#bUndo').disabled = !build.made.length; }
-$('#buildBtn').onclick = () => buildToggle(); $('#buildOpen').onclick = () => { openPane(null); buildToggle(true); }; $('#bDone').onclick = () => buildToggle(false);
-$('#bTool').addEventListener('click', e => { const b = e.target.closest('[data-bt]'); if (!b) return; build.tool = b.dataset.bt; build.pts = []; syncBuild(); renderWorld(); });
-$('#bSize').addEventListener('click', e => { const b = e.target.closest('[data-bh]'); if (!b) return; build.h[build.tool] = +b.dataset.bh; syncBuild(); });
-$('#bUndo').onclick = () => { const id = build.made.pop(), i = state.set.props.findIndex(o => o.id === id); if (i < 0) return syncBuild();
-  const o = state.set.props[i]; state.set.props.splice(i, 1);
-  if (o.type === 'wall' && build.pts.length) { build.pts.pop(); if (build.pts.length === 1) build.pts = []; } changed(true, true); syncBuild(); };
-function drawBuild(ctx, toC, scr) { if (!build.on) return; const C1 = '#F2B22E', at = (q, y = 0.02) => { const c = toC({ x: q.x, y, z: q.z }); return c.z > 0.05 ? scr(c) : null; };
-  ctx.save(); ctx.lineWidth = 1.5;
-  for (const q of buildEnds()) { const s = at(q); if (s) { ctx.strokeStyle = 'rgba(242,178,46,.7)'; ctx.beginPath(); ctx.arc(s.x, s.y, 4, 0, Math.PI * 2); ctx.stroke(); } }
-  const pts = build.pts, hv = build.hover, last = pts[pts.length - 1];
-  const quad = (cs, fill, stroke) => { const ss = cs.map(q => at(q, q.y)); if (ss.some(v => !v)) return; ctx.beginPath(); ss.forEach((v, i) => i ? ctx.lineTo(v.x, v.y) : ctx.moveTo(v.x, v.y)); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = stroke; ctx.stroke(); };
-  const label = (a, b, t) => { const sa = at(a), sb = at(b); if (!sa || !sb) return; const mx = (sa.x + sb.x) / 2, my = (sa.y + sb.y) / 2; ctx.font = '700 12px "Pretendard Variable", sans-serif'; const w = ctx.measureText(t).width;
-    ctx.fillStyle = 'rgba(10,12,16,.85)'; ctx.fillRect(mx - w / 2 - 6, my - 22, w + 12, 18); ctx.fillStyle = C1; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, mx, my - 13); };
-  if (build.tool === 'wall') { const H = build.h.wall;
-    for (let i = 1; i < pts.length; i++) { const a = at(pts[i - 1]), b = at(pts[i]); if (a && b) { ctx.strokeStyle = C1; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } }
-    if (last && hv) { quad([{ ...last, y: 0 }, { ...hv, y: 0 }, { ...hv, y: H }, { ...last, y: H }], 'rgba(242,178,46,.18)', C1); const L = Math.hypot(hv.x - last.x, hv.z - last.z); if (L > 0.05) label(last, hv, `${fmt(L, 2)}m`); } }
-  else if (last && hv) { const y = build.tool === 'block' ? build.h.block : 0.03, c = [[last.x, last.z], [hv.x, last.z], [hv.x, hv.z], [last.x, hv.z]].map(([x, z]) => ({ x, z, y }));
-    quad(c, 'rgba(242,178,46,.22)', C1); if (build.tool === 'block') c.forEach(q => { const a = at(q, 0), b = at(q, y); if (a && b) { ctx.strokeStyle = C1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } });
-    label({ x: last.x, z: last.z }, { x: hv.x, z: last.z }, `${fmt(Math.abs(hv.x - last.x), 2)}m`); label({ x: hv.x, z: last.z }, { x: hv.x, z: hv.z }, `${fmt(Math.abs(hv.z - last.z), 2)}m`); }
-  ctx.fillStyle = C1; for (const q of pts) { const s = at(q); if (s) { ctx.beginPath(); ctx.arc(s.x, s.y, 5.5, 0, Math.PI * 2); ctx.fill(); } }
-  if (hv) { const s = at(hv); if (s) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, hv.snap === 'end' ? 9 : 6, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = C1; ctx.beginPath(); ctx.arc(s.x, s.y, 3, 0, Math.PI * 2); ctx.fill(); } }
-  ctx.restore(); }
+buildInit();
 function drawCrane(ctx, toC, scr, s, r, g, k) {
   const cr = s.crane, P = g.pivot, a0 = cr.swing * DEG, rh = g.L * Math.cos(g.phi), mx = ARM_MAX[r.kind];
   const curves = [
@@ -3197,7 +3506,7 @@ function drawCrane(ctx, toC, scr, s, r, g, k) {
     { id: 'boom', col: AX.y, lab: '붐', pt: th => ({ x: P.x + Math.sin(a0) * g.L * Math.cos(th), y: P.y + g.L * Math.sin(th), z: P.z + Math.cos(a0) * g.L * Math.cos(th) }), from: -mx, to: mx, lt: mx },
   ];
   const active = id => wDrag && (wDrag.t === 'cring' || wDrag.t === 'clen') && wDrag.id === id;
-  ctx.font = '600 11px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const tag = (q, t, col) => { if (q.z < 0.1) return; const p = scr(q), tw = ctx.measureText(t).width; ctx.fillStyle = C.sheet; ctx.globalAlpha = .85; ctx.fillRect(p.x - tw / 2 - 4, p.y - 8, tw + 8, 16); ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.fillText(t, p.x, p.y); };
   curves.forEach(c => {
     const pts = []; for (let i = 0; i <= 72; i++) { const th = c.from + (c.to - c.from) * i / 72, q = toC(c.pt(th)); pts.push(q.z > 0.05 ? { ...scr(q), th } : null); }
@@ -3214,39 +3523,33 @@ function drawCrane(ctx, toC, scr, s, r, g, k) {
   // the base stays put: mark it on the floor
   const bq = toC({ x: g.base.x, y: 0.01, z: g.base.z }); if (bq.z > 0.1) { const bp = scr(bq); ctx.strokeStyle = AX.pan; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(bp.x, bp.y, 9, 0, Math.PI * 2); ctx.stroke(); }
 }
-function drawJointDots(ctx, toC, scr, s, k) { const { k: key, o, c } = poseWho(); if (c.who === 'dog' || !s[key]) return; const sk = skeleton(key, o), lie = o.pose === 'lie';
+function drawJointDots(ctx, toC, scr, s, k) { const { k: key, o, c } = poseWho(); if (c.who === 'dog' || !s[key] || mode === 'top') return; const sk = skeleton(key, o), lie = o.pose === 'lie';
   for (const [j, part] of JOINT_DOTS) { if (lie && part !== 'head' && part !== 'torso') continue; const w = jointWorld(o, sk.J[j]), q = toC(w); if (q.z < 0.15) continue;
     const p = scr(q), on = posePart === part, r = on ? 8 : 6;
-    ctx.lineWidth = 2; ctx.strokeStyle = '#0b0c0e'; ctx.fillStyle = on ? C.accent : '#f4f4f2'; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    if (on) { ctx.strokeStyle = C.accent; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, r + 4, 0, Math.PI * 2); ctx.stroke(); }
+    if (on) { selKnob(ctx, p, r - 1); selStroke(ctx, () => ctx.arc(p.x, p.y, r + 5, 0, Math.PI * 2)); }
+    else { ctx.lineWidth = 1.5; ctx.strokeStyle = SEL; ctx.fillStyle = 'rgba(16,17,19,.7)'; ctx.beginPath(); ctx.arc(p.x, p.y, r - 1, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
     worldHandles.push({ t: 'joint', k: key, part, j, w, p, hit: m => Math.hypot(m.x - p.x, m.y - p.y) < 14 * k ? 0.1 : 99 }); } }
 function drawHandles(ctx, toC, scr, s, SB) {
   worldHandles = []; const k = pad();
   // lights: grab the head to move it on the floor plan (height in the light panel)
   shotLights(s).forEach(l => { const q = toC(l); if (q.z < 0.1) return; const p = scr(q), rr = Math.max(13, 0.3 * worldV.fp / q.z) * k;
-    worldHandles.push({ t: 'light', id: l.id, hit: m => Math.hypot(m.x - p.x, m.y - p.y) < rr ? 1 : 99, near: m => Math.hypot(m.x - p.x, m.y - p.y) / rr }); });
-  // furniture and flats: grab the top, the dot in front rotates the selected one
-  state.set.props.forEach(o => { const d = propDims(o), q = toC({ x: o.x, y: d.h, z: o.z }); if (q.z < 0.1) return; const p = scr(q), sel = selObj && selObj.id === o.id;
-    ctx.fillStyle = sel ? C.accent : C.sheet; ctx.strokeStyle = sel ? C.accent : C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x, p.y, sel ? 6 : 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    worldHandles.push({ t: 'obj', id: o.id, hit: m => Math.hypot(m.x - p.x, m.y - p.y) < 14 * k ? 2 : 99, near: m => Math.hypot(m.x - p.x, m.y - p.y) / (14 * k) });
-    if (sel) { const th = (o.yaw || 0) * DEG, rq = toC({ x: o.x + Math.sin(th) * (d.d / 2 + 0.6), y: 0.02, z: o.z + Math.cos(th) * (d.d / 2 + 0.6) }), cq = toC({ x: o.x, y: 0.02, z: o.z });
-      if (rq.z > 0.1 && cq.z > 0.1) { const rp = scr(rq), cp = scr(cq); ctx.strokeStyle = C.accent; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(cp.x, cp.y); ctx.lineTo(rp.x, rp.y); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = C.sheet; ctx.beginPath(); ctx.arc(rp.x, rp.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        worldHandles.push({ t: 'objrot', id: o.id, hit: m => Math.hypot(m.x - rp.x, m.y - rp.y) < 12 * k ? 0 : 99, near: m => Math.hypot(m.x - rp.x, m.y - rp.y) / (12 * k) }); } }
-  });
+    worldHandles.push({ t: 'light', id: l.id, x: p.x, y: p.y, hit: m => Math.hypot(m.x - p.x, m.y - p.y) < rr ? 1 : 99, near: m => Math.hypot(m.x - p.x, m.y - p.y) / rr }); });
+  pieceHandles(ctx, toC, scr, k); drawBuild(ctx, toC, scr, k); // furniture, walls, doors: the body itself is what is pressed (set.js); what is being drawn (build.js)
   // subjects: body + facing dot
   subjKeys(s).forEach(key => { const sb = s[key], skh = skeleton(key, sb);
-    const bq = toC({ x: sb.x, y: skh.top * 0.55, z: sb.z }); if (bq.z < 0.2) return;
-    const bp = scr(bq), rr = Math.max(14, (skh.dog ? 0.3 : 0.32 * skh.top / 1.7) * worldV.fp / bq.z);
-    worldHandles.push({ t: 'subj', k: key, hit: p => Math.hypot(p.x - bp.x, (p.y - bp.y) * 0.5) < rr ? 50 : 99, near: p => Math.hypot(p.x - bp.x, (p.y - bp.y) * 0.5) / rr });
-    const th = sb.face * DEG, fq = toC({ x: sb.x + Math.sin(th) * 0.8, y: 0.01, z: sb.z + Math.cos(th) * 0.8 }), gq = toC({ x: sb.x + Math.sin(th) * 0.28, y: 0.01, z: sb.z + Math.cos(th) * 0.28 }); // from the edge of the body, not through it
+    const fy = footY(sb), tall = skh.top - fy, bq = toC({ x: sb.x, y: fy + tall * 0.55, z: sb.z }); if (bq.z < 0.2) return;
+    const bp = scr(bq), rr = Math.max(14, (skh.dog ? 0.3 : 0.32 * tall / 1.7) * worldV.fp / bq.z);
+    worldHandles.push({ t: 'subj', k: key, x: bp.x, y: bp.y, hit: p => Math.hypot(p.x - bp.x, (p.y - bp.y) * 0.5) < rr ? 50 : 99, near: p => Math.hypot(p.x - bp.x, (p.y - bp.y) * 0.5) / rr });
+    // which way they face: a ring at the feet and a knob to turn them, for the chosen person (for everyone on the plan)
+    const sel = selObj && selObj.kind === 'subj' && selObj.k === key; if (!sel && mode !== 'top') return;
+    if (sel) { const ring = []; for (let i = 0; i <= 28; i++) { const t = i / 28 * Math.PI * 2, q = toC({ x: sb.x + Math.cos(t) * 0.42, y: fy + 0.01, z: sb.z + Math.sin(t) * 0.42 }); if (q.z < 0.1) return; ring.push(scr(q)); } selStroke(ctx, () => ring.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); }
+    const th = sb.face * DEG, fq = toC({ x: sb.x + Math.sin(th) * 0.8, y: fy + 0.01, z: sb.z + Math.cos(th) * 0.8 }), gq = toC({ x: sb.x + Math.sin(th) * 0.42, y: fy + 0.01, z: sb.z + Math.cos(th) * 0.42 }); // from the ring, not through the body
     if (fq.z > 0.1 && gq.z > 0.1) { const a = scr(gq), b = scr(fq);
-      ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = C.sheet; ctx.beginPath(); ctx.arc(b.x, b.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      selStroke(ctx, () => { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }, 1); selKnob(ctx, b, sel ? 6 : 4.5);
       worldHandles.push({ t: 'face', k: key, hit: p => Math.hypot(p.x - b.x, p.y - b.y) < 13 * k ? 0 : 99, near: p => Math.hypot(p.x - b.x, p.y - b.y) / (13 * k) }); }
   });
   // the joints only while 동작 is open: otherwise a press on a person moves the person
-  if (pane === 'person' && view === 'edit' && (inspX ? inspSecShown('person', 'pose') : paneTabSel.person === 'pose')) drawJointDots(ctx, toC, scr, s, k);
+  if (paneOn('person', 'pose') && (isPro() || foldOpen.has('joints'))) drawJointDots(ctx, toC, scr, s, k);
   drawSunAndCompass(ctx, toC, scr);
   // crane: a tap on the arm takes it in hand; then the ring at the tip swings it, the arc booms it, the arrow runs a telescopic arm in and out
   const rev = shotRig(s), cg = isCrane(rev.r) && rev.geo && rev.geo.pivot ? rev.geo : null;
@@ -3255,7 +3558,7 @@ function drawHandles(ctx, toC, scr, s, SB) {
   if (craneOn && !crane) { craneOn = false; setTimeout(syncBars); }
   if (crane) drawCrane(ctx, toC, scr, s, rev.r, crane, k);
   // while focus is being set: the focus plane (solid) and the near / far limits of the depth of field (dashed) on the floor, across the picture's width
-  if (inspX ? inspSecShown('cam', 'focus') : (pane === 'cam' && paneTabSel.cam === 'focus')) drawFocusPlanes(ctx, toC, scr, s, SB);
+  if (focusOpen()) drawFocusPlanes(ctx, toC, scr, s, SB);
   // camera gizmo: arrows truck / boom / dolly along the camera's floor heading, rings pan / tilt / roll
   const P = SB.P, q0 = toC(P); if (q0.z < 0.2) return;
   const o0 = scr(q0), ppm = worldV.fp / q0.z, Lm = 78 / ppm, cw = ctx.canvas.clientWidth || 1e4, ch = ctx.canvas.clientHeight || 1e4;
@@ -3281,7 +3584,7 @@ function drawHandles(ctx, toC, scr, s, SB) {
     ctx.strokeStyle = C.sheet; ctx.lineWidth = active ? 6 : 4.5; ctx.stroke();
     ctx.strokeStyle = AX[rg.id]; ctx.lineWidth = active ? 3.5 : 2.2; ctx.stroke();
     const kq = toC(pt(rg.th0)); if (kq.z > 0.05) { const kp = scr(kq); ctx.fillStyle = AX[rg.id]; ctx.beginPath(); ctx.arc(kp.x, kp.y, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.font = '600 10.5px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(rg.lab, clamp(kp.x, 14, cw - 14), clamp(kp.y - 7, 18, ch - 4)); }
+      ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(rg.lab, clamp(kp.x, 14, cw - 14), clamp(kp.y - 7, 18, ch - 4)); }
     worldHandles.push({ t: 'ring', id: rg.id, pt, pts, hit: p => { let m = 99; for (let i = 1; i < pts.length; i++) if (pts[i] && pts[i - 1]) m = Math.min(m, distSeg(p, pts[i - 1], pts[i])); return m < 8 * k ? m + 1 : 99; } });
   });
   if (!crane) axes.forEach(ax => {
@@ -3290,7 +3593,7 @@ function drawHandles(ctx, toC, scr, s, SB) {
     ctx.lineCap = 'round'; ctx.strokeStyle = C.sheet; ctx.fillStyle = C.sheet; ctx.lineWidth = active ? 7 : 6; arrow(ctx, o0.x, o0.y, tp.x, tp.y, 15);
     ctx.strokeStyle = AX[ax.id]; ctx.fillStyle = AX[ax.id]; ctx.lineWidth = active ? 4 : 3; arrow(ctx, o0.x, o0.y, tp.x, tp.y, 12);
     const dx = tp.x - o0.x, dy = tp.y - o0.y, l = Math.hypot(dx, dy) || 1;
-    ctx.font = '600 11px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const tw = ctx.measureText(ax.lab).width, lx = clamp(tp.x + dx / l * 18, tw / 2 + 6, cw - tw / 2 - 6), ly = clamp(tp.y + dy / l * 14, 12, ch - 12);
     ctx.fillStyle = C.sheet; ctx.globalAlpha = .85; ctx.fillRect(lx - tw / 2 - 3, ly - 8, tw + 6, 16); ctx.globalAlpha = 1; ctx.fillStyle = AX[ax.id]; ctx.fillText(ax.lab, lx, ly);
     worldHandles.push({ t: 'axis', id: ax.id, v: ax.v, o0, tp, Lm, hit: p => { const d = distSeg(p, o0, tp); return d < 9 * k && Math.hypot(p.x - o0.x, p.y - o0.y) > 8 ? d : 99; } });
@@ -3300,78 +3603,36 @@ function drawHandles(ctx, toC, scr, s, SB) {
     ctx.strokeStyle = C.sheet; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath();
     [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { const tx = o0.x + a * 10, ty = o0.y + b * 10; ctx.moveTo(o0.x + a * 3, o0.y + b * 3); ctx.lineTo(tx, ty);
       ctx.moveTo(tx - a * 3.5 + b * 3.5, ty - b * 3.5 + a * 3.5); ctx.lineTo(tx, ty); ctx.lineTo(tx - a * 3.5 - b * 3.5, ty - b * 3.5 - a * 3.5); }); ctx.stroke(); ctx.globalAlpha = 1;
-    ctx.font = '600 11px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; const lab = '끌어서 이동', tw = ctx.measureText(lab).width, lx = clamp(o0.x, tw / 2 + 6, cw - tw / 2 - 6), ly = clamp(o0.y + 20, 4, ch - 18);
+    ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; const lab = '끌어서 이동', tw = ctx.measureText(lab).width, lx = clamp(o0.x, tw / 2 + 6, cw - tw / 2 - 6), ly = clamp(o0.y + 20, 4, ch - 18);
     ctx.fillStyle = C.sheet; ctx.globalAlpha = .85; ctx.fillRect(lx - tw / 2 - 4, ly - 2, tw + 8, 16); ctx.globalAlpha = 1; ctx.fillStyle = C.accent; ctx.fillText(lab, lx, ly); return; }
   ctx.fillStyle = C.sheet; ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(o0.x, o0.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 }
+const focusOpen = () => inspX ? inspSecShown('cam', 'focus') : pane === 'cam' && paneTabSel.cam === 'focus';
 function drawFocusPlanes(ctx, toC, scr, s, SB) { const o = optics(s), g = { x: SB.P.x, y: 0.02, z: SB.P.z }, cosT = Math.max(0.2, Math.cos(s.cam.tilt * DEG));
   const seg = (d, col, w, dash, lab) => { if (!(d > 0) || d > 60) return; const h = d / cosT, half = h * o.tanH, c = add(g, SB.fh, h), a = toC(add(c, SB.rh, -half)), b = toC(add(c, SB.rh, half));
     if (a.z < 0.1 || b.z < 0.1) return; const A = scr(a), B = scr(b); ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
-    ctx.setLineDash([]); ctx.fillStyle = col; ctx.font = '600 11px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(lab, B.x + 4, B.y - 2); ctx.restore(); };
+    ctx.setLineDash([]); if (lab) { ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; // its name on a plate under the lower end of the line
+      const tw = ctx.measureText(lab).width, e = A.y > B.y ? A : B, y = clamp(e.y + 18, topRow() + 14, ctx.canvas.clientHeight - viewCov - 16), c = compassAt(), x0 = sunSeen().compass && Math.abs(y - c.y) < c.r + 9 ? c.x + c.r + 8 : 10, pip = $('#pip'),
+        x1 = !worldCv && pip.offsetWidth && y < pip.offsetTop + pip.offsetHeight + 12 && y > pip.offsetTop - 12 ? pip.offsetLeft - 12 : ctx.canvas.clientWidth - 10, x = clamp(e.x - tw / 2, x0, Math.max(x0, x1 - tw)); // beside the compass and the small picture
+      ctx.fillStyle = C.sheet; ctx.globalAlpha = .85; ctx.fillRect(x - 5, y - 9, tw + 10, 18); ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.fillText(lab, x, y); } ctx.restore(); };
   const fd = o.fd >= 999 ? Infinity : o.fd;
   // the band between near and far, faint, so the plane and the depth of field read as different things
   if (isFinite(o.near) && o.near < 60) { const far = Math.min(isFinite(o.far) ? o.far : 60, 60), pts = [[o.near, -1], [o.near, 1], [far, 1], [far, -1]].map(([d, sg]) => { const h = d / cosT; return toC(add(add(g, SB.fh, h), SB.rh, sg * h * o.tanH)); });
-    if (pts.every(q => q.z > 0.1)) { const Q = pts.map(scr); ctx.save(); ctx.fillStyle = 'rgba(139,156,255,.10)'; ctx.beginPath(); Q.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath(); ctx.fill(); ctx.restore(); } }
-  seg(o.near, 'rgba(139,156,255,.8)', 1.5, [5, 4], `심도 앞 ${fmtM(o.near)}`); if (isFinite(o.far)) seg(o.far, 'rgba(139,156,255,.8)', 1.5, [5, 4], `심도 뒤 ${fmtM(o.far)}`);
-  if (isFinite(fd)) seg(fd, '#8B9CFF', 2.5, [], `초점면 ${fmtM(fd)}`); }
+    if (pts.every(q => q.z > 0.1)) { const Q = pts.map(scr); ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.beginPath(); Q.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath(); ctx.fill(); ctx.restore(); } }
+  seg(o.near, 'rgba(255,255,255,.65)', 1.5, [5, 4]); if (isFinite(o.far)) seg(o.far, 'rgba(255,255,255,.65)', 1.5, [5, 4]);
+  if (isFinite(fd)) seg(fd, '#fff', 2, [], `초점 ${fmtM(fd)} · 심도 ${fmtM(o.near)}–${isFinite(o.far) ? fmtM(o.far) : '∞'}`); }
 function wLocal(e) { const r = $('#world').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 function groundHit(p, V) {
-  const d = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.H / 2) / V.fp);
+  const d = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.cy) / V.fp);
   if (d.y > -1e-4) return null; const t = -V.P.y / d.y; return t > 0 && t < 400 ? add(V.P, d, t) : null;
 }
-function planeHit(p, V, y) { const d = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.H / 2) / V.fp);
+function planeHit(p, V, y) { const d = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.cy) / V.fp);
   if (Math.abs(d.y) < 1e-4) return null; const t = (y - V.P.y) / d.y; return t > 0 && t < 400 ? add(V.P, d, t) : null; }
-function projW(V, w) { const d = sub3(w, V.P), z = dot(d, V.f); return { x: V.W / 2 + dot(d, V.r) / z * V.fp, y: V.H / 2 - dot(d, V.u) / z * V.fp }; }
-let placing = null;
-function footprint(o) { const dm = propDims(o), c = Math.cos((o.yaw || 0) * DEG), sn = Math.sin((o.yaw || 0) * DEG), hw = dm.w / 2, hd = dm.d / 2;
-  return [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([x, z]) => ({ x: o.x + x * c + z * sn, z: o.z - x * sn + z * c })); }
-// separating-axis test on two footprints; touching edges are allowed
-function overlap(A, B) {
-  for (const P of [A, B]) for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4], nx = a.z - b.z, nz = b.x - a.x, L = Math.hypot(nx, nz) || 1;
-    let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
-    for (const q of A) { const v = (q.x * nx + q.z * nz) / L; a0 = Math.min(a0, v); a1 = Math.max(a1, v); }
-    for (const q of B) { const v = (q.x * nx + q.z * nz) / L; b0 = Math.min(b0, v); b1 = Math.max(b1, v); }
-    if (a1 - 0.01 <= b0 || b1 - 0.01 <= a0) return false; }
-  return true; }
-function placeCheck(o, except) {
-  const rm = roomInfo(), fp = footprint(o);
-  if (rm && fp.some(q => q.x < rm.x0 - 0.01 || q.x > rm.x1 + 0.01 || q.z < rm.z0 - 0.01 || q.z > rm.z1 + 0.01)) return '방 밖으로 나가요';
-  const lies = t => t === 'rug' || PROPS[t].flat; // rugs and road markings lie flat: things stand on them
-  if (lies(o.type)) return '';
-  for (const q of state.set.props) { if (q.id === except || q.id === o.id || lies(q.type) || (PROPS[o.type].wall && PROPS[q.type].wall)) continue; if (overlap(fp, footprint(q))) return `${josa(PROPS[q.type].name, '과', '와')} 겹쳐요`; }
-  return ''; }
-// snap to the grid; windows and doors ride along the nearest wall, facing into the room
-function snapPlace(o, g) { const rm = roomInfo();
-  if (WALLED[o.type]) { let best = null, bd = 0.8; const dp = propDims(o);
-    for (const w of state.set.props) { if (w.type !== 'wall') continue; const dw = propDims(w), a = wallAxis(w), dx = g.x - w.x, dz = g.z - w.z, v = -dx * a.z + dz * a.x, lim = dw.w / 2 - dp.w / 2;
-      if (lim < 0 || Math.abs(v) >= bd) continue; bd = Math.abs(v); const u = clamp(Math.round((dx * a.x + dz * a.z) / 0.05) * 0.05, -lim, lim); best = { w, u, side: v }; }
-    if (best) { const { w, u } = best, a = wallAxis(w); Object.assign(o, { x: +(w.x + a.x * u).toFixed(3), z: +(w.z + a.z * u).toFixed(3), yaw: best.side < 0 ? w.yaw || 0 : ((w.yaw || 0) + 180) % 360 }); return; } }
-  if (WALLED[o.type] && rm) { const dm = propDims(o), h = rm.side / 2, lim = v => clamp(Math.round(v / GRID) * GRID, -h + dm.w / 2, h - dm.w / 2), inset = dm.d / 2;
-    const dist = { 'z+': rm.z1 - g.z, 'z-': g.z - rm.z0, 'x+': rm.x1 - g.x, 'x-': g.x - rm.x0 }, side = Object.keys(dist).sort((a, b) => Math.abs(dist[a]) - Math.abs(dist[b]))[0];
-    if (side === 'z+') Object.assign(o, { z: +(rm.z1 - inset).toFixed(3), x: lim(g.x), yaw: 180 }); else if (side === 'z-') Object.assign(o, { z: +(rm.z0 + inset).toFixed(3), x: lim(g.x), yaw: 0 });
-    else if (side === 'x+') Object.assign(o, { x: +(rm.x1 - inset).toFixed(3), z: lim(g.z), yaw: 270 }); else Object.assign(o, { x: +(rm.x0 + inset).toFixed(3), z: lim(g.z), yaw: 90 });
-    return; }
-  o.x = Math.round(g.x / GRID) * GRID; o.z = Math.round(g.z / GRID) * GRID; }
-function startPlace(type, src, copy) {
-  if (mode === 'mon') setMode('3d'); if (small()) openPane(null);
-  const s = cur(), a = s.A.face * DEG, o = src ? { ...src } : copy ? { ...copy, id: 'P' + Date.now().toString(36), x: copy.x + 0.5, z: copy.z + 0.5 }
-    : { id: 'P' + Date.now().toString(36), type, x: s.A.x + Math.sin(a) * 1.6, z: s.A.z + Math.cos(a) * 1.6, yaw: Math.round(((s.A.face + 180) % 360) / 90) * 90 % 360, fin: 'white' };
-  placing = { o, src: src ? src.id : null }; snapPlace(o, o); placing.why = placeCheck(o, placing.src); selObj = null;
-  if (!src && placing.why) for (let r = 0.5; r < 6 && placing.why; r += 0.5) for (let k = 0; k < 8 && placing.why; k++) { snapPlace(o, { x: s.A.x + Math.sin(k * Math.PI / 4) * r, z: s.A.z + Math.cos(k * Math.PI / 4) * r }); placing.why = placeCheck(o, null); }
-  gl && (gl.keys.stat = null); syncSet(); syncBars(); renderWorld();
-  toast(coarse.matches ? '바닥을 눌러 위치를 고르고 "놓기"를 누르세요' : '마우스로 위치를 고르고 클릭해서 놓으세요 · R 회전 · Esc 취소'); }
-function movePlace(g) { if (!placing || !g) return; snapPlace(placing.o, g); placing.why = placeCheck(placing.o, placing.src); syncBars(); renderWorld(); }
-function rotPlace(d) { if (!placing || (WALLED[placing.o.type] && roomInfo())) return; placing.o.yaw = ((placing.o.yaw || 0) + d + 360) % 360; placing.why = placeCheck(placing.o, placing.src); syncBars(); renderWorld(); }
-function confirmPlace() { if (!placing) return; if (placing.why) { toast(`${placing.why} · 다른 곳을 골라 주세요`); if (navigator.vibrate) navigator.vibrate(30); return; }
-  const o = placing.o, src = placing.src && findObj(placing.src);
-  if (src) Object.assign(src, { x: o.x, z: o.z, yaw: o.yaw }); else state.set.props.push(o);
-  selObj = { id: src ? src.id : o.id, kind: 'prop' }; placing = null; if (navigator.vibrate) navigator.vibrate(12);
-  changed(true, true); syncBars(); toast(`${josa(PROPS[o.type].name, '을', '를')} 놓았어요`); }
+function projW(V, w) { const d = sub3(w, V.P), z = dot(d, V.f); return { x: V.W / 2 + dot(d, V.r) / z * V.fp, y: V.cy - dot(d, V.u) / z * V.fp }; }
 function cancelPlaceDrag() { if (wDrag && wDrag.t === 'place') wDrag = null; }
-function cancelPlace() { placing = null; gl && (gl.keys.stat = null); syncBars(); changed(false, true); }
 function craneToggle(on = !craneOn) {
   const s = cur(); if (on && !craneTake(s)) { toast('지미집이나 크레인을 쓰는 샷에서만 움직일 수 있어요'); return; }
-  craneOn = on; if (on) selObj = null; changed(true); syncBars();
+  craneOn = on; if (on) { selObj = null; if (small() && pane) openPane(null); } changed(true); syncBars(); // a phone: the sheet makes room for the crane and its buttons
 }
 function syncCrane() {
   const s = cur(), r = s.crane && RIG(s.rig), bar = $('#craneBar'); bar.hidden = !craneOn || !!placing || !isCrane(r); if (bar.hidden) return;
@@ -3381,21 +3642,26 @@ function syncCrane() {
   $('#crIn').disabled = s.crane.len <= l0 + 1e-3; $('#crOut').disabled = s.crane.len >= l1 - 1e-3;
   placeCraneBar();
 }
-// the crane controls sit bottom-centre; where the little monitor in the corner would cover them, they move left of it, or above it when there is no room
+// the crane controls sit bottom-centre; where the little monitor in the corner would cover them (low windows, where it stands at the bottom), they move left of it, or above it when there is no room
 // phones: the panel sheet sits over the bottom of the 3D view; how much of the view it covers lifts the small monitor above it
 function syncSheetCover() { const app = $('#app'), d = $('#drawer'), st = $('#stage'); if (!app || !d || !st) return;
   const cov = d.hidden || !app.classList.contains('docked') ? 0 : Math.max(0, st.getBoundingClientRect().bottom - d.getBoundingClientRect().top);
-  app.style.setProperty('--sheetcov', Math.round(cov) + 'px'); }
-if (window.ResizeObserver) { const ro = new ResizeObserver(syncSheetCover); ['#drawer', '#stage'].forEach(q => $(q) && ro.observe($(q))); }
+  app.style.setProperty('--sheetcov', Math.round(cov) + 'px'); coverTo(cov || (phone.matches ? $('#craneBar').offsetHeight || $('#placeBar').offsetHeight : 0)); } // the small sheets of the crane and of a piece in hand count as well
+let covRaf = 0, covEnd = 0;
+function coverTo(c) { if (Math.abs(c - covEnd) < 1) return; covEnd = c; cancelAnimationFrame(covRaf); const a = viewCov, t0 = performance.now(), ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 240;
+  const step = t => { const k = ms ? Math.min(1, (t - t0) / ms) : 1; viewCov = a + (c - a) * (1 - Math.pow(1 - k, 3)); if (worldV) drawWorld(); if (k < 1) covRaf = requestAnimationFrame(step); }; covRaf = requestAnimationFrame(step); }
+if (window.ResizeObserver) { const ro = new ResizeObserver(syncSheetCover); ['#drawer', '#stage', '#craneBar', '#placeBar'].forEach(q => $(q) && ro.observe($(q))); }
 new MutationObserver(syncSheetCover).observe($('#drawer'), { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
 new MutationObserver(syncSheetCover).observe($('#app'), { attributes: true, attributeFilter: ['class'] });
 addEventListener('resize', syncSheetCover);
-function placeCraneBar() { const bar = $('#craneBar'), pip = $('#pip'); if (bar.hidden) return; bar.style.transform = ''; bar.style.bottom = '';
+function placeCraneBar() { const bar = $('#craneBar'), pip = $('#pip'), row = bar.firstElementChild; if (bar.hidden) return; bar.style.transform = ''; bar.style.bottom = ''; row.classList.remove('two'); if (!phone.matches && row.scrollWidth > row.clientWidth + 1) row.classList.add('two');
   if (!pip || pip.hidden || !pip.offsetParent) return; const b = bar.getBoundingClientRect(), p = pip.getBoundingClientRect(), st = $('#stage').getBoundingClientRect();
-  if (b.right <= p.left - 8 || b.bottom <= p.top) return;
+  if (b.right <= p.left - 8 || b.bottom <= p.top || b.top >= p.bottom) return;
   const shift = b.right - (p.left - 8); if (b.left - shift >= st.left + 8) bar.style.transform = `translateX(calc(-50% - ${Math.ceil(shift)}px))`;
   else bar.style.bottom = Math.ceil(st.bottom - p.top + 8) + 'px'; }
-if (window.ResizeObserver) { const ro = new ResizeObserver(() => placeCraneBar()); ['#craneBar', '#pip', '#stage'].forEach(q => $(q) && ro.observe($(q))); }
+// where the words of the chosen thing's bar do not fit (a tablet held sideways beside an open panel) its buttons keep their pictures only, none is cut in two
+const tightBar = () => $('#objBar').classList.toggle('tight', !phone.matches && $('#stage').clientWidth < 760);
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => { placeCraneBar(); tightBar(); }); ['#craneBar', '#pip', '#stage'].forEach(q => $(q) && ro.observe($(q))); }
 new MutationObserver(() => placeCraneBar()).observe($('#pip'), { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
 $('#craneBar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = cur();
   if (b.id === 'crClose') return craneToggle(false);
@@ -3406,10 +3672,16 @@ $('#craneBar').addEventListener('click', e => { const b = e.target.closest('butt
 let inspKey = null;
 function autoInspect() { if (!(wide.matches || inspOn()) || view !== 'edit' || placing) return; const key = selObj ? selObj.id : camSel ? 'cam' : ''; if (key === inspKey) return; inspKey = key;
   const want = selObj ? (selObj.kind === 'light' ? 'light' : selObj.kind === 'subj' ? 'person' : 'set') : camSel ? 'cam' : null; if (want && pane !== want) openPane(want); else if (!pane) openPane('cam'); inspSelect(); }
+const foldOpen = new Set(); // folds in the panels that stay as they were left while the panel is drawn anew
 let poseK = 'A', posePart = 'aR', poseSig = '';
 function poseVals(o, part) { const r = o.rig || {}, pose = o.pose || 'stand';
   if (!limbPart(part)) return POSE_PARTS[part].rows.map(([k]) => r[k] || 0);
-  return (r[part] || (part[0] === 'a' ? rigArm0(pose, part[1]) : rigLeg0(pose, part[1]))).slice(); }
+  return (r[part] || limbNow(o, part)).slice(); }
+// a limb nobody has moved yet: the angles it is drawn with. A hand that lies on a knee or a wheel and a leg on a low seat are placed by where they rest, not by the
+// pose's own angles, so the sliders start from there and the limb does not jump at the first touch
+function limbNow(o, part) { const pose = o.pose || 'stand', sd = part[1], arm = part[0] === 'a', p0 = (arm ? rigArm0 : rigLeg0)(pose, sd).slice(0, 3), s = cur(), k = CAST_KEYS.find(q => s[q] === o || (s.end && s.end.actors && s.end.actors[q] === o)) || 'A';
+  if (castOf(k).who === 'dog') return p0; const J = skeleton(k, o).J, at = v => skeleton(k, { ...o, rig: { ...(o.rig || {}), [part]: v } }).J, ends = arm ? ['el', 'ha'] : ['kn', 'an'], off = v => { const Q = at(v); return ends.reduce((m, n) => m + Math.hypot(...J[n + sd].map((x, i) => x - Q[n + sd][i])), 0); };
+  const q = rigReach(J, pose, o.rig || {}, part[0], sd, J[ends[1] + sd]).map((v, i) => clamp(v, POSE_PARTS[part].rows[i][2], POSE_PARTS[part].rows[i][3])); return off(q) < off(p0) ? q : p0; }
 function poseSet(o, part, i, v) { const r = { ...(o.rig || {}) };
   if (limbPart(part)) { const a = poseVals(o, part); a[i] = v; r[part] = a; } else { const k = POSE_PARTS[part].rows[i][0]; if (v) r[k] = v; else delete r[k]; }
   if (Object.keys(r).length) o.rig = r; else delete o.rig; }
@@ -3417,96 +3689,107 @@ function poseClear(o, part) { if (!o.rig) return; const r = { ...o.rig }; if (li
   if (Object.keys(r).length) o.rig = r; else delete o.rig; }
 function syncPose() { const box = $('#poseBody'); if (!box || pane !== 'person') return;
   const { s, k, o, c } = poseWho(), dog = c.who === 'dog', pose = o.pose || 'stand', keys = subjKeys(s); if (!POSE_PARTS[posePart]) posePart = 'aR';
-  const sig = [s.id, keys.join(''), k, pose, o.expr || '', dog, posePart, RIG_KEYS.map(x => posePartDone(o, x[0] === 'h' || x === 'tw' || x === 'lb' || x === 'sb' ? (x[0] === 'h' ? 'head' : 'torso') : x) ? 1 : 0).join('')].join('|');
+  const sig = [s.id, keys.join(''), k, pose, o.expr || '', dog, isPro(), posePart, RIG_KEYS.map(x => posePartDone(o, x[0] === 'h' || x === 'tw' || x === 'lb' || x === 'sb' ? (x[0] === 'h' ? 'head' : 'torso') : x) ? 1 : 0).join('')].join('|');
   const vals = dog ? [] : poseVals(o, posePart);
   if (sig === poseSig) { box.querySelectorAll('input[data-jk]').forEach(el => { const v = vals[+el.dataset.jk]; if (document.activeElement !== el && +el.value !== v) el.value = v; const out = el.nextElementSibling; if (out) out.textContent = `${Math.round(+el.value)}°`; }); return; }
   poseSig = sig;
   const who = `<div class="lh"><span class="mini">인물</span><div class="seg kr posewho" role="group" aria-label="움직일 인물">${keys.map(x => `<button data-pk="${x}" aria-pressed="${x === k}">${esc(castLabel(x))}</button>`).join('')}</div></div>`;
-  const poses = `<div class="lh"><span class="mini">자세</span><div class="seg kr" role="group" aria-label="자세">${Object.entries(POSES).filter(([p]) => !dog || p === 'stand' || p === 'sit').map(([p, v]) => `<button data-ppose="${p}" aria-pressed="${pose === p}">${v.name}</button>`).join('')}</div></div>`;
-  if (dog) { box.innerHTML = who + poses + '<p class="sum">강아지는 자세만 고를 수 있어요.</p>'; return; }
-  const face = `<div class="lh"><span class="mini">표정</span><div class="seg kr" role="group" aria-label="표정">${Object.entries(EXPRS).map(([x, n]) => `<button data-pexpr="${x}" aria-pressed="${(o.expr || 'smile') === x}">${n}</button>`).join('')}</div></div>`;
+  const poses = `<div class="addgrid thumbs picrow poserow" role="group" aria-label="자세">${Object.entries(POSES).filter(([p]) => !dog || p === 'stand' || p === 'sit').map(([p, v]) => `<button type="button" data-ppose="${p}" aria-pressed="${pose === p}"><i class="pthumb" data-pic="p_${dog ? 'dog_' : ''}${p}" aria-hidden="true"></i><b>${v.name}</b></button>`).join('')}</div>`;
+  const show = () => { box.querySelectorAll('[data-pic]').forEach(el => picInto(el, el.dataset.pic, () => '')); const r = box.querySelector('.poserow'), on = r && r.querySelector('[aria-pressed="true"]'); if (on && r.scrollWidth > r.clientWidth) r.scrollLeft = on.offsetLeft - (r.clientWidth - on.offsetWidth) / 2; };
+  if (dog) { box.innerHTML = who + poses + '<p class="sum">강아지는 자세만 고를 수 있어요.</p>'; show(); return; }
+  const face = `<div class="lh"><span class="mini">표정</span><div class="seg kr" role="group" aria-label="표정">${Object.entries(EXPRS).map(([x, n]) => `<button data-pexpr="${x}" aria-pressed="${(o.expr || EXPR0) === x}">${n}</button>`).join('')}</div></div>`;
   const P = POSE_PARTS[posePart], map = `<div class="bodymap" role="group" aria-label="움직일 부위">
       <svg viewBox="0 0 100 160" aria-hidden="true"><ellipse cx="50" cy="15" rx="9" ry="11"/><path d="M50 27v6M33 36h34l-4 28H37zM39 66h22l3 16H36zM34 38l-9 24-3 22M66 38l9 24 3 22M43 82l-3 34-1 34M57 82l3 34 1 34"/></svg>
       ${Object.keys(POSE_PARTS).map(p => `<button type="button" class="jdot${posePartDone(o, p) ? ' set' : ''}" data-part="${p}" aria-pressed="${posePart === p}" aria-label="${POSE_PARTS[p].name}" style="left:${POSE_MAP[p][0]}%;top:${POSE_MAP[p][1]}%"></button>`).join('')}</div>`;
   const rows = P.rows.map(([, lab, min, max], i) => `<div class="lh"><span class="mini">${lab}</span><input type="range" data-jk="${i}" min="${min}" max="${max}" step="1" value="${vals[i]}" aria-label="${P.name} ${lab}" data-plain><output>${Math.round(vals[i])}°</output></div>`).join('');
-  box.innerHTML = who + `<div class="jgrid">${map}<div class="jside"><div class="jhead"><b>${P.name}</b><button class="btn sm ghost" data-pclear ${posePartDone(o, posePart) ? '' : 'disabled'}>되돌리기</button></div>${rows}</div></div>` + poses + face
-    + `<div class="jfoot"><button class="btn sm ghost" data-pclearall ${rigOf(o) ? '' : 'disabled'}>모든 관절 되돌리기</button></div>`; }
+  const joints = `<div class="jgrid">${map}<div class="jside"><div class="jhead"><b>${P.name}</b><button class="btn sm ghost" data-pclear ${posePartDone(o, posePart) ? '' : 'disabled'}>되돌리기</button></div>${rows}</div></div>
+    <div class="jfoot"><button class="btn sm ghost" data-pclearall ${rigOf(o) ? '' : 'disabled'}>모든 관절 되돌리기</button></div>`;
+  box.innerHTML = who + poses + face + (isPro() ? joints : `<details class="fold" data-keep="joints"${foldOpen.has('joints') ? ' open' : ''}><summary>관절로 세밀하게</summary>${joints}</details>`); show(); }
 $('#poseBody').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const { o } = poseWho();
-  if (b.dataset.pk) { poseK = b.dataset.pk; selObj = { id: 'SUBJ_' + poseK, kind: 'subj', k: poseK }; syncBars(); renderAll(); return; }
+  if (b.dataset.pk) { pickPerson(b.dataset.pk); syncBars(); renderAll(); return; }
   if (b.dataset.part) { posePart = b.dataset.part; poseSig = ''; syncPose(); renderWorld(); return; }
-  if (b.dataset.ppose) { setPose(o, b.dataset.ppose); changed(true, true); return; }
-  if (b.dataset.pexpr) { if (b.dataset.pexpr === 'smile') delete o.expr; else o.expr = b.dataset.pexpr; changed(true, true); return; }
+  if (b.dataset.ppose) { takePose(poseWho().k, o, b.dataset.ppose); changed(true, true); return; }
+  if (b.dataset.pexpr) { if (b.dataset.pexpr === EXPR0) delete o.expr; else o.expr = b.dataset.pexpr; changed(true, true); return; }
   if ('pclear' in b.dataset) { poseClear(o, posePart); changed(true, true); return; }
   if ('pclearall' in b.dataset) { delete o.rig; changed(true, true); } });
 $('#poseBody').addEventListener('input', e => { const el = e.target.closest('input[data-jk]'); if (!el) return; const { o } = poseWho();
   poseSet(o, posePart, +el.dataset.jk, Math.round(+el.value)); el.nextElementSibling.textContent = `${Math.round(+el.value)}°`; changed(false); });
 $('#poseBody').addEventListener('change', e => { if (e.target.closest('input[data-jk]')) changed(true); });
-function syncBars() { autoInspect(); syncCrane(); syncPalette(); syncInspTarget(); syncCtools();
-  const pb = $('#placeBar'), ob = $('#objBar'), cb = $('#camBar'), mk = mvSubj(); pb.hidden = !placing; if (build.on) { selObj = null; } cb.hidden = !!placing || build.on || craneOn || mode === 'mon' || !!mk || (small() && isPro() && !camSel);
+function syncBars() { manySync(); autoInspect(); syncCrane(); syncPalette(); syncInspTarget(); syncCtools();
+  const pb = $('#placeBar'), ob = $('#objBar'), cb = $('#camBar'), mk = mvSubj(); pb.hidden = !placing || build.tool === 'open'; if (build.on) selObj = null; cb.hidden = !!placing || build.on || craneOn || mode === 'mon' || !!mk || (small() && isPro() && !camSel);
   // 간편 on a phone: a chosen person shows one bar; the poses and the joystick open from it (자세 / 움직이기), one at a time
   const lite = document.documentElement.classList.contains('lite') || (small() && isPro()), sid = selObj && selObj.id; if (sid !== liteSel) { liteSel = sid; litePose = liteWalk = liteExpr = false; }
   const lite1 = document.documentElement.classList.contains('lite'); // 간편 phone: 자세 and 표정 are two buttons, each with its own row
-  $('#movePad').hidden = !(mode === 'mon' || (mk && (!lite || liteWalk))) || view !== 'edit'; $('#movePad').classList.toggle('subj', !!mk);
-  if (placing) { $('#placeName').textContent = PROPS[placing.o.type].name; const st = $('#placeStat'); st.textContent = placing.why || '놓을 수 있어요'; st.className = 'pstat ' + (placing.why ? 'bad' : 'ok');
-    $('#pOk').disabled = !!placing.why; $('#pRotL').disabled = $('#pRotR').disabled = !!(WALLED[placing.o.type] && roomInfo()); }
+  $('#movePad').hidden = !(mode === 'mon' || (mk && (!lite || liteWalk))) || view !== 'edit'; $('#movePad').classList.toggle('subj', !!mk); $('#movePad').classList.toggle('asked', !!mk && liteWalk);
+  $('#app').classList.toggle('inhand', !!placing); if (placing) { $('#placeName').textContent = handName(); const st = $('#placeStat'); const onW = landOf(placing.o.type) === 'wall'; st.textContent = placing.why || (coarse.matches ? (onW ? '벽을 누르세요' : '놓을 자리를 누르세요') : onW ? '벽을 클릭하세요' : '놓을 자리를 클릭 · R 돌리기'); st.className = 'pstat ' + (placing.why ? 'bad' : 'ok');
+    $('#pOk').disabled = !!placing.why; $('#pRotL').disabled = $('#pRotR').disabled = landOf(placing.o.type) === 'wall'; }
   const o = !placing && selObj && findObj(selObj.id), sun = selObj && selObj.id === 'SUN'; ob.hidden = !o || mode === 'mon' || (sun && !state.set.sun.on); 
   ob.toggleAttribute('data-sun', !!sun);
-  if (!ob.hidden) { const isP = selObj.kind === 'prop', isS = selObj.kind === 'subj';
-    $('#objName').textContent = sun ? '햇빛' : isS ? castLabel(selObj.k) : isP ? PROPS[o.type].name : lightLabel(o);
+  if (!ob.hidden) { const isP = selObj.kind === 'prop', isS = selObj.kind === 'subj', C = chosen(), n = C.length; ob.toggleAttribute('data-many', many.on); $('#oMore').setAttribute('aria-pressed', String(many.on));
+    $('#objName').firstElementChild.textContent = sun ? '햇빛' : isS ? castLabel(selObj.k) : n > 1 ? `소품 ${n}개` : isP ? PROPS[o.type].name : lightLabel(o);
     document.querySelectorAll('#objBar [data-p]').forEach(b => b.hidden = !isP && !(isS && (b.id === 'oRotL' || b.id === 'oRotR')));
     document.querySelectorAll('#objBar [data-sj]').forEach(b => b.hidden = !isS || (b.classList.contains('objlite') && !lite)); $('#oPose').setAttribute('aria-pressed', String(litePose)); $('#oExpr').hidden = !isS || !lite1 || castOf(selObj.k).who === 'dog'; $('#oExpr').setAttribute('aria-pressed', String(liteExpr)); if (lite1) $('#oWalk').hidden = true; $('#oEdit').hidden = lite1 && isS; $('#oRotT').textContent = isS ? '방향' : '돌리기'; $('#oWalk').setAttribute('aria-pressed', String(liteWalk)); if (isS) { const dog = castOf(selObj.k).who === 'dog';
-      $('#poseBar').hidden = pane === 'person' || (lite && !litePose && !liteExpr);
+      $('#poseBar').hidden = pane === 'person' || inspOn() || (lite && !litePose && !liteExpr); // on a computer the poses are in the person's panel
       $('#poseBar').innerHTML = (liteExpr ? '' : Object.entries(POSES).filter(([p]) => !dog || p === 'stand' || p === 'sit').map(([p, v]) => `<button data-pose="${p}" aria-pressed="${(o.pose || 'stand') === p}">${v.name}</button>`).join('') + (rigCan(o) ? `<button data-rig>관절${rigOf(o) ? ' •' : ''}</button>` : ''))
-        + (dog || (lite1 && !liteExpr) ? '' : (liteExpr ? '' : '<i class="psep" aria-hidden="true"></i>') + Object.entries(EXPRS).map(([x, n]) => `<button data-expr="${x}" aria-pressed="${(o.expr || 'smile') === x}" title="표정">${n}</button>`).join('')); }
-    $('#oEdit .lab').textContent = isP ? '크기' : '설정'; $('#oDel .lab').textContent = sun ? '끄기' : isS ? '빼기' : '삭제'; $('#oDel').hidden = isS && selObj.k === 'A';
-    $('#oRotL').disabled = $('#oRotR').disabled = !!(isP && WALLED[o.type] && roomInfo()); ob.style.bottom = $('#app').classList.contains('vpm') ? '' : (cb.offsetHeight + 22) + 'px'; } // three views place it by the pane (app.css)
-  // on a phone the person's joystick sits just above the object bar (and its pose row), never on top of them
-  const mp = $('#movePad'); mp.style.bottom = small() && mk && !mp.hidden && !ob.hidden && !$('#app').classList.contains('vpm') ? (ob.offsetHeight + (parseFloat(ob.style.bottom) || 12) + 8) + 'px' : '';
-  $('#pip').classList.toggle('dim', !pb.hidden || build.on || (small() && !ob.hidden)); }
+        + (dog || (lite1 && !liteExpr) ? '' : (liteExpr ? '' : '<i class="psep" aria-hidden="true"></i>') + Object.entries(EXPRS).map(([x, n]) => `<button data-expr="${x}" aria-pressed="${(o.expr || EXPR0) === x}" title="표정">${n}</button>`).join('')); }
+    $('#oEdit .lab').textContent = n > 1 ? '색' : isP ? '크기' : '설정'; if (isP) $('#oEdit').hidden = n > 1 && !C.some(q => TINT[q.type]); $('#oDel .lab').textContent = sun ? '끄기' : isS ? '빼기' : '삭제'; $('#oDel').hidden = isS && selObj.k === 'A';
+    $('#oRotL').disabled = $('#oRotR').disabled = isP && (n > 1 ? !C.some(stands) : landOf(o.type) === 'wall'); ob.style.bottom = $('#app').classList.contains('vpm') ? '' : (cb.offsetHeight + 22) + 'px'; } // three views place it by the pane (app.css)
+  // the person's joystick sits just above the object bar (and its pose row), never on top of them
+  const mp = $('#movePad'), vpm = $('#app').classList.contains('vpm'), lift = mk && !mp.hidden && !ob.hidden ? ob.offsetHeight + (vpm ? 8 : (parseFloat(ob.style.bottom) || 12) + 8) : 0; mp.style.bottom = lift && !vpm ? lift + 'px' : ''; mp.style.marginTop = lift && vpm ? -lift + 'px' : '';
+  $('#pip').classList.toggle('dim', !phone.matches && (!pb.hidden || (small() && !ob.hidden))); } // held upright, the small picture stands up where nothing covers it
 $('#pRotL').onclick = () => rotPlace(-90); $('#pRotR').onclick = () => rotPlace(90); $('#pOk').onclick = confirmPlace; $('#pCancel').onclick = cancelPlace;
 $('#oRotL').onclick = () => rotObj(-90); $('#oRotR').onclick = () => rotObj(90);
 $('#oMove').onclick = () => { const o = selObj && findObj(selObj.id); if (o) startPlace(o.type, o); };
+$('#oMore').onclick = () => { many.on = !many.on; syncBars(); if (many.on && !phone.matches) toast('함께 고를 소품을 누르세요'); };
 $('#oDup').onclick = () => { const o = selObj && findObj(selObj.id); if (o) startPlace(o.type, null, o); };
-$('#oEdit').onclick = () => selObj && openPane(selObj.kind === 'prop' ? 'set' : selObj.kind === 'subj' ? 'shot' : 'light');
+$('#oEdit').onclick = () => selObj && openPane(selObj.kind === 'prop' ? 'set' : selObj.kind === 'subj' ? 'person' : 'light');
 $('#poseBar').addEventListener('click', e => { const o = selObj && findObj(selObj.id); if (!o) return; if (e.target.closest('[data-rig]')) { poseK = selObj.k; openPane('person'); paneTab('person', 'pose'); return; }
-  const x = e.target.closest('[data-expr]'); if (x) { if (x.dataset.expr === 'smile') delete o.expr; else o.expr = x.dataset.expr; changed(true, true); return; }
-  const b = e.target.closest('[data-pose]'); if (!b) return; setPose(o, b.dataset.pose); changed(true, true); });
-$('#oDel').onclick = () => { if (!selObj) return; if (selObj.kind === 'subj') { const k = selObj.k; selObj = null; toggleSub(k); syncBars(); return; } if (selObj.id === 'SUN') state.set.sun.on = false; else { const arr = selObj.kind === 'light' ? shotLights() : state.set.props, o = findObj(selObj.id), i = o ? arr.indexOf(o) : -1; if (i >= 0) arr.splice(i, 1); }
+  const x = e.target.closest('[data-expr]'); if (x) { if (x.dataset.expr === EXPR0) delete o.expr; else o.expr = x.dataset.expr; changed(true, true); return; }
+  const b = e.target.closest('[data-pose]'); if (!b) return; takePose(selObj.k, o, b.dataset.pose); changed(true, true); });
+$('#oDel').onclick = () => { if (!selObj) return; if (selObj.kind === 'subj') { const k = selObj.k; selObj = null; toggleSub(k); syncBars(); return; } if (selObj.id === 'SUN') state.set.sun.on = false; else if (selObj.kind === 'prop') { const n = removeChosen(); changed(true, true); syncBars(); if (n > 1) toast(`소품 ${n}개를 지웠어요`, { action: undo, label: '실행 취소' }); return; } else { const arr = shotLights(), i = arr.findIndex(o => o.id === selObj.id); if (i >= 0) arr.splice(i, 1); }
   selObj = null; changed(true, true); syncBars(); };
 let liteSel = null, litePose = false, liteWalk = false, liteExpr = false;
 $('#oPose').onclick = () => { litePose = !litePose; if (litePose) liteWalk = liteExpr = false; syncBars(); };
 $('#oExpr').onclick = () => { liteExpr = !liteExpr; if (liteExpr) litePose = liteWalk = false; syncBars(); };
 $('#oWalk').onclick = () => { liteWalk = !liteWalk; if (liteWalk) litePose = false; syncBars(); };
 $('#oClose').onclick = () => { selObj = null; syncSet(); syncBars(); renderWorld(); };
-// AC-style floor tiles and the footprint while placing or dragging a piece
-function drawPlaceGrid(ctx, toC, scr, o, bad) {
-  const seg = (a, b) => { const q1 = toC(a), q2 = toC(b); if (q1.z < 0.05 || q2.z < 0.05) return; const p1 = scr(q1), p2 = scr(q2); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); };
-  const cx = Math.round(o.x / 0.5) * 0.5, cz = Math.round(o.z / 0.5) * 0.5, R = 3;
-  ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1; ctx.beginPath();
-  for (let i = -R; i <= R + 1e-6; i += 0.5) { const w = Math.sqrt(Math.max(0, R * R - i * i)); seg({ x: cx + i, y: 0.004, z: cz - w }, { x: cx + i, y: 0.004, z: cz + w }); seg({ x: cx - w, y: 0.004, z: cz + i }, { x: cx + w, y: 0.004, z: cz + i }); }
-  ctx.stroke();
-  const fp = footprint(o).map(q => toC({ x: q.x, y: 0.01, z: q.z }));
-  if (fp.every(q => q.z > 0.05)) { const pts = fp.map(scr); ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath();
-    ctx.fillStyle = bad ? 'rgba(229,72,58,.32)' : 'rgba(39,201,128,.28)'; ctx.fill(); ctx.strokeStyle = bad ? '#E5483A' : '#27C980'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.stroke(); ctx.setLineDash([]); }
-  ctx.restore(); }
-// the sun as a handle in the sky (drag sideways to change the time) and a compass
+// the sun as a handle, and a compass. Both belong to the light: the sun is there while the light panel is open or it is the thing chosen, so that a drag meant to turn
+// the view never moves the time of day; its whole way over the day, above a ring with the directions, while it is chosen or the time is being set. The compass stays in 프로
+// its ring lies round the middle of the floor that is seen, a little lower in a slanting view: the same part of the picture at every zoom
+const sunRing = V => { const { P, D } = rayAt({ x: V.W / 2, y: V.cy * (1 + 0.2 * Math.hypot(V.f.x, V.f.z)) }, V), t = Math.min(P.y > 0 && D.y < 0 ? -P.y / D.y : 1e9, 2 * viewer.dist); return { T: add(P, D, t), R: Math.min(0.36 * Math.min(V.W, V.cy * 2) / V.fp, 0.6) * t }; },
+  sunDirAt = (sn, h) => { const p = sunPos(sn.month, h); return { ...dirFrom((sn.north || 0) + p.az, Math.max(p.el, -4)), el: p.el }; };
+// the hour whose place on that way lies nearest to a point of the picture, not far from the hour it is
+function sunHourAt(V, m, sn) { const { T, R } = sunRing(V); let best = null, bd = 1e9;
+  for (let h = Math.max(4, sn.hour - 2); h <= Math.min(21, sn.hour + 2); h += 0.05) { const w = add(T, sunDirAt(sn, h), R); if (dot(sub3(w, V.P), V.f) < 0.2) continue; const q = projW(V, w), d = Math.hypot(q.x - m.x, q.y - m.y); if (d < bd) { bd = d; best = h; } } return best; }
+// where the compass stands: on a computer under the view switch, its N clear of it. On a phone in the lower left corner of what is seen, above the buttons of the
+// thing in hand: over the ground, where it hides nobody's face
+function compassAt() { if (!phone.matches || worldCv) return { x: 34, y: 90, r: 33 }; const bar = pane ? 0 : Math.max(0, ...['#objBar', '#placeBar', '#craneBar'].map(q => $(q).offsetHeight)); return { x: 34, y: Math.min(worldV.cy * 2, bar ? worldV.H - bar - 8 : 1e9) - 36, r: 33 }; }
+if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (worldV && phone.matches && sunSeen().compass) renderWorld(); }); ['#objBar', '#placeBar', '#craneBar'].forEach(q => ro.observe($(q))); } // their buttons are drawn a moment after they open
+// what there is of the sun to see: on = the light is what is being worked on, day = its way over the day. The compass steps back for that ring (it has its own directions) and for a lesson's plate
+function sunSeen() { const sn = state.set.sun, cl = document.documentElement.classList, sel = !!selObj && selObj.id === 'SUN', on = pane === 'light' || sel, day = sn.on && (sel || paneOn('light', 'sky')); return { sel, on, day, compass: !(day || cl.contains('simple') && !on || cl.contains('tut') && !sn.on) }; }
 function drawSunAndCompass(ctx, toC, scr) {
-  const sn = state.set.sun, W = worldV.W, nDir = dirFrom(sn.north || 0, 0), T = { x: viewer.tx, y: 0, z: viewer.tz };
-  const q0 = toC(T), q1 = toC(add(T, nDir, 1)), quiet = document.documentElement.classList.contains('lite') && !sn.on; // 간편 on a phone: north matters only for the sun
-  if (!quiet && q0.z > 0.05 && q1.z > 0.05) { const a = scr(q0), b = scr(q1), ang = Math.atan2(b.y - a.y, b.x - a.x), cx = 34, cy = mode === 'top' ? 82 : 82;
+  const sn = state.set.sun, north = sn.north || 0, T = { x: viewer.tx, y: 0, z: viewer.tz }, { sel, on, day, compass } = sunSeen(), q0 = toC(T), q1 = toC(add(T, dirFrom(north, 0)));
+  if (compass && q0.z > 0.05 && q1.z > 0.05) { const a = scr(q0), b = scr(q1), ang = Math.atan2(b.y - a.y, b.x - a.x), { x: cx, y: cy } = compassAt();
     ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = 'rgba(17,21,27,.55)'; ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill(); ctx.rotate(ang + Math.PI / 2);
     ctx.fillStyle = '#E5483A'; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill();
-    ctx.rotate(-(ang + Math.PI / 2)); ctx.fillStyle = '#fff'; ctx.font = '700 9px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.rotate(-(ang + Math.PI / 2)); ctx.fillStyle = '#fff'; ctx.font = '700 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('N', Math.cos(ang) * 27 , Math.sin(ang) * 27); ctx.restore(); }
-  if (!sn.on) return;
-  const se = sunEnv(sn), up = se.el > 0, d = dirFrom(se.az, Math.max(se.el, -4)), Rr = clamp(viewer.dist * 0.42, 2.5, 22), Ps = add(T, d, Rr), qs = toC(Ps);
-  if (qs.z < 0.2) return; const ps = scr(qs), r = 13 * pad(), sel = selObj && selObj.id === 'SUN';
-  ctx.save(); ctx.strokeStyle = up ? 'rgba(255,200,90,.7)' : 'rgba(160,170,190,.6)'; ctx.setLineDash([4, 5]); ctx.lineWidth = 1.5; ctx.beginPath(); const qt = toC(T); if (qt.z > 0.05) { const pt = scr(qt); ctx.moveTo(pt.x, pt.y); ctx.lineTo(ps.x, ps.y); } ctx.stroke(); ctx.setLineDash([]);
-  ctx.strokeStyle = up ? '#FFC24A' : '#9AA5B8'; ctx.lineWidth = 2.2; ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; ctx.moveTo(ps.x + Math.cos(a) * (r + 3), ps.y + Math.sin(a) * (r + 3)); ctx.lineTo(ps.x + Math.cos(a) * (r + 8), ps.y + Math.sin(a) * (r + 8)); } ctx.stroke();
-  ctx.fillStyle = up ? '#FFC24A' : '#9AA5B8'; ctx.beginPath(); ctx.arc(ps.x, ps.y, r, 0, Math.PI * 2); ctx.fill(); if (sel) { ctx.strokeStyle = C.accent; ctx.lineWidth = 3; ctx.stroke(); }
-  if (sel) { const t = `${hhmm(sn.hour)} · ${up ? '고도 ' + fmt(se.el, 0) + '°' : '해 짐'}`; ctx.font = '600 11px "Pretendard Variable", sans-serif'; const tw = ctx.measureText(t).width;
-  ctx.fillStyle = 'rgba(17,21,27,.7)'; ctx.fillRect(ps.x - tw / 2 - 6, ps.y + r + 10, tw + 12, 18); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, ps.x, ps.y + r + 19); } ctx.restore();
-  worldHandles.push({ t: 'sun', hit: m => Math.hypot(m.x - ps.x, m.y - ps.y) < r + 10 ? 0.5 : 99 }); }
+  if (!sn.on || !on) return;
+  const V = worldV, { T: C, R } = sunRing(V), at = (d, k = 1) => { const q = toC(add(C, d, R * k)); return q.z < 0.2 ? null : scr(q); }, se = sunDirAt(sn, sn.hour), up = se.el > 0, ps = at(se), mid = at({ x: 0, y: 0, z: 0 }), r = 9 * pad(), warm = 'rgba(255,214,130,.95)', dark = 'rgba(12,14,18,.45)';
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '600 12px "Pretendard Variable", sans-serif';
+  const path = (n, f) => { ctx.beginPath(); let pen = false; for (let k = 0; k <= n; k++) { const p = at(f(k / n)); if (p) { if (pen) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); } pen = !!p; } }, two = (w, c) => { ctx.lineWidth = w + 2.5; ctx.strokeStyle = dark; ctx.stroke(); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); },
+    word = (t, p, c) => { ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(12,14,18,.7)'; ctx.strokeText(t, p.x, p.y); ctx.fillStyle = c; ctx.fillText(t, p.x, p.y); };
+  if (day) { path(72, t => dirFrom(t * 360, 0)); two(1, 'rgba(255,255,255,.6)');
+    [['N', 0], ['E', 90], ['S', 180], ['W', 270]].forEach(([t, a]) => { const p = at(dirFrom(north + a, 0), 1.1); if (p) word(t, p, t === 'N' ? '#FF7A6B' : '#fff'); });
+    // from sunrise to sunset: a tick for every hour, a number for every third
+    const { rise, set } = sunPos(sn.month, 12); path(60, t => sunDirAt(sn, rise + (set - rise) * t)); two(1.5, warm);
+    for (let h = Math.ceil(rise); h <= set; h++) { const d = sunDirAt(sn, h), a = at(d), b = at(d, h % 3 ? 1.025 : 1.05), c = at(d, 1.11); if (!a || !b) continue; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineWidth = 1.5; ctx.strokeStyle = warm; ctx.stroke();
+      if (h % 3 === 0 && c && !(ps && Math.hypot(ps.x - c.x, ps.y - c.y) < r + 12)) word(String(h), c, '#fff'); } }
+  if (!ps) { ctx.restore(); return; }
+  if (mid) { ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.moveTo(mid.x, mid.y); ctx.lineTo(ps.x, ps.y); ctx.lineWidth = 1; ctx.strokeStyle = up ? 'rgba(255,214,130,.7)' : 'rgba(160,170,190,.6)'; ctx.stroke(); ctx.setLineDash([]); }
+  ctx.fillStyle = up ? '#FFD67E' : '#9AA5B8'; ctx.strokeStyle = dark; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(ps.x, ps.y, r, 0, Math.PI * 2); ctx.stroke(); ctx.fill(); if (sel) { ctx.strokeStyle = SEL; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ps.x, ps.y, r + 4, 0, Math.PI * 2); ctx.stroke(); }
+  if (day) { const t = `${hhmm(sn.hour)} · ${up ? '고도 ' + fmt(se.el, 0) + '°' : '해 짐'}`, tw = ctx.measureText(t).width / 2 + 6, x = clamp(ps.x, tw + 4, V.W - tw - 4), y = ps.y + r + 27 > V.cy * 2 ? ps.y - r - 27 : ps.y + r + 9; ctx.fillStyle = 'rgba(17,21,27,.78)'; ctx.fillRect(x - tw, y, tw * 2, 18); ctx.fillStyle = '#fff'; ctx.fillText(t, x, y + 9); } ctx.restore();
+  worldHandles.push({ t: 'sun', hit: m => Math.hypot(m.x - ps.x, m.y - ps.y) < r + 13 ? 0.5 : 99, off: ps }); }
 let twoMode = (() => { try { return localStorage.getItem('framecontis.two') || 'dolly'; } catch (e) { return 'dolly'; } })();
 // judged from each finger's own movement: same direction = drag, opposite with the gap changing = pinch, opposite with the gap kept = twist (ignored)
 function twoLock(g, a, b, allowPan) {
@@ -3536,15 +3819,18 @@ wcv.addEventListener('pointerdown', e => {
   if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], t = twoState(a, b); if (placing) cancelPlaceDrag(); wDrag = { t: 'two', d0: t.d, c0: t.c, a0: a, b0: b, v0: { ...viewer }, V: worldV, cam0: { ...cur().cam }, lock: null }; return; }
   if (ptrs.size > 2) return;
   if (tape.on && mode === 'top') { const g = groundHit(wLocal(e), worldV); if (g) { tape.a = g; tape.b = g; wDrag = { t: 'tape' }; renderWorld(); return; } }
-  if (build.on && e.button === 0 && !e.shiftKey) { const p = wLocal(e); build.hover = buildSnap(groundHit(p, worldV)); wDrag = { t: 'build', p, base: { x: e.clientX, y: e.clientY }, down: { x: e.clientX, y: e.clientY }, v0: { ...viewer }, V: worldV }; renderWorld(); return; }
-  if (placing && e.button !== 2 && !e.shiftKey) { movePlace(groundHit(wLocal(e), worldV)); wDrag = { t: 'place', down: { x: e.clientX, y: e.clientY }, V: worldV }; return; }
+  const more = many.on || (e.shiftKey && chosen().length > 0); // pieces are being chosen together: a press looks for pieces, not for the knobs over them
+  { const p = wLocal(e), k = !placing && !more && e.button === 0 && worldHandles.filter(h => h.t === 'pull' && h.hit(p) < 98).sort((a, b) => a.near(p) - b.near(p))[0]; if (k) { const base = { x: e.clientX, y: e.clientY }; wDrag = { ...startPull(k, p, worldV, base), down: base }; wcv.classList.add('grabbing'); return; } } // a knob comes before everything under it
+  if (build.on && e.button === 0 && !e.shiftKey) { const p = wLocal(e); build.hover = drawType() ? buildSnap(buildAt(p, worldV)) : null; wDrag = { t: 'build', p, base: { x: e.clientX, y: e.clientY }, down: { x: e.clientX, y: e.clientY }, v0: { ...viewer }, V: worldV }; renderWorld(); return; }
+  if (placing && e.button !== 2 && !e.shiftKey) { placeRay(rayAt(wLocal(e), worldV)); wDrag = { t: 'place', down: { x: e.clientX, y: e.clientY }, V: worldV }; return; }
   const p = wLocal(e), s = cur();
-  let best = null, bd = 98; worldHandles.forEach(h => { const d = h.hit(p); if (d < bd) { bd = d; best = h; } });
+  const H = more ? worldHandles.filter(h => h.t === 'obj' || (h.t === 'manyrot' && !e.shiftKey)) : worldHandles;
+  let best = null, bd = 98; H.forEach(h => { const d = h.hit(p); if (d < bd) { bd = d; best = h; } });
   // bodies, the camera, props, lights and the facing knobs: the one nearest the press wins (the old ranking only breaks a dead heat),
   // so a knob lying over someone else's body no longer steals a press aimed at that body or at the camera
-  if (best && best.near) { let bn = 9; worldHandles.forEach(h => { if (!h.near || h.hit(p) >= 98) return; const n = h.near(p) + h.hit(p) * 0.002; if (n < bn) { bn = n; best = h; bd = h.hit(p); } }); }
+  if (best && best.near) { let bn = 9; H.forEach(h => { if (!h.near || h.hit(p) >= 98) return; const n = h.near(p) + h.hit(p) * 0.002; if (n < bn) { bn = n; best = h; bd = h.hit(p); } }); }
   // the camera's own mark, and its arrows and rings while it is picked, are drawn over everything: a person, a light or a knob behind them never takes the press
-  { const c = worldHandles.find(h => h.t === 'cam'), giz = camSel && worldHandles.filter(h => h.t === 'axis' || h.t === 'ring').map(h => ({ h, d: h.hit(p) })).filter(q => q.d < 98).sort((a, b) => a.d - b.d)[0];
+  { const c = H.find(h => h.t === 'cam'), giz = camSel && worldHandles.filter(h => h.t === 'axis' || h.t === 'ring').map(h => ({ h, d: h.hit(p) })).filter(q => q.d < 98).sort((a, b) => a.d - b.d)[0];
     if (best && (best.near || best.t === 'sun')) { if (c && c.dist(p) < c.core) { best = c; bd = 2; } else if (giz) { best = giz.h; bd = giz.d; } } }
   // top view: tapping another shot's numbered camera jumps to that shot (unless a handle of this shot is right there)
   if (mode === 'top' && (!best || bd > 12)) { const h = setupHits.find(q => Math.hypot(q.x - p.x, q.y - p.y) < 14 * pad()); if (h) { select(state.shots.findIndex(x => x.id === h.id)); return; } }
@@ -3565,22 +3851,24 @@ wcv.addEventListener('pointerdown', e => {
     const ak = afKey(s), at = aimPoint(s, ak), la = at && lookAngles(s.cam, at), keepAim = la && Math.abs(wrap180(la.pan - s.cam.pan)) < 6 && Math.abs(la.tilt - s.cam.tilt) < 6 ? ak : null;
     wDrag = { t: 'camfree', base, V, y: s.cam.y, keepAim, off: h ? { x: s.cam.x - h.x, z: s.cam.z - h.z } : { x: 0, z: 0 } }; }
   else if (best && best.t === 'cam') wDrag = { t: 'camtap', base, v0: { ...viewer }, V };
-  else if (best && best.t === 'subj') { const g = groundHit(p, V), sb = s[best.k]; wDrag = { t: 'subj', k: best.k, V, off: g ? { x: sb.x - g.x, z: sb.z - g.z } : { x: 0, z: 0 } }; }
+  else if (best && best.t === 'subj') { const sb = s[best.k], q = projW(V, { x: sb.x, y: footY(sb), z: sb.z }); wDrag = { t: 'subj', k: best.k, V, held: heldAs(best.k, sb), off: { x: p.x - q.x, y: p.y - q.y } }; }
   else if (best && best.t === 'face') wDrag = { t: 'face', k: best.k, V };
   else if (best && best.t === 'joint') { const sb = s[best.k], th = sb.face * DEG, a = projW(V, best.w), b = projW(V, { x: best.w.x + Math.cos(th) * 0.1, y: best.w.y, z: best.w.z - Math.sin(th) * 0.1 });
     posePart = best.part; poseSig = ''; wDrag = { t: 'joint', k: best.k, part: best.part, j: best.j, w0: best.w, base, V, side: Math.sign(b.x - a.x) || 1, v0: poseVals(sb, best.part) }; syncPose(); }
-  else if (best && (best.t === 'light' || best.t === 'obj')) { const o = findObj(best.id), g = groundHit(p, V);
-    selObj = { id: best.id, kind: best.t === 'light' ? 'light' : 'prop' }; syncSet();
-    wDrag = { t: 'objmove', id: best.id, V, off: g ? { x: o.x - g.x, z: o.z - g.z } : { x: 0, z: 0 } }; }
+  else if (best && best.t === 'obj' && !best.sel) wDrag = { t: mode === 'top' ? 'pan' : 'orbit', tap: best.id, base, v0: { ...viewer }, V }; // a tap chooses the piece; a drag that starts on it turns the view
+  else if (best && best.t === 'light') { const o = findObj(best.id), g = groundHit(p, V); selObj = { id: best.id, kind: 'light' }; syncSet();
+    wDrag = { t: 'lightmove', id: best.id, V, off: g ? { x: o.x - g.x, z: o.z - g.z } : { x: 0, z: 0 } }; }
+  else if (best && best.t === 'obj') { const o = party(findPiece(best.id)).lead, q = projW(V, gripOf(o)); wDrag = { t: 'objmove', id: o.id, hit: best.id, V, off: { x: p.x - q.x, y: p.y - q.y } }; } // the spot that was pressed stays under the pointer; of several one leads
+  else if (best && best.t === 'manyrot') wDrag = { t: 'manyrot', turn: turning(), V };
   else if (best && best.t === 'objrot') wDrag = { t: 'objrot', id: best.id, V };
-  else if (best && best.t === 'sun') { selObj = { id: 'SUN', kind: 'light' }; syncSet(); wDrag = { t: 'sun', base, h0: state.set.sun.hour }; }
+  else if (best && best.t === 'sun') { selObj = { id: 'SUN', kind: 'light' }; syncSet(); wDrag = { t: 'sun', base, V, off: { x: best.off.x - p.x, y: best.off.y - p.y } }; }
   else wDrag = { t: (e.button === 2 || e.shiftKey || mode === 'top') ? 'pan' : 'orbit', base, v0: { ...viewer }, V };
   wDrag.down = base;
   wcv.classList.add('grabbing'); renderWorld();
 });
 wcv.addEventListener('pointermove', e => {
-  if (!wDrag) { if (build.on && e.pointerType === 'mouse') { build.hover = buildSnap(groundHit(wLocal(e), worldV)); syncBuild(); renderWorld(); return; }
-    if (placing && e.pointerType === 'mouse') { movePlace(groundHit(wLocal(e), worldV)); return; } if (e.pointerType === 'mouse') { const p = wLocal(e); wcv.style.cursor = worldHandles.some(h => h.hit(p) < 98) ? 'pointer' : mode === 'top' ? 'move' : 'grab'; } return; }
+  if (!wDrag) { if (build.on && e.pointerType === 'mouse') { const p = wLocal(e), k = worldHandles.some(h => h.t === 'pull' && h.hit(p) < 98); wcv.style.cursor = k ? 'pointer' : 'crosshair'; if (!drawType()) return; build.hover = k ? null : buildSnap(buildAt(p, worldV)); syncBuild(); renderWorld(); return; }
+    if (placing && e.pointerType === 'mouse') { placeRay(rayAt(wLocal(e), worldV)); return; } if (e.pointerType === 'mouse') { const p = wLocal(e); wcv.style.cursor = worldHandles.some(h => h.hit(p) < 98) ? 'pointer' : mode === 'top' ? 'move' : 'grab'; } return; }
   if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (wDrag.t === 'tape') { const g = groundHit(wLocal(e), worldV); if (g) { tape.b = g; renderWorld(); } return; }
   const s = cur(), p = wLocal(e);
@@ -3590,11 +3878,12 @@ wcv.addEventListener('pointermove', e => {
     else if (g.lock === 'dolly') { const s = cur(); if (dollyFrom(s, wDrag.cam0, -g.dc.y) && !wDrag.stopped) { wDrag.stopped = true; toast('피사체 앞 30cm에서 멈췄어요'); } wDrag.moved = true; changed(false); }
     return; }
   if (wDrag.down && Math.hypot(e.clientX - wDrag.down.x, e.clientY - wDrag.down.y) > 5) wDrag.moved = true;
-  if (wDrag.t === 'place') { if (wDrag.moved) movePlace(groundHit(p, wDrag.V)); return; }
+  if (wDrag.t === 'place') { if (wDrag.moved) placeRay(rayAt(p, wDrag.V)); return; }
   if (!wDrag.moved) return;
-  if (wDrag.t === 'sun') { state.set.sun.hour = +clamp(wDrag.h0 + (e.clientX - wDrag.base.x) * 0.012, 4, 21).toFixed(3); changed(false); return; }
+  if (wDrag.t === 'sun') { const h = sunHourAt(wDrag.V, { x: p.x + wDrag.off.x, y: p.y + wDrag.off.y }, state.set.sun); if (h !== null) { state.set.sun.hour = +h.toFixed(3); changed(false); } return; } // along its way
   const dx = wDrag.base ? e.clientX - wDrag.base.x : 0, dy = wDrag.base ? e.clientY - wDrag.base.y : 0;
   if (wDrag.t === 'build') { wDrag.t = mode === 'top' ? 'pan' : 'orbit'; build.hover = null; }
+  if (wDrag.t === 'pull') { dragPull(wDrag, p); changed(false); return; }
   if (wDrag.t === 'arm' || wDrag.t === 'camtap') wDrag.t = 'orbit'; // dragging the arm turns the view; a tap takes the crane in hand
   if (wDrag.t === 'cring') { const dth = (dx * wDrag.tg.x + dy * wDrag.tg.y) / wDrag.tl2 / DEG; craneMove(s, { [wDrag.id]: wDrag.cr0[wDrag.id] + dth }); changed(false); return; }
   if (wDrag.t === 'clen') { craneMove(s, { len: wDrag.cr0.len + (dx * wDrag.unit.x + dy * wDrag.unit.y) / wDrag.ppm }); changed(false); return; }
@@ -3608,25 +3897,26 @@ wcv.addEventListener('pointermove', e => {
     if (wDrag.id === 'pan') { let v = wrap180(wDrag.cam0.pan + dth); const n = Math.round(v / 45) * 45; if (Math.abs(v - n) < 2.5) v = n; s.cam.pan = +v.toFixed(2); }
     else if (wDrag.id === 'tilt') { let v = clamp(wDrag.cam0.tilt + dth, -90, 90); if (Math.abs(v) < 1.5) v = 0; s.cam.tilt = +v.toFixed(2); }
     else { let v = clamp(wDrag.cam0.roll + dth, -45, 45); if (Math.abs(v) < 1.5) v = 0; s.cam.roll = +v.toFixed(1); } }
-  if (wDrag.t === 'objmove') { const g = groundHit(p, wDrag.V), o = findObj(wDrag.id); if (g && o) { const tgt = { x: g.x + wDrag.off.x, z: g.z + wDrag.off.z };
-    if (selObj && selObj.kind === 'prop') { const c = { ...o }; snapPlace(c, tgt); wDrag.ghost = c; wDrag.why = placeCheck(c, o.id); if (!wDrag.why) Object.assign(o, { x: c.x, z: c.z, yaw: c.yaw }); }
-    else { o.x = +tgt.x.toFixed(2); o.z = +tgt.z.toFixed(2); } } }
-  if (wDrag.t === 'objrot') { const g = groundHit(p, wDrag.V), o = findObj(wDrag.id); if (g && o && !(WALLED[o.type] && roomInfo())) { const y0 = o.yaw; const a = Math.atan2(g.x - o.x, g.z - o.z) / DEG; o.yaw = Math.round(((Math.round(a / 15) * 15) + 360) % 360); if (placeCheck(o, o.id)) o.yaw = y0; } }
-  if (wDrag.t === 'subj') { const g = groundHit(p, wDrag.V); if (g) { s[wDrag.k].x = +(g.x + wDrag.off.x).toFixed(2); s[wDrag.k].z = +(g.z + wDrag.off.z).toFixed(2); } }
+  if (wDrag.t === 'lightmove') { const g = groundHit(p, wDrag.V), o = findObj(wDrag.id); if (g && o) { o.x = +(g.x + wDrag.off.x).toFixed(2); o.z = +(g.z + wDrag.off.z).toFixed(2); } }
+  if (wDrag.t === 'objmove') dragPiece(wDrag, p);
+  if (wDrag.t === 'manyrot') { const T = wDrag.turn, g = planeHit(p, wDrag.V, 0); if (g) turnTo(T, Math.round((Math.atan2(g.x - T.mid.x, g.z - T.mid.z) / DEG - T.yaw) / 15) * 15); }
+  if (wDrag.t === 'objrot') { const o = findPiece(wDrag.id), g = o && planeHit(p, wDrag.V, yOf(o)); if (g) { const y0 = o.yaw || 0, a = Math.atan2(g.x - o.x, g.z - o.z) / DEG, n = Math.round(((Math.round(a / 15) * 15) + 360) % 360); if (n !== y0) { turnPiece(o, n - y0); if (placeCheck(o, o.id)) turnPiece(o, y0 - n); } } }
+  if (wDrag.t === 'subj') { const g = landAt(rayAt({ x: p.x - wDrag.off.x, y: p.y - wDrag.off.y }, wDrag.V), false, () => false), sb = s[wDrag.k]; if (g && !heldOver(s, wDrag.k, wDrag.held, g)) { sb.x = +g.x.toFixed(2); sb.z = +g.z.toFixed(2); delete sb.seat; const y = floorAt(sb.x, sb.z, g.y); if (y > 0.012) sb.y = +y.toFixed(3); else delete sb.y; } }
   if (wDrag.t === 'joint') { jointDrag(s, wDrag, p, e); changed(false); return; }
-  if (wDrag.t === 'face') { const g = groundHit(p, wDrag.V), sb = s[wDrag.k]; if (g) { let a = (Math.atan2(g.x - sb.x, g.z - sb.z) / DEG + 360) % 360; const n = Math.round(a / 45) * 45; if (Math.abs(a - n) < 5) a = n % 360; sb.face = Math.round(a); } }
+  if (wDrag.t === 'face') { const sb = s[wDrag.k], g = planeHit(p, wDrag.V, footY(sb)); if (g) { let a = (Math.atan2(g.x - sb.x, g.z - sb.z) / DEG + 360) % 360; const n = Math.round(a / 45) * 45; if (Math.abs(a - n) < 5) a = n % 360; sb.face = Math.round(a); } }
   changed(false);
 });
 function jointDrag(s, d, p, e) { const sb = s[d.k]; if (!sb) return; const part = d.part, dx = e.clientX - d.base.x, dy = e.clientY - d.base.y, rows = POSE_PARTS[part].rows;
   const put = (i, v) => poseSet(sb, part, i, Math.round(clamp(v, rows[i][2], rows[i][3])));
   if (!limbPart(part)) { put(0, d.v0[0] + dx * 0.4 * d.side); put(1, d.v0[1] + (part === 'head' ? -dy : dy) * 0.4); return; }
   // a hand or a foot follows the pointer on the plane through where it was, facing the view
-  const V = d.V, ray = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.H / 2) / V.fp), den = dot(ray, V.f); if (Math.abs(den) < 1e-6) return;
+  const V = d.V, ray = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.cy) / V.fp), den = dot(ray, V.f); if (Math.abs(den) < 1e-6) return;
   const t = dot(sub3(d.w0, V.P), V.f) / den; if (!(t > 0)) return; const w = add(V.P, ray, t), th = sb.face * DEG, fw = { x: Math.sin(th), z: Math.cos(th) }, rg = { x: Math.cos(th), z: -Math.sin(th) };
-  const ex = w.x - sb.x, ez = w.z - sb.z, T = [ex * rg.x + ez * rg.z, w.y, ex * fw.x + ez * fw.z], sk = skeleton(d.k, sb);
+  const ex = w.x - sb.x, ez = w.z - sb.z, T = [ex * rg.x + ez * rg.z, w.y - footY(sb), ex * fw.x + ez * fw.z], sk = skelOf(d.k, sb);
   const v = rigReach(sk.J, sb.pose || 'stand', sb.rig || {}, part[0], part[1], T); v.forEach((x, i) => put(i, x)); }
-// a tap on a person, a light or a piece of furniture turns an open panel to it (the closed panel stays closed; a drag only moves)
-function followPane(p) { if (!pane || pane === p || small()) return; const t = { person: 'cast', light: 'placed', set: 'props' }[p]; openPane(p); if (t) paneTab(p, t); }
+// a tap on a person, a light or a piece of furniture turns an open panel to it (the closed panel stays closed; a drag only moves). The set's sheet of a phone is left at the tab the piece was picked from
+function followPane(p) { if (!pane) return; if (p === 'light' && selObj) lightPage = selObj.id;
+  if (pane !== p) { if (small() && pane === 'set' && paneTabSel.set === 'props') paneTab('set', setFrom || 'room'); const t = { person: 'cast', light: 'placed', set: 'props' }[p]; openPane(p); if (t) paneTab(p, t); } if (p === 'light') syncSet(); }
 wcv.addEventListener('pointerup', endW); wcv.addEventListener('pointercancel', endW);
 wcv.addEventListener('wheel', e => { e.preventDefault(); viewer.dist = clamp(viewer.dist * Math.exp(e.deltaY * 0.0012), 1.2, 160); renderWorld(); }, { passive: false });
 function framePts(s, withLights) {
@@ -3645,25 +3935,53 @@ function tweenViewer(to, ms = 460) {
     renderWorld(); if (t < 1) tw = requestAnimationFrame(step); };
   tw = requestAnimationFrame(step);
 }
-function fitViewer(instant) {
-  const s = cur(), { c, r3 } = framePts(s, false), st = wsz || sizeWorld(), k = Math.min(st.W, st.H) / Math.max(st.W, st.H * 0.8) * Math.tan(30 * DEG);
-  const to = { tx: c.x, ty: Math.max(0.9, c.y), tz: c.z, el: 8, az: s.cam.pan + 180 + 35, dist: (r3 * 0.8 + 0.4) / k, fov: 30 };
-  if (instant) { Object.assign(viewer, to); renderWorld(); } else tweenViewer(to);
+// The opening 3D view: from behind the camera and to one side, a little above, close enough that the camera and everyone it films just fill the picture.
+// The camera and the people are measured as bodies, not points, and are kept out from under the row of buttons and the small monitor at the top.
+// how the app itself framed each view last: the values, the size of the picture they were made for, and what was taken in. A view nobody has turned, moved or zoomed since is framed again on the same things when its picture gets another size
+// (the panel beside it opened or closed, a line between the views dragged, the window). On an upright phone only another width counts: full screen and the keyboard change the height alone
+const FITS = {};
+const fitted = (view, { W, H }, to, was, again) => { FITS[view] = { W, H, to: { ...to }, was, again }; return to; };
+const isFit = (v, view) => { const f = FITS[view]; return !!f && ['tx', 'ty', 'tz', 'el', 'dist', 'fov'].every(k => Math.abs(v[k] - f.to[k]) < 2e-3) && Math.abs(((v.az - f.to.az) % 360 + 540) % 360 - 180) < 0.01; };
+function refit(v, view, W, H) { const f = FITS[view]; if (!f || (f.W === W && (f.H === H || phone.matches)) || wDrag || !isFit(v, view)) return; Object.assign(v, f.again({ W, H }, f.was)); }
+function fitViewer(instant) { const to = fit3d(wsz || sizeWorld()); if (!instant) tweenViewer(to); else if (Object.keys(to).some(k => viewer[k] !== to[k])) { Object.assign(viewer, to); renderWorld(); } }
+function fitPts(tall) { const s = cur(), { c } = framePts(s, false), pts = [], body = (x, z, y0, y1, r) => { for (const [a, b] of [[-r, -r], [r, -r], [r, r], [-r, r]]) pts.push({ x: x + a, y: y0, z: z + b }, { x: x + a, y: y1, z: z + b }); };
+  body(s.cam.x, s.cam.z, s.cam.y * 0.5, s.cam.y + 0.2, 0.35); subjKeys(s).forEach(k => body(s[k].x, s[k].z, footY(s[k]), skeleton(k, s[k]).top, 0.3));
+  return { c, pts, el: tall ? 20 : 14, az: s.cam.pan + 180 + (tall ? 46 : 42) }; }
+function fit3d(st, was) { const tall = st.H > st.W * 1.05, f = was || fitPts(tall), { c, pts, el, az } = f, fov = 30;
+  const fp = spanOf(st.W, st.H) / Math.tan(fov * DEG), x1 = st.W / 2 * 0.9, top = st.H / 2 - (tall ? 104 : st.H * 0.12), low = -st.H / 2 * 0.88, T = { x: c.x, y: 1, z: c.z }; let d = 6;
+  for (let i = 0; i < 14; i++) { const e = el * DEG, a = az * DEG, P = { x: T.x + d * Math.cos(e) * Math.sin(a), y: T.y + d * Math.sin(e), z: T.z + d * Math.cos(e) * Math.cos(a) }, la = lookAngles(P, T), B = basis(P, la.pan, la.tilt, 0);
+    let l = 1e9, r = -1e9, lo = 1e9, hi = -1e9, near = 1e9; for (const p of pts) { const q = sub3(p, P), z = Math.max(0.3, dot(q, B.f)), x = dot(q, B.r) / z * fp, y = dot(q, B.u) / z * fp; near = Math.min(near, dot(q, B.f)); l = Math.min(l, x); r = Math.max(r, x); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    const k = Math.max((r - l) / (2 * x1), (hi - lo) / (top - low)); d = clamp(d * clamp(near < 0.6 ? 1.4 : k, 0.7, 1.4), 2.4, 120);
+    const mx = (l + r) / 2 * d / fp, my = ((lo + hi) / 2 - (top + low) / 2) * d / fp; T.x += B.rh.x * mx * 0.8; T.z += B.rh.z * mx * 0.8; T.y = clamp(T.y + my * 0.8, -1.5, 4); }
+  return fitted('3d', st, { tx: +T.x.toFixed(3), ty: +T.y.toFixed(3), tz: +T.z.toFixed(3), el, az, dist: +d.toFixed(3), fov }, f, fit3d);
 }
+// the camera has jumped (a shot size, a lens that keeps the size): a top view it left widens to take it in, a 3D view it left frames the scene again
+function camFollow() { const c = cur().cam, i = multi() ? VP.panes.findIndex(q => q.view === '3d') : -1, live = mode === '3d' && (i < 0 || i === VP.act), r = i >= 0 && !live && vpRects()[i], sz = r ? { W: r.w, H: r.h } : wsz || sizeWorld(); topShow(c);
+  if (multi() && i < 0) return; const v = live ? viewer : r ? VP.panes[i].v['3d'] : multi() ? null : view3d; if (!v || !sz.W) return;
+  const keep = { ...viewer }; Object.assign(viewer, v); const B = viewerBasis(sz.W, sz.H); Object.assign(viewer, keep); const d = sub3(c, B.P), z = dot(d, B.f), p = z > 0.2 && B.proj({ x: dot(d, B.r), y: dot(d, B.u), z });
+  if (p && p.x > 20 && p.x < sz.W - 20 && p.y > 20 && p.y < sz.H - 20) return;
+  if (live) fitViewer(); else if (r) { VP.panes[i].v['3d'] = fit3d(sz); view3d = { ...VP.panes[i].v['3d'] }; drawPassive(true); } else view3d = null; }
 // top view: straight down with a long lens so the floor plan reads nearly to scale
-function topViewer() {
-  const s = cur(), { c, r } = framePts(s, true), st = wsz || sizeWorld(), fov = 18, k = Math.min(st.W, st.H) / Math.max(st.W, st.H * 0.8) * Math.tan(fov * DEG);
-  tweenViewer({ tx: c.x, ty: 0, tz: c.z, el: 89.9, az: 180, fov, dist: (r + 1.4) / k }, 560);
-}
+// the set from above, as on a ground plan: the room (or the walls that were built) whole and in the middle, and whatever of the shot stands outside of it; where there are none, the camera, the people and the lamps.
+// It stands below the row of buttons that lies on a single view, and on an upright phone below the small picture as well when it need not be drawn much smaller for that
+function planBox() { const s = cur(), rm = roomInfo(), T = [], S = [], put = (L, x, z, r) => L.push([x - r, z - r], [x + r, z + r]), span = L => [0, 1].map(i => [Math.min(...L.map(p => p[i])), Math.max(...L.map(p => p[i]))]), wide = L => Math.max(...span(L).map(([a, b]) => b - a));
+  put(T, s.cam.x, s.cam.z, 0.6); subjKeys(s).forEach(k => put(T, s[k].x, s[k].z, 0.6)); shotLights(s).forEach(l => { if (Math.hypot(l.x - s.A.x, l.z - s.A.z) < 12) put(T, l.x, l.z, 0.6); });
+  if (rm) S.push([rm.x0 - ROOM_T, rm.z0 - ROOM_T], [rm.x1 + ROOM_T, rm.z1 + ROOM_T]); else for (const o of state.set.props) if (PROPS[o.type].wall && Math.hypot(o.x - s.A.x, o.z - s.A.z) < 9) { const b = boxOf(o), a = Math.max(b.w, b.d) / 2; put(S, o.x, o.z, a); }
+  const set = S.length && wide([...S, ...T]) < 16, [[x0, x1], [z0, z1]] = span(set ? [...S, ...T] : T); return { x0, x1, z0, z1, pad: set ? 0 : 0.8, h: set ? (rm ? rm.h : 2.7) : 0 }; } // h: the tops of the walls come nearer to the eye and lean outwards
+function planView(sz, was) { const { W, H } = sz, f = was || planBox(), { x0, x1, z0, z1, pad, h } = f, fov = 18, fp = spanOf(W, H) / Math.tan(fov * DEG);
+  const need = t => h + fp * Math.max(((x1 - x0) / 2 + pad) / (W / 2 - 8), ((z1 - z0) / 2 + pad) / ((H - t) / 2 - 8)); let t = multi() ? 0 : 44; const pip = phone.matches && !$('#pip').hidden && $('#pip').getBoundingClientRect(), pb = pip ? pip.bottom - $('#world').getBoundingClientRect().top + 8 : 0; if (pb > t && pb < H / 2 && need(pb) < need(t) * 1.1) t = pb;
+  const dist = clamp(need(t), 5, 90); return fitted('top', sz, { tx: (x0 + x1) / 2, ty: 0, tz: (z0 + z1) / 2 + t / 2 * (dist - h) / fp, el: 89.9, az: 180, fov, dist }, f, planView); }
+function topViewer() { tweenViewer(planView(wsz || sizeWorld()), 560); }
 // something new put down outside the top view (a light 2.5 m out, a chair): the top view widens to take it in, without moving otherwise
-function topShow(o) { if (!o || !Number.isFinite(o.x)) return; let v, i = -1, sz;
+function topShow(...L) { L = L.filter(o => o && Number.isFinite(o.x)); if (!L.length) return; let v, i = -1, sz;
   if (multi()) { i = VP.panes.findIndex(q => q.view === 'top'); if (i < 0) return; const r = vpRects()[i]; if (!r) return; const on = i === VP.act && mode === 'top'; sz = on ? wsz || sizeWorld() : { W: r.w, H: r.h }; v = on ? viewer : VP.panes[i].v.top; }
   else if (mode === 'top') { v = viewer; sz = wsz || sizeWorld(); } else return;
-  if (!v || !sz.W) return; const k = Math.min(sz.W, sz.H) / Math.max(sz.W, sz.H * 0.8) * Math.tan((v.fov || 18) * DEG);
-  if (Math.max(Math.abs(o.x - v.tx), Math.abs(o.z - v.tz)) < v.dist * k - 0.5) return;
+  if (!v || !sz.W) return; const k = halfMin(sz.W, sz.H, v.fov || 18);
+  if (L.every(o => Math.max(Math.abs(o.x - v.tx), Math.abs(o.z - v.tz)) < v.dist * k - 0.5)) return; const X = L.map(o => o.x), Z = L.map(o => o.z), r = 0.9;
   // the box round what is shown now and the new thing, with a metre to spare
-  const h0 = v.dist * k, x0 = Math.min(v.tx - h0, o.x), x1 = Math.max(v.tx + h0, o.x), z0 = Math.min(v.tz - h0, o.z), z1 = Math.max(v.tz + h0, o.z), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-  const to = { ...v, tx: cx, tz: cz, dist: (Math.max(x1 - x0, z1 - z0) / 2 + 0.6) / k };
+  if (isFit(v, 'top')) { const f = planBox(), to = planView(sz, { ...f, x0: Math.min(f.x0, ...X.map(x => x - r)), x1: Math.max(f.x1, ...X.map(x => x + r)), z0: Math.min(f.z0, ...Z.map(z => z - r)), z1: Math.max(f.z1, ...Z.map(z => z + r)) }); if (v === viewer) tweenViewer(to, 400); else { VP.panes[i].v.top = to; drawPassive(true); } return; }
+  const h0 = v.dist * k, x0 = Math.min(v.tx - h0, ...X), x1 = Math.max(v.tx + h0, ...X), z0 = Math.min(v.tz - h0, ...Z), z1 = Math.max(v.tz + h0, ...Z), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  const to = { ...v, tx: cx, tz: cz, dist: (Math.max(x1 - x0, z1 - z0) / 2 + r) / k };
   if (v === viewer) tweenViewer(to, 400); else { VP.panes[i].v.top = to; drawPassive(true); } }
 // a new shot or project: passive panes drop their saved viewpoints and frame it again on their next draw
 function vpForget() { VP.panes.forEach((q, i) => { if (i !== VP.act) q.v = {}; }); }
@@ -3682,7 +4000,8 @@ function monFocus() { return mode === 'mon' || (multi() && vpCamPane() >= 0 && V
 function mvSubj() { return !monFocus() && mode === '3d' && selObj && selObj.kind === 'subj' && !placing ? selObj.k : null; }
 function mvStep(t) {
   if (![...mvKeys].some(k => k !== 'fast' && k !== 'slow') && !joy.on) { mvRaf = 0; changed(true, true); return; }
-  const dt = mvT ? Math.min(0.05, (t - mvT) / 1000) : 0.016; mvT = t; const s = cur(), k = mvSubj();
+  const dt = mvT ? Math.min(0.12, (t - mvT) / 1000) : 0.016; mvT = t; // a slow phone keeps the same speed down to 8 pictures a second
+  const s = cur(), k = mvSubj();
   const key = c => mvKeys.has(c) ? 1 : 0, ramp = Math.min(1, 0.35 + (t - mvT0) / 900);
   const diag = key('f') + key('b') && key('l') + key('r') ? Math.SQRT1_2 : 1; // forward + sideways together: no faster than one key
   const boost = mvKeys.has('fast') ? 2.5 : mvKeys.has('slow') ? 0.35 : 1; // Shift runs, Alt creeps (as in games)
@@ -3691,7 +4010,7 @@ function mvStep(t) {
   if (pad) { fw += pad.fw; rt += pad.rt; up += pad.up; } // analogue sticks add to the keys
   if (k) { const sb = s[k], vb = viewerBasis(1, 1), y = Math.atan2(vb.f.x, vb.f.z), fh = { x: Math.sin(y), z: Math.cos(y) }, rh = { x: Math.cos(y), z: -Math.sin(y) };
     const jf = joy.on ? -joy.y : fw, jr = joy.on ? joy.x : rt, mx = fh.x * jf + rh.x * jr, mz = fh.z * jf + rh.z * jr, m = Math.hypot(mx, mz);
-    if (m > 0.05) { const v = 1.4 * dt; sb.x = +(sb.x + mx * v).toFixed(3); sb.z = +(sb.z + mz * v).toFixed(3); sb.face = Math.round((Math.atan2(mx, mz) / DEG + 360) % 360); }
+    if (m > 0.05) { if (seatUnder(sb) && castOf(k).who !== 'dog') { setPose(sb, 'stand'); delete sb.seat; } const v = 1.4 * dt; sb.x = +(sb.x + mx * v).toFixed(3); sb.z = +(sb.z + mz * v).toFixed(3); stepTo(sb); sb.face = Math.round((Math.atan2(mx, mz) / DEG + 360) % 360); }
     renderWorld(); syncBars(); mvRaf = requestAnimationFrame(mvStep); return; }
   const SB = shotBasis(s), sb = s[afKey(s)], d = Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z), v = clamp(d * 0.45, 0.25, 2.5) * dt;
   const f = fw > 0 && d < 0.35 ? 0 : fw; if (f !== fw && !mvWarned) { mvWarned = true; toast('피사체 바로 앞이라 더 다가갈 수 없어요'); }
@@ -3713,12 +4032,13 @@ function lensStep(dir) { const s = cur(), list = isPro() ? kitFocals() : F_PRESE
   setF(next); keepDone(); changed(true); toast(`${fmt(next, next < 20 ? 1 : 0)}mm (35mm 환산 ${Math.round(optics(cur()).eq)}mm)`); }
 document.addEventListener('keydown', e => {
   if (e.key === 'Shift') mvKeys.add('fast'); if (e.key === 'Alt') mvKeys.add('slow');
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'p' && $('#startScreen').hidden) { e.preventDefault(); if (!e.repeat) $('#printBtn').click(); return; } // print = the storyboard
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd' && $('#startScreen').hidden) { e.preventDefault(); $('#dupBtn').click(); return; }
   if (keysOff(e)) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (!$('#keyHelp').hidden) { if (k === 'Escape' || k === '?') { keyHelp(false); e.preventDefault(); } return; }
-  if (seq) { if (k === 'Escape' || k === ' ' || k === 'p') { e.preventDefault(); stopSeq(); } return; }
+  if (seq) { if (k === ' ' || k === 'p') { e.preventDefault(); stopSeq(); } return; }
   if (k === '?' || (k === '/' && e.shiftKey)) { keyHelp(true); e.preventDefault(); return; }
-  if (placing || !$('#coach').hidden) return;
+  if (placing) return;
   if (view !== 'edit') { if (k === 'b') $('#editBtn').click(); return; }
   const canMove = monFocus() || !!mvSubj(), look = k.startsWith('Arrow');
   if (MV_KEY[k] && (look ? !mvSubj() && (mode !== 'top' || monFocus()) : canMove)) { e.preventDefault(); if (!e.repeat) { moveKey(k, true); mvGo(); } return; }
@@ -3740,10 +4060,13 @@ document.addEventListener('keydown', e => {
   if ((k === 'Delete' || k === 'Backspace') && selObj && selObj.kind !== 'subj' && !$('#objBar').hidden) { e.preventDefault(); $('#oDel').click(); return; } });
 document.addEventListener('keyup', e => { if (e.key === 'Shift') mvKeys.delete('fast'); if (e.key === 'Alt') mvKeys.delete('slow'); moveKey(e.key.length === 1 ? e.key.toLowerCase() : e.key, false); });
 addEventListener('blur', () => { mvKeys.clear(); document.querySelectorAll('#movePad .on').forEach(b => b.classList.remove('on')); });
-$('#keyHelpClose').onclick = () => keyHelp(false); $('#keyHelp').addEventListener('click', e => { if (e.target.id === 'keyHelp') keyHelp(false); });
+$('#keyHelpClose').onclick = () => keyHelp(false); $('#khMore').onclick = e => { const o = $('#keyHelp').classList.toggle('all'); e.currentTarget.setAttribute('aria-expanded', o); }; $('#keyHelp').addEventListener('click', e => { if (e.target.id === 'keyHelp') keyHelp(false); });
 $('#keysBtn').onclick = () => { xMenu(false); keyHelp(true); };
-$('#keyHelpPrint').onclick = () => { document.body.classList.add('print-keys'); const done = () => { document.body.classList.remove('print-keys'); removeEventListener('afterprint', done); };
-  addEventListener('afterprint', done); setTimeout(() => { window.print(); addEventListener('pointerdown', done, { once: true }); }, 100); };
+// a paper document: the app steps aside while the browser prints and is back afterwards (at the next touch where a browser never says it is done)
+function printDoc(cls) { document.body.classList.add(cls); const done = () => { document.body.classList.remove(cls); removeEventListener('afterprint', done); };
+  addEventListener('afterprint', done); setTimeout(() => { window.print(); addEventListener('pointerdown', done, { once: true }); }, 200); }
+const docHead = (name, more = '') => `<header class="phead"><h1>${esc(state.title || 'PREVIO')}</h1><b>${name}</b><p>${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)}${more}</p></header>`;
+$('#keyHelpPrint').onclick = () => printDoc('print-keys');
 function gpPoll() { const pad = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(Boolean); if (!pad) { gp.raf = 0; return; } gp.raf = requestAnimationFrame(gpPoll);
   const B = i => pad.buttons[i] && (pad.buttons[i].pressed || pad.buttons[i].value > 0.5), hit = i => B(i) && !gp.prev[i];
   const idle = view !== 'edit' || !$('#startScreen').hidden || placing || !$('#keyHelp').hidden;
@@ -3774,92 +4097,102 @@ function syncKfBar() {
   const hud = $('#kfHud');
   if (play) hud.textContent = `${fmt(play.t * play.dur / 1000, 1)}s / ${fmt(play.dur / 1000, 0)}s${play.sizes ? ' · ' + play.sizes : ''}${play.ev.filter(x => x.t <= play.t * play.dur / 1000 + 0.01).length ? ' · ' + eventTxt(play.ev.filter(x => x.t <= play.t * play.dur / 1000 + 0.01)) : ''}`;
   else hud.textContent = ''; // the amber [끝] already says the end is being edited
-  hud.hidden = !hud.textContent; if (mode !== 'mon') bar.style.top = '';
+  hud.hidden = !hud.textContent; if (mode !== 'mon') bar.style.top = ''; placeKf();
 }
+// on a computer the guide's line stands in the same corner of the picture: where the two would meet the bar goes under it
+function placeKf() { const b = $('#kfBar'), g = $('#startList'); if (!b) return; if (b.style.marginTop) b.style.marginTop = ''; if (b.hidden || !g || g.hidden || phone.matches) return;
+  const r = b.firstElementChild.getBoundingClientRect(), q = g.getBoundingClientRect(); if (r.width && r.left < q.right + 8 && r.right > q.left - 8 && r.top < q.bottom + 4 && r.bottom > q.top - 4) b.style.marginTop = Math.round(q.bottom + 8 - r.top) + 'px'; }
 $('#kfSeg').addEventListener('click', e => { const b = e.target.closest('[data-kf]'); if (!b) return; setKf(b.dataset.kf); selObj = selObj && selObj.kind === 'subj' ? selObj : null; renderAll(); if (mode !== 'mon') renderWorld();
-  if (b.dataset.kf === 'end') toast('끝 위치를 편집해요 — 카메라·인물을 옮기면 끝 키프레임에 기록돼요'); });
+  if (b.dataset.kf === 'end') toast('지금 옮기면 끝 위치가 바뀌어요'); });
 $('#playBtn').onclick = () => playShot();
-$('#kfAdd').onclick = () => { const s = cur(); if (!s.end) s.end = autoEnd(s, s.move) || endFrom(s); setKf('end'); changed(true, true); toast('끝 위치를 만들었어요 — [끝]에서 인물을 옮기고 ▶로 확인하세요'); };
+$('#kfAdd').onclick = () => { const s = cur(); if (!s.end) s.end = autoEnd(s, s.move) || endFrom(s); setKf('end'); changed(true, true); toast('끝 위치가 생겼어요. 인물을 도착할 곳으로 옮기세요'); };
 /* ---------- monitor ---------- */
+// upright phone, from the top: the view switch, one line of readouts, the picture, and the control band (pad · guide buttons · height). With a
+// sheet open the band is gone, and the picture goes up only as far as the sheet makes it
+function sizeViewPhone(st, cv, dh, asp, dpr) {
+  const box = $('#vfbox'), pro = isPro(), sh = st.clientHeight, mw = st.clientWidth, top = 52 + (pro ? 38 : 26) + (tutTop || 0), foot = pro ? 24 : 0; // foot: the second line of 프로
+  const pad = Math.round(clamp(sh - top - foot - mw / asp - 32, 104, 132)), band = seq ? 12 : pad + 24 /* while the scene plays the pad is away */, fit = b => Math.min(mw / asp, Math.max(50, sh - top - foot - b));
+  const H0 = fit(band), rest = top + (sh - top - foot - band - H0) / 2, H1 = dh ? fit(dh + 8) : H0, H = Math.floor(H1), W = Math.round(Math.max(80, H1 * asp)) /* the whole width, not a pixel less */, y = dh ? Math.max(top, Math.min(rest, sh - dh - 8 - foot - H)) : rest;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; box.style.width = W + 'px'; st.style.paddingBottom = '';
+  box.style.transform = `translateY(${Math.round(y - (sh - H) / 2)}px)`; $('#movePad').style.setProperty('--pad', pad + 'px');
+  const vt = $('.vfbox .vf-tools'); vt.classList.remove('edge'); vt.style.right = ''; vt.style.top = Math.round(sh - 12 - pad - y + (pad - vt.offsetHeight) / 2) + 'px';
+  return { W, H, dpr };
+}
 function sizeView() {
   const st = $('#vf'), cv = $('#view'), asp = aspectV(), dpr = devicePixelRatio || 1;
-  // phone: full width, with room for the move pad underneath.
   // with a panel open on a phone, the monitor moves into the space the panel leaves, so lens and exposure changes show at once
   const dr = $('#drawer'), dock = phone.matches && !dr.hidden, dh = dock ? Math.max(0, st.getBoundingClientRect().bottom - dr.getBoundingClientRect().top) : 0; // what the sheet covers
   $('#app').classList.toggle('mondock', dock); // not 'dock': that is the floating window's class (.dock is position:fixed)
+  if (phone.matches) return sizeViewPhone(st, cv, dh, asp, dpr);
   // the frame is as large as the stage allows at the shot's aspect ratio; the controls float over the edges
   // the readouts (shot, lens, focus, depth of field…) run in a strip above and one below the picture, never on it: keep room for both
-  const hudH = 25 + 19; // status line above + readout line below
+  const up = hudTight ? 38 : 25, dn = isPro() ? 19 : 0, hudH = up + dn; // status line above (names over values when it is narrow) + readout line below (프로)
   // the quick shot row sits under the picture, never on it: the picture gives up the room it takes
-  const qb = $('#quickBar'), qbH = qb && !qb.hidden ? qb.offsetHeight + 10 : 0; st.style.paddingBottom = qbH ? qbH + 'px' : '';
-  const maxW = st.clientWidth - (phone.matches ? 0 : 16), maxH = (dock ? st.clientHeight - dh - 12 : st.clientHeight - (phone.matches ? 150 : 16)) - hudH - qbH;
+  const qb = $('#quickBar'), qbH = qb && !qb.hidden ? qb.offsetHeight + 10 : 0; st.style.paddingBottom = qbH ? qbH + 'px' : ''; $('#movePad').style.setProperty('--qb', qbH + 'px'); // the pad stands above the row
+  const maxW = st.clientWidth - 16, maxH = st.clientHeight - 16 - hudH - qbH;
   // with false colour on, keep a gutter on each side wide enough for its key, so the key never sits on the picture
-  const fcPad = showFC && !phone.matches && !dock ? 2 * 84 : 0;
+  const fcPad = showFC ? 2 * 84 : 0;
   let W = Math.min(maxW, st.clientWidth - fcPad), H = W / asp; if (H > maxH) { H = maxH; W = H * asp; }
-  const lift = (19 - 25) / 2; // a taller line above than below: shift so the picture stays centred between them
-    W = Math.floor(Math.max(80, W)); H = Math.floor(Math.max(50, H));
+  const lift = (dn - up) / 2; // a taller line above than below: shift so the picture stays centred between them
+  W = Math.floor(Math.max(80, W)); H = Math.floor(Math.max(50, H));
   cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; $('#vfbox').style.width = W + 'px';
-  // the picture stays where it is unless the sheet would cover its foot: then it goes up just that much
-  const box = $('#vfbox'); let tf = `translateY(${-lift}px)`; box.style.transform = tf;
-  if (dh) { const over = Math.ceil(cv.getBoundingClientRect().bottom - dr.getBoundingClientRect().top); if (over > 0) box.style.transform = tf = `translateY(${-lift - over}px)`; }
-  box.dataset.t = tf;
+  $('#vfbox').style.transform = `translateY(${-lift}px)`;
   return { W, H, dpr };
 }
-let vsz = null, hudForms = null;
+let vsz = null, hudForms = null, hudTight = false;
 function drawMonitor() {
   if (mode !== 'mon' && !multi()) return;
-  if (!vsz) vsz = sizeView();
+  paceTick('mon'); PACE.coarse.mon = PACE.rough; if (!vsz) vsz = sizeView();
   const ctx = $('#view').getContext('2d'); ctx.setTransform(vsz.dpr, 0, 0, vsz.dpr, 0, 0);
-  const s = cur(), V = renderShot(ctx, vsz.W, vsz.H, s, { af: true, thirds: showThirds, guideFlip, blur: state.blur, lensGrid: showLensGrid, lit: state.lit !== false, fc: showFC, slot: 'mon' }), o = V.o;
+  const s = cur(), V = renderShot(ctx, vsz.W, vsz.H, s, { af: true, labels: !axisOf().show, thirds: showThirds, guideFlip, blur: state.blur, lensGrid: showLensGrid, lit: state.lit !== false, fc: showFC, slot: 'mon' }), o = V.o;
   const sz = autoSize(s, o), an = autoAngle(s), n = String(state.sel + 1).padStart(2, '0');
   // status line above the picture, as on a camera monitor
   const mf = (k, v) => `<span class="mf"><i>${k}</i><b>${v}</b></span>`, sg = (v, w) => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(1).padStart(w, '0');
-  // 간편 모드: what the shot is (size, lens by name, angle, height, length) instead of exposure numbers
+  // 간편 모드: what the shot is (size, lens, angle, height, length) as plain values in one row, instead of exposure numbers
   const fName = (F_PRESETS.find(([f]) => Math.abs(f - o.eq) < 1.5) || [0, ''])[1];
-  $('#hudTop').innerHTML = isPro() ? mf('FPS', fpsNow().toFixed(3)) + mf('SHUTTER', fmt(s.shutter ?? 180, 1)) + mf('IRIS', stopTxt(s.N)) + mf(isoInfo().ei ? 'EI' : 'ISO', s.iso ?? 800)
+  putHTML($('#hudTop'), isPro() ? mf('FPS', fpsNow().toFixed(3)) + mf('SHUTTER', fmt(s.shutter ?? 180, 1)) + mf('IRIS', stopTxt(s.N)) + mf(isoInfo().ei ? 'EI' : 'ISO', s.iso ?? 800)
     + mf('ND', ((s.nd || 0) * 0.3).toFixed(1)) + mf('WB', `${s.wb || 5600} K`) + `<span class="mcam">S${n}</span>`
-    : mf('샷', sz ? SIZES[sz].ko : '—') + mf('렌즈', `${Math.round(o.eq)}mm${fName ? ' ' + fName : ''}`) + mf('앵글', an.ko) + mf('높이', fmt(s.cam.y, 2) + 'm') + mf('길이', s.dur + '초') + `<span class="mcam">S${n}</span>`;
+    : o.tooClose ? `<span class="mf warn"><b>너무 가까워서 초점이 안 맞아요</b></span><span class="mf warn"><i>최소</i><b>${fmtM(o.mod)}</b></span>`
+    : axisOf().show && axisCheck(s).state === 'cross' ? '<span class="mf warn"><b>가상선을 넘었어요</b></span>'
+    : [sz ? SIZES[sz].ko : '—', `${fmt(s.f, s.f < 20 ? 1 : 0)}mm${fName ? `<em> ${fName}</em>` : ''}`, an.ko, `<i>높이</i>${fmt(s.cam.y, 2)}m`, s.dur + '초'].map(v => `<span class="mf"><b>${v}</b></span>`).join(''));
   // under the picture: framing, focus, camera angles
   // each readout in a long and shorter forms; placeHud uses the longest that fits the width
-  const lens = `${sz || '—'} · ${fmt(s.f, s.f < 20 ? 1 : 0)}mm`, dutch = an.dutch ? ' · DUTCH' : '', cross = axisOf().show && axisCheck(s).state === 'cross';
+  const lens = `${sz || '—'} · ${fmt(s.f, s.f < 20 ? 1 : 0)}mm${wildAny(s) ? ' · 벽 뗌' : ''}`, dutch = an.dutch ? ' · DUTCH' : '', cross = axisOf().show && axisCheck(s).state === 'cross';
   hudForms = { L: [`${lens} · H ${fmt(o.hf / DEG)}°${dutch}`, lens + dutch, lens + dutch], cross,
     B: [`PAN ${sg(s.cam.pan, 5)}°  TILT ${sg(s.cam.tilt, 4)}°  ROLL ${sg(s.cam.roll || 0, 4)}°`, `P ${sg(s.cam.pan, 5)}° T ${sg(s.cam.tilt, 4)}° R ${sg(s.cam.roll || 0, 4)}°`, `T ${sg(s.cam.tilt, 4)}°`] };
   if (axisOf().show) drawEyelines(ctx, vsz.W, vsz.H, s, o);
   { const af = `${s.focus === 'M' ? 'MF' : 'AF ' + afKey(s)} ${fmtM(o.fd)}`, dof = `${fmtM(o.near)}–${fmtM(o.far)}`, bad = `초점 불가 · 최소 ${fmtM(o.mod)}`;
     hudForms.I = o.tooClose ? [`초점 불가 · ${fmtM(o.want)} < 최소 ${fmtM(o.mod)}`, bad, bad] : [`${af} · 심도 ${dof}`, `${af} · ${dof}`, `심도 ${dof}`]; }
-  // phone 간편: the line under the picture keeps the shot and lens; focus range and angles are 프로 numbers
-  if (document.documentElement.classList.contains('lite')) { if (!o.tooClose) hudForms.I = ['', '', '']; hudForms.B = ['', '', '']; }
   $('#monInfo').classList.toggle('warn', o.tooClose);
-  drawSurround(s, o); placeVfTools(); placeKfBar(); placeLegend(); placeHud();
+  drawSurround(s, o); placeVfTools(); placeLegend(); placeHud();
 }
 // like a camera monitor, the lines run across the whole monitor, not just the picture: each stretches from the stage edge (or whatever
 // floats at its height — the view switch, the keys, the guide buttons) on one side to the same on the other. A status line still too
 // long for the room stacks each label over its value.
-function placeHud() { const v = $('#view').getBoundingClientRect(), st = $('#vf').getBoundingClientRect(), pad = $('#movePad'), cx = (v.left + v.right) / 2;
-  const floats = ['#modeSeg', '.ov-tl', '.ov-fs', '#movePad', '.vfbox .vf-tools', '#kfBar .toolbar', '#stageInfo'].map(q => $(q)).filter(e => e && e.offsetParent && !e.closest('[hidden]'));
+// the guide's line stands under the view switch, except where the monitor's readouts run there (a narrow stage): then beside it
+function placeGuide() { const g = $('#startList'); if (!g || g.hidden || phone.matches || multi() || mode !== 'mon') return; const st = $('#vf').getBoundingClientRect(), r = $('.vfbox .hud.t').getBoundingClientRect();
+  g.classList.toggle('beside', r.top < st.top + 100 && r.bottom > st.top + 60); g.style.setProperty('--gl', Math.round($('.ov-tl').getBoundingClientRect().right - st.left + 8) + 'px'); }
+function placeHud() { placeGuide(); const v = $('#view').getBoundingClientRect(), st = $('#vf').getBoundingClientRect(), pad = $('#movePad'), cx = (v.left + v.right) / 2;
+  const floats = ['#modeSeg', '.ov-tl', '.ov-start', '.ov-fs', '#movePad', '.vfbox .vf-tools', '#kfBar .toolbar', '#stageInfo'].map(q => $(q)).filter(e => e && e.offsetParent && !e.closest('[hidden]'));
   const span = h => { h.style.left = h.style.right = ''; if (phone.matches) return; const r = h.getBoundingClientRect(); let L = st.left + 8, R = st.right - 8;
     floats.forEach(e => { const b = e.getBoundingClientRect(); if (!b.width || b.bottom <= r.top || b.top >= r.bottom) return;
       if (b.left + b.right < 2 * cx) L = Math.max(L, b.right + 8); else R = Math.min(R, b.left - 8); });
     h.style.left = Math.round(L - v.left) + 'px'; h.style.right = Math.round(v.right - R) + 'px'; };
   const top = $('.vfbox .hud.t'); span(top); span($('.vfbox .hud.b'));
-  top.classList.remove('tight'); if (top.scrollWidth > top.clientWidth + 1) top.classList.add('tight');
-  if (hudForms) { const bot = $('.vfbox .hud.b'), cut = () => [...bot.children].some(c => c.scrollWidth > c.clientWidth + 1);
-    for (let i = 0; i < 3; i++) { $('#hudL').textContent = hudForms.L[i]; $('#monInfo').textContent = hudForms.I[i]; $('#hudB').textContent = hudForms.B[i];
-      if (hudForms.cross) $('#hudL').insertAdjacentHTML('beforeend', '<span class="hudwarn">가상선을 넘었어요</span>'); if (!cut()) break; } }
-  // upright phones: the keys sit under the picture; when the readouts would reach them, move the picture up (not under the top chips)
-  if (phone.matches && !pad.hidden) { const box = $('#vfbox'), base = box.dataset.t || ''; box.style.transform = base;
-    const hb = $('.vfbox .hud.b').getBoundingClientRect(), p = pad.getBoundingClientRect(), st = $('#vf').getBoundingClientRect(), top = box.getBoundingClientRect().top;
-    const over = hb.bottom + 6 - p.top, room = top - 25 - (st.top + 84); /* 25: the status line above the picture */ if (over > 0 && room > 0) box.style.transform = `${base} translateY(${-Math.min(over, room)}px)`; } }
-// upright phones: the start/end bar takes the free left end of the guide-button row under the picture
-function placeKfBar() { const bar = $('#kfBar'); if (!phone.matches || mode !== 'mon') { bar.style.top = ''; return; }
-  const vt = $('.vfbox .vf-tools').getBoundingClientRect(), st = $('#vf').getBoundingClientRect(); bar.style.top = Math.round(vt.top - st.top + (vt.height - bar.offsetHeight) / 2) + 'px'; }
+  const F = hudForms, fits = [v.left, v.width, st.width, top.style.left, top.style.right, top.textContent.length, top.childElementCount, F && [...F.L, ...F.I, ...F.B].map(x => x.length).join('.'), F && F.cross].join('|'), write = i => { $('#hudL').textContent = F.L[i]; $('#monInfo').textContent = F.I[i]; $('#hudB').textContent = F.B[i];
+    if (F.cross) $('#hudL').insertAdjacentHTML('beforeend', '<span class="hudwarn">가상선을 넘었어요</span>'); };
+  if (placeHud.at === fits) { if (F) write(placeHud.i); return; }
+  placeHud.at = fits; placeHud.i = 0;
+  top.classList.remove('tight'); const tight = top.scrollWidth > top.clientWidth + 1; if (tight) top.classList.add('tight');
+  if ((tight && isPro()) !== hudTight && !phone.matches) { hudTight = tight && isPro(); vsz = null; requestAnimationFrame(() => { if (!vsz) drawMonitor(); }); } // the taller line gets its room
+  if (F) { const bot = $('.vfbox .hud.b'), cut = () => [...bot.children].some(c => c.scrollWidth > c.clientWidth + 1); for (let i = 0; i < 3; i++) { write(placeHud.i = i); if (!cut()) break; } } }
 // surround view, as on a cine monitor: the stage around the frame shows, dimmed, what lies just outside it, so the monitor fills the screen.
 // Rendered at half resolution through a sensor stretched to the stage, with the same focal length, so the frame sits exactly in its middle.
 function drawSurround(s, o) {
   const bg = $('#viewBg'); if (!gl || o.fish) { bg.hidden = true; return; }
   const st = $('#vf').getBoundingClientRect(), fr = $('#view').getBoundingClientRect(), cx = fr.left + fr.width / 2 - st.left, cy = fr.top + fr.height / 2 - st.top;
   const hw = Math.ceil(Math.max(cx, st.width - cx)), hh = Math.ceil(Math.max(cy, st.height - cy)); if (hw * 2 <= fr.width + 2 && hh * 2 <= fr.height + 2) { bg.hidden = true; return; }
-  const k = 0.5 * (devicePixelRatio || 1), W = hw * 2, H = hh * 2;
+  const k = Math.min(1, 0.5 * (devicePixelRatio || 1)), W = hw * 2, H = hh * 2;
   if (bg.width !== Math.round(W * k) || bg.height !== Math.round(H * k)) { bg.width = Math.round(W * k); bg.height = Math.round(H * k); }
   Object.assign(bg.style, { width: W + 'px', height: H + 'px', left: (cx - hw) + 'px', top: (cy - hh) + 'px' }); bg.hidden = false;
   const sens = state.sensor, sq = state.squeeze || 1;
@@ -3878,8 +4211,8 @@ function drawPip() {
   if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
   $('#camBar').style.maxWidth = Math.max(120, st.clientWidth - W - 34) + 'px';
   const ctx = cv.getContext('2d'), s = cur(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  renderShot(ctx, W, H, s, { labels: false, move: false, lit: state.lit !== false, blur: state.blur, slot: 'pip' });
-  if (document.documentElement.classList.contains('lite')) { ctx.fillStyle = 'rgba(13,14,15,.82)'; ctx.fillRect(0, H - 20, W, 20); ctx.fillStyle = '#ECEDEE'; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('찍히는 화면', 8, H - 9.5); }
+  PACE.coarse.pip = PACE.rough; renderShot(ctx, W, H, s, { labels: false, move: false, lit: state.lit !== false, blur: state.blur, slot: 'pip' });
+  if (document.documentElement.classList.contains('lite')) { const g = ctx.createLinearGradient(0, H - 34, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.72)'); ctx.fillStyle = g; ctx.fillRect(0, H - 34, W, 34); ctx.fillStyle = '#fff'; ctx.font = '500 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('찍히는 화면', 8, H - 11); }
   cv.classList.toggle('bad', optics(s).tooClose);
 }
 $('#pip').onclick = () => setMode('mon');
@@ -3899,9 +4232,11 @@ function syncHud() {
   $('#stageInfo').innerHTML = `<span class="chipi glass${pop ? ' pop' : ''}"><b>${sz || '—'}</b><span class="k">${sz ? SIZES[sz].ko : '인물이 카메라 뒤'}</span></span><span class="chipi glass"><b>${an.k}</b><span class="k">${an.ko}</span></span>` +
     (an.dutch ? `<span class="chipi glass"><b>DUTCH</b>${fmt(s.cam.roll, 0)}°</span>` : '') +
     `<span class="chipi glass mono">${fmt(s.f, s.f < 20 ? 1 : 0)}mm ${stopTxt(s.N)} · ↕${fmt(s.cam.y, 2)}m · ↔${fmtM(Math.hypot(s.cam.x - tg.x, s.cam.z - tg.z))}</span>` +
-    (o.tooClose ? `<span class="chipi glass bad">초점 불가 · 최소 ${fmtM(o.mod)}</span>` : '') +
-    ((ev => Math.abs(ev) > 2.5 ? `<button class="chipi glass bad act" data-autoexp="1">노출 ${ev > 0 ? '+' : ''}${fmt(ev, 1)}스톱</button>` : '')(faceLight(s).ev));
+    '<span class="stagewarn">' + (o.tooClose ? `<span class="chipi glass bad">초점 불가 · 최소 ${fmtM(o.mod)}</span>` : '') +
+    ((ev => Math.abs(ev) > 2.5 ? `<button class="chipi glass bad act" data-autoexp="1">노출 ${ev > 0 ? '+' : ''}${fmt(ev, 1)}스톱</button>` : '')(faceLight(s).ev)) + '</span>';
   $('#aimB').disabled = !s.B.on;
+  // the first time the camera goes out through a wall: why the wall is not in the picture (then the monitor's 「벽 뗌」 says so)
+  const wild = wildAny(s); if (wild && syncHud.wild === false && !syncHud.told) { syncHud.told = true; toast('카메라와 인물 사이를 가리는 벽을 떼고 보여요'); } syncHud.wild = wild;
 }
 let vDrag = null;
 vcv.addEventListener('pointerdown', e => { const s = cur(); capture(vcv, e.pointerId); vptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -3958,9 +4293,9 @@ async function vcamToggle() { if (vcam.on) { vcam.on = false; removeEventListene
   catch (e) { toast('이 브라우저에서는 동작 센서를 쓸 수 없어요'); return; }
   vcam.on = true; vcam.base = null; addEventListener('deviceorientation', onPhoneTurn); $('#gVcam').setAttribute('aria-pressed', 'true');
   toast('폰을 돌려 구도를 잡아 보세요. 다시 누르면 고정돼요');
-  setTimeout(() => { if (vcam.on && !vcam.base) { vcamToggle(); toast('동작 센서 신호가 없어요 — 폰에서 다시 해 보세요'); } }, 1500); }
+  setTimeout(() => { if (vcam.on && !vcam.base) { vcamToggle(); toast('동작 센서 신호가 없어요. 휴대폰에서 해 보세요'); } }, 1500); }
 $('#gVcam').onclick = vcamToggle;
-// 바닥 조도 히트맵 (프로): how much light reaches the floor, in the 3D and top views; switched in 조명 › 배치된 조명
+// 바닥 조도 히트맵 (프로): how much light reaches the floor, in the 3D and top views; switched in 조명 › 놓은 조명
 function syncHeatBtn() { const b = $('#heatBtn'); if (b) b.setAttribute('aria-pressed', showHeat); }
 $('#heatBtn').onclick = () => { showHeat = !showHeat; syncHeatBtn(); renderWorld(); renderAll(); };
 let aimT = 0;
@@ -3979,16 +4314,13 @@ $('#levelBtn').onclick = () => { cur().cam.roll = 0; changed(true); };
 
 // eyelines on the monitor: a small arrow over each visible person's head pointing the way they look on screen,
 // so an over-the-shoulder and its reverse can be checked for opposite looks
-function drawEyelines(ctx, W, H, s, o) {
+function drawEyelines(ctx, W, H, s, o) { if (subjKeys(s).length < 2) return;
   const B = shotBasis(s), pr = p => { const d = sub3(p, B.P), z = dot(d, B.f); return z > 0.1 ? { x: W / 2 + dot(d, B.r) / z / o.tanH * W / 2, y: H / 2 - dot(d, B.u) / z / o.tanV * H / 2 } : null; };
-  ctx.save(); ctx.font = '700 11px "Pretendard Variable", sans-serif'; ctx.textBaseline = 'middle';
-  subjKeys(s).forEach(k => { const sb = s[k], top = skeleton(k, sb).top + 0.08, f = sb.face * DEG, h = pr({ x: sb.x, y: top, z: sb.z }), e = pr({ x: sb.x + Math.sin(f) * 0.6, y: top, z: sb.z + Math.cos(f) * 0.6 });
-    if (!h || !e || h.x < 8 || h.x > W - 8 || h.y < 14 || h.y > H - 8) return;
-    const dx = e.x - h.x, toward = Math.abs(dx) < 6, lab = toward ? `${k} ●` : dx > 0 ? `${k} ▶` : `◀ ${k}`;
-    ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(0,0,0,.55)'; const w = ctx.measureText(lab).width + 8; ctx.fillRect(h.x - w / 2, h.y - 8, w, 16);
-    ctx.fillStyle = CAST_COL[k]; ctx.fillText(lab, h.x, h.y); });
-  ctx.restore();
-}// the false-colour key stands outside the picture: in the left pillarbox (stops only when the gutter is narrow), or above the picture
+  subjKeys(s).forEach(k => { const sb = s[k], top = skeleton(k, sb).top + 0.06, f = sb.face * DEG, h = pr({ x: sb.x, y: top, z: sb.z }), e = pr({ x: sb.x + Math.sin(f) * 0.6, y: top, z: sb.z + Math.cos(f) * 0.6 });
+    if (!h || !e || h.x < 8 || h.x > W - 8 || h.y < 0 || h.y > H - 8) return;
+    const dx = e.x - h.x; nameTag(ctx, k, Math.abs(dx) < 6 ? `${k} ●` : dx > 0 ? `${k} ▶` : `◀ ${k}`, h, W); });
+}
+// the false-colour key stands outside the picture: in the left pillarbox (stops only when the gutter is narrow), or above the picture
 // on an upright phone, where the band over the frame is free
 function placeLegend() { const lg = $('#fcLegend'); if (lg.hidden) return;
   const st = $('#vf').getBoundingClientRect(), fr = $('#view').getBoundingClientRect(), gut = fr.left - st.left, band = fr.top - st.top;
@@ -3999,10 +4331,10 @@ function placeLegend() { const lg = $('#fcLegend'); if (lg.hidden) return;
   lg.style.right = ''; lg.style.top = ($('#modeSeg').getBoundingClientRect().bottom - st.top + 4) + 'px'; lg.style.left = Math.max(6, (gut - lg.offsetWidth) / 2) + 'px'; }
 // 3×3 / false-colour buttons: in the right pillarbox when it is wide enough, so they never cover the composition; otherwise small and
 // see-through on the frame's edge. Upright phones keep them in the row under the picture.
-function placeVfTools() { const vt = $('.vfbox .vf-tools'); if (phone.matches) { vt.style.right = ''; vt.classList.remove('edge'); return; }
+function placeVfTools() { const vt = $('.vfbox .vf-tools'); if (phone.matches) return; // sizeViewPhone has placed them
   const st = $('#vf').getBoundingClientRect(), fr = $('#view').getBoundingClientRect(), gut = st.right - fr.right, w = 46;
   if (gut >= w + 10) { vt.classList.remove('edge'); vt.style.right = -Math.round((gut + w) / 2) + 'px';
-    const si = $('#stageInfo').getBoundingClientRect(); vt.style.top = Math.max(6, si.height && si.right > fr.right ? si.bottom - fr.top + 6 : 6) + 'px'; } // below the shot chips when they share the corner
+    vt.style.top = Math.max(6, ...['#stageInfo', '.ov-fs'].map(q => $(q).getBoundingClientRect()).filter(r => r.height && r.right > fr.right).map(r => r.bottom - fr.top + 6)) + 'px'; } // below the shot chips and the full-screen button, which share the corner
   else { vt.classList.add('edge'); vt.style.right = '4px'; vt.style.top = '24px'; } }
 // change focal length within what the kit offers; the stop can't be faster than that lens opens
 function setF(nf) { const s = cur(), f0 = s.f; s.f = roundF(kitF(nf)); s.N = Math.max(s.N, maxT(KIT(), s.f)); keepShot(s, f0); }
@@ -4025,12 +4357,10 @@ $('#fRange').addEventListener('input', e => { lensView(); setF(roundF(r2f(+e.tar
 $('#fRange').addEventListener('change', () => { keepDone(); changed(true); });
 $('#ticks').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { lensView(); setF(+b.dataset.f); keepDone(); changed(true); } });
 // 간편 모드: no lens kits, just a handful of views by name (full-frame focal lengths)
-$('#fPresets').innerHTML = F_PRESETS.map(([f, n]) => `<button data-f="${f}" aria-label="${n} ${f}mm"><b>${f}</b><small>${n}</small></button>`).join('');
-$('#fPresets').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { lensView(); setF(roundF(kitF(+b.dataset.f * imageArea().iw / imageArea({ w: 36, h: 24 }).iw))); keepDone(); changed(true); } });
 $('#keepSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.keepSize = b.dataset.keep === '1'; keepMsg = null; changed(true); });
 // distance from the subject to the wall behind it along the camera's heading (the background it is shot against); outdoors it is far away
 function bgDistance(s, sb) {
-  const rm = roomInfo(); if (!rm) return backdropDistance(s, sb);
+  const rm = roomInfo(); if (!rm) { const y = headY(s, sb), h = shotBasis(s).fh, a = { x: sb.x, y, z: sb.z }, b = { x: sb.x + h.x * 60, y, z: sb.z + h.z * 60 }, t = Math.min(...setBoxes().filter(b => b.kind === 'flat').map(q => segBox(q, a, b) ?? 9)) * 60; return t > 0.3 && t <= 60 ? t : backdropDistance(s, sb); }
   const h = shotBasis(s).fh, tx = h.x > 1e-6 ? (rm.x1 - sb.x) / h.x : h.x < -1e-6 ? (rm.x0 - sb.x) / h.x : Infinity, tz = h.z > 1e-6 ? (rm.z1 - sb.z) / h.z : h.z < -1e-6 ? (rm.z0 - sb.z) / h.z : Infinity;
   const t = Math.min(tx, tz); return t > 0.3 ? t : Infinity;
 }
@@ -4057,9 +4387,8 @@ $('#lensBrand').addEventListener('change', e => { lensBrowse = e.target.value; s
 syncKitSel();
 $('#kitSel').addEventListener('change', e => { if (!KITS.some(k => k.id === e.target.value)) return; const prev = KIT(); lensBrowse = null; state.kit = e.target.value; const k = KIT();
   if (k.sq) state.squeeze = k.sq; else if (prev.sq) state.squeeze = 1;
-  state.shots.forEach(s => { s.f = roundF(kitF(s.f, k)); s.N = Math.max(s.N, maxT(k, s.f)); });
-  buildTicks(); vsz = null; changed(true, true);
-  toast(k.id === 'free' ? '키트 없이 초점거리를 자유롭게 고릅니다' : `${k.name} — 모든 샷을 가장 가까운 초점거리로 맞췄어요${k.sq ? ` · 아나모픽 ${k.sq}x 스퀴즈 적용` : ''}`); });
+  fitLenses(state.shots.map(lensesOf), 1); buildTicks(); vsz = null; changed(true, true);
+  toast(k.id === 'free' ? '키트 없이 초점거리를 자유롭게 고릅니다' : `${k.name} · 샷마다 가장 가까운 초점거리로 바꿨어요${k.sq ? ` · 아나모픽 ${k.sq}x 스퀴즈 적용` : ''}`); });
 document.addEventListener('input', e => { if (e.target.type === 'range') rangeFill(e.target); }, true);
 $('#nRuler').addEventListener('click', e => { const b = e.target.closest('[data-ni]'); if (!b) return; const s = cur(); s.N = stopsFor(s)[+b.dataset.ni]; changed(true); });
 $('#stopSeg').addEventListener('click', e => { const b = e.target.closest('[data-stop]'); if (!b) return; state.freeStop = b.dataset.stop; changed(true, true); });
@@ -4107,10 +4436,11 @@ function syncExposure() {
   const mark = (id, a, v) => document.querySelectorAll(id + ' button').forEach(b => b.setAttribute('aria-pressed', +b.dataset[a] === v));
   $('#shLab').textContent = `셔터 1/${shutterSpeed(s.shutter ?? 180)}`; document.querySelectorAll('#shSeg button').forEach(b => b.textContent = `${b.dataset.sh}°`);
   // the ISO buttons follow the camera: its own values, native ones marked
-  { const info = isoInfo(), key = info.list.join() + '/' + info.native.join(); if ($('#isoSeg').dataset.k !== key) { $('#isoSeg').dataset.k = key;
-      $('#isoSeg').innerHTML = info.list.map(v => `<button data-iso="${v}" class="${info.native.includes(v) ? 'nat' : ''}" title="${info.native.includes(v) ? '네이티브 감도' : ''}">${v}</button>`).join(''); }
+  { const info = isoInfo(), now = s.iso ?? 800, list = info.list.includes(now) ? info.list : [...info.list, now].sort((a, b) => a - b), key = list.join() + '/' + info.native.join(); if ($('#isoSeg').dataset.k !== key) { $('#isoSeg').dataset.k = key;
+      $('#isoSeg').innerHTML = list.map(v => `<button data-iso="${v}" class="${info.native.includes(v) ? 'nat' : ''}" title="${info.native.includes(v) ? '기준 감도' : ''}">${v}</button>`).join(''); }
     $('#isoLab').textContent = info.ei ? 'EI' : 'ISO'; }
   mark('#isoSeg', 'iso', s.iso ?? 800); mark('#shSeg', 'sh', s.shutter ?? 180); mark('#ndSeg', 'nd', s.nd ?? 0); mark('#wbSeg', 'wb', s.wb || 5600);
+  if (!evAim.has(s.id)) { const d = fl.ev - (isPro() ? 0 : darkAim(s)); evAim.set(s.id, Math.abs(d) <= 1.2 ? d : 0); }
   const ev = fl.ev, tFit = s.N * Math.pow(2, ev / 2), kmax = maxT(KIT(), s.f), m = $('#expMeter');
   m.textContent = Math.abs(ev) < 0.3 ? '노출 적정' : `노출 ${ev > 0 ? '+' : ''}${fmt(ev, 1)}스톱 · 적정 ${stopTxt(fmt(Math.max(tFit, kmax), 1))}${tFit < kmax ? ' (렌즈 한계)' : ''}`;
   m.className = Math.abs(ev) > 2 ? 'warn-t' : Math.abs(ev) < 0.3 ? 'ok-t' : '';
@@ -4121,7 +4451,7 @@ function syncExposure() {
 $('#todSeg').innerHTML = Object.entries(TODS).map(([k, v]) => `<button data-tod="${k}">${v}</button>`).join('');
 $('#wxSeg').innerHTML = Object.entries(WEATHER).map(([k, v]) => `<button data-wx="${k}">${v}</button>`).join('');
 $('#seasonSeg').innerHTML = SEASONS.map(([, n, m]) => `<button data-m="${m}">${n}</button>`).join('');
-$('#todSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setTod(state.set, b.dataset.tod); todDone(); });
+$('#todSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setTod(state.set, b.dataset.tod); todDone(true); });
 $('#wxSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.set.sun.wx = b.dataset.wx; todDone(); });
 $('#seasonSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const t = todOf(); state.set.sun.month = +b.dataset.m; if (t !== 'night' && t !== 'studio') setTod(state.set, t); todDone(); });
 // long catalogues (rigs, fixtures, furniture) show one group at a time behind a row of group buttons, so they fit without scrolling.
@@ -4131,10 +4461,12 @@ function groupTabs(box, prefer) {
   const names = cats.map(c => c.textContent);
   if (!names.includes(box.dataset.g)) box.dataset.g = names.includes(prefer) ? prefer : names[0];
   const bar = document.createElement('div'); bar.className = 'seg kr gtabs'; bar.setAttribute('aria-label', '분류'); bar.innerHTML = names.map(n => `<button data-g="${n}">${n}</button>`).join('');
-  box.prepend(bar);
+  // many groups: one line of them, and a button at its end that lays them all out until one is chosen
+  let wrap = null, more = null; if (names.length > 12) { wrap = document.createElement('div'); wrap.className = 'gwrap'; more = document.createElement('button'); more.type = 'button'; more.className = 'gmore'; more.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>'; wrap.append(bar, more); box.prepend(wrap); } else box.prepend(bar);
+  const all = on => { if (!wrap) return; wrap.classList.toggle('all', on); more.setAttribute('aria-expanded', on); more.setAttribute('aria-label', on ? '분류 접기' : '분류 모두 보기'); }; if (more) more.onclick = () => all(!wrap.classList.contains('all')); all(false);
   const show = () => { bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === box.dataset.g));
     cats.forEach(c => { c.hidden = true; if (c.nextElementSibling) c.nextElementSibling.hidden = c.textContent !== box.dataset.g; }); };
-  bar.onclick = e => { const b = e.target.closest('button'); if (b) { box.dataset.g = b.dataset.g; show(); } };
+  bar.onclick = e => { const b = e.target.closest('button'); if (b) { box.dataset.g = b.dataset.g; all(false); show(); } };
   show();
 }
 // light and rig pictures, drawn once each (see lightPic, rigPic)
@@ -4148,9 +4480,9 @@ const pkFine = () => matchMedia('(hover:hover) and (pointer:fine)').matches;
 // the nearest scrolling box (the drawer body, or the picker's own result box)
 const pkScroller = el => { for (let p = el && el.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 1) return p; } return null; };
 // bring el into view inside its scroller, below a sticky head; the page itself never moves (no scrollIntoView)
-function pkScrollTo(el, head) { const sc = pkScroller(el); if (!sc) return; const r = el.getBoundingClientRect(), s = sc.getBoundingClientRect();
+function pkScrollTo(el, head, up) { const sc = pkScroller(el); if (!sc) return; const r = el.getBoundingClientRect(), s = sc.getBoundingClientRect();
   const top = s.top + (head && sc.contains(head) && getComputedStyle(head).position === 'sticky' ? head.offsetHeight : 0) + 4;
-  if (r.top < top) sc.scrollTop -= top - r.top; else if (r.bottom > s.bottom - 4) sc.scrollTop += r.bottom - s.bottom + 4; }
+  if (r.top < top) sc.scrollTop -= top - r.top; else if (!up && r.bottom > s.bottom - 4) sc.scrollTop += r.bottom - s.bottom + 4; }
 // phones: while picking, the sheet stands almost to the top so the box, the keyboard and five results fit (data-sheet is kept)
 // single-choice chips read as one radio group: a box marked data-radio="<chip selector>" is a radiogroup, each chip a radio that is
 // checked while the app marks it pressed; the group is one Tab stop and the arrow keys (and Home / End) move to a chip and pick it
@@ -4159,7 +4491,8 @@ function radioSync() { document.querySelectorAll('[data-radio]').forEach(g => { 
   const all = [...g.querySelectorAll(g.dataset.radio)], it = radioItems(g), on = it.find(b => b.getAttribute('aria-pressed') === 'true') || it[0];
   all.forEach(b => { const c = String(b.getAttribute('aria-pressed') === 'true'); if (b.getAttribute('role') !== 'radio') b.setAttribute('role', 'radio');
     if (b.getAttribute('aria-checked') !== c) b.setAttribute('aria-checked', c); const t = b === on ? 0 : -1; if (b.tabIndex !== t) b.tabIndex = t; }); }); }
-new MutationObserver(radioSync).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed', 'hidden'] });
+new MutationObserver(R => { if (R.some(m => m.type === 'attributes' ? m.oldValue !== m.target.getAttribute(m.attributeName) : [...m.addedNodes].some(n => n.nodeType === 1))) radioSync(); })
+  .observe(document.body, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ['aria-pressed', 'hidden'] });
 addEventListener('keydown', e => { const b = e.target instanceof Element && e.target.closest('[role=radio]'), g = b && b.closest('[data-radio]'); if (!g || e.altKey || e.metaKey || e.ctrlKey) return;
   const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: 'first', End: 'last' }[e.key]; if (!d) return;
   const it = radioItems(g), i = it.indexOf(b); if (!it.length) return; e.preventDefault(); e.stopPropagation();
@@ -4175,7 +4508,7 @@ function pkCount(head, text, short) { clearTimeout(head._ct); head._ct = setTime
 const pkMoreHtml = (shown, total) => total > shown ? `<button type="button" class="pkmorebtn" data-more>${total - shown > 80 ? `80개 더 보기 · 남은 ${total - shown}개` : `남은 ${total - shown}개 보기`}</button>` : '';
 const pkEmptyHtml = msg => `<p class="pkempty">${msg}</p><button type="button" class="pkmorebtn" data-clearq>찾기 지우기</button>`;
 const PK_EMPTY = { 카메라: q => `'${esc(q)}'에 맞는 카메라가 없어요. 모델 이름 일부(ALEXA, FX)나 브랜드로 찾아 보세요.`, 렌즈: q => `'${esc(q)}'에 맞는 렌즈가 없어요. 라인 이름(Master, S4)이나 브랜드(쿡)로 찾아 보세요.`,
-  조명: q => `'${esc(q)}'에 맞는 조명이 없어요. 와트 수(600)나 종류(프레넬)로 찾아 보세요.`, 가구: q => `'${esc(q)}'에 맞는 가구가 없어요. 짧은 이름(의자)이나 영어 이름(chair)으로 찾아 보세요.` };
+  조명: q => `'${esc(q)}'에 맞는 조명이 없어요. 와트 수(600)나 종류(프레넬)로 찾아 보세요.`, 소품: q => `'${esc(q)}'에 맞는 소품이 없어요. 짧은 이름(의자)이나 영어 이름(chair)으로 찾아 보세요.` };
 const pkSearchCount = (q, noun, n, shown) => n ? `'${q}' ${noun} ${n > shown ? `${n}개 중 ${shown}개` : n + '개'}` : `맞는 ${noun} 없음`;
 // keys and pointer for one list: ↑↓ (a grid of pictures: ↑↓ by position, ←→ one by one), Home/End, Enter picks, the mouse points too
 function pkNav(input, o) { let act = null;
@@ -4195,11 +4528,13 @@ function pkNav(input, o) { let act = null;
     const ty = d > 0 ? Math.min(...cand.map(x => x.r.top)) : Math.max(...cand.map(x => x.r.top));
     const row = cand.filter(x => Math.abs(x.r.top - ty) < 3).sort((a, b) => Math.abs(a.r.left + a.r.width / 2 - cx) - Math.abs(b.r.left + b.r.width / 2 - cx) || a.r.left - b.r.left);
     show(row[0].b, true); };
+  const typed = () => document.activeElement === input; for (const t of ['focus', 'blur']) input.addEventListener(t, () => o.box.classList.toggle('pktyped', typed())); // the mark (what Enter takes) shows only while the box is typed in
   input.addEventListener('keydown', e => { if (e.isComposing || e.keyCode === 229) return; const grid = o.grid && o.grid();
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || (grid && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) || ((e.key === 'Home' || e.key === 'End') && act)) { e.preventDefault(); step(e.key); }
     else if (e.key === 'Enter' && act && act.isConnected) { e.preventDefault(); act.click(); } });
   o.box.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('[role="option"]'); if (b && b !== act && o.box.contains(b)) show(b, false); });
-  return { reset: el => { const l = list(); show(el && l.includes(el) ? el : l[0] || null, true); }, get act() { return act; } }; }
+  return { reset: el => { const l = list(), on = !!el && l.includes(el), to = on ? el : l[0] || null; show(to, on || typed()); if (to && !on && !typed()) pkScrollTo(to, o.head, true); }, // a new list starts at its top; what is in sight stays where it is
+     get act() { return act; } }; }
 // the box itself: typing (80 ms), ✕ and Esc clear, 닫기 and a drag of the results put a phone keyboard away
 function pkWire(head, o) { const input = head.querySelector('.pkq'), clr = head.querySelector('.pkclear'); let t = 0, drag = false;
   const set = v => { input.value = v; clr.hidden = !v; o.query(v); };
@@ -4221,7 +4556,7 @@ const FX_CATS = ['햇빛', ...new Set(FAMILIES.map(f => f[0]))];
 let fxCat = '텅스텐', fxFam = null, fxQ = '', fxShow = 80;
 const fxItems = () => fxItems.c || (fxItems.c = [{ id: 'SUN', f: ['햇빛 (태양)', 'sun', '햇빛'], cho: '햇빛 태양', b: '햇빛' }]
   .concat(FAMILIES.flatMap(([cat, fam, ids]) => ids.map(id => ({ id, fam, b: cat, f: [fixName(id), fam, cat, fixTag(id)], cho: fixName(id) + ' ' + fam })))));
-const fxSub = id => { const g = GRIPS[id], x = !g && FIX(id); return g ? `${fmt(g.w, 1)}×${fmt(g.h, 1)}m` : `${lmTxt(x.lm)}${x.rgb ? ' · RGB' : ''}`; };
+const fxSub = id => { const g = GRIPS[id], x = !g && FIX(id); return g ? `${fmt(g.w, 1)}×${fmt(g.h, 1)}m` : `${fixLux(x)}${x.rgb ? ' · RGB' : ''}`; };
 const fxHead = pkHead({ id: 'fxRes', noun: '조명', hint: '조명 찾기 · 600d, 프레넬' }), fxBody = document.createElement('div'); fxBody.className = 'fxbody';
 $('#fxAdd').replaceChildren(fxHead, fxBody);
 const fxNav = pkNav(fxHead.querySelector('.pkq'), { box: fxBody, head: fxHead, grid: () => true, more: () => { if (!fxQ.trim()) return false; const n = fxShow; fxShow += 80; renderFxAdd(true); return fxShow > n; } });
@@ -4255,22 +4590,23 @@ $('#fxAdd').addEventListener('click', e => {
   const fm = e.target.closest('[data-fam]'); if (fm) { fxFam = fm.dataset.fam; renderFxAdd(); return; }
   if (e.target.closest('[data-up]')) { fxFam = null; renderFxAdd(); return; }
   const b = e.target.closest('button[data-fx]'); if (!b) return;
-  fxBox.input.blur(); pickSheet(false);
-  if (b.dataset.fx === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요. 계절과 시각을 바꾸거나 3D에서 해를 끌어 보세요'); return; }
-  if (GRIPS[b.dataset.fx]) return addGrip(b.dataset.fx);
+  fxBox.input.blur(); pickSheet(false); fxPut(b.dataset.fx); });
+function fxPut(id) {
+  if (id === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요. 계절과 시각을 바꾸거나 3D에서 해를 끌어 보세요'); return; }
+  if (GRIPS[id]) return addGrip(id);
   const s = cur(), k = afKey(s), sb = s[k];
   // start as a 45° key from the camera's left, 2.5 m off the subject
-  const a = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z) - 45 * DEG, fx = FIX(b.dataset.fx);
-  const l = { id: 'L' + Date.now().toString(36), fx: fx.id, mod: modsFor(fx)[0], x: +(sb.x + Math.sin(a) * 2.5).toFixed(2), y: fixKind(fx.id) === 'bulb' ? 1.0 : 2.2, z: +(sb.z + Math.cos(a) * 2.5).toFixed(2), track: null, dim: 0.5, pan: 0, tilt: -20 }; if (fixKind(fx.id) !== 'bulb') aimLight(l, s, k);
-  lightSpot(l, s, sb, k, fixKind(fx.id) !== 'bulb'); shotLights().push(l); selObj = { id: l.id, kind: 'light' }; changed(true, true); topShow(l); toast(`${josa(fx.name, '을', '를')} 놓았어요. 3D 세트에서 끌어 옮기세요`); });
-$('#fxSimple').innerHTML = `<div class="addgrid simple thumbs">${SIMPLE_LIGHTS.map(x => `<button data-lrole="${x.k}">${x.fx ? `<i class="pthumb" data-lpic="${x.fx}" data-lmod="${x.mod || ''}" aria-hidden="true"></i>` : '<i class="pthumb sunpic" aria-hidden="true">☀</i>'}<span><b>${x.name}</b><small>${x.desc}</small></span></button>`).join('')}</div>`;
+  const a = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z) - 45 * DEG, fx = FIX(id);
+  const l = { id: 'L' + Date.now().toString(36), fx: fx.id, mod: modsFor(fx)[0], x: +(sb.x + Math.sin(a) * 2.5).toFixed(2), y: { bulb: 1.0, street: 3.9 }[fixKind(fx.id)] || 2.2, z: +(sb.z + Math.cos(a) * 2.5).toFixed(2), track: null, dim: 0.5, pan: 0, tilt: -20 }; const aims = !/^(bulb|street)$/.test(fixKind(fx.id)); if (aims) aimLight(l, s, k); else if (fixKind(fx.id) === 'street') { l.tilt = -89; l.dim = 1; }
+  lightSpot(l, s, sb, k, aims || undefined); shotLights().push(l); selObj = { id: l.id, kind: 'light' }; changed(true, true); topShow(l); toast(`${josa(fx.name, '을', '를')} 놓았어요`); }
+$('#fxSimple').innerHTML = `<div class="sechd" id="fxSimpleHd">조명 추가</div><div class="addgrid simple thumbs picrow" role="group" aria-labelledby="fxSimpleHd">${SIMPLE_LIGHTS.map(x => `<button data-lrole="${x.k}" aria-label="${x.name}: ${x.desc}">${x.fx ? `<i class="pthumb" data-lpic="${x.fx}" data-lmod="${x.mod || ''}" aria-hidden="true"></i>` : '<i class="pthumb sunpic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.4M12 18.600v2.400M3 12h2.400M18.600 12H21M5.600 5.600l1.700 1.700M16.700 16.700l1.700 1.700M5.600 18.400l1.700-1.700M16.700 7.300l1.700-1.700"/></svg></i>'}<b>${x.name}</b></button>`).join('')}</div>`;
 paintPics($('#fxSimple'));
 $('#fxSimple').addEventListener('click', e => { const b = e.target.closest('[data-lrole]'); if (!b) return; const x = SIMPLE_LIGHTS.find(v => v.k === b.dataset.lrole);
-  if (x.k === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요. 시간 · 날씨 탭에서 바꿔 보세요'); return; }
+  if (x.k === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요. 시간 · 날씨에서 바꿔 보세요'); return; }
   const s = cur(), k = afKey(s), sb = s[k], a = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z) + x.ang * DEG, fx = FIX(x.fx);
   const l = { id: 'L' + Date.now().toString(36), fx: fx.id, role: x.k, mod: x.mod || modsFor(fx)[0], x: +(sb.x + Math.sin(a) * x.dist).toFixed(2), y: x.y, z: +(sb.z + Math.cos(a) * x.dist).toFixed(2), track: null, dim: x.dim, pan: 0, tilt: -20 }; if (!x.free) aimLight(l, s, k);
   if (x.free) { const la = lookAngles(l, { x: sb.x, y: 1.2, z: sb.z }); l.pan = +la.pan.toFixed(1); l.tilt = +la.tilt.toFixed(1); if (x.k === 'bg') { l.pan = +wrap180(l.pan + 180).toFixed(1); l.tilt = 0; } }
-  lightSpot(l, s, sb, k, x.k === 'bg' ? null : !x.free); shotLights().push(l); selObj = { id: l.id, kind: 'light' }; changed(true, true); topShow(l); toast(`${josa(x.name, '을', '를')} 놓았어요. 3D에서 끌어 옮기세요`); });
+  lightSpot(l, s, sb, k, x.k === 'bg' ? null : !x.free); shotLights().push(l); selObj = { id: l.id, kind: 'light' }; changed(true, true); topShow(l); toast(`${josa(x.name, '을', '를')} 놓았어요 · ${x.desc}`); });
 // a new light never lands on one already there: it swings round the subject in 30° steps until it stands clear
 function lightSpot(l, s, sb, k, aim) { const taken = () => shotLights(s).some(o => Math.hypot(o.x - l.x, o.z - l.z) < 0.6); if (!taken()) return;
   const r = Math.hypot(l.x - sb.x, l.z - sb.z) || 2.5, a0 = Math.atan2(l.x - sb.x, l.z - sb.z);
@@ -4278,7 +4614,7 @@ function lightSpot(l, s, sb, k, aim) { const taken = () => shotLights(s).some(o 
   if (aim) aimLight(l, s, k); else if (aim === false) { const la = lookAngles(l, { x: sb.x, y: 1.2, z: sb.z }); l.pan = +la.pan.toFixed(1); l.tilt = +la.tilt.toFixed(1); } }
 // a grip goes between a light and the subject it lights: the selected light, otherwise the brightest one; it faces that light
 function gripPlace(g, s = cur()) {
-  const L = lightCtx(s), sel = selObj && L.lights.find(li => li.l.id === selObj.id), li = sel || L.lights.slice().sort((a, b) => b.I0 - a.I0)[0], G = GRIPS[g.fx];
+  const L = lightCtx(s), sel = selObj && L.lights.find(li => li.l.id === selObj.id), li = sel || L.lights.filter(x => !x.prop).sort((a, b) => b.I0 - a.I0)[0], G = GRIPS[g.fx];
   const sb = li && li.l.track ? subjOf(s, li.l.track) : s[afKey(s)], T = { x: sb.x, y: headY(s, sb), z: sb.z };
   const P = li ? li.P : { x: T.x + 2, y: 2.2, z: T.z + 2 }, f = G.kind === 'flag' ? 0.6 : 0.45; // silks and nets sit nearer the light, a flag nearer the subject
   g.x = +(P.x + (T.x - P.x) * f).toFixed(2); g.y = +(P.y + (T.y - P.y) * f).toFixed(2); g.z = +(P.z + (T.z - P.z) * f).toFixed(2);
@@ -4289,16 +4625,33 @@ function addGrip(id) { const g = { id: 'G' + Date.now().toString(36), fx: id }; 
   toast(`${josa(GRIPS[id].name, '을', '를')} 세웠어요. 3D에서 끌어 옮기세요`); }
 // empty lists offer the way to add something
 document.addEventListener('click', e => { const g = e.target.closest('[data-goadd]'); if (g) paneTab(g.dataset.goadd, 'add'); });
-$('#lightList').addEventListener('click', e => { const b = e.target.closest('button:not([data-goadd])'); if (b) { selObj = { id: b.dataset.id, kind: 'light' }; syncSet(); syncBars(); renderWorld(); } });
-$('#propList').addEventListener('click', e => { const b = e.target.closest('button:not([data-goadd])'); if (b) { selObj = { id: b.dataset.id, kind: 'prop' }; syncSet(); syncBars(); renderWorld(); } });
-$('#roomSeg').innerHTML = [0, 3, 5, 10, 15, 20, 30].map(v => `<button data-py="${v}">${v ? v + '평' : '없음 (야외)'}</button>`).join('');
+$('#lightList').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b && b.dataset.id.startsWith('T:')) { const o = shineOf(b.dataset.id.slice(2))[0]; if (o) { if (small()) openPane('set'); selObj = { id: o.id, kind: 'prop' }; syncSet(); syncBars(); renderWorld(); } } else if (b) { selObj = { id: b.dataset.id, kind: 'light' }; lightPage = b.dataset.id; syncSet(); syncBars(); renderWorld(); } });
+$('#propList').addEventListener('click', e => { const b = e.target.closest('button:not([data-goadd])'); if (b) { if (chosen().length && (many.on || e.shiftKey)) chooseToo(b.dataset.id); else chooseAll([b.dataset.id], false); syncSet(); syncBars(); renderWorld(); } });
+$('#roomSeg').innerHTML = [0, 3, 5, 10, 15, 20, 30].map(v => `<button data-py="${v}" aria-label="${v ? v + '평' : '방 없음, 야외'}">${v || '야외'}</button>`).join('');
 $('#ceilSeg').innerHTML = [2.4, 2.7, 3.0, 3.6, 4.5].map(v => `<button data-h="${v}">${v}m</button>`).join('');
-$('#finSeg').innerHTML = Object.entries(FINISH).map(([k, v]) => `<button data-fin="${k}">${v.name}</button>`).join('');
-$('#roomSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const py = +b.dataset.py, r = state.set.room;
-  state.set.room = py ? { py, h: r ? r.h : 2.7, fin: r ? r.fin : 'white' } : null; changed(true, true); frameViewer(); });
+// the room changes size: what stands at a wall (a window, a sofa with its back to it) goes with that wall, and so does a light at it, behind it or in
+// a lamp that moved. On a smaller floor people and the camera are brought inside too: a camera behind a wall films the wall. Returns how many were
+function roomResize(py) { const r0 = roomInfo(), was = state.set.room; state.set.room = py ? { ...(was || {}), py, h: was ? was.h : 2.7, fin: was ? was.fin : 'white' } : null; const r1 = roomInfo(); if (!r0 || !r1) return 0;
+  const near = 0.4, lamps = [], ax = ['x', 'z'], span = (o, a) => { const v = footprint(o).map(q => q[a]); return [Math.min(...v), Math.max(...v)]; };
+  const L = state.set.props, led = new Set(L.flatMap(o => ridersOf(o.id).map(r => r.id))), sets = L.filter(o => !led.has(o.id)).map(o => ({ o, a: spotOf(o), R: ridersOf(o.id), h: WALLED[o.type] && !freeWallOf(o) ? roomHole(o, r0) : null })); // what stands on a piece, or is set into a drawn wall, goes with it
+  for (const { o, a: from, R, h } of sets) { const ends = () => { if (o.x !== from.x || o.z !== from.z) { lamps.push({ x: from.x, z: from.z, dx: o.x - from.x, dz: o.z - from.z }); for (const q of R) putAs(q, carried(q, from, spotOf(o))); } };
+    if (h) { const s = h.i % 2 ? -1 : 1, d = s * (r1.side - r0.side) / 2, lim = Math.max(0, r1.side / 2 - h.half - 0.05); if (h.i < 2) { o.z = +(o.z + d).toFixed(3); o.x = +clamp(o.x, -lim, lim).toFixed(3); } else { o.x = +(o.x + d).toFixed(3); o.z = +clamp(o.z, -lim, lim).toFixed(3); } ends(); continue; } // a window stays in its wall
+    if (PROPS[o.type].flat && ax.every(a => { const [lo, hi] = span(o, a); return lo - r0[a + '0'] < near && r0[a + '1'] - hi < near; }) && o.sx) { Object.assign(o, { sx: +r1.side.toFixed(3), sd: +r1.side.toFixed(3), x: 0, z: 0 }); continue; } // a floor laid wall to wall
+    for (const a of ax) { const [lo, hi] = span(o, a), L1 = r1[a + '0'], H1 = r1[a + '1'], gl = lo - r0[a + '0'], gh = r0[a + '1'] - hi; let t = gh < near && gh <= gl ? H1 - r0[a + '1'] : gl < near ? L1 - r0[a + '0'] : 0;
+      if (hi - lo <= H1 - L1) { if (lo + t < L1) t = L1 - lo; else if (hi + t > H1) t = H1 - hi; } o[a] = +(o[a] + t).toFixed(3); }
+    ends(); }
+  let n = 0; const inside = (p, m) => { const x = clamp(p.x, r1.x0 + m, r1.x1 - m), z = clamp(p.z, r1.z0 + m, r1.z1 - m); if (Math.hypot(x - p.x, z - p.z) < 0.005) return; p.x = +x.toFixed(3); p.z = +z.toFixed(3); n++; };
+  const seen = new Set(), less = r1.side < r0.side;
+  for (const sh of state.shots) { for (const l of shotLights(sh)) { if (seen.has(l)) continue; seen.add(l); const q = lamps.find(w => Math.hypot(w.x - l.x, w.z - l.z) < 0.35);
+      if (q) { l.x = +(l.x + q.dx).toFixed(3); l.z = +(l.z + q.dz).toFixed(3); } else for (const a of ax) { if (r0[a + '1'] - l[a] < near) l[a] = +(l[a] + r1[a + '1'] - r0[a + '1']).toFixed(3); else if (l[a] - r0[a + '0'] < near) l[a] = +(l[a] + r1[a + '0'] - r0[a + '0']).toFixed(3); else if (less) l[a] = +clamp(l[a], r1[a + '0'] + 0.2, r1[a + '1'] - 0.2).toFixed(3); } }
+    if (!less) continue; for (const c of [sh.cam, sh.end && sh.end.cam]) if (c) inside(c, 0.35);
+    for (const k of subjKeys(sh)) { inside(sh[k], 0.3); if (sh.end && sh.end.actors && sh.end.actors[k]) inside(sh.end.actors[k], 0.3); } }
+  return n; }
+$('#roomSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = roomResize(+b.dataset.py);
+  changed(true, true); frameViewer(true); if (n) toast('방이 작아져 카메라와 인물도 안으로 옮겼어요', { label: '되돌리기', action: undo }); });
 $('#bgSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.set.bg = b.dataset.bg; changed(true, true); } });
-$('#ceilSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && state.set.room) { state.set.room.h = +b.dataset.h; changed(true, true); } });
-$('#finSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && state.set.room) { state.set.room.fin = b.dataset.fin; changed(true, true); } });
+$('#ceilSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && state.set.room) { state.set.room.h = +b.dataset.h; hangAll(); changed(true, true); } });
+surfWire($('#finSeg'), (attr, key) => { const R = state.set.room; if (!R) return; if (attr === 'fin') { R.fin = key; delete R.fins; } else if (attr === 'trim') { R.trim = key; delete R.trims; if (!key) delete R.tmat; } else if (attr === 'tmat' && !key) delete R.tmat; else R[attr] = key; });
 // the catalogue shows each piece as a little 3D picture, like a building game's catalogue: drawn once, from its own model, when first seen
 function propThumb(type) { let faces = []; try { faces = propFaces({ id: 'thumb_' + type, type, x: 0, z: 0, yaw: 0, fin: 'white' }); } catch (e) { return ''; } return facesPic(faces); }
 // a small picture of a list of faces seen from above at an angle, lit from the upper left; glowing faces are drawn warm white
@@ -4327,30 +4680,32 @@ function rigPic(id) { const key = 'r:' + id; if (picCache.has(key)) return picCa
     src = facesPic(rigFaces(s).concat(camFaces(s)), 55, 18); } catch (e) { src = ''; }
   picCache.set(key, src); return src; }
 // pictures are drawn as their buttons come into view (a few per frame), so a list opens at once
-function paintPic(el) { const src = el.dataset.lpic ? lightPic(el.dataset.lpic, el.dataset.lmod || '') : rigPic(el.dataset.rpic); if (src) el.style.backgroundImage = `url(${src})`; else el.classList.add('nopic'); }
+function paintPic(el) { const { lpic, lmod, rpic } = el.dataset; picInto(el, lpic ? 'l_' + lpic + (lmod ? '_' + lmod : '') : 'r_' + rpic, () => lpic ? lightPic(lpic, lmod || '') : rigPic(rpic)); }
 function paintPics(root) { root.querySelectorAll('[data-lpic],[data-rpic]').forEach(el => { if (el.style.backgroundImage) return; const k = el.dataset.lpic ? 'l:' + el.dataset.lpic + ':' + (el.dataset.lmod || '') : 'r:' + el.dataset.rpic;
   if (picCache.has(k) || !picIO) paintPic(el); else picIO.observe(el); }); }
 const propSize = v => `${+v.w.toFixed(2)}×${+v.d.toFixed(2)}×${+v.h.toFixed(2)}m`;
 $('#propAdd').innerHTML = PROP_GROUPS.map(([t, ids]) => `<div class="cat">${t}</div><div class="addgrid thumbs" role="listbox" aria-label="${t}">${ids.map(k => { const v = PROPS[k];
   return `<button data-prop="${k}" role="option" tabindex="-1" aria-selected="false"><i class="pthumb" data-thumb="${k}" aria-hidden="true"></i><span><b><span class="nm">${v.name}</span></b><small>${propSize(v)}</small></span></button>`; }).join('')}</div>`).join('')
-  + '<div class="addgrid thumbs pkresgrid" role="listbox" id="propRes" aria-label="찾은 가구" hidden></div><div class="pkresfoot"></div>';
+  + '<div class="addgrid thumbs pkresgrid" role="listbox" id="propRes" aria-label="찾은 소품" hidden></div><div class="pkresfoot"></div>';
 // thumbnails are drawn as their buttons come into view (a few per frame), so opening the catalogue stays instant
 const thumbIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; thumbIO.unobserve(e.target);
-  requestAnimationFrame(() => { const src = thumbSrc(e.target.dataset.thumb); if (src) e.target.style.backgroundImage = `url(${src})`; }); }), { rootMargin: '120px' }) : null;
-const paintThumbs = root => root.querySelectorAll('[data-thumb]').forEach(el => el.style.backgroundImage || (thumbIO ? thumbIO.observe(el) : (el.style.backgroundImage = `url(${thumbSrc(el.dataset.thumb)})`)));
+  requestAnimationFrame(() => { thumbInto(e.target, e.target.dataset.thumb); }); }), { rootMargin: '120px' }) : null;
+const paintThumbs = root => root.querySelectorAll('[data-thumb]').forEach(el => el.style.backgroundImage || (thumbIO ? thumbIO.observe(el) : thumbInto(el, el.dataset.thumb)));
 paintThumbs($('#propAdd'));
 groupTabs($('#propAdd'));
 // the search box over the catalogue: typing lists every group's pieces that fit (Korean, initial sounds, the English names)
 const propItems = PROP_GROUPS.flatMap(([g, ids]) => ids.map(k => ({ id: k, b: g, f: [PROPS[k].name, (EN_PROP[k] || '').replace(/^(an?|the) /, ''), g, k], cho: PROPS[k].name })));
-const propHead = pkHead({ id: 'propRes', noun: '가구', hint: '가구 찾기 · 소파, desk' }); propHead.id = 'propFind'; $('#propAdd').before(propHead);
+const propHead = pkHead({ id: 'propRes', noun: '소품', hint: '소품 찾기 · 소파, desk' }); propHead.id = 'propFind'; $('#propAdd').before(propHead);
+propHead.querySelector('.pkfind').insertAdjacentHTML('afterend', '<button type="button" class="pkside phonly" id="propPlaced" hidden>놓은 소품 <b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg></button>');
+$('#propPlaced').onclick = () => { selObj = null; paneTab('set', 'props'); syncSet(); syncBars(); renderWorld(); }; document.querySelector('[data-toadd]').onclick = () => paneTab('set', 'add');
 let propQ = '', propShow = 80;
 const propNav = pkNav(propHead.querySelector('.pkq'), { box: $('#propAdd'), head: propHead, grid: () => true, more: () => { if (!propQ.trim()) return false; const n = propShow; propShow += 80; propFind(true); return propShow > n; } });
 function propFind(keep) { const box = $('#propAdd'), res = $('#propRes'), foot = box.querySelector('.pkresfoot'), q = propQ.trim(); box.classList.toggle('searching', !!q); res.hidden = !q;
-  if (!q) { foot.innerHTML = ''; res.innerHTML = ''; const g = box.dataset.g, n = (PROP_GROUPS.find(x => x[0] === g) || [0, []])[1].length; pkCount(propHead, `${g} 가구 ${n}개`, ''); propNav.reset(); return; }
+  if (!q) { foot.innerHTML = ''; res.innerHTML = ''; const g = box.dataset.g, n = (PROP_GROUPS.find(x => x[0] === g) || [0, []])[1].length; pkCount(propHead, `${g} 소품 ${n}개`, ''); propNav.reset(); return; }
   const r = pkSearch(q, propItems, PK_ALIAS.prop), sh = r.slice(0, propShow), act = keep && propNav.act && propNav.act.dataset.prop;
   res.innerHTML = sh.map(({ it, txt }) => `<button data-prop="${it.id}" role="option" tabindex="-1" aria-selected="false"><i class="pthumb" data-thumb="${it.id}" aria-hidden="true"></i><span><b><span class="nm">${pkMark(PROPS[it.id].name, txt)}</span></b><small>${propSize(PROPS[it.id])}</small></span></button>`).join('');
-  foot.innerHTML = r.length ? pkMoreHtml(sh.length, r.length) : pkEmptyHtml(PK_EMPTY.가구(q)); paintThumbs(res);
-  pkCount(propHead, pkSearchCount(q, '가구', r.length, sh.length), r.length + '개'); propNav.reset(act ? res.querySelector(`[data-prop="${act}"]`) : null); }
+  foot.innerHTML = r.length ? pkMoreHtml(sh.length, r.length) : pkEmptyHtml(PK_EMPTY.소품(q)); paintThumbs(res);
+  pkCount(propHead, pkSearchCount(q, '소품', r.length, sh.length), r.length + '개'); propNav.reset(act ? res.querySelector(`[data-prop="${act}"]`) : null); }
 const propBox = pkWire(propHead, { box: $('#propAdd'), query: v => { propQ = v; propShow = 80; propFind(); }, focus: () => { pickSheet(true); propNav.reset(propNav.act); },
   close: () => { propBox.input.blur(); pickSheet(false); } });
 $('#propAdd').addEventListener('click', e => { if (e.target.closest('[data-more]')) { propShow += 80; propFind(true); } else if (e.target.closest('.gtabs [data-g], .ax-host')) setTimeout(() => propFind(), 0); });
@@ -4363,116 +4718,133 @@ $('#propAdd').addEventListener('pointerdown', e => { if (e.pointerType === 'touc
 addEventListener('pointermove', e => { if (!dragProp) return;
   if (!dragProp.on) { if (Math.hypot(e.clientX - dragProp.x, e.clientY - dragProp.y) < 10) return; dragProp.on = true; if (mode === 'mon') setMode('3d'); startPlace(dragProp.type); document.body.classList.add('dragging-prop'); }
   const w = $('#world').getBoundingClientRect(), over = e.clientX > w.left && e.clientX < w.right && e.clientY > w.top && e.clientY < w.bottom; dragProp.over = over;
-  if (over && placing) movePlace(groundHit({ x: e.clientX - w.left, y: e.clientY - w.top }, worldV)); });
+  if (over && placing) placeRay(rayAt({ x: e.clientX - w.left, y: e.clientY - w.top }, worldV)); });
 addEventListener('pointerup', () => { const d = dragProp; dragProp = null; if (!d || !d.on) return; document.body.classList.remove('dragging-prop');
   if (d.over && placing && !placing.why) confirmPlace(); else if (placing) { cancelPlace(); toast(d.over ? '여기엔 놓을 수 없어요' : '3D 화면 위에 놓아 주세요'); }
   const sw = ev => ev.stopPropagation(); addEventListener('click', sw, true); setTimeout(() => removeEventListener('click', sw, true), 60); }); // the release must not also count as a click
 let editLock = null; // the edit pane whose slider is being dragged is not rebuilt mid-drag
 ['#lightEdit', '#propEdit'].forEach(id => {
   $(id).addEventListener('input', e => { const el = e.target.closest('[data-k]'); if (!el || !selObj) return; const o = findObj(selObj.id); if (!o) return;
-    const k = el.dataset.k, v = +el.value, pct = ['dim', 'sx', 'sd', 'sh'].includes(k), MK = { mx: 'sx', md: 'sd', mh: 'sh' }[k]; editLock = id;
-    if (MK) { o[MK] = v; el.nextElementSibling.textContent = fmt(v, 2) + 'm'; changed(false); return; } o[k] = pct ? v / 100 : v;
-    el.nextElementSibling.textContent = k === 'hour' ? hhmm(v) : k === 'month' ? v + '월' : v + ({ dim: '%', sx: '%', sd: '%', sh: '%', y: 'm', K: 'K', ww: 'm', wh: 'm', sat: '%', sill: 'm', dw: 'm', dh: 'm' }[k] || '°'); changed(false); });
-  $(id).addEventListener('change', e => { if (e.target.closest('[data-k]')) { editLock = null; changed(true); } });
+    const k = el.dataset.k, v = +el.value, pct = ['dim', 'sx', 'sd', 'sh'].includes(k), MK = { mx: o.type === 'wall' ? 'len' : 'w', md: 'd', mh: 'h', my: 'y' }[k]; editLock = id;
+    const piece = selObj.kind === 'prop', was = piece && propDims(o), a = piece && spotOf(o), R = piece && k === 'yaw' ? ridersOf(o.id).map(r => ({ ...r })) : null, P = R ? sittersOf(o) : null;
+    if (MK) { setNum(o, MK, v); el.nextElementSibling.textContent = fmt(v, 2) + 'm'; changed(false); return; } if (k === 'sz') { o.sx = o.sd = o.sh = v / 100; reseat(o, was); el.nextElementSibling.textContent = v + '%'; changed(false); return; } o[k] = pct ? v / 100 : v; if (R) { R.forEach(r => putAs(findPiece(r.id), carried(r, a, spotOf(o)))); seatBack(P); } else if (piece && pct) reseat(o, was); if (k === 'drop') hangUp(o);
+    el.nextElementSibling.textContent = k === 'lit' && !v ? '꺼짐' : k === 'hour' ? hhmm(v) : k === 'month' ? v + '월' : v + ({ dim: '%', lit: '%', sx: '%', sd: '%', sh: '%', y: 'm', K: 'K', ww: 'm', wh: 'm', sat: '%', sill: 'm', dw: 'm', dh: 'm', open: '%', drop: 'm' }[k] || '°'); changed(false); });
+  $(id).addEventListener('change', e => { const el = e.target.closest('[data-k]'); if (el) { editLock = null; if (['dim', 'lit'].includes(el.dataset.k)) dimmed = true; changed(true); } });
   $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !selObj) return;
-    if (b.hasAttribute('data-back')) { selObj = null; syncSet(); syncBars(); renderWorld(); return; } const o = findObj(selObj.id); if (!o) return; const d = b.dataset;
+    if (b.hasAttribute('data-back')) { selObj = null; lightPage = ''; syncSet(); syncBars(); renderWorld(); return; } const o = findObj(selObj.id); if (!o) return; const d = b.dataset;
     if (d.del && selObj.id === 'SUN') { state.set.sun.on = false; selObj = null; changed(true, true); return; }
     if (d.season) o.month = +d.season; if (d.wx) o.wx = d.wx;
     if (d.tod) setTod(state.set, { rise: 'dawn' }[d.tod] || d.tod);
-    if (d.size) { o.sx = o.sd = o.sh = +d.size; }
-    if (d.del) { const lt = selObj.kind === 'light', arr = lt ? shotLights() : state.set.props; arr.splice(arr.indexOf(o), 1); selObj = null; changed(true, true);
+    if (d.size) { const was = propDims(o); o.sx = o.sd = o.sh = +d.size; if (selObj.kind === 'prop') reseat(o, was); }
+    if (d.del) { const lt = selObj.kind === 'light'; let n = 1; if (lt) { const arr = shotLights(); arr.splice(arr.indexOf(o), 1); } else n = removeChosen(); selObj = null; changed(true, true); if (n > 1) toast(`소품 ${n}개를 지웠어요`, { action: undo, label: '실행 취소' });
       if (lt) toast(isGrip(o) ? '그립을 삭제했어요' : '조명을 삭제했어요', { action: undo, label: '실행 취소' }); return; }
     if (d.diff) o.diff = d.diff; if (d.gobo) o.gobo = d.gobo; if (d.gel) o.gel = d.gel; if (d.gripfit) gripPlace(o); if (d.cmode) o.cmode = d.cmode; if (d.aim) aimLight(o, cur()); if (d.track !== undefined) { o.track = d.track || null; if (!o.track) { const L = lightCtx(cur()), li = L.lights.find(x => x.l === o); if (li) { o.pan = +(Math.atan2(li.D.x, li.D.z) / DEG).toFixed(1); o.tilt = +(Math.asin(li.D.y) / DEG).toFixed(1); } } }
-    if (d.fin) o.fin = d.fin; if (d.mat) o.mat = d.mat; if (d.rot) o.yaw = ((o.yaw || 0) + 90) % 360;
-    if (d.snap) snapPlace(o, { x: o.x, z: o.z });
+    if (d.surfg || d.fin || d.mat) return; /* the finishes have their own handler (surfWire) */ if (d.dup) { startPlace(o.type, null, o); return; } if (d.whole) { const ids = wholeSet(o); chooseAll(ids, false); if (small()) openPane(null); syncSet(); syncBars(); renderWorld(); toast(`${ids.length}개를 함께 골랐어요 · 끌면 같이 움직여요`); return; } if (d.oneside) { const T = surfTab.fin === '몰딩' ? trimOf(o.trim, o.fin || 'white') || 'b' : null; build.key = o.fin || 'white'; selObj = null; syncSet(); build.trim = T; surfTab.paint = T === null ? '' : '몰딩'; buildToggle(true); buildTool('paint'); return; } if (d.rot) turnPiece(o, 90); if (d.flip) { if (o.flip) delete o.flip; else o.flip = 1; } if (d.form !== undefined) { if (d.form) o.form = d.form; else delete o.form; }
+    if (d.snap) landOn(o, downAt(o), { skip: p => p.id === o.id });
     changed(true, true); });
 });
-let lastSel = null;
+const BACK_BTN = '<button class="btn sm ghost" data-back aria-label="목록으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg><span class="labpro">목록</span></button>';
+// folds inside a page that is redrawn on every change remember that they are open
+const keepFold = e => { const k = e.target.dataset && e.target.dataset.keep; if (!k) return; foldOpen[e.target.open ? 'add' : 'delete'](k); if (k === 'joints') renderWorld(); };
+$('#drawer').addEventListener('toggle', keepFold, true); $('#board').addEventListener('toggle', keepFold, true);
+const PROP_NONE = '<div class="empty"><b>아직 놓은 소품이 없어요</b><button class="btn sm" data-goadd="set">소품 고르기</button></div>';
+// 간편: the placed lights as a dimmer board. A row for each light: its colour and name (they open its page), its dimmer, its level.
+// The rows stay where they are while a dimmer is held; only their values are written
+// the lamps, signs and screens among the pieces: those of one kind are dimmed together here, each by itself on its own page
+const shineOf = t => state.set.props.filter(o => o.type === t && litOf(o) !== null && (litOf(o) > 0 || !lampOf(o).off));
+const shineRows = () => [...new Set(state.set.props.filter(o => lampOf(o)).map(o => o.type))].map(t => { const L = shineOf(t), q = PROPS[t].lamp; if (!L.length) return null; const K = lampK(L[0]), rgb = q.rgb || (q.pts || [{}])[0].rgb;
+  return { id: 'T:' + t, name: PROPS[t].name + (L.length > 1 ? ` ${L.length}개` : ''), css: K ? kelvinCss(K) : rgb ? lightCss(rgb) : kelvinCss(q.K || 6500), v: Math.round(Math.max(...L.map(litOf)) * 100), lo: q.off ? 1 : 0, K }; }).filter(Boolean);
+let mixSig = '', lightPage = '';
+const lightDot = li => FIX(li.l.fx).rgb && li.l.cmode === 'rgb' || GELS[li.l.gel] && GELS[li.l.gel].t ? lightCss(li.col) : kelvinCss(li.K);
+function syncMix(L, sn, se) { const box = $('#lightList'), tot = {}, nth = {}, sel = selObj && selObj.kind === 'light' ? selObj.id : '';
+  const rows = [...(sn.on ? [{ id: 'SUN', name: '햇빛', css: kelvinCss(se.sunK), txt: hhmm(sn.hour) }] : []),
+    ...L.lights.filter(li => !li.prop).map(li => ({ id: li.l.id, name: lightLabel(li.l), css: lightDot(li), v: Math.round((li.l.dim ?? 1) * 100) })), ...shineRows(),
+    ...L.grips.map(g => ({ id: g.id, name: GRIPS[g.fx].name, css: { silk: '#e8e8e4', net: '#555', flag: '#111' }[GRIPS[g.fx].kind], txt: '' }))];
+  rows.forEach(r => tot[r.name] = (tot[r.name] || 0) + 1); rows.forEach(r => { const n = r.name; if (tot[n] > 1) r.name = `${n} ${nth[n] = (nth[n] || 0) + 1}`; });
+  const sig = 'm' + rows.map(r => r.id + ':' + r.name + (r.v === undefined ? '-' : '')).join('|');
+  if (sig !== mixSig) { mixSig = sig; box._put = undefined; box.innerHTML = rows.length ? `<div class="sechd">놓은 조명</div>` + rows.map(r => `<div class="mixrow" data-id="${r.id}"><button type="button" class="mixname" data-id="${r.id}" aria-pressed="false"><i class="sw"></i><b>${r.name}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg></button>${r.v === undefined ? '' : `<input type="range" data-ldim="${r.id}" min="${r.lo ?? 1}" max="100" step="1" value="${r.v}" aria-label="${r.name} 밝기">`}<output></output></div>`).join('') : '<p class="sum mixnone">위에서 골라 놓으면 여기서 밝기를 조절해요.</p>'; }
+  rows.forEach(r => { const row = box.querySelector(`.mixrow[data-id="${CSS.escape(r.id)}"]`), i = row.querySelector('input'), o = row.querySelector('output'), t = r.v === undefined ? r.txt : r.v ? r.v + '%' : '꺼짐';
+    row.querySelector('i').style.background = r.css; row.querySelector('.mixname').setAttribute('aria-pressed', sel === r.id); if (i && +i.value !== r.v) i.value = r.v; if (o.textContent !== t) o.textContent = t; }); }
+$('#lightList').addEventListener('input', e => { const el = e.target.closest('[data-ldim]'); if (el && el.dataset.ldim.startsWith('T:')) { shineOf(el.dataset.ldim.slice(2)).forEach(o => { o.lit = +el.value; }); el.nextElementSibling.textContent = +el.value ? el.value + '%' : '꺼짐'; changed(false); return; } const l = el && shotLights().find(x => x.id === el.dataset.ldim); if (!l) return; l.dim = +el.value / 100; el.nextElementSibling.textContent = el.value + '%'; changed(false); });
+$('#lightList').addEventListener('change', e => { if (e.target.closest('[data-ldim]')) { dimmed = true; changed(true); } });
+let lastSel = null, setFrom = '';
 function syncSet() {
   const s = cur(), set = state.set;
   // picking something in 3D brings up its tab
-  const sid = selObj && selObj.id; if (sid !== lastSel) { lastSel = sid;
+  const sid = selObj && selObj.id; if (sid !== lastSel) { const was = lastSel; lastSel = sid; surfTab = {}; if (paneTabSel.set !== 'props') setFrom = paneTabSel.set || 'room';
+    if (!selObj && was && small() && pane === 'set' && paneTabSel.set === 'props' && setFrom) paneTab('set', setFrom); // the tab the piece was picked from comes back
     if (selObj && selObj.kind === 'light') paneTab('light', 'placed'); else if (selObj && selObj.kind === 'prop') paneTab('set', 'props'); else if (selObj && selObj.kind === 'subj') { poseK = castK = selObj.k; syncPose(); syncCast(); } }
   // equipment
   const ev = shotRig(s), auto = !s.rig || s.rig === 'auto', g = ev.geo;
   $('#rigStat').className = 'rigstat' + (ev.ok ? '' : ' bad');
-  $('#rigStat').innerHTML = `<div class="rs-t"><b>${ev.r.name}${auto ? ' · 자동' : ''}</b><span>렌즈 높이 ${fmt(s.cam.y, 2)}m · 가능 ${fmt(ev.rg.min, 2)}–${fmt(ev.rg.max, 2)}m</span>` +
+  putHTML($('#rigStat'), `<div class="rs-t"><b>${ev.r.name}${auto ? ' · 자동' : ''}</b><span>렌즈 높이 ${fmt(s.cam.y, 2)}m · 가능 ${fmt(ev.rg.min, 2)}–${fmt(ev.rg.max, 2)}m</span>` +
     (ev.ok ? '' : `<span class="warn-t">${ev.why.join(' · ')}</span>`) + `</div><div class="row">` +
     (isCrane(ev.r) ? `<button class="btn sm primary" id="rigCrane" aria-pressed="${craneOn}">${craneOn ? '크레인 조작 끝' : '크레인 움직이기'}</button>` : '') +
-    (ev.ok ? '' : `<button class="btn sm" id="rigFit">높이 맞추기</button>`) + (auto ? '' : `<button class="btn sm" id="rigAuto">자동</button>`) + `</div>`;
-  const rigBtn = r => { const e = rigEval(r, s); return `<button data-rig="${r.id}" class="${e.ok ? 'ok' : 'no'}" aria-pressed="${!auto && s.rig === r.id}" title="${esc(r.name)}${e.ok ? '' : ' — ' + esc(e.why.join(' · '))}"><i class="pthumb" data-rpic="${r.id}" aria-hidden="true"></i><b>${r.name.replace('텔레스코픽 크레인 ', '텔레크레인 ').replace(/ \(.*\)$/, '')}</b><small>${fmt(e.rg.min, 2)}–${fmt(e.rg.max, r.kind === 'drone' || r.kind === 'cable' ? 0 : 2)}m</small></button>`; };
-  $('#rigList').innerHTML = RIG_GROUPS.map(([t, ids]) => `<div class="cat">${t}</div><div class="riglist thumbs">${ids.map(id => rigBtn(RIG(id))).join('')}</div>`).join('');
-  paintPics($('#rigList')); groupTabs($('#rigList'), (RIG_GROUPS.find(([, ids]) => ids.includes(ev.r.id)) || [])[0]);
+    (ev.ok ? '' : `<button class="btn sm" id="rigFit">높이 맞추기</button>`) + (auto ? '' : `<button class="btn sm" id="rigAuto">자동</button>`) + `</div>`);
+  const rigBtn = r => { const e = rigEval(r, s); return `<button data-rig="${r.id}" class="${e.ok ? 'ok' : 'no'}" aria-pressed="${!auto && s.rig === r.id}" title="${esc(r.name)}${e.ok ? '' : ' · ' + esc(e.why.join(' · '))}"><i class="pthumb" data-rpic="${r.id}" aria-hidden="true"></i><b>${r.name.replace('텔레스코픽 크레인 ', '텔레크레인 ').replace(/ \(.*\)$/, '')}</b><small>${fmt(e.rg.min, 2)}–${fmt(e.rg.max, r.kind === 'drone' || r.kind === 'cable' ? 0 : 2)}m</small></button>`; };
+  if (putHTML($('#rigList'), RIG_GROUPS.map(([t, ids]) => `<div class="cat">${t}</div><div class="riglist thumbs">${ids.map(id => rigBtn(RIG(id))).join('')}</div>`).join(''))) { paintPics($('#rigList')); groupTabs($('#rigList'), (RIG_GROUPS.find(([, ids]) => ids.includes(ev.r.id)) || [])[0]); }
   // lights
   { const t = todOf(set), sn = set.sun; document.querySelectorAll('#todSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tod === t));
     document.querySelectorAll('#wxSeg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.wx === (sn.wx || 'clear')); b.disabled = !sn.on; });
     document.querySelectorAll('#seasonSeg button').forEach(b => b.setAttribute('aria-pressed', SEASONS.find(x => x[2] === +b.dataset.m)[2] === SEASONS.reduce((m, x) => Math.abs(x[2] - sn.month) < Math.abs(m - sn.month) ? x[2] : m, 99)));
-    $('#todSum').textContent = sn.on ? `해 ${hhmm(sn.hour)} · 고도 ${fmt(sunPos(sn.month, sn.hour).el, 0)}°` : t === 'night' ? '밤' : '자연광 없음'; }
+    $('#todSum').textContent = sn.on ? `해 ${hhmm(sn.hour)} · 고도 ${fmt(sunPos(sn.month, sn.hour).el, 0)}°` : { night: '해가 진 밤이에요', studio: '햇빛도 하늘빛도 들어오지 않아요' }[t] || '하늘빛만 들어와요 · 햇빛은 꺼져 있어요'; }
   const L = lightCtx(s);
   const sn = set.sun, se = sn.on ? sunEnv(sn) : null;
-  $('#lightList').innerHTML = (sn.on ? `<button data-id="SUN" aria-pressed="${!!selObj && selObj.id === 'SUN'}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${kelvinCss(se.sunK)}"></i>햇빛</span><span>${sn.month}월 ${hhmm(sn.hour)} · 고도 ${fmt(se.el, 0)}° · ${se.el > 0 ? se.sunK + 'K' : '해 짐'}</span></button>` : '') + L.grips.map(g => `<button data-id="${g.id}" aria-pressed="${!!selObj && selObj.id === g.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${{ silk: '#e8e8e4', net: '#555', flag: '#111' }[GRIPS[g.fx].kind]}"></i>${GRIPS[g.fx].name}</span><span>그립 · 높이 ${fmt(g.y, 1)}m</span></button>`).join('') + L.lights.map(li => `<button data-id="${li.l.id}" aria-pressed="${!!selObj && selObj.id === li.l.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${FIX(li.l.fx).rgb && li.l.cmode === 'rgb' || GELS[li.l.gel] && GELS[li.l.gel].t ? lightCss(li.col) : kelvinCss(li.K)}"></i>${lightLabel(li.l)}</span><span>${Math.round((li.l.dim ?? 1) * 100)}% · ${FIX(li.l.fx).rgb && li.l.cmode === 'rgb' ? 'RGB ' + Math.round(li.l.hue ?? 0) + '°' : GELS[li.l.gel] && GELS[li.l.gel].t ? GELS[li.l.gel].name : li.K + 'K'} · ${(modOf(li.l) || { name: fixKind(li.l.fx) === 'leko' ? '패턴 ' + GOBOS[li.l.gobo || 'win'] : '맨 전구' }).name}</span></button>`).join('') || (sn.on ? '' : '<div class="empty"><b>아직 조명이 없어요</b><button class="btn sm" data-goadd="light">조명 추가</button></div>');
+  if (isPro()) { mixSig = ''; putHTML($('#lightList'), (sn.on ? `<button data-id="SUN" aria-pressed="${!!selObj && selObj.id === 'SUN'}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${kelvinCss(se.sunK)}"></i>햇빛</span><span>${sn.month}월 ${hhmm(sn.hour)} · 고도 ${fmt(se.el, 0)}° · ${se.el > 0 ? se.sunK + 'K' : '해 짐'}</span></button>` : '') + L.grips.map(g => `<button data-id="${g.id}" aria-pressed="${!!selObj && selObj.id === g.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${{ silk: '#e8e8e4', net: '#555', flag: '#111' }[GRIPS[g.fx].kind]}"></i>${GRIPS[g.fx].name}</span><span>그립 · 높이 ${fmt(g.y, 1)}m</span></button>`).join('') + L.lights.filter(li => !li.prop).map(li => `<button data-id="${li.l.id}" aria-pressed="${!!selObj && selObj.id === li.l.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${lightDot(li)}"></i>${lightLabel(li.l)}</span><span>${Math.round((li.l.dim ?? 1) * 100)}% · ${FIX(li.l.fx).rgb && li.l.cmode === 'rgb' ? 'RGB ' + Math.round(li.l.hue ?? 0) + '°' : GELS[li.l.gel] && GELS[li.l.gel].t ? GELS[li.l.gel].name : li.K + 'K'} · ${(modOf(li.l) || { name: fixKind(li.l.fx) === 'leko' ? '패턴 ' + GOBOS[li.l.gobo || 'win'] : '맨 전구' }).name}</span></button>`).join('') + shineRows().map(r => `<button data-id="${r.id}" aria-pressed="false"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px"><i class="sw" style="background:${r.css}"></i>${r.name}</span><span>${r.v ? r.v + '%' : '꺼짐'}${r.K ? ` · ${r.K}K` : ''}</span></button>`).join('') || (sn.on ? '' : '<div class="empty"><b>아직 조명이 없어요</b><button class="btn sm" data-goadd="light">조명 추가</button></div>')); } else syncMix(L, sn, se);
 
-  const sl = selObj && selObj.kind === 'light' && shotLights(s).find(l => l.id === selObj.id);
-  if (editLock === '#lightEdit') {} else if (selObj && selObj.id === 'SUN' && sn.on) { const p = se.pos, L0 = lux(irr(L, { x: s.A.x, y: 0, z: s.A.z }, UP, null));
-    $('#lightEdit').innerHTML = `<div class="edit sunedit"><h4>${'<button class="btn sm ghost" data-back>← 목록</button>'}햇빛</h4>
+  const page = !liteOn() || !!selObj && selObj.id === lightPage, sl = page && selObj && selObj.kind === 'light' && shotLights(s).find(l => l.id === selObj.id);
+  if (editLock === '#lightEdit') {} else if (page && selObj && selObj.id === 'SUN' && sn.on) { const p = se.pos, L0 = lux(irr(L, { x: s.A.x, y: 0, z: s.A.z }, UP, null));
+    putHTML($('#lightEdit'), `<div class="edit sunedit"><h4>${BACK_BTN}햇빛</h4>
       ${rangeRow('month', '월', 1, 12, 1, sn.month, sn.month + '월')}
       ${rangeRow('hour', '시각', 4, 21, 1 / 12, sn.hour, hhmm(sn.hour))}
       <div class="lh"><span>날씨</span><div class="seg kr">${Object.entries(WEATHER).map(([k, n]) => `<button data-wx="${k}" aria-pressed="${(sn.wx || 'clear') === k}">${n}</button>`).join('')}</div></div>
       ${rangeRow('north', '북쪽', 0, 345, 15, sn.north || 0, (sn.north || 0) + '°', 0)}
-      <div class="row"><button class="btn sm warn" data-del="1">햇빛 끄기</button></div></div>`; }
+      <div class="row"><button class="btn sm warn" data-del="1">햇빛 끄기</button></div></div>`); }
   else if (sl && isGrip(sl)) { const G = GRIPS[sl.fx], li = L.lights.find(x => x.cuts.includes(sl.id));
-    $('#lightEdit').innerHTML = `<div class="edit"><h4><button class="btn sm ghost" data-back>← 목록</button>${G.name}</h4>
+    putHTML($('#lightEdit'), `<div class="edit"><h4>${BACK_BTN}${G.name}</h4>
       ${rangeRow('y', '높이', 0.3, 6, 0.05, sl.y, fmt(sl.y, 2) + 'm')}
       <div class="xrow"><label>팬</label><input type="range" data-k="pan" min="-180" max="180" step="1" value="${sl.pan || 0}" aria-label="팬"><output>${Math.round(sl.pan || 0)}°</output></div><div class="xrow"><label>틸트</label><input type="range" data-k="tilt" min="-90" max="90" step="1" value="${sl.tilt || 0}" aria-label="틸트"><output>${Math.round(sl.tilt || 0)}°</output></div>
       <div class="row"><button class="btn sm" data-gripfit="1">조명과 인물 사이로</button></div>
       <p class="sum">${G.kind === 'flag' ? '빛 가림' : !li ? '지나가는 조명 없음'
         : `${fixName(li.l.fx).replace(/ \(.*\)/, '')} 빛을 ${G.kind === 'silk' ? '−1스톱 · 확산' : G.t < 0.6 ? '−1스톱' : '−½스톱'}`}</p>
-      <div class="row ldel"><button class="btn sm warn" data-del="1">삭제</button></div></div>`; }
+      <div class="row ldel"><button class="btn sm warn" data-del="1">삭제</button></div></div>`); }
   else if (sl) { const fx = FIX(sl.fx), li = L.lights.find(x => x.l === sl), sb = s[afKey(s)], md = modOf(sl, fx), bm = beamOf(sl, fx);
-    const dS = Math.hypot(sl.x - sb.x, sl.y - headY(s, sb), sl.z - sb.z), Eon = li.I0 / (dS * dS);
-    $('#lightEdit').innerHTML = `<div class="edit"><h4><button class="btn sm ghost" data-back>← 목록</button>${isPro() ? fx.name : lightLabel(sl)}</h4>
-      <div class="xrow"><label>밝기</label><input type="range" data-k="dim" min="5" max="100" step="1" value="${Math.round((sl.dim ?? 1) * 100)}" data-def="100" aria-label="밝기"><output>${Math.round((sl.dim ?? 1) * 100)}%</output></div><div class="xrow"><label>높이</label><input type="range" data-k="y" min="0.2" max="8" step="0.05" value="${sl.y}" aria-label="높이"><output>${fmt(sl.y, 1)}m</output></div>
-      ${md || fx.rgb ? `<div class="lh modrow" data-pro><span>${md && fx.rgb ? '앞 · 모드' : md ? '앞에 다는 것' : '모드'}</span>${md ? `<select class="modsel" data-mod="1" aria-label="모디파이어">${modsFor(fx).map(id => `<option value="${id}"${md.id === id ? ' selected' : ''}>${MODS[id].name}</option>`).join('')}</select>` : ''}${fx.rgb ? `<div class="seg kr">${[['cct', 'CCT'], ['rgb', 'HSI'], ['gel', '젤']].map(([k, n]) => `<button data-cmode="${k}" aria-pressed="${(sl.cmode || 'cct') === k}">${n}</button>`).join('')}</div>` : ''}</div>` : ''}
+    const hrow = `<div class="xrow"><label>높이</label><input type="range" data-k="y" min="0.2" max="8" step="0.05" value="${sl.y}" aria-label="높이"><output>${fmt(sl.y, 1)}m</output></div>`;
+    putHTML($('#lightEdit'), `<div class="edit"><h4>${BACK_BTN}${isPro() ? fx.name : lightLabel(sl)}</h4>
+      <div class="xrow"><label>밝기</label><input type="range" data-k="dim" min="1" max="100" step="1" value="${Math.round((sl.dim ?? 1) * 100)}" data-def="100" aria-label="밝기"><output>${Math.round((sl.dim ?? 1) * 100)}%</output></div>${isPro() ? hrow : ''}
+      ${md ? `<div class="lh modrow" data-pro><span>앞에 다는 것</span><select class="modsel" data-mod="1" aria-label="모디파이어">${modsFor(fx).map(id => `<option value="${id}"${md.id === id ? ' selected' : ''}>${MODS[id].name}</option>`).join('')}</select></div>` : ''}
+      ${fx.rgb ? `<div class="lh" data-pro><span>색 모드</span><div class="seg kr">${[['cct', 'CCT'], ['rgb', 'HSI'], ['gel', '젤']].map(([k, n]) => `<button data-cmode="${k}" aria-pressed="${(sl.cmode || 'cct') === k}">${n}</button>`).join('')}</div></div>` : ''}
       ${bm.range ? '<div data-pro>' + rangeRow('beam', md && md.id === 'fresatt' ? '빔 각 (어태치)' : '스팟 ↔ 플러드', bm.range[0], bm.range[1], 1, bm.v, bm.v + '°') + '</div>' : ''}
       ${fx.rgb && sl.cmode === 'rgb' ? `<div class="xrow"><label>색상</label><input type="range" class="hue" data-k="hue" min="0" max="359" step="1" value="${sl.hue ?? 0}" data-def="0" aria-label="색상"><output>${Math.round(sl.hue ?? 0)}°</output></div><div class="xrow"><label>채도</label><input type="range" data-k="sat" min="0" max="100" step="1" value="${sl.sat ?? 100}" data-def="100" aria-label="채도"><output>${Math.round(sl.sat ?? 100)}%</output></div>`
         : Array.isArray(fx.K) && !(fx.rgb && sl.cmode === 'gel') ? '<div data-pro>' + rangeRow('K', '색온도', fx.K[0], fx.K[1], 100, sl.K ?? 5600, (sl.K ?? 5600) + 'K', fx.K[0] <= 5600 && 5600 <= fx.K[1] ? 5600 : undefined) + '</div>' : ''}
       ${fx.rgb && sl.cmode !== 'gel' ? '' : `<div class="lh"><span>${isPro() ? '젤' : '색'} · ${(GELS[sl.gel || 'none'] || GELS.none || { name: '' }).name}</span><div class="sw gels">${Object.entries(GELS).map(([k, v]) => `<button data-gel="${k}"${!v.t ? ' class="none dk"' : (0.2126 * v.t[0] + 0.7152 * v.t[1] + 0.0722 * v.t[2]) / Math.max(...v.t) < 0.3 ? ' class="dk"' : ''} aria-pressed="${(sl.gel || 'none') === k}" title="${v.name}" aria-label="컬러 ${v.name}" style="--c:${v.t ? linCss(v.t) : kelvinCss(Array.isArray(fx.K) ? sl.K ?? 5600 : fx.K)}"></button>`).join('')}</div></div>`}
       ${fx.gobo ? `<div class="lh" data-pro><span>패턴</span><div class="seg kr">${Object.entries(GOBOS).map(([k, v]) => `<button data-gobo="${k}" aria-pressed="${(sl.gobo || 'win') === k}">${v}</button>`).join('')}</div></div>` : ''}
-      ${bm.beam < 360 ? `
-      <div class="xrow"><label>팬</label><input type="range" data-k="pan" min="-180" max="180" step="1" value="${sl.pan || 0}" aria-label="팬"><output>${Math.round(sl.pan || 0)}°</output></div><div class="xrow"><label>틸트</label><input type="range" data-k="tilt" min="-90" max="30" step="1" value="${sl.tilt || 0}" aria-label="틸트"><output>${Math.round(sl.tilt || 0)}°</output></div>
-      <div class="row"><button class="btn sm" data-aim="1" aria-label="조명을 ${esc(castName(afKey(s)))} 쪽으로 돌리기">${esc(castName(afKey(s)))} 쪽으로 돌리기</button></div>` : ''}
+      ${isPro() ? '' : hrow}
+      ${bm.beam < 360 ? (isPro() ? `<div class="xrow"><label>팬</label><input type="range" data-k="pan" min="-180" max="180" step="1" value="${sl.pan || 0}" aria-label="팬"><output>${Math.round(sl.pan || 0)}°</output></div><div class="xrow"><label>틸트</label><input type="range" data-k="tilt" min="-90" max="30" step="1" value="${sl.tilt || 0}" aria-label="틸트"><output>${Math.round(sl.tilt || 0)}°</output></div>
+      <div class="row"><button class="btn sm" data-aim="1" aria-label="조명을 ${esc(castName(afKey(s)))} 쪽으로 돌리기">${esc(castName(afKey(s)))} 쪽으로 돌리기</button></div>` : `<div class="row"><button class="btn sm" data-aim="1" aria-label="조명을 ${esc(castName(afKey(s)))} 쪽으로 돌리기">${esc(castName(afKey(s)))} 쪽으로 돌리기</button></div><details class="fold" data-keep="lpt"${foldOpen.has('lpt') ? ' open' : ''}><summary>방향 세밀하게</summary><div class="xrow"><label>팬</label><input type="range" data-k="pan" min="-180" max="180" step="1" value="${sl.pan || 0}" aria-label="팬"><output>${Math.round(sl.pan || 0)}°</output></div><div class="xrow"><label>틸트</label><input type="range" data-k="tilt" min="-90" max="30" step="1" value="${sl.tilt || 0}" aria-label="틸트"><output>${Math.round(sl.tilt || 0)}°</output></div></details>`) : ''}
       <div class="row ldel"><button class="btn sm warn" data-del="1">조명 삭제</button></div>
-</div>`; }
-  else $('#lightEdit').innerHTML = '';
+</div>`); }
+  else putHTML($('#lightEdit'), '');
   // room
   const rm = roomInfo();
   document.querySelectorAll('#roomSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.py === (rm ? rm.py : 0)));
   document.querySelectorAll('#ceilSeg button').forEach(b => { b.setAttribute('aria-pressed', !!rm && +b.dataset.h === rm.h); b.disabled = !rm; });
-  document.querySelectorAll('#finSeg button').forEach(b => { b.setAttribute('aria-pressed', !!rm && b.dataset.fin === rm.fin); b.disabled = !rm; });
-  $('#ceilSeg').parentElement.hidden = $('#finSeg').parentElement.hidden = !rm; $('#bgSeg').parentElement.hidden = !!rm;
+  $('#ceilSeg').parentElement.hidden = $('#finSeg').hidden = !rm; if (rm) { const t = roomTrim(rm, 0); surfBox($('#finSeg'), [['fin', rm.fin || 'white', '벽', SURF_WALL, undefined, t], ...trimCol('fin', t, rm.tmat, rm.fin), ['floor', state.set.room.floor || 'oak', '바닥', SURF_FLOOR]]); } $('#bgSeg').parentElement.hidden = !!rm;
   document.querySelectorAll('#bgSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.bg === bgOf()));
-  if (rm) { const camIn = inRoom(s.cam, rm), outL = L.lights.filter(x => !x.inRoom).length;
+  if (rm) { const camIn = inRoom(s.cam, rm), outL = L.lights.filter(x => !x.inRoom && !x.prop).length;
     $('#roomInfo').innerHTML = `${rm.py}평 · ${fmt(rm.side, 2)} × ${fmt(rm.side, 2)}m · 천장 ${rm.h}m · 창 ${L.nWin || 0}개` +
       (camIn ? '' : '<br><span class="warn-t">카메라가 방 밖에 있어요</span>') + (outL ? `<br><span class="warn-t">방 밖 조명 ${outL}개는 벽에 막혀요</span>` : ''); }
-  else $('#roomInfo').innerHTML = '야외';
-  $('#propList').innerHTML = set.props.map(o => `<button data-id="${o.id}" aria-pressed="${!!selObj && selObj.id === o.id}"><span style="color:var(--ink);font-family:var(--f-body);font-size:12.5px">${PROPS[o.type].name}</span><span>${fmt(o.x, 1)}, ${fmt(o.z, 1)} · ${o.yaw || 0}°</span></button>`).join('') || '<div class="empty"><b>아직 가구가 없어요</b><button class="btn sm" data-goadd="set">가구 추가</button></div>';
+  else $('#roomInfo').innerHTML = ''; $('#roomInfo').hidden = !rm;
+  const picks = chosen(), picked = new Set(picks.map(o => o.id));
+  if (isPro()) putHTML($('#propList'), set.props.map(o => `<button data-id="${o.id}" aria-pressed="${picked.has(o.id)}"><span class="nm">${PROPS[o.type].name}</span><span>${fmt(o.x, 1)}, ${fmt(o.z, 1)} · ${o.yaw || 0}°</span></button>`).join('') || PROP_NONE);
+  else { const sig = set.props.map(o => o.id + o.type).join(); if ($('#propList').dataset.sig !== sig || !$('#propList').querySelector('.pthumb,.empty')) { $('#propList')._put = undefined; $('#propList').innerHTML = set.props.map(o => `<button data-id="${o.id}" aria-pressed="false"><i class="pthumb" data-thumb="${o.type}" aria-hidden="true"></i><span class="nm">${PROPS[o.type].name}</span></button>`).join('') || PROP_NONE; paintThumbs($('#propList')); $('#propList').dataset.sig = sig; }
+    $('#propList').querySelectorAll('button[data-id]').forEach(b => b.setAttribute('aria-pressed', picked.has(b.dataset.id))); }
+  $('#propPlaced').hidden = !set.props.length; $('#propPlaced b').textContent = set.props.length;
   const sp = selObj && selObj.kind === 'prop' && set.props.find(o => o.id === selObj.id);
-  if (editLock === '#propEdit') {} else if (sp) { const d = PROPS[sp.type], dm = propDims(sp), M = v => fmt(v, 2) + 'm', P = k => Math.round((sp[k] ?? 1) * 100);
-    const MR = (k, lab, min, max, v) => rangeRow(k, lab, min, max, 0.05, v, M(v));
-    const size = d.free ? (sp.type === 'wall' ? MR('mx', '길이', 0.2, 30, dm.w) + MR('mh', '높이', 0.3, 6, dm.h) + MR('md', '두께', 0.05, 0.6, dm.d)
-        : MR('mx', '폭', 0.2, 30, dm.w) + MR('md', '깊이', 0.2, 30, dm.d) + (sp.type === 'block' ? MR('mh', '높이', 0.05, 6, dm.h) : ''))
-        + (sp.type === 'wall' ? '' : `<div class="lh"><span>재질</span><div class="seg kr wrap">${Object.entries(BMATS).map(([k, v]) => `<button data-mat="${k}" aria-pressed="${bmatOf(sp) === v}">${v.name}</button>`).join('')}</div></div>`)
-      : sp.type === 'flatwin' ? rangeRow('ww', '창 너비', 0.5, 2.4, 0.05, dm.ww, M(dm.ww)) + rangeRow('wh', '창 높이', 0.4, 1.8, 0.05, dm.wh, M(dm.wh)) + rangeRow('sill', '창턱 높이', 0.1, 1.4, 0.05, dm.sill, M(dm.sill))
-      : sp.type === 'flatdoor' ? rangeRow('dw', '문 너비', 0.7, 1.8, 0.05, dm.dw, M(dm.dw)) + rangeRow('dh', '문 높이', 1.9, 2.6, 0.05, dm.dh, M(dm.dh))
-      : rangeRow('sx', '폭', 50, 200, 5, P('sx'), P('sx') + '%', 100) + rangeRow('sd', '깊이', 50, 200, 5, P('sd'), P('sd') + '%', 100) + rangeRow('sh', '높이', 50, 200, 5, P('sh'), P('sh') + '%', 100) +
-        '';
-    $('#propEdit').innerHTML = `<div class="edit"><h4><button class="btn sm ghost" data-back>← 목록</button>${d.name} <span class="hint">${fmt(dm.w, 2)}×${fmt(dm.d, 2)}×${fmt(dm.h, 2)}m</span></h4>
-      ${size}
-      ${rangeRow('yaw', '방향', 0, 345, 15, sp.yaw || 0, (sp.yaw || 0) + '°')}
-      ${d.wall ? `<div class="lh"><span>마감</span><div class="seg kr">${Object.entries(FINISH).map(([k, v]) => `<button data-fin="${k}" aria-pressed="${(sp.fin || 'white') === k}">${v.name}</button>`).join('')}</div></div>` : ''}
-      <div class="row">${d.wall && rm ? '<button class="btn sm" data-snap="1">가까운 벽에 붙이기</button>' : ''}<button class="btn sm warn" data-del="1">삭제</button></div></div>`; }
-  else $('#propEdit').innerHTML = '';
-  document.querySelectorAll('.ptab').forEach(t => t.classList.toggle('editing', !!t.querySelector('.edit'))); // for browsers without :has()
+  if (editLock === '#propEdit') {} else if (sp) { const C = picks.length > 1; putHTML($('#propEdit'), C ? manyPage(picks) : piecePage(sp, rm)); const L = C ? manySurf(picks) : pieceSurf(sp); if (L.length) surfBox($('#propEdit .surfbox'), L); }
+  else putHTML($('#propEdit'), '');
+  document.querySelectorAll('.ptab').forEach(t => t.classList.toggle('editing', !!t.querySelector('.edit')));
+  if (buildSeen()) syncBuild();
 }
 $('#rigList').addEventListener('click', e => { const b = e.target.closest('button[data-rig]'); if (b) { cur().rig = b.dataset.rig; changed(true); } });
 $('#rigStat').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = cur();
@@ -4488,17 +4860,19 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
   $('#fOut').textContent = `${fmt(s.f, s.f < 10 ? 2 : s.f < 100 ? 1 : 0).replace(/\.0+$/, '')}mm`;
   { const fl = [...document.querySelectorAll('#ticks button')].map(b => +b.dataset.f).filter(x => x > 0), kt = KIT();
     $('#fRange').min = kt.id === 'free' || !fl.length ? 0 : f2r(fl[0]); $('#fRange').max = kt.id === 'free' || !fl.length ? 1000 : f2r(fl[fl.length - 1]);
-    $('#fRange').dataset.marks = JSON.stringify(fl.map(x => [f2r(x), String(x)])); $('#fRange').dataset.span = kt.id === 'free' ? 3.4 : Math.max(1.2, fl.length / 4.5); }
+    // 간편 engraves the six usual views with their names (as this sensor and this lens set give them); 프로 every length of the set
+    const eq = imageArea().iw / imageArea({ w: 36, h: 24 }).iw, named = isPro() ? [] : F_PRESETS.map(([f, n]) => [roundF(kitF(f * eq)), n]).filter(([f], i, a) => a.findIndex(x => x[0] === f) === i);
+    $('#fRange').dataset.marks = JSON.stringify(isPro() ? fl.map(x => [f2r(x), String(x)]) : named.map(([f, n]) => [f2r(f), String(f), n]));
+    $('#fRange').dataset.span = !isPro() ? 2.4 : kt.id === 'free' ? 3.4 : Math.max(1.2, fl.length / 4.5); }
   $('#fRange').value = f2r(s.f);
   $('#eqOut').textContent = `35mm 환산 ${Math.round(o.eq)}mm · 수평 ${fmt(o.hf / DEG)}°${state.squeeze > 1 ? ` · 스퀴즈 ${state.squeeze}x` : ''}`;
   document.querySelectorAll('#ticks button').forEach(b => b.setAttribute('aria-pressed', Math.abs(+b.dataset.f - s.f) < 0.01));
-  document.querySelectorAll('#fPresets button').forEach(b => b.setAttribute('aria-pressed', Math.abs(+b.dataset.f - o.eq) < 1.5));
   document.querySelectorAll('#keepSeg button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.keep === '1') === (state.keepSize === true)));
   const st = stopsFor(s), nv = thirdOfN(st, s.N); $('#nRange').max = (st.length - 1) * 3; $('#nRange').value = nv; $('#nOut').textContent = stopTxt(s.N);
   $('#nRange').dataset.marks = JSON.stringify(st.map((x, i) => [i * 3, String(x)])); $('#nRange').dataset.span = Math.max(1.2, st.length / 4);
-  $('#nRuler').innerHTML = st.map((x, i) => `<button data-ni="${i}" aria-pressed="${nv === i * 3}" aria-label="${stopTxt(x)}"><b>${x}</b></button>`).join('');
+  putHTML($('#nRuler'), st.map((x, i) => `<button data-ni="${i}" aria-pressed="${nv === i * 3}" aria-label="${stopTxt(x)}"><b>${x}</b></button>`).join(''));
   { const kf = KIT().id === 'free'; $('#stopSeg').hidden = !kf; document.querySelectorAll('#stopSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.stop === stopKind()));
-    $('#nAlt').innerHTML = `조리개 표기<small>${stopKind() === 'f' ? `사진 렌즈 · 노출은 ${stopAlt(s.N)} 상당` : `시네 렌즈 · 심도는 ${stopAlt(s.N)} 상당`}</small>`; }
+    putHTML($('#nAlt'), `조리개 표기<small>${stopKind() === 'f' ? `사진 렌즈 · 노출은 ${stopAlt(s.N)} 상당` : `시네 렌즈 · 심도는 ${stopAlt(s.N)} 상당`}</small>`); }
   // only what needs saying: a lens kit that doesn't cover the sensor
   const kt = KIT(), recD = Math.hypot(o.iw / (state.squeeze || 1), o.ih), ls = $('#lensSum'), vig = kt.id !== 'free' && recD > kt.circle;
   if (act !== $('#kitSel')) syncKitSel();
@@ -4521,17 +4895,17 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
   fs.classList.toggle('warn-t', o.tooClose);
   // DOF bar on a log distance scale 0.3m – 100m
   const lx = d => clamp(Math.log(d / 0.3) / Math.log(100 / 0.3), 0, 1) * 100;
-  $('#dofbar').innerHTML = `<div class="zone" style="left:${lx(o.near)}%;right:${100 - lx(isFinite(o.far) ? o.far : 1e4)}%"></div><div class="fp" style="left:calc(${lx(o.fd)}% - 1px)"></div>` +
-    [0.5, 1, 2, 5, 10, 30].map(d => `<span class="lab" style="left:calc(${lx(d)}% + 2px)">${d}m</span>`).join('');
+  putHTML($('#dofbar'), `<div class="zone" style="left:${lx(o.near)}%;right:${100 - lx(isFinite(o.far) ? o.far : 1e4)}%"></div><div class="fp" style="left:calc(${lx(o.fd)}% - 1px)"></div>` +
+    [0.5, 1, 2, 5, 10, 30].map(d => `<span class="lab" style="left:${lx(d)}%">${d}m</span>`).join(''));
   // the camera distance per focal length at the same subject size
   const cp = compression(s, o);
   $('#cmpOut').textContent = `${autoSize(s, o) || '현재'} 기준`;
   let fl = kitFocals(); if (!fl.some(f => Math.abs(f - s.f) < 0.01)) fl.push(s.f); fl.sort((a, b) => a - b);
   if (fl.length > 8) { const keep = new Set(fl.filter(f => Math.abs(f - s.f) < 0.01)); for (let i = 0; i < 7; i++) keep.add(fl[Math.round(i * (fl.length - 1) / 6)]); fl = fl.filter(f => keep.has(f)); }
   const rows = fl.map(cp.at), mx = Math.max(...rows.map(r => r.d), 0.01);
-  $('#cmpViz').innerHTML = rows.map(r => `<div class="br${Math.abs(r.f - s.f) < 0.01 ? ' on' : ''}"><span>${fmt(r.f, r.f < 20 ? 1 : 0)}mm</span><i style="width:${clamp(r.d / mx * 100, 1, 100)}%"></i><span>${fmtM(r.d)}</span></div>`).join('');
+  putHTML($('#cmpViz'), rows.map(r => `<div class="br${Math.abs(r.f - s.f) < 0.01 ? ' on' : ''}"><span>${fmt(r.f, r.f < 20 ? 1 : 0)}mm</span><i style="width:${clamp(r.d / mx * 100, 1, 100)}%"></i><span>${fmtM(r.d)}</span></div>`).join(''));
   syncCast(); syncProduction();
-  document.querySelectorAll('[data-move]').forEach(b => b.setAttribute('aria-pressed', b.dataset.move === s.move));
+  document.querySelectorAll('[data-move]').forEach(b => b.setAttribute('aria-pressed', b.dataset.move === s.move)); $('#moveDoes').textContent = MOVE_DOES[s.move] || '';
   document.querySelectorAll('[data-aspect]').forEach(b => b.setAttribute('aria-pressed', b.dataset.aspect === state.aspect));
   for (const [id, k] of [['#fAction', 'action'], ['#fDialogue', 'dialogue'], ['#fNote', 'note']]) if (act !== $(id)) $(id).value = s[k];
   $('#durOut').textContent = s.dur + '초'; $('#durOut').classList.toggle('chg', s.dur !== 3); $('#durRs').hidden = s.dur === 3;
@@ -4547,22 +4921,26 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
 /* ---------- moves / fields ---------- */
 // the 15 moves in five groups by what moves: the chips and their wiring stay as they were, only drawn under a heading each
 const MOVE_GRPS = [['고정·회전', ['static', 'pan', 'tilt', 'whip']], ['이동', ['dollyin', 'dollyout', 'track', 'arc']], ['높이', ['crane', 'craned']], ['렌즈', ['zoom', 'zoomout', 'rack']], ['손', ['steadi', 'hand']]];
+const MOVE_DOES = { static: '카메라를 움직이지 않아요', pan: '제자리에서 옆으로 돌아봐요', tilt: '제자리에서 위아래로 돌아봐요', whip: '아주 빠르게 옆으로 돌아봐요', dollyin: '카메라가 인물에게 다가가요', dollyout: '카메라가 뒤로 물러나요', track: '카메라가 옆으로 나란히 움직여요', arc: '카메라가 인물 둘레를 돌아요', crane: '카메라가 위로 올라가요', craned: '카메라가 아래로 내려와요',
+  zoom: '카메라는 그대로, 렌즈로 당겨요', zoomout: '카메라는 그대로, 렌즈로 넓혀요', rack: '초점을 다른 대상으로 옮겨요', steadi: '걷는 인물을 부드럽게 따라가요', hand: '손에 들고 찍어 조금 흔들려요' };
 $('#moves').dataset.radio = '[data-move]'; $('#moves').setAttribute('aria-label', '무빙');
 $('#moves').innerHTML = MOVE_GRPS.map(([t, ks], i) => `<div class="mvgrp" role="group" aria-labelledby="mvg${i}"><span class="mvhd" id="mvg${i}">${t}</span>${ks.map(k => MOVES.find(m => m.k === k)).map(m => `<button class="chip" data-move="${m.k}"><b>${m.en}</b><small>${m.ko}</small></button>`).join('')}</div>`).join('');
 // picking a move gives the shot that move's default end (people keep their blocking); static / handheld keep only the blocking
-$('#moves').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; kfReset(); const s = cur(), m = b.dataset.move, keep = s.end && s.end.actors;
+$('#moves').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; kfReset(); const s = cur(), m = b.dataset.move, T = s.end && endTies(s), keep = T && Object.fromEntries(Object.entries(s.end.actors || {}).filter(([k]) => T.who[k] && T.who[k].hand));
   s.move = m; const auto = autoEnd(s, m);
   if (auto) { if (keep) for (const k of Object.keys(keep)) if (!(m === 'steadi' && k === afKey(s))) auto.actors[k] = keep[k]; s.end = auto; }
-  else if (s.end) { const moved = Object.keys(keep || {}).some(k => s[k] && Math.hypot(keep[k].x - s[k].x, keep[k].z - s[k].z) > 0.05); s.end = moved ? { ...endFrom(s), actors: keep } : null; }
-  changed(true, true); if (auto) toast(`${MOVES.find(x => x.k === m).ko}: 끝 위치를 만들었어요 — [끝]에서 다듬고 ▶로 확인하세요`); });
+  else if (s.end) { const e = endFrom(s); s.end = Object.keys(keep).length ? { ...e, actors: { ...e.actors, ...keep } } : null; }
+  changed(true, true); if (auto) toast(`${MOVES.find(x => x.k === m).ko} · ▶를 누르면 움직임이 보여요`); });
 $('#aspectSeg').innerHTML = ASPECTS.map(a => `<button data-aspect="${a.k}">${a.k}</button>`).join('');
 $('#aspectSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.aspect = b.dataset.aspect; vsz = null; changed(true, true); });
 /* ---------- casting ---------- */
-// B joins facing A; the others stand in a half ring beside A, each a step further round, looking the same way
+// who joins is chosen at once, here and in the picture; who sat on a chair that is still free sits on it again
 function toggleSub(k) { const s = cur(), sb = s[k] || (s[k] = castSlot(s, k)); sb.on = !sb.on;
-  if (sb.on) Object.assign(sb, castSlot(s, k), { on: true });
-  else if (s.afT === k) s.afT = 'auto';
+  if (sb.on) { if (!seatUnder(sb) || subjKeys(s).some(j => j !== k && Math.hypot(s[j].x - sb.x, s[j].z - sb.z) < 0.3)) { if (sitsDown(sb.pose)) setPose(sb, 'stand'); delete sb.seat; delete sb.y; Object.assign(sb, stepIn(s, k), { on: true }); } pickPerson(k); }
+  else { if (s.afT === k) s.afT = 'auto'; if (selObj && selObj.k === k) selObj = null; }
   changed(true, true); }
+// the person whose looks, pose and place are being changed: the same one on both tabs and in the picture
+function pickPerson(k) { poseK = castK = k; selObj = { id: 'SUBJ_' + k, kind: 'subj', k }; }
 function addCast() {
   const k = CAST_KEYS.find(x => !castKeys().includes(x)); if (!k) { toast('인물은 8명까지 넣을 수 있어요'); return; }
   const n = CAST_KEYS.indexOf(k); state.cast[k] = { who: n % 2 ? 'f' : 'm', age: 'adult', outfit: 0 };
@@ -4579,26 +4957,27 @@ function syncCast() { const s = cur(); const ae = document.activeElement; if (ae
   // one person at a time behind A / B / C buttons, so the tab fits
   if (!castKeys().includes(castK)) castK = 'A';
   const pick = `<div class="seg kr wide castpick">${castKeys().map(k => `<button data-ck="${k}" aria-pressed="${k === castK}" class="${k === 'A' || (s[k] && s[k].on) ? '' : 'out'}"><i style="background:${CAST_COL[k]}"></i>${k}</button>`).join('')}${castKeys().length < CAST_KEYS.length ? '<button data-addcast="1" aria-label="인물 추가">＋</button>' : ''}</div>`;
-  $('#castList').innerHTML = pick + [castK].map(k => { const c = castOf(k), sb = s[k], on = k === 'A' || !!(sb && sb.on), dog = c.who === 'dog', pal = FURS;
+  putHTML($('#castList'), pick + [castK].map(k => { const c = castOf(k), sb = s[k], on = k === 'A' || !!(sb && sb.on), dog = c.who === 'dog', pal = FURS;
     return `<div class="castcard${on ? '' : ' off'}" data-k="${k}">
-      <div class="ch"><span class="badge" style="background:${CAST_COL[k]}">${k}</span>${on ? `<input class="cname" maxlength="12" placeholder="${c.who === 'dog' ? '이름 (예: 콩이)' : '배역 이름 (예: 지수)'}" value="${esc(c.name || '')}" aria-label="${k} 이름">` : `<b>${castType(k)}</b>`}${k === 'A' ? '' : `<button class="btn sm" data-on="1">${on ? '이 샷에서 빼기' : '이 샷에 넣기'}</button>`}${CAST0[k] ? '' : `<button class="btn sm warn" data-rmcast="1" aria-label="${k} 삭제">삭제</button>`}</div>
+      <div class="ch">${on ? `<input class="cname" maxlength="12" placeholder="${c.who === 'dog' ? '이름 (예: 콩이)' : '배역 이름 (예: 지수)'}" value="${esc(c.name || '')}" aria-label="${k} 이름">` : `<b>${castType(k)}</b>`}</div>
       ${on ? `
       <div class="seg kr" aria-label="종류">${Object.entries(WHO).map(([w, n]) => `<button data-who="${w}" aria-pressed="${c.who === w}">${n}</button>`).join('')}</div>
       ${dog ? `<div class="seg kr" aria-label="크기">${Object.entries(DOG_SIZES).map(([z, n]) => `<button data-dsize="${z}" aria-pressed="${(c.size || 'm') === z}">${n}</button>`).join('')}</div>`
         : `<div class="seg kr" aria-label="나이">${Object.entries(AGES).map(([a, n]) => `<button data-age="${a}" aria-pressed="${(c.age || 'adult') === a}">${n}</button>`).join('')}</div><div class="lh"><span class="mini">키</span>${heightCtl(k)}</div>
       <div class="lh"><span class="mini">체형</span><div class="seg kr" aria-label="체형">${Object.entries(BUILDS).map(([v, n]) => `<button data-build="${v}" aria-pressed="${(BUILDS[c.build] ? c.build : 'normal') === v}">${n}</button>`).join('')}</div></div>`}
       ${dog ? `<div class="lh"><span class="mini">털색</span><div class="sw">${pal.map((rgb, i) => `<button data-outfit="${i}" aria-pressed="${c.outfit % pal.length === i}" style="background:${linCss(rgb)}" aria-label="${FUR_NAMES[i]}"></button>`).join('')}</div></div>` : ''}` : ''}
-    </div>`; }).join(''); }
+      ${k === 'A' ? '' : `<div class="row castacts"><button class="btn sm" data-on="1">${on ? '이 샷에서 빼기' : '이 샷에 넣기'}</button>${CAST0[k] ? '' : `<button class="btn sm warn" data-rmcast="1" aria-label="${k} 삭제">삭제</button>`}</div>`}
+    </div>`; }).join('')); }
 $('#castList').addEventListener('input', e => { const t = e.target; if (!t.classList.contains('cname')) return; const k = t.closest('.castcard').dataset.k;
   (state.cast[k] = state.cast[k] || { ...CAST0[k] }).name = t.value; save(); syncHud(); syncBars(); renderWorld(); updateSum(); });
 $('#castList').addEventListener('change', e => { if (e.target.classList.contains('cname')) { e.target.blur(); changed(true, true); } });
-$('#castList').addEventListener('click', e => { const b = e.target.closest('button'), card = e.target.closest('.castcard'); if (b && b.dataset.ck) { castK = b.dataset.ck; syncCast(); return; } if (b && b.dataset.addcast) return addCast(); if (b && b.dataset.rmcast) return removeCast(card.dataset.k); if (!b || !card) return;
+$('#castList').addEventListener('click', e => { const b = e.target.closest('button'), card = e.target.closest('.castcard'); if (b && b.dataset.ck) { const k = b.dataset.ck; if (subjKeys(cur()).includes(k)) pickPerson(k); else { castK = k; selObj = null; } syncBars(); renderAll(); return; } if (b && b.dataset.addcast) return addCast(); if (b && b.dataset.rmcast) return removeCast(card.dataset.k); if (!b || !card) return;
   const k = card.dataset.k, s = cur(), d = b.dataset, c = state.cast[k] = state.cast[k] || { ...CAST0[k] };
   if (d.on) { toggleSub(k); return; }
   if (d.who) { if (c.who !== d.who) { c.outfit = 0; delete c.height; } c.who = d.who; } if (d.age) { c.age = d.age; delete c.height; } if (d.dsize) c.size = d.dsize;
   if (d.hd) { if (b.getAttribute('aria-disabled') === 'true') return; c.height = clamp(castHeight(k) + +d.hd, 90, 220); } if (d.build) c.build = d.build;
   if (d.hrs) { delete c.height; changed(true, true); toast(`키를 기본값 ${castHeight(k)}cm로 되돌렸어요`, { action: undo, label: '실행 취소', name: '키 되돌리기 취소' }); return; }
-  if (d.outfit) c.outfit = +d.outfit; if (d.pose) setPose(s[k], d.pose);
+  if (d.outfit) c.outfit = +d.outfit; if (d.pose) takePose(k, s[k], d.pose);
   changed(true, true); });
 [['#fAction', 'action'], ['#fDialogue', 'dialogue'], ['#fNote', 'note']].forEach(([id, k]) => $(id).addEventListener('input', e => { cur()[k] = e.target.value; save(); updateBoardIfOpen(); }));
 $('#title').addEventListener('input', e => { state.title = e.target.value; save(); });
@@ -4626,10 +5005,10 @@ function syncAxis(s = cur()) {
   const ax = axisOf(), keys = castKeys().filter(k => k === 'A' || state.shots.some(x => x[k] && x[k].on)), pairs = [];
   keys.forEach((a, i) => keys.slice(i + 1).forEach(b => pairs.push([a, b])));
   $('#axPair').innerHTML = pairs.slice(0, 6).map(([a, b]) => `<button data-a="${a}" data-b="${b}" aria-pressed="${ax.a === a && ax.b === b}">${a}–${b}</button>`).join('') || '<span class="mini">인물이 둘 이상 필요해요</span>';
-  const solo = !pairs.length; $('#axEmpty').hidden = !solo; $('#axPair').closest('.ptab').classList.toggle('solo', solo);
+  const solo = !pairs.length; $('#axEmpty').hidden = !solo; $('#axPair').closest('.ptab').classList.toggle('solo', solo); $('#axPair').closest('.ptab').classList.toggle('axoff', !ax.show && !isPro());
   $('#axMaster').innerHTML = state.shots.slice(0, 12).map((x, i) => `<button data-id="${x.id}" aria-pressed="${(ax.master || state.shots[0].id) === x.id}">S${String(i + 1).padStart(2, '0')}</button>`).join('');
-  const c = axisCheck(s), msg = { ok: '✓ 같은 쪽', cross: '⚠ 가상선을 넘었어요', intent: '의도적으로 넘김', online: '선 위', none: '판단 안 함' }[c.state];
-  $('#axStat').textContent = c.master && c.state === 'ok' ? '이 샷이 기준 샷이에요 — 이 카메라 쪽이 허용 쪽이 돼요' : msg; $('#axStat').className = 'axstat ' + c.state;
+  const c = axisCheck(s), msg = { ok: '기준 샷과 같은 쪽이에요', cross: '가상선을 넘었어요 · 좌우가 뒤바뀌어 보여요', intent: '일부러 넘긴 샷이에요', online: '카메라가 가상선 위에 있어요', none: '이 샷은 판단하지 않아요' }[c.state];
+  $('#axStat').textContent = c.master && c.state === 'ok' ? '이 샷이 기준이에요 · 다른 샷도 이쪽에서 찍어요' : msg; $('#axStat').className = 'axstat ' + c.state;
   $('#axCross').checked = !!s.cross; $('#axCross').disabled = c.state !== 'cross' && c.state !== 'intent'; $('#axShow').checked = ax.show;
 }
 $('#axAdd').addEventListener('click', () => { const s = cur(); if (castKeys().includes('B') && !(s.B && s.B.on)) toggleSub('B'); else addCast(); });
@@ -4646,20 +5025,33 @@ function kfSummary(s) { const e = s.end; if (!e) return ''; const d = Math.hypot
   for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (s[k] && (k === 'A' || s[k].on)) { const m = Math.hypot(a.x - s[k].x, a.z - s[k].z); if (m > 0.05) parts.push(`${castName(k)} ${fmt(m, 1)}m`); } }
   const ev = frameEvents(s); return (parts.join(' · ') || '시작과 끝이 같아요') + (ev.length ? ' · ' + eventTxt(ev) : ''); }
 /* ---------- strip ---------- */
-function thumbSize() { const asp = aspectV(), H = phone.matches ? 40 : 54; return { W: Math.round(H * asp), H }; }
-function drawThumb(cv, s) { if (phone.matches) return; const { W, H } = thumbSize(), dpr = devicePixelRatio || 1; // upright phones show compact cards without a picture
+function thumbSize() { const asp = aspectV(), H = !phone.matches ? 54 : asp < 1 ? 72 : Math.min(56, Math.round(100 / asp)); return { W: Math.round(H * asp), H }; }
+function drawThumb(cv, s) { const { W, H } = thumbSize(), dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
   const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); renderShot(ctx, W, H, s, { labels: false, lit: state.lit !== false, slot: 'thumb' }); }
 function buildStrip() {
-  const st = $('#strip');
-  st.innerHTML = state.shots.map((s, i) => `<div class="card" data-id="${s.id}" aria-current="${i === state.sel}" tabindex="0">
-    <canvas></canvas><span class="no">S${String(i + 1).padStart(2, '0')}</span><span class="grip" title="끌어서 순서 변경">⋮⋮</span>
+  const st = $('#strip'), had = new Map([...st.querySelectorAll('.card[data-id]')].map(c => [c.dataset.id, c.querySelector('canvas')]));
+  const { W, H } = thumbSize(); st.style.setProperty('--tw', Math.max(W, 58) + 'px'); st.innerHTML = state.shots.map((s, i) => `<div class="card" data-id="${s.id}" aria-current="${i === state.sel}" tabindex="0">
+    <canvas width="${W}" height="${H}"></canvas><span class="no">S${String(i + 1).padStart(2, '0')}</span><span class="grip" title="끌어서 순서 변경">⋮⋮</span>
     <div class="m">${cardMeta(s)}</div></div>`).join('') + `<button class="card add" id="addCard">+ 샷 추가</button>`;
-  st.querySelectorAll('.card[data-id]').forEach((el, i) => drawThumb(el.querySelector('canvas'), state.shots[i]));
-  $('#addCard').onclick = addShot; updateSum();
+  st.querySelectorAll('.card[data-id]').forEach(el => { const cv = had.get(el.dataset.id); if (cv) el.querySelector('canvas').replaceWith(cv); }); // the picture it had stays until the new one is drawn
+  $('#addCard').onclick = addShot; stripSelf(); updateSum(); thumbShared(); thumbAsk(); thumbStep(true);
 }
+/* The pictures of the shots are drawn only while the strip is seen, the shot in hand at once and the others one after another while nothing
+   moves, and each only when its shot, or what all shots share (the set, the lamps, the sky, a model that has come), is not what it shows. */
+var thumbDue = new Set(), thumbWas = new WeakMap(), stripT = 0, thumbAll = '', thumbN = 0;
+const thumbSeen = () => view === 'edit' && $('#startScreen').hidden && !$('.shots').classList.contains('folded') && !(pane && phone.matches) && !$('.app').classList.contains('fullscr');
+function thumbShared() { const { W, H } = thumbSize(), was = thumbAll; thumbAll = [thumbN, W, H, JSON.stringify({ ...state, shots: 0, sel: 0, title: 0 })].join(); return thumbAll !== was; }
+const thumbAsk = () => state.shots.forEach(s => thumbDue.add(s.id));
+const thumbKey = s => JSON.stringify({ ...s, id: 0, order: 0, action: 0, dialogue: 0, note: 0, takes: 0, dur: 0 }); // its words, its length and its place in the order are not in the picture
+function thumbOne(id, free) { const s = state.shots.find(x => x.id === id), el = s && $(`#strip .card[data-id="${id}"] canvas`), own = el && thumbKey(s), is = c => { const w = thumbWas.get(c); return !!w && w[0] === thumbAll && w[1] === own; };
+  const same = el && !is(el) && [...document.querySelectorAll('#strip .card canvas')].find(is); if (el && !is(el) && !same && free) return; thumbDue.delete(id); if (!el || is(el)) return; // free: only what costs nothing
+  if (same) { el.width = same.width; el.height = same.height; el.style.width = same.style.width; el.style.height = same.style.height; el.getContext('2d').drawImage(same, 0, 0); } else drawThumb(el, s); thumbWas.set(el, [thumbAll, own]); }
+function thumbStep(now) { clearTimeout(stripT); stripT = 0; if (!thumbDue.size || !thumbSeen()) return; if (now && thumbDue.has(cur().id)) { thumbOne(cur().id); for (const id of [...thumbDue]) thumbOne(id, true); } // (what is not seen stays due: renderAll asks again)
+  else if (wDrag || play || performance.now() - PACE.end < 200) { stripT = setTimeout(thumbStep, 200); return; } else { const t = performance.now(); while (thumbDue.size && performance.now() - t < 10) thumbOne(thumbDue.has(cur().id) ? cur().id : [...thumbDue][0]); }
+  if (thumbDue.size) stripT = setTimeout(thumbStep, 16); }
 function updateCurrentCard() { const el = $(`.card[data-id="${cur().id}"]`); if (!el) return buildStrip();
-  drawThumb(el.querySelector('canvas'), cur()); el.querySelector('.m').innerHTML = cardMeta(cur());
+  if (thumbShared()) thumbAsk(); else thumbDue.add(cur().id); thumbStep(true); el.querySelector('.m').innerHTML = cardMeta(cur());
   // the 180° verdict of every shot can change with this one (the reference shot, or the people), so refresh all the badges
   state.shots.forEach(s => { const c = $(`.card[data-id="${s.id}"] .m`); if (c && s !== cur()) c.innerHTML = cardMeta(s); }); updateSum(); syncStripCur(); }
 // wide screens: a timeline over the shot list — each shot as long as it lasts, a ruler in seconds, and a playhead (moves while playing)
@@ -4670,27 +5062,31 @@ function syncTimeline() { const tl = $('#tl'); if (!tl || !wide.matches) return;
   tlHead(state.shots.slice(0, state.sel).reduce((a, s) => a + Math.max(1, s.dur || 3), 0) / total); }
 $('#tl').addEventListener('click', e => { const b = e.target.closest('.tl-seg'); if (b) select(+b.dataset.i); });
 wide.addEventListener('change', () => syncTimeline());
-function updateSum() { syncStripCur(); syncTimeline(); const t = state.shots.reduce((a, s) => a + s.dur, 0), tt = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`;
-  $('#sum').textContent = `${state.shots.length}컷 · ${tt}`;
+const stripTime = () => { const t = state.shots.reduce((a, s) => a + s.dur, 0); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; }, stripSum = () => `${state.shots.length}컷 · ${stripTime()}`;
+function updateSum() { syncStripCur(); syncTimeline(); const tt = stripTime();
+  $('#sum').textContent = seq ? seq.line : stripSum();
   const sm = $('#sceneMeta'), full = [`${state.shots.length}컷 · 총 ${tt}`, todLabel(), `${fpsNow()}fps`, SENSOR().name.split(' (')[0], state.aspect, KIT().id === 'free' ? '자유 렌즈' : KIT().name].filter(Boolean).join(' · ');
-  sm.dataset.full = full; sm.title = full; sm.textContent = isPro() && !small() ? `${state.shots.length}컷 · 총 ${tt}` : full; } // 프로 PC: the long line lives in the tooltip
+  sm.dataset.full = full; sm.title = full; sm.textContent = small() ? full : `${state.shots.length}컷 · 총 ${tt}`; } // the long line lives in the tooltip
 $('#strip').addEventListener('click', e => { const c = e.target.closest('.card[data-id]'); if (c) select(state.shots.findIndex(s => s.id === c.dataset.id)); });
 $('#strip').addEventListener('keydown', e => { const c = e.target.closest('.card[data-id]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); } });
-if (window.Sortable) Sortable.create($('#strip'), { animation: 150, handle: '.grip', filter: '.add', draggable: '.card[data-id]', ghostClass: 'sortable-ghost',
+// a shot is moved by its grip; on a phone, which has no room for one, by a long press on its picture (the board has buttons for the same)
+if (window.Sortable) { const so = Sortable.create($('#strip'), { animation: 150, handle: '.grip', filter: '.add', draggable: '.card[data-id]', ghostClass: 'sortable-ghost', delay: 280, delayOnTouchOnly: true, touchStartThreshold: 6,
+  onStart(e) { stopPlay(); const a = Sortable.ghost && Sortable.ghost.querySelector('canvas'), c = e.item.querySelector('canvas'); if (a && c) a.getContext('2d').drawImage(c, 0, 0); }, // the card under the finger is a copy: its picture goes with it
   onEnd() { const id = cur().id, order = [...$('#strip').querySelectorAll('.card[data-id]')].map(el => el.dataset.id);
     state.shots.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)); state.sel = state.shots.findIndex(s => s.id === id); save(); histCommit(); buildStrip(); renderAll(); } });
+  const by = () => so.option('handle', phone.matches ? '' : '.grip'); by(); phone.addEventListener('change', by); }
 function select(i) { if (play) stopPlay(); kfReset(); state.sel = clamp(i, 0, state.shots.length - 1); save(); syncStripCur();
-  document.querySelectorAll('.card[data-id]').forEach((el, j) => el.setAttribute('aria-current', j === state.sel)); renderAll(); if (view === 'edit') frameViewer();
+  document.querySelectorAll('.card[data-id]').forEach((el, j) => el.setAttribute('aria-current', j === state.sel)); renderAll(); if (view === 'edit') frameViewer(true);
   const el = document.querySelector('.card[aria-current="true"]'), st = $('#strip'); if (el) st.scrollLeft = el.offsetLeft - st.offsetLeft - st.clientWidth / 2 + el.clientWidth / 2; }
 // the new shot picks up where this one is shown: its end, when the end is being edited (the next shot continues the move)
 // a new shot picks up where the last one ended: a shot that moves hands on its end (camera, lens, focus, where everyone stands and how)
-function addShot() { kfReset(); const s = JSON.parse(JSON.stringify(cur())), e = s.end;
+function addShot() { stopPlay(); kfReset(); const s = JSON.parse(JSON.stringify(cur())), e = s.end;
   if (e && endDiffers(s)) { if (e.cam) Object.assign(s.cam, e.cam); if (e.f) s.f = e.f; if (e.afT) s.afT = e.afT;
-    for (const k of Object.keys(e.actors || {})) if (s[k]) { const a = e.actors[k]; Object.assign(s[k], { x: a.x, z: a.z, face: a.face }); if (a.pose) s[k].pose = a.pose; } }
+    for (const k of Object.keys(e.actors || {})) if (s[k]) { const a = e.actors[k]; Object.assign(s[k], { x: a.x, z: a.z, face: a.face }); for (const p of ['y', 'seat']) if (a[p]) s[k][p] = a[p]; else delete s[k][p]; if (a.pose) s[k].pose = a.pose; } }
   Object.assign(s, { id: mkId(), action: '', dialogue: '', note: '', move: 'static', takes: 1, order: nextOrder(), end: null, cross: false });
-  state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast(`S${String(state.sel + 1).padStart(2, '0')} 추가됨 — 앞 샷의 카메라와 배치를 이어받았어요`); }
-$('#dupBtn').onclick = () => { kfReset(); const s = JSON.parse(JSON.stringify(cur())); s.id = mkId(); s.order = nextOrder(); state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('복제됨'); };
-$('#delBtn').onclick = () => { kfReset(); if (state.shots.length === 1) state.shots[0] = newShot({ f: cur().f }); else { state.shots.splice(state.sel, 1); state.sel = Math.min(state.sel, state.shots.length - 1); }
+  state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); if (state.shots.length === 2) toast(`S${String(state.sel + 1).padStart(2, '0')}을 더했어요. 앞 샷의 카메라와 배치를 이어받아요`); } // said once: after that the new card speaks for itself
+$('#dupBtn').onclick = () => { stopPlay(); kfReset(); const s = JSON.parse(JSON.stringify(cur())); s.id = mkId(); s.order = nextOrder(); state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('복제됨'); };
+$('#delBtn').onclick = () => { stopPlay(); kfReset(); if (state.shots.length === 1) state.shots[0] = newShot({ f: cur().f }); else { state.shots.splice(state.sel, 1); state.sel = Math.min(state.sel, state.shots.length - 1); }
   save(); histCommit(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('샷 삭제됨', { label: '되돌리기', action: undo, ms: 5000 }); };
 
 // the end keyframe in the shot list: end lens and height, focus target start→end, camera travel, who walks how far
@@ -4706,8 +5102,11 @@ function specList(s) { const o = optics(s), sz = autoSize(s, o), an = autoAngle(
   const cast = subjKeys(s).map(k => castName(k)).join('·');
   return { o, mv, dist, cp, text, cast }; }
 let boardGen = 0, boardW = 0; // boardGen: bumped by every full redraw elsewhere, so cached pictures never outlive a change
-function boardPrintHtml(s, sp) { return `<div class="specs"><span class="mv">${esc(sp.cast)}</span>${sp.text.map(t => `<span>${esc(t)}</span>`).join('')}<span>${s.dur}초</span>${s.move !== 'static' ? `<span class="mv">${esc(sp.mv.ko)}</span>` : ''}${s.end ? `<span class="mv">${esc(kfSummary(s))}</span>` : ''}</div>
-        ${s.action ? `<p>${esc(s.action)}</p>` : ''}${s.dialogue ? `<p class="dl">${esc(s.dialogue)}</p>` : ''}${s.note ? `<p class="hint">${esc(s.note)}</p>` : ''}`; }
+// a storyboard frame on paper: size, angle and move with the length on the first line, the camera's numbers under it, then what happens
+function boardPrintHtml(s, sp) { const [size, angle, ...nums] = sp.text;
+  return `<p class="bp1"><b>${esc([size, angle, sp.mv.ko].join(' · '))}</b><span>${s.dur}초</span></p><p class="bp2">${esc([...nums, sp.cast].filter(Boolean).join(' · '))}</p>${s.end ? `<p class="bp2">${esc(kfSummary(s))}</p>` : ''}`
+    + `${s.action ? `<p>${esc(s.action)}</p>` : ''}${s.dialogue ? `<p class="dl">${esc(s.dialogue)}</p>` : ''}${s.note ? `<p class="hint">${esc(s.note)}</p>` : ''}`; }
+const boardKind = () => aiKind === 'vid' ? '영상 프롬프트' : '이미지 프롬프트';
 function boardRow(s, i) { const sp = specList(s), n = `S${String(i + 1).padStart(2, '0')}`, last = i === state.shots.length - 1;
   const ta = (k, lab, ph) => `<label class="bfield"><span>${lab}</span><textarea data-bf="${k}" rows="1" placeholder="${ph}">${esc(s[k] || '')}</textarea></label>`;
   return `<article class="bcard brow" data-i="${i}" data-id="${esc(s.id)}">
@@ -4716,24 +5115,29 @@ function boardRow(s, i) { const sp = specList(s), n = `S${String(i + 1).padStart
       <button class="bmv" type="button" data-mv="-1" aria-label="${n} 위로"${i ? '' : ' disabled'}><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button class="bmv" type="button" data-mv="1" aria-label="${n} 아래로"${last ? ' disabled' : ''}><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
     <div class="bpics"><button class="bpic" type="button" aria-label="${n} 3D로 열기"><canvas data-i="${i}"></canvas></button>${s.ref ? `<figure class="bref"><img src="${s.ref.img}" alt="${n} 현장 사진"><figcaption>${esc(s.ref.lens)}${s.ref.dir != null ? ` · ${s.ref.dir}°` : ''}</figcaption><button class="bxref" type="button" aria-label="${n} 현장 사진 지우기">✕</button></figure>` : ''}</div>
     <div class="bmain">
-      <div class="binfo"><b>${esc(sp.text[0])} · ${esc(sp.text[1])} · ${Math.round(s.f)}mm</b><span>${esc(sp.mv.ko)} · ${s.dur}초${sp.cast ? ' · ' + esc(sp.cast) : ''}</span></div>
-      <div class="bedit">${ta('action', '액션', '인물이 하는 일')}${ta('dialogue', '대사', '대사')}${ta('note', '메모', '연출 메모')}</div>
-      <div class="bprompt"><div class="bph"><span>프롬프트 · ${aiKind === 'vid' ? '영상' : '이미지'}</span><button class="btn sm bcopy" type="button" aria-label="${n} 프롬프트 복사">복사</button></div><pre class="bptext">${esc(boardPrompt(i))}</pre></div>
+      <div class="binfo"><b>${esc(isPro() ? sp.text[0] : sp.text[0].replace(/^[A-Z0-9+]+ /, ''))} · ${esc(sp.text[1])} · ${Math.round(s.f)}mm</b><span>${esc(sp.mv.ko)} · ${s.dur}초${sp.cast ? ' · ' + esc(sp.cast) : ''}</span></div>
+      <div class="bedit">${ta('action', '액션', '인물이 하는 일')}${ta('dialogue', '대사', '인물이 하는 말')}${ta('note', '메모', '연출 메모')}</div>
+      <details class="fold bprompt" data-keep="bprompt"${isPro() || foldOpen.has('bprompt') ? ' open' : ''}><summary><span>${boardKind()}</span></summary><pre class="bptext">${esc(boardPrompt(i))}</pre></details>
+      <button class="btn sm bcopy" type="button" aria-label="${n} ${boardKind()} 복사">복사</button>
       <div class="bprint">${boardPrintHtml(s, sp)}</div>
     </div></article>`; }
+// the kind of prompt the board shows: every row says it, so choosing the other one is seen (nothing is rebuilt)
+function boardPrompts() { document.querySelectorAll('#bKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (aiKind === 'vid' ? 'vid' : 'img')));
+  document.querySelectorAll('#board .brow').forEach(r => { const i = boardIdx(r); if (i < 0) return; r.querySelector('.bptext').textContent = boardPrompt(i); r.querySelector('.bprompt > summary > span').textContent = boardKind(); r.querySelector('.bcopy').setAttribute('aria-label', `S${String(i + 1).padStart(2, '0')} ${boardKind()} 복사`); }); }
 function buildBoard() {
   const a = document.activeElement, keep = a && a.closest && a.closest('#board textarea[data-bf]') ? { id: a.closest('.brow').dataset.id, f: a.dataset.bf, s: a.selectionStart, e: a.selectionEnd } : null;
   const ids = new Set(state.shots.map(x => x.id)); [...boardPics.keys()].forEach(k => { if (!ids.has(k)) boardPics.delete(k); });
-  const asp = aspectV(); boardW = $('#board').clientWidth; $('#boardTitle').textContent = state.title || '제목 없는 씬'; $('#boardMeta').textContent = $('#sceneMeta').dataset.full;
+  const asp = aspectV(); boardW = $('#board').clientWidth; $('#boardTitle').textContent = state.title || '제목 없는 씬'; $('#boardMeta').textContent = isPro() ? $('#sceneMeta').dataset.full : `${state.shots.length}컷 · 총 ${mmss(state.shots.reduce((a, s) => a + s.dur, 0))}`;
   document.querySelectorAll('#bKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (aiKind === 'vid' ? 'vid' : 'img')));
-  $('#board').innerHTML = state.shots.map((s, i) => boardRow(s, i)).join('') + '<button class="btn bnew" id="bAdd" type="button">＋ 샷 추가</button>';
+  $('#board').style.setProperty('--pc', asp < 0.8 ? 5 : asp < 1.5 ? 4 : 3); // frames in a row on paper: two rows fit an A4 page
+  $('#board').innerHTML = state.shots.map((s, i) => boardRow(s, i)).join('') + '<button class="btn bnew" id="bAdd" type="button">' + (liteOn() ? '＋ 다음 컷' : '＋ 샷 추가') + '</button>';
   $('#board').querySelectorAll('textarea[data-bf]').forEach(boardFit);
   // pictures are drawn as their rows come into view (a long board opens at once) and reused while the shot and set are unchanged
   if (boardIO) boardIO.disconnect();
   const cvs = [...$('#board').querySelectorAll('canvas')]; cvs.forEach(cv => { cv.style.aspectRatio = String(asp); cv.style.height = 'auto'; });
   if (keep) { const t = $(`#board .brow[data-id="${CSS.escape(keep.id)}"] textarea[data-bf="${keep.f}"]`); if (t) { t.focus(); try { t.setSelectionRange(keep.s, keep.e); } catch (er) {} } }
   if (window.IntersectionObserver) { boardIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { boardIO.unobserve(e.target); boardDraw(e.target); } }), { root: $('#boardView'), rootMargin: '400px 0px' }); cvs.forEach(cv => boardIO.observe(cv)); }
-  else cvs.forEach(boardDraw);
+  else cvs.forEach(cv => boardDraw(cv));
 }
  let boardIO = null;
 function boardDraw(cv) { if (!cv.isConnected || cv.dataset.drawn) return; const s = state.shots[+cv.dataset.i]; if (!s) return;
@@ -4743,18 +5147,21 @@ function boardDraw(cv) { if (!cv.isConnected || cv.dataset.drawn) return; const 
   if (hit && hit.key === key) { ctx.drawImage(hit.cv, 0, 0); return; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); renderShot(ctx, W, H, s, { blur: state.blur, lit: state.lit !== false, slot: 'board' }); if (s.end) boardEndInset(ctx, W, H, s);
   const keep = document.createElement('canvas'); keep.width = cv.width; keep.height = cv.height; keep.getContext('2d').drawImage(cv, 0, 0); boardPics.set(s.id, { key, cv: keep }); }
-addEventListener('beforeprint', () => { if (view === 'board') boardDrawAll(); });
+addEventListener('beforeprint', () => { if (/print-/.test(document.body.className)) return; if (view !== 'board') { $('#boardView').hidden = false; buildBoard(); } boardDrawAll(); }); // the browser's own print menu gives the storyboard from any screen
+addEventListener('afterprint', () => { $('#boardView').hidden = view !== 'board'; });
+// a frame for paper: about 1,100 dots wide whatever the screen, as a picture (browsers print a canvas unevenly)
+function paperPic(s, W = 420, k = 2.6) { const H = Math.round(W / aspectV()), cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k); const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0);
+  renderShot(c, W, H, s, { blur: state.blur, lit: state.lit !== false, slot: 'board' }); if (s.end) boardEndInset(c, W, H, s, k); return cv.toDataURL('image/jpeg', 0.9); }
 // a moving or blocked shot's card: the end frame as an inset in the corner, with an arrow from start to end
-function boardEndInset(ctx, W, H, s) { const w = Math.round(W * 0.36), h = Math.round(H * 0.36), dpr = devicePixelRatio || 1, cv = document.createElement('canvas');
+function boardEndInset(ctx, W, H, s, dpr = devicePixelRatio || 1) { const w = Math.round(W * 0.36), h = Math.round(H * 0.36), cv = document.createElement('canvas');
   cv.width = w * dpr; cv.height = h * dpr; const c2 = cv.getContext('2d'); c2.setTransform(dpr, 0, 0, dpr, 0, 0);
   renderShot(c2, w, h, shotAt(s, 1), { labels: false, move: false, lit: state.lit !== false, slot: 'boardEnd' });
-  const x = W - w - 6, y = H - h - 6; ctx.save(); ctx.fillStyle = '#E8A317'; ctx.fillRect(x - 2, y - 2, w + 4, h + 4); ctx.drawImage(cv, x, y, w, h);
-  ctx.font = '700 10px "Pretendard Variable", sans-serif'; ctx.textBaseline = 'top'; ctx.fillStyle = '#1a1300'; ctx.fillRect(x, y, 30, 14); ctx.fillStyle = '#fff'; ctx.fillText('END', x + 3, y + 2);
-  ctx.strokeStyle = '#E8A317'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x - 30, y + h / 2); ctx.lineTo(x - 8, y + h / 2); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x - 6, y + h / 2); ctx.lineTo(x - 13, y + h / 2 - 5); ctx.lineTo(x - 13, y + h / 2 + 5); ctx.fillStyle = '#E8A317'; ctx.fill(); ctx.restore(); }
+  const x = W - w - 8, y = H - h - 8; ctx.save(); ctx.fillStyle = '#fff'; ctx.fillRect(x - 1.5, y - 1.5, w + 3, h + 3); ctx.drawImage(cv, x, y, w, h);
+  ctx.font = '600 12px "Pretendard Variable", Pretendard, sans-serif'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(16,17,19,.82)'; ctx.fillRect(x, y, 28, 18); ctx.fillStyle = '#fff'; ctx.fillText('끝', x + 8, y + 9.5);
+  ctx.restore(); }
 function updateBoardIfOpen() { if (view === 'board') buildBoard(); }
-function setView(v) { if (play) stopPlay(); if (v === 'board') kfReset(); view = v; $('.app').classList.toggle('boarding', v === 'board'); if (v === 'board') { openPane(null); craneOn = false; } $('#boardBtn').setAttribute('aria-pressed', v === 'board'); $('#editBtn').setAttribute('aria-pressed', v === 'edit'); $('#boardView').hidden = v !== 'board';
-  if (v === 'board') buildBoard(); else { vsz = null; wsz = null; renderAll(); } }
+function setView(v, quiet) { if (play) stopPlay(); if (v === 'board') kfReset(); view = v; $('.app').classList.toggle('boarding', v === 'board'); if (v === 'board') { openPane(null); craneOn = false; } $('#boardBtn').setAttribute('aria-pressed', v === 'board'); $('#editBtn').setAttribute('aria-pressed', v === 'edit'); $('#boardView').hidden = v !== 'board';
+  if (v === 'board') buildBoard(); else { vsz = null; wsz = null; if (!quiet) renderAll(); } }
 $('#boardBtn').onclick = () => setView('board'); $('#editBtn').onclick = () => setView('edit');
 // open a shot from the storyboard in the 3D edit view (in three views the 3D pane becomes the active one)
 function boardOpen(i) { select(i); setView('edit'); setMode('3d'); }
@@ -4768,28 +5175,32 @@ $('#board').addEventListener('click', e => { const row = e.target.closest('.brow
   const mv = e.target.closest('.bmv'); if (mv) return boardMove(i, i + +mv.dataset.mv);
   if (e.target.closest('.bcopy')) { const t = row.querySelector('.bptext').textContent, n = `S${String(i + 1).padStart(2, '0')}`;
     const fail = () => { const pre = row.querySelector('.bptext'), r = document.createRange(); r.selectNodeContents(pre); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); toast('복사가 막혔어요. 선택된 글을 복사해 주세요'); };
-    try { navigator.clipboard.writeText(t).then(() => toast(`${n} 프롬프트를 복사했어요`), fail); } catch (er) { fail(); } } });
+    try { navigator.clipboard.writeText(t).then(() => toast(`${n} ${boardKind()}를 복사했어요`), fail); } catch (er) { fail(); } } });
 $('#board').addEventListener('input', e => { const t = e.target.closest('textarea[data-bf]'); if (!t) return; const row = t.closest('.brow'), i = boardIdx(row), s = state.shots[i]; if (!s) return;
   s[t.dataset.bf] = t.value; save(); boardFit(t); row.querySelector('.bptext').textContent = boardPrompt(i); row.querySelector('.bprint').innerHTML = boardPrintHtml(s, specList(s)); });
-$('#bKind').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; aiKind = b.dataset.k === 'vid' ? 'vid' : 'img'; buildBoard(); });
+$('#bKind').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; aiKind = b.dataset.k === 'vid' ? 'vid' : 'img'; boardPrompts(); });
 if (window.Sortable) Sortable.create($('#board'), { animation: 150, handle: '.bgrip', draggable: '.brow', ghostClass: 'sortable-ghost',
   onEnd(ev) { if (ev.oldIndex === ev.newIndex) return; const order = [...$('#board').querySelectorAll('.brow')].map(el => el.dataset.id), id = cur().id;
     state.shots.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)); state.sel = state.shots.findIndex(x => x.id === id); save(); histCommit(); buildStrip(); buildBoard(); } });
-// one menu for everything that leaves the app: copy, CSV, print, link, files, plus help and reset
-function xMenu(open = $('#xMenu').hidden) { if (open) { if (typeof appMenu === 'function' && !$('#appMenu').hidden) appMenu(false); if (play) stopPlay(); kfReset(); syncKfBar(); } $('#xMenu').hidden = !open; $('#exportBtn').setAttribute('aria-expanded', open); if (!open) $('#copyFallback').hidden = true; }
+// 더 보기 in a menu (간편): the less used rows open in place under it
+function menuMore(b, on = b.getAttribute('aria-expanded') !== 'true') { b.setAttribute('aria-expanded', on); $('#' + b.getAttribute('aria-controls')).classList.toggle('open', on); }
+// one menu for everything that leaves the app: copy, CSV, print, link, files
+function xMenu(open = $('#xMenu').hidden) { if (open) { if (typeof appMenu === 'function' && !$('#appMenu').hidden) appMenu(false); if (play) stopPlay(); kfReset(); syncKfBar(); menuMore($('#xMore'), false); } $('#xMenu').hidden = !open; $('#exportBtn').setAttribute('aria-expanded', open); if (!open) $('#copyFallback').hidden = true; }
 $('#exportBtn').onclick = e => { e.stopPropagation(); xMenu(); };
-$('#xMenu').addEventListener('click', e => { if (e.target.closest('button') && !['resetBtn'].includes(e.target.closest('button').id)) setTimeout(() => { if ($('#copyFallback').hidden) xMenu(false); }, 0); });
+$('#xMenu').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.id === 'xMore') menuMore(b); else if (b) setTimeout(() => { if ($('#copyFallback').hidden) xMenu(false); }, 0); });
 document.addEventListener('pointerdown', e => { if (!$('#xMenu').hidden && !e.target.closest('#xMenu,#exportBtn')) xMenu(false); });
 // app menu: mode, tutorial, focus practice, calculators and key help (moved out of the export menu, which keeps only export)
-function appMenu(open = $('#appMenu').hidden) { $('#appMenu').hidden = !open; $('#appMenuBtn').setAttribute('aria-expanded', open); if (open) { xMenu(false); const r = $('#appMenuBtn').getBoundingClientRect(); Object.assign($('#appMenu').style, { left: Math.round(r.left) + 'px', right: 'auto' }); } }
+function appMenu(open = $('#appMenu').hidden) { $('#appMenu').hidden = !open; $('#appMenuBtn').setAttribute('aria-expanded', open); if (open) { xMenu(false); menuMore($('#appMore'), false); const r = $('#appMenuBtn').getBoundingClientRect(); Object.assign($('#appMenu').style, { left: Math.max(8, Math.round(r.left)) + 'px', right: 'auto' }); } }
 $('#appMenuBtn').onclick = () => appMenu();
-$('#appMenu').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.id !== 'resetBtn') setTimeout(() => appMenu(false), 0); });
+$('#appMenu').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.id === 'appMore') menuMore(b); else if (b && b.id !== 'resetBtn') setTimeout(() => appMenu(false), 0); });
 $('#appHome').onclick = () => $('#homeBtn').click(); $('#appScout').onclick = () => { appMenu(false); $('#scoutOpen').click(); };
 document.addEventListener('pointerdown', e => { if (!$('#appMenu').hidden && !e.target.closest('#appMenu,#appMenuBtn')) appMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#appMenu').hidden) { e.stopPropagation(); appMenu(false); $('#appMenuBtn').focus(); } }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#xMenu').hidden) { e.stopPropagation(); xMenu(false); $('#exportBtn').focus(); } }, true); // Esc closes the export menu before the panel
 $('#csvBtn').onclick = () => saveCsv();
-$('#printBtn').onclick = () => { if (view !== 'board') setView('board'); openPane(null); boardDrawAll(); setTimeout(() => window.print(), 350); };
+$('#printBtn').onclick = async () => { if (view !== 'board') setView('board'); openPane(null); await draftReady(); const pics = [...document.querySelectorAll('#board .bpic')];
+  for (const b of pics) { const im = b.querySelector('img') || b.appendChild(new Image()); im.alt = ''; im.src = paperPic(state.shots[boardIdx(b.closest('.brow'))]); await im.decode().catch(() => {}); } // one at a time, so a long board does not freeze the screen
+  setTimeout(() => window.print(), 100); };
 
 /* ---------- copy / reset ---------- */
 // the shot list as rows: shared by the clipboard copy (tab separated) and the CSV file
@@ -4813,7 +5224,7 @@ function copyFallback(text) {
 function copyShotList() {
   const { meta, head, rows } = shotTable(), text = `${meta.join('\n')}\n${head.join('\t')}\n${rows.map(r => r.join('\t')).join('\n')}` + rentalText();
   const fb = () => copyFallback(text);
-  try { navigator.clipboard.writeText(text).then(() => toast('샷 리스트를 복사했어요 — 스프레드시트에 붙여넣으세요'), fb); } catch (e) { fb(); }
+  try { navigator.clipboard.writeText(text).then(() => toast('샷 리스트를 복사했어요. 표 프로그램에 붙여넣으세요'), fb); } catch (e) { fb(); }
 }
 $('#copyBtn').onclick = copyShotList;
 // CSV with a BOM so Excel opens the Korean text as UTF-8
@@ -4827,11 +5238,11 @@ async function saveCsv() {
 
 function rentalText() {
   const groups = {}; state.shots.forEach((sh, i) => { const e = shotRig(sh); (groups[e.r.id] = groups[e.r.id] || { r: e.r, shots: [] }).shots.push(`S${String(i + 1).padStart(2, '0')}`); });
-  const rm = roomInfo(), env = envNow();
+  const q = placeOf(lightCtx(cur())), env = envNow();
   return `\n\n카메라 장비\n` + Object.values(groups).map(g => `${g.r.name}\t${g.shots.join(', ')}`).join('\n') +
-    `\n\n조명 (${rm ? `${rm.py}평 실내, 천장 ${rm.h}m, ${FINISH[rm.fin].name}` : `야외 · ${env.name}`})\n` +
+    `\n\n조명 (${q ? `${q.own ? `실내 세트 약 ${Math.round(q.area)}㎡` : `${q.py}평 실내`}, 천장 ${q.h}m, ${finWord(q.fin, true)} 벽` : `야외 · ${env.name}`})\n` +
     [...new Map(state.shots.flatMap(sh => shotLights(sh).filter(l => !isGrip(l))).map(l => [l.id, l])).values()].map(l => `${FIX(l.fx).name}\t${Math.round((l.dim ?? 1) * 100)}%\t${(modOf(l) || { name: '—' }).name}\t높이 ${fmt(l.y, 2)}m`).join('\n') +
-    (state.set.props.length ? `\n\n세트 가구\n` + state.set.props.map(o => PROPS[o.type].name).join(', ') : '');
+    (state.set.props.length ? `\n\n세트 · 소품\n` + state.set.props.map(o => propWord(o, true)).join(', ') : '');
 }
 // the shot strip folds down to one slim row so the stage gets the height back; remembered per device
 function stripFold(fold) {
@@ -4839,7 +5250,11 @@ function stripFold(fold) {
   try { localStorage.setItem('framecontis.strip', fold ? '0' : '1'); } catch (e) {}
   syncStripCur(); wsz = null; vsz = null; requestAnimationFrame(() => { fitApp(); renderAll(); });
 }
-function syncStripCur() { requestAnimationFrame(() => { const c = document.querySelector('#strip .card[aria-current="true"]'); if (c && phone.matches) try { c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }); const s = cur(); if (s) $('#stripCur').textContent = `S${String(state.sel + 1).padStart(2, '0')} · ${(z => z ? document.documentElement.classList.contains('lite') ? SIZES[z].ko : z : '—')(autoSize(s, optics(s)))} · ${fmt(s.f, s.f < 20 ? 1 : 0)}mm`;
+// until the person opens or folds it themselves, the strip follows the scene: on a phone one line for one shot, the pictures as soon as there are two (a short screen needs the height for the set)
+function stripSelf() { let kept = null; try { kept = localStorage.getItem('framecontis.strip'); } catch (e) {} const fold = phone.matches && (state.shots.length < 2 || innerHeight < 600), box = $('.shots');
+  if (kept !== null || box.classList.contains('folded') === fold) return; box.classList.toggle('folded', fold); $('#stripToggle').setAttribute('aria-expanded', !fold); wsz = null; vsz = null; }
+var stripAt = ''; // the shot the strip was last scrolled to: another shot, another number of shots or an opened strip brings the shot in hand into sight; otherwise it stays where the person left it
+function syncStripCur() { const at = [cur() && cur().id, state.shots.length, $('.shots').classList.contains('folded'), phone.matches].join(); if (at !== stripAt) requestAnimationFrame(() => { const c = document.querySelector('#strip .card[aria-current="true"]'); if (c && c.offsetWidth) try { stripAt = at; c.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }); const s = cur(); if (s) $('#stripCur').textContent = seq ? `S${String(state.sel + 1).padStart(2, '0')} · ${seq.line}` : phone.matches && !$('.shots').classList.contains('folded') ? stripSum() : [`S${String(state.sel + 1).padStart(2, '0')}`, sizeWord(s), `${fmt(s.f, s.f < 20 ? 1 : 0)}mm`].filter(Boolean).join(' · ');
   document.querySelectorAll('#tl .tl-seg').forEach(b => b.setAttribute('aria-current', +b.dataset.i === state.sel)); } // the timeline marks the picked shot too
 $('#snav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(state.sel + +b.dataset.nav); });
 $('#stripToggle').onclick = () => stripFold(!$('.shots').classList.contains('folded'));
@@ -4849,11 +5264,11 @@ $('#resetBtn').onclick = () => { const b = $('#resetBtn');
   if (!resetArm) { b.textContent = '모두 지울까요? 한 번 더'; b.classList.add('warn'); resetArm = setTimeout(() => { resetArm = null; b.textContent = '처음부터 새로 시작'; b.classList.remove('warn'); }, 3500); return; }
   clearTimeout(resetArm); resetArm = null; b.textContent = '처음부터 새로 시작'; b.classList.remove('warn'); xMenu(false); appMenu(false);
   state.shots = [newShot({ f: roundF(35 * imageArea().iw / 36) })]; state.sel = 0; state.title = '새 씬';
-  save(); buildStrip(); renderAll(); updateBoardIfOpen(); fitViewer('fit'); toast('빈 콘티로 시작합니다'); };
+  save(); buildStrip(); renderAll(); updateBoardIfOpen(); frameViewer(true); toast('빈 콘티로 시작합니다'); };
 
 function enFixture(fx) { const k = fixKind(fx.id);
   if (/^hmi/.test(fx.id)) return 'HMI'; if (k === 'fresnel') return /^dedo/.test(fx.id) ? 'small tungsten spotlight' : /^(red|blonde)/.test(fx.id) ? 'open-face tungsten light' : 'tungsten fresnel';
-  return { cob: 'LED spotlight', panel: 'LED panel', tube: 'LED tube light', bulb: 'practical lamp in frame', china: 'paper lantern (china ball)', balloon: 'balloon light', leko: 'ellipsoidal spotlight' }[k] || 'light'; }
+  return { cob: 'LED spotlight', panel: 'LED panel', tube: 'LED tube light', bulb: 'practical lamp in frame', china: 'paper lantern (china ball)', balloon: 'balloon light', leko: 'ellipsoidal spotlight', street: 'street lamp' }[k] || 'light'; }
 function hueWord(c) { const m = Math.max(...c), n = Math.min(...c); if (m - n < 0.12 * m) return null; const [r, g, b] = c.map(v => v / m);
   let h = r === 1 ? ((g - b) / (1 - Math.min(g, b) || 1)) * 60 : g === 1 ? 120 + ((b - r) / (1 - Math.min(r, b) || 1)) * 60 : 240 + ((r - g) / (1 - Math.min(r, g) || 1)) * 60; h = (h + 360) % 360;
   return h < 15 || h >= 340 ? 'red' : h < 40 ? 'orange' : h < 65 ? 'yellow' : h < 160 ? 'green' : h < 200 ? 'cyan' : h < 255 ? 'blue' : h < 290 ? 'purple' : 'magenta'; }
@@ -4874,6 +5289,14 @@ function lookWords(k, ko) { const c = castOf(k);
   const who = f ? (age === 'child' ? 'girl' : 'woman') : (age === 'child' ? 'boy' : 'man');
   return [age === 'senior' ? 'an elderly' : age === 'teen' ? 'a teenage' : age === 'child' ? 'a young' : 'an adult', BUILD_EN[b], who].filter(Boolean).join(' ');
 }
+// where a shot plays, for the papers and prompts: the ready-made room, or a set of one's own that shuts out the sky; null outdoors
+function placeOf(L) { const rm = L.rm, R = !rm && L.ins && L.ins.shut ? L.ins.R : null; return rm ? { py: rm.py, area: rm.area, h: rm.h, fin: rm.fin, n: L.nWin || 0, trim: roomTrim(rm, 0), tmat: rm.tmat } : R ? { own: 1, area: R.area, h: +R.h.toFixed(1), fin: R.fin, n: R.wins, ...trimRound(L.F, R) } : null; }
+// the mouldings of a room in words; a plain skirting goes without saying
+const TRIM_WORD = { c: ['천장 몰딩', 'crown moulding'], r: ['허리 몰딩', 'a dado rail with a contrasting lower wall'], w: ['웨인스코팅', 'wainscoting'], f: ['벽 전체 웨인스코팅', 'full-height wainscot panelling'] };
+const trimWord = (q, ko) => { const w = TRIM_WORD[q.trim]; return !w ? '' : ko ? `, ${q.tmat ? finWord(q.tmat, true) + ' ' : ''}${w[0]}` : `, ${q.tmat && q.trim !== 'r' ? finWord(q.tmat) + ' ' : ''}${w[1]}`; };
+const WHEELS = new Set(['car', 'taxi', 'policecar', 'ambulance', 'van', 'bus', 'truck', 'kickboard']);
+// the English words for so many of a piece, without its article: 'floor lamp', 'floor lamps', 'candelabras with candles'
+function lampWord(t, n) { const w = (EN_PROP[t] || 'lamp').replace(/^(an?|the|some) /, ''); return n < 2 ? w : w.replace(/^.*?(?= (?:of|with|on) |$)/, m => /(lights|bras)$/.test(m) ? m : m + (/(s|x|ch|sh)$/.test(m) ? 'es' : 's')); }
 function promptParts(s, lang = 'en') {
   const ko = lang === 'ko', o = optics(s), B = shotBasis(s), L = lightCtx(s), sz = autoSize(s, o), an = autoAngle(s), keys = subjKeys(s), WB = s.wb || 5600;
   const scr = p => { const d = sub3(p, B.P), z = dot(d, B.f); return z > 0.1 ? { x: dot(d, B.r) / z / o.tanH, y: dot(d, B.u) / z / o.tanV, z } : null; };
@@ -4883,25 +5306,32 @@ function promptParts(s, lang = 'en') {
   const people = keys.map(k => { const c = castOf(k), sb = s[k], nm = (c.name || '').trim(), q = scr({ x: sb.x, y: headY(s, sb), z: sb.z });
     const fa = sb.face * DEG, toC = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z), da = Math.abs(((fa - toC) / DEG + 540) % 360 - 180), fi = da < 30 ? 0 : da < 75 ? 1 : da < 115 ? 2 : 3;
     const facing = (ko ? ['카메라를 정면으로 봄', '3/4 측면', '옆모습', '뒷모습'] : ['facing the camera', 'in three-quarter view', 'in profile', 'with their back to the camera'])[fi];
-    const out = !q || Math.abs(q.x) > 1.05, pose = ko ? KO_POSE[sb.pose || 'stand'] : EN_POSE[sb.pose || 'stand'];
+    const out = !q || Math.abs(q.x) > 1.05, on = c.who !== 'dog' && sb.pose === 'sit' && seatUnder(sb), pose = on ? (ko ? `${PROPS[on.o.type].name}에 앉아 있다` : `sitting on ${EN_PROP[on.o.type] || 'a chair'}`) : ko ? KO_POSE[sb.pose || 'stand'] : EN_POSE[sb.pose || 'stand'];
     return { k, out, look: lookWords(k, ko), line: `${k}${nm ? ` (${nm})` : ''}: ${lookWords(k, ko)}, ${pose}${c.who !== 'dog' && EXPRS[sb.expr] ? ', ' + (ko ? EXPR_KO : EXPR_EN)[sb.expr] : ''}, ${facing}, ${out ? (ko ? '화면 밖' : 'outside the frame') : third(q.x)}` }; });
   // the place, and the time of day — only from the time-of-day field and the weather
-  const rm = roomInfo(), t = todOf(), wx = state.set.sun.wx || 'clear', daylight = t !== 'night' && t !== 'studio';
-  const place = ko ? (rm ? `실내: 약 ${Math.round(rm.area)}㎡ 방, ${FINISH[rm.fin].name} 벽, 천장 ${rm.h}m${L.nWin ? `, 창 ${L.nWin}개` : ''}` : `야외${backdropOn() ? ': ' + BG_KO[bgOf()] : ''}`)
-    : (rm ? `Interior: a room of about ${Math.round(rm.area)} m² with ${EN_FIN[rm.fin] || 'plain'} walls and a ${rm.h} m ceiling${L.nWin ? `, ${L.nWin} window${L.nWin > 1 ? 's' : ''}` : ''}` : `Exterior${backdropOn() ? ': ' + BG_EN[bgOf()] : ': an open outdoor location'}`);
+  const q = placeOf(L), t = todOf(), wx = state.set.sun.wx || 'clear', daylight = t !== 'night' && t !== 'studio';
+  const place = ko ? (q ? `실내: 약 ${Math.round(q.area)}㎡ ${q.own ? '세트' : '방'}, ${finWord(q.fin, true)} 벽${trimWord(q, true)}, 천장 ${q.h}m${q.n ? `, 창 ${q.n}개` : ''}` : `야외${backdropOn() ? ': ' + BG_KO[bgOf()] : ''}`)
+    : (q ? `Interior: a room of about ${Math.round(q.area)} m² with ${finWord(q.fin)} walls${trimWord(q)} and a ${q.h} m ceiling${q.n ? `, ${q.n} window${q.n > 1 ? 's' : ''}` : ''}` : `Exterior${backdropOn() ? ': ' + BG_EN[bgOf()] : ': an open outdoor location'}`);
   const time = ko ? `${TODS[t]}${daylight ? `, ${WEATHER[wx]}` : ''}` : `${TOD_EN[t]}${daylight ? { clear: ', clear sky', partly: ', scattered clouds', overcast: ', overcast sky' }[wx] : ''}`;
-  const props = [...new Set(state.set.props.filter(p => { const d = propDims(p), q = scr({ x: p.x, y: d.h / 2, z: p.z }); return q && Math.abs(q.x) < 1.1 && Math.abs(q.y) < 1.2 && q.z < 25; }).map(p => ko ? PROPS[p.type].name : EN_PROP[p.type]).filter(Boolean))];
+  const props = [...new Set(state.set.props.filter(p => { const d = propDims(p), q = scr({ x: p.x, y: d.h / 2, z: p.z }); return q && Math.abs(q.x) < 1.1 && Math.abs(q.y) < 1.2 && q.z < 25; }).map(p => propWord(p, ko)).filter(Boolean))];
   // lights, from the placed fixtures and the sun the time of day sets: role, fixture, direction, quality, colour
   const fk = afKey(s), T = { x: s[fk].x, y: headY(s, s[fk]), z: s[fk].z };
-  const lit = L.lights.map(li => { const d = sub3(li.P, T), E = li.I0 / Math.max(0.2, dot(d, d)); return { li, E, dw: dirWords(s, li.P, T, ko) }; }).sort((a, b) => b.E - a.E);
-  const ambient = (L.env.sky || 0) * 0.5 + (L.Eind || 0), key = lit[0];
-  const lights = lit.map((x, i) => { const l = x.li.l, fx = FIX(l.fx), md = modOf(l, fx), si = x.li.size >= 0.5 ? 0 : x.li.size >= 0.2 ? 1 : 2;
+  const all = L.lights.map(li => { const d = sub3(li.P, T), E = li.I0 / Math.max(0.2, dot(d, d)); return { li, E, dw: dirWords(s, li.P, T, ko) }; }).sort((a, b) => b.E - a.E), set = {};
+  // the lamps, signs and headlights of the set are told by kind, when they are in the frame or light the person
+  for (const x of all) { const o = x.li.prop; if (!o) continue; const g = set[o.type] || (set[o.type] = { ...x, E: 0, at: new Map() }); g.E += x.E; if (!g.at.has(o.id)) { const q = scr({ x: o.x, y: yOf(o) + propDims(o).h * 0.7, z: o.z }); g.at.set(o.id, q && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 ? q : null); } }
+  const most = Math.max(0, ...all.filter(x => !x.li.prop).map(x => x.E), ...Object.values(set).map(g => g.E));
+  const lit = [...all.filter(x => !x.li.prop), ...Object.values(set).filter(g => g.E > most * 0.05 || [...g.at.values()].some(Boolean))].sort((a, b) => b.E - a.E);
+  const ambient = (L.ins && L.ins.R ? 0 : L.env.sky || 0) * 0.5 + (L.Eind || 0), key = lit[0];
+  const lights = lit.map((x, i) => { if (x.at) { const o = x.li.prop, see = [...x.at.values()].filter(Boolean), n = x.at.size, warm = !lampOf(o).rgb && !lampOf(o).own && !/^pic_/.test(Object.keys(lampOf(o).glow || {})[0] || '') && x.li.K < 3500, ride = WHEELS.has(o.type);
+      return ko ? `${i ? '실용등' : '키 라이트(실용등)'}: ${warm ? '따뜻한 빛의 ' : ''}${PROPS[o.type].name}${n > 1 ? ` ${n}개` : ''}${ride ? '의 등' : ''}, ${see.length ? third(see[0].x) + '에 보임' : '화면 밖, ' + x.dw.text}`
+        : `${i ? 'practical' : 'key light (practical)'}: ${n > 1 ? n + ' ' : ''}${warm ? 'warm ' : ''}${lampWord(o.type, n)}${ride ? ' with the lights on' : ''}, ${see.length ? 'visible in frame, ' + third(see[0].x) : 'off-screen, ' + x.dw.text}, glowing`; }
+    const l = x.li.l, fx = FIX(l.fx), md = modOf(l, fx), si = x.li.size >= 0.5 ? 0 : x.li.size >= 0.2 ? 1 : 2;
     const coloured = fx.rgb ? (l.cmode === 'rgb' || l.cmode === 'gel') : GELS[l.gel] && GELS[l.gel].t, hw = coloured && hueWord(x.li.col);
-    const practical = fixKind(l.fx) === 'bulb' || fixKind(l.fx) === 'china', ri = practical ? 4 : x.dw.a > 115 ? 3 : i === 0 ? 0 : x.E > key.E * 0.4 ? 1 : 2;
+    const practical = /^(bulb|china|street)$/.test(fixKind(l.fx)), ri = practical ? 4 : x.dw.a > 115 ? 3 : i === 0 ? 0 : x.E > key.E * 0.4 ? 1 : 2;
     const role = (ko ? ['키 라이트', '보조 키', '필 라이트', '역광·림 라이트', '실용등'] : ['key light', 'second key', 'fill light', 'backlight / rim light', 'practical'])[ri];
     const col = hw ? (ko ? `${HUE_KO[hw]}색` : `${hw}-coloured`) : x.li.K < WB - 700 ? (ko ? `따뜻한 빛(${x.li.K}K)` : `warm (${x.li.K}K)`) : x.li.K > WB + 1200 ? (ko ? `푸른 빛(${x.li.K}K)` : `cool blue-ish (${x.li.K}K)`) : (ko ? `중성 흰빛(${x.li.K}K)` : `neutral white (${x.li.K}K)`);
     if (practical) { const q = scr(x.li.P), vis = q && Math.abs(q.x) < 1 && Math.abs(q.y) < 1;
-      return ko ? `실용등: ${col} ${fixKind(l.fx) === 'china' ? '종이 등' : '테이블 램프'}, ${vis ? '화면 안 ' + third(q.x) : '화면 밖'}` : `practical: ${hw ? hw + ' ' : x.li.K < 3500 ? 'warm ' : ''}${fixKind(l.fx) === 'china' ? 'paper lantern' : 'table lamp'} ${vis ? 'visible in frame, ' + third(q.x) : 'off-screen'}, glowing`; }
+      return ko ? `실용등: ${col} ${{ china: '종이 등', street: '가로등' }[fixKind(l.fx)] || '테이블 램프'}, ${vis ? third(q.x) + '에 보임' : '화면 밖'}` : `practical: ${hw ? hw + ' ' : x.li.K < 3500 ? 'warm ' : ''}${{ china: 'paper lantern', street: 'street lamp' }[fixKind(l.fx)] || 'table lamp'} ${vis ? 'visible in frame, ' + third(q.x) : 'off-screen'}, glowing`; }
     const q = (ko ? ['부드러운', '조금 부드러운', '딱딱한(하드)'] : ['soft', 'semi-soft', 'hard'])[si], cut = x.li.cut < 0.99 ? (ko ? ', 네트·실크로 줄임' : `, cut down by ${x.li.cut <= 0.55 ? 'a net / silk (about one stop)' : 'a single net'}`) : '';
     if (ko) return `${role}: ${q} ${col} ${fixName(l.fx).replace(/ \(.*\)/, '')}${md && EN_MOD[md.id] ? ` (${md.name})` : ''}${fx.gobo ? ` · ${GOBOS[l.gobo || 'win']} 패턴` : ''}, ${x.dw.text}${cut}`;
     return `${role}: ${q} ${col} ${enFixture(fx)}${md && EN_MOD[md.id] ? ' ' + EN_MOD[md.id] : ''}${fx.gobo ? ` projecting ${EN_GOBO[l.gobo || 'win'] || 'a pattern'}` : ''}, ${x.dw.text}${cut}`; });
@@ -4977,7 +5407,7 @@ function promptCheck(s, i, p, text) {
 let aiKind = 'img', aiSel = 0, aiLang = 'en';
 function openAi() { if (play) stopPlay(); kfReset(); syncKfBar(); aiSel = state.sel; $('#aiModal').hidden = false; syncAi(); }
 function syncAi() {
-  if ($('#aiModal').hidden) return; if (view === 'board') document.querySelectorAll('#board .brow').forEach(r => { const i = boardIdx(r); if (i >= 0) r.querySelector('.bptext').textContent = boardPrompt(i); r.querySelector('.bph span').textContent = '프롬프트 · ' + (aiKind === 'vid' ? '영상' : '이미지'); }), document.querySelectorAll('#bKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (aiKind === 'vid' ? 'vid' : 'img'))); aiSel = Math.min(aiSel, state.shots.length - 1);
+  if ($('#aiModal').hidden) return; if (view === 'board') boardPrompts(); aiSel = Math.min(aiSel, state.shots.length - 1);
   document.querySelectorAll('#aiKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === aiKind));
   document.querySelectorAll('#aiLang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === aiLang));
   $('#aiShots').innerHTML = state.shots.map((s, i) => `<button data-i="${i}" aria-pressed="${i === aiSel}">S${String(i + 1).padStart(2, '0')}</button>`).join('');
@@ -4985,7 +5415,7 @@ function syncAi() {
   $('#aiTip').textContent = aiKind === 'img' ? '참고 프레임과 함께 쓰세요' : '참고 프레임을 시작 이미지로';
 }
 // the planned frame as a PNG: the composition reference to attach next to the prompt
-async function aiFrame() {
+async function aiFrame() { await draftReady();
   const s = state.shots[aiSel], asp = aspectV(), W = asp >= 1 ? 1600 : Math.round(1600 * asp), H = Math.round(W / asp), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); renderShot(ctx, W, H, s, { labels: false, move: false, lit: true, blur: state.blur, slot: 'ref' });
   const blob = await new Promise(r => cv.toBlob(r, 'image/png')), name = `${(state.title || 'PREVIO').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 40)}_S${String(aiSel + 1).padStart(2, '0')}.png`;
@@ -5030,81 +5460,73 @@ function syncOrder() {
   const box = $('#orderList'); if (!box) return;
   const { groups, of } = canon(() => setupGroups()), rows = state.shots.map((s, i) => ({ s, i })).sort((a, b) => (a.s.order || 0) - (b.s.order || 0));
   box.innerHTML = rows.map(({ s, i }, r) => { const col = SETUP_COL[of[s.id] % SETUP_COL.length], o = optics(s);
-    return `<div class="orow${s.id === cur().id ? ' on' : ''}" data-id="${s.id}"><span class="ogrip" aria-hidden="true">⋮⋮</span><b class="onum">${r + 1}</b><span>S${String(i + 1).padStart(2, '0')}</span><span class="omuted">${autoSize(s, o) || '—'} · ${fmt(s.f, s.f < 20 ? 1 : 0)}mm</span><i class="otag" style="--c:${col}">${setupName(of[s.id])}</i></div>`; }).join('');
-  $('#orderSum').textContent = `${groups.length}개 셋업`;
-  if (window.Sortable && !orderSortable) orderSortable = Sortable.create(box, { animation: 150, handle: '.ogrip', onEnd() {
-    [...box.querySelectorAll('.orow')].forEach((el, n) => { state.shots.find(s => s.id === el.dataset.id).order = n + 1; }); changed(true, true); } });
+    const n = `S${String(i + 1).padStart(2, '0')}`, z = autoSize(s, o), on = s.id === cur().id;
+    return `<div class="orow${on ? ' on' : ''}" data-id="${s.id}"><button type="button" class="ogrip" title="끌어서 순서 바꾸기" aria-label="${n} 촬영 순서 ${r + 1}번, 위아래 화살표로 옮기기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg></button><button type="button" class="ogo"${on ? ' aria-current="true"' : ''}><b class="onum">${r + 1}</b><span>${n}</span><span class="omuted">${z ? z + ' · ' : ''}${fmt(s.f, s.f < 20 ? 1 : 0)}mm</span><i class="otag" style="--c:${col}">${setupName(of[s.id])}</i></button></div>`; }).join('');
+  $('#orderSum').textContent = `셋업 ${groups.length}개`;
+  if (window.Sortable && !orderSortable) orderSortable = Sortable.create(box, { animation: 150, handle: '.ogrip', onEnd: orderKeep });
 }
+function orderKeep() { document.querySelectorAll('#orderList .orow').forEach((el, n) => { state.shots.find(s => s.id === el.dataset.id).order = n + 1; }); changed(true, true); }
+// the same without dragging: ↑ and ↓ on the handle
+$('#orderList').addEventListener('keydown', e => { const r = e.target.closest('.ogrip') && e.target.closest('.orow'), up = e.key === 'ArrowUp'; if (!r || !up && e.key !== 'ArrowDown') return; e.preventDefault(); e.stopPropagation();
+  const to = up ? r.previousElementSibling : r.nextElementSibling; if (!to) return; const id = r.dataset.id; if (up) to.before(r); else to.after(r); orderKeep(); const g = $(`#orderList .orow[data-id="${CSS.escape(id)}"] .ogrip`); if (g) g.focus(); });
 $('#orderList').addEventListener('click', e => { const r = e.target.closest('.orow'); if (r && !e.target.closest('.ogrip')) select(state.shots.findIndex(s => s.id === r.dataset.id)); });
 $('#orderAuto').onclick = () => { suggestOrder(); changed(true, true); toast('방향이 같은 샷끼리 묶어 촬영 순서를 정했어요'); };
 $('#orderMap').onclick = () => exportSetupMap();
 
 /* ---------- the setup map on paper: one A4 page, plan + shooting order ---------- */
-// a clean plan drawn for print: room walls, furniture footprints, every light with its aim, people with their facing, the 180° line,
-// each camera numbered in shooting order with its view wedge, a 1 m / 5 m scale bar and north
-// everything the plan shows, with 1.5 m of margin
+// a plan for the crew: walls with their real doors and windows, furniture footprints, every light with its aim, people with their facing, the 180° line,
+// each camera numbered in shooting order with its view and its move, a scale bar and north
+// everything the plan shows, with 0.8 m of margin
 function mapBounds(lights) { const sh = state.shots, rm = roomInfo(), pts = [];
-  sh.forEach(s => { pts.push(s.cam); subjKeys(s).forEach(k => pts.push(s[k])); if (s.end) Object.values(s.end.actors || {}).forEach(a => pts.push(a)); });
-  (lights || []).forEach(l => pts.push(l)); state.set.props.forEach(p => pts.push(p)); if (rm) pts.push({ x: rm.x0, z: rm.z0 }, { x: rm.x1, z: rm.z1 });
-  return { x0: Math.min(...pts.map(p => p.x)) - 1.5, x1: Math.max(...pts.map(p => p.x)) + 1.5, z0: Math.min(...pts.map(p => p.z)) - 1.5, z1: Math.max(...pts.map(p => p.z)) + 1.5 }; }
+  sh.forEach(s => { pts.push(s.cam); subjKeys(s).forEach(k => pts.push(s[k])); if (s.end) { if (s.end.cam) pts.push(s.end.cam); Object.values(s.end.actors || {}).forEach(a => pts.push(a)); } });
+  (lights || []).forEach(l => pts.push(l)); state.set.props.forEach(p => pts.push(...footprint(p))); if (rm) pts.push({ x: rm.x0, z: rm.z0 }, { x: rm.x1, z: rm.z1 });
+  return { x0: Math.min(...pts.map(p => p.x)) - 0.8, x1: Math.max(...pts.map(p => p.x)) + 0.8, z0: Math.min(...pts.map(p => p.z)) - 0.8, z1: Math.max(...pts.map(p => p.z)) + 0.8 }; }
 function drawSetupMap(ctx, W, H) {
-  const sh = state.shots, { of } = setupGroups(), rank = shootRank(), rm = roomInfo(), ax = axisOf();
-  const lights = [...new Map(sh.flatMap(s => shotLights(s)).map(l => [l.id, l])).values()];
-  const { x0, x1, z0, z1 } = mapBounds(lights);
-  const k = Math.min((W - 40) / (x1 - x0), (H - 70) / (z1 - z0)), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, X = x => W / 2 + (x - cx) * k, Y = z => (H - 30) / 2 + 10 - (z - cz) * k;
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-  // 1 m grid
-  ctx.strokeStyle = '#eceef1'; ctx.lineWidth = 1; for (let x = Math.ceil(x0); x <= x1; x++) { ctx.beginPath(); ctx.moveTo(X(x), Y(z0)); ctx.lineTo(X(x), Y(z1)); ctx.stroke(); }
-  for (let z = Math.ceil(z0); z <= z1; z++) { ctx.beginPath(); ctx.moveTo(X(x0), Y(z)); ctx.lineTo(X(x1), Y(z)); ctx.stroke(); }
-  if (rm) { ctx.strokeStyle = '#333'; ctx.lineWidth = 3; ctx.strokeRect(X(rm.x0), Y(rm.z1), (rm.x1 - rm.x0) * k, (rm.z1 - rm.z0) * k); }
-  // furniture
-  state.set.props.forEach(p => { const d = propDims(p), a = (p.yaw || 0) * DEG, c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => { const lx = u * d.w / 2, lz = v * d.d / 2; return [X(p.x + lx * Math.cos(a) + lz * Math.sin(a)), Y(p.z - lx * Math.sin(a) + lz * Math.cos(a))]; });
-    ctx.fillStyle = '#e4e1da'; ctx.strokeStyle = '#8a857b'; ctx.lineWidth = 1; ctx.beginPath(); c.forEach(([u, v], i) => i ? ctx.lineTo(u, v) : ctx.moveTo(u, v)); ctx.closePath(); ctx.fill(); ctx.stroke(); });
-  // 180° line
+  const sh = state.shots, { of } = setupGroups(), rank = shootRank(), rm = roomInfo(), ax = axisOf(), lights = mapLights(), { x0, x1, z0, z1 } = mapBounds(lights);
+  const k = Math.min((W - 24) / (x1 - x0), (H - 40) / (z1 - z0)), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, X = x => W / 2 + (x - cx) * k, Y = z => (H - 26) / 2 - (z - cz) * k, T = '"Pretendard Variable", Pretendard, sans-serif', N = '"Archivo Narrow", sans-serif', DARK = '#26282B', used = [];
+  const path = pts => { ctx.beginPath(); pts.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.closePath(); }, line = (...p) => { ctx.beginPath(); p.forEach(([a, b], i) => i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)); ctx.stroke(); };
+  const at = (p, u, v) => { const a = (p.yaw || 0) * DEG; return [X(p.x + u * Math.cos(a) + v * Math.sin(a)), Y(p.z - u * Math.sin(a) + v * Math.cos(a))]; }, box = (p, w, d) => path([at(p, -w / 2, -d / 2), at(p, w / 2, -d / 2), at(p, w / 2, d / 2), at(p, -w / 2, d / 2)]);
+  const text = (t, x, y, font, col, al) => { ctx.font = font; ctx.textAlign = al || 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y); };
+  // a name beside its mark, on the side with the most room
+  const label = (t, x, y, r, font, col) => { ctx.font = font; const w = ctx.measureText(t).width, over = q => used.reduce((s, u) => s + Math.max(0, Math.min(q.x1, u.x1) - Math.max(q.x0, u.x0)) * Math.max(0, Math.min(q.y1, u.y1) - Math.max(q.y0, u.y0)), 0) + (q.x0 < 2 || q.x1 > W - 2 || q.y0 < 2 ? 1e4 : 0);
+    const q = [[x + r, y, 0], [x - r - w, y, 0], [x - w / 2, y - r - 5, 0], [x - w / 2, y + r + 5, 0]].map(([a, b]) => ({ x0: a, x1: a + w, y0: b - 6, y1: b + 6 })).reduce((a, b) => over(b) < over(a) - 0.5 ? b : a); used.push(q); text(t, q.x0, (q.y0 + q.y1) / 2, font, col); };
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = '#EDEEF0'; ctx.lineWidth = 1; // 1 m grid over the whole sheet
+  for (let i = Math.ceil(cx - W / 2 / k); X(i) < W; i++) line([X(i), 0], [X(i), H - 26]); for (let i = Math.ceil(cz - H / k); Y(i) > 0; i++) if (Y(i) < H - 26) line([0, Y(i)], [W, Y(i)]);
+  planSet(ctx, { X, Y, k, dark: DARK, pic: planPic(k * 3) });
   const s0 = sh.find(s => s.id === ax.master) || sh[0];
   if (s0 && s0[ax.a] && s0[ax.b] && (ax.b === 'A' || s0[ax.b].on)) { const A = s0[ax.a], B = s0[ax.b], L = Math.hypot(B.x - A.x, B.z - A.z) || 1, u = { x: (B.x - A.x) / L, z: (B.z - A.z) / L };
-    ctx.strokeStyle = '#E8A317'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(X(A.x - u.x * 6), Y(A.z - u.z * 6)); ctx.lineTo(X(B.x + u.x * 6), Y(B.z + u.z * 6)); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = '#b07a00'; ctx.font = '600 10px sans-serif'; ctx.fillText(`180° ${ax.a}–${ax.b}`, X(B.x + u.x * 2.2) + 4, Y(B.z + u.z * 2.2) - 4); }
-  // camera wedges and numbers
-  const tri = (s, col) => { const o = optics(s), sb = s[afKey(s)], L = clamp(Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z) * 1.1, 1, 7), p = s.cam.pan * DEG, h = o.hf / 2;
-    ctx.fillStyle = col + '22'; ctx.strokeStyle = col; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(s.cam.x), Y(s.cam.z)); ctx.lineTo(X(s.cam.x + Math.sin(p - h) * L), Y(s.cam.z + Math.cos(p - h) * L)); ctx.lineTo(X(s.cam.x + Math.sin(p + h) * L), Y(s.cam.z + Math.cos(p + h) * L)); ctx.closePath(); ctx.fill(); ctx.stroke(); };
-  sh.forEach(s => tri(s, SETUP_COL[of[s.id] % SETUP_COL.length]));
-  // lights
-  lights.forEach(l => { ctx.fillStyle = GRIPS[l.fx] ? '#666' : '#f2b705'; ctx.strokeStyle = '#7a5b00'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.arc(X(l.x), Y(l.z), 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#5a4300'; ctx.font = '9px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(fixName(l.fx).replace(/ \(.*\)/, ''), X(l.x) + 7, Y(l.z) + 3); });
-  // people (where they start in the first shot that has them)
-  castKeys().forEach(k => { const s = sh.find(x => k === 'A' || (x[k] && x[k].on)); if (!s) return; const p = s[k], f = p.face * DEG;
-    ctx.fillStyle = CAST_COL[k]; ctx.beginPath(); ctx.arc(X(p.x), Y(p.z), 7, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = CAST_COL[k]; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(p.x), Y(p.z)); ctx.lineTo(X(p.x + Math.sin(f) * 0.7), Y(p.z + Math.cos(f) * 0.7)); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.font = '700 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(k, X(p.x), Y(p.z) + 0.5); ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#222'; ctx.textAlign = 'left'; ctx.fillText(castName(k) !== k ? castName(k) : '', X(p.x) + 9, Y(p.z) - 8); });
-  sh.forEach(s => { const col = SETUP_COL[of[s.id] % SETUP_COL.length]; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(s.cam.x), Y(s.cam.z), 9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(rank(s.id), X(s.cam.x), Y(s.cam.z) + 0.5); ctx.textBaseline = 'alphabetic'; });
-  // scale bar (1 m and 5 m) and north
-  const by = H - 16, bx = 20; ctx.fillStyle = '#222'; ctx.fillRect(bx, by, k, 4); ctx.fillRect(bx, by - 8, 1.5, 12); ctx.fillRect(bx + k, by - 8, 1.5, 12); ctx.fillRect(bx + 5 * k, by - 8, 1.5, 12);
-  ctx.strokeStyle = '#222'; ctx.lineWidth = 1; ctx.strokeRect(bx, by, 5 * k, 4); ctx.font = '10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('0', bx, by - 10); ctx.fillText('1 m', bx + k, by - 10); ctx.fillText('5 m', bx + 5 * k, by - 10);
-  const n = (state.set.sun.north || 0) * DEG, nx = W - 30, ny = 34; ctx.save(); ctx.translate(nx, ny); ctx.rotate(-n); ctx.fillStyle = '#C2412D'; ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(7, 8); ctx.lineTo(0, 3); ctx.lineTo(-7, 8); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#222'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('N', 0, -20); ctx.restore();
+    ctx.strokeStyle = '#C98A00'; ctx.lineWidth = 1.2; ctx.setLineDash([7, 4]); line([X(A.x - u.x * 4), Y(A.z - u.z * 4)], [X(B.x + u.x * 4), Y(B.z + u.z * 4)]); ctx.setLineDash([]); label(`180° ${ax.a}–${ax.b}`, X(B.x + u.x * 3), Y(B.z + u.z * 3), 4, `600 11px ${N}`, '#8A5F00'); }
+  const col = s => SETUP_COL[of[s.id] % SETUP_COL.length];
+  sh.forEach(s => { const o = optics(s), sb = s[afKey(s)], L = clamp(Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z) * 1.1, 1, 7), p = s.cam.pan * DEG, h = o.hf / 2; // what each camera sees
+    path([[X(s.cam.x), Y(s.cam.z)], [X(s.cam.x + Math.sin(p - h) * L), Y(s.cam.z + Math.cos(p - h) * L)], [X(s.cam.x + Math.sin(p + h) * L), Y(s.cam.z + Math.cos(p + h) * L)]]); ctx.fillStyle = col(s) + '14'; ctx.fill(); ctx.strokeStyle = col(s) + '99'; ctx.lineWidth = 1; ctx.stroke();
+    const e = s.end && s.end.cam; if (e && Math.hypot(e.x - s.cam.x, e.z - s.cam.z) > 0.15) { const a = [X(s.cam.x), Y(s.cam.z)], b = [X(e.x), Y(e.z)], g = Math.atan2(b[1] - a[1], b[0] - a[0]); ctx.strokeStyle = col(s); ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]); line(a, b); ctx.setLineDash([]);
+      path([b, [b[0] - Math.cos(g - 0.45) * 9, b[1] - Math.sin(g - 0.45) * 9], [b[0] - Math.cos(g + 0.45) * 9, b[1] - Math.sin(g + 0.45) * 9]]); ctx.fillStyle = col(s); ctx.fill(); } });
+  const dot2 = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); used.push({ x0: x - r, x1: x + r, y0: y - r, y1: y + r }); };
+  lights.forEach(l => { const x = X(l.x), y = Y(l.z), grip = isGrip(l), bm = grip ? 0 : beamOf(l).beam; if (!grip && bm < 360 && Math.abs(l.tilt || 0) < 80) { const p = (l.pan || 0) * DEG, h = clamp(bm / 2, 8, 40) * DEG, L = Math.max(16, k * 0.8); // sin of the pan runs with +x, cos with +z (up the sheet)
+      path([[x, y], [x + Math.sin(p - h) * L, y - Math.cos(p - h) * L], [x + Math.sin(p + h) * L, y - Math.cos(p + h) * L]]); ctx.fillStyle = '#F2B70555'; ctx.fill(); }
+    dot2(x, y, 4.5); ctx.fillStyle = grip ? '#8A8D92' : '#F2B705'; ctx.fill(); ctx.strokeStyle = grip ? '#4A4C50' : '#7A5B00'; ctx.lineWidth = 1; ctx.stroke(); });
+  const folk = castKeys().map(k => ({ k, p: (sh.find(x => k === 'A' || (x[k] && x[k].on)) || {})[k] })).filter(c => c.p); // where they start in the first shot that has them
+  folk.forEach(({ k: c, p }) => { const f = p.face * DEG, x = X(p.x), y = Y(p.z); ctx.fillStyle = CAST_COL[c]; path([[x + Math.sin(f) * 14, y - Math.cos(f) * 14], [x + Math.sin(f + 1.1) * 8, y - Math.cos(f + 1.1) * 8], [x + Math.sin(f - 1.1) * 8, y - Math.cos(f - 1.1) * 8]]); ctx.fill(); dot2(x, y, 8); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `700 10px ${T}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(c, x, y + 0.5); });
+  sh.forEach(s => { const x = X(s.cam.x), y = Y(s.cam.z); dot2(x, y, 9); ctx.fillStyle = col(s); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = `700 12px ${N}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(rank(s.id), x, y + 0.5); });
+  lights.forEach(l => label(fixName(l.fx).replace(/ \(.*\)/, ''), X(l.x), Y(l.z), 8, `500 10px ${T}`, '#5A4300')); folk.forEach(({ k: c, p }) => { if (castName(c) !== c) label(castName(c), X(p.x), Y(p.z), 12, `600 11px ${T}`, '#222'); });
+  // scale bar and north
+  const m = [5, 2, 1].find(v => v * k < W * 0.3) || 1, by = H - 9, bx = 1; ctx.strokeStyle = ctx.fillStyle = '#222'; ctx.lineWidth = 1; line([bx, by], [bx + m * k, by]); [0, 1, m].forEach(v => { line([bx + v * k, by - 5], [bx + v * k, by]); text(v + (v ? ' m' : ''), bx + v * k + (v ? 0 : 1), by - 11, `500 10px ${N}`, '#222', v ? 'center' : 'left'); });
+  ctx.save(); ctx.translate(W - 16, 26); ctx.rotate(-(state.set.sun.north || 0) * DEG); path([[0, -13], [6, 7], [0, 3], [-6, 7]]); ctx.fillStyle = '#C2412D'; ctx.fill(); text('N', 0, -19, `700 11px ${N}`, '#222', 'center'); ctx.restore();
 }
-function exportSetupMap() {
-  kfReset(); if (play) stopPlay();
-  // drawn at 750 × 450 and doubled, so labels and markers are a readable size on the page
-  const b = mapBounds([...new Map(state.shots.flatMap(s => shotLights(s)).map(l => [l.id, l])).values()]), mh = Math.round(clamp(750 * (b.z1 - b.z0) / (b.x1 - b.x0), 320, 760));
-  const cv = document.createElement('canvas'); cv.width = 1500; cv.height = mh * 2; const mc = cv.getContext('2d'); mc.scale(2, 2); drawSetupMap(mc, 750, mh);
-  const { of } = setupGroups(), rows = state.shots.map((s, i) => ({ s, i })).sort((a, b) => (a.s.order || 0) - (b.s.order || 0));
-  const box = $('#mapPrint');
-  box.innerHTML = `<h1>${esc(state.title || 'PREVIO')} — 카메라 배치도</h1><p class="mp-meta">${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)}</p><img alt="카메라 배치도" src="${cv.toDataURL('image/png')}">
-    <table><thead><tr><th>촬영 순서</th><th>샷</th><th>셋업</th><th>사이즈</th><th>렌즈</th><th>무빙</th><th>액션</th></tr></thead><tbody>${rows.map(({ s, i }, r) => `<tr><td>${r + 1}</td><td>S${String(i + 1).padStart(2, '0')}</td><td>${setupName(of[s.id])}</td><td>${autoSize(s, optics(s)) || '—'}</td><td>${fmt(s.f, s.f < 20 ? 1 : 0)}mm ${stopTxt(s.N)}</td><td>${(MOVES.find(m => m.k === s.move) || MOVES[0]).ko}</td><td>${esc(s.action || '')}</td></tr>`).join('')}</tbody></table>`;
-  document.body.classList.add('print-map'); const done = () => { document.body.classList.remove('print-map'); removeEventListener('afterprint', done); };
-  // back to the app after the print dialog; if a browser never reports it, the next touch brings the app back
-  addEventListener('afterprint', done); setTimeout(() => { window.print(); addEventListener('pointerdown', done, { once: true }); }, 200);
-}
+const mapLights = () => [...new Map(state.shots.flatMap(s => shotLights(s)).map(l => [l.id, l])).values()];
+async function exportSetupMap() { kfReset(); if (play) stopPlay(); await draftReady();
+  // drawn at the size it has on the page (273 mm wide, up to 118 mm high), three dots to a pixel
+  const W = 1032, L = mapLights(), b = mapBounds(L), H = Math.round(clamp((W - 24) * (b.z1 - b.z0) / (b.x1 - b.x0) + 40, 260, 446)), cv = document.createElement('canvas'); cv.width = W * 3; cv.height = H * 3; const mc = cv.getContext('2d'); mc.scale(3, 3); drawSetupMap(mc, W, H);
+  const { of } = setupGroups(), rows = state.shots.map((s, i) => ({ s, i })).sort((a, b) => (a.s.order || 0) - (b.s.order || 0)), n = new Map(); L.forEach(l => { const t = fixName(l.fx); n.set(t, (n.get(t) || 0) + 1); });
+  $('#mapPrint').innerHTML = `${docHead('카메라 배치도')}<img alt="카메라 배치도" src="${cv.toDataURL('image/png')}">
+    <table><thead><tr><th>촬영 순서</th><th>샷</th><th>셋업</th><th>사이즈</th><th>렌즈</th><th>높이</th><th>무빙</th><th>액션</th></tr></thead><tbody>${rows.map(({ s, i }, r) => `<tr><td><span style="color:${SETUP_COL[of[s.id] % SETUP_COL.length]}">●</span> ${r + 1}</td><td>S${String(i + 1).padStart(2, '0')}</td><td>${setupName(of[s.id])}</td><td>${autoSize(s, optics(s)) || '—'}</td><td>${fmt(s.f, s.f < 20 ? 1 : 0)}mm ${stopTxt(s.N)}</td><td>${fmt(s.cam.y, 2)}m</td><td>${esc(moveName(s))}</td><td>${esc(s.action || '')}</td></tr>`).join('')}</tbody></table>
+    ${n.size ? `<p class="mlights"><b>조명 · 그립</b>${[...n].map(([t, c]) => `${esc(t)}${c > 1 ? ` ×${c}` : ''}`).join(' · ')}</p>` : ''}`;
+  printDoc('print-map'); }
 
 function syncTech() { const t = $('#techTbl'); if (t) t.innerHTML = canon(() => techTable(cur())); }
-function exportTech() { kfReset(); if (play) stopPlay();
-  $('#techPrint').innerHTML = `<h1>${esc(state.title || 'PREVIO')} — 테크비즈 시트</h1><p class="mp-meta">${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)} · 거리와 높이는 미터, 높이는 바닥에서 렌즈 중심까지</p>`
-    + state.shots.map((s, i) => { const o = optics(s); return `<section><h2>S${String(i + 1).padStart(2, '0')} · ${autoSize(s, o) || '—'} · ${moveName(s)}${s.action ? ` — ${esc(s.action)}` : ''}</h2><table>${techTable(s)}</table></section>`; }).join('');
-  document.body.classList.add('print-tech'); const done = () => { document.body.classList.remove('print-tech'); removeEventListener('afterprint', done); };
-  addEventListener('afterprint', done); setTimeout(() => { window.print(); addEventListener('pointerdown', done, { once: true }); }, 200); }
+async function exportTech() { kfReset(); if (play) stopPlay(); await draftReady();
+  $('#techPrint').innerHTML = docHead('테크비즈 시트', '<br>거리와 높이는 미터, 높이는 바닥에서 렌즈 중심까지') + state.shots.map((s, i) => `<section><h2><b>S${String(i + 1).padStart(2, '0')}</b>${autoSize(s, optics(s)) || '-'} · ${moveName(s)}${s.action ? ` · ${esc(s.action)}` : ''}</h2><img alt="" src="${paperPic(s, 420, 2)}"><table>${techTable(s)}</table></section>`).join('');
+  printDoc('print-tech'); }
 $('#techPrintBtn').onclick = exportTech; $('#techMenuBtn').onclick = () => { xMenu(false); exportTech(); };
 /* ---------- shot placement ---------- */
 // placed the way a DP would describe it (size, height angle, bearing, full-frame focal length), then converted to this sensor so the framing matches
@@ -5145,16 +5567,16 @@ function fillCamSel(b) { const S = SENSOR(), sel = $('#sensorSel'), mine = SENSO
 $('#camBrand').addEventListener('change', e => { camBrowse = e.target.value; syncSensorSel(); });
 // changing the camera keeps each shot's focal length (the view gets wider or tighter); the toast offers to convert for the same view instead
 $('#sensorSel').addEventListener('change', e => { const nx = SENSORS.find(x => x.id === e.target.value); if (!nx) return;
-  camBrowse = null; const oldIw = imageArea().iw, before = state.shots.map(sh => sh.f); state.sensor = { ...nx };
+  camBrowse = null; const oldIw = imageArea().iw, before = state.shots.map(lensesOf); state.sensor = { ...nx };
   state.shots.forEach(sh => { sh.iso = isoNear(sh.iso || 800); });
-  state.shots.forEach(sh => { sh.f = roundF(kitF(sh.f)); sh.N = Math.max(sh.N, maxT(KIT(), sh.f)); }); buildTicks(); vsz = null; changed(true, true);
+  fitLenses(before, 1); buildTicks(); vsz = null; changed(true, true);
   toast(`카메라: ${nx.name} · ${nx.mode}`, { label: '같은 화각으로 환산', ms: 6000, action: () => { const k = imageArea().iw / oldIw;
-    state.shots.forEach((sh, i) => { sh.f = roundF(kitF(before[i] * k)); sh.N = Math.max(sh.N, maxT(KIT(), sh.f)); }); buildTicks(); changed(true, true); } }); });
+    fitLenses(before, k); buildTicks(); changed(true, true); } }); });
 function syncSensorSel() { const S = SENSOR(), sel = $('#sensorSel'), bs = $('#camBrand'); if (camSid !== S.id) { camSid = S.id; camBrowse = null; } const b = camBrowse || camBrandOf(S);
   if (document.activeElement !== bs && bs.value !== b) bs.value = b;
   if (sel.dataset.b !== b + '|' + S.id) fillCamSel(b);
   if (document.activeElement !== sel) sel.value = sel.querySelector(`option[value="${CSS.escape(S.id)}"]`) ? S.id : '';
-  syncPicks(); $('#sensorSum').textContent = `센서 ${fmt(S.w, 2)}×${fmt(S.h, 2)}mm · 크롭 ${fmt(FF_DIAG / Math.hypot(S.w, S.h), 2)}x · ${S.mode}${S.approx ? ' · 이 모드의 실제 영역이 공개되지 않아 형식 크기로 근사' : ''}`; }
+  syncPicks(); $('#sensorSum').textContent = `센서 ${fmt(S.w, 2)}×${fmt(S.h, 2)}mm · 크롭 ${fmt(FF_DIAG / Math.hypot(S.w, S.h), 2)}x${S.approx ? ' · 이 모드의 실제 영역이 공개되지 않아 형식 크기로 근사' : ''}`; }
 // the camera and lens picker (C5): a search box, brand chips (전체 · this one · the three biggest · +N) and the models of the brand.
 // Picking one sets the hidden selects and fires their change, as the old lists did.
 const PK_OTHER = /^(기타|일반|일반 규격)$/;
@@ -5217,7 +5639,7 @@ function picker(btn, panel, o) { let brand = null, q = '', show = 80;
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { if (!panel.isConnected || (o.embed && (!q || panel.closest('[hidden]')))) return; e.stopImmediatePropagation(); if (q) clearQ(); else { close(); btn.focus(); } } }, true); // Esc empties, then closes, before the drawer
   return { close, open, redraw: () => { if (!panel.hidden) { drawChips(); draw(true); } } }; }
 // what a camera is, facts only: from its entry (sensor area of the mode, line), the maker's resolution and ISO tables where entered
-function camInfo(x) { const fs = [], res = SENSOR_RES[x.id], iso = CAMERA_ISO[x.id] || CAMERA_ISO[x.iso];
+function camInfo(x) { const fs = [], res = SENSOR_RES[x.id], iso = CAMERA_ISO[x.iso];
   fs.push(`센서 영역 ${fmt(x.w, 2)}×${fmt(x.h, 2)}mm${x.approx ? ' (이 모드의 실제 영역이 공개되지 않아 형식 크기로 근사)' : ''}`);
   fs.push(`풀프레임 대비 크롭 ${fmt(FF_DIAG / Math.hypot(x.w, x.h), 2)}x · 센서 비율 ${fmt(x.w / x.h, 2)}:1`);
   fs.push(`모드: ${x.mode}`);
@@ -5255,18 +5677,19 @@ const camText = x => [x.name, `${camBrandOf(x)} · ${x.mode}`], lensText = k => 
 function syncPicks() { const S = SENSOR(), k = KIT();
   $('#camPick b').textContent = S.name; $('#camPick small').textContent = `${camBrandOf(S)} · ${S.mode}`;
   $('#lensPick b').textContent = k.name; $('#lensPick small').textContent = k.id === 'free' ? '키트 없이 초점거리를 자유롭게' : [lensBrandOf(k), k.type === 'zoom' ? `${k.range[0]}-${k.range[1]}mm 줌` : (k.f.length > 1 ? `${k.f[0]}–${k.f[k.f.length - 1]}mm · ${k.f.length}개` : `${k.f[0]}mm`), k.sq ? `아나모픽 ${k.sq}x` : ''].filter(Boolean).join(' · '); }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && pane) openPane(null); });
 
 /* ---------- glue ---------- */
 // a toast with an action stays 8 s, and holds while the pointer is on it or the keyboard is in it (so its button can be reached)
 let tt, tEnd = 0, tLeft = 0, tHold = false; function toast(m, o = {}) { const t = $('#toast'); t.textContent = m; t.classList.toggle('act', !!o.action);
   if (o.action) { const b = document.createElement('button'); b.type = 'button'; b.textContent = o.label || '되돌리기'; if (o.name) b.setAttribute('aria-label', o.name); b.onclick = () => { t.classList.remove('on'); o.action(); }; t.appendChild(b); }
   toastPlace(t); t.classList.add('on'); clearTimeout(tt); const ms = o.ms || (o.action ? 8000 : 2400); tEnd = Date.now() + ms; tLeft = 0; if (!(o.action && tHold)) tt = setTimeout(toastClear, ms); else tLeft = ms; }
-// on a phone with the settings sheet up, the toast sits 8 px above the sheet (above the rail when the sheet fills the screen),
-// next to the control that made it, instead of at the top where the thumb cannot reach its button
-function toastPlace(t) { const d = $('#drawer'), app = $('.app'), on = app && app.classList.contains('docked') && matchMedia('(any-pointer:coarse)').matches && d && !d.hidden && d.getBoundingClientRect().height > 0;
-  t.classList.toggle('insheet', !!on); if (!on) return; let top = d.getBoundingClientRect().top; const rail = $('.rail');
-  if (top < 120 && rail) { const r = rail.getBoundingClientRect(); if (r.height) top = r.top; } t.style.setProperty('--toast-b', Math.max(8, innerHeight - top + 8) + 'px'); }
+// on a phone the toast stands low, near the thumb: 8 px above the open sheet (above the rail when the sheet fills the screen), above the move
+// pad in the monitor, else above the row of shots
+function toastPlace(t) { const d = $('#drawer'), app = $('.app'), at = q => { const e = $(q), r = e && e.offsetParent && e.getBoundingClientRect(); return r && r.height ? r.top : 0; };
+  const on = app && app.classList.contains('docked') && d && !d.hidden && d.getBoundingClientRect().height > 0; let top = 0;
+  if (on) { top = d.getBoundingClientRect().top; if (top < 120) top = at('.rail') || top; } else if (phone.matches && view === 'board' && $('#startScreen').hidden) top = at('.rail'); else if (phone.matches && view === 'edit' && $('#startScreen').hidden) top = Math.min(...[mode === 'mon' && at('#movePad'), at('#placeBar'), at('#objBar'), at('#craneBar'), at('.shots') || at('.rail')].filter(Boolean)); if (!isFinite(top)) top = 0;
+  t.classList.toggle('insheet', !!top); if (top) t.style.setProperty('--toast-b', Math.max(8, innerHeight - top + 8) + 'px'); }
+{ const ro = new ResizeObserver(() => { const t = $('#toast'); if (t.classList.contains('on')) toastPlace(t); }); ['#objBar', '#placeBar', '#drawer', '#movePad', '.shots'].forEach(q => ro.observe($(q))); } // a bar that is drawn after the message lifts it
 { const t = $('#toast'), hold = () => { if (!t.classList.contains('act') || !t.classList.contains('on') || tLeft) return; tHold = true; clearTimeout(tt); tLeft = Math.max(1200, tEnd - Date.now()); },
     go = () => { tHold = t.matches(':hover') || t.contains(document.activeElement); if (tHold || !tLeft) return; tt = setTimeout(toastClear, tLeft); tEnd = Date.now() + tLeft; tLeft = 0; };
   t.addEventListener('mouseenter', hold); t.addEventListener('focusin', hold); t.addEventListener('mouseleave', () => setTimeout(go)); t.addEventListener('focusout', () => setTimeout(go)); }
@@ -5275,20 +5698,27 @@ function toastClear() { const t = $('#toast'); clearTimeout(tt); tLeft = 0; tHol
 // the corner monitor is lit (slower), so while dragging it redraws at most every 120 ms
 let pipT = 0, pipTimer = 0;
 function pipSoon() { clearTimeout(pipTimer); const now = performance.now(); if (now - pipT > 120) { pipT = now; drawPip(); } else pipTimer = setTimeout(() => { pipT = performance.now(); drawPip(); }, 120); }
-function renderAll() { boardGen++; syncTlHead(); if (refURL) refPlace(); if (kf === 'end' && kfId !== cur().id) kfReset(); syncKfBar(); syncPanels(); syncHud(); syncBars(); if (view === 'edit') { flushWorld(); drawPassive(true); drawMonitor(); pipSoon(); } }
+let panAt = 0;
+function renderAll() { boardGen++; syncTlHead(); if (refURL) refPlace(); if (kf === 'end' && kfId !== cur().id) kfReset(); endsSeen(); syncKfBar();
+  // while a key or the round pad is held the picture comes first: the panels follow eight times a second, and once more at the end
+  if (!mvRaf || performance.now() - panAt > 120) { panAt = performance.now(); syncPanels(); syncHud(); }
+  syncBars(); if (view === 'edit') { flushWorld(); drawPassive(true); drawMonitor(); pipSoon(); if (thumbDue.size && !stripT) thumbStep(); } }
 
+// another sheet or tab starts at its top (the computer's inspector scrolls by its own rules)
+function sheetTop() { const db = $('#drawer .db'); if (db && !inspX) db.scrollTop = 0; }
 function paneTab(p, t) { pickSheet(false);
   const sec = document.querySelector(`.pane[data-pane="${p}"]`); if (!sec || !sec.querySelector('.ptabs')) return;
   const ok = b => b && !(b.hasAttribute('data-pro') && !isPro()), first = [...sec.querySelectorAll('.ptabs button')].find(ok);
   t = t || paneTabSel[p]; if (!ok(sec.querySelector(`.ptabs button[data-tab="${secOf(p, t)}"]`))) t = first.dataset.tab;
   if (p === 'cam') { if (t === 'shoot') t = camPartOf(camCv); if (CAM_PART[t]) { if (!isPro() && t !== 'fmt') t = 'lens'; if (camPartOf(camCv) !== t) camCv = CAM_PART[t]; camPart(); } }
-  const box = secOf(p, t); paneTabSel[p] = t; // a pro-only tab never stays open in 간편 모드
+  const box = secOf(p, t), was = paneTabSel[p]; paneTabSel[p] = t; // a pro-only tab never stays open in 간편 모드
   sec.querySelectorAll('.ptabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === box));
   sec.querySelectorAll('.ptab').forEach(x => x.hidden = x.dataset.tab !== box);
-  if (inspReady && pane) inspShow(p, t);
+  if (inspReady) { if (pane) inspShow(p, t); if (pane === p && was !== t) sheetTop(); buildCheck(); marksCheck(); }
 }
 // 촬영: which value has the control (간편 shows the lens and the picture shape together, with no board)
 function camPart() { const pro = isPro(), part = camPartOf(camCv); if (camCv !== 'fmt') camCvLast = camCv;
+  { const row = $('#keepRow'), at = pro ? document.querySelector('.csub[data-tab="lens"] details.fold') : $('#keepSlot'); if (row.parentElement !== at) pro ? at.querySelector('summary').after(row) : at.append(row); } // 간편 keeps this row in the open, at the end
   document.querySelectorAll('.csub').forEach(x => x.hidden = pro ? x.dataset.tab !== part : !['lens', 'fmt'].includes(x.dataset.tab));
   document.querySelectorAll('.csub [data-v]').forEach(x => x.hidden = part === 'expo' && !x.dataset.v.split(' ').includes(camCv));
   $('#camVals').hidden = part === 'fmt'; document.querySelectorAll('#camVals [data-cv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cv === camCv));
@@ -5301,15 +5731,14 @@ function syncCamVals() { const s = cur(), set = (k, t) => { const b = $(`#camVal
   set('sh', `1/${shutterSpeed(s.shutter ?? 180)}`); set('iso', String(s.iso ?? 800)); set('nd', s.nd ? (s.nd * 0.3).toFixed(1) : '없음'); set('wb', `${s.wb || 5600}K`);
   $('#camVals [data-cv="iso"] small').textContent = $('#isoLab').textContent;
   const t = [SENSOR().name.replace(/\s*\(.*\)$/, ''), KIT().id === 'free' ? '자유 렌즈' : KIT().name, state.aspect, `${fpsNow()}fps`].join(' · '), l = $('#camSetup span'); if (l.textContent !== t) l.textContent = t; }
-document.querySelectorAll('.ptabs').forEach(tb => tb.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const p = tb.closest('.pane').dataset.pane; paneTab(p, b.dataset.tab);
-  if (p === 'cam' && mode !== 'mon') renderWorld(); })); // the focus planes in 3D show with the focus tab
+document.querySelectorAll('.ptabs').forEach(tb => tb.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; paneTab(tb.closest('.pane').dataset.pane, b.dataset.tab); }));
 document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane));
 let pane = null;
 // ---- the computer's inspector: views made of the existing panel sections (nothing moves in the page; only what shows changes)
 const deskQ = matchMedia('(min-width: 1000px) and (min-height: 560px)'), inspOn = () => deskQ.matches && !phone.matches;
 let inspFocus = null, inspFocusSel = false, inspCol = new Set(); try { inspCol = new Set(JSON.parse(localStorage.getItem('previo.inspcol') || '[]')); } catch (e) {}
 // sections open and close one by one; opening one leaves the others as they are. Each view remembers what is open.
-let inspOpenK = { cam: ['cam:dist', 'cam:shoot'], light: ['light:placed', 'light:add'], set: ['set:room'], person: ['person:cast'], shot: ['shot:move'] }; try { inspOpenK = { ...inspOpenK, ...JSON.parse(localStorage.getItem('previo.inspopen3') || '{}') }; } catch (e) {}
+let inspOpenK = { cam: ['cam:dist', 'cam:shoot'], light: ['light:placed', 'light:add'], set: ['set:room'], person: ['person:cast', 'person:pose'], shot: ['shot:move'] }; try { inspOpenK = { ...inspOpenK, ...JSON.parse(localStorage.getItem('previo.inspopen3') || '{}') }; } catch (e) {}
 inspOpenK.cam = [...new Set(openList(inspOpenK.cam).map(k => 'cam:' + secOf('cam', k.slice(4))))]; // remembered before 렌즈 · 초점 · 노출 · 카메라 became one
 // a folding header at the top of every section (and of the rig panel, which has no tabs)
 document.querySelectorAll('.pane[data-pane]').forEach(sec => { const p = sec.dataset.pane, tabs = [...sec.querySelectorAll('.ptabs button[data-tab]')];
@@ -5317,7 +5746,12 @@ document.querySelectorAll('.pane[data-pane]').forEach(sec => { const p = sec.dat
   if (!tabs.length) mk(p + ':*', p === 'rig' ? '장비' : PANES[p], sec);
   tabs.forEach(b => { const el = sec.querySelector(`.ptab[data-tab="${b.dataset.tab}"]`); if (el) mk(`${p}:${b.dataset.tab}`, cmdLabel(b), el); }); });
 // scroll the inspector itself (scrollIntoView would also move the page, which must never scroll)
-function inspScrollTo(h) { const db = $('#drawer .db'); if (!db || !h) return; db.scrollTop += h.getBoundingClientRect().top - db.getBoundingClientRect().top; if (scrollX || scrollY) scrollTo(0, 0); }
+// the section just opened goes to the top and stays there while the parts above it are still being drawn, until the person takes over
+var inspHold = null;
+function inspScrollTo(h) { const db = $('#drawer .db'), host = h && h.parentElement; if (!db || !host) return; if (inspHold) inspHold();
+  const go = () => { db.scrollTop += host.getBoundingClientRect().top - db.getBoundingClientRect().top; }; go(); if (scrollX || scrollY) scrollTo(0, 0); // the section itself is measured: its head sticks
+  const mine = ['wheel', 'pointerdown', 'keydown'], ro = new ResizeObserver(go), off = () => { ro.disconnect(); clearTimeout(t); db.style.overflowAnchor = ''; mine.forEach(k => db.removeEventListener(k, off, true)); inspHold = null; }, t = setTimeout(off, 1800);
+  document.querySelectorAll('#drawer .psh').forEach(x => ro.observe(x.parentElement)); mine.forEach(k => db.addEventListener(k, off, { capture: true, passive: true })); db.style.overflowAnchor = 'none'; inspHold = off; }
 function inspSecShown(p, t) { const box = secOf(p, t); if (box !== t && camPartOf(camCv) !== t) return false;
   const h = document.querySelector(`.psh[data-sec="${p}:${box}"]`), host = h && h.parentElement; return !!host && host.classList.contains('insp-on') && !host.classList.contains('pcollapsed') && host.getBoundingClientRect().height > 0; }
 function inspFold(key, open, keep = true) { const h = document.querySelector(`.psh[data-sec="${key}"]`); if (!h) return; const host = h.parentElement, c = open === undefined ? !host.classList.contains('pcollapsed') : !open;
@@ -5334,7 +5768,6 @@ function inspRender() { const on = inspOn(); $('#app').classList.toggle('inspx',
   const vk = v + ':' + (inspFocus || ''); if (vk !== inspWas) { inspWas = vk; const db = $('#drawer .db'); if (db) db.scrollTop = 0; }
   // the list's order, across panels: panels flatten (display: contents) and each section takes its place in the list
   list.forEach((key, i) => { const h = document.querySelector(`.psh[data-sec="${key}"]`); if (!h) return; const host = h.parentElement; if (host.classList.contains('pane')) [...host.children].forEach(c => c.style.order = i * 2 + 1); else host.style.order = i * 2 + 1; });
-  const sp = $('#shotPickS'); if (sp) { const li = list.indexOf('cam:shoot'); sp.classList.toggle('insp-hide', li < 0); sp.style.order = li * 2; } // the shot picker belongs to the shot, just before 촬영
   // the open section: the focused one alone, or the view's remembered one (the first section when that one is not in this view)
   const ok = list.filter(k => { const h = document.querySelector(`.psh[data-sec="${k}"]`); return h && h.parentElement.classList.contains('insp-on'); });
   const want = openList(inspOpenK[v]); if (!inspFocus && want.length && !want.some(k => ok.includes(k))) inspOpenK[v] = ok.slice(0, 1);
@@ -5353,7 +5786,7 @@ function inspSelect() { if (!inspOn()) return; const k = selObj ? (selObj.kind =
 $('#inspTabs').addEventListener('click', e => { const b = e.target.closest('[data-insp]'); if (!b) return; inspFocus = null; inspFocusSel = false; openPane(b.dataset.insp === 'scene' ? 'set' : 'cam'); inspRender(); requestAnimationFrame(() => { const db = $('#drawer .db'); if (db) db.scrollTop = 0; }); }); // a tab starts at its top
 $('#drawer').addEventListener('click', e => { const h = e.target.closest('.psh'); if (!h) return; const key = h.dataset.sec, wasOpen = h.getAttribute('aria-expanded') === 'true';
   if (inspFocus) inspFold(key); else { inspOpenSet(inspBase(), key, !wasOpen); inspRender(); if (!wasOpen) requestAnimationFrame(() => inspScrollTo(h)); }
-  const [p, t] = key.split(':'); if (t !== '*') paneTabSel[p] = t === 'shoot' ? camPartOf(camCv) : t; if (t === 'shoot') renderWorld(); });
+  const [p, t] = key.split(':'); if (t !== '*') paneTabSel[p] = t === 'shoot' ? camPartOf(camCv) : t; buildCheck(); marksCheck(); });
 deskQ.addEventListener('change', () => inspRender());
 var inspReady = true; // var: paneTab runs at start-up, before this block
 // installed on a phone: keep it upright (browsers that cannot lock just show the turn-back wall)
@@ -5367,39 +5800,47 @@ function sheetStage(st) { const app = $('#app'); if (!st) return app.dataset.she
   g.addEventListener('pointerup', e => { if (!d) return; const moved = d.moved; d = null;
     if (!moved) { const ss = sheetSteps(); return sheetStage(ss[(ss.indexOf(sheetStage()) + 1) % ss.length]); }
     const a = $('#app').getBoundingClientRect(), size = $('#rail').getBoundingClientRect().top - e.clientY, total = a.height;
-    const want = phone.matches ? [Math.min(200, total * 0.3), total * 0.5] : [total * 0.34, total * 0.55, total * 0.92]; let bi = 0; want.forEach((w, i) => { if (Math.abs(w - size) < Math.abs(want[bi] - size)) bi = i; }); sheetStage(SHEET_STEPS[bi]); });
+    const want = phone.matches ? [Math.min(parseFloat(getComputedStyle($('#app')).getPropertyValue('--sheet-h')) || 284, total * 0.38), total * 0.58] : [total * 0.34, total * 0.55, total * 0.92]; let bi = 0; want.forEach((w, i) => { if (Math.abs(w - size) < Math.abs(want[bi] - size)) bi = i; }); sheetStage(SHEET_STEPS[bi]); });
   g.addEventListener('pointercancel', () => { d = null; });
   // a tap that moves the sheet must not also click whatever slides under the finger
   g.addEventListener('touchend', e => e.preventDefault(), { passive: false });
   g.addEventListener('click', e => { if (e.detail === 0) { const ss = sheetSteps(); sheetStage(ss[(ss.indexOf(sheetStage()) + 1) % ss.length]); } }); } // Enter / Space
 function placeDrawer() { $('#drawer').style.bottom = ''; $('#app').classList.toggle('docked', !!pane && phone.matches); }
 function openPane(p) { pickSheet(false); if (p === 'rig') { openPane('cam'); paneTab('cam', 'rig'); return; } // 장비 is a tab of the camera now (old callers and the R key still ask for it by name)
-  const mini = false; if (p === 'person' && selObj && selObj.kind === 'subj') poseK = castK = selObj.k; if (p === 'person') poseSig = ''; if (p && !pane && small()) { let st = 'peek'; if (!phone.matches) try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && phone.matches); $('#app').classList.toggle('paneon', !!p && !mini); 
-  document.querySelectorAll('.pane').forEach(x => x.hidden = x.dataset.pane !== p);
+  const mini = false; if (p === 'person' && selObj && selObj.kind === 'subj') poseK = castK = selObj.k; if (p === 'person') poseSig = ''; if (p && !pane && small()) { let st = 'peek'; if (!phone.matches) try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } const was = pane; pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && phone.matches); $('#app').classList.toggle('paneon', !!p && !mini); 
+  document.querySelectorAll('.pane').forEach(x => x.hidden = x.dataset.pane !== p); if (p && p !== was) sheetTop();
   if (p === 'person') syncPose();
-  document.querySelectorAll('#rail button').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === p)); $('#topShot').setAttribute('aria-pressed', p === 'shot');
+  document.querySelectorAll('#rail button[data-pane]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === p)); $('#topShot').setAttribute('aria-pressed', p === 'shot');
   if (p) { $('#drawerTitle').textContent = PANES[p]; $('#drawerIcon').innerHTML = $(`#rail button[data-pane="${p}"] svg`).outerHTML; placeDrawer(); }
   // asking for a panel (C / L / T / H, a tab, the palette) beats the picked thing's view; autoInspect re-applies the picked view after this
   if (!p || (inspFocus && !inspFocus.startsWith(p + ':'))) { inspFocus = null; inspFocusSel = false; } inspRender();
   if (p && inspX && !inspFocus) { const first = inspList().find(k => k.startsWith(p + ':')), h = first && document.querySelector(`.psh[data-sec="${first}"]`); if (h) requestAnimationFrame(() => { inspScrollTo(h); }); }
-  try { if (state && state.shots && state.shots.length) syncShotPick(); } catch (e) {}
-  if (mode === 'mon') { vsz = null; drawMonitor(); } else if (state && state.shots && state.shots.length && $('#startScreen').hidden) renderWorld(); }
+  try { if (state && state.shots && state.shots.length) syncShotPick(); } catch (e) {} buildCheck();
+  if (mode === 'mon') { vsz = null; drawMonitor(); w2Soon(); } else if (state && state.shots && state.shots.length && $('#startScreen').hidden) renderWorld(); thumbStep(); }
 $('#rail').addEventListener('click', e => { const b = e.target.closest('button[data-pane]'); if (b) openPane(pane === b.dataset.pane ? null : b.dataset.pane); });
 $('#drawerClose').onclick = () => openPane(null);
 phone.addEventListener('change', () => { if (pane) openPane(pane); placeDrawer(); buildStrip(); }); // crossing the phone width swaps the quick bar and the phone panel
 let raf = 0, cardT = 0;
+var evAim = new Map(), dimmed = false; // how bright each shot's face is meant to be (stops from normal); measured when the shot is first shown, after a dimmer and after an undo
 function changed(commit, all) {
   if (play) stopPlay();
-  if (commit && !isPro() && !play) fitExposure(cur()); // 간편 모드 never asks about exposure: every change is metered for you
+  // 간편 모드 never asks about exposure: every change is metered so that the face stays as bright as it was. Only a light's own dimmer is left alone: turning it down is meant to be seen
+  if (commit && !isPro() && !play) { const s = cur(); if (dimmed) evAim.set(s.id, faceLight(s).ev - darkAim(s)); else fitExposure(s, aimOf(s)); }
+  if (commit) dimmed = false;
+  { const k = kfShot(); for (const s of commit ? state.shots : [cur()]) if (s !== k) endFollow(s); }
   save(); if (commit) histCommit();
   if (all) { buildStrip(); renderAll(); updateBoardIfOpen(); return; }
   cancelAnimationFrame(raf);
   raf = requestAnimationFrame(() => { renderAll(); clearTimeout(cardT); if (commit) { updateCurrentCard(); updateBoardIfOpen(); } else cardT = setTimeout(updateCurrentCard, 120); });
 }
+// Enter ends drawing and sets down what is in hand. It must not press the button that was clicked last as well (the list would hand out another one); a button reached by the keys keeps its own Enter
+let tabbed = false; // the focus was last moved with Tab, not with the pointer (:focus-visible cannot tell: any key turns it on)
+document.addEventListener('pointerdown', () => { tabbed = false; }, true); document.addEventListener('keydown', e => { if (e.key === 'Tab') tabbed = true; }, true);
+const keyOn = (e, q) => tabbed && e.target instanceof Element && !!e.target.closest(q);
 document.addEventListener('keydown', e => {
   const inField = e.target instanceof Element && !!e.target.closest('input,textarea,select');
-  if (build.on && !inField) { if (e.key === 'Escape') { if (build.pts.length) { build.pts = []; syncBuild(); renderWorld(); } else buildToggle(false); return; } if (e.key === 'Enter') { buildToggle(false); return; } }
-  if (placing && !inField) { if (e.key === 'Escape') { cancelPlace(); return; } if (e.key === 'r' || e.key === 'R') { rotPlace(e.shiftKey ? -90 : 90); return; } if (e.key === 'Enter') { confirmPlace(); return; } }
+  if ((build.on || build.tool === 'open') && !placing && !inField) { if (e.key === 'Escape') { if (build.pts.length) { build.pts = []; build.typed = ''; syncBuild(); renderWorld(); } else buildToggle(false); return; } if (e.key === 'Enter' && !keyOn(e, 'button,summary,a')) { e.preventDefault(); buildToggle(false); return; } }
+  if (placing && !inField) { if (e.key === 'Escape') { cancelPlace(); return; } if (e.key === 'r' || e.key === 'R') { rotPlace(e.shiftKey ? -90 : 90); return; } if (e.key === 'Enter' && !keyOn(e, '#placeBar')) { e.preventDefault(); confirmPlace(); return; } }
   if ((e.metaKey || e.ctrlKey) && !inField && $('#startScreen').hidden) {
     if (e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; } if (e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; } }
   if (e.key === 'Escape' && pane) { openPane(null); return; }
@@ -5412,11 +5853,11 @@ new MutationObserver(reTheme).observe(document.documentElement, { attributes: tr
    or panel tab runs; nothing here is a new action. Groups fold, the palette narrows to icons, favourites are kept on the device. ---------- */
 // the inspector names what it shows: the camera when nothing is picked, else the picked light, person or object
 function inspTargetName() { try {
-  if (!selObj) return '카메라';
+  if (!selObj) return placing ? handName() : '카메라';
   if (selObj.id === 'SUN') return '햇빛';
   const o = findObj(selObj.id); if (!o) return '카메라';
   if (selObj.kind === 'subj') return '인물 ' + castLabel(selObj.k);
-  if (selObj.kind === 'prop') return (PROPS[o.type] && PROPS[o.type].name) || '가구';
+  if (selObj.kind === 'prop') return chosen().length > 1 ? `소품 ${chosen().length}개` : (PROPS[o.type] && PROPS[o.type].name) || '소품';
   if (selObj.kind === 'light') return lightLabel(o);
   return '고른 것'; } catch (e) { return '카메라'; } }
 function syncInspTarget() { const el = $('#inspTarget'), t = inspX && pane ? inspTitle() : inspTargetName(); if (inspX && pane && $('#drawerTitle').textContent !== t) $('#drawerTitle').textContent = t; if (el && el.textContent !== t) el.textContent = t; }
@@ -5436,23 +5877,24 @@ function palTools() {
     { id: 'aimA', group: 'camera', name: 'A 바라보기', short: 'A 보기', key: 'U', icon: svgOf('#aimA'), run: press('#aimA') },
     { id: 'aimB', group: 'camera', name: 'B 바라보기', short: 'B 보기', icon: svgOf('#aimB'), run: press('#aimB'), on: () => !!(cur().B && cur().B.on), why: '인물 B가 이 샷에 나올 때 쓸 수 있어요' },
     { id: 'fit', group: 'camera', name: '맞춤', key: '0', icon: svgOf('#fitBtn'), run: press('#fitBtn'), on: () => mode !== 'mon', why: '모니터 화면에서는 쓸 수 없어요' },
-    { id: 'wider', group: 'camera', name: '렌즈 더 넓게', short: '렌즈 넓게', key: 'Z', icon: ic('<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>'), run: () => lensStep(-1) },
-    { id: 'narrower', group: 'camera', name: '렌즈 더 좁게', short: '렌즈 좁게', key: 'X', icon: ic('<path d="M4 12h16M8 8l4 4-4 4M16 8l-4 4 4 4"/>'), run: () => lensStep(1) },
+    { id: 'wider', pro: true, group: 'camera', name: '렌즈 더 넓게', short: '렌즈 넓게', key: 'Z', icon: ic('<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>'), run: () => lensStep(-1) },
+    { id: 'narrower', pro: true, group: 'camera', name: '렌즈 더 좁게', short: '렌즈 좁게', key: 'X', icon: ic('<path d="M4 12h16M8 8l4 4-4 4M16 8l-4 4 4 4"/>'), run: () => lensStep(1) },
     { id: 'cast', group: 'add', name: '인물', key: 'Y', icon: ic('<circle cx="12" cy="7" r="3"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>'), run: panel('person', 'cast') },
     { id: 'lightAdd', group: 'add', name: '조명 추가', key: 'L', icon: svgOf('#rail [data-pane="light"]'), run: panel('light', 'add') },
-    { id: 'propAdd', group: 'add', name: '가구 추가', icon: svgOf('#rail [data-pane="set"]'), run: panel('set', 'add') },
+    { id: 'propAdd', group: 'add', name: '소품 추가', icon: svgOf('#rail [data-pane="set"]'), run: panel('set', 'add') },
+    { id: 'together', group: 'object', name: '함께 고르기', short: '함께', key: 'Shift+클릭', icon: svgOf('#oMore'), run: press('#oMore'), on: () => objSel() && !$('#oMore').hidden, why: '소품을 먼저 고르세요', active: () => many.on },
     { id: 'dup', group: 'object', name: '복제', icon: svgOf('#oDup'), run: press('#oDup'), on: () => objSel() && !$('#oDup').hidden, why: '물체를 먼저 고르세요' },
     { id: 'del', group: 'object', name: '삭제', key: 'Delete', icon: svgOf('#oDel'), run: press('#oDel'), on: () => objSel() && !$('#oDel').hidden, why: '물체를 먼저 고르세요' },
     { id: 'edit', group: 'object', name: '편집', icon: svgOf('#oEdit'), run: press('#oEdit'), on: () => objSel() && !$('#oEdit').hidden, why: '물체를 먼저 고르세요' },
-    { id: 'build', group: 'measure', name: '짓기 (벽 · 바닥 · 블록)', short: '짓기', icon: svgOf('#buildBtn'), run: press('#buildBtn'), on: () => mode !== 'mon', why: '모니터 화면에서는 쓸 수 없어요', active: () => build.on },
+    { id: 'build', group: 'measure', name: '짓기 (벽 · 문 · 바닥 · 블록)', short: '짓기', icon: svgOf('#buildBtn'), run: press('#buildBtn'), active: () => build.on },
     { id: 'tape', group: 'measure', name: '줄자 (탑 화면)', short: '줄자', icon: svgOf('#tapeBtn'), run: press('#tapeBtn'), on: () => mode === 'top', why: '탑 화면에서 쓸 수 있어요', active: () => !!(tape && tape.on) },
-    { id: 'axis', group: 'measure', name: '가상선', icon: ic('<path d="M3 17L21 7"/><circle cx="8" cy="9" r="2"/><circle cx="16" cy="15" r="2"/>'), run: () => { openPane('shot'); paneTab('shot', 'axis'); }, active: () => pane === 'shot' && (inspOn() ? inspSecShown('shot', 'axis') : paneTabSel.shot === 'axis') },
+    { id: 'axis', group: 'measure', name: '가상선', icon: ic('<path d="M2.5 16h3.4M10.1 16h3.8M18.1 16h3.4M3.5 11.5a8.7 8.7 0 0 1 17 0"/><circle cx="8" cy="16" r="2.1"/><circle cx="16" cy="16" r="2.1"/>'), run: () => { openPane('shot'); paneTab('shot', 'axis'); }, active: () => pane === 'shot' && (inspOn() ? inspSecShown('shot', 'axis') : paneTabSel.shot === 'axis') },
     { id: 'path', group: 'measure', name: '인물 동선', short: '동선', icon: ic('<path d="M4 18c3-6 5 2 8-4s5-4 8-8"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="6" r="1.5"/>'), run: press('#kfAdd') },
   ];
 }
 function toolBtn(t) { return `<button class="ptool" type="button" data-tool="${t.id}" title="${t.name}${t.key ? ` (${t.key})` : ''}" aria-pressed="false"><span class="pic">${t.icon}</span><span class="plabel">${t.short || t.name}</span></button>`; }
 function buildPalette() {
-  const el = $('#palette'); if (!el) return; TOOLS = palTools(); palFavs = palGet('previo.favs', []).filter(id => TOOLS.some(t => t.id === id)); palFolded = palGet('previo.palgroups', ['rotate', 'object']); // the least used groups start folded
+  const el = $('#palette'); if (!el) return; TOOLS = palTools(); palFavs = palGet('previo.favs', []).filter(id => TOOLS.some(t => t.id === id)); palFolded = palGet('previo.palgroups', ['rotate', 'object', ...(isPro() ? [] : ['measure'])]); // the least used groups start folded
   el.innerHTML = ``
     + PAL_GROUPS.map(([g, n]) => { const list = g === 'fav' ? palFavs.map(id => TOOLS.find(t => t.id === id)) : TOOLS.filter(t => t.group === g);
       return `<section class="pgroup" data-group="${g}"${g === 'fav' && !list.length ? ' hidden' : ''}><button class="phead" type="button" aria-expanded="${!palFolded.includes(g)}">${n}</button><div class="plist"${palFolded.includes(g) ? ' hidden' : ''}>${list.map(toolBtn).join('')}</div></section>`; }).join('');
@@ -5483,24 +5925,28 @@ function cmdLabel(b) { const c = b.cloneNode(true); c.querySelectorAll(isPro() ?
   return (c.textContent || b.getAttribute('aria-label') || b.title || '').replace(/\s+/g, ' ').trim(); }
 // usable: not hidden or switched off on the way up to its menu, and not 프로-only in 간편 모드
 function cmdUsable(b, top) { if (!b || b.disabled) return false; for (let e = b; e && e !== top; e = e.parentElement) { if (e.hidden || (e.hasAttribute('data-pro') && !isPro()) || (e.hasAttribute('data-simple') && isPro())) return false; } return true; }
-function cmdItems() { const out = [], add = it => { try { if (!it.on || it.on()) out.push(it); } catch (e) {} }, pro = isPro(), click = q => () => { const b = $(q); if (b) b.click(); };
+// wide: something is typed: the tools of the edit screen are found from the board too, and lead there
+const toEdit = f => () => { if (view !== 'edit') setView('edit'); f(); };
+function cmdItems(wide) { const out = [], add = it => { try { if (!it.on || it.on()) out.push(it); } catch (e) {} }, pro = isPro(), click = q => () => { const b = $(q); if (b) b.click(); };
   // palette tools
-  const edit = view === 'edit', SAME_TAB = { 'light:add': 'lightAdd', 'person:cast': 'cast', 'set:add': 'propAdd' };
-  if (edit) (TOOLS || palTools()).forEach(t => { if (t.pro && !pro) return; add({ id: 'tool:' + t.id, group: 'tool', name: t.name, key: t.key, on: t.on, run: () => { t.run(); syncPalette(); } }); });
+  const edit = wide || view === 'edit', SAME_TAB = { 'light:add': 'lightAdd', 'person:cast': 'cast', 'set:add': 'propAdd' };
+  if (edit) (TOOLS || palTools()).forEach(t => { if (t.pro && !pro) return; add({ id: 'tool:' + t.id, group: 'tool', name: t.name, key: t.key, on: t.on, run: toEdit(() => { t.run(); syncPalette(); }) }); });
   // panel sections
   if (edit) document.querySelectorAll('.pane[data-pane]').forEach(sec => { const pn = sec.dataset.pane, rb = $(`#rail [data-pane="${pn}"]`); if (!PANE_NAME[pn] || (rb && rb.hasAttribute('data-pro') && !pro) || (sec.hasAttribute('data-pro') && !pro)) return;
-    const tabs = [...sec.querySelectorAll('.ptabs button[data-tab]')];
-    if (!tabs.length) add({ id: 'tab:' + pn, group: 'tool', name: PANE_NAME[pn] + ' 패널', words: '패널', run: () => openPane(pn) });
-    tabs.forEach(b => { if (!cmdUsable(b, sec) || SAME_TAB[pn + ':' + b.dataset.tab]) return; add({ id: `tab:${pn}:${b.dataset.tab}`, group: 'tool', name: `${PANE_NAME[pn]} › ${cmdLabel(b)}`, words: PANE_NAME[pn] + ' 패널', run: () => { openPane(pn); paneTab(pn, b.dataset.tab); } }); }); });
+    const tabs = [...sec.querySelectorAll('.ptabs button[data-tab]')], own = (liteOn() && rb && rb.dataset.lite) || PANE_NAME[pn];
+    if (!tabs.length) add({ id: 'tab:' + pn, group: 'tool', name: own + ' 패널', words: PANE_NAME[pn] + ' 패널', run: toEdit(() => openPane(pn)) });
+    tabs.forEach(b => { if (!cmdUsable(b, sec) || SAME_TAB[pn + ':' + b.dataset.tab]) return; const t = cmdLabel(b); add({ id: `tab:${pn}:${b.dataset.tab}`, group: 'tool', name: t === own ? own : `${own} › ${t}`, words: PANE_NAME[pn] + ' 패널', run: toEdit(() => { openPane(pn); paneTab(pn, b.dataset.tab); }) }); }); });
   // the values of 촬영, each by its own name
   if (edit && pro) [['focus', '초점', 'focus'], ['lens', '렌즈', 'lens'], ['expo', '노출', 'iris'], ['fmt', '카메라', 'fmt'], ['sh', '셔터', 'sh'], ['iso', 'ISO', 'iso'], ['nd', 'ND', 'nd'], ['wb', '색온도', 'wb']].forEach(([k, n, v]) =>
-    add({ id: 'tab:cam:' + k, group: 'tool', name: '카메라 › ' + n, words: '카메라 패널 촬영', run: () => { openPane('cam'); paneTab('cam', camPartOf(v)); camValue(v); } }));
+    add({ id: 'tab:cam:' + k, group: 'tool', name: '카메라 › ' + n, words: '카메라 패널 촬영', run: toEdit(() => { openPane('cam'); paneTab('cam', camPartOf(v)); camValue(v); }) }));
+  add({ id: 'edit:undo', group: 'tool', name: '되돌리기', key: 'Ctrl+Z', words: '실행 취소 뒤로 undo', on: () => !$('#undoBtn').disabled, run: undo });
+  add({ id: 'edit:redo', group: 'tool', name: '다시 실행', key: 'Ctrl+Shift+Z', words: '앞으로 redo', on: () => !$('#redoBtn').disabled, run: redo });
   // views and layout
   add({ id: 'view:vp1', group: 'view', name: '한 화면', words: '1 화면 배치 레이아웃 뷰포트', on: () => vpRoom() && vpLay !== '1', run: () => setVp('1') });
   add({ id: 'view:vp3', group: 'view', name: '세 화면', words: '3 화면 배치 레이아웃 뷰포트 탑 카메라', on: () => vpRoom() && vpLay !== '3', run: () => setVp('3') });
-  add({ id: 'view:3d', group: 'view', name: '3D 보기', key: '1', words: '시점 세트', on: () => view === 'edit' && mode !== '3d', run: () => setMode('3d') });
-  add({ id: 'view:mon', group: 'view', name: '카메라 보기 (모니터)', key: '2', words: '시점 모니터 화면', on: () => view === 'edit' && (multi() ? vpCamPane() < 0 : mode !== 'mon'), run: () => setMode('mon') });
-  add({ id: 'view:top', group: 'view', name: '탑 보기', key: '3', words: '시점 위 평면 배치도', on: () => view === 'edit' && mode !== 'top', run: () => setMode('top') });
+  add({ id: 'view:3d', group: 'view', name: '3D 보기', key: '1', words: '시점 세트', on: () => edit && mode !== '3d', run: toEdit(() => setMode('3d')) });
+  add({ id: 'view:mon', group: 'view', name: '카메라 보기 (모니터)', key: '2', words: '시점 모니터 화면', on: () => edit && (multi() ? vpCamPane() < 0 : mode !== 'mon'), run: toEdit(() => setMode('mon')) });
+  add({ id: 'view:top', group: 'view', name: '탑 보기', key: '3', words: '시점 위 평면 배치도', on: () => edit && mode !== 'top', run: toEdit(() => setMode('top')) });
   add({ id: 'view:max', group: 'view', name: VP.max === null ? '지금 칸 크게' : '칸 크게 보기 끝내기', words: '최대화 칸 크게', on: () => multi(), run: () => vpMax(VP.max === null ? VP.hot : VP.max) });
   add({ id: 'view:edit', group: 'view', name: '편집 화면', words: '3D 편집', on: () => view !== 'edit', run: click('#editBtn') });
   add({ id: 'view:board', group: 'view', name: '스토리보드', words: '보드 콘티', on: () => view !== 'board', run: click('#boardBtn') });
@@ -5509,39 +5955,47 @@ function cmdItems() { const out = [], add = it => { try { if (!it.on || it.on())
   add({ id: 'shot:add', group: 'shot', name: '샷 추가', key: 'N', words: '새 샷 컷', on: () => cmdUsable($('#addBtn'), document.body), run: click('#addBtn') });
   add({ id: 'shot:dup', group: 'shot', name: '샷 복제', key: 'Ctrl+D', words: '복사 컷', on: () => cmdUsable($('#dupBtn'), document.body), run: click('#dupBtn') });
   add({ id: 'shot:del', group: 'shot', name: '샷 삭제', words: '지우기 컷', on: () => cmdUsable($('#delBtn'), document.body) && state.shots.length > 1, run: click('#delBtn') });
-  add({ id: 'shot:play', group: 'shot', name: seq ? '재생 멈추기' : '전체 재생', key: 'P', words: '재생 미리보기 시퀀스', on: () => state.shots.length > 0, run: () => playSeq() });
+  add({ id: 'shot:play', group: 'shot', name: seq ? '재생 멈추기' : '전체 재생', key: 'P', words: '재생 미리보기 시퀀스', on: () => state.shots.length > 0, run: toEdit(() => playSeq()) });
   add({ id: 'shot:prev', group: 'shot', name: '이전 샷', words: '앞 샷', on: () => state.sel > 0, run: () => select(state.sel - 1) });
   add({ id: 'shot:next', group: 'shot', name: '다음 샷', words: '뒤 샷', on: () => state.sel < state.shots.length - 1, run: () => select(state.sel + 1) });
-  add({ id: 'shot:photo', group: 'shot', name: '사진으로 구도', on: edit ? undefined : () => false, run: click('#photoIn') });
+  add({ id: 'shot:photo', group: 'shot', name: '사진으로 구도', on: () => edit, run: toEdit(click('#photoIn')) });
   // export menu and app menu
-  const menu = (root, group) => root && root.querySelectorAll('button').forEach(b => { const id = b.id || (b.dataset.engtab ? 'calc' : ''); if (!id || id === 'uiModeBtn' || id === 'appSearch' || !cmdUsable(b, root)) return;
+  const menu = (root, group) => root && root.querySelectorAll('button').forEach(b => { const id = b.id || (b.dataset.engtab ? 'calc' : ''); if (!id || ['uiModeBtn', 'appSearch', 'appMore', 'xMore'].includes(id) || !cmdUsable(b, root)) return;
     const g = ['resetBtn', 'updBtn'].includes(id) ? 'settings' : group, k = id === 'keysBtn' ? '?' : undefined;
     const name = id === 'resetBtn' ? '처음부터 새로 시작' : cmdLabel(b).replace(/\s*\(\?\)$/, '');
     // reset asks to be pressed twice (inside ☰) and copy can fall back to a text box (inside 내보내기): their menu opens first
-    const run = id === 'resetBtn' ? () => { appMenu(true); b.click(); b.focus(); } : id === 'copyBtn' ? () => { xMenu(true); b.click(); setTimeout(() => { if ($('#copyFallback').hidden) xMenu(false); }, 400); } : () => b.click();
+    const run = id === 'resetBtn' ? () => { appMenu(true); menuMore($('#appMore'), true); b.click(); b.focus(); } : id === 'copyBtn' ? () => { xMenu(true); b.click(); setTimeout(() => { if ($('#copyFallback').hidden) xMenu(false); }, 400); } : () => b.click();
     add({ id: 'btn:' + id, group: g, name, key: k, run }); });
   menu($('#xMenu'), 'export'); menu($('#appMenu'), 'settings');
+  add({ id: 'set:title', group: 'settings', name: '프로젝트 이름 바꾸기', words: '제목', on: () => !!$('#title').offsetParent, run: () => { $('#title').focus(); $('#title').select(); } });
   add({ id: 'btn:uiModeBtn', group: 'settings', name: pro ? '간편 모드로 바꾸기' : '프로 모드로 바꾸기', words: '간편 프로 모드', run: click('#uiModeBtn') });
   return out; }
-function cmdSearch(q, all = cmdItems()) { const t = String(q || '').toLowerCase().replace(/\s+/g, ' ').trim(); if (!t) return all;
+function cmdSearch(q, all = cmdItems(true)) { const t = String(q || '').toLowerCase().replace(/\s+/g, ' ').trim(); if (!t) return all;
   const terms = t.split(' '), gi = g => CMD_GROUPS.findIndex(x => x[0] === g);
   return all.map((it, i) => ({ it, i, hay: (it.name + ' ' + (it.words || '') + ' ' + CMD_SYN.filter(([re]) => re.test(it.name)).map(x => x[1]).join(' ')).toLowerCase(), n: it.name.toLowerCase() }))
     .filter(x => terms.every(w => x.hay.includes(w)))
     .map(x => ({ ...x, r: x.n.startsWith(t) ? 0 : x.n.includes(t) ? 1 : terms.every(w => x.n.includes(w)) ? 2 : 3 }))
     .sort((a, b) => a.r - b.r || gi(a.it.group) - gi(b.it.group) || a.i - b.i).map(x => x.it); }
+// what is typed also looks through the catalogues: a piece of furniture or a light found here is put in the set at once
+const cmdGood = (kind, id) => kind === 'prop' ? PROPS[id] && { id: 'prop:' + id, group: kind, name: PROPS[id].name, run: toEdit(() => { if (mode === 'mon') setMode('3d'); startPlace(id); }) }
+  : kind === 'fx' && fxItems().some(x => x.id === id) ? { id: 'fx:' + id, group: kind, name: id === 'SUN' ? '햇빛' : fixName(id), run: toEdit(() => fxPut(id)) } : null;
+const cmdGoods = q => !q ? [] : [['prop', propItems, 6], ['fx', fxItems(), 4]].flatMap(([k, items, n]) => pkSearch(q, items, PK_ALIAS[k]).slice(0, n).map(({ it }) => cmdGood(k, it.id)));
 function cmdRecentIds() { try { const a = JSON.parse(localStorage.getItem('previo.cmdrecent') || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch (e) { return []; } }
 function cmdRemember(id) { const a = [id, ...cmdRecentIds().filter(x => x !== id)].slice(0, 5); try { localStorage.setItem('previo.cmdrecent', JSON.stringify(a)); } catch (e) {} }
-function cmdRecent() { const all = cmdItems(); return cmdRecentIds().map(id => all.find(x => x.id === id)).filter(Boolean).slice(0, 5); }
+function cmdRecent() { const all = cmdItems(true); return cmdRecentIds().map(id => all.find(x => x.id === id) || cmdGood(...id.split(':'))).filter(Boolean).slice(0, 5); }
 // the dialog: Ctrl+K / ⌘K or the toolbar's 검색; while it is open every key goes to it, never to the app's shortcuts
 let cmdShown = [], cmdI = 0, cmdPrev = null;
-try { if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $('#cmdKey').textContent = '⌘K'; } catch (e) {}
+// the names of the keys: ⌘ and ⇧ on Apple's keyboards, Ctrl and Shift on the others
+try { if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) $('#cmdKey').textContent = '⌘K';
+  else { document.querySelectorAll('#keyHelp kbd').forEach(k => { k.textContent = { '⌘': 'Ctrl', '⇧': 'Shift' }[k.textContent] || k.textContent; }); ['#undoBtn', '#redoBtn'].forEach(q => { const b = $(q); b.title = b.title.replace('⌘⇧', 'Ctrl+Shift+').replace('⌘', 'Ctrl+'); }); } } catch (e) {}
 function cmdOpen() { if (!cmdOk()) return; xMenu(false); appMenu(false); cmdPrev = document.activeElement; $('#cmdk').hidden = false; const i = $('#cmdInput'); i.value = ''; cmdRender(); i.focus(); }
 function cmdClose(restore = true) { if ($('#cmdk').hidden) return; $('#cmdk').hidden = true; const f = cmdPrev; cmdPrev = null; if (restore && f && f.isConnected && f.focus) f.focus(); }
 function cmdRun(it) { cmdClose(false); cmdRemember(it.id); try { it.run(); } catch (e) { console.warn(e); } }
-function cmdRender() { const q = $('#cmdInput').value.trim(), all = cmdItems(); let groups;
+function cmdRender() { const q = $('#cmdInput').value.trim(), all = cmdItems(!!q); let groups;
   if (!q) { const fav = palFavs.map(id => all.find(x => x.id === 'tool:' + id)).filter(Boolean); groups = [['최근', cmdRecent()], ['즐겨찾기', fav]].filter(g => g[1].length);
     if (!groups.length) groups = CMD_GROUPS.map(([g, n]) => [n, all.filter(x => x.group === g)]).filter(g => g[1].length); }
-  else { const r = cmdSearch(q, all), order = []; r.forEach(it => { let g = order.find(x => x[0] === it.group); if (!g) order.push(g = [it.group, []]); g[1].push(it); }); groups = order.map(([g, items]) => [CMD_GROUPS.find(x => x[0] === g)[1], items]); }
+  else { const named = it => it.name.toLowerCase().includes(q.toLowerCase()), tools = cmdSearch(q, all), goods = cmdGoods(q); // 의자: the chairs themselves come before the tools that only have to do with chairs
+    const r = tools.some(named) || !goods.some(named) ? [...tools, ...goods] : [...goods, ...tools], order = []; r.forEach(it => { let g = order.find(x => x[0] === it.group); if (!g) order.push(g = [it.group, []]); g[1].push(it); }); groups = order.map(([g, items]) => [CMD_GROUPS.find(x => x[0] === g)[1], items]); }
   cmdShown = []; cmdI = 0;
   const html = groups.map(([n, items], gi) => `<div role="group" aria-labelledby="cmdg${gi}"><div class="cmdgroup" id="cmdg${gi}" role="presentation">${n}</div>` + items.map(it => { const i = cmdShown.push(it) - 1;
     return `<div class="cmdrow" role="option" id="cmdo${i}" data-i="${i}" data-cmd="${esc(it.id)}" aria-selected="${i === 0}"><span class="cmdname">${esc(it.name)}</span>${it.key ? `<kbd>${esc(it.key)}</kbd>` : ''}</div>`; }).join('') + '</div>').join('');
@@ -5553,7 +6007,7 @@ $('#cmdList').addEventListener('click', e => { const r = e.target.closest('.cmdr
 $('#cmdList').addEventListener('pointerdown', e => e.preventDefault()); // keep typing in the input
 $('#cmdList').addEventListener('mousemove', e => { const r = e.target.closest('.cmdrow'); if (r && +r.dataset.i !== cmdI) cmdPick(+r.dataset.i); });
 $('#cmdk').addEventListener('pointerdown', e => { if (e.target === $('#cmdk')) cmdClose(); });
-$('#cmdBtn').addEventListener('click', () => cmdOpen());
+$('#cmdBtn').addEventListener('click', () => cmdOpen()); $('#cmdX').addEventListener('click', () => cmdClose());
 $('#appSearch').addEventListener('click', () => { appMenu(false); cmdOpen(); cmdPrev = document.querySelector('.ax-host[data-for="appMenuBtn"] button') || $('#appMenuBtn'); });
 addEventListener('keydown', e => { const k = e.key;
   if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && (k === 'k' || k === 'K' || e.code === 'KeyK')) { if (!cmdOk()) return; e.preventDefault(); e.stopPropagation(); if ($('#cmdk').hidden) cmdOpen(); else cmdClose(); return; }
@@ -5619,183 +6073,182 @@ addEventListener('resize', applyVp); applyVp();
 if (window.ResizeObserver) { let vpRo = 0; new ResizeObserver(() => { if (!multi() || vpRo) return; vpRo = requestAnimationFrame(() => { vpRo = 0; vpLayout(); wsz = null; vsz = null; renderAll(); }); }).observe($('#stage')); }
 let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { vsz = null; wsz = null; renderAll(); if (view === 'board' && $('#board').clientWidth !== boardW) buildBoard(); }, 60); }).observe($('#stage'));
 
-// every step is a mission: a ring on the thing to use, one line on what to do, and on to the next as soon as it is done
-// (tutHit: buttons pressed since the step began, for missions that are "press this")
-let tutHits = new Set();
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[id],[data-tab],[data-mode],[data-pane]'); if (!b) return;
-  if (b.id) tutHits.add(b.id); if (b.dataset.tab) tutHits.add('tab:' + b.dataset.tab); }, true);
-function lessons() { const touch = coarse.matches, pro = isPro(), CLOSE = () => { if (pane) openPane(null); };
+/* ---------- tutorial: short chapters, each a row of small missions ----------
+   One line says what to do, a ring stands on the thing to use, and the next mission comes by itself once this one is done. 간편 has four
+   chapters (the camera, the lens, the set and its light, the cuts), 프로 six that go on to exposure, supports and the deliverables. A mission
+   inside a panel leads there by itself: the ring stands on the tool, then on its tab, then on the control. Every mission can be skipped, and
+   ✕ puts the tutorial away where it is; 「이어 하기」 picks it up there.
+   A step: t its name · p the one line (or a function of now) · el / at what the ring stands on ('A' and 'cam' are drawn in 3D) · go what is
+   made ready first · test when it is done, against q, the shot as it was when the step began. */
+let tutHits = new Set(); const tutHeld = new Set(); // buttons pressed since the step began (for "press this"); fingers and mouse buttons held down now
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[id]'); if (b) tutHits.add(b.id); }, true);
+addEventListener('pointerdown', () => skyHold(true), true); for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, () => skyHold(false), true); // a light map that takes long waits until the drag is over (sky.js)
+addEventListener('pointerdown', e => tutHeld.add(e.pointerId), true); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => tutHeld.delete(e.pointerId), true);
+// the scene it is done in: a plain room with a window and one light, so the monitor shows a lit picture from the first moment
+const TUT_SET = { k: 'tut', name: '튜토리얼 씬', room: [12, 2.6, 'white'], tod: 'afternoon', ie: 'INT', props: [pP('flatwin', 0, 3.1, 180), pP('rug', 0, 0.8), pP('armchair', -1.7, 2.3, 140), pP('floorlamp', 1.7, 2.7), pP('plant', -2.7, 2.7)],
+  lights: [pL('bulb', 1.7, 1.45, 2.7, { dim: 1 }), pKEY(-1.8, -1.0)], shot: { size: 'FS', ff: 35, A: { x: 0, z: 0.8, face: 180 } } };
+const lensEq = () => optics(cur()).eq, sizeNow = () => autoSize(cur(), optics(cur())), angNow = () => autoAngle(cur()).k;
+// what a step compares against, taken when it starts
+const tutSnap = () => { const s = cur(), L = shotLights(s); return { cam: { ...s.cam }, N: s.N, A: { x: s.A.x, z: s.A.z }, n: subjKeys(s).length, props: state.set.props.length, at: propsAt(), lights: L.length, dim: dimsNow(), lxz: L.map(l => `${l.x},${l.z}`).join(),
+  py: state.set.room ? state.set.room.py : 0, tod: todOf(), shots: state.shots.length }; };
+const propsAt = () => state.set.props.map(o => `${o.x},${o.z},${o.yaw}`).join(), dimsNow = () => shotLights(cur()).map(l => l.dim).join();
+const camFar = q => Math.hypot(cur().cam.x - q.cam.x, cur().cam.z - q.cam.z);
+// ready for a mission in the 3D view, or in the monitor: a phone's sheet goes down; with three views the pane is picked instead
+const tutClear = () => { if (pane && !inspOn()) openPane(null); };
+const tut3d = () => { tutClear(); if (mode !== '3d') setMode('3d'); if (multi() && VP.hot !== VP.act) { VP.hot = VP.act; vpLayout(); } };
+const tutMon = () => { tutClear(); const c = multi() ? vpCamPane() : -1; if (c >= 0) { if (VP.hot !== c) { VP.hot = c; vpLayout(); } } else if (mode !== 'mon') setMode('mon'); };
+// the way into a panel: its tool, its tab (on a computer the section's title), then the control itself
+const tutNow = v => typeof v === 'function' ? v() : v;
+const railOf = p => `#rail [data-pane="${p}"]`, secSel = (p, box) => inspX ? `.psh[data-sec="${p}:${box}"]` : `.pane[data-pane="${p}"] .ptabs [data-tab="${box}"]`;
+const secOpen = (p, box) => { if (!inspX) return secOf(p, paneTabSel[p]) === box; const h = document.querySelector(secSel(p, box)); return !!h && h.getAttribute('aria-expanded') === 'true' && h.getBoundingClientRect().height > 0; };
+const tutLead = (p, t, el) => () => { if (pane !== p) return railOf(p); if (secOpen(p, secOf(p, t))) return tutNow(el);
+  const q = secSel(p, secOf(p, t)), back = `.pane[data-pane="${p}"] [data-back]`; return !tutSeen(q) && tutSeen(back) ? back : q; }; // a picked piece shows its own page: first back to the list
+const tutValue = (v, el) => tutLead('cam', 'lens', () => !isPro() || camCv === v ? tutNow(el) : `#camVals [data-cv="${v}"]`); // 프로: the value is picked on the board first
+function lessons() { const pro = isPro(), three = multi(), pad = !matchMedia('(hover:hover) and (pointer:fine)').matches; // pad: the round pad and the lever stand in the monitor
+  const lens = tutValue('lens', '#fRange'), keepFold = '.csub[data-tab="lens"] > details'; let end0 = null;
+  const S = {
+    subj: { t: '인물 옮기기', p: '인물을 끌어 다른 자리에 놓아요.', at: 'A', go: tut3d, test: q => Math.hypot(cur().A.x - q.A.x, cur().A.z - q.A.z) > 0.2 },
+    mon: three ? { t: '모니터 칸 고르기', p: '모니터 칸을 눌러요. 이제 키보드로 카메라를 움직여요.', el: '#view', go: tut3d, test: () => monFocus() }
+      : { t: '모니터 보기', p: '모니터로 바꿔요. 카메라에 찍히는 화면이에요.', el: '#modeSeg [data-mode="mon"]', go: tut3d, test: () => mode === 'mon' },
+    near: { t: '다가가기', p: pad ? '둥근 패드의 위쪽을 누르고 있어요.' : 'W를 누르고 있어요. S는 뒤, A와 D는 옆이에요.', el: pad ? '#movePad .mp-f svg' : '#view', go: tutMon, test: q => camFar(q) > 0.4 },
+    lift: { t: '높이 바꾸기', p: pad ? '높이 레버의 아래쪽을 눌러 카메라를 낮춰요.' : 'Q를 눌러 카메라를 낮춰요. E는 올려요.', el: pad ? '#movePad .mp-d svg' : '#view', go: tutMon, test: q => Math.abs(cur().cam.y - q.cam.y) > 0.2 },
+    look: { t: '방향 돌리기', p: '화면을 끌어 인물을 가운데에 놓아요.', el: '#view', go: tutMon, test: q => Math.abs(cur().cam.pan - q.cam.pan) + Math.abs(cur().cam.tilt - q.cam.tilt) > 2 },
+    room: { t: '방 크기', p: '방을 15평으로 넓혀요. 벽에 붙은 창도 따라가요.', el: tutLead('set', 'room', '#roomSeg'), go: tut3d, test: q => (state.set.room ? state.set.room.py : 0) !== q.py },
+    prop: { t: '소품 놓기', p: () => !placing ? '목록에서 의자나 탁자를 하나 골라요.' : pad ? '놓을 자리를 누르고 「놓기」를 눌러요.' : '놓을 자리를 클릭해요. R을 누르면 돌아가요.', el: () => placing ? '#placeBar' : tutLead('set', 'add', '#propAdd')(), test: q => state.set.props.length > q.props },
+    tod: { t: '시간 바꾸기', p: '시간대를 바꿔요. 창밖의 빛이 달라져요.', el: tutLead('light', 'sky', '#todSeg'), test: q => todOf() !== q.tod },
+    shot: { t: '다음 컷', p: `「${liteOn() ? '＋ 다음 컷' : '＋ 샷'}」을 눌러요. 지금 구도에서 이어져요.`, el: '#addBtn', go: tut3d, test: q => state.shots.length > q.shots },
+    dolly: { t: '움직임 고르기', p: '「달리 인」을 골라요. 카메라가 인물에게 다가가요.', el: tutLead('shot', 'move', '#moves [data-move="dollyin"]'), test: () => cur().move === 'dollyin' },
+    play: { t: '재생', p: '재생을 눌러 움직임을 봐요.', el: '#playBtn', go: tutClear, test: () => !!play || tutHits.has('playBtn') },
+    board: { t: '스토리보드', p: '스토리보드를 열어요. 만든 컷이 한 장에 모여요.', el: () => !liteOn() ? '#topBoard,#boardBtn' : $('#appMenu').hidden ? '#appMenuBtn' : '#appBoard', go: tutClear, test: () => view === 'board' },
+    out: { t: '내보내기', p: '「내보내기」를 눌러요. 인쇄, 링크, 표로 보낼 수 있어요.', el: '#exportBtn', test: () => !$('#xMenu').hidden, hold: 1600 } };
+  if (!pro) return [
+    { id: 's1', t: '카메라와 인물', steps: [S.mon, S.near, S.lift, S.look, S.subj] },
+    { id: 's2', t: '렌즈와 샷 크기', steps: [
+      { t: '망원 렌즈', p: '렌즈 눈금을 「망원」까지 밀어요. 좁은 곳이 크게 보여요.', el: lens, go: tutMon, test: () => lensEq() >= 75 },
+      { t: '광각 렌즈', p: '이번에는 「광각」까지 밀어요. 방이 넓게 들어와요.', el: lens, test: () => lensEq() <= 30 },
+      { t: '샷 크기', p: '「클로즈업」으로 옮겨요. 카메라가 알맞은 자리로 가요.', el: tutLead('cam', 'lens', '#shotPickS .spsize'), test: () => ['ECU', 'CU', 'MCU'].includes(sizeNow()) },
+      { t: '앵글', p: '「로우」를 눌러요. 카메라가 아래에서 올려다봐요.', el: tutLead('cam', 'lens', '#shotPickS [data-sangle="LOW"]'), test: () => angNow() === 'LOW' }] },
+    { id: 's3', t: '세트와 빛', steps: [S.room, S.prop, S.tod,
+      { t: '조명 밝기', p: '조명 하나를 어둡게 내려요.', el: tutLead('light', 'placed', '#lightList'), test: q => dimsNow() !== q.dim }] },
+    { id: 's4', t: '컷 이어 붙이기', steps: [S.shot, S.dolly, S.play, S.board, S.out] }];
   return [
-    { id: 'c1', t: '화면 구성', steps: [
-      { t: '모니터 보기', p: '「모니터」를 눌러요. 렌즈로 실제 찍히는 화면이에요.', el: '#modeSeg [data-mode="mon"]', go: CLOSE, test: () => mode === 'mon' },
-      { t: '탑 보기', p: '「탑」을 눌러요. 위에서 본 배치도예요.', el: '#modeSeg [data-mode="top"]', test: () => mode === 'top' },
-      { t: '3D 보기', p: '「3D」를 눌러요. 세트를 둘러보는 화면이에요.', el: '#modeSeg [data-mode="3d"]', test: () => mode === '3d' },
-      { t: '작은 모니터', p: '오른쪽 아래 작은 모니터를 눌러요. 찍히는 화면이 크게 나와요.', el: '#pip', test: () => mode === 'mon' },
-      { t: '샷 정보', p: 'FS · EYE는 샷 크기와 앵글이에요. 「3D」로 돌아가요.', el: '#modeSeg [data-mode="3d"]', test: () => mode === '3d' },
-      { t: '도구 열기', p: '왼쪽 도구에서 「카메라」를 눌러 패널을 열어요.', el: RAIL('cam'), test: onPane('cam') },
-      { t: '패널 닫기', p: '패널의 ✕를 눌러 닫아요.', el: '#drawerClose', test: () => !pane },
-      { t: '씬 제목', p: '위의 씬 제목을 눌러 이름을 바꿔요.', el: '#title', test: q => state.title !== q.title } ] },
-    { id: 'c2', t: '세트 꾸미기', steps: [
-      { t: '세트 패널', p: '도구에서 「세트」를 눌러요.', el: RAIL('set'), go: () => { if (mode === 'mon') setMode('3d'); }, test: onPane('set') },
-      { t: '공간 탭', p: '「공간」 탭을 눌러요.', el: TAB('set', 'room'), test: onTab('set', 'room') },
-      { t: '방 크기', p: '방 크기를 다른 평수로 바꿔요.', el: '#roomSeg', go: TPANE('set', 'room'), test: q => (state.set.room ? state.set.room.py : 0) !== q.py },
-      { t: '인물 탭', p: '「인물」을 눌러요.', el: TAB('person', 'cast'), test: onTab('person', 'cast') },
-      { t: '인물 추가', p: '인물 추가 버튼으로 한 사람을 더해요.', el: '#castList', go: TPANE('person', 'cast'), test: q => subjKeys(cur()).length > q.nsubj },
-      { t: '가구 추가 탭', p: '「가구 추가」 탭을 눌러요.', el: TAB('set', 'add'), test: onTab('set', 'add') },
-      { t: '테이블 놓기', p: touch ? '테이블을 골라 놓을 자리를 누르고 「놓기」를 눌러요.' : '테이블을 골라 바닥을 클릭해 놓아요. R로 돌려요.', el: placing ? '#placeBar' : '#propAdd', elFn: () => placing ? '#placeBar' : '#propAdd', go: TPANE('set', 'add'), test: q => state.set.props.length > q.props },
-      { t: '하나 더', p: '의자나 소품을 하나 더 놓아요.', elFn: () => placing ? '#placeBar' : '#propAdd', go: TPANE('set', 'add'), test: q => state.set.props.length > q.props },
-      { t: '가구 고르기', p: '3D에서 놓은 가구를 눌러요.', go: () => { openPane(null); if (mode !== '3d') setMode('3d'); selObj = null; syncSet(); syncBars(); }, elFn: () => '#world', test: () => !!(selObj && selObj.kind === 'prop') },
-      { t: '돌리기', p: '아래 막대의 돌리기 버튼을 눌러요. 끌어서 옮겨도 돼요.', el: '#objBar .toolbar', test: q => state.set.props.map(o => `${o.x},${o.z},${o.yaw}`).join() !== q.pyaw },
-      { t: '인물 옮기기', p: '인물을 끌어 테이블 옆으로 옮겨요. 발밑 동그라미를 끌면 방향이 돌아요.', go: () => { selObj = null; syncBars(); }, elFn: () => '#world', test: q => lessonSnap().subj !== q.subj } ] },
-    { id: 'c3', t: '샷 1 · 와이드', steps: [
-      { t: '카메라 고르기', p: '3D의 카메라(파란 동그라미)를 눌러요.', gizmo: true, go: () => { CLOSE(); if (mode !== '3d') setMode('3d'); camSel = false; renderWorld(); }, test: () => camSel },
-      { t: '끌어서 옮기기', p: '가운데 손잡이를 끌어 방 구석으로 옮겨요. 높이는 그대로예요.', gizmo: true, go: () => { if (camMove !== 'free') { camMove = 'free'; syncCamMove(); } camSel = true; renderWorld(); }, test: q => lessonSnap().xz !== q.xz },
-      { t: '팬 돌리기', p: '바깥 링을 끌어 카메라를 좌우로 돌려요.', gizmo: true, go: () => { camSel = true; renderWorld(); }, test: q => lessonSnap().pan !== q.pan },
-      { t: 'A 바라보기', p: '「A 바라보기」를 눌러 인물을 겨눠요.' + (touch ? '' : ' (U)'), el: '#aimA', test: () => tutHit('aimA') },
-      { t: '축 모드', p: '이동 방식 버튼을 눌러 「축」으로 바꿔요. X · Y(붐) · Z 화살표로 움직여요.' + (touch ? '' : ' (J)'), el: '#moveModeBtn', test: () => camMove === 'axis' },
-      { t: '끌기 모드', p: '한 번 더 눌러 「끌기」로 돌아와요.', el: '#moveModeBtn', test: () => camMove === 'free' },
-      { t: '카메라 패널', p: '도구에서 「카메라」를 열어요.', el: RAIL('cam'), test: onPane('cam') },
-      { t: '광각 렌즈', p: pro ? '렌즈 슬라이더를 왼쪽으로 밀어 24mm 이하로 바꿔요.' : '「광각」이나 「초광각」을 골라요.', elFn: lensEl, go: TPANE('cam', 'lens'), test: () => eqNow() <= 26 },
-      { t: '샷 크기 유지', p: '「샷 크기 유지」를 눌러 켜요. 렌즈를 바꿔도 인물 크기가 같게 카메라가 움직여요.', el: '#keepSeg', go: TPANE('cam', 'lens'), test: () => state.keepSize === true },
-      { t: '제자리', p: '「제자리」를 눌러 다시 꺼요. 기본은 카메라가 그대로 있는 거예요.', el: '#keepSeg', test: () => state.keepSize !== true },
-      { t: '와이드 완성', p: '카메라를 뒤로 빼서 위 샷 정보가 WS나 FS가 되게 해요.', el: '#stageInfo', go: CLOSE, test: () => ['WS', 'EWS', 'FS'].includes(sizeNow()) } ] },
-    { id: 'c4', t: '샷 2 · 투샷', steps: [
-      { t: '샷 추가', p: '「＋ 샷」을 눌러 다음 컷을 만들어요.' + (touch ? '' : ' (N)'), el: '#addBtn', go: () => { CLOSE(); if (mode !== '3d') setMode('3d'); }, test: q => state.shots.length > q.shots },
-      { t: '모니터로', p: '「모니터」를 눌러요.', el: '#modeSeg [data-mode="mon"]', test: () => mode === 'mon' },
-      touch ? { t: '이동 키', p: '「앞」 키를 누르고 있어 인물에게 다가가요.', el: '#movePad', go: TMON, test: q => lessonSnap().cam !== q.cam }
-        : { t: '키보드 이동', p: 'W를 누르고 있어 인물에게 다가가요. (S 뒤 · A D 좌우 · Q E 위아래)', el: '#vfbox', go: TMON, test: q => lessonSnap().cam !== q.cam },
-      { t: '표준 렌즈', p: touch ? '모니터를 두 손가락으로 벌리거나 오므려 50mm 근처로 맞춰요.' : 'Z · X로 렌즈를 50mm 근처로 맞춰요.', el: '#hudTop', go: TMON, test: () => eqNow() >= 40 && eqNow() <= 62 },
-      { t: '미디엄', p: '다가가거나 물러나서 샷 정보가 MS가 되게 해요.', el: '#stageInfo', go: TMON, test: () => ['MS', 'MLS', 'MCU'].includes(sizeNow()) },
-      { t: '구도 가이드', p: pro ? '「표시」를 눌러 다른 구도선을 골라요.' : '가이드 버튼을 눌러 다른 구도선을 골라요.', el: '#gThirds, #gShow, .vpframe [data-vshow]', go: TMON, test: q => showThirds !== q.guide },
-      ...(vcamOK() ? [
-        { t: '가상캠 켜기', p: '「가상캠」을 눌러요. 폰이 카메라가 돼요.', el: '#gVcam', go: TMON, vcam: true, test: () => vcam.on },
-        { t: '폰 돌리기', p: '폰을 들고 좌우로 돌리고 위아래로 기울여 봐요.', el: '#vfbox', vcam: true, test: q => vcam.on && lessonSnap().look !== q.look },
-        { t: '가상캠 고정', p: '「가상캠」을 다시 눌러 구도를 고정해요.', el: '#gVcam', vcam: true, test: () => !vcam.on }] : []) ] },
-    { id: 'c5', t: '샷 3 · 로우 클로즈업', steps: [
-      { t: '샷 추가', p: '「＋ 샷」으로 세 번째 컷을 만들어요.', el: '#addBtn', go: CLOSE, test: q => state.shots.length > q.shots },
-      { t: '망원 렌즈', p: touch ? '모니터에서 두 손가락을 벌려 85mm 이상으로 좁혀요.' : 'X를 눌러 85mm 이상으로 좁혀요.', el: '#hudTop', go: TMON, test: () => eqNow() >= 70 },
-      { t: '카메라 낮추기', p: touch ? '붐 ↓ 키로 카메라를 허리 아래로 내려요.' : 'Q 키로 카메라를 허리 아래로 내려요.', el: touch ? '#movePad' : '#vfbox', go: TMON, test: () => cur().cam.y < 1.15 },
-      { t: '올려다보기', p: touch ? '모니터를 아래로 끌어 위를 보게 해요. 앵글이 LOW가 되면 성공!' : '↑ 키로 위를 보게 해요. 앵글이 LOW가 되면 성공!', el: '#stageInfo', go: TMON, test: () => ['LOW', 'WORM'].includes(angNow()) },
-      { t: '클로즈업', p: '얼굴이 크게 차도록(CU) 다가가요.', el: '#stageInfo', go: TMON, test: () => ['CU', 'MCU', 'ECU'].includes(sizeNow()) } ] },
-    { id: 'c6', t: '조명', steps: [
-      { t: '조명 패널', p: '도구에서 「조명」을 눌러요. 해는 꺼져 있어요.', el: RAIL('light'), go: () => { if (mode === 'mon') setMode('3d'); }, test: onPane('light') },
-      { t: '조명 추가 탭', p: '「조명 추가」 탭을 눌러요.', el: TAB('light', 'add'), test: onTab('light', 'add') },
-      { t: '조명 놓기', p: '조명을 하나 골라 놓아요. 놓을 때 인물을 한 번 겨눠요.', elFn: () => placing ? '#placeBar' : (isPro() ? '#fxAdd' : '#fxSimple'), go: TPANE('light', 'add'), test: q => shotLights(cur()).length > q.lights },
-      { t: '밝기 바꾸기', p: '「배치된 조명」에서 밝기를 바꿔요.', el: '#lightEdit', go: TPANE('light', 'placed'), test: q => lessonSnap().ldim !== q.ldim },
-      { t: '조명 옮기기', p: '3D에서 조명을 끌어 옮겨요. 작은 모니터로 얼굴 빛을 봐요.', go: () => { CLOSE(); if (mode !== '3d') setMode('3d'); }, elFn: () => '#world', test: q => lessonSnap().ldim !== q.ldim },
-      { t: '시간 · 날씨', p: '「시간 · 날씨」에서 시간대를 하나 눌러요.', el: '#todSeg', go: TPANE('light', 'sky'), test: q => lessonSnap().tod !== q.tod } ] },
-    { id: 'c7', t: '장비 · 달리 인', steps: [
-      ...(pro ? [] : [{ t: '프로 모드', p: '장비 · 노출은 프로 모드 기능이에요. 「프로 모드로」를 눌러요.', act: { label: '프로 모드로', fn: () => setUiMode('pro') }, el: '#coachAct', test: () => isPro() }]),
-      { t: '샷 추가', p: '「＋ 샷」으로 네 번째 컷을 만들어요.', el: '#addBtn', go: CLOSE, test: q => state.shots.length > q.shots },
-      { t: '장비', p: '카메라에서 「장비」 탭을 눌러요.', el: TAB('cam', 'rig'), go: TPANE('cam'), test: onTab('cam', 'rig') },
-      { t: '달리', p: '「이동」 묶음에서 달리를 골라요.', el: '#rigList', go: TPANE('cam', 'rig'), test: () => /^dolly/.test(cur().rig || '') },
-      { t: '샷 패널', p: '도구에서 「샷」을 눌러요.', el: RAIL('shot'), test: onPane('shot') },
-      { t: '달리 인', p: '무빙에서 「달리 인」을 골라요.', el: '#moves', go: TPANE('shot', 'move'), test: () => cur().move === 'dollyin' },
-      { t: '끝 고르기', p: '위의 「끝」을 눌러요.', el: '#kfSeg', go: () => { CLOSE(); if (mode !== '3d') setMode('3d'); }, test: () => kf === 'end' },
-      { t: '끝 위치', p: '카메라를 인물 쪽으로 끌어요. 시작부터 여기까지 움직여요.', gizmo: true, go: () => { camSel = true; renderWorld(); }, test: q => lessonSnap().cam !== q.cam },
-      { t: '미리 보기', p: '▶을 눌러 이 샷을 재생해요.', el: '#playBtn', test: () => !!play || tutHit('playBtn') },
-      { t: '길이', p: '「＋」로 샷 길이를 늘려요.', el: '#durP', go: TPANE('shot', 'move'), test: q => cur().dur !== q.dur },
-      { t: '자동 노출', p: '카메라 패널에서 「조리개」를 누르고 「자동 노출」을 눌러요.', el: '#autoExpBtn', go: TPANE('cam', 'expo'), test: () => tutHit('autoExpBtn') } ] },
-    { id: 'c8', t: '크레인 업', steps: [
-      { t: '샷 추가', p: '「＋ 샷」으로 다섯 번째 컷을 만들어요.', el: '#addBtn', go: CLOSE, test: q => state.shots.length > q.shots },
-      { t: '크레인 무빙', p: '무빙에서 「크레인 업」을 골라요.', el: '#moves', go: TPANE('shot', 'move'), test: () => cur().move === 'crane' },
-      { t: '지미집', p: '장비에서 지미집이나 텔레크레인을 골라요.', el: '#rigList', go: TPANE('cam', 'rig'), test: () => isCrane(RIG(cur().rig)) },
-      { t: '끝 고르기', p: '위의 「끝」을 눌러요. 크레인이 다 올라간 모습을 정할 거예요.', el: '#kfSeg', go: () => { CLOSE(); if (mode !== '3d') setMode('3d'); }, test: () => kf === 'end' },
-      { t: '크레인 잡기', p: '3D에서 크레인 팔을 눌러요.', elFn: () => '#world', test: () => craneOn },
-      { t: '붐 올리기', p: '붐 ▲를 눌러 팔을 올려요.', el: '#craneBar .toolbar', test: q => lessonSnap().cam !== q.cam } ] },
-    { id: 'c9', t: '애니매틱', steps: [
-      { t: '샷 고르기', p: '샷 목록에서 첫 샷을 눌러요.', el: '#strip', go: () => { if (craneOn) craneToggle(false); CLOSE(); }, test: () => state.sel === 0 },
-      { t: '전체 재생', p: '「전체 재생」을 눌러 애니매틱을 봐요.', el: '#seqBtn', test: () => !!seq },
-      { t: '보드', p: '재생이 끝나면 「보드」를 눌러요.', el: '#boardBtn', test: () => view === 'board' },
-      { t: '편집으로', p: '「편집」을 눌러 돌아와요.', el: '#editBtn', test: () => view === 'edit' },
-      { t: '내보내기', p: '「내보내기」를 눌러요.', el: '#exportBtn', test: () => !$('#xMenu').hidden },
-      { t: '샷 리스트', p: '「샷 리스트 복사」를 눌러요. PDF · 링크 공유 · AI 프롬프트도 여기 있어요.', el: '#copyBtn', test: () => tutHit('copyBtn') } ] },
-  ]; }
-let lessonDone = new Set(); try { lessonDone = new Set(JSON.parse(localStorage.getItem('previo.lessons') || '[]')); } catch (e) {}
-let lessonCur = null;
-// the tutorial can be switched off and on (Settings in its card, or the menu); switching it off remembers the step, on again carries on from there
-let tutOff = false, tutPause = null; try { tutOff = localStorage.getItem('previo.tutoff') === '1'; tutPause = JSON.parse(localStorage.getItem('previo.tutpause') || 'null'); } catch (e) {}
-function tutStop() { clearInterval(tourPoll); $('#coach').hidden = true; $('#tourRing').hidden = true; lessonCur = null; tourI = -1; if (vcam.on) vcamToggle(); vpTourEnd(); }
-function setTut(on) { tutOff = !on; try { localStorage.setItem('previo.tutoff', on ? '0' : '1'); } catch (e) {} $('#tutSwitch').checked = on; mcTutSync();
-  if (!on) { if (lessonCur) tutPause = { id: lessonCur.id, i: Math.max(0, tourI) }; try { localStorage.setItem('previo.tutpause', JSON.stringify(tutPause)); } catch (e) {} tutStop(); toast('튜토리얼을 껐어요. 튜토리얼 버튼에서 다시 켤 수 있어요'); }
-  else if (tutPause) { const p = tutPause; tutPause = null; try { localStorage.removeItem('previo.tutpause'); } catch (e) {} startLesson(p.id, p.i); } }
-function syncQuests() { const L = lessons(), n = L.filter(l => lessonDone.has(l.id)).length, all = n >= L.length;
-  $('#questN').textContent = all ? '' : `${n}/${L.length}`; $('#questBtn').style.setProperty('--qp', Math.round(n / L.length * 100)); $('#questBtn').classList.toggle('done', all); $('#questSum').textContent = `${n} / ${L.length}`;
-  $('#tutSwitch').checked = !tutOff;
-  $('#questList').innerHTML = L.map((l, i) => `<li class="${lessonDone.has(l.id) ? 'ok' : ''}"><i aria-hidden="true"></i><span><b>${i + 1}. ${l.t}</b><small>미션 ${l.steps.length}개</small></span><button class="btn sm${lessonDone.has(l.id) ? ' ghost' : ' primary'}" data-q="${l.id}">${lessonDone.has(l.id) ? '다시' : '시작'}</button></li>`).join(''); }
-function questCard(open) { const c = $('#questCard'); c.hidden = !open; $('#questBtn').setAttribute('aria-expanded', open); if (!open) return; syncQuests();
-  const b = $('#questBtn').getBoundingClientRect(); if (phone.matches || !b.width) Object.assign(c.style, { left: '8px', right: '8px', top: '', bottom: Math.max(8, innerHeight - (b.width ? b.top : innerHeight - 8) + 8) + 'px' });
-  else Object.assign(c.style, { left: (b.right + 8) + 'px', right: '', bottom: Math.max(8, innerHeight - b.bottom) + 'px', top: '' }); }
+    { id: 'p1', t: '카메라 움직이기', steps: [S.mon, S.near, S.lift, S.look,
+      { t: '3D에서 끌기', p: '3D에서 카메라를 끌어 옮겨요. 높이는 그대로예요.', at: 'cam', go: () => { tut3d(); if (camMove !== 'free') setCamMove('free'); camSel = true; renderWorld(); }, test: q => camFar(q) > 0.2 },
+      { t: '인물 겨누기', p: `「A 보기」를 눌러요. 카메라가 인물 쪽으로 돌아요.${pad ? '' : ' (U)'}`, el: () => tutSeen('#palette [data-tool="aimA"]') || tutSeen('#aimA') || (pane === 'cam' ? '.ctools [data-proxy="#aimA"]' : railOf('cam')), go: tut3d, test: () => tutHits.has('aimA') },
+      ...(vcamOK() ? [{ t: '가상캠', p: () => vcam.on ? '폰을 들고 좌우로 돌려 봐요.' : '「가상캠」을 켜요. 폰이 카메라가 돼요.', el: '#gVcam', go: tutMon, vcam: true, test: q => vcam.on && Math.abs(cur().cam.pan - q.cam.pan) > 3 }] : [])] },
+    { id: 'p2', t: '렌즈와 노출', steps: [
+      { t: '광각 렌즈', p: '초점거리를 24mm 근처로 내려요.', el: lens, go: tutMon, test: () => lensEq() <= 28 },
+      { t: '샷 크기 유지', p: '「세부 설정」에서 「샷 크기 유지」를 켜요.', el: tutValue('lens', () => $(keepFold).open ? '#keepSeg' : keepFold + ' > summary'), test: () => state.keepSize === true },
+      { t: '망원 렌즈', p: '85mm 근처로 올려요. 인물은 그대로, 배경만 커져요.', el: lens, test: () => lensEq() >= 78 },
+      { t: '조리개', p: '조리개를 바꿔요. 숫자가 작을수록 배경이 흐려져요.', el: tutValue('iris', '#nRange'), test: q => Math.abs(cur().N - q.N) > 0.05 },
+      { t: '자동 노출', p: '「자동 노출」을 눌러 인물 얼굴에 밝기를 맞춰요.', el: tutValue('iris', '#autoExpBtn'), test: () => tutHits.has('autoExpBtn') }] },
+    { id: 'p3', t: '세트와 인물', steps: [S.room,
+      { t: '인물 추가', p: '인물을 한 사람 더해요.', el: tutLead('person', 'cast', '#castList'), test: q => subjKeys(cur()).length > q.n }, S.prop,
+      { t: '소품 옮기기', p: '안락의자를 눌러 고른 뒤 끌어 옮겨요.', el: '#world', at: () => (state.set.props.find(o => o.type === 'armchair' && setSpot(o.id)) || {}).id, go: () => { tut3d(); selObj = null; syncSet(); syncBars(); }, test: q => propsAt() !== q.at }] },
+    { id: 'p4', t: '조명', steps: [
+      { t: '조명 놓기', p: () => placing ? '놓을 자리와 비출 곳을 차례로 눌러요.' : '조명 기구를 하나 골라요.', el: () => placing ? '#placeBar' : tutLead('light', 'add', '#fxAdd')(), go: tut3d, test: q => shotLights(cur()).length > q.lights },
+      { t: '조명 밝기', p: '놓은 조명의 밝기를 바꿔요.', el: tutLead('light', 'placed', '#lightEdit,#lightList'), test: q => dimsNow() !== q.dim },
+      { t: '조명 옮기기', p: '조명을 끌어 옮겨요. 얼굴에 지는 그림자를 봐요.', el: '#world', at: () => shotLights(cur()).map(l => l.id).reverse().find(setSpot), go: tut3d, test: q => shotLights(cur()).map(l => `${l.x},${l.z}`).join() !== q.lxz }, S.tod] },
+    { id: 'p5', t: '장비와 무빙', steps: [S.shot,
+      { t: '달리', p: '장비에서 달리를 골라요.', el: tutLead('cam', 'rig', '#rigList'), test: () => /^dolly/.test(cur().rig || '') }, S.dolly,
+      // the end of a move is the shot's own camera while it is being set, so the drag is measured from where the end stood
+      { t: '끝 위치', p: () => kf !== 'end' ? '「끝」을 눌러요. 움직임이 끝나는 자리예요.' : mode !== 'mon' || three ? '카메라를 끌어요. 여기까지 움직여요.' : pad ? '패드로 카메라를 옮겨요. 여기까지 움직여요.' : 'W A S D로 카메라를 옮겨요. 여기까지 움직여요.',
+        el: () => kf !== 'end' ? '#kfSeg [data-kf="end"]' : mode === 'mon' && !three ? (pad ? '#movePad' : '#view') : null, at: () => kf === 'end' && (mode !== 'mon' || three) ? 'cam' : null, go: () => { end0 = null; tut3d(); },
+        test: () => { const c = cur().cam; if (kf !== 'end') { end0 = null; return false; } if (!end0) { end0 = { x: c.x, z: c.z }; camSel = true; renderWorld(); return false; } return Math.hypot(c.x - end0.x, c.z - end0.z) > 0.2; } }, S.play] },
+    { id: 'p6', t: '콘티와 내보내기', steps: [
+      { t: '전체 재생', p: '「전체 재생」을 눌러 처음부터 봐요.', el: '#seqBtn', go: tutClear, test: () => !!seq }, S.board, S.out] }]; }
+// what is finished, and where the tutorial was put away (both kept on this device). Whoever finished the nine chapters of before has finished these
+let lessonDone = new Set(), tutPause = null; try { lessonDone = new Set(JSON.parse(localStorage.getItem('previo.lessons') || '[]')); tutPause = JSON.parse(localStorage.getItem('previo.tutpause') || 'null'); } catch (e) {}
+if (['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9'].every(k => lessonDone.has(k))) ['s1', 's2', 's3', 's4', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6'].forEach(k => lessonDone.add(k));
+const tutKeep = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const tutAt = L => { const p = tutPause && L.find(l => l.id === tutPause.id && tutPause.i < l.steps.length); return p ? { l: p, i: tutPause.i } : { l: L.find(l => !lessonDone.has(l.id)) || L[0], i: 0 }; };
+let lessonCur = null, TOUR = [], tourI = -1, tourLoop = false, tourPoll = 0, tourNext = 0;
+var tutTop = 0; // px of the stage the plate takes at its top (a phone's monitor and small picture stand below it); var: the first layout runs before this line
+// ✕, or leaving the tutorial scene: put away where it stands
+function tutStop() { clearInterval(tourPoll); clearTimeout(tourNext); if (lessonCur && tourI >= 0 && tourI < TOUR.length) { tutPause = { id: lessonCur.id, i: tourI }; tutKeep('previo.tutpause', tutPause); }
+  tutHide(); lessonCur = null; tourI = -1; if (vcam.on) vcamToggle(); syncQuests(); }
+function tutHide() { $('#coach').hidden = true; tutMark(null); document.documentElement.classList.remove('tut'); if (tutTop) { tutTop = 0; document.documentElement.style.setProperty('--tut-h', '0px'); vsz = null; drawMonitor(); } }
+$('#coachEnd').onclick = () => { const half = lessonCur && tourI >= 0 && tourI < TOUR.length; tutStop(); if (half) toast('메뉴의 튜토리얼에서 이어 할 수 있어요'); };
+$('#coachSkip').onclick = () => { if (tourI >= 0) tour(tourI + 1); };
+// the list of chapters: one button that starts or goes on, and a row for each chapter
+function syncQuests() { const L = lessons(), n = L.filter(l => lessonDone.has(l.id)).length, all = n >= L.length, at = tutAt(L), going = n > 0 || !!(tutPause && at.i);
+  $('#questN').textContent = all ? '' : `${n}/${L.length}`; $('#questBtn').style.setProperty('--qp', Math.round(n / L.length * 100)); $('#questBtn').classList.toggle('done', all);
+  $('#questSum').textContent = all ? '모두 마쳤어요. 다시 볼 장을 고르세요.' : `한 장에 1~2분이에요. 연습용 장면에서 해요.`;
+  $('#questGo').textContent = all ? '처음부터 다시' : going ? `이어 하기 · ${L.indexOf(at.l) + 1}장${at.i ? ` ${at.i + 1}단계` : ''}` : '시작하기';
+  $('#tutRestart').hidden = all || !going;
+  $('#questList').innerHTML = L.map((l, i) => { const ok = lessonDone.has(l.id); return `<li><button type="button" data-q="${l.id}"${ok ? ' class="ok"' : ''}><i aria-hidden="true">${i + 1}</i><span>${l.t}</span><small>${ok ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr">마침</span>' : l.steps.length + '단계'}</small></button></li>`; }).join(''); }
+function questCard(open) { const c = $('#questCard'); c.hidden = !open; $('#questBtn').setAttribute('aria-expanded', open); if (open) { syncQuests(); $('#questGo').focus({ preventScroll: true }); } }
 $('#questBtn').onclick = e => { e.stopPropagation(); questCard($('#questCard').hidden); };
 $('#questClose').onclick = () => questCard(false);
-$('#tutSwitch').addEventListener('change', e => setTut(e.target.checked));
-$('#tutRestart').onclick = e => { e.stopPropagation(); questCard(false); startCourse(true); };
-$('#questList').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; e.stopPropagation(); questCard(false); startLesson(b.dataset.q); });
-document.addEventListener('click', e => { if (!$('#questCard').hidden && !e.target.closest('#questCard') && !e.target.closest('#questBtn')) questCard(false); });
+$('#questCard').addEventListener('click', e => { if (e.target.id === 'questCard') questCard(false); });
+$('#questGo').onclick = () => { questCard(false); startCourse(lessons().every(l => lessonDone.has(l.id))); };
+$('#tutRestart').onclick = () => { questCard(false); startCourse(true); };
+$('#questList').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; questCard(false); startLesson(b.dataset.q); });
 syncQuests();
-// the tutorial scene: an empty room with one person, made fresh or picked up where it was left
+// from the start, or on from where it was left; the tutorial scene is made fresh, or opened as it was
 async function startCourse(restart) { try { localStorage.setItem('framecontis.tour2', '1'); } catch (e) {}
-  const r = !restart && projects().find(p => p.title === TUT_SET.name), L = lessons();
-  if (!(r && await openProject(r.id))) { newFromPreset(TUT_SET, TUT_SET.name); state.meta.tut = true; save(); if (restart) { lessonDone = new Set(); try { localStorage.setItem('previo.lessons', '[]'); } catch (e) {} syncQuests(); } }
-  setTimeout(() => startLesson((L.find(l => !lessonDone.has(l.id)) || L[0]).id), 450); }
-function startLesson(id, at = 0) { const l = lessons().find(x => x.id === id); if (!l) return;
-  if (tutOff) { tutOff = false; try { localStorage.setItem('previo.tutoff', '0'); } catch (e) {} } tutPause = null; try { localStorage.removeItem('previo.tutpause'); } catch (e) {}
-  if (multi()) { vpTour = true; vpLay = '1'; applyVp(); } // lessons point at the one-view stage; the saved layout comes back after
+  if (restart) { lessonDone = new Set(); tutPause = null; tutKeep('previo.lessons', []); tutKeep('previo.tutpause', null); }
+  const r = !restart && projects().find(p => p.title === TUT_SET.name), at = tutAt(lessons());
+  if (!(r && await openProject(r.id))) { newFromPreset(TUT_SET, TUT_SET.name); state.meta.tut = true; save(); }
+  setTimeout(() => startLesson(at.l.id, at.i), 450); }
+function startLesson(id, at = 0) { const l = lessons().find(x => x.id === id); if (!l) return; tutPause = null; tutKeep('previo.tutpause', null);
+  if (!at && !sizeNow()) shotPlace({ size: 'FS' }); // a chapter begins with someone in the picture
   lessonCur = l; TOUR = l.steps; tour(Math.min(at, l.steps.length - 1)); }
-let vpTour = false; function vpTourEnd() { if (!vpTour) return; vpTour = false; vpLay = '3'; applyVp(); }
 
-/* ---------- the coach: a small bubble with one mission, a glowing ring on what to use ---------- */
-let TOUR = [];
-let tourI = -1, tourLoop = false;
-// the ring follows its target every frame; the bubble sits on the stage half away from it, so it never covers it
-function tourPlace() {
-  const st = TOUR[tourI], ring = $('#tourRing'), co = $('#coach'); if (!st || co.hidden) { ring.hidden = true; tourLoop = false; return; }
-  let r = null, round = false;
-  if (st.gizmo && gizmoSpot && mode === '3d') { const w = $('#world').getBoundingClientRect(); r = { x: w.left + gizmoSpot.x - gizmoSpot.r, y: w.top + gizmoSpot.y - gizmoSpot.r, w: gizmoSpot.r * 2, h: gizmoSpot.r * 2 }; round = true; }
-  else { const e = stepEl(st), b = e && e.getBoundingClientRect(); if (b && b.width) r = { x: b.left - 5, y: b.top - 5, w: b.width + 10, h: b.height + 10 }; }
-  ring.hidden = !r; ring.classList.toggle('round', round); // kept inside the screen, so a target at the very edge still shows the whole ring
-  if (r && !round) { const x2 = Math.min(r.x + r.w, innerWidth - 2), y2 = Math.min(r.y + r.h, innerHeight - 2); r.x = Math.max(2, r.x); r.y = Math.max(2, r.y); r.w = x2 - r.x; r.h = y2 - r.y; }
-  if (r) Object.assign(ring.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
-  const sg = $('#stage').getBoundingClientRect();
-  { const ringTop = r && r.y + r.h / 2 < sg.top + sg.height / 2;
-    Object.assign(co.style, { top: ringTop ? 'auto' : '', bottom: ringTop ? '10px' : '', left: '', right: '', transform: '' }); }
-  requestAnimationFrame(tourPlace); }
-let tourPoll = 0, tourNext = 0;
-function tour(i) { tourI = i; clearInterval(tourPoll); clearTimeout(tourNext);
-  if (i < 0 || i >= TOUR.length) { $('#coach').hidden = true; $('#tourRing').hidden = true; try { localStorage.setItem('framecontis.tour2', '1'); } catch (e) {}
-    if (vcam.on) vcamToggle(); vpTourEnd();
-    const l = lessonCur; lessonCur = null;
-    if (l && i >= TOUR.length) { lessonDone.add(l.id); try { localStorage.setItem('previo.lessons', JSON.stringify([...lessonDone])); } catch (e) {} syncQuests();
-      const L = lessons(), next = L[L.findIndex(x => x.id === l.id) + 1];
-      if (next) { toast(`「${l.t}」 끝! 다음: ${next.t}`); tourNext = setTimeout(() => { if (!tutOff) startLesson(next.id); }, 1000); }
-      else toast(`튜토리얼 끝! 샷 ${state.shots.length}개짜리 콘티가 완성됐어요 🎬`, { ms: 6000 }); }
-    return; }
-  const st = TOUR[i]; if (vcam.on && !st.vcam) vcamToggle(); // the virtual camera only runs during its own missions
-  if (st.go) try { st.go(); } catch (e) {} tutHits = new Set();
-  const L = lessons(), ci = lessonCur ? L.findIndex(x => x.id === lessonCur.id) : -1;
-  $('#coachN').textContent = `${ci >= 0 ? ci + 1 + '장 · ' : ''}${i + 1}/${TOUR.length}`; $('#coachT').textContent = st.t; $('#coachP').textContent = st.p; $('#coach').hidden = false;
-  const a = $('#coachAct'); a.hidden = !st.act; if (st.act) { a.textContent = st.act.label; a.onclick = () => { try { st.act.fn(); } catch (e) {} }; }
-  const d = $('#coachDo'); d.hidden = true; d.classList.remove('ok');
-  // the target, if it sits down a scrolling panel, is brought into view
-  setTimeout(() => { const e = stepEl(st); if (e && e.closest('.db')) try { e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) {} }, 120);
-  let snap = null; try { snap = lessonSnap(); } catch (e) {}
-  const done = msg => { clearInterval(tourPoll); d.textContent = msg; d.hidden = false; d.classList.add('ok'); tourNext = setTimeout(() => { if (tourI === i && !$('#coach').hidden) tour(i + 1); }, 750); };
-  let pre = false; try { pre = !!st.test(snap); } catch (e) {}
-  if (pre) done('✓ 이미 되어 있어요');
-  else tourPoll = setInterval(() => { if (tourI !== i || $('#coach').hidden) { clearInterval(tourPoll); return; } let ok = false; try { ok = !!st.test(snap); } catch (e) {} if (ok) done('✓ 잘했어요!'); }, 200);
-  if (!tourLoop) { tourLoop = true; requestAnimationFrame(tourPlace); } }
+/* ---------- the guide's plate and its ring ---------- */
+// what a person sees of a control: one the bridge redraws stands in front of the original
+function seenOf(e) { if (!e) return null; const c1 = e.id && document.querySelector(`.ax-c1-x [data-c1="${e.id}"]`); if (c1) return c1.closest('.ax-c1-x').firstElementChild ? c1 : e;
+  const l = e.closest('.ax-legacy'), h = l && l.previousElementSibling; if (!h || !h.classList.contains('ax-host')) return e; if (l === e) return h.firstElementChild || e;
+  const from = [...l.querySelectorAll(':scope > button')].filter(b => !b.hidden && getComputedStyle(b).display !== 'none'), to = h.querySelectorAll('[role=radio],[role=tab],button'); return to[from.indexOf(e)] || h.firstElementChild || e; }
+const seenAt = q => { for (const e of q ? document.querySelectorAll(q) : []) { if (e.closest('[hidden]')) continue; const s = seenOf(e), r = s.getBoundingClientRect(); if (r.width > 2 && r.height > 2) return s; } return null; };
+const tutSeen = q => seenAt(q) && q;
+// the ring: a breathing circle on a button or a figure (the same as the first guide's), an outline round something larger
+function tutMark(r, drag) { const dot = $('#startDot'), box = $('#tourRing'), big = r && (r.w > 120 || r.h > 76); dot.hidden = !r || !!big; box.hidden = !r || !big; if (!r) return;
+  if (big) Object.assign(box.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+  else { dot.classList.toggle('drag', !!drag); dot.style.transform = `translate(${Math.round(r.x + r.w / 2)}px,${Math.round(r.y + r.h / 2)}px)`; } }
+// where a thing of the 3D view stands on the screen: person A, the camera, or a light or piece by its id
+const setSpot = at => { const w = $('#world').getBoundingClientRect(), h = mode !== 'mon' && worldHandles.find(x => at === 'A' ? x.t === 'subj' && x.k === 'A' : at === 'cam' ? x.t === 'cam' : x.id === at && (x.t === 'light' || x.t === 'obj')), p = h && at === 'cam' ? gizmoSpot : h;
+  return p && p.x > 0 && p.y > 0 && p.x < w.width && p.y < w.height ? { x: w.left + p.x, y: w.top + p.y, w: 0, h: 0 } : null; };
+function tutPlace() { const st = TOUR[tourI], co = $('#coach'); if (co.hidden) { tourLoop = false; return; }
+  let r = null; const at = st && tutNow(st.at);
+  if (at) r = setSpot(at); else if (st) { const e = seenAt(tutNow(st.el)); if (e) { let b = e.getBoundingClientRect(); const d = e.closest('.db'), c = d ? d.getBoundingClientRect() : { left: 2, top: 2, right: innerWidth - 2, bottom: innerHeight - 2 };
+    const x = Math.max(b.left - 4, c.left), y = Math.max(b.top - 4, c.top); b = { x, y, w: Math.min(b.right + 4, c.right) - x, h: Math.min(b.bottom + 4, c.bottom) - y }; if (b.w > 8 && b.h > 8) r = b; } }
+  const busy = !!wDrag || tutHeld.size > 0; tutMark(busy ? null : r, at); // while a finger is on it the ring steps aside
+  // the plate stands where the first guide does, under the view switch; when that would cover the target it goes to the foot of the picture
+  const board = view === 'board', s = (board ? $('#board') : $('#stage')).getBoundingClientRect(), desk = vpRoom(), L = s.left + (desk ? 12 : 0), T = s.top + (board ? 8 : !desk ? 44 : multi() ? 44 : 60), W = desk ? 340 : s.width, H = co.offsetHeight;
+  const low = !!r && !board && r.x < L + W && r.x + r.w > L && r.y < T + H && r.y + r.h > T + 8 && r.h < s.height * 0.5;
+  const ob = $('#objBar'), y = low ? s.bottom - viewCov - H - (desk ? 12 : ob.hidden ? 0 : ob.offsetHeight) : T; co.style.transform = `translate(${Math.round(L)}px,${Math.round(y)}px)`; co.style.width = Math.round(W) + 'px';
+  const h = low || board ? 0 : H; if (h !== tutTop) { tutTop = h; document.documentElement.style.setProperty('--tut-h', h + 'px'); if (!desk) { vsz = null; drawMonitor(); } }
+  if (st && typeof st.p === 'function' && !co.classList.contains('ok')) { const t = st.p(); if ($('#coachP').textContent !== t) $('#coachP').textContent = t; }
+  requestAnimationFrame(tutPlace); }
+function tutSay(t, p, n, act) { const co = $('#coach'); co.classList.remove('ok'); $('#coachT').textContent = t; $('#coachP').textContent = p; $('#coachN').textContent = n; const a = $('#coachAct'); a.hidden = !act; $('#coachSkip').hidden = !!act; if (act) { a.textContent = act.label; a.onclick = act.run; }
+  co.hidden = false; document.documentElement.classList.add('tut'); if (!tourLoop) { tourLoop = true; requestAnimationFrame(tutPlace); } }
+function tour(i) { tourI = i; clearInterval(tourPoll); clearTimeout(tourNext); const l = lessonCur; if (!l || i < 0) return tutHide();
+  $('#coachBar').style.width = Math.round(100 * Math.min(i, TOUR.length) / TOUR.length) + '%';
+  if (i >= TOUR.length) return tutDone(l);
+  const st = TOUR[i]; if (vcam.on && !st.vcam) vcamToggle(); // the virtual camera only runs during its own mission
+  if (st.go) try { st.go(); } catch (e) {} tutHits = new Set(); tutSay(st.t, tutNow(st.p), `${i + 1}/${TOUR.length}`);
+  // the control, if it sits down a scrolling panel, is brought into view
+  const show = () => { const e = seenAt(tutNow(st.el)), d = e && e.closest('.db'); if (!d) return; const a = e.getBoundingClientRect(), b = d.getBoundingClientRect(); if (a.top < b.top || a.top > b.bottom - 48) try { e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) {} };
+  const q = tutSnap(), ok = () => { try { return !!st.test(q); } catch (e) { return false; } };
+  const done = ms => { clearInterval(tourPoll); $('#coach').classList.add('ok'); $('#coachP').textContent = '됐어요.'; tourNext = setTimeout(() => { if (tourI === i && lessonCur === l) tour(i + 1); }, st.hold || ms); };
+  if (ok()) return done(500); // already so
+  let was = ''; tourPoll = setInterval(() => { if (tourI !== i || $('#coach').hidden) return clearInterval(tourPoll); const el = String(tutNow(st.el)); if (el !== was) { was = el; show(); } if (!tutHeld.size && !mvKeys.size && ok()) done(900); }, 200); }
+// the end of a chapter: what comes next is offered, not started by itself
+function tutDone(l) { lessonDone.add(l.id); tutKeep('previo.lessons', [...lessonDone]); syncQuests(); xMenu(false); const L = lessons(), k = L.findIndex(x => x.id === l.id), next = L[k + 1];
+  if (next) tutSay(`${k + 1}장을 마쳤어요`, `다음 장은 ${k + 2}. ${next.t}.`, '', { label: '이어 하기', run: () => startLesson(next.id) });
+  else tutSay('튜토리얼을 마쳤어요', `컷 ${state.shots.length}개짜리 콘티가 만들어졌어요.`, '', { label: '홈으로', run: () => { tutStop(); $('#homeBtn').click(); } }); tutPause = null; tutKeep('previo.tutpause', null); }
 $('#addBtn').onclick = addShot;
 $('#seqBtn').onclick = () => playSeq(); $('#animStop').onclick = () => stopSeq();
 // switching mode: the class shows / hides what each mode has, open tabs fall back to ones the mode shows
 function setUiMode(m, quiet) { uiMode = m; try { localStorage.setItem('framecontis.uimode', m); } catch (e) {} document.documentElement.classList.toggle('simple', m === 'simple');
   if (m === 'simple') { if (showFC) $('#gFC').click(); if (pane === 'cam' && paneTabSel.cam === 'rig') paneTab('cam'); }
-  inspQuiet = true; document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane)); inspQuiet = false; if (inspX && pane) inspRender(); syncUiMode(); vsz = null; renderAll(); if (typeof mcSync === 'function') mcSync(); syncLite();
+  inspQuiet = true; document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane)); inspQuiet = false; if (inspX && pane) inspRender(); if (palReady) buildPalette(); syncUiMode(); vsz = null; renderAll(); if (typeof mcSync === 'function') mcSync(); syncLite();
   if (!quiet) toast(m === 'simple' ? '간편 모드: 앵글 · 위치 · 세트에 집중해요' : '프로 모드: 렌즈 키트 · 노출 · 조명 장비까지 모두 보여요'); }
 $('#uiModeBtn').onclick = () => { xMenu(false); setUiMode(isPro() ? 'simple' : 'pro'); };
 syncUiMode();
 $('#tourBtn').onclick = () => { xMenu(false); questCard(true); };
-function maybeTour() { let seen = null; try { seen = localStorage.getItem('framecontis.tour2'); /* tour2: the detailed tutorial, shown once even to those who saw the short one */ } catch (e) {}
-  if (seen || tutOff) return; setTimeout(() => startLesson('c1'), 500); }
+function maybeTour() {} // a new project calls it; the first guide takes it over further down
 
 let projId = null, sharedView = false;
 
@@ -5828,7 +6281,7 @@ const store = (() => {
       // the localStorage backup goes too, or init would copy the scene back in
       try { localStorage.removeItem(PK(id)); } catch (e) {} const li = lsGet(IDX); if (!db || (li && li.some(p => p.id === id))) lsSet(IDX, (li || []).filter(p => p.id !== id)); },
     fail(e) { if (failed) return; failed = true; const q = e && (e.name === 'QuotaExceededError' || /quota/i.test(e.message || ''));
-      toast(q ? '저장 공간이 부족해 저장하지 못했어요. 설정 → 프로젝트 파일로 저장해 두세요' : '저장하지 못했어요. 프로젝트 파일로 저장해 두세요', { ms: 6000 }); },
+      toast(q ? '저장 공간이 부족해 저장하지 못했어요' : '저장하지 못했어요', { action: exportFile, label: '파일로 저장', ms: 12000 }); },
     backend: () => db ? 'IndexedDB' : 'localStorage',
   };
 })();
@@ -5837,17 +6290,18 @@ let thumbT = 0, thumbURL = null, thumbId = null;
 // older projects saved before cards had pictures get one drawn in the background; only the list row changes, the scene itself is written back as it was
 async function fillThumbs() {
   // the scene is swapped only inside one synchronous step and put back to what was open just then (a project opened during an await stays open)
-  try { for (const r of projects().slice(0, 12)) { if (r.thumb || thumbTried.has(r.id)) continue; thumbTried.add(r.id);
+  const busy = () => $('#startScreen').hidden || $('#startScreen').classList.contains('opening'); if (busy()) return; // not while a project is being opened or worked on: the pictures are for the list
+  try { for (const r of projects().slice(0, 12)) { if (busy()) break; if (r.thumb || thumbTried.has(r.id)) continue; thumbTried.add(r.id);
       let st = null; try { st = await store.get(r.id); } catch (e) {} if (!st || !Array.isArray(st.shots)) continue;
-      const was = state, wasId = projId; let url = null;
+      if (busy()) { thumbTried.delete(r.id); break; } const was = state, wasId = projId, end = [kf, kfId]; let url = null;
       try { state = JSON.parse(JSON.stringify(st)); normalizeState(); projId = r.id; thumbId = null; thumbURL = null; url = projectThumb(); } catch (e) {}
-      finally { state = was; projId = wasId; thumbId = null; thumbURL = null; }
+      finally { state = was; projId = wasId; [kf, kfId] = end; thumbId = null; thumbURL = null; }
       try { if (url) await store.put(r.id, st, { ...r, thumb: url }); } catch (e) {} } }
   finally { thumbId = null; thumbURL = null; }
-  if (!$('#startScreen').hidden && !$('#mcLoadP').hidden) mcList(); }
+  if (!$('#startScreen').hidden && !busy()) mcSync(); }
 function projectThumb() { const now = Date.now(); if (thumbId === projId && thumbURL && now - thumbT < 20000) return thumbURL;
-  try { const cv = document.createElement('canvas'); cv.width = 240; cv.height = 135; renderShot(cv.getContext('2d'), 240, 135, canon(() => state.shots[0]), { labels: false, lit: state.lit !== false, slot: 'thumb' });
-    thumbURL = cv.toDataURL('image/jpeg', 0.62); thumbT = now; thumbId = projId; } catch (e) {} return thumbURL; }
+  try { const w = phone.matches ? 640 : 960, h = w * 9 / 16, cv = document.createElement('canvas'); cv.width = w; cv.height = h; renderShot(cv.getContext('2d'), w, h, canon(() => state.shots[0]), { labels: false, lit: state.lit !== false, slot: 'thumb' });
+    thumbURL = cv.toDataURL('image/jpeg', 0.7); thumbT = now; thumbId = projId; } catch (e) {} return thumbURL; }
 // The version shown in the menus is the date this page was published (the server's Last-Modified), so it moves with every deploy.
 let appVer = '';
 { const d = new Date(document.lastModified); if (!isNaN(d)) { const z = n => String(n).padStart(2, '0'), v = `버전 ${d.getFullYear()}.${z(d.getMonth() + 1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;
@@ -5862,12 +6316,12 @@ function keepData() { if (keepAsked) return; keepAsked = true;
   if (ios && !home && !lsGet('previo-keep-told')) keepWait = true; keepTell(); }
 // the hint waits until there is work worth keeping (a second shot), not the first seconds of a new project
 var keepWait = false;
-function keepTell() { if (!keepWait || !state || !state.shots || state.shots.length < 2) return; keepWait = false; lsSet('previo-keep-told', 1);
-  setTimeout(() => toast('공유 → 홈 화면에 추가를 하면 작업이 지워지지 않아요', { ms: 6000 }), 4000); }
-function saveProject() { keepTell(); if (!projId) return; state.schema = SCHEMA;
+function keepTell() { if (!keepWait || !state || !state.shots || state.shots.length < 2 || lessonCur || (state.meta && state.meta.tut)) return; keepWait = false; lsSet('previo-keep-told', 1);
+  setTimeout(() => toast('공유 버튼에서 홈 화면에 추가하면 작업이 지워지지 않아요', { ms: 6000 }), 4000); }
+function saveProject(fresh) { keepTell(); if (!projId) return; state.schema = SCHEMA; // fresh: its models are still on their way, so its picture is drawn with the next save, or by fillThumbs()
   keepData();
   const row = { id: projId, title: state.title || '제목 없는 씬', shots: state.shots.length, updated: Date.now(), sensor: SENSOR().name.split(' (')[0],
-    secs: state.shots.reduce((a, x) => a + (x.dur || 3), 0), thumb: projectThumb() };
+    secs: state.shots.reduce((a, x) => a + (x.dur || 3), 0), thumb: fresh ? null : projectThumb() };
   return store.put(projId, state, row).catch(e => store.fail(e)); }
 function cleanData(o, key) {
   if (Array.isArray(o)) return o.map(x => cleanData(x, key));
@@ -5884,6 +6338,7 @@ function fixShape(o, ref) { if (!plainObj(o) || !plainObj(ref)) return;
 function fixProject() { const st = state;
   fixShape(st, { title: '', aspect: '16:9', kit: 'free', fps: 24, squeeze: 1, sel: 0, schema: SCHEMA, breathing: true, blur: true, meta: { sceneNo: '', location: '', ie: 'INT', dn: 'DAY' }, axis: { a: 'A', b: 'B', show: true } });
   st.aspect = okOf(st.aspect, v => ASPECTS.some(a => a.k === v), '16:9');
+  st.kit = KIT_SAME[st.kit] || st.kit;
   for (const k of ['sceneNo', 'location']) if (typeof st.meta[k] !== 'string') st.meta[k] = '';
   // the camera: one from the list is taken from the list; an older project's own size keeps its words and a real size
   { const S = st.sensor, c = plainObj(S) && SENSORS.find(x => x.id === S.id);
@@ -5891,9 +6346,9 @@ function fixProject() { const st = state;
       w: +S.w > 0 && +S.w < 100 ? +S.w : 36, h: +S.h > 0 && +S.h < 100 ? +S.h : 24 }; } else st.sensor = { ...SENSORS[0] }; }
   // the set
   if (!plainObj(st.set)) st.set = blankSet(); const set = st.set; fixShape(set, { env: 'magic', bg: 'street', sun: { on: false, month: 10, hour: 17.5, north: 0, wx: 'clear' } });
-  if (!Array.isArray(set.props)) set.props = []; set.props = set.props.filter(p => plainObj(p) && PROPS[p.type]); set.props.forEach(p => fixShape(p, { x: 0, z: 0, rot: 0 }));
+  if (!Array.isArray(set.props)) set.props = []; set.props = set.props.filter(p => plainObj(p) && PROPS[p.type]); const had = new Set(); set.props.forEach(p => { fixShape(p, { x: 0, z: 0, rot: 0 }); fixPiece(p); if (had.has(p.id)) p.id = pieceId(); had.add(p.id); });
   if (set.lights !== undefined && !Array.isArray(set.lights)) delete set.lights;
-  if (set.room !== null && set.room !== undefined) { const r = set.room; set.room = plainObj(r) && +r.py > 0 ? { ...r, py: +r.py, h: +r.h > 0 ? +r.h : 2.7, fin: FINISH[r.fin] ? r.fin : 'white' } : null; }
+  if (set.room !== null && set.room !== undefined) { const r = set.room; set.room = plainObj(r) && +r.py > 0 ? fixRoom({ ...r, py: +r.py, h: +r.h > 0 ? +r.h : 2.7 }) : null; }
   set.sun.wx = okOf(set.sun.wx, v => WEATHER[v], 'clear');
   // the people
   if (!plainObj(st.cast)) st.cast = JSON.parse(JSON.stringify(CAST0));
@@ -5907,15 +6362,17 @@ function fixProject() { const st = state;
   if (!Array.isArray(st.shots)) st.shots = []; st.shots = st.shots.filter(plainObj);
   const ref = newShot({ order: 1 }), slot = { on: false, x: 0, z: 0, face: 0 }, ids = new Set();
   st.shots.forEach(s => { fixShape(s, ref);
+    for (const k of ['cam', 'A', 'B', 'f', 'N', 'dur', 'sub']) if (s[k] === undefined && ref[k] !== undefined) s[k] = JSON.parse(JSON.stringify(ref[k])); // without these there is no picture
     // a location photo is only ever a picture kept inside the project, never a web address
     if ('ref' in s && !(plainObj(s.ref) && typeof s.ref.img === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s.ref.img))) delete s.ref;
     if (typeof s.id !== 'string' || !s.id || ids.has(s.id)) s.id = mkId(); ids.add(s.id);
     s.move = okOf(s.move, v => MOVES.some(m => m.k === v), 'static'); s.rig = okOf(s.rig, v => v === 'auto' || !!RIG(v), 'auto'); s.focus = okOf(s.focus, v => v === 'AF' || v === 'M' || v === 'A' || v === 'B', 'AF');
-    CAST_KEYS.forEach(k => { if (s[k] === undefined) return; if (!plainObj(s[k])) delete s[k]; else fixShape(s[k], slot); });
+    CAST_KEYS.forEach(k => { if (s[k] === undefined) return; if (!plainObj(s[k])) delete s[k]; else { fixShape(s[k], slot); fixNum(s[k], 'y', 0, 30); fixNum(s[k], 'seat', 0.05, 2); } });
+    if (s.walls !== undefined && !plainObj(s.walls)) delete s.walls;
     if (s.lights !== undefined) { if (!Array.isArray(s.lights)) s.lights = []; s.lights = s.lights.filter(l => plainObj(l) && typeof l.fx === 'string' && (FIXTURES.some(f => f.id === l.fx) || GRIPS[l.fx])); }
     // the end of a move: kept only whole (a camera, and each person a position), else made again from the start
     if (s.end !== undefined && s.end !== null) { const e = s.end; if (!plainObj(e) || !plainObj(e.cam) || (e.actors !== undefined && (!plainObj(e.actors) || Object.values(e.actors).some(a => !plainObj(a))))) delete s.end;
-      else { fixShape(e.cam, ref.cam); if (e.actors) Object.values(e.actors).forEach(a => fixShape(a, slot)); } } }); }
+      else { fixShape(e.cam, ref.cam); if (e.actors) Object.values(e.actors).forEach(a => { fixShape(a, slot); fixNum(a, 'y', 0, 30); fixNum(a, 'seat', 0.05, 2); }); } } }); }
 function normalizeState() { state = cleanData(state); if (!plainObj(state)) state = {}; fixProject();
   if (!state.set) state.set = blankSet();
   if (!state.set.sun) state.set.sun = { on: false, month: 10, hour: 17.6, north: 0, wx: 'clear' };
@@ -5948,102 +6405,106 @@ function normalizeState() { state = cleanData(state); if (!plainObj(state)) stat
   state.shots.forEach(sh => { if (sh.end === undefined) sh.end = MOVING[sh.move] ? endFrom(sh) : null; if (!sh.ease) sh.ease = 'ease'; });
   // v9 → 10: lights no longer follow a person. A light that did is fixed where it points now (towards that person in that shot)
   state.shots.forEach(sh => shotLights(sh).forEach(l => { if (l.track) aimLight(l, sh, l.track); }));
+  // v10 → 11: lights now give what their makers measure. One placed before keeps the brightness it had in the picture: its dimmer takes the difference
+  if ((state.schema || 0) < 11) state.shots.forEach(sh => shotLights(sh).forEach(l => { if (isGrip(l)) return; const was = lightWas(l), now = lightOut({ ...l, dim: 1 }).I0;
+    if (was > 0 && now > 0) l.dim = +clamp((l.dim ?? 1) * was / now, 0.005, 1).toFixed(3); }));
+  // … and a new person has a neutral face; one from before, drawn smiling when nothing was chosen, goes on smiling
+  if ((state.schema || 0) < 11) state.shots.forEach(sh => castKeys().forEach(k => { if (castOf(k).who !== 'dog' && !sh[k].expr) sh[k].expr = 'smile'; }));
   kf = 'start'; kfId = null;
   state.sel = clamp(state.sel | 0, 0, state.shots.length - 1); state.schema = SCHEMA;
 }
-function afterLoad() { vpForget();
+function afterLoad() { evAim.clear();
   selObj = null; placing = null; showHeat = false; syncHeatBtn(); if (gl) gl.keys = {}; cellCache = { key: '', cells: null };
-  if (mode !== '3d') setMode('3d'); setView('edit'); openPane(vpRoom() ? 'cam' : null); // computers open the settings panel from the start (user decision); phones start closed
+  if (mode !== '3d') setMode('3d'); vpForget(); /* the other views frame this project, also the one worked in last */ setView('edit', true); /* drawn once, below */ openPane(vpRoom() ? 'cam' : null); // computers open the settings panel from the start (user decision); phones start closed
   buildTicks(); buildStrip(); wsz = sizeWorld(); vsz = null; fitViewer(true); renderAll(); histReset(); syncShared();
 }
 async function openProject(id) { let st = null; try { st = await store.get(id); } catch (e) {}
   if (!st || !Array.isArray(st.shots)) { toast('이 기기에 없는 프로젝트예요'); setHash(''); showStart(); return false; }
-  state = st; normalizeState(); projId = id; sharedView = false; hideStart(); afterLoad(); setHash('#/p/' + id); toast(`"${state.title}" 열었어요`); return true; }
+  state = st; normalizeState(); projId = id; sharedView = false; hideStart(); afterLoad(); setHash('#/p/' + id); return true; }
 const SET_PRESETS = [
   { k: 'living', name: '거실', desc: '소파 · 창가 · 스탠드', room: [12, 2.6, 'beige'], tod: 'afternoon', ie: 'INT',
     props: [pP('sofa', 0, 2.6, 180), pP('rug', 0, 1.4), pP('coffee', 0, 1.5), pP('tv', -2.85, 0.6, 90), pP('armchair', 2.0, 1.4, 230), pP('floorlamp', -1.4, 2.8), pP('plant', 2.7, 2.7), pP('shelf', 2.95, -0.4, 270), pP('flatwin', 0, 3.1, 180, { fin: 'beige' })],
     lights: [pL('bulb', -1.4, 1.45, 2.8, { dim: 1 }), pKEY(-1.6, -1.2)], shot: { size: 'FS', ff: 24, A: { x: 0.4, z: 0.6, face: 180 } } },
   { k: 'bedroom', name: '침실', desc: '침대 · 협탁 · 옷장', room: [8, 2.5, 'white'], tod: 'morning', ie: 'INT',
     props: [pP('bed', 0, 1.42, 180), pP('nightstand', -1.15, 2.3, 180), pP('nightstand', 1.15, 2.3, 180), pP('wardrobe', -2.25, -0.4, 90), pP('dresser', 2.3, 0.2, 270), pP('rug', 0, -0.3), pP('flatwin', 2.5, 1.2, 270)],
-    lights: [pL('bulb40', -1.15, 0.85, 2.3, { dim: 1 }), pKEY(-1.4, -1.6, { dim: 0.4 })], shot: { size: 'FS', ff: 24, A: { x: 0.5, z: -0.2, face: 200 } } },
+    lights: [pL('bulb40', -1.15, 0.85, 2.3, { dim: 1 }), pKEY(-1.4, -1.6, { dim: 0.17 })], shot: { size: 'MLS', ff: 24, A: { x: 0.5, z: -0.05, face: 200 } } },
   { k: 'kitchen', name: '주방 · 식탁', desc: '싱크대 · 냉장고 · 식탁', room: [10, 2.5, 'white'], tod: 'noon', ie: 'INT',
     props: [pP('kitchen', -0.4, 2.55, 180), pP('fridge', 1.75, 2.5, 180), pP('table', 0, 0.5), pP('chair', -0.8, 0.5, 90), pP('chair', 0.8, 0.5, 270), pP('chair', 0, 1.15, 180), pP('plant', -2.5, -2.4), pP('flatwin', -2.85, 0.6, 90)],
-    lights: [pTOP(0, 0.5, { fx: 'china', mod: undefined, dim: 0.8, y: 2.0 })], shot: { size: 'FS', ff: 18, A: { x: 0, z: -0.25, face: 180 } } },
-  { k: 'cafe', name: '카페', desc: '카운터 · 테이블 · 창가 자리', room: [15, 3.0, 'beige'], tod: 'afternoon', ie: 'INT', B: { on: true, x: 1.1, z: 0.8, face: 270 },
+    lights: [pTOP(0, 0.5, { fx: 'china', mod: undefined, dim: 0.57, y: 2.0 })], shot: { size: 'FS', ff: 18, A: { x: 0, z: -0.25, face: 180 } } },
+  { k: 'cafe', name: '카페', desc: '카운터 · 테이블 · 창가 자리', room: [15, 3.0, 'beige'], tod: 'afternoon', ie: 'INT', B: { on: true, x: -1.62, z: 0.6, face: 270, pose: 'sit' },
     props: [pP('counter', 0, 2.95, 180), pP('stool', -0.6, 2.35), pP('stool', 0.6, 2.35), pP('cafe', -2.2, 0.6), pP('chair', -2.75, 0.6, 90), pP('chair', -1.65, 0.6, 270), pP('cafe', 2.2, -1.4), pP('chair', 1.65, -1.4, 90), pP('chair', 2.75, -1.4, 270),
       pP('plant', -3.1, 3.0), pP('plant', 3.1, 3.0), pP('flatwin', -3.45, -1.0, 90), pP('flatwin', -3.45, 1.4, 90)],
-    lights: [pL('bulb', -1.2, 2.4, 2.2, { dim: 1 }), pL('bulb', 1.2, 2.4, 2.2, { dim: 1 }), pKEY(-1.6, -1.6)], shot: { size: 'MS', ff: 35, A: { x: 0, z: 0.8, face: 90 } } },
-  { k: 'store', name: '편의점', desc: '진열대 · 음료 냉장고 · 계산대', room: [12, 2.7, 'white'], tod: 'night', ie: 'INT',
+    lights: [pL('bulb', -1.2, 2.4, 2.2, { dim: 1 }), pL('bulb', 1.2, 2.4, 2.2, { dim: 1 }), pKEY(-0.7, -1.7)], shot: { size: 'MS', ff: 35, aim: 'AB', az: 165, A: { x: -2.78, z: 0.6, face: 90, pose: 'sit' } } },
+  { k: 'store', name: '편의점', desc: '진열대 · 음료 냉장고 · 계산대', room: [12, 2.7, 'white'], floor: 'tile', tod: 'night', ie: 'INT',
     props: [pP('storeshelf', -1.4, 1.0), pP('storeshelf', 1.4, 1.0), pP('storeshelf', -1.4, -0.7), pP('storeshelf', 1.4, -0.7), pP('cooler', -1.3, 2.75, 180), pP('cooler', 0, 2.75, 180), pP('cooler', 1.3, 2.75, 180), pP('register', 2.3, -2.4, 270)],
     lights: [pTOP(-1.2, 0.2), pTOP(1.2, 0.2), pTOP(0, -2.0)], shot: { size: 'FS', ff: 24, A: { x: 0, z: 0.2, face: 180 } } },
   { k: 'office', name: '사무실', desc: '책상 4개 · 파티션 · 화이트보드', room: [15, 2.7, 'gray'], tod: 'afternoon', ie: 'INT',
     props: [pP('desk', -1.6, 1.3, 180), pP('desk', 1.6, 1.3, 180), pP('desk', -1.6, -0.9, 180), pP('desk', 1.6, -0.9, 180), pP('officechair', -1.6, 1.9, 180), pP('officechair', 1.6, 1.9, 180), pP('officechair', -1.6, -0.3, 180), pP('officechair', 1.6, -0.3, 180),
-      pP('cubicle', 0, 0.2, 90), pP('whiteboard', 0, 3.1, 180), pP('filing', 3.2, 2.9, 270), pP('printer', -3.1, 2.8, 90), pP('watercooler', 3.25, -1.5, 270), pP('plant', -3.1, -3.0), pP('flatwin', 3.45, 0.8, 270)],
+      pP('cubicle', -1.6, 0.55), pP('cubicle', 1.6, 0.55), pP('whiteboard', 0, 3.1, 180), pP('filing', 3.2, 2.9, 270), pP('printer', -3.1, 2.8, 90), pP('watercooler', 3.25, -1.5, 270), pP('plant', -3.1, -3.0), pP('flatwin', 3.45, 0.8, 270)],
     lights: [pTOP(-1.6, 0.2), pTOP(1.6, 0.2)], shot: { size: 'MLS', ff: 24, A: { x: 0, z: 1.6, face: 180 } } },
   { k: 'classroom', name: '교실', desc: '책상 9개 · 칠판 · 교탁', room: [20, 3.0, 'beige'], tod: 'morning', ie: 'INT',
     props: [...[-1.6, 0, 1.6].flatMap(x => [1.3, 0.1, -1.1].flatMap(z => [pP('schooldesk', x, z), pP('schoolchair', x, z - 0.45)])), pP('whiteboard', 0, 3.75, 180), pP('podium', 1.6, 3.0, 180), pP('locker', -3.75, 2.4, 90), pP('flatwin', 4.0, 1.2, 270), pP('flatwin', 4.0, -1.4, 270)],
     lights: [pTOP(-1.5, 1.0), pTOP(1.5, 1.0)], shot: { size: 'WS', ff: 24, A: { x: 0, z: 2.9, face: 180 } } },
-  { k: 'hospital', name: '병실', desc: '병원 침대 · 링거대 · 커튼', room: [8, 2.6, 'white'], tod: 'afternoon', ie: 'INT',
+  { k: 'hospital', name: '병실', desc: '병원 침대 · 링거대 · 커튼', room: [8, 2.6, 'white'], floor: 'tile', tod: 'afternoon', ie: 'INT',
     props: [pP('hospitalbed', 0.3, 1.4, 180), pP('ivstand', 1.15, 2.1), pP('chair', -0.8, 0.9, 90), pP('curtain', -1.75, 1.2, 90), pP('flatwin', 2.5, 0.4, 270)],
-    lights: [pTOP(0.3, 1.2, { dim: 0.4 })], shot: { size: 'MS', ff: 35, A: { x: -0.35, z: 0.2, face: 150 } } },
-  { k: 'bathroom', name: '욕실', desc: '욕조 · 세면대 · 샤워부스', room: [5, 2.4, 'white'], tod: 'night', ie: 'INT',
+    lights: [pTOP(0.3, 1.2, { dim: 0.14 }), pKEY(-1.3, -1.3, { dim: 0.12 })], shot: { size: 'MLS', ff: 28, A: { x: -0.55, z: 0.25, face: 160 } } },
+  { k: 'bathroom', name: '욕실', desc: '욕조 · 세면대 · 샤워부스', room: [5, 2.4, 'white'], floor: 'tile', tod: 'night', ie: 'INT',
     props: [pP('bathtub', 0.75, 1.6, 180), pP('toilet', -1.4, 1.65, 180), pP('sink', -1.75, 0.1, 90), pP('showerbooth', 1.5, -1.4)],
-    lights: [pTOP(0, 0.2, { dim: 0.6 })], shot: { size: 'MLS', ff: 18, A: { x: 0, z: 0.2, face: 180 } } },
-  { k: 'interrogation', name: '취조실', desc: '테이블 · 의자 2개 · 매직미러', room: [6, 2.6, 'dark'], tod: 'night', ie: 'INT', B: { on: true, x: 0, z: -0.5, face: 0 },
+    lights: [pTOP(-0.45, 0.7, { dim: 0.25 })], shot: { size: 'MLS', ff: 18, A: { x: 0, z: 0.2, face: 180 } } },
+  { k: 'interrogation', name: '취조실', desc: '테이블 · 의자 2개 · 매직미러', room: [6, 2.6, 'dark'], tod: 'night', ie: 'INT', B: { on: true, x: 0, z: -0.45, face: 0, pose: 'sit' },
     props: [pP('table', 0, 0.3, 90), pP('chair', 0, 1.05, 180), pP('chair', 0, -0.45), pP('flatwin', -2.2, 0.3, 90, { fin: 'dark' }), pP('filing', 2.0, 1.9, 270)],
-    lights: [pL('bulb100', 0, 1.9, 0.3, { dim: 1 })], shot: { size: 'MS', ff: 35, az: 160, A: { x: 0, z: 1.05, face: 180 } } },
+    lights: [pL('bulb100', 0, 1.95, 0.3, { dim: 1 })], shot: { size: 'MS', ff: 24, aim: 'AB', az: 90, A: { x: 0, z: 1.05, face: 180, pose: 'sit' } } },
   { k: 'street', name: '밤거리', desc: '가로등 · 버스 정류장 · 횡단보도', tod: 'night', ie: 'EXT', bg: 'street',
-    props: [pP('busstop', 0, 3.6, 180), pP('lamp', -3.0, 1.6, 90), pP('lamp', 3.4, -1.2, 270), pP('crosswalk', 0, -3.2, 90), pP('car', 4.6, 0.6), pP('trafficlight', -2.4, -3.4), pP('bin', 1.9, 3.2), pP('hydrant', -1.8, 2.8), pP('bollard', -1.2, -1.8), pP('bollard', 1.2, -1.8), pP('streetsign', 2.6, 3.4, 180)],
-    lights: [pL('bulb100', -2.4, 4.0, 1.6, { dim: 1 }), pL('bulb100', 2.8, 4.0, -1.2, { dim: 1 }), pKEY(-1.4, -1.5, { fx: 'tube', mod: 'open', dim: 0.4, K: 4300 })], shot: { size: 'FS', ff: 35, A: { x: 0, z: 1.8, face: 180 } } },
-  { k: 'park', name: '공원', desc: '나무 · 벤치 · 분수대', tod: 'afternoon', ie: 'EXT', bg: 'street',
-    props: [pP('tree', -4.2, 3.4), pP('pine', 4.6, 4.0), pP('bench', 0, 2.6, 180), pP('fountain', -3.6, -2.4), pP('bush', 2.6, 2.8), pP('flowerbed', 2.4, 0.6, 270), pP('lamp', 1.6, 3.3, 180), pP('picnic', 4.2, -1.8), pP('bin', -1.5, 2.9)],
-    lights: [], shot: { size: 'FS', ff: 35, A: { x: 0, z: 1.6, face: 180 } } },
-  { k: 'playground', name: '놀이터', desc: '미끄럼틀 · 그네 · 벤치', tod: 'afternoon', ie: 'EXT', bg: 'street',
-    props: [pP('slide', -2.4, 1.8, 90), pP('swing', 2.4, 2.4, 180), pP('bench', 0, -2.6), pP('tree', -4.6, 4.0), pP('bush', 4.4, 0), pP('fence', -2.4, 4.6), pP('fence', 0, 4.6), pP('fence', 2.4, 4.6)],
-    lights: [], shot: { size: 'FS', ff: 35, A: { x: 0, z: 1.0, face: 180 } } },
+    props: [pP('busstop', 0.4, 4.0, 180), pP('lamp', -2.7, 0.8, 90), pP('lamp', 3.6, -1.0, 270), pP('crosswalk', 0, -3.6, 90), pP('car', 4.6, 1.8), pP('trafficlight', -3.0, -3.0), pP('bin', 2.3, 3.6), pP('hydrant', -1.9, 3.0), pP('bollard', -1.6, -2.0), pP('bollard', 1.6, -2.0), pP('streetsign', 3.0, 3.8, 180)],
+    lights: [pL('street50', -2.1, 3.9, 0.8, { dim: 1, K: 3000, pan: 0, tilt: -89 }), pL('street50', 3.0, 3.9, -1.0, { dim: 1, K: 3000, pan: 0, tilt: -89 })], shot: { size: 'FS', ff: 35, A: { x: -0.4, z: 1.7, face: 190 } } },
+  { k: 'park', name: '공원', desc: '나무 · 벤치 · 분수대', tod: 'afternoon', ie: 'EXT', bg: 'field',
+    props: [pP('floor', 0, 1.0, 0, { sx: 14, sd: 2.6, mat: 'concrete' }), pP('tree', -4.4, 5.6), pP('pine', 5.2, 6.4), pP('tree', 1.8, 8.5), pP('bench', 0, 2.75, 180), pP('fountain', -3.4, 4.6), pP('bush', 2.9, 3.2), pP('flowerbed', -1.6, 3.4), pP('lamp', 1.6, 2.9, 180), pP('picnic', 4.6, -2.0), pP('bin', -1.35, 2.7)],
+    lights: [], shot: { size: 'FS', ff: 35, A: { x: 0.2, z: 1.4, face: 180 } } },
+  { k: 'playground', name: '놀이터', desc: '미끄럼틀 · 그네 · 벤치', tod: 'afternoon', ie: 'EXT', bg: 'field',
+    props: [pP('floor', 0, 3.4, 0, { sx: 11, sd: 7, mat: 'sand' }), pP('slide', -2.3, 4.2, 200), pP('swing', 2.4, 4.8, 180), pP('bench', 3.6, -1.8, 270), pP('tree', -5.6, 8.4), pP('tree', 4.8, 9.0), pP('bush', -4.9, 6.0), pP('fence', -4.8, 7.2), pP('fence', -2.4, 7.2), pP('fence', 0, 7.2), pP('fence', 2.4, 7.2), pP('fence', 4.8, 7.2)],
+    lights: [], shot: { size: 'FS', ff: 28, A: { x: 0, z: 1.6, face: 180 } } },
   { k: 'camping', name: '캠핑장', desc: '텐트 · 모닥불 · 캠핑 의자', tod: 'golden', ie: 'EXT', bg: 'forest',
-    props: [pP('tent', 1.9, 2.4, 200), pP('campfire', 0, 0.6), pP('campchair', -0.95, 0.95, 120), pP('campchair', 0.95, 1.25, 240), pP('log', -1.7, -0.3, 60), pP('pine', -3.6, 3.6), pP('pine', 4.0, 1.0), pP('pine', -4.4, -1.4), pP('rock', 3.0, -1.8)],
-    lights: [pL('bulb100', 0, 0.45, 0.6, { dim: 1, gel: 'orange' })], shot: { size: 'FS', ff: 35, A: { x: 0, z: 1.7, face: 180 } } },
-  { k: 'rooftop', name: '옥상', desc: '난간 · 물탱크 · 실외기', tod: 'golden', ie: 'EXT', bg: 'street',
-    props: [pP('fence', -3.6, 3.4), pP('fence', -1.2, 3.4), pP('fence', 1.2, 3.4), pP('fence', 3.6, 3.4), pP('watertank', -3.2, 1.6), pP('acunit', -4.3, -0.6, 90), pP('acunit', -4.3, -1.6, 90), pP('acunit', -4.3, -2.6, 90), pP('bench', 1.8, 1.4, 200), pP('plant', 3.6, 2.4)],
-    lights: [], shot: { size: 'FS', ff: 35, A: { x: 0, z: 2.4, face: 180 } } },
+    props: [pP('tent', 1.9, 2.6, 200), pP('campfire', 0, 0.6), pP('campchair', -1.35, 1.3, 130), pP('campchair', 1.35, 1.1, 235), pP('log', -1.7, -0.3, 60), pP('pine', -3.6, 3.9), pP('pine', 4.2, 1.4), pP('pine', -4.4, -1.4), pP('rock', 2.7, 0.3)],
+    lights: [pL('bulb150', 0, 0.45, 0.6, { dim: 1, gel: 'orange' })], shot: { size: 'FS', ff: 35, A: { x: 0, z: 1.9, face: 180 } } },
+  { k: 'rooftop', name: '옥상', desc: '난간 · 물탱크 · 실외기', tod: 'golden', ie: 'EXT', bg: 'city',
+    props: [pP('floor', 0, 0, 0, { sx: 13, sd: 11, mat: 'concrete' }), pP('wall', 0, 5.5, 0, { sx: 13, sh: 1.15, sd: 0.2 }), pP('wall', 0, -5.5, 0, { sx: 13, sh: 1.15, sd: 0.2 }), pP('wall', -6.5, 0, 90, { sx: 11, sh: 1.15, sd: 0.2 }), pP('wall', 6.5, 0, 90, { sx: 11, sh: 1.15, sd: 0.2 }), pP('watertank', -2.7, 4.2), pP('acunit', 2.3, 4.7, 180), pP('acunit', 3.4, 4.7, 180), pP('acunit', 4.5, 4.7, 180), pP('antenna', -4.6, 4.6), pP('bench', 2.1, 2.6, 200), pP('plant', 1.0, 4.9)],
+    lights: [], shot: { size: 'FS', ff: 35, A: { x: 0, z: 2.0, face: 180 } } },
   { k: 'studio', name: '촬영 스튜디오', desc: '배경지 · 3점 조명 · 모니터 카트', tod: 'studio', ie: 'INT', bg: 'none',
     props: [pP('backdrop', 0, 1.8, 180), pP('cstand', -2.2, 1.0), pP('cstand', 2.4, 1.2), pP('apple', 0.4, 0.6), pP('director', -2.6, -2.4, 30), pP('monitorcart', 2.4, -2.4, 330)],
-    lights: [pKEY(-2.0, -1.4, { fx: 'cob300', mod: 'dome' }), pKEY(2.2, -1.2, { fx: 'panel', role: 'fill', dim: 0.25 }), pKEY(1.2, 2.2, { fx: 'cob120', mod: 'refl', role: 'back', y: 2.5, dim: 0.5 })], shot: { size: 'FS', ff: 35, A: { x: 0, z: 0.3, face: 180 } } },
-  { k: 'stage', name: '공연 무대', desc: '드럼 · 앰프 · 스피커 · 컬러 조명', tod: 'night', ie: 'INT', bg: 'none',
+    lights: [pKEY(-2.0, -1.4, { fx: 'cob300', mod: 'dome', dim: 0.4 }), pKEY(2.2, -1.2, { fx: 'panel1x1', role: 'fill', dim: 0.45 }), pKEY(1.9, 1.5, { fx: 'cob120', mod: 'refl', role: 'back', y: 2.5, dim: 0.4 })], shot: { size: 'FS', ff: 35, A: { x: 0, z: 0.3, face: 180 } } },
+  { k: 'stage', name: '공연 무대', desc: '드럼 · 앰프 · 스피커 · 컬러 조명', tod: 'studio', dn: 'NIGHT', ie: 'INT', bg: 'none',
     props: [pP('drums', 0, 2.6, 180), pP('micstand', 0.5, -0.35, 200), pP('amp', 1.7, 1.4, 200), pP('speaker', -2.6, 0.6, 150), pP('speaker', 2.6, 0.6, 210), pP('synth', -1.8, 1.6, 160)],
-    lights: [pL('skypanel', -2.4, 2.6, 2.2, { mod: 'grid', track: 'A', dim: 0.05, cmode: 'rgb', hue: 300, sat: 95 }), pL('skypanel', 2.4, 2.6, 2.2, { mod: 'grid', track: 'A', dim: 0.05, cmode: 'rgb', hue: 190, sat: 95 }),
-      pKEY(-1.3, -1.5, { fx: 'cob600', mod: 'dome', dim: 1, y: 2.0 })], shot: { size: 'MS', ff: 35, A: { x: 0, z: 0, face: 180 } } },
+    lights: [pL('skypanel', -2.3, 2.9, 1.5, { mod: 'grid', track: 'A', dim: 0.4, cmode: 'rgb', hue: 300, sat: 90 }), pL('skypanel', 2.3, 2.9, 1.5, { mod: 'grid', track: 'A', dim: 0.4, cmode: 'rgb', hue: 200, sat: 90 }),
+      pKEY(-2.2, -2.6, { fx: 'leko', mod: undefined, gobo: 'none', dim: 0.1, y: 3.0 })], shot: { size: 'MS', ff: 35, A: { x: 0, z: 0, face: 180 } } },
 ];
 // the set of a preset as the scene's set (fresh copies, ids, the time of day applied)
 function presetSet(pr) { const set = { env: 'studio', room: pr.room ? { py: pr.room[0], h: pr.room[1], fin: pr.room[2] } : null, sun: { on: true, month: 10, hour: 15, north: 0, wx: 'clear' }, bg: pr.bg || 'street',
-    props: pr.props.map((o, i) => ({ id: 'P' + (i + 1), fin: 'white', ...o })), lights: pr.lights.map((l, i) => ({ id: 'L' + (i + 1), track: null, pan: 0, tilt: -20, mod: modsFor(FIX(l.fx))[0], ...l })) };
+    props: (pr.floor ? [pP('floor', 0, 0, 0, { sx: Math.sqrt(pr.room[0] * PY), sd: Math.sqrt(pr.room[0] * PY), mat: pr.floor }), ...pr.props] : pr.props).map((o, i) => ({ id: 'P' + (i + 1), fin: 'white', ...o })), lights: pr.lights.map((l, i) => ({ id: 'L' + (i + 1), track: null, pan: 0, tilt: -20, mod: modsFor(FIX(l.fx))[0], ...l })) };
   if (set.room) set.lights.forEach(l => { l.y = Math.min(l.y, set.room.h - 0.12); }); /* a light hung above a low ceiling would be shut out by it */
-  if (pr.tod === 'studio') { set.sun.on = false; set.env = 'studio'; } else skyOnly(set, pr.tod); return set; }
-/* a new scene should never open blown out or black: after metering the face, the whole frame is checked and the exposure moved a stop at a time
-   (ND first, then the stop, then ISO) until almost nothing clips, letting the face go at most about 2 stops off */
-function frameClip(s) { const cv = document.createElement('canvas'); cv.width = 160; cv.height = 90; const ctx = cv.getContext('2d');
-  renderShot(ctx, 160, 90, s, { labels: false, lit: true, slot: 'thumb' }); const px = ctx.getImageData(0, 0, 160, 90).data; let bl = 0, bk = 0, n = 0;
-  for (let i = 0; i < px.length; i += 8, n++) { const y = px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11; if (y > 245) bl++; else if (y < 14) bk++; } return { bl: bl / n, bk: bk / n }; }
-function nudgeExposure(s, dir) { const nd = s.nd || 0, iso = s.iso || 800, st = stopsFor(s);
-  if (dir > 0) { if (nd < 7) { s.nd = nd + 1; return true; } const nx = st.filter(x => x > s.N * 1.3); if (nx.length) { s.N = Math.min(...nx); return true; }
-    const lo = isoNear(iso / 2); if (lo < iso) { s.iso = lo; return true; } return false; }
-  if (nd > 0) { s.nd = nd - 1; return true; } const pv = st.filter(x => x < s.N / 1.3); if (pv.length) { s.N = Math.max(...pv); return true; }
-  const hi = isoNear(iso * 2); if (hi > iso) { s.iso = hi; return true; } return false; }
-function fitFrame(s) { try { for (let i = 0; i < 6; i++) { const c = frameClip(s), ev = faceLight(s).ev;
-    if (c.bl > 0.06 && ev > -1) { if (!nudgeExposure(s, 1)) break; } else if (c.bk > 0.5 && c.bl < 0.02 && ev < 2) { if (!nudgeExposure(s, -1)) break; } else break; } } catch (e) {} }
+  if (pr.tod === 'studio') { set.sun.on = false; set.env = 'studio'; } else daylight(set, pr.tod); return set; }
+/* a new scene should never open blown out: after metering the face, the whole frame is checked and the exposure taken down a stop at a time (ND first,
+   then the stop, then ISO) for as long as that brings part of the white back. A window in the picture is many stops over, stays white either way, and
+   would only drag the face into the dark. The sky is left out too: it may go white behind a face, and its picture may still be on its way.
+   A black surround does not open the lens: on a dark stage the face decides */
+function frameBlown(s) { const cv = document.createElement('canvas'); cv.width = 160; cv.height = 90; const ctx = cv.getContext('2d');
+  try { if (gl) gl.noSky = true; renderShot(ctx, 160, 90, s, { labels: false, lit: true, slot: 'thumb' }); } finally { if (gl) gl.noSky = false; } const px = ctx.getImageData(0, 0, 160, 90).data; let bl = 0, n = 0;
+  for (let i = 0; i < px.length; i += 8, n++) if (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11 > 245) bl++; return bl / n; }
+function stopDown(s) { const nd = s.nd || 0, iso = s.iso || 800; if (nd < 7) { s.nd = nd + 1; return true; } const nx = stopsFor(s).filter(x => x > s.N * 1.3); if (nx.length) { s.N = Math.min(...nx); return true; }
+  const lo = isoNear(iso / 2); if (lo < iso) { s.iso = lo; return true; } return false; }
+function fitFrame(s) { try { for (let i = 0; i < 6; i++) { const bl = frameBlown(s); if (bl <= 0.06 || faceLight(s).ev <= -1) break;
+    const was = { nd: s.nd, N: s.N, iso: s.iso }; if (!stopDown(s)) break; if (frameBlown(s) > bl * 0.7) { Object.assign(s, was); break; } } } catch (e) {} }
 function newProject(title, kind) {
   const pr = typeof kind === 'string' && kind.startsWith('set:') && SET_PRESETS.find(x => 'set:' + x.k === kind);
   if (pr) return newFromPreset(pr, title);
   const t = TEMPLATES[kind] || TEMPLATES.blank;
   state = { schema: SCHEMA, title: title || (t === TEMPLATES.blank ? '새 씬' : t.name), aspect: '16:9', sensor: { ...SENSORS[0] }, squeeze: 1, breathing: true, blur: true, sel: 0, kit: 'free', lit: true, shots: [],
-    set: skyOnly(t.set ? t.set() : blankSet()), cast: JSON.parse(JSON.stringify(CAST0)) };
+    set: t.set ? t.set() : daylight(blankSet(), 'golden'), cast: JSON.parse(JSON.stringify(CAST0)) };
   state.shots = t.shots ? t.shots() : firstShots();
   state.meta = { sceneNo: '', location: '', ...t.meta };
   state.shots[0].iso = 800;
-  normalizeState();
-  if (t !== TEMPLATES.blank) state.shots.forEach(s => { s.f = roundF(kitF(s.f)); s.N = Math.max(s.N, maxT(KIT(), s.f)); fitExposure(s); fitFrame(s); });
-  projId = newId(); sharedView = false; hideStart(); afterLoad(); saveProject(); setHash('#/p/' + projId); fitViewer('fit');
+  normalizeState(); if (!isPro()) state.axis.show = false;
+  state.shots.forEach(s => { if (t !== TEMPLATES.blank) { s.f = roundF(kitF(s.f)); s.N = Math.max(s.N, maxT(KIT(), s.f)); } fitExposure(s); fitFrame(s); });
+  projId = newId(); sharedView = false; hideStart(); afterLoad(); saveProject(true); setHash('#/p/' + projId); fitViewer('fit');
   maybeTour(); }
 
 /* ---------- undo / redo: snapshots of the scene (selection excluded), 50 deep; a drag is recorded once, on release ---------- */
@@ -6051,9 +6512,9 @@ let undoS = [], redoS = [], lastSnap = null;
 function histReset() { undoS = []; redoS = []; lastSnap = snapOf(); syncUndo(); }
 function histCommit() { if (holdHist) { holdHist = 2; return; } /* a held −/+ is one undo step, written when it is let go */ if (lastSnap === null) return; const now = snapOf(); if (now === lastSnap) return;
   undoS.push(lastSnap); if (undoS.length > 50) undoS.shift(); redoS = []; lastSnap = now; syncUndo(); }
-function histRestore(snap) { const sel = state.sel; if (play) stopPlay(); kf = 'start'; kfId = null; state = JSON.parse(snap); normalizeState(); state.sel = clamp(sel, 0, state.shots.length - 1);
-  selObj = null; placing = null; if (gl) gl.keys = {}; cellCache = { key: '', cells: null }; buildTicks(); buildStrip(); renderAll(); updateBoardIfOpen(); save(); lastSnap = snapOf(); syncUndo(); }
-function undo() { histCommit(); if (!undoS.length) return toast('되돌릴 작업이 없어요'); redoS.push(lastSnap); histRestore(undoS.pop()); toast('되돌렸어요'); }
+function histRestore(snap) { const sel = state.sel; evAim.clear(); if (play) stopPlay(); kf = 'start'; kfId = null; state = JSON.parse(snap); normalizeState(); state.sel = clamp(sel, 0, state.shots.length - 1);
+  selObj = null; placing = null; while (build.pts.length > 1 && !findPiece(build.pts[build.pts.length - 1].id)) build.pts.pop(); if (gl) gl.keys = {}; cellCache = { key: '', cells: null }; buildTicks(); buildStrip(); renderAll(); updateBoardIfOpen(); save(); lastSnap = snapOf(); syncUndo(); }
+function undo() { if (build.on && build.pts.length === 1) { build.pts = []; build.hover = null; syncBuild(); renderWorld(); return; } histCommit(); if (!undoS.length) return toast('되돌릴 작업이 없어요'); redoS.push(lastSnap); histRestore(undoS.pop()); toast('되돌렸어요'); }
 function redo() { if (!redoS.length) return; undoS.push(lastSnap); histRestore(redoS.pop()); toast('다시 했어요'); }
 function syncUndo() { $('#undoBtn').disabled = !undoS.length; $('#redoBtn').disabled = !redoS.length; }
 $('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo;
@@ -6118,104 +6579,66 @@ addEventListener('hashchange', route);
 // a set preset as the new scene: its set, one person (two where the space is for two) and a first wide shot to start blocking from
 function presetState(pr, title) {
   state = { schema: SCHEMA, title: title || pr.name, aspect: '16:9', sensor: { ...SENSORS[0] }, squeeze: 1, breathing: true, blur: true, sel: 0, kit: 'free', lit: true, shots: [], set: presetSet(pr), cast: JSON.parse(JSON.stringify(CAST0)) };
-  const sh = pr.shot; state.shots = [placeShot({ size: sh.size, eye: true, elev: 0, ff: sh.ff, az: sh.az || 180, aim: 'A', N: 2.8, dur: 4, A: sh.A, B: pr.B || noB })];
-  state.meta = { sceneNo: '', location: pr.name, ie: pr.ie, dn: pr.tod === 'night' ? 'NIGHT' : 'DAY' }; normalizeState();
+  const sh = pr.shot; state.shots = [placeShot({ size: sh.size, eye: true, elev: 0, ff: sh.ff, az: sh.az || 180, aim: sh.aim || 'A', N: 2.8, dur: 4, A: sh.A, B: pr.B || noB })];
+  if (sh.A.pose === 'sit') state.shots[0].cam.y = +(state.shots[0].cam.y - 0.42).toFixed(2); // seated: the lens comes down with their eyes
+  state.meta = { sceneNo: '', location: pr.name, ie: pr.ie, dn: pr.dn || (pr.tod === 'night' ? 'NIGHT' : 'DAY') }; normalizeState();
   state.shots.forEach(s => { s.f = roundF(kitF(s.f)); s.N = Math.max(s.N, maxT(KIT(), s.f)); fitExposure(s); fitFrame(s); }); return state; }
-function newFromPreset(pr, title) { presetState(pr, title); projId = newId(); sharedView = false; hideStart(); afterLoad(); saveProject(); setHash('#/p/' + projId); fitViewer('fit'); maybeTour(); }
-let presetThumbs = {}; try { presetThumbs = JSON.parse(localStorage.getItem(PRESET_THUMB_V) || '{}'); } catch (e) {}
-function presetThumb(pr) { if (presetThumbs[pr.k]) return presetThumbs[pr.k]; const keep = state, keepId = projId; let url = null;
-  try { presetState(pr); const s0 = state.shots[0], rm = roomInfo(), R = rm ? rm.side / 2 : 7.5, conv = imageArea().iw / imageArea({ w: 36, h: 24 }).iw;
-    const cam = rm ? { x: -R + 0.35, y: rm.h - 0.2, z: -R + 0.35 } : { x: -R * 0.95, y: R * 0.85, z: -R * 0.95 }, la = lookAngles(cam, { x: rm ? R * 0.2 : 0, y: 0.3, z: rm ? R * 0.2 : 0.5 });
-    const v = { ...s0, cam: { ...cam, pan: la.pan, tilt: la.tilt, roll: 0 }, f: roundF((rm ? 12 : 18) * conv), focus: 'M', fd: R * 2, N: 8, end: null }; fitExposure(v);
-    const cv = document.createElement('canvas'); cv.width = 320; cv.height = 180; const ctx = cv.getContext('2d'); renderShot(ctx, 320, 180, v, { labels: false, lit: true, slot: 'thumb' });
-    // metered for the person, a dark stage or a small white room can come out black or white as a whole: then show the set in even light instead
-    const px = ctx.getImageData(0, 0, 320, 180).data; let blown = 0, black = 0, n = 0; for (let i = 0; i < px.length; i += 16, n++) { const y = px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11; if (y > 245) blown++; else if (y < 22) black++; }
-    if (blown / n > 0.3 || black / n > 0.55) renderShot(ctx, 320, 180, v, { labels: false, lit: false, slot: 'thumb' }); url = cv.toDataURL('image/jpeg', 0.66); }
-  catch (e) {} finally { state = keep; projId = keepId; }
-  if (url) { presetThumbs[pr.k] = url; try { localStorage.setItem(PRESET_THUMB_V, JSON.stringify(presetThumbs)); } catch (e) {} } return url; }
-/* ---------- Home: the 3D set turning slowly behind the brand, templates and recent projects ---------- */
-let panoRaf = 0, panoA = 0, panoT = 0;
-function panoFrame(now) {
-  if ($('#startScreen').hidden || !$('#pano').getClientRects().length) return; // one still frame; the slow drift is a CSS move (drawing the set every frame made Home sluggish)
-  const cv = $('#pano'), W = Math.ceil(innerWidth / 2), H = Math.ceil(innerHeight / 2); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } // half resolution: it sits blurred under the Home screen
-  const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  if (!gl) { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1b2a44'); g.addColorStop(1, '#0b0f16'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); return; }
-  const s = cur(); panoA = 0;
-  const T = { x: s.A.x, y: 1.1, z: s.A.z }, el = 12 * DEG, az = (s.cam.pan + 200 + panoA) * DEG, dist = 6.5;
-  const P = { x: T.x + dist * Math.cos(el) * Math.sin(az), y: T.y + dist * Math.sin(el), z: T.z + dist * Math.cos(el) * Math.cos(az) };
-  const la = lookAngles(P, T), V = Object.assign(basis(P, la.pan, la.tilt, 0), { W, H }); V.fp = Math.max(W, H * 0.8) / 2 / Math.tan(34 * DEG);
-  try { glWorld(ctx, W, H, s, V); } catch (e) { cancelAnimationFrame(panoRaf); }
-}
-$('#mcTpls').innerHTML = Object.entries(TEMPLATES).map(([k, t]) => `<button class="hm-tpl" data-tpl="${k}"><i aria-hidden="true"><svg viewBox="0 0 24 24">${TPL_ICON[k]}</svg></i><b>${t.name}</b><small>${t.desc}</small></button>`).join('');
-$('#mcTpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (b) newProject(null, b.dataset.tpl); });
-$('#hmTpls').innerHTML = `<button class="hm-tchip" data-tpl="blank"><svg viewBox="0 0 24 24" aria-hidden="true">${TPL_ICON.blank || ''}</svg>${TEMPLATES.blank.name}</button>`
-  + `<button class="hm-tchip" data-tsets><svg viewBox="0 0 24 24" aria-hidden="true">${HM_ICO.sets}</svg>세트 프리셋</button>`
-  + `<button class="hm-tchip" data-tload><svg viewBox="0 0 24 24" aria-hidden="true">${HM_ICO.load}</svg>불러오기</button>`;
-$('#hmTpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (b) return newProject(null, b.dataset.tpl); if (e.target.closest('[data-tsets]')) return $('#mcSetsBtn').click(); if (e.target.closest('[data-tload]')) $('#mcLoad').click(); });
-// tutorial on / off from the home's settings menu (the same switch as the tutorial card's)
-function mcTutSync() { const b = $('#mcTutOff'); if (b) b.textContent = tutOff ? '튜토리얼 켜기' : '튜토리얼 끄기'; } // a function: setTut may run before this line
-$('#mcTutOff').addEventListener('click', () => { setTut(tutOff); mcTutSync(); mcMenu(false); }); mcTutSync();
-// templates other than the blank project live with the set presets
-$('#mcSetTpls').innerHTML = Object.entries(TEMPLATES).filter(([k]) => k !== 'blank').map(([k, t]) => `<button class="hm-tpl" data-tpl="${k}"><i aria-hidden="true"><svg viewBox="0 0 24 24">${TPL_ICON[k] || ''}</svg></i><b>${t.name}</b><small>${t.desc}</small></button>`).join('');
-$('#mcSetTpls').addEventListener('click', e => { const b = e.target.closest('[data-tpl]'); if (b) newProject(null, b.dataset.tpl); });
-$('#mcSets').innerHTML = SET_PRESETS.map(pr => `<button class="hm-card" data-set="${pr.k}"><span class="hm-noimg" data-pthumb="${pr.k}" aria-hidden="true"></span><b>${pr.name}</b><small>${pr.desc}</small></button>`).join('');
-$('#mcSets').addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (b) newProject(null, 'set:' + b.dataset.set); });
-// preset pictures: kept on the device after the first visit; the missing ones are drawn one per frame while Home is open
-let setThumbBusy = false;
-function fillSetThumbs() { if (setThumbBusy) return; setThumbBusy = true; const todo = SET_PRESETS.slice();
-  const step = () => { if ($('#startScreen').hidden || !todo.length) { setThumbBusy = false; return; } const pr = todo.shift(), el = document.querySelector(`[data-pthumb="${pr.k}"]`), url = presetThumb(pr);
-    if (el && url && el.tagName !== 'IMG') { const img = new Image(); img.alt = ''; img.src = url; el.replaceWith(img); } setTimeout(step, presetThumbs[todo[0] && todo[0].k] ? 0 : 40); };
-  setTimeout(step, 150); }
+function newFromPreset(pr, title) { presetState(pr, title); if (!isPro()) state.axis = { ...axisOf(), show: false }; projId = newId(); sharedView = false; hideStart(); afterLoad(); saveProject(true); setHash('#/p/' + projId); fitViewer('fit'); maybeTour(); }
+/* ---------- start screens: the first visit, home (the last project large, then new / open / recent), the place picker, the project list ----------
+   Every picture here is a file made with the app's own 3D (props/sets), so nothing is drawn while the screen is open. */
+const SET_ORDER = ['cafe', 'living', 'interrogation', 'street', 'office', 'studio', 'bedroom', 'kitchen', 'classroom', 'store', 'hospital', 'bathroom', 'park', 'playground', 'camping', 'rooftop', 'stage'];
+{ const pic = k => `<img src="props/sets/${k}.webp" alt="" loading="lazy" decoding="async">`, sets = SET_ORDER.map(k => SET_PRESETS.find(p => p.k === k)).concat(SET_PRESETS.filter(p => !SET_ORDER.includes(p.k))).filter(Boolean);
+  const card = (at, img, name, desc) => `<button class="hm-card" ${at} title="${desc}">${img}<b>${name}</b></button>`;
+  const cells = sets.map(p => card(`data-set="${p.k}"`, pic(p.k), p.name, p.desc)).concat(Object.entries(TEMPLATES).filter(([k]) => k !== 'blank').map(([k, t]) => card(`data-tpl="${k}"`, pic(k), t.name, t.desc)));
+  cells.splice(1, 0, card('data-tpl="blank"', '<span class="hm-blank" aria-hidden="true"></span>', TEMPLATES.blank.name, TEMPLATES.blank.desc)); $('#mcSets').innerHTML = cells.join(''); }
+// building a set takes a moment in which nothing can be drawn: the place or project that was pressed says so before it starts, and further presses do nothing
+function opening(b, f) { const S = $('#startScreen'), n = b.querySelector('b') || b, was = n.innerHTML; if (S.classList.contains('opening')) return; S.classList.add('opening'); b.classList.add('on'); n.innerHTML = `${was}<span class="hm-wait" role="status">여는 중</span>`;
+  let went = false; const go = async () => { if (went) return; went = true; try { await f(); } finally { S.classList.remove('opening'); b.classList.remove('on'); n.innerHTML = was; } }; requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(go))); setTimeout(go, 250); }
+$('#mcSets').addEventListener('click', e => { const b = e.target.closest('[data-set],[data-tpl]'); if (b) opening(b, () => newProject(null, b.dataset.tpl || 'set:' + b.dataset.set)); });
+// one project, one row, in both lists: tap to open, ⋯ to delete (asked twice)
 let mcRowMenu = null, mcRowDel = 0;
-function mcRecent() { const list = projects().slice(0, 8);
-  $('#mcRecentS').hidden = !list.length;
-  $('#mcRecent').innerHTML = list.map(p => `<div class="hm-prow" data-id="${p.id}"><button class="hm-popen" data-open="${p.id}">${p.thumb ? `<img alt="" src="${p.thumb}">` : `<span class="hm-noth">${esc((p.title || '?').trim().slice(0, 1))}</span>`}
-    <span class="hm-pt"><b>${esc(p.title || '제목 없는 씬')}</b><small>${p.shots || 0}컷 · ${mcDate(p.updated)}</small></span></button>
-    <button class="hm-dots" data-pmenu="${p.id}" aria-label="${esc(p.title || '프로젝트')} 메뉴" aria-expanded="${mcRowMenu === p.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
-    ${mcRowMenu === p.id ? `<div class="hm-rmenu" role="menu"><button role="menuitem" data-open="${p.id}">열기</button><button role="menuitem" class="warn" data-pdel="${p.id}">${mcRowDel ? '정말 삭제할까요?' : '삭제'}</button></div>` : ''}</div>`).join(''); }
-$('#mcRecent').addEventListener('keydown', e => { if (e.key !== 'Escape' || !mcRowMenu) return; e.stopPropagation(); const id = mcRowMenu; mcRowMenu = null; mcRecent(); const b = $(`#mcRecent [data-pmenu="${id}"]`); if (b) b.focus(); });
-$('#mcRecent').addEventListener('click', e => { const o = e.target.closest('[data-open]'), m = e.target.closest('[data-pmenu]'), d = e.target.closest('[data-pdel]');
-  if (o) return openProject(o.dataset.open);
-  if (m) { const id = m.dataset.pmenu; mcRowMenu = mcRowMenu === id ? null : id; clearTimeout(mcRowDel); mcRowDel = 0; mcRecent(); const f = mcRowMenu ? $('#mcRecent .hm-rmenu button') : $(`#mcRecent [data-pmenu="${id}"]`); if (f) f.focus(); return; }
-  if (d) { if (!mcRowDel) { mcRowDel = setTimeout(() => { mcRowDel = 0; mcRecent(); }, 3000); return mcRecent(); }
-    const gone = d.dataset.pdel; clearTimeout(mcRowDel); mcRowDel = 0; mcRowMenu = null; store.del(gone).catch(err => store.fail(err)).then(() => { if (projId === gone) projId = null; mcSync(); }); } });
-$('#mcAll').onclick = () => $('#mcLoad').click();
+const projName = p => p.title || '제목 없는 씬';
+const projRow = p => `<div class="hm-prow" data-id="${p.id}"><button class="hm-popen" data-open="${p.id}">${p.thumb ? `<img alt="" src="${p.thumb}">` : '<span class="hm-noth" aria-hidden="true"></span>'}
+    <span class="hm-pt"><b>${esc(projName(p))}</b><small>${p.shots || 0}컷 · ${mcDate(p.updated)}</small></span></button>
+    <button class="hm-dots" data-pmenu="${p.id}" aria-label="${esc(projName(p))} 메뉴" aria-expanded="${mcRowMenu === p.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+    ${mcRowMenu === p.id ? `<div class="hm-rmenu" role="menu"><button role="menuitem" class="warn" data-pdel="${p.id}">${mcRowDel ? '정말 삭제할까요?' : '삭제'}</button></div>` : ''}</div>`;
+function mcRecent() { const list = projects(), rest = list.slice(1, phone.matches ? 4 : 5);
+  $('#mcRecentS').hidden = !rest.length; $('#mcRecent').innerHTML = rest.map(projRow).join('');
+  $('#mcList').innerHTML = list.length ? list.map(projRow).join('') : '<p class="mc-note">아직 저장한 프로젝트가 없어요.</p>'; }
+for (const box of [$('#mcRecent'), $('#mcList')]) {
+  box.addEventListener('keydown', e => { if (e.key !== 'Escape' || !mcRowMenu) return; e.stopPropagation(); const id = mcRowMenu; mcRowMenu = null; mcRecent(); const b = box.querySelector(`[data-pmenu="${id}"]`); if (b) b.focus(); });
+  box.addEventListener('click', e => { const o = e.target.closest('[data-open]'), m = e.target.closest('[data-pmenu]'), d = e.target.closest('[data-pdel]');
+    if (o) return opening(o, () => openProject(o.dataset.open));
+    if (m) { const id = m.dataset.pmenu; mcRowMenu = mcRowMenu === id ? null : id; clearTimeout(mcRowDel); mcRowDel = 0; mcRecent(); const f = box.querySelector(mcRowMenu ? '.hm-rmenu button' : `[data-pmenu="${id}"]`); if (f) f.focus(); return; }
+    if (d) { if (!mcRowDel) { mcRowDel = setTimeout(() => { mcRowDel = 0; mcRecent(); }, 3000); mcRecent(); const f = box.querySelector('.hm-rmenu button'); if (f) f.focus(); return; }
+      const gone = d.dataset.pdel; clearTimeout(mcRowDel); mcRowDel = 0; mcRowMenu = null; store.del(gone).catch(err => store.fail(err)).then(() => { if (projId === gone) projId = null; mcSync(); }); } }); }
+$('#mcAll').onclick = $('#mcLoad').onclick = () => { mcRowMenu = null; mcRecent(); mcShow('mcLoadP'); };
 $('#mcMenuBtn').onclick = e => { e.stopPropagation(); mcMenu($('#mcMenu').hidden); };
 document.addEventListener('click', e => { if (!$('#mcMenu').hidden && !e.target.closest('#mcMenu')) mcMenu(false); });
 $('#mcHelp').onclick = () => keyHelp(true);
-function mcSync() { const list = projects(), p = list[0]; mcMenu(false); mcTutSync(); mcRecent();
-  $('#mcResume').hidden = !p; if (p) { $('#mcResumeT').textContent = `${p.title || '제목 없는 씬'} (${mcDate(p.updated)})`; $('#mcResume').dataset.id = p.id; }
-  $('#mcLoadT').textContent = list.length ? `저장한 프로젝트 ${list.length}개` : '파일에서 가져오기';
-  $('#mcModeBtn').textContent = `${isPro() ? '프로' : '간편'} 모드 · 바꾸기`; $('#mcStat').textContent = list.length ? `이 기기에 프로젝트 ${list.length}개` : '';
+const infoOpen = on => { $('#infoModal').hidden = !on; if (on) $('#infoClose').focus({ preventScroll: true }); };
+$('#mcInfo').onclick = () => { mcMenu(false); infoOpen(true); }; $('#infoBtn').onclick = () => { xMenu(false); infoOpen(true); }; $('#infoClose').onclick = () => infoOpen(false);
+$('#infoModal').addEventListener('click', e => { if (e.target.id === 'infoModal') infoOpen(false); });
+// the last project fills the top of home; before there is one, the picture of the first visit stands there and starts a new project
+function mcSync() { const list = projects(), p = list[0]; mcMenu(false); mcRecent();
+  const b = $('#mcResume'), im = $('#mcResumeI'), src = p ? p.thumb || '' : 'props/sets/hero-l.webp'; b.dataset.id = p ? p.id : ''; b.classList.toggle('none', !p); if (src) im.src = src; else im.removeAttribute('src');
+  $('#mcResumeS').textContent = p ? '이어서' : ''; $('#mcResumeT').textContent = p ? projName(p) : '촬영을 미리 해 보세요'; $('#mcResumeD').textContent = p ? `${p.shots || 0}컷 · ${mcDate(p.updated)}` : '';
+  $('#mcModeBtn').textContent = isPro() ? '간편 모드로 바꾸기' : '프로 모드로 바꾸기';
   if (list.slice(0, 12).some(r => !r.thumb && !thumbTried.has(r.id))) setTimeout(fillThumbs, 300); }
-$('#mcResume').onclick = () => { const id = $('#mcResume').dataset.id; if (id) openProject(id); };
-$('#mcNew').onclick = () => mcShow('mcNewP');
+$('#mcResume').onclick = () => { const b = $('#mcResume'), id = b.dataset.id; if (id) opening(b, () => openProject(id)); else mcShow('mcSetP'); };
+$('#mcNew').onclick = () => mcShow('mcSetP');
 // the tutorial from Home: a practice room (reused if it is still there), then the lesson list
-$('#mcTut').onclick = () => startCourse();
-$('#mcSetsBtn').onclick = () => { mcShow('mcSetP'); fillSetThumbs(); };
+$('#mcTut').onclick = e => opening(e.currentTarget, () => startCourse());
 $('#mcImport2').onclick = () => $('#fileIn').click();
 $('#mcBackup').onclick = exportBackup;
-document.querySelectorAll('[data-uimode]').forEach(b => b.onclick = () => { setUiMode(b.dataset.uimode, true); mcSync(); mcShow('mcMain'); });
-$('#mcModeBtn').onclick = () => mcShow('mcModeP');
-function showStart() { setHash(''); sharedView = false; syncShared(); const st = $('#startScreen'); st.hidden = false; mcSync(); mcShow(uiMode ? 'mcMain' : 'mcModeP'); // first visit: pick a mode first
-  cancelAnimationFrame(panoRaf); panoRaf = requestAnimationFrame(panoFrame); }
-function hideStart() { $('#startScreen').hidden = true; cancelAnimationFrame(panoRaf); if (/이 기기에 없는/.test($('#toast').textContent)) toastClear(); } // a project opened fine: drop the missing-project notice
-function mcShow(id) { ['mcMain', 'mcModeP', 'mcNewP', 'mcSetP', 'mcLoadP', 'mcAskP'].forEach(k => $('#' + k).hidden = k !== id); const f = id !== 'mcMain' && $('#' + id).querySelector('input,.hm-big,.hm-tpl,.hm-card,.mc-item,.sbtn:not([disabled])'); if (f && !matchMedia('(pointer:coarse)').matches) setTimeout(() => f.focus({ preventScroll: true }), 30); $('#' + id).scrollTop = 0; }
+// first visit: one button starts (간편) and goes straight to choosing a place; 프로 is a quiet second way in
+document.querySelectorAll('[data-uimode]').forEach(b => b.onclick = () => { setUiMode(b.dataset.uimode, true); mcSync(); mcShow(projects().length ? 'mcMain' : 'mcSetP'); });
+$('#mcModeBtn').onclick = () => { setUiMode(isPro() ? 'simple' : 'pro', true); mcSync(); };
+function showStart() { setHash(''); sharedView = false; syncShared(); $('#startScreen').hidden = false; mcSync(); mcShow(uiMode ? 'mcMain' : 'mcModeP'); }
+function hideStart() { $('#startScreen').hidden = true; if (/이 기기에 없는/.test($('#toast').textContent)) toastClear(); } // a project opened fine: drop the missing-project notice
+function mcShow(id) { ['mcMain', 'mcModeP', 'mcSetP', 'mcLoadP', 'mcAskP'].forEach(k => $('#' + k).hidden = k !== id);
+  const h = $('#' + id).querySelector('h1,h2'); if (h && id !== 'mcMain') { h.tabIndex = -1; h.focus({ preventScroll: true }); } $('#startScreen').scrollTop = 0; } // the keyboard goes on from the new screen's title
 document.querySelectorAll('#startScreen [data-back]').forEach(b => b.onclick = () => { mcSync(); mcShow('mcMain'); });
-let mcPick = null, mcDelArm = 0;
-function mcList() { const list = projects(), fmtD = t => { const d = new Date(t); return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-  if (mcPick && !list.some(p => p.id === mcPick)) mcPick = null;
-  $('#mcList').innerHTML = list.length ? list.map(p => `<button class="mc-item" data-id="${p.id}" aria-pressed="${p.id === mcPick}">${p.thumb ? `<img class="ic" alt="" src="${p.thumb}">` : `<span class="ic">${esc((p.title || '?').trim().slice(0, 1))}</span>`}
-    <span><b>${esc(p.title || '제목 없는 씬')}</b><small>${p.shots || 0}컷 · ${p.sensor ? esc(p.sensor) + ' · ' : ''}${fmtD(p.updated)} 수정</small></span></button>`).join('')
-    : '<p class="mc-note" style="padding:22px 8px">아직 저장된 프로젝트가 없어요. "새 프로젝트"로 시작하세요.</p>';
-  $('#mcOpen').disabled = $('#mcDel').disabled = !mcPick; $('#mcDel').textContent = '삭제'; clearTimeout(mcDelArm); mcDelArm = 0; }
-$('#mcLoad').onclick = () => { mcPick = (projects()[0] || {}).id || null; mcList(); mcShow('mcLoadP'); };
-$('#mcList').addEventListener('click', e => { const b = e.target.closest('.mc-item'); if (!b) return; if (mcPick === b.dataset.id && e.detail > 1) return openProject(mcPick); mcPick = b.dataset.id; mcList(); });
-$('#mcList').addEventListener('dblclick', e => { const b = e.target.closest('.mc-item'); if (b) openProject(b.dataset.id); });
-$('#mcOpen').onclick = () => mcPick && openProject(mcPick);
-$('#mcDel').onclick = () => { if (!mcPick) return;
-  if (!mcDelArm) { $('#mcDel').textContent = '정말 삭제할까요?'; mcDelArm = setTimeout(() => { mcDelArm = 0; $('#mcDel').textContent = '삭제'; }, 3000); return; }
-  const gone = mcPick; store.del(gone).catch(e => store.fail(e)).then(() => { if (projId === gone) projId = null; mcPick = null; mcList(); }); };
 $('#mcAsk').onclick = () => { mcMail(); mcShow('mcAskP'); };
 $('#mcSubj').addEventListener('input', mcMail); $('#mcBody').addEventListener('input', mcMail);
 $('#mcCopy').onclick = () => { const done = () => { $('#mcCopy').textContent = '복사했어요'; setTimeout(() => $('#mcCopy').textContent = '주소 복사', 1600); };
@@ -6223,12 +6646,25 @@ $('#mcCopy').onclick = () => { const done = () => { $('#mcCopy').textContent = '
 $('#homeBtn').onclick = () => { if (sharedView) toast('공유받은 프로젝트는 저장하지 않으면 사라져요', { label: '저장', action: () => $('#saveSharedBtn').click(), ms: 5000 }); else saveProject(); openPane(null); showStart(); };
 
 /* ---------- one-tap exposure: ND first (keeps the stop), then the stop, then ISO ---------- */
-// iris first (within the lens), then ND in 0.3 steps, then ISO for what is left; returns nothing, changes the shot in place
-function fitExposure(s) {
-  const ev = faceLight(s).ev, nd0 = s.nd || 0, nd = clamp(Math.round(ev + nd0), 0, 7); let r = ev - (nd - nd0); s.nd = nd;
-  const st = stopsFor(s), want = s.N * Math.pow(2, r / 2), N = st.reduce((b, x) => Math.abs(Math.log(x / want)) < Math.abs(Math.log(b / want)) ? x : b, st[0]);
-  r -= 2 * Math.log2(N / s.N); s.N = N;
-  if (Math.abs(r) > 0.4) { const want2 = (s.iso || 800) / Math.pow(2, r); s.iso = isoNear(want2); } }
+// ND in 0.3 steps first, so the chosen stop stays; the iris trims what is left in thirds; ISO moves only when the two together cannot do it
+// (a camera is never pushed above its set ISO while a filter is taking light away). Changes the shot in place
+// how dark an outdoor shot is meant to be when only the sky lights the face: a night exterior is exposed two and a half stops under, the blue
+// hour one. As lamps take over the face, the face comes back up to normal and the rest falls into the dark
+const UNDER = { night: -2.5, blue: -1.2, dawn: -0.7 };
+function darkAim(s) { const u = roomInfo() ? 0 : UNDER[todOf()]; if (!u) return 0; const k = afKey(s), sb = s[k], L = lightCtx(s), P = { x: sb.x, y: headY(s, sb), z: sb.z }, n = norm(sub3({ x: s.cam.x, y: s.cam.y, z: s.cam.z }, P)); if (L.ins && L.ins.shut) return 0;
+  const at = l => lux(irr(l, add(P, n, HEAD_R), n, 'fig' + k)), all = at(L); return u * (1 - clamp(at({ ...L, env: { ...L.env, sky: 0, sun: 0 } }) / Math.max(1e-6, all), 0, 1)); }
+const aimOf = s => (evAim.get(s.id) || 0) + darkAim(s);
+// the colour a camera is set to for a night outdoors: under city light a 5600 K picture goes yellow, at 3400 K the night reads blue and lamps stay warm
+const NIGHT_WB = 3400;
+function fitAll(fresh) { const nite = !roomInfo() && todOf() === 'night'; state.shots.forEach(s => { const wb = nite && !indoors(s) ? NIGHT_WB : 0; if (wb && (s.wb || 5600) === 5600) s.wb = wb; else if (!wb && s.wb === NIGHT_WB) s.wb = 5600; if (fresh) { evAim.set(s.id, 0); s.iso = isoInfo().native[0] || 800; } fitExposure(s, aimOf(s)); }); }
+function fitExposure(s, aim = 0) {
+  if (!isPro()) { const b0 = isoInfo().native[0] || 800, ov = faceLight(s).ev + (s.nd || 0) - aim; if (s.iso > b0 && ov > 0.7) s.iso = isoNear(Math.max(b0, s.iso / Math.pow(2, ov))); } // an ISO raised for the dark goes back down before any ND is put in
+  const over = faceLight(s).ev + (s.nd || 0) - aim, st = stopsFor(s), all = Array.from({ length: (st.length - 1) * 3 + 1 }, (_, i) => nAtThird(st, i));
+  const pick = r => { const want = s.N * Math.pow(2, r / 2); return all.reduce((b, x) => Math.abs(Math.log(x / want)) < Math.abs(Math.log(b / want)) ? x : b, all[0]); }, left = (nd, N) => over - nd - 2 * Math.log2(N / s.N);
+  let nd = clamp(Math.round(over), 0, 7), N = pick(over - nd); if (left(nd, N) < -0.2 && nd > 0) N = pick(over - --nd);
+  // in the dark: open to T2, then raise the ISO, and only then open the lens all the way
+  const lo = Math.min(s.N, 2), iso0 = s.iso || 800; if (N < lo - 0.01) { N = all.reduce((b, x) => Math.abs(x - lo) < Math.abs(b - lo) ? x : b, all[0]); const iso = isoNear(iso0 / Math.pow(2, left(nd, N))), rest = left(nd, N) + Math.log2(iso / iso0); if (rest < -0.4) N = pick(over - nd + Math.log2(iso / iso0)); s.iso = iso; s.nd = nd; s.N = N; return; }
+  const r = left(nd, N); s.nd = nd; s.N = N; if (Math.abs(r) > 0.4) s.iso = isoNear(iso0 / Math.pow(2, r)); }
 function autoExpose(s = cur()) { fitExposure(s);
   changed(true); toast(`${stopTxt(s.N)} · ISO ${s.iso} · ND${(s.nd * 0.3).toFixed(1)}로 맞췄어요`); }
 $('#autoExpBtn').onclick = () => autoExpose();
@@ -6239,7 +6675,10 @@ if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]
   const hadSW = !!navigator.serviceWorker.controller;
   addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { swReg = r; r.update().catch(() => {}); }).catch(() => {}));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && swReg) swReg.update().catch(() => {}); });
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadSW) return;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadSW) { const c = navigator.serviceWorker.controller; if (!c) return; // first visit: what the page has loaded without the worker, and what was still on its way when it came, works without a network next time
+      const t = performance.now() + 200, name = L => { const keep = [...new Set(L.filter(x => x.startTime <= t).map(x => x.name.split('#')[0]).filter(u => u.startsWith(location.origin)))]; if (keep.length) c.postMessage({ keep }); };
+      name(performance.getEntriesByType('resource')); try { new PerformanceObserver(l => name(l.getEntries())).observe({ type: 'resource', buffered: true }); } catch (e) {} return; }
     if (!$('#startScreen').hidden) location.reload(); else toast('새 버전이 도착했어요', { action: () => location.reload(), label: '새로고침', ms: 15000 }); });
 }
 $('#updBtn').onclick = () => { xMenu(false);
@@ -6250,13 +6689,13 @@ readColors();
 gl = initGL();
 if (!gl) addEventListener('three-ready', () => { gl = initGL(); if (!gl) return; wsz = null; vsz = null; buildStrip(); renderAll(); }, { once: true });
 if (!state.cast) state.cast = JSON.parse(JSON.stringify(CAST0));
-if (!state.shots.length) state.shots = firstShots();
+if (!state.shots.length) { state.shots = firstShots(); daylight(state.set, 'golden'); } // behind the start screen stands the scene a new project opens with, its sky and all: it is ready when it is asked for
 state.shots.forEach(sh => { if (!sh.C) sh.C = { on: false, x: +(sh.A.x - 0.8).toFixed(2), z: +(sh.A.z + 0.4).toFixed(2), face: sh.A.face }; });
 state.sel = clamp(state.sel | 0, 0, state.shots.length - 1);
 buildTicks(); buildStrip(); wsz = sizeWorld(); fitViewer(true); renderAll();
 { const bootHash = location.hash; // showStart() clears the address, so keep the link we were opened with for route()
   showStart(); store.init().catch(() => {}).then(() => { if (bootHash) setHash(bootHash); route(); }); }
-if (document.fonts) document.fonts.ready.then(() => { buildStrip(); renderAll(); });
+if (document.fonts) document.fonts.ready.then(() => { buildStrip(); renderLate(); });
 /* ---------- 포커스 연습: a follow-focus game on the real optics (02b-focus.js) ----------
    A scene plays (people walking, stopping, two people trading lines); you turn a follow-focus wheel geared to the lens's focus ring.
    The ring runs from the infinity stop to the lens's close-focus stop over its rotation (RING model). Every frame the target's
@@ -6273,7 +6712,7 @@ let fpDiff = (() => { try { return localStorage.getItem('previo.fpdiff') || 'eas
 let fpLens = (() => { try { return JSON.parse(localStorage.getItem('previo.fplens') || 'null'); } catch (e) { return null; } })();
 
 function fpScene(lv) {
-  const c = fpLens || { kit: lv.kit, f: lv.f, N: lv.N }, k = KITS.find(x => x.id === c.kit) || KITS.find(x => x.id === 'masterp'), f = kitF(c.f, k);
+  const c = fpLens || { kit: lv.kit, f: lv.f, N: lv.N }, k = KITS.find(x => x.id === (KIT_SAME[c.kit] || c.kit)) || KITS.find(x => x.id === 'masterp'), f = kitF(c.f, k);
   const sensor = SENSORS.find(x => x.id === (k.cover === 'S35' || k.cover === 'APS-C' ? 'alexa35' : 'alexalf')) || SENSORS[0], L = lensFocus(k, f), v = lv.gen(L);
   const props = []; for (let z = 1; z <= 13; z += 2) props.push({ id: 'P' + z, type: 'bollard', x: -1.7, z, yaw: 0 }, { id: 'Q' + z, type: 'bollard', x: 1.9, z, yaw: 0 });
   props.push({ id: 'L1', type: 'lamp', x: -2.6, z: 9, yaw: 90 }, { id: 'L2', type: 'lamp', x: 2.8, z: 14, yaw: 270 });
@@ -6281,7 +6720,10 @@ function fpScene(lv) {
     set: skyOnly({ env: 'shade', room: null, sun: { on: false, month: 10, hour: 14, north: 0, wx: 'clear' }, bg: 'street', props, lights: [] }), cast: JSON.parse(JSON.stringify(CAST0)), meta: {} };
   const p0 = v.at(0), s = newShot({ f, N: Math.max(c.N || 2, maxT(k, f)), focus: 'M', fd: 1000, cam: { x: 0, y: 1.55, z: 0, pan: 0, tilt: -1.5, roll: 0 },
     A: { x: p0.A.x, z: p0.A.z, face: 180 }, B: p0.B ? { on: true, x: p0.B.x, z: p0.B.z, face: 180 } : { on: false, x: 1.1, z: 0, face: 270 } });
-  state.shots = [s]; normalizeState(); fitExposure(s); return { L, v };
+  state.shots = [s]; normalizeState();
+  // the stop is part of the exercise, so the light is cut with ND only (cur(): normalizeState puts a checked copy of the shot in the list)
+  const q = cur(), over = faceLight(q).ev + (q.nd || 0); q.nd = clamp(Math.round(over), 0, 7); if (over < -0.4) q.iso = isoNear(q.iso * Math.pow(2, -over));
+  return { L, v };
 }
 // --- the session ---
 function fpOpen(id) { if (fp) return; const keep = { state, projId, mode, home: !$('#startScreen').hidden };
@@ -6292,7 +6734,7 @@ function fpClose() { if (!fp) return; fpStop(); fpChal = null; const k = fp.keep
   state = k.state; projId = k.projId; vsz = null; if (k.home || !state) { showStart(); return; } setMode(k.mode || '3d'); renderAll(); }
 // a new attempt: fresh random action for this shot type
 function fpPick(id) { const lv = fpLevel(id); if (!lv) return; fpStop(); fp.lv = lv; const g = fpScene(lv); fp.lens = g.L; fp.v = lv.speed ? g.v : fpPace(g.v, FP_DIFF[fpDiff].pace || 1); fp.tanH = optics(cur()).tanH;
-  setMode('mon'); vsz = null; $('#fpList').hidden = true; $('#fpRes').hidden = true; $('#fpGo').hidden = !!fpChal;
+  setMode('mon'); vsz = null; $('#fp').classList.remove('list'); $('#fpList').hidden = true; $('#fpRes').hidden = true; $('#fpGo').hidden = !!fpChal;
   if (lv.speed) fpSync(fp.lens.throw * RND(0, 1)); else fpSync(fp.ring); fpPose(0, true); fpDraw(true); fpLensLine(); }
 function fpLensLine() { const L = fp.lens, k = KIT(), b = (LENS_DATA[k.id] || {}).breath === 'none';
   $('#fpLens').innerHTML = `<b>${fp.lv.t}</b> · ${fp.v.info}<br><b>${k.name.replace(/ \(.*\)/, '')} ${L.f}mm ${stopTxt(cur().N)}</b> · ${SENSOR().name}<br>최소 초점 ${L.mod.toFixed(2)}m · 포커스 링 ${Math.round(L.throw)}° · ${L.input === 'fbw' ? '전자식 링' : '기계식 링'} · ${b ? '브리딩 없음' : '브리딩 있음'}`; }
@@ -6323,16 +6765,19 @@ function fpScore(R, dt) { if (dt <= 0) return; const F = fpState(R.t), v = fp.v,
     if (F.sharp) { if (S.holdAt == null) S.holdAt = R.t - dt; S.hold += dt; if (S.hold >= 0.6) { S.acq = S.holdAt; R.done = true; } } else { S.hold = 0; S.holdAt = null; }
     S.peak = Math.max(S.peak, F.am); return; }
   const warm = R.t < (v.warm || 0.6) || (F.cue.since > 0 && R.t - F.cue.since < FP_DIFF[fpDiff].grace); if (warm) return;
-  S.tot += dt; S.n++; S.err += Math.abs(F.fz - F.z); S.bias += F.fz - F.z;
+  const off = clamp(F.fz - F.z, -F.z, F.z); // at most the target's own distance: a ring left at ∞ is not a kilometre off
+  S.tot += dt; S.n++; S.err += Math.abs(off); S.bias += off;
   if (F.sharp) { S.on += dt; if (S.cur) { S.ev.push(S.cur); S.cur = null; } }
   else { S.cur = S.cur || { t: R.t, dur: 0, peak: 0 }; S.cur.dur += dt; S.cur.peak = Math.max(S.cur.peak, F.am); }
   S.peak = Math.max(S.peak, F.am); }
+// the trace with everything beyond 20 m as 20 m (no target stands that far): ∞ stays a place on the scale
+const FP_FAR = 20, fpNear = T => (T || []).map(p => p[1] > FP_FAR ? [p[0], FP_FAR, ...p.slice(2)] : p);
 /* what the operator's hands did, from the trace:
    reach — per focus target (after the warm-up and after each cue), seconds until it was held sharp for 0.2 s (null = never);
    over — overshoots: focus left the sharp zone on the other side of the target from where it had been, while the ring was
           moving that way (a subject walking through a still focus plane doesn't count);
    ring speeds while turning (> 8°/s), focus travel speed (m/s), final error, time held sharp and time outside the DoF. */
-function fpAnalyze(R) { const T = (R.trace || []).filter(p => p[1] < 999), v = fp.v, warm = fp.lv.speed ? 0 : (v.warm || 0.6), end = T.length ? T[T.length - 1][0] : 0;
+function fpAnalyze(R) { const T = fpNear(R.trace), v = fp.v, warm = fp.lv.speed ? 0 : (v.warm || 0.6), end = T.length ? T[T.length - 1][0] : 0;
   const starts = [warm, ...v.cues.map(c => c[0]).filter(t => t > warm + 0.05)], segs = starts.map((a, i) => [a, starts[i + 1] ?? end + 1e-6]);
   const reach = segs.map(([a, b]) => { let since = null; for (const p of T) { if (p[0] < a || p[0] >= b) continue; if (p[5]) { if (since == null) since = p[0]; if (p[0] - since >= 0.2) return Math.max(0, since - a); } else since = null; } return null; });
   let over = 0, side = 0, wasSharp = false, prev = null; const rs = [], ms = [];
@@ -6344,40 +6789,40 @@ function fpAnalyze(R) { const T = (R.trace || []).filter(p => p[1] < 999), v = f
   const S = R.stats, avg = a => a.length ? a.reduce((m, x) => m + x, 0) / a.length : 0, got = reach.filter(r => r != null), lastP = T[T.length - 1];
   const zs = T.filter(p => p[0] >= warm).map(p => p[2]);
   return { reach, reachAvg: got.length ? avg(got) : null, nReach: got.length, nSeg: reach.length, over, ringAvg: avg(rs), ringMax: rs.length ? Math.max(...rs) : 0, mAvg: avg(ms),
-    finalErr: lastP ? Math.abs(lastP[1] - lastP[2]) : 0, hold: S.on, out: Math.max(0, S.tot - S.on), zMin: zs.length ? Math.min(...zs) : 0, zMax: zs.length ? Math.max(...zs) : 0, segs }; }
+    finalErr: !lastP ? 0 : lastP[1] >= FP_FAR ? Infinity : Math.abs(lastP[1] - lastP[2]), hold: S.on, out: Math.max(0, S.tot - S.on), zMin: zs.length ? Math.min(...zs) : 0, zMax: zs.length ? Math.max(...zs) : 0, segs }; }
 // the result of one take: { grade, score, pct?, acq?, seen, err, bias, peak, A (analysis) }. Score = accuracy 70% + reaction 15% + steadiness 15%,
 // minus 60 per blur the audience would notice; the grade still comes from accuracy and noticed blur alone.
 function fpJudge(S, R) { const A = fpAnalyze(R);
   if (fp.lv.speed) { const a = S.acq, score = a == null ? 0 : Math.max(0, Math.min(1000, Math.round(1150 - 300 * a)));
     return { speed: true, acq: a, score, grade: a == null ? 'F' : a <= 0.9 ? 'S' : a <= 1.4 ? 'A' : a <= 2 ? 'B' : a <= 3 ? 'C' : 'F', peak: S.peak, A }; }
   if (S.cur) S.ev.push(S.cur); const pct = S.tot ? S.on / S.tot : 0, seen = S.ev.filter(e => e.peak > fpSeenAt(e.dur));
-  const react = A.nSeg ? A.reach.reduce((m, r) => m + (r == null ? 0 : clamp(1 - (r - 0.25) / 1.5, 0, 1)), 0) / A.nSeg : 0, stab = 1 / (1 + 0.35 * A.over);
+  const react = A.nSeg ? A.reach.reduce((m, r) => m + (r == null ? 0 : clamp(1 - (r - 0.25) / 1.5, 0, 1)), 0) / A.nSeg : 0, stab = A.nReach ? 1 / (1 + 0.35 * A.over) : 0; // steady hands count once the target has been caught
   return { pct, seen, A, react, stab, score: Math.max(0, Math.round(1000 * (0.7 * pct + 0.15 * react + 0.15 * stab) - 60 * seen.length)), grade: pct >= 0.95 && !seen.length ? 'S' : pct >= 0.85 ? 'A' : pct >= 0.7 ? 'B' : pct >= 0.5 ? 'C' : 'F',
     err: S.n ? S.err / S.n : 0, bias: S.n ? S.bias / S.n : 0, peak: S.peak, longest: seen.reduce((m, e) => Math.max(m, e.dur), 0) }; }
 function fpEnd() { const R = fp.run; fpStop(); if (!R) return; const J = fpJudge(R.stats, R); fp.lastTrace = R.trace || [];
   if (fpChal) { fpChal.rows.push({ t: fp.lv.t, info: fp.v.info, lens: `${fp.lens.f}mm ${stopTxt(cur().N)}`, ...J }); fpFlash(`${J.grade} · ${J.score}`); fpDraw(true); setTimeout(fpChalNext, 1500); return; }
   fpFlash('컷!'); const key = fp.lv.id + ':' + fpDiff, best = fpBest[key] || 0; if (J.score > best) { fpBest[key] = J.score; fpStore('previo.fpbest', fpBest); }
   const tips = [];
-  if (J.speed) tips.push(J.acq == null ? '초점 못 잡음' : `초점까지 ${J.acq.toFixed(2)}초`);
+  if (J.speed) { if (J.acq == null) tips.push('초점 못 잡음'); }
   else { if (J.seen.length) tips.push(`보이는 흐림 ${J.seen.length}번 · 최장 ${J.longest.toFixed(2)}초`);
     if (Math.abs(J.bias) > 0.03 && J.err > 0.03) tips.push(J.bias > 0 ? '초점이 늦어요' : '초점이 빨라요');
     if (fpPart === 'face') { const T = (R.trace || []).filter(p => isFinite(p[4])), dmin = T.length ? Math.min(...T.map(p => p[4] - p[3])) : Infinity;
       if (dmin < 0.12) tips.push(`최소 심도 ${Math.round(dmin * 100)}cm`); } }
   const main = J.speed ? `<p><b>${J.acq == null ? '—' : J.acq.toFixed(2) + '초'}</b> 만에 초점</p>` : `<p><b>${Math.round(J.pct * 100)}%</b> 초점 유지</p><p>평균 오차 <b>${Math.round(J.err * 100)}cm</b> · 가장 큰 흐림 <b>${J.peak.toFixed(1)}′</b> (관객 기준 1′)</p>`;
-  $('#fpRes').innerHTML = `<div class="fp-grade g${J.grade}">${J.grade}</div><div class="fp-stats">${main}<p><b>${J.score}</b>점 ${J.score > best ? '<em>최고 기록!</em>' : `· 최고 ${best}`}</p></div><ul class="fp-tips">${tips.map(x => `<li>${x}</li>`).join('')}</ul>
+  $('#fpRes').innerHTML = `<div class="fp-grade g${J.grade}">${J.grade}</div><div class="fp-stats">${main}<p><b>${J.score}</b>점 ${J.score > best ? '<em>최고 기록!</em>' : best ? `· 최고 ${best}` : ''}</p></div>${tips.length ? `<ul class="fp-tips">${tips.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
     ${fpReport(J)}
     <div class="fp-row"><button class="btn primary" id="fpAgain">한 번 더 (새 위치)</button><button class="btn" id="fpNext">다른 샷</button><button class="btn ghost" id="fpBack">목록</button></div>`;
-  $('#fpRes').hidden = false; fpDraw(true); fpGraph(); }
+  $('#fpRes').hidden = false; $('#fpRes').scrollTop = 0; fpDraw(true); fpGraph(); }
 // --- score challenge: five shot types drawn at random, back to back ---
 function fpChalStart() { const pool = FP_LEVELS.map(l => l.id).sort(() => Math.random() - 0.5); fpChal = { ids: pool.slice(0, 5), i: 0, rows: [] }; fpChalNext(); }
 function fpChalNext() { if (!fp || !fpChal) return; if (fpChal.i >= fpChal.ids.length) return fpChalEnd();
   const id = fpChal.ids[fpChal.i++]; fpPick(id); fpFlash(`${fpChal.i}/${fpChal.ids.length} · ${fp.lv.t}`); setTimeout(() => { if (fp && fpChal) fpStart(); }, 1100); }
 function fpChalEnd() { const C = fpChal, total = C.rows.reduce((a, r) => a + r.score, 0), key = 'chal:' + fpDiff, best = fpBest[key] || 0; fpChal = null;
   if (total > best) { fpBest[key] = total; fpStore('previo.fpbest', fpBest); }
-  $('#fpRes').innerHTML = `<h2 class="fp-ct">점수 도전 · ${FP_DIFF[fpDiff].name}</h2><div class="fp-total">${total}<small> / ${C.rows.length * 1000}</small></div><p class="fp-stats">${total > best ? '<em>최고 기록!</em>' : `최고 ${best}`}</p>
+  $('#fpRes').innerHTML = `<h2 class="fp-ct">점수 도전 · ${FP_DIFF[fpDiff].name}</h2><div class="fp-total">${total}<small> / ${C.rows.length * 1000}</small></div><div class="fp-stats"><p>${total > best ? '<em>최고 기록!</em>' : `최고 ${best}`}</p></div>
     <ol class="fp-rounds">${C.rows.map(r => `<li><b class="g${r.grade}">${r.grade}</b><span>${r.t}<small>${r.info} · ${r.lens}</small></span><em>${r.score}</em></li>`).join('')}</ol>
     <div class="fp-row"><button class="btn primary" id="fpChal2">다시 도전</button><button class="btn ghost" id="fpBack">목록</button></div>`;
-  $('#fpRes').hidden = false; $('#fpGo').hidden = true; }
+  $('#fpRes').hidden = false; $('#fpRes').scrollTop = 0; $('#fpGo').hidden = true; }
 function fpFlash(t) { const f = $('#fpFlash'); f.textContent = t; f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }
 // --- drawing: the monitor picture (copied from the app's own renderer), the readouts, the wheel, the overhead map ---
 function fpDraw(force) { const now = performance.now(); if (!force && now - (fpDraw.t || 0) < 30) return; fpDraw.t = now;
@@ -6397,38 +6842,38 @@ function fpDraw(force) { const now = performance.now(); if (!force && now - (fpD
   { const w = $('#fpWheel'); w.setAttribute('aria-valuemax', Math.round(fp.lens.throw)); w.setAttribute('aria-valuenow', Math.round(fp.ring)); w.setAttribute('aria-valuetext', `${Math.round(fp.ring)}°, ${isFinite(F.fz) && F.fz < 999 ? F.fz.toFixed(2) + 'm' : '무한대'}`); }
   fpWheel(); fpMap(F); }
 function fpWheel() { const cv = $('#fpWheel'), r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), S = Math.round(Math.min(r.width, r.height) * dpr); if (!S) return;
-  if (cv.width !== S) { cv.width = cv.height = S; } const ctx = cv.getContext('2d'), c = S / 2, R0 = S * 0.46, L = fp.lens, rot = fp.ring;
-  ctx.clearRect(0, 0, S, S);
-  // the white marking disc of a follow focus; the index is the fixed notch at the top; the disc turns with the ring
-  ctx.fillStyle = '#ECEFF4'; ctx.beginPath(); ctx.arc(c, c, R0, 0, 7); ctx.fill(); ctx.strokeStyle = '#3A4252'; ctx.lineWidth = S * 0.025; ctx.stroke();
-  ctx.fillStyle = '#242B38'; ctx.beginPath(); ctx.arc(c, c, R0 * 0.36, 0, 7); ctx.fill();
-  const at = deg => -Math.PI / 2 + (deg - rot) * DEG; // disc angle on screen for a ring angle
-  ctx.save(); ctx.beginPath(); ctx.arc(c, c, R0, 0, 7); ctx.clip();
-  ctx.fillStyle = 'rgba(36,43,56,.18)'; ctx.beginPath(); ctx.moveTo(c, c); ctx.arc(c, c, R0, at(L.throw), at(360), false); ctx.closePath(); ctx.fill(); // beyond the stops
+  if (cv.width !== S || cv.height !== S) { cv.width = cv.height = S; } const ctx = cv.getContext('2d'), c = S / 2, R0 = S * 0.455, L = fp.lens, rot = fp.ring;
+  // a follow focus disc: the index is the fixed notch at the top; the disc turns with the ring
+  const at = a => (-90 + a - rot) * Math.PI / 180, num = '"Archivo Narrow","Pretendard Variable",sans-serif'; ctx.clearRect(0, 0, S, S);
+  for (let i = 0; i < 72; i++) { const a = at(i * 5), b = at(i * 5 + 3); ctx.beginPath(); ctx.arc(c, c, R0, a, b); ctx.arc(c, c, R0 * 0.93, b, a, true); ctx.closePath(); ctx.fillStyle = `rgba(255,255,255,${(0.1 + 0.14 * Math.max(0, -Math.sin((a + b) / 2))).toFixed(3)})`; ctx.fill(); }
+  const g = ctx.createLinearGradient(0, c - R0, 0, c + R0); g.addColorStop(0, '#26282B'); g.addColorStop(1, '#141517'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c, c, R0 * 0.93, 0, 7); ctx.fill();
+  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.beginPath(); ctx.moveTo(c, c); ctx.arc(c, c, R0 * 0.93, at(L.throw), at(360), false); ctx.closePath(); ctx.fill(); // beyond the stops
   const dists = [Infinity, 20, 10, 6, 4, 3, 2.5, 2, 1.7, 1.5, 1.3, 1.2, 1.1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.35, 0.3, 0.25, 0.2].filter(d => d >= L.mod - 1e-6);
   if (!dists.some(d => Math.abs(d - L.mod) < 1e-6)) dists.push(L.mod);
-  ctx.font = `600 ${Math.round(S * 0.05)}px "Archivo", system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; let lastA = -1e9;
-  for (const d of dists) { const a = RING.angle(L, d), th = at(a); ctx.strokeStyle = '#242B38'; ctx.lineWidth = S * 0.008; ctx.beginPath(); ctx.moveTo(c + Math.cos(th) * R0 * 0.97, c + Math.sin(th) * R0 * 0.97); ctx.lineTo(c + Math.cos(th) * R0 * 0.86, c + Math.sin(th) * R0 * 0.86); ctx.stroke();
-    if (a - lastA >= 13) { lastA = a; ctx.fillStyle = '#171B24'; ctx.fillText(isFinite(d) ? (d < 1 ? d.toFixed(d < 0.5 ? 2 : 1).replace(/^0/, '') : String(d)) : '∞', c + Math.cos(th) * R0 * 0.74, c + Math.sin(th) * R0 * 0.74); } }
+  ctx.font = `600 ${Math.round(S * 0.058)}px ${num}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; let lastA = -1e9;
+  for (const d of dists) { const a = RING.angle(L, d), th = at(a), big = a - lastA >= 17; ctx.strokeStyle = big ? '#ECEDEE' : 'rgba(255,255,255,.4)'; ctx.lineWidth = S * (big ? 0.007 : 0.005); ctx.beginPath(); ctx.moveTo(c + Math.cos(th) * R0 * 0.9, c + Math.sin(th) * R0 * 0.9); ctx.lineTo(c + Math.cos(th) * R0 * (big ? 0.8 : 0.84), c + Math.sin(th) * R0 * (big ? 0.8 : 0.84)); ctx.stroke();
+    if (big) { lastA = a; ctx.fillStyle = '#ECEDEE'; ctx.fillText(isFinite(d) ? String(+d.toFixed(2)).replace(/^0/, '') : '∞', c + Math.cos(th) * R0 * 0.67, c + Math.sin(th) * R0 * 0.67); } }
   ctx.restore();
-  ctx.fillStyle = '#E5484D'; ctx.beginPath(); ctx.moveTo(c, c - R0 - S * 0.02); ctx.lineTo(c - S * 0.03, c - R0 - S * 0.07); ctx.lineTo(c + S * 0.03, c - R0 - S * 0.07); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#8B9CFF'; ctx.font = `700 ${Math.round(S * 0.06)}px "Archivo", system-ui`; ctx.fillText(`${Math.round(rot)}°`, c, c); }
+  ctx.fillStyle = '#0D0E0F'; ctx.beginPath(); ctx.arc(c, c, R0 * 0.34, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = S * 0.004; ctx.stroke();
+  ctx.fillStyle = C.accent; ctx.fillRect(c - S * 0.006, c - R0 - S * 0.03, S * 0.012, S * 0.075);
+  const d0 = RING.dist(L, rot); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `600 ${Math.round(S * 0.078)}px ${num}`; ctx.fillText(isFinite(d0) && d0 < 200 ? `${d0.toFixed(2)}m` : '∞', c, c + S * 0.004); }
 function fpMap(F) { const cv = $('#fpMap'), r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr); if (!W || !H) return;
   if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } const ctx = cv.getContext('2d'), s = cur(), zMax = 11, px = (H - 18 * dpr) / zMax, cx = W / 2, y = z => H - 10 * dpr - z * px;
-  ctx.clearRect(0, 0, W, H); ctx.fillStyle = 'rgba(23,27,36,.85)'; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; ctx.font = `${10 * dpr}px Inter, system-ui`; ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.textAlign = 'left';
-  for (let z = 1; z <= zMax; z++) { ctx.beginPath(); ctx.moveTo(0, y(z)); ctx.lineTo(W, y(z)); ctx.stroke(); if (z % 2 === 0) ctx.fillText(z + 'm', 3 * dpr, y(z) - 2 * dpr); }
+  ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#151618'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; ctx.font = `500 ${12 * dpr}px "Archivo Narrow","Pretendard Variable",sans-serif`; ctx.fillStyle = C.muted; ctx.textAlign = 'left';
+  const x0 = 34 * dpr; ctx.textBaseline = 'middle';
+  for (let z = 1; z <= zMax; z++) { ctx.beginPath(); ctx.moveTo(x0, y(z)); ctx.lineTo(W, y(z)); ctx.stroke(); if (z % 2 === 0) ctx.fillText(z + 'm', 6 * dpr, y(z)); }
+  ctx.textBaseline = 'alphabetic';
   // depth of field (acceptable for this screen) as a band, the focus plane as a line — two different things
   const n = F.dof.near / 1000, fz = F.fz, fr = isFinite(F.dof.far) ? F.dof.far / 1000 : zMax + 1;
-  if (isFinite(n)) { ctx.fillStyle = 'rgba(139,156,255,.22)'; ctx.fillRect(0, y(Math.min(fr, zMax + 1)), W, y(n) - y(Math.min(fr, zMax + 1))); }
-  if (fz < zMax + 1) { ctx.strokeStyle = '#8B9CFF'; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.moveTo(0, y(fz)); ctx.lineTo(W, y(fz)); ctx.stroke(); }
-  const dot = (sb, k) => { if (!sb || (k !== 'A' && !sb.on)) return; const X = cx + sb.x * px, Y = y(sb.z); ctx.fillStyle = k === F.cue.k ? (F.sharp ? '#34C759' : '#E5484D') : 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(X, Y, 5 * dpr, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(k, X, Y - 8 * dpr); };
+  if (isFinite(n)) { ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(x0, y(Math.min(fr, zMax + 1)), W, y(n) - y(Math.min(fr, zMax + 1))); }
+  if (fz < zMax + 1) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2 * dpr; ctx.beginPath(); ctx.moveTo(x0, y(fz)); ctx.lineTo(W, y(fz)); ctx.stroke(); }
+  const dot = (sb, k) => { if (!sb || (k !== 'A' && !sb.on)) return; const X = cx + sb.x * px, Y = y(sb.z); ctx.fillStyle = k === F.cue.k ? (F.sharp ? C.accent : C.warn) : 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(X, Y, 5 * dpr, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(k, X, Y - 8 * dpr); };
   dot(s.A, 'A'); dot(s.B, 'B'); ctx.fillStyle = '#ECEFF4'; ctx.beginPath(); ctx.moveTo(cx, y(0) - 6 * dpr); ctx.lineTo(cx - 6 * dpr, y(0) + 4 * dpr); ctx.lineTo(cx + 6 * dpr, y(0) + 4 * dpr); ctx.closePath(); ctx.fill(); }
 // --- the list: difficulty, lens, the challenge and every shot type ---
 function fpList() { fpChal = null; fpStop(); const kits = FP_KITS(), k = fpLens && KITS.find(x => x.id === fpLens.kit);
   const fs = k ? fpFocals(k) : [], f = k ? kitF(fpLens.f, k) : 0, st = k ? [maxT(k, f), ...STOPS.filter(x => x > maxT(k, f) + 0.05 && x <= 8)] : [];
-  $('#fpList').innerHTML = `<h2>포커스 연습</h2>
-    <div class="seg kr fp-diff" role="group" aria-label="난이도">${Object.entries(FP_DIFF).map(([d, v]) => `<button data-fpd="${d}" aria-pressed="${d === fpDiff}">${v.name}<small>${FP_VIEWS[v.view].name}</small></button>`).join('')}</div>
+  $('#fp').classList.add('list'); $('#fpList').innerHTML = `<div class="seg kr fp-diff" role="group" aria-label="난이도">${Object.entries(FP_DIFF).map(([d, v]) => `<button data-fpd="${d}" aria-pressed="${d === fpDiff}">${v.name}<small>${FP_VIEWS[v.view].name}</small></button>`).join('')}</div>
     <div class="fp-lenspick"><span>렌즈</span><span data-pkb="fpKit"></span><div class="pkslot" data-pkp="fpKit"></div><select id="fpKit" hidden aria-hidden="true" tabindex="-1"><option value="">샷마다 정해진 렌즈</option>${LENS_BRANDS.map(b => kits.filter(x => lensBrandOf(x) === b)).filter(g => g.length).map(g => `<optgroup label="${esc(lensBrandOf(g[0]))}">${g.map(x => `<option value="${x.id}"${k && k.id === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</optgroup>`).join('')}</select>
       ${k ? `<select id="fpF" aria-label="초점거리">${fs.map(x => `<option value="${x}"${x === f ? ' selected' : ''}>${x}mm</option>`).join('')}</select><select id="fpN" aria-label="조리개">${st.map(x => `<option value="${x}"${x === fpLens.N ? ' selected' : ''}>${stopTxt(x, k)}</option>`).join('')}</select>` : ''}</div>
     <div class="seg kr fp-diff fp-part" role="group" aria-label="선명해야 할 부위"><span>선명해야 할 곳</span>${Object.entries(FP_PARTS).map(([k, p]) => `<button data-fpp="${k}" aria-pressed="${k === fpPart}">${p.name}</button>`).join('')}</div>
@@ -6475,23 +6920,24 @@ $('#fpMenuBtn').onclick = () => { xMenu(false); fpOpen(); };
 
 // --- after a take: the numbers behind the grade, and a graph of where focus was against where it had to be ---
 function fpReport(J) { const A = J.A; if (!A) return ''; const cm = m => `${Math.round(m * 100)}cm`, row = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
-  return `<div class="fp-ana">${row('목표 거리', A.zMin === A.zMax ? A.zMin.toFixed(2) + 'm' : `${A.zMin.toFixed(2)} – ${A.zMax.toFixed(2)}m`)}${J.speed ? '' : row('평균 오차', cm(J.err))}${row('마지막 오차', cm(A.finalErr))}
-    ${row('초점 도달', A.reachAvg == null ? '못 잡음' : `${A.reachAvg.toFixed(2)}초${A.nSeg > 1 ? ` <small>(${A.nReach}/${A.nSeg}번)</small>` : ''}`)}${row('링 속도', A.ringAvg ? `평균 ${Math.round(A.ringAvg)}°/s · 최고 ${Math.round(A.ringMax)}°/s` : '—')}
+  return `<div class="fp-ana">${row('목표 거리', A.zMin === A.zMax ? A.zMin.toFixed(2) + 'm' : `${A.zMin.toFixed(2)} – ${A.zMax.toFixed(2)}m`)}${J.speed ? '' : row('평균 오차', cm(J.err))}${row('마지막 오차', isFinite(A.finalErr) ? cm(A.finalErr) : '∞')}
+    ${J.speed ? '' : row('초점 도달', A.reachAvg == null ? '못 잡음' : `${A.reachAvg.toFixed(2)}초${A.nSeg > 1 ? ` <small>(${A.nReach}/${A.nSeg}번)</small>` : ''}`)}${row('링 속도', A.ringAvg ? `평균 ${Math.round(A.ringAvg)}°/s · 최고 ${Math.round(A.ringMax)}°/s` : '—')}
     ${row('초점 이동', A.mAvg ? `${A.mAvg.toFixed(2)} m/s` : '—')}${row('오버슈트', `${A.over}번`)}${J.speed ? '' : row('초점 유지 / 심도 밖', `${A.hold.toFixed(1)}초 / ${A.out.toFixed(1)}초`)}
     ${J.speed ? '' : row('점수 구성', `정확 ${Math.round(J.pct * 100)} · 반응 ${Math.round(J.react * 100)} · 안정 ${Math.round(J.stab * 100)}`)}${row('판정 부위', FP_PARTS[fpPart].name)}</div>
     <canvas class="fp-graph" id="fpGraph" aria-label="포커스 이동 그래프: 가로 시간, 세로 거리"></canvas><p class="fp-legend"><i class="g-f"></i>내 초점 <i class="g-t"></i>목표 (빨강 = 흐림) <i class="g-d"></i>허용 심도</p>`; }
-function fpGraph() { const cv = $('#fpGraph'); if (!cv || !fp) return; const T = (fp.lastTrace || []).filter(p => p[1] < 999); const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr); if (!W || !H || T.length < 2) return;
-  cv.width = W; cv.height = H; const ctx = cv.getContext('2d'), t1 = T[T.length - 1][0] || 1, pad = 30 * dpr;
+function fpGraph() { const cv = $('#fpGraph'); if (!cv || !fp) return; const T = fpNear(fp.lastTrace); const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr); if (!W || !H || T.length < 2) return;
+  cv.width = W; cv.height = H; const ctx = cv.getContext('2d'), t1 = T[T.length - 1][0] || 1, pad = 34 * dpr;
   // vertical axis in dioptres (1/m) — the scale blur responds to — labelled in metres, far at the top
   const ds = T.flatMap(p => [p[1], p[2], p[3]]).filter(m => m > 0 && isFinite(m)), dLo = 1 / Math.max(...ds, 1) * 0.85, dHi = 1 / Math.min(...ds) * 1.1;
   const X = t => pad + (W - pad - 6 * dpr) * t / t1, Y = m => { const d = isFinite(m) && m > 0 ? 1 / m : 0; return 6 * dpr + (H - 20 * dpr) * clamp((d - dLo) / (dHi - dLo), -0.02, 1.02); };
-  ctx.fillStyle = 'rgba(14,17,24,.9)'; ctx.fillRect(0, 0, W, H); ctx.font = `${9.5 * dpr}px "Pretendard Variable", sans-serif`; ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1;
-  [0.5, 0.7, 1, 1.5, 2, 3, 5, 8, 12].filter(m => 1 / m >= dLo && 1 / m <= dHi).forEach(m => { ctx.beginPath(); ctx.moveTo(pad, Y(m)); ctx.lineTo(W, Y(m)); ctx.stroke(); ctx.fillText(m + 'm', 2 * dpr, Y(m) + 3 * dpr); });
+  ctx.fillStyle = '#151618'; ctx.fillRect(0, 0, W, H); ctx.font = `500 ${12 * dpr}px "Archivo Narrow","Pretendard Variable",sans-serif`; ctx.fillStyle = C.muted; ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; let low = -1e9;
+  [0.5, 0.7, 1, 1.5, 2, 3, 5, 8, 12].filter(m => 1 / m >= dLo && 1 / m <= dHi).forEach(m => { ctx.beginPath(); ctx.moveTo(pad, Y(m)); ctx.lineTo(W, Y(m)); ctx.stroke(); });
+  [12, 8, 5, 3, 2, 1.5, 1, 0.7, 0.5].filter(m => 1 / m >= dLo && 1 / m <= dHi).forEach(m => { if (Y(m) - low < 14 * dpr) return; low = Y(m); ctx.fillText(m + 'm', 4 * dpr, low + 4 * dpr); });
   for (let s = 1; s < t1; s++) ctx.fillText(s + 's', X(s) - 5 * dpr, H - 3 * dpr);
-  (fp.v.cues || []).slice(1).forEach(([t]) => { ctx.strokeStyle = 'rgba(255,209,102,.5)'; ctx.setLineDash([4 * dpr, 4 * dpr]); ctx.beginPath(); ctx.moveTo(X(t), 0); ctx.lineTo(X(t), H - 14 * dpr); ctx.stroke(); ctx.setLineDash([]); });
-  ctx.fillStyle = 'rgba(139,156,255,.2)'; ctx.beginPath(); T.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[4]))); for (let i = T.length - 1; i >= 0; i--) ctx.lineTo(X(T[i][0]), Y(T[i][3])); ctx.closePath(); ctx.fill();
-  ctx.lineWidth = 2 * dpr; ctx.strokeStyle = '#8B9CFF'; ctx.beginPath(); T.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1]))); ctx.stroke();
-  for (let i = 1; i < T.length; i++) { ctx.strokeStyle = T[i][5] ? '#ECEFF4' : '#E5484D'; ctx.beginPath(); ctx.moveTo(X(T[i - 1][0]), Y(T[i - 1][2])); ctx.lineTo(X(T[i][0]), Y(T[i][2])); ctx.stroke(); } }
+  (fp.v.cues || []).slice(1).forEach(([t]) => { ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.setLineDash([4 * dpr, 4 * dpr]); ctx.beginPath(); ctx.moveTo(X(t), 0); ctx.lineTo(X(t), H - 14 * dpr); ctx.stroke(); ctx.setLineDash([]); });
+  ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.beginPath(); T.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[4]))); for (let i = T.length - 1; i >= 0; i--) ctx.lineTo(X(T[i][0]), Y(T[i][3])); ctx.closePath(); ctx.fill();
+  ctx.lineWidth = 2 * dpr; ctx.strokeStyle = C.accent; ctx.beginPath(); T.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1]))); ctx.stroke();
+  for (let i = 1; i < T.length; i++) { ctx.strokeStyle = T[i][5] ? '#ECEDEE' : C.warn; ctx.beginPath(); ctx.moveTo(X(T[i - 1][0]), Y(T[i - 1][2])); ctx.lineTo(X(T[i][0]), Y(T[i][2])); ctx.stroke(); } }
 /* ---------- 촬영 계산기 (Cinematography Engine): camera & sensor, lens & optics, focus & depth, lighting & exposure ----------
    Opens with the current project's camera, lens and exposure. Edits stay in the calculator; nothing in the project changes
    until an 적용 button is pressed (each one can be undone). Maths: ENG / FOPT (02c-engine.js, 02b-focus.js). */
@@ -6513,7 +6959,7 @@ function engFixRef() { const fx = FIXTURES.find(x => x.id === eng.fx), m = LIGHT
   if (m) { eng.E1 = m.E; eng.d1 = m.d; eng.src = 'meas'; return; }
   if (!fx) { eng.src = 'user'; return; }
   const b = fx.beam[0] >= 360 ? 360 : clamp(eng.beam || fx.beam[1], fx.beam[0], fx.beam[1]); eng.beam = b;
-  eng.E1 = Math.round(ENG.luxFromCd(ENG.cdOfCone(fx.lm, b), 1)); eng.d1 = 1; eng.src = 'model'; }
+  eng.E1 = Math.round(ENG.luxFromCd(ENG.cdOfCone(fx.lm * focusEff(fx.foc, b, fx.beam[1]), b), 1)); eng.d1 = 1; eng.src = 'model'; }
 function engOpen(tab) { engLoad(); if (tab && ENG_TABS[tab]) eng.tab = tab; const was = !$('#engModal').hidden; $('#engModal').hidden = false; engRender(); $('#engBody').scrollTop = 0;
   // a history entry, so the phone's back gesture / button closes the calculator instead of leaving the app
   if (!was) try { history.pushState({ eng: 1 }, '', location.href); } catch (e) {} }
@@ -6571,8 +7017,8 @@ function lensPhysNote(k) { const d = LENS_PHYS[k.id]; if (k.id === 'free') retur
 function engLensOut() { const k = engKit(), S = engSensor(eng.camA), fs = k.type === 'prime' ? k.f : k.type === 'zoom' ? [...new Set([k.range[0], 24, 35, 50, 85, 135, 200, k.range[1]].filter(f => f >= k.range[0] && f <= k.range[1]))].sort((a, b) => a - b) : [k.f || 50], diag = ENG.diagMm(S.w, S.h);
   if (!eng.cmp.length || eng.cmp.some(f => !fs.includes(f))) eng.cmp = [fs[0], fs[Math.floor(fs.length / 2)], fs[fs.length - 1]].filter((v, i, a) => a.indexOf(v) === i);
   const ph = LENS_PHYS[k.id], perLens = !!(ph && !ph.f.z && !ph.f.all);
-  const rows = fs.map(f => { const L = lensSpec(k, f); return `<tr><td>${f}mm</td><td>${stopTxt(maxT(k, f), k)}</td><td>${engNum(L.mod)} m ${L.modKnown ? bdg('meas', '제조사') : bdg('est', '추정')}</td><td>${Math.round(L.throw)}° ${L.throwKnown ? bdg('meas', '공칭') : bdg('est', '기본값')}</td><td>${engNum(FOPT.fovDeg(S.w, f), 1)}°</td>${perLens ? `<td>${physCell(lensPhys(k, f), 'kg')}</td><td>${physCell(lensPhys(k, f), 'mm')}</td>` : ''}</tr>`; }).join('');
-  const cov = k.circle ? (k.circle >= diag - 0.05 ? `이미지 서클 ${k.circle}mm (공칭) ≥ 센서 대각선 ${engNum(diag, 1)}mm — 덮어요` : `<b class="warn">이미지 서클 ${k.circle}mm (공칭) &lt; 센서 대각선 ${engNum(diag, 1)}mm — 모서리가 어두워질 수 있어요</b>`) : '';
+  const rows = fs.map(f => { const L = lensSpec(k, f); return `<tr><td>${f}mm</td><td>${stopTxt(maxT(k, f), k)}</td><td>${L.front ? `렌즈 앞 ${Math.round(L.front * 1000)}mm` : `${engNum(L.mod)} m`} ${L.modKnown ? bdg('meas', '제조사') : bdg('est', '추정')}</td><td>${Math.round(L.throw)}° ${L.throwKnown ? bdg('meas', '공칭') : bdg('est', '기본값')}</td><td>${engNum(FOPT.fovDeg(S.w, f), 1)}°</td>${perLens ? `<td>${physCell(lensPhys(k, f), 'kg')}</td><td>${physCell(lensPhys(k, f), 'mm')}</td>` : ''}</tr>`; }).join('');
+  const cov = k.circle ? (k.circle >= diag - 0.05 ? `이미지 서클 ${k.circle}mm (공칭) ≥ 센서 대각선 ${engNum(diag, 1)}mm · 덮어요` : `<b class="warn">이미지 서클 ${k.circle}mm (공칭) &lt; 센서 대각선 ${engNum(diag, 1)}mm · 모서리가 어두워질 수 있어요</b>`) : '';
   const db = `<div class="ebox"><h4>${esc(k.name)} <small>${k.cover || ''}${k.sq > 1 ? ` · ${k.sq}× 아나모픽` : ''}</small></h4><p class="enote">${cov}</p>
     <div class="escroll"><table class="etab"><thead><tr><th>초점거리</th><th>최대</th><th>최소 초점</th><th>링 회전</th><th>가로 화각</th>${perLens ? '<th>무게</th><th>길이</th>' : ''}</tr></thead><tbody>${rows}</tbody></table></div>
     ${lensPhysNote(k)}</div>`;
@@ -6616,14 +7062,14 @@ function engFocusOut() { const S = engSensor(eng.camA), f = +eng.f, N = +eng.N, 
 // each light's direct contribution at the subject's face toward the camera (the app's point-source model), and the rest (sun, sky, bounce)
 function engLightParts(s) { const k = afKey(s), sb = s[k]; if (!sb) return null; const L = lightCtx(s), P = { x: sb.x, y: headY(s, sb), z: sb.z }, n = norm(sub3({ x: s.cam.x, y: s.cam.y, z: s.cam.z }, P)), Q = add(P, n, HEAD_R);
   const parts = L.lights.map(li => { const dv = sub3(li.P, Q), d = Math.hypot(dv.x, dv.y, dv.z), th = Math.acos(clamp(dot(n, { x: dv.x / d, y: dv.y / d, z: dv.z / d }), -1, 1)) / DEG;
-    return { name: lightLabel(li.l), K: li.K, d, th, E: lux(irr({ ...L, lights: [li], env: { ...L.env, sun: 0, sky: 0 }, Eind: 0 }, Q, n, 'fig' + k)) }; });
+    return { name: li.prop ? PROPS[li.prop.type].name : lightLabel(li.l), K: li.K, d, th, E: lux(irr({ ...L, lights: [li], env: { ...L.env, sun: 0, sky: 0 }, Eind: 0, ind: null }, Q, n, 'fig' + k)) }; });
   const all = lux(irr(L, Q, n, 'fig' + k)), S = ENG.sum(parts.map(p => p.E)); return { k, parts, S, all, rest: Math.max(0, all - S.total), X: L.X }; }
 function engLightOut() { const fx = FIXTURES.find(x => x.id === eng.fx), E1 = +eng.E1, d1 = +eng.d1, out = clamp(+eng.out, 0, 100) / 100, d2 = +eng.d2, E2 = ENG.luxAt(E1, d1, d2, out);
   const srcB = eng.src === 'meas' ? bdg('meas', '내 측정값') : eng.src === 'model' ? bdg('est', '앱 모델 추정') : bdg('user', '직접 입력');
   const dists = [0.5, 1, 1.5, 2, 3, 4, 6, 8].map(d => { const e = ENG.luxAt(E1, d1, d, out); return `<tr><td>${d} m</td><td>${engNum(e, 0)}</td><td>${engNum(ENG.fcOfLux(e), 1)}</td><td>${engNum(ENG.stops(E1, e), 2)}</td></tr>`; }).join('');
   const inv = `<div class="ebox"><h4>거리와 조도 ${srcB}</h4>${fx && eng.src === 'model' ? `` : ''}
     <div class="egrid">${er(`${d2} m에서 예상 조도`, `${engNum(E2, 0)} lux`, `${engNum(ENG.fcOfLux(E2), 1)} fc`)}${er('기준 대비 노출', `${engNum(ENG.stops(E1, E2), 2)} 스톱`, '')}
-    ${er(`${d2} m에서 기준 ${engNum(E1, 0)} lux 유지에 필요한 출력`, (() => { const r = ENG.outFor(E1, d1, d2, E1); return r > 1 ? `<b class="warn">${Math.round(r * 100)}% — 불가</b>` : `${Math.round(r * 100)}%`; })())}</div>
+    ${er(`${d2} m에서 기준 ${engNum(E1, 0)} lux 유지에 필요한 출력`, (() => { const r = ENG.outFor(E1, d1, d2, E1); return r > 1 ? `<b class="warn">${Math.round(r * 100)}% · 불가</b>` : `${Math.round(r * 100)}%`; })())}</div>
     <div class="escroll"><table class="etab"><thead><tr><th>거리</th><th>lux</th><th>fc</th><th>스톱</th></tr></thead><tbody>${dists}</tbody></table></div>
     <div class="eacts">${fx ? engAct('saveMeas', '기준 조도를 이 조명의 내 측정값으로 저장') : ''}${LIGHT_MEAS[eng.fx] ? engAct('clearMeas', '측정값 지우기') : ''}</div></div>`;
   // angle of incidence
@@ -6633,7 +7079,7 @@ function engLightOut() { const fx = FIXTURES.find(x => x.id === eng.fx), E1 = +e
     <div class="egrid">${er('광도 I (기준값에서)', `${engNum(I, 0)} cd`, '')}${er('표면 조도', `${engNum(Ei, 0)} lux`, `${engNum(ENG.fcOfLux(Ei), 1)} fc · 정면의 ${Math.round(Math.cos(a) * 100)}%`)}${er('정면 대비', `${engNum(ENG.stops(ENG.luxFromCd(I, r, 0), Ei), 2)} 스톱`)}</div></div>`;
   // several lights in the current shot
   const P = engLightParts(cur()), X = expo(cur());
-  const multi = !P ? '' : `<div class="ebox"><h4>이 샷의 조명 합산 — 인물 ${P.k} 얼굴 (카메라 쪽) ${bdg('est', '앱 모델 추정')}</h4>${P.parts.length ? `<div class="escroll"><table class="etab"><thead><tr><th>조명</th><th>거리</th><th>입사각</th><th>lux</th><th>비율</th></tr></thead><tbody>${P.parts.map((p, i) => `<tr><td>${esc(p.name)} <small>${p.K}K</small></td><td>${engNum(p.d)} m</td><td>${Math.round(p.th)}°</td><td>${engNum(p.E, 0)}</td><td>${Math.round(P.S.share[i] * 100)}%</td></tr>`).join('')}</tbody></table></div>` : ''}
+  const multi = !P ? '' : `<div class="ebox"><h4>이 샷의 조명 합산 · 인물 ${P.k} 얼굴 (카메라 쪽) ${bdg('est', '앱 모델 추정')}</h4>${P.parts.length ? `<div class="escroll"><table class="etab"><thead><tr><th>조명</th><th>거리</th><th>입사각</th><th>lux</th><th>비율</th></tr></thead><tbody>${P.parts.map((p, i) => `<tr><td>${esc(p.name)} <small>${p.K}K</small></td><td>${engNum(p.d)} m</td><td>${Math.round(p.th)}°</td><td>${engNum(p.E, 0)}</td><td>${Math.round(P.S.share[i] * 100)}%</td></tr>`).join('')}</tbody></table></div>` : ''}
     <div class="egrid">${er('조명 합 (E₁ + E₂ + …)', `${engNum(P.S.total, 0)} lux`, `${engNum(ENG.fcOfLux(P.S.total), 1)} fc`)}${er('해 · 하늘 · 반사광', `${engNum(P.rest, 0)} lux`)}${er('얼굴이 받는 전체', `${engNum(P.all, 0)} lux`)}</div>
     </div>`;
   // exposure
@@ -6652,7 +7098,7 @@ $('#engModal').addEventListener('change', e => { const t = e.target, k = t.datas
 $('#engModal').addEventListener('keydown', e => { const h = e.target.closest && e.target.closest('h4[data-fold]'); if (h && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); h.click(); } });
 $('#engModal').addEventListener('click', e => { const h = e.target.closest('h4[data-fold]'); if (h) { const b = h.closest('.ebox'), open = b.classList.contains('shut'); b.classList.toggle('shut', !open); h.setAttribute('aria-expanded', open); engFold[h.dataset.fold] = open; return; }
   if (e.target.id === 'engModal') return engClose(); const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (b.id === 'engClose' || b.id === 'engBack') return engClose();
+  if (b.id === 'engClose') return engClose();
   if (d.etab) { eng.tab = d.etab; engRender(); $('#engBody').scrollTop = 0; return; }
   if (d.cmpf) { const f = +d.cmpf, i = eng.cmp.indexOf(f); if (i >= 0) { if (eng.cmp.length > 1) eng.cmp.splice(i, 1); } else { eng.cmp.push(f); if (eng.cmp.length > 3) eng.cmp.shift(); } eng.cmp.sort((a, b) => a - b); return engOut(); }
   const s = cur(), done = m => { toast(m, { label: '되돌리기', action: undo }); engLoad(); engRender(); };
@@ -6675,7 +7121,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-engt
 function syncSaveState() { if (sharedView) saveState('저장 전 · 공유받은 프로젝트', 'bad'); else if (!projId) saveState(''); else if (!/저장/.test($('#saveState').textContent)) saveState('저장됨', 'ok'); }
 { const sync0 = syncShared; syncShared = function () { const r = sync0.apply(this, arguments); syncSaveState(); return r; }; }
 // storyboard tab mirrors the board/edit switch in the header
-function syncNav() { $('#navBoard').setAttribute('aria-pressed', view === 'board'); $('#topBoard').setAttribute('aria-pressed', view === 'board');
+function syncNav() { $('#navBoard').setAttribute('aria-pressed', view === 'board'); const tb = $('#topBoard'), on = view === 'board'; // on a phone the one button leads to the board and back: it says where it goes
+  if (tb.title !== (on ? '편집' : '스토리보드')) { tb.title = on ? '편집' : '스토리보드'; tb.setAttribute('aria-label', tb.title); tb.innerHTML = $(on ? '#editBtn' : '#boardBtn').querySelector('svg').outerHTML + (on ? '편집' : ''); }
   document.querySelectorAll('#dTabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.dpane === pane)); }
 { const sv0 = setView; setView = function (v) { const r = sv0.apply(this, arguments); syncNav(); return r; }; }
 { const op0 = openPane; openPane = function (p) { const r = op0.apply(this, arguments); syncNav(); return r; }; }
@@ -6802,10 +7249,11 @@ function markDraw() { const c = $('#pmCanvas'), x = c.getContext('2d'); x.drawIm
   // the part of the photo the frame will show (the overlay's crop), the rest dimmed
   const af = aspectV(), W = c.width, H = c.height; let fx = 0, fy = 0, fw = W, fh = H; if (pm.ap > af) { fw = H * af; fx = (W - fw) / 2; } else { fh = W / af; fy = (H - fh) / 2; }
   x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(0, 0, W, fy); x.fillRect(0, fy + fh, W, H - fy - fh); x.fillRect(0, fy, fx, fh); x.fillRect(fx + fw, fy, W - fx - fw, fh);
-  if (document.activeElement === c && pm.pts.length < 2) { x.strokeStyle = '#ECEDEE'; x.lineWidth = 2; const px = pm.cx * W, py = pm.cy * H, r = Math.max(10, W / 50); x.beginPath(); x.moveTo(px - r, py); x.lineTo(px + r, py); x.moveTo(px, py - r); x.lineTo(px, py + r); x.stroke(); }
-  x.fillStyle = '#C9DD4F'; x.strokeStyle = '#0D0E0F'; x.lineWidth = 3;
-  pm.pts.forEach(p => { x.beginPath(); x.arc(p.x * c.width, p.y * c.height, Math.max(6, c.width / 90), 0, 7); x.fill(); x.stroke(); });
-  $('#pmStep').textContent = pm.pts.length === 0 ? '사진에서 머리 꼭대기를 눌러 주세요.' : pm.pts.length === 1 ? '이제 가장 아래 보이는 곳(발, 또는 잘린 곳)을 눌러 주세요.' : '아래 점이 몸의 어디인지 고르고 「적용」을 눌러요.'; $('#pmApply').disabled = pm.pts.length < 2; }
+  if (document.activeElement === c && c.matches(':focus-visible') && pm.pts.length < 2) { x.strokeStyle = '#ECEDEE'; x.lineWidth = 2; const px = pm.cx * W, py = pm.cy * H, r = Math.max(10, W / 50); x.beginPath(); x.moveTo(px - r, py); x.lineTo(px + r, py); x.moveTo(px, py - r); x.lineTo(px, py + r); x.stroke(); }
+  // the two points, 12 px across on the screen whatever the size of the photo
+  const k = c.width / (c.getBoundingClientRect().width || c.width); x.fillStyle = '#fff'; x.strokeStyle = '#0D0E0F'; x.lineWidth = 2 * k;
+  pm.pts.forEach(p => { x.beginPath(); x.arc(p.x * c.width, p.y * c.height, 6 * k, 0, 7); x.fill(); x.stroke(); });
+  $('#pmStep').textContent = pm.pts.length === 0 ? '사진에서 머리 꼭대기를 눌러 주세요.' : pm.pts.length === 1 ? '이제 발, 또는 가장 아래 보이는 곳을 눌러 주세요.' : '아래 점이 몸의 어디인지 고르고 「적용」을 눌러요.'; $('#pmApply').disabled = pm.pts.length < 2; $('.pmparts').hidden = pm.pts.length < 2; $('#pmReset').hidden = !pm.pts.length; }
 function markApply(m) { markClose(); const ap = pm.ap || aspectV(), [a, b] = (m.top.y <= m.bottom.y ? [m.top, m.bottom] : [m.bottom, m.top]).map(q => photoToFrame(q, ap)); photoApply(markToShot(a, b, m.part)); }
 $('#pmCanvas').addEventListener('pointerdown', e => { const r = e.currentTarget.getBoundingClientRect(); if (pm.pts.length >= 2) pm.pts = []; pm.pts.push({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); markDraw(); });
 $('#photoMark').addEventListener('click', e => { const b = e.target.closest('[data-pmpart]'); if (b) { pm.part = b.dataset.pmpart; document.querySelectorAll('[data-pmpart]').forEach(x => x.setAttribute('aria-pressed', x === b)); } });
@@ -6880,15 +7328,18 @@ function scLens(f = sc.f) { const S = scS(), k = scK(), sq = k.sq || 1, ia = ima
   const hw = ia.iw / 2, hh = ia.ih / 2, d = Math.hypot(hw, hh), Td = tanAt(d);
   return { ia, v, tD, k: kk, rc: cv.rc, fish, tanAt, rAt, nx: Math.max(tanAt(hw), Td * hw / d), ny: Math.max(tanAt(hh), Td * hh / d) }; }
 function scLayout() { const v = $('#scView'), W = v.clientWidth, H = v.clientHeight; if (!W || !H) return;
-  const asp = sc.asp; let fw = W, fh = fw / asp; if (fh > H) { fh = H; fw = fh * asp; } // the frame fills the screen; the tools float over it
+  // the frame is as large as the room between the tools and the shutter allows; it moves up when that keeps it clear of the lens plate
+  const side = $('#scSide'), railW = $('#scout').classList.contains('sideoff') ? 0 : 60 + (parseFloat(getComputedStyle(side).paddingLeft) || 0), room = W - railW - $('.sc-bar').offsetWidth;
+  const asp = sc.asp; let fw = room, fh = fw / asp; if (fh > H) { fh = H; fw = fh * asp; }
+  const cx = railW + room / 2, cy = Math.min(H / 2, Math.max(fh / 2, H - 48 - fh / 2));
   const S = scS(), k = scK(), Ln = scLens(), mm = fw / Ln.ia.iw; // screen px per mm on the sensor
   const vid = $('#scVid'), vw = vid.videoWidth || 4, vh = vid.videoHeight || 3, [tH, tV] = scPhoneTan(scEq(), vw, vh);
   // wider than the phone can see: the phone's whole picture fills the frame instead of leaving black
   const z = Math.max(1, Ln.nx / tH, Ln.ny / tV), dw = 2 * Ln.v * tH / z * mm, dh = dw * vh / vw, gc = $('#scGL'), dpr = devicePixelRatio || 1;
-  vid.style.width = dw + 'px'; vid.style.height = dh + 'px'; gc.style.width = fw + 'px'; gc.style.height = fh + 'px';
+  for (const el of [vid, gc]) { el.style.left = cx + 'px'; el.style.top = cy + 'px'; } vid.style.width = dw + 'px'; vid.style.height = dh + 'px'; gc.style.width = fw + 'px'; gc.style.height = fh + 'px';
   const gw = Math.round(Math.min(fw * dpr, 2560)), gh = Math.round(gw * fh / fw); if (gc.width !== gw || gc.height !== gh) { gc.width = gw; gc.height = gh; }
   const hfT = 2 * Math.atan(Ln.nx);
-  sc.L = { W, H, fw, fh, mm, cx: W / 2, cy: H / 2, dw, dh, hfT, tH, tV, z, lens: Ln, nx: Ln.nx, ny: Ln.ny, wide: z > 1.01 };
+  sc.L = { W, H, fw, fh, mm, cx, cy, x0: railW, x1: railW + room, dw, dh, hfT, tH, tV, z, lens: Ln, nx: Ln.nx, ny: Ln.ny, wide: z > 1.01 };
   $('#scF').textContent = scFmtF(sc.f); const fl = scFocals(); for (const [k, v] of [['valuetext', scFmtF(sc.f)], ['valuenow', sc.f], ['valuemin', fl[0]], ['valuemax', fl[fl.length - 1]]]) $('#scF').setAttribute('aria-' + k, v);
   $('#scFm').disabled = sc.f <= fl[0]; $('#scFp').disabled = sc.f >= fl[fl.length - 1];
   $('#scRig1').textContent = `${S.name} · ${sc.aspK}`;
@@ -6958,38 +7409,38 @@ function scDraw() { if (!sc.on) return; sc.raf = requestAnimationFrame(scDraw); 
   // other focal lengths of the set as frames of their own, two wider and two narrower; a tap on the number switches to it
   sc.marks = [];
   if (g.lenses) { const fl = scFocals(), i0 = fl.findIndex(x => x >= sc.f - 0.01), near = [...fl.slice(Math.max(0, i0 - 2), i0), ...fl.slice(i0 + (Math.abs(fl[i0] - sc.f) < 0.01 ? 1 : 0), i0 + 3)];
-    c.setLineDash([6, 4]); c.lineWidth = 1.5; c.font = '700 12px sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.setLineDash([6, 4]); c.lineWidth = 1.5; c.font = '600 13px "Archivo Narrow", "Pretendard Variable", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
     for (const f of near) { const n = scLens(f), hw = L.lens.rAt(n.tanAt(n.ia.iw / 2) / L.z) * L.mm, hh = L.lens.rAt(n.tanAt(n.ia.ih / 2) / L.z) * L.mm;
       if (hw > L.W / 2 + 4 && hh > L.H / 2 + 4) continue; const x = L.cx - hw, y = L.cy - hh;
       c.lineWidth = 3.5; c.strokeStyle = 'rgba(0,0,0,.55)'; c.strokeRect(x, y, hw * 2, hh * 2); c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.strokeRect(x, y, hw * 2, hh * 2);
-      const lx = clamp(x + 6, 6, L.W - 54), ly = clamp(y + 14, 14, L.H - 14), t = scFmtF(f), tw = c.measureText(t).width + 12;
+      const lx = clamp(x + 6, L.x0 + 6, L.x1 - 54), ly = clamp(y + 14, 14, L.H - 14), t = scFmtF(f), tw = c.measureText(t).width + 12;
       c.setLineDash([]); c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(lx - 2, ly - 10, tw, 20); c.fillStyle = '#fff'; c.fillText(t, lx + 4, ly); c.setLineDash([6, 4]);
       sc.marks.push({ x: lx - 2, y: ly - 10, w: tw, h: 20, f }); }
     c.setLineDash([]); c.textBaseline = 'alphabetic'; }
   if (g.safe) { c.setLineDash([5, 4]); c.beginPath(); for (const s of [0.9, 0.8]) c.rect(L.cx - L.fw * s / 2, L.cy - L.fh * s / 2, L.fw * s, L.fh * s); c.stroke(); c.setLineDash([]); }
   const live = sc.R && performance.now() - sc.oriT < 2000, roll = live ? scRoll() : null;
-  if (g.level && roll != null) { const t = -roll * DEG, r = L.fw * 0.18, ok = Math.abs(roll) < 0.5; c.strokeStyle = ok ? '#4ade80' : '#fff'; c.lineWidth = 2; c.beginPath();
+  if (g.level && roll != null) { const t = -roll * DEG, r = L.fw * 0.18, ok = Math.abs(roll) < 0.5; c.strokeStyle = ok ? C.ok : '#fff'; c.lineWidth = 2; c.beginPath();
     line(L.cx - Math.cos(t) * r, L.cy - Math.sin(t) * r, L.cx + Math.cos(t) * r, L.cy + Math.sin(t) * r); c.stroke();
-    c.fillStyle = ok ? '#4ade80' : '#fff'; c.font = '600 11px sans-serif'; c.textAlign = 'center'; c.fillText(`${fmt(roll, 1)}°`, L.cx, L.cy - 10); }
+    c.fillStyle = ok ? C.ok : '#fff'; c.font = '600 13px "Archivo Narrow", "Pretendard Variable", sans-serif'; c.textAlign = 'center'; c.fillText(`${fmt(roll, 1)}°`, L.cx, L.cy - 10); }
   const s = sunAt(sc.lat, sc.lon, scTime()), lk = scLook(), wx = scWxAt(), cloudy = wx && (wx.c >= 85 || wx.w >= 45);
   sc.sunXY = null;
   if (sc.opt.sun && live && sc.abs) {
     // the horizon with the compass points, then the day's path with the hours, then the sun at the chosen time
     c.setLineDash([4, 4]); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1; c.beginPath(); let on = false;
     for (let a = -100; a <= 100; a += 2) { const q = scProj(lk.yaw + a, 0); if (!q || q.z <= 0.05) { on = false; continue; } on ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); on = true; } c.stroke(); c.setLineDash([]);
-    c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '600 14px sans-serif'; c.textAlign = 'center';
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '600 14px "Pretendard Variable", sans-serif'; c.textAlign = 'center';
     for (let a = 0; a < 360; a += 45) { const q = scProj(a, 0); if (q && q.z > 0.1 && q.x > 0 && q.x < L.W) c.fillText(['북', '북동', '동', '남동', '남', '남서', '서', '북서'][a / 45], q.x, q.y - 8); }
     if (sc.day) { c.lineWidth = 2; let prev = null; const marks = [];
       for (let m = 0; m <= 1440; m += 6) { const p = sunAt(sc.lat, sc.lon, sc.t0 + m * 6e4), q = p.el < -8 ? null : scProj(p.az, p.el);
         if (q && q.z > 0.05 && prev) { c.strokeStyle = p.el < -4 ? '#5b7cfa' : p.el < 6 ? '#F5A524' : '#FFD34D'; c.beginPath(); c.moveTo(prev.x, prev.y); c.lineTo(q.x, q.y); c.stroke(); }
         prev = q && q.z > 0.05 ? q : null; if (prev && m % 60 === 0) marks.push([q, m / 60]); }
-      c.font = '600 11px sans-serif'; c.fillStyle = '#fff'; for (const [q, h] of marks) { c.beginPath(); c.arc(q.x, q.y, 3, 0, 7); c.fill(); c.fillText(`${h}시`, q.x + 18, q.y + 4); } }
+      c.font = '600 12px "Archivo Narrow", "Pretendard Variable", sans-serif'; c.fillStyle = '#fff'; for (const [q, h] of marks) { c.beginPath(); c.arc(q.x, q.y, 3, 0, 7); c.fill(); c.fillText(`${h}시`, q.x + 18, q.y + 4); } }
     const q = scProj(s.az, s.el);
-    if (q && q.z > 0.05 && q.x > -20 && q.x < L.W + 20 && q.y > -20 && q.y < L.H + 20) { sc.sunXY = { x: q.x, y: q.y };
+    if (q && q.z > 0.05 && q.x > L.x0 - 4 && q.x < L.x1 + 4 && q.y > -20 && q.y < L.H + 20) { sc.sunXY = { x: q.x, y: q.y };
       c.beginPath(); c.arc(q.x, q.y, 16, 0, 7); c.fillStyle = s.el < 0 ? 'rgba(91,124,250,.35)' : cloudy ? 'rgba(200,200,200,.35)' : 'rgba(255,211,77,.9)'; c.fill(); c.lineWidth = 3; c.strokeStyle = s.el < 0 ? '#5b7cfa' : '#fff'; c.stroke();
-      c.fillStyle = '#fff'; c.font = '700 12px sans-serif'; c.fillText(hhmm(sc.hour), q.x, q.y - 22); }
+      c.fillStyle = '#fff'; c.font = '600 13px "Archivo Narrow", "Pretendard Variable", sans-serif'; c.fillText(hhmm(sc.hour), q.x, q.y - 22); }
     else if (q) { // off screen: an arrow at the edge, the way to turn
-      const ang = Math.atan2(-q.dy, q.dx), ca = Math.cos(ang), sa = Math.sin(ang), r = Math.min((L.W / 2 - 30) / Math.max(Math.abs(ca), 1e-3), (L.H / 2 - 30) / Math.max(Math.abs(sa), 1e-3)), ex = L.cx + ca * r, ey = L.cy + sa * r;
+      const ang = Math.atan2(-q.dy, q.dx), ca = Math.cos(ang), sa = Math.sin(ang), r = Math.min((L.fw / 2 - 30) / Math.max(Math.abs(ca), 1e-3), (L.fh / 2 - 30) / Math.max(Math.abs(sa), 1e-3)), ex = L.cx + ca * r, ey = L.cy + sa * r;
       c.save(); c.translate(ex, ey); c.rotate(ang); c.fillStyle = '#F5A524'; c.beginPath(); c.moveTo(16, 0); c.lineTo(-6, -10); c.lineTo(-6, 10); c.fill(); c.restore();
       c.beginPath(); c.arc(ex - Math.cos(ang) * 24, ey - Math.sin(ang) * 24, 12, 0, 7); c.fillStyle = 'rgba(245,165,36,.9)'; c.fill(); } }
   const txt = (live && sc.abs ? `보는 방향 ${compass(lk.yaw)} ${Math.round(lk.yaw)}° · ` : '') + `해 ${hhmm(sc.hour)} 높이 ${Math.round(s.el)}° ${compass(s.az)} ${Math.round(s.az)}°`
@@ -7003,7 +7454,7 @@ function scDrawTrack() { const el = $('#scTrack'), cv = $('#scTrackCv'), W = el.
   const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); const x0 = 14, y = scTrackY;
   for (let m = 0; m < 1440; m += 10) { const e = sunAt(sc.lat, sc.lon, sc.t0 + (m + 5) * 6e4).el; c.fillStyle = e < -6 ? '#2a2e36' : e < -4 ? '#3b5bd6' : e < 6 ? '#F5A524' : '#e6e6e6'; c.fillRect(x0 - 3, y(m / 60), 6, y((m + 10) / 60) - y(m / 60) + 0.6); }
   const w = sc.wx && !sc.wx.none ? sc.wx : null; if (w) for (let h = 0; h < 24; h++) { c.fillStyle = `rgba(160,175,195,${(w.c[h] || 0) / 100})`; c.fillRect(x0 + 6, y(h), 5, y(h + 1) - y(h) - 0.6); }
-  c.fillStyle = '#8a909a'; c.font = '500 10px sans-serif'; c.textAlign = 'left'; for (let h = 0; h <= 24; h += 3) c.fillText(String(h), x0 + 14, y(h) + 3.5);
+  c.fillStyle = C.muted; c.font = '500 12px "Archivo Narrow", "Pretendard Variable", sans-serif'; c.textAlign = 'left'; for (let h = 0; h <= 24; h += 3) c.fillText(String(h), x0 + 14, y(h) + 3.5);
   const d = sc.day; if (d) for (const t of [d.rise, d.set]) if (t != null) { c.fillStyle = '#F5A524'; c.beginPath(); c.arc(x0, y(t), 5, 0, 7); c.fill(); }
   $('#scTime').style.top = y(sc.hour) + 'px'; $('#scTime').textContent = hhmm(sc.hour);
   const nh = (Date.now() - sc.t0) / 36e5, nb = $('#scNow'); nb.style.top = (nh >= 0 && nh <= 24 ? y(nh) : y(sc.hour) + 30) + 'px'; nb.classList.toggle('off', !(nh >= 0 && nh <= 24)); }
@@ -7059,7 +7510,7 @@ function scMenuDots() { const on = { sun: sc.opt.sun, guide: Object.values(sc.op
   document.querySelectorAll('#scMenu [data-tool]').forEach(b => b.classList.toggle('on', !!on[b.dataset.tool]));
   document.querySelectorAll('#scout [data-on]').forEach(b => b.setAttribute('aria-pressed', !!sc.opt[b.dataset.on]));
   document.querySelectorAll('#scout [data-g]').forEach(b => b.setAttribute('aria-pressed', !!sc.opt.g[b.dataset.g])); }
-function scTool(t) { sc.tool = t; $('#scMenu').hidden = !!t; $('#scSide').classList.toggle('tool', !!t); document.querySelectorAll('#scSide .sc-tool').forEach(s => { s.hidden = s.dataset.tool !== t; });
+function scTool(t) { sc.tool = t; $('#scMenu').hidden = !!t; $('#scSide').classList.toggle('tool', !!t); $('#scout').classList.toggle('panel', !!t); document.querySelectorAll('#scSide .sc-tool').forEach(s => { s.hidden = s.dataset.tool !== t; });
   if (t === 'sun') requestAnimationFrame(scDrawTrack); if (t === 'phone') scDevList(); const f = t ? $(`#scSide .sc-tool[data-tool="${t}"] .sc-back`) : $(`#scMenu [data-tool]`); if (f) f.focus(); }
 $('#scSide').addEventListener('click', e => { const m = e.target.closest('#scMenu [data-tool]'); if (m) return scTool(m.dataset.tool);
   if (e.target.closest('[data-back]')) { const t = sc.tool; scTool(null); const b = $(`#scMenu [data-tool="${t}"]`); if (b) b.focus(); return; }
@@ -7179,7 +7630,8 @@ function galGrid() { $('#scGalN').textContent = gal.list.length ? `${gal.list.le
 function galOpen(on) { const p = $('#scGal'); p.hidden = !on; $('#scGalBtn').setAttribute('aria-expanded', on); if (on) { galShow(null); galGrid(); $('#scGalBack').focus(); } else $('#scGalBtn').focus(); }
 async function galShow(r) { gal.cur = r; $('#scGalOne').hidden = !r; $('#scGalGrid').hidden = !!r; $('#scGalT').textContent = r ? new Date(r.t).toLocaleString('ko-KR') : '갤러리';
   const im = $('#scGalImg'); if (im.src.startsWith('blob:')) URL.revokeObjectURL(im.src); im.removeAttribute('src');
-  if (r) { const b = await galExport(r); if (gal.cur === r) im.src = URL.createObjectURL(b); } }
+  if (r) { im.src = r.thumb; // the small picture stands in until the full one with its bar is drawn
+     const b = await galExport(r); if (gal.cur === r) im.src = URL.createObjectURL(b); } }
 /* the downloaded picture: the photo over a white bar — app and time | camera, format, frame / lens, range, angles of view | focal length | tilt, heading, compass */
 async function galExport(r) { const im = await createImageBitmap(r.blob), w = im.width, h = im.height, m = r.meta, u = w / 2000, bh = Math.round(170 * u);
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h + bh; const c = cv.getContext('2d'); c.drawImage(im, 0, 0); if (im.close) im.close();
@@ -7296,10 +7748,11 @@ addEventListener('resize', () => { sc.L = null; if (sc.on && sc.tool === 'sun') 
 $('#msScout').onclick = () => { sc.from = document.activeElement; scOpen(); };
 $('#scoutOpen').onclick = () => { stopPlay(); kfReset(); sc.from = $('#scoutOpen'); scOpen(); }; // the scout from inside the editor too, not only from home
 // full-screen viewport: the chrome steps aside; on devices that allow it the browser goes full screen too
+let fullPane = null; // the panel that stood beside the views comes back with them
 function setFull(on) { $('#app').classList.toggle('fullscr', on); $('#fsBtn').setAttribute('aria-pressed', on); $('#fsBtn').setAttribute('aria-label', on ? '전체 화면 끝내기' : '뷰포트 전체 화면');
   const d = document, el = d.documentElement;
   try { if (on && el.requestFullscreen && !d.fullscreenElement) el.requestFullscreen().catch(() => {}); else if (!on && d.fullscreenElement && d.exitFullscreen) d.exitFullscreen().catch(() => {}); } catch (e) {}
-  if (on) openPane(null); }
+  if (on) { fullPane = inspOn() ? pane : null; openPane(null); } else if (fullPane) { const p = fullPane; fullPane = null; openPane(p); } }
 $('#fsBtn').onclick = () => setFull(!$('#app').classList.contains('fullscr'));
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('#app').classList.contains('fullscr')) setFull(false); });
 document.addEventListener('keydown', e => { const t = e.target; if (t && /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
@@ -7360,9 +7813,7 @@ $('.cform').addEventListener('click', e => { const b = e.target.closest('[data-c
 for (const [id, k] of Object.entries(CALL_IN)) { const el = $('#' + id);
   el.addEventListener('input', () => { const c = callData(); c[k] = el.type === 'number' ? clamp(+el.value || 0, 0, 240) : el.value; save(); callC2(); $('#callPrev').innerHTML = callHtml(); });
   el.addEventListener('change', () => histCommit()); }
-function printCall() { const { c } = callPlan(); $('#callSheet').innerHTML = `<h1>${esc(state.title || 'PREVIO')} — 콜시트</h1><p class="mp-meta">${esc($('#sceneMeta').dataset.full || $('#sceneMeta').textContent)}</p>${callHtml()}`;
-  document.body.classList.add('print-call'); const done = () => { document.body.classList.remove('print-call'); removeEventListener('afterprint', done); };
-  addEventListener('afterprint', done); setTimeout(() => { window.print(); addEventListener('pointerdown', done, { once: true }); }, 200); }
+function printCall() { $('#callSheet').innerHTML = docHead('콜시트') + callHtml(); printDoc('print-call'); }
 $('#callBtn').onclick = () => { xMenu(false); openCall(); };
 $('#callClose').onclick = () => { $('#callModal').hidden = true; };
 $('#callPrintBtn').onclick = printCall;
@@ -7420,28 +7871,24 @@ $('#scriptText').addEventListener('input', scriptInfo);
 $('#scriptGo').onclick = () => { const b = parseScript($('#scriptText').value); if (!b.some(x => x.kind !== 'scene')) return;
   const r = scriptShots(b, $('#scriptReplace').checked); $('#scriptModal').hidden = true; if (view === 'board') updateBoardIfOpen();
   toast(`대본으로 컷 ${r.n}개를 만들었어요${r.people ? ` · 인물 ${r.people}명` : ''}`, { label: '되돌리기', action: undo }); };
-document.addEventListener('keydown', e => { if (e.key !== 'Escape' || (e.target.matches && e.target.matches('.numedit'))) return; for (const id of ['#callModal', '#scriptModal']) if (!$(id).hidden) { e.preventDefault(); e.stopImmediatePropagation(); $(id).hidden = true; } }, true);
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || (e.target.matches && e.target.matches('.numedit'))) return; for (const id of ['#infoModal', '#callModal', '#scriptModal', '#aiModal', '#questCard']) if (!$(id).hidden) { e.preventDefault(); e.stopImmediatePropagation(); $(id).hidden = true; } }, true);
 
 /* ---------- 간편 모드 on a phone: a quieter 3D view ----------
    Only the view switch (three pictures: 3D · 모니터 · 탑) and the camera preview stay on the picture; full screen and the
    storyboard are in ☰, undo stays on the top bar. data-lite on a button is the word it carries here (the bridge reads it). Shot size and angle are already in the shot strip and the monitor readout; the camera tools live in the camera pane
-   (the same buttons, by proxy); the compass shows only with the sun on. A lesson shows everything again, since it points at them. */
-function liteOn() { return uiMode === 'simple' && small() && $('#coach').hidden; }
-function syncLite() { const on = liteOn(); document.documentElement.classList.toggle('lite', on); liteFold(on); startRender(); renderAll(); }
-// the shot strip starts as its one line here, until the person opens or folds it themselves (then their choice stands)
-function liteFold(on) { let kept = null; try { kept = localStorage.getItem('framecontis.strip'); } catch (e) {} if (kept === null) { $('.shots').classList.toggle('folded', on); $('#stripToggle').setAttribute('aria-expanded', !on); wsz = null; vsz = null; } syncStripCur(); }
+   (the same buttons, by proxy); the compass shows only with the sun on. */
+function liteOn() { return uiMode === 'simple' && small(); }
+function syncLite() { const on = liteOn(); document.documentElement.classList.toggle('lite', on); stripSelf(); buildStrip(); startRender(); renderAll(); }
 $('#appBoard').onclick = () => { appMenu(false); setView('board'); };
 $('#appFull').onclick = () => { appMenu(false); if (view !== 'edit') setView('edit'); setFull(true); };
-$('#shotSet').onclick = () => { shotMenu(false); openPane('shot'); };
 // the folded switch opens a short list with names (the icons alone mean little to someone new); each item presses the real one
 const MODE_HINT = { '3d': '세트를 둘러봐요', mon: '카메라에 찍히는 화면', top: '위에서 본 배치도' };
-new MutationObserver(syncLite).observe($('#coach'), { attributes: true, attributeFilter: ['hidden'] });
 phone.addEventListener('change', syncLite);
 syncLite();
 
-/* ---------- 간편 on a phone: the shot strip keeps ＋ 샷 and one ⋯ menu (전체 재생 · 복제 · 스토리보드 · 삭제); the top bar keeps the
+/* ---------- 간편 on a phone: the shot strip keeps play, ＋ 샷 and one ⋯ menu (복제 · 대본 · 삭제); the top bar keeps the
    menu, the title, undo (redo only once there is something to redo) and export. The hidden buttons stay; the menu presses them. ---------- */
-function shotMenu(o) { const m = $('#shotMenu'), b = $('#shotMore'); m.hidden = !o; b.setAttribute('aria-expanded', String(o)); if (!o) return;
+function shotMenu(o) { const m = $('#shotMenu'), b = $('#shotMore'); m.hidden = !o; b.setAttribute('aria-expanded', String(o)); if (!o) return; toastClear(); // (a message would stand over it)
   const r = (b.previousElementSibling && b.previousElementSibling.classList.contains('ax-host') ? b.previousElementSibling.firstElementChild : b) || b, br = r.getBoundingClientRect();
   m.style.right = Math.max(8, innerWidth - br.right) + 'px'; m.style.bottom = Math.max(8, innerHeight - br.top + 8) + 'px'; const f = m.querySelector('button'); if (f) f.focus(); }
 $('#shotMore').addEventListener('click', () => shotMenu($('#shotMenu').hidden));
@@ -7449,18 +7896,21 @@ $('#shotMenu').addEventListener('click', e => { const b = e.target.closest('[dat
 $('#shotMenu').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); shotMenu(false); $('#shotMore').focus(); } });
 document.addEventListener('pointerdown', e => { if (!$('#shotMenu').hidden && !e.target.closest('#shotMenu, #shotMore, [data-for="shotMore"]')) shotMenu(false); }, true);
 
-/* ---------- the first time, on every screen and in both modes: one checklist 「처음 시작하기」 ----------
-   A small chip on the picture opens the list; each item ticks itself off when it is done, and a one-line toast says what comes
-   next. When all four are done the card offers the 9-chapter tutorial. It takes the place of the old five-stop guide
-   (previo.guide1) and the phone-only list (previo.start3): anyone with either record, or who has started the tutorial
-   (framecontis.tour2), is not asked again. (var: syncLite may ask before this block has run.) */
-var START_KEY = 'previo.start4', startSt = null, startBase = null, startIv = 0;
+/* ---------- the first time, on every screen and in both modes: one checklist, one step at a time ----------
+   One line over the picture says what to do now and a white ring marks where. A step ticks itself off when it is done and the next
+   one takes its place; the whole list opens only on a tap. When all four are done the line offers the 9-chapter tutorial. It takes
+   the place of the old five-stop guide (previo.guide1) and the phone-only list (previo.start3): anyone with either record, or who
+   has started the tutorial (framecontis.tour2), is not asked again. (var: syncLite may ask before this block has run.) */
+var START_KEY = 'previo.start4', startSt = null, startBase = null, startIv = 0, startLoop = false;
 const startMonPane = () => multi() && vpCamPane() >= 0; // the monitor is already one of the panes on a wide screen
+const startTwin = id => seenOf($('#' + id)) || $('#' + id);
+// t: its name in the list · s: the line over the picture · p: one sentence more, in the list · at: what the ring stands on
 var START = [
-  { k: 'subj', t: '인물 옮기기', p: () => '3D에서 인물을 끌어 원하는 자리에 놓아요.' },
-  { k: 'mon', t: '모니터 보기', p: () => startMonPane() ? '모니터 칸이 카메라에 찍히는 화면이에요. 카메라를 끌어 구도를 바꿔 봐요.' : `위의 ${phone.matches ? '화면 모양 ' : ''}「모니터」 단추로 카메라에 찍히는 화면을 봐요.` },
-  { k: 'shot', t: '샷 추가', p: () => `마음에 들면 「${liteOn() ? '＋ 다음 컷' : '＋ 샷'}」으로 다음 컷을 더해요.` },
-  { k: 'board', t: '보드 보기', p: () => liteOn() ? '왼쪽 위 ☰ 메뉴의 「스토리보드」에서 컷들을 모아 봐요.' : `${phone.matches ? '맨 위의 네 칸 모양 ' : ''}「보드」에서 컷들을 콘티처럼 모아 봐요.` } ];
+  { k: 'subj', t: '인물 옮기기', s: () => '인물을 끌어 옮겨 보세요', p: () => '3D에서 인물을 끌어 원하는 자리에 놓아요.', at: () => 'A' },
+  { k: 'mon', t: '모니터 보기', s: () => startMonPane() ? '카메라를 끌어 구도를 바꿔 보세요' : '모니터로 바꿔 보세요', p: () => startMonPane() ? '모니터 칸이 카메라에 찍히는 화면이에요.' : '카메라에 찍히는 화면이 나와요.', at: () => startMonPane() ? 'cam' : document.querySelectorAll('.ov-tl .astryx-segmented-control-item')[1] || $('#modeSeg [data-mode="mon"]') },
+  { k: 'shot', t: '샷 추가', s: () => `「${liteOn() ? '＋ 다음 컷' : '＋ 샷'}」을 눌러 보세요`, p: () => '지금 구도에서 이어지는 컷이 생겨요.', at: () => startTwin('addBtn') },
+  { k: 'board', t: '보드 보기', s: () => liteOn() ? '스토리보드를 열어 보세요' : '보드를 열어 보세요', p: () => '만든 컷이 콘티 한 장에 모여요.', at: () => liteOn() ? ($('#appMenu').hidden ? startTwin('appMenuBtn') : $('#appBoard')) : phone.matches ? startTwin('topBoard') : startTwin('boardBtn') } ];
+const startStep = () => START.find(x => !startSt.done.includes(x.k));
 function startLoad() { let raw = null; try { raw = localStorage.getItem(START_KEY); startSt = JSON.parse(raw || 'null'); } catch (e) {}
   if (!startSt || !Array.isArray(startSt.done)) { let seen = false; try { seen = ['previo.guide1', 'previo.start3', 'framecontis.tour2'].some(k => localStorage.getItem(k) != null); } catch (e) {}
     startSt = { done: [], off: seen }; if (seen) startSave(); } }
@@ -7472,16 +7922,24 @@ function startActive() { return startOnNow() && view === 'edit'; }
 function startBaseline() { const s = cur(); startBase = s ? { a: [s.A.x, s.A.z], c: [s.cam.x, s.cam.z, s.cam.pan, s.cam.tilt], n: state.shots.length } : null; }
 function startRender() { const box = $('#startList'); if (!box) return; const live = startOnNow(), on = live && view === 'edit'; box.hidden = !on; document.documentElement.classList.toggle('startlist', on);
   if (live) { if (!startIv) startIv = setInterval(startCheck, 500); } else { clearInterval(startIv); startIv = 0; }
-  if (!on) { startOpen(false); return; }
-  const d = startSt.done, now = (START.find(x => !d.includes(x.k)) || {}).k, fin = startAll(); $('#startN').textContent = `${d.length}/${START.length}`;
-  $('#startCard').classList.toggle('fin', fin);
-  $('#startItems').innerHTML = START.map(x => `<li class="${d.includes(x.k) ? 'ok' : x.k === now ? 'now' : ''}"><i aria-hidden="true"></i><span><b>${x.t}</b><small>${x.p()}</small></span></li>`).join('');
-  $('#startFin').hidden = !fin; $('#startOff').textContent = fin ? '닫기' : '다 알아요 · 닫기'; }
-function startCheck() { if (fp) return; /* the focus practice puts a scene of its own in place: nothing in it counts */ if (!startOnNow()) return startRender();
-  if ($('#startList').hidden !== (view !== 'edit')) { startRender(); if (startAll() && view === 'edit') startOpen(true); } // back from the board: the finish card opens here
+  if (!on) { startOpen(false); placeKf(); return; }
+  const d = startSt.done, now = startStep(), say = now ? now.s() : '기본은 다 익혔어요'; $('#startN').textContent = `${d.length}/${START.length}`; $('#startN').hidden = !now;
+  if ($('#startNow').textContent !== say) $('#startNow').textContent = say; // said aloud only when it changes
+  $('#startTut').hidden = !!now; $('#startList').classList.toggle('fin', !now);
+  $('#startItems').innerHTML = START.map(x => `<li class="${d.includes(x.k) ? 'ok' : x === now ? 'now' : ''}"><i aria-hidden="true"></i><span><b>${x.t}</b>${x === now ? `<small>${x.p()}</small>` : ''}</span></li>`).join('');
+  placeKf(); if (!startLoop) { startLoop = true; requestAnimationFrame(startPoint); } }
+// the ring follows what the step points at; it steps aside while something covers the picture
+function startPoint() { const dot = $('#startDot'), st = startActive() && !startAll() ? startStep() : null; if (!st) { dot.hidden = true; startLoop = false; return; }
+  const covered = !$('#startCard').hidden || !$('#xMenu').hidden || (!$('#appMenu').hidden && st.k !== 'board') || (pane && phone.matches) || wDrag || play || document.querySelector('.modal:not([hidden]),.cmdk:not([hidden])');
+  let r = null; if (!covered) { const at = st.at();
+    if (at === 'A' || at === 'cam') r = setSpot(at);
+    else { const b = at && at.getBoundingClientRect(); if (b && b.width) r = { x: b.left + (st.k === 'board' && liteOn() && !$('#appMenu').hidden ? b.width - 28 : b.width / 2), y: b.top + b.height / 2 }; } }
+  dot.hidden = !r; dot.classList.toggle('drag', !!r && (st.at() === 'A' || st.at() === 'cam')); if (r) dot.style.transform = `translate(${Math.round(r.x)}px,${Math.round(r.y)}px)`;
+  requestAnimationFrame(startPoint); }
+function startCheck() { if (fp || play) return; /* the focus practice puts a scene of its own in place, and what plays moves by itself: nothing in them counts */ if (!startOnNow()) return startRender();
+  if ($('#startList').hidden !== (view !== 'edit')) { startRender(); if (view === 'edit' && startAll()) toastClear(); } // back from the board: the line says it is finished and offers the tutorial, so the message goes
   if (startAll()) return; const s = cur(); if (!s) return; const d = startSt.done;
-  const tick = k => { if (d.includes(k)) return; d.push(k); startSave(); const nx = START.find(x => !d.includes(x.k));
-    if (nx) toast(`좋아요! 다음: ${nx.t}`); else if (view === 'edit') setTimeout(() => startOpen(true), 400); else toast('처음 시작하기를 다 했어요', { action: () => $('#startTut').click(), label: '튜토리얼 이어 하기' }); startRender(); };
+  const tick = k => { if (d.includes(k)) return; d.push(k); startSave(); if (startAll() && view !== 'edit') toast('기본은 다 익혔어요', { action: () => $('#startTut').click(), label: '튜토리얼 이어 하기' }); startRender(); };
   if (Math.hypot(s.A.x - startBase.a[0], s.A.z - startBase.a[1]) > 0.2) tick('subj');
   const camMoved = Math.hypot(s.cam.x - startBase.c[0], s.cam.z - startBase.c[1]) > 0.2 || Math.abs(s.cam.pan - startBase.c[2]) > 3 || Math.abs(s.cam.tilt - startBase.c[3]) > 3;
   if ((view === 'edit' && mode === 'mon' && !multi()) || (startMonPane() && camMoved)) tick('mon');
@@ -7489,13 +7947,13 @@ function startCheck() { if (fp) return; /* the focus practice puts a scene of it
   if (view === 'board') tick('board'); }
 function startOpen(o) { const c = $('#startCard'); if (!c) return; c.hidden = !o; $('#startChip').setAttribute('aria-expanded', String(o)); document.documentElement.classList.toggle('startopen', o); }
 $('#startChip').addEventListener('click', () => { startRender(); startOpen($('#startCard').hidden); });
-$('#startOff').addEventListener('click', () => { const fin = startAll(); startSt.off = true; startSave(); startRender(); if (!fin) toast('처음 시작하기를 닫았어요. 튜토리얼은 ☰ 메뉴에 있어요'); });
+$('#startOff').addEventListener('click', () => { const fin = startAll(); startSt.off = true; startSave(); startRender(); if (!fin) toast('튜토리얼은 ☰ 메뉴에 있어요'); });
 $('#startTut').addEventListener('click', () => { startSt.off = true; startSave(); startRender(); startCourse(); });
 $('#startCard').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); startOpen(false); $('#startChip').focus(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#startCard').hidden) { e.preventDefault(); e.stopImmediatePropagation(); startOpen(false); } }, true);
 document.addEventListener('pointerdown', e => { if (!$('#startCard').hidden && !e.target.closest('#startList')) startOpen(false); }, true);
 startLoad();
-maybeTour = function () { startLoad(); if (startAll() && !startSt.off) { startSt.off = true; startSave(); } startBase = null; startRender(); // finished last time: the finish card does not come back
-  if (!startSt.off && !isTutScene() && !sharedView) setTimeout(() => { startBaseline(); startRender(); if (startActive() && !startSt.done.length) startOpen(true); }, 700); };
+maybeTour = function () { startLoad(); if (startAll() && !startSt.off) { startSt.off = true; startSave(); } startBase = null; startRender(); // finished last time: the last line does not come back
+  if (!startSt.off && !isTutScene() && !sharedView) setTimeout(() => { startBaseline(); startRender(); }, 700); };
 
 

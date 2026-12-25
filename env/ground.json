@@ -12,6 +12,12 @@
   "metres": 4.0
  },
  "floor_oak": {
+  "metres": 2.08
+ },
+ "floor_concrete": {
+  "metres": 4.0
+ },
+ "floor_tile": {
   "metres": 1.2
  }
 }

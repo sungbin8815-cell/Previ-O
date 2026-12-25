@@ -17,16 +17,16 @@ test('each tool on the index has its own sections, no 샷 | 씬 tabs', { timeout
   assert.deepEqual(await secs(p), ['샷 크기 · 앵글', '촬영', '장비']);
   await p.screenshot({ path: path.join(OUT, 'insp2-shot.png') });
   await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['무빙', '가상선', '메모', '촬영 순서', '테크비즈']);
-  await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['배치된 조명', '조명 추가', '시간 · 날씨']);
+  await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['놓은 조명', '조명 추가', '시간 · 날씨']);
   await p.click('#rail [data-pane="set"]'); await p.waitForTimeout(300); const set = await secs(p);
-  for (const n of ['공간', '배치된 가구', '가구 추가']) assert.ok(set.includes(n), set.join());
+  for (const n of ['공간', '짓기', '소품', '놓은 소품']) assert.ok(set.includes(n), set.join());
   await p.click('#rail [data-pane="person"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['인물', '동작']);
   await p.screenshot({ path: path.join(OUT, 'insp2-scene.png') }); assert.deepEqual(errs, []);
 });
 
 test('one address: memo, order, tech and the 180° line are sections of 샷, the camera body one of 카메라 (no windows)', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(true);
-  assert.equal(await p.evaluate(() => !!document.querySelector('#infoBtn, #infoPop, #axisPop')), false, 'no top-bar window');
+  assert.equal(await p.evaluate(() => !!document.querySelector('#infoPop, #axisPop')), false, 'no top-bar window');
   await p.evaluate(() => { openPane('shot'); paneTab('shot', 'memo'); }); await p.waitForTimeout(400);
   await p.locator('#fAction').fill('서랍에서 쓴 액션'); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => cur().action), '서랍에서 쓴 액션');
@@ -66,9 +66,9 @@ test('picking switches to the picked thing and back', { timeout: 180_000 }, asyn
   await p.waitForTimeout(400);
   await p.evaluate(() => { selObj = null; camSel = false; syncBars(); }); await p.waitForTimeout(200);
   await p.evaluate(() => { selObj = { id: shotLights()[0].id, kind: 'light' }; syncBars(); }); await p.waitForTimeout(300);
-  assert.deepEqual(await secs(p), ['배치된 조명']);
-  await p.evaluate(() => { selObj = null; camSel = false; syncBars(); }); await p.waitForTimeout(300);
-  assert.deepEqual(await secs(p), ['배치된 조명', '조명 추가', '시간 · 날씨'], 'back to the whole 조명 panel');
+  assert.deepEqual([await secs(p), await shown(p, '#lightEdit h4'), await shown(p, '#lightList')], [[], true, false], 'the picked light has the panel to itself');
+  await p.click('.pane[data-pane="light"] [data-back]'); await p.waitForTimeout(300); // 「목록」
+  assert.deepEqual(await secs(p), ['놓은 조명', '조명 추가', '시간 · 날씨'], 'back to the whole 조명 panel'); assert.equal(await p.evaluate(() => selObj), null);
 });
 
 test('sections open and close on their own, and what is open is remembered', { timeout: 180_000 }, async () => {
@@ -114,10 +114,12 @@ test('the title follows the shot', { timeout: 180_000 }, async () => {
 test('a lesson step that asks for a tab can be done on a computer', { timeout: 180_000 }, async () => {
   const { p } = await start(true);
   await p.evaluate(() => { openPane('set'); }); await p.waitForTimeout(300);
-  const t = await p.evaluate(() => { const st = { el: TAB('set', 'room') }, e = stepEl(st); return e ? e.className + ':' + (e.dataset.sec || '') : null; });
-  assert.equal(t, 'psh:set:room');
-  await p.click('#drawer .psh[data-sec="set:room"]'); await p.click('#drawer .psh[data-sec="set:room"]'); await p.waitForTimeout(200);
-  assert.equal(await p.evaluate(() => onTab('set', 'room')()), true);
+  // the lead shows the tool on the index, then the section's title, then the control itself
+  const lead = () => p.evaluate(() => tutLead('set', 'room', '#roomSeg')());
+  if (await lead() === '#roomSeg') { await p.click('#drawer .psh[data-sec="set:room"]'); await p.waitForTimeout(200); }
+  assert.equal(await lead(), '.psh[data-sec="set:room"]');
+  await p.click('#drawer .psh[data-sec="set:room"]'); await p.waitForTimeout(200); assert.equal(await lead(), '#roomSeg');
+  await p.evaluate(() => openPane('cam')); await p.waitForTimeout(200); assert.equal(await lead(), '#rail [data-pane="set"]');
 });
 
 test('the focus planes show while the 초점 section is open', { timeout: 180_000 }, async () => {
@@ -142,13 +144,13 @@ test('the shot picker belongs to the camera panel only', { timeout: 180_000 }, a
 test('a short choice, a catalogue\'s groups and a long list are all chips', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(true);
   await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.waitForTimeout(400);
-  const chips = '.ax-host[data-for="aspectSeg"] .ax-chips';
+  const chips = '.ax-host[data-for="aspectSeg"] .ax-chips'; await p.waitForFunction(s => { const e = document.querySelector(s); return e && e.getBoundingClientRect().width > 0; }, chips, { timeout: 8000 }).catch(() => {}); // the first opening draws the pictures anew, which takes the test computer a while
   assert.equal(await shown(p, chips), true, '화면비 shows every option');
   await p.locator(`${chips} button`, { hasText: '4:3' }).click(); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => state.aspect), '4:3', 'one press picks it');
   await p.keyboard.press('Escape'); await p.evaluate(() => { openPane('set'); paneTab('set', 'add'); }); await p.waitForTimeout(600);
   // a catalogue's groups are chips however many there are: one press shows that group
-  const gch = '#propAdd .ax-chips'; assert.equal(await shown(p, gch), true, '가구 분류 shows every group');
+  const gch = '#propAdd .ax-chips'; assert.equal(await shown(p, gch), true, '소품 분류 shows every group');
   await p.locator(`${gch} button`, { hasText: '카페 · 주방' }).click(); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => $('#propAdd').dataset.g), '카페 · 주방');
   // any other long list keeps ‹ value ›
@@ -177,7 +179,7 @@ test('a tap on a light or a person turns the open panel to it; a new light far o
   assert.equal(await p.evaluate(() => pane), 'person', 'tapping a person opens the person panel');
   const r = await p.evaluate(() => { const d0 = viewer.dist; const l = { id: 'Lfar', fx: shotLights()[0].fx, x: 9, y: 2, z: 7, track: null, dim: 50, pan: 0, tilt: -20 }; shotLights().push(l); topShow(l); return { d0 }; });
   // the view flies out; frames are slow in a headless browser, so wait for it to land
-  await p.waitForFunction(() => { const sz = wsz || sizeWorld(), k = Math.min(sz.W, sz.H) / Math.max(sz.W, sz.H * 0.8) * Math.tan(viewer.fov * DEG); return Math.max(Math.abs(9 - viewer.tx), Math.abs(7 - viewer.tz)) < viewer.dist * k; }, null, { timeout: 8000 }).catch(() => {});
+  await p.waitForFunction(() => { const sz = wsz || sizeWorld(), k = Math.min(sz.W, sz.H) / Math.max(sz.W, sz.H * 0.8) * Math.tan(viewer.fov * DEG); return Math.max(Math.abs(9 - viewer.tx), Math.abs(7 - viewer.tz)) < viewer.dist * k; }, null, { timeout: 30_000 }).catch(() => {});
   const after = await p.evaluate(() => { const sz = wsz || sizeWorld(), k = Math.min(sz.W, sz.H) / Math.max(sz.W, sz.H * 0.8) * Math.tan(viewer.fov * DEG); return { d: viewer.dist, inside: Math.max(Math.abs(9 - viewer.tx), Math.abs(7 - viewer.tz)) < viewer.dist * k }; });
   assert.ok(after.d > r.d0, 'the top view widens'); assert.equal(after.inside, true, 'the new light is in view');
   assert.deepEqual(errs, []);
@@ -200,6 +202,14 @@ test('the quick shot row under the camera picture: who, size, lens, angle in one
   assert.deepEqual(errs, []);
 });
 
+test('the quick shot row fits one line: 간편 has five sizes in words and no angles, 프로 the short names, and no angles without room for them', { timeout: 180_000 }, async () => {
+  for (const [w, three] of [[1280, false], [1440, true]]) { const { p, errs } = await start(false, { viewport: { width: w, height: 860 } }); await p.evaluate(() => { cur().B.on = true; changed(true, true); openPane('light'); }); await p.waitForTimeout(700);
+    const row = () => p.evaluate(() => { const g = [...document.querySelectorAll('#quickBar .qg')].filter(x => x.offsetWidth); return { groups: g.map(x => [...x.children].map(b => b.textContent).join(' ')), h: $('#quickBar').offsetHeight, out: g.flatMap(x => [...x.children]).some(b => { const r = b.getBoundingClientRect(), v = $('#vf').getBoundingClientRect(); return r.left < v.left || r.right > v.right; }) }; });
+    let r = await row(); assert.deepEqual(r.groups.slice(0, 2), ['A B', '와이드 풀 샷 니 샷 미디엄 클로즈업'], w + ' 간편'); assert.equal(r.groups.length, 3); assert.ok(r.h < 40 && !r.out, w + ' 간편: ' + JSON.stringify(r));
+    await p.click('#quickBar [data-qsize="CU"]'); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => autoSize(cur(), optics(cur()))), 'CU');
+    await p.evaluate(() => $('#uiModeBtn').click()); await p.waitForTimeout(900); r = await row(); assert.equal(r.groups[1], 'WS FS MLS MS MCU CU', w + ' 프로'); assert.equal(r.groups.length, three ? 4 : 3, w + ' 프로: ' + r.groups); assert.ok(r.h < 40 && !r.out, w + ' 프로: ' + JSON.stringify(r)); assert.deepEqual(errs, []); }
+});
+
 test('in three views the picked thing\'s bar sits on the tall 3D view, not on the short floor plan being worked in', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(true);
   await p.evaluate(() => { setMode('top'); startPlace('chair'); movePlace({ x: 1, z: 1 }); confirmPlace(); renderAll(); }); await p.waitForTimeout(800);
@@ -215,4 +225,29 @@ test('the camera view names the rig and opens 장비 in the camera panel', { tim
   assert.equal(await shown(p, tag), true); assert.match(await p.locator(tag).textContent(), /^장비 · /);
   await p.click(tag); await p.waitForTimeout(400); assert.deepEqual(await p.evaluate(() => [pane, paneTabSel.cam]), ['cam', 'rig']);
   assert.deepEqual(errs, []);
+});
+
+test('촬영 순서: one line a shot, the current one marked, a press opens the shot, ↑ and ↓ on its handle move it', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start();
+  await p.evaluate(() => { startSt.off = true; startSave(); startRender(); addShot(); addShot(); openPane('shot'); paneTab('shot', 'order'); }); await p.waitForTimeout(500);
+  const rows = () => p.evaluate(() => [...document.querySelectorAll('#orderList .orow')].map(r => [r.querySelector('.onum').textContent, r.querySelector('.ogo > span').textContent, r.classList.contains('on'), r.querySelector('.ogo').getAttribute('aria-current')]));
+  assert.deepEqual(await rows(), [['1', 'S01', false, null], ['2', 'S02', false, null], ['3', 'S03', true, 'true']]);
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#orderList .orow')].map(r => [getComputedStyle(r).borderLeftWidth, getComputedStyle(r.querySelector('.otag')).borderTopWidth])), [['0px', '0px'], ['0px', '0px'], ['0px', '0px']], 'no boxes');
+  await p.locator('#orderList .ogo').nth(0).click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => state.shots.indexOf(cur())), 0); assert.deepEqual((await rows()).map(r => r[2]), [true, false, false]);
+  await p.locator('#orderList .ogrip').nth(0).focus(); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(300);
+  assert.deepEqual((await rows()).map(r => r[1]), ['S02', 'S01', 'S03']); assert.equal(await p.evaluate(() => document.activeElement.className + ' ' + document.activeElement.closest('.orow').dataset.id === 'ogrip ' + state.shots[0].id), true, 'the handle stays in hand');
+  await p.keyboard.press('ArrowDown'); await p.waitForTimeout(300); assert.deepEqual((await rows()).map(r => r[1]), ['S02', 'S03', 'S01']);
+  assert.equal(await p.evaluate(() => state.shots.indexOf(cur())), 0, 'the shot in hand is still the same');
+  await p.evaluate(() => undo()); await p.waitForTimeout(300); assert.deepEqual((await rows()).map(r => r[1]), ['S02', 'S01', 'S03']);
+  assert.deepEqual(errs, []);
+});
+
+test('numbers end at the right edge of their panel; the line of the depth of field has a thin mark at the focus and leaves its numbers free', { timeout: 180_000 }, async () => {
+  for (const opts of [BIG, { device: 'iPhone 13' }]) {
+    const { p, errs } = await start(true, opts);
+    await p.evaluate(() => { startSt.off = true; startSave(); startRender(); openPane('cam'); paneTab('cam', 'shoot'); }); await p.waitForTimeout(700);
+    const ends = sel => p.evaluate(sel => { const o = document.querySelector(sel).getBoundingClientRect(), c = document.querySelector(sel).closest('.csub').getBoundingClientRect(); return Math.round(c.right - o.right); }, sel);
+    assert.ok(Math.abs(await ends('#fOut')) <= 1, 'the lens'); await p.evaluate(() => camValue('focus')); await p.waitForTimeout(500); assert.ok(Math.abs(await ends('#fdOut')) <= 1, 'the focus');
+    const d = await p.evaluate(() => { const r = e => e.getBoundingClientRect(), b = document.querySelector('#dofbar'), f = r(b.querySelector('.fp')); return { w: f.width, over: [...b.querySelectorAll('.lab')].filter(l => { const q = document.createRange(); q.selectNodeContents(l); const t = q.getBoundingClientRect(); return t.left < f.right && t.right > f.left && t.top < f.bottom && t.bottom > f.top; }).length }; });
+    assert.equal(d.w, 2); assert.equal(d.over, 0); assert.deepEqual(errs, []); }
 });

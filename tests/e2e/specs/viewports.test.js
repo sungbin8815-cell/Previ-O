@@ -20,17 +20,18 @@ test('three views: 3D left at full height, top right, camera bottom right', { ti
   assert.ok(inside(await rect(p, '#worldwrap'), f0), '3D in pane 0');
   assert.ok(inside(await rect(p, '#world2wrap'), f1), 'top in pane 1');
   assert.ok(inside(await rect(p, '#vf'), f2), 'camera in pane 2');
-  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.vpframe[data-vpi="0"]')).borderTopColor), 'rgb(201, 221, 79)');
+  assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('.vpframe[data-vpi="0"]')).borderTopColor), 'rgb(255, 255, 255)', 'the view in hand has a white edge');
   assert.equal(await p.evaluate(() => document.querySelector('.vpframe[data-vpi="1"] .vphead button[data-vview="top"]').getAttribute('aria-pressed')), 'true');
   // full playback keeps the layout and lights the red frame only while it plays
   await p.evaluate(() => { $('#addBtn').click(); }); await p.waitForTimeout(300);
   await p.keyboard.press('p'); await p.waitForTimeout(500);
-  r.play = await p.evaluate(() => ({ anim: $('#app').classList.contains('anim'), vp: vpLay, border: getComputedStyle($('#view')).boxShadow.slice(0, 40) }));
+  const line = () => p.evaluate(() => { const c = getComputedStyle($('#view')); return c.outlineStyle === 'none' ? '' : c.outlineColor + ' ' + c.outlineWidth; });
+  r.play = { ...await p.evaluate(() => ({ anim: $('#app').classList.contains('anim'), vp: vpLay })), border: await line() };
   await p.keyboard.press('p'); await p.waitForTimeout(400);
-  r.after = await p.evaluate(() => ({ anim: $('#app').classList.contains('anim'), border: getComputedStyle($('#view')).boxShadow.slice(0, 40) }));
+  r.after = { anim: await p.evaluate(() => $('#app').classList.contains('anim')), border: await line() };
   r.f6 = []; for (let i = 0; i < 4; i++) { await p.keyboard.press('F6'); r.f6.push(await p.evaluate(() => { const z = document.activeElement.closest('.bar, #stage, #drawer, .shots'); return z ? (z.id || z.className.split(' ')[0]) : ''; })); }
-  assert.equal(r.play.anim, true); assert.equal(r.play.vp, '3'); assert.ok(r.play.border.startsWith('rgb(229, 72, 58)'));
-  assert.equal(r.after.anim, false); assert.ok(r.f6.includes('stage') && r.f6.includes('shots'), r.f6.join()); assert.deepEqual(errs, []);
+  assert.equal(r.play.anim, true); assert.equal(r.play.vp, '3'); assert.equal(r.play.border, 'rgb(229, 72, 58) 2px');
+  assert.equal(r.after.anim, false); assert.equal(r.after.border, '', 'and only while it plays'); assert.ok(r.f6.includes('stage') && r.f6.includes('shots'), r.f6.join()); assert.deepEqual(errs, []);
   await p.screenshot({ path: path.join(OUT, 'vp-three.png') });
 });
 
@@ -212,11 +213,11 @@ test('camera keys work after pressing the camera pane', { timeout: 180_000 }, as
   assert.notEqual(await p.evaluate(() => JSON.stringify(cur().cam)), c0);
 });
 
-test('a lesson runs in one view and the three views come back after it', { timeout: 180_000 }, async () => {
+test('the tutorial keeps the three views, and the saved layout as it was', { timeout: 180_000 }, async () => {
   const { p } = await three();
-  await p.evaluate(() => startLesson('c1')); // opens the tutorial scene first, the lesson starts a moment later
-  await p.waitForFunction(() => lessonCur && lessonCur.id === 'c1', null, { timeout: 8000 }); await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(() => $('#app').classList.contains('vpm')), false);
+  await p.evaluate(() => startCourse(true)); // opens the tutorial's own scene first, the lesson starts a moment later
+  await p.waitForFunction(() => lessonCur && isTutScene() && !$('#coach').hidden, null, { timeout: 10000 }); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => $('#app').classList.contains('vp3')), true);
   await p.evaluate(() => tutStop()); await p.waitForTimeout(500);
   assert.equal(await p.evaluate(() => $('#app').classList.contains('vp3')), true);
   assert.equal(await p.evaluate(() => localStorage.getItem('previo.vp')), null, 'the lesson does not rewrite the saved layout');
@@ -238,6 +239,20 @@ test('turning the 3D pane does not redraw the other panes', { timeout: 180_000 }
   assert.equal(await p.evaluate(() => window.__vpDraws || 0), d0);
 });
 
+test('what the open panel adds to the pictures comes and goes in the views beside the active one too: the sun, the focus planes, the wall lengths', { timeout: 180_000 }, async () => {
+  const { p, errs } = await three();
+  await p.evaluate(() => { startSt.off = true; startSave(); startRender(); state.set.props.push({ id: 91, type: 'wall', x: 1.1, z: -1.6, yaw: 0, w: 1.6, h: 2.7, d: 0.12, y: 0 }); changed(true, true); openPane('person'); });
+  const pic = () => p.evaluate(() => { const c = VP.panes[1].el.querySelector('canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let h = 0; for (let i = 0; i < d.length; i += 4) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) | 0; return h; });
+  const until = async (ok, say) => { for (let i = 0; i < 60; i++) { await p.waitForTimeout(200); if (ok(await pic())) return; } assert.fail(say); };
+  let none = 0, k = 0; for (let i = 0; i < 60 && k < 5; i++) { await p.waitForTimeout(250); const h = await pic(); k = h === none ? k + 1 : 0; none = h; } // the wall and its shadow are there
+  for (const act of ['3d', 'mon']) { await p.evaluate(m => setMode(m), act); await p.waitForTimeout(500);
+    await p.evaluate(() => openPane('light')); await until(h => h !== none, `${act} in hand, light panel open: the sun stands in the top view`); await p.evaluate(() => openPane('person')); await until(h => h === none, `${act} in hand, light panel left: the sun is gone`);
+    await p.evaluate(() => { openPane('cam'); camValue('focus'); }); await until(h => h !== none, `${act} in hand, focus open: its planes`); await p.evaluate(() => camValue('lens')); await until(h => h === none, `${act} in hand, focus left: no planes`);
+    await p.evaluate(() => openPane('set')); const h = p.locator('.psh[data-sec="set:build"]'); if (await h.getAttribute('aria-expanded') === 'true') { await h.click(); await until(x => x === none, `${act} in hand, building folded: no lengths`); }
+    await h.click(); await until(x => x !== none, `${act} in hand, building open: the wall tells its length`); await h.click(); await until(x => x === none, `${act} in hand, building folded again: no lengths`); }
+  assert.deepEqual(errs, []);
+});
+
 test('a hidden 3D pane is not drawn and gets its framing at its real size', { timeout: 180_000 }, async () => {
   const { p } = await three();
   const w0 = await p.evaluate(() => $('#world').width);
@@ -254,4 +269,71 @@ test('the hidden PiP is not drawn while a camera pane is on screen', { timeout: 
   const { p } = await three();
   const n = await p.evaluate(async () => { const cv = $('#pip'); cv.width = 7; cv.height = 7; renderAll(); await new Promise(r => setTimeout(r, 400)); return cv.width; });
   assert.equal(n, 7);
+});
+
+test('the compass: under the view switch on a computer; on a phone in the lower left corner of what is seen, off the face and under no button, with a sheet or without', { timeout: 180_000 }, async () => {
+  const c = await open({ viewport: { width: 1280, height: 800 } }); after(() => c.b.close()); await blank(c.p, true); await hideCoach(c.p); await c.p.evaluate(() => { if (vpRoom()) setVp('1'); }); await c.p.waitForTimeout(500);
+  const r = await c.p.evaluate(() => ({ sw: Math.max(...[...document.querySelectorAll('.ov-tl .astryx-segmented-control-item')].map(e => e.getBoundingClientRect().bottom)) - $('#world').getBoundingClientRect().top, n: compassAt().y - 27 - 6 }));
+  assert.ok(r.sw > 20 && r.n >= r.sw + 2, JSON.stringify(r)); assert.deepEqual(c.errs, []);
+  const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, true); await p.evaluate(() => { startSt.off = true; startSave(); startRender(); });
+  const see = async (name, f, mode = '3d') => { await p.evaluate(f); await p.waitForTimeout(700); // the sheet has come to rest and the picture with it
+    await p.waitForFunction(() => { const d = $('#drawer'), w = $('#world').getBoundingClientRect(), e = d.hidden ? w.bottom : Math.min(w.bottom, d.getBoundingClientRect().top); return Math.abs(worldV.cy * 2 - (e - w.top)) < 2; }, null, { timeout: 30_000 }); await p.waitForTimeout(700);
+    const q = await p.evaluate(() => { renderWorld(); const w = $('#world').getBoundingClientRect(), k = compassAt(), s = cur(), pt = (x, y, z) => { const a = projW(worldV, { x, y, z }); return [Math.round(a.x), Math.round(a.y)]; }, t = document.elementFromPoint(w.left + k.x, w.top + k.y); return { k, W: worldV.W, low: worldV.cy * 2, on: sunSeen().compass, by: t && (t.id || t.className), head: pt(s.A.x, headY(s, s.A), s.A.z), cam: pt(s.cam.x, s.cam.y, s.cam.z), man: pt(s.A.x, 0, s.A.z) }; });
+    const say = name + ' ' + JSON.stringify(q); assert.ok(q.on, say); assert.equal(q.by, 'world', say); assert.ok(q.k.x === 34 && q.k.y - 33 > q.low / 2 && q.k.y + 33 <= q.low, say); if (mode === '3d') assert.ok(Math.hypot(q.head[0] - q.k.x, q.head[1] - q.k.y) > 45, say);
+    else for (const a of [q.cam, q.man]) assert.ok(a[0] > 20 && a[0] < q.W - 20 && a[1] > 48 && a[1] < q.low - 16, say); };
+  await see('no sheet', () => openPane(null)); await see('light', () => openPane('light')); await see('focus', () => { openPane('cam'); camValue('focus'); });
+  await see('a person in hand', () => { openPane(null); selObj = { id: 'SUBJ_A', kind: 'subj', k: 'A' }; syncBars(); renderAll(); }); await p.evaluate(() => { selObj = null; syncBars(); });
+  // the plan from above: the camera and the person stand in what is seen, below the row of buttons, also over a sheet that opens later
+  await see('from above', () => setMode('top'), 'top'); await see('from above, light', () => openPane('light'), 'top'); await see('from above, set', () => openPane('set'), 'top'); assert.deepEqual(errs, []);
+});
+
+// the views have come to rest: a slow machine may still be on the way to the top view after a second
+const rest = p => p.waitForFunction(() => { const s = () => JSON.stringify([viewer, VP.panes.map(q => q.v)]), a = s(); return new Promise(r => setTimeout(() => r(s() === a), 350)); }, null, { timeout: 30_000 });
+
+test('the top view is a ground plan: the whole room in the middle, clear of the small picture; every project frames its own', { timeout: 240_000 }, async () => {
+  const where = p => p.evaluate(() => { const rm = roomInfo(), i = multi() ? VP.panes.findIndex(q => q.view === 'top') : -1, sz = i >= 0 ? vpRects()[i] : null, W = sz ? sz.w : wsz.W, H = sz ? sz.h : wsz.H, v = i >= 0 && !(mode === 'top' && VP.act === i) ? VP.panes[i].v.top || vpDefaultView('top', { W, H }) : viewer;
+    const fp = spanOf(W, H) / Math.tan(v.fov * DEG), at = (x, z, y) => { const k = fp / (v.dist - y); return [W / 2 + (x - v.tx) * k, H / 2 - (z - v.tz) * k]; }, a = at(rm.x0 - ROOM_T, rm.z1 + ROOM_T, rm.h), b = at(rm.x1 + ROOM_T, rm.z0 - ROOM_T, rm.h), q = $('#pip'), pb = small() && !q.hidden ? q.getBoundingClientRect().bottom - $('#world').getBoundingClientRect().top : 0; return { l: a[0], r: W - b[0], t: a[1] - Math.max(topRow(), pb), b: H - b[1], W, H, v: [v.tx, v.dist] }; });
+  { const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p); await p.evaluate(() => { startSt.off = true; startSave(); startRender(); });
+    for (const k of ['cafe', 'classroom', 'interrogation']) { await p.evaluate(k => { newProject('t', 'set:' + k); setMode('top'); }, k); await p.waitForTimeout(600); await rest(p); const r = await where(p); assert.ok(Math.min(r.l, r.r, r.b) > 4 && r.t > -1, k + ' whole: ' + JSON.stringify(r)); assert.ok(Math.abs(r.l - r.r) < 2, k + ' in the middle'); assert.ok(r.l < 40, k + ' as large as fits: ' + r.l); }
+    assert.deepEqual(errs, []); }
+  { const { b, p, errs } = await open({ viewport: { width: 1440, height: 900 } }); after(() => b.close()); await blank(p); await p.evaluate(() => { startSt.off = true; startSave(); startRender(); });
+    // the top view is the one worked in when another project is begun: it frames the new one
+    const seen = []; for (const k of ['interrogation', 'classroom']) { await p.evaluate(k => { newProject('t', 'set:' + k); setMode('top'); }, k); await p.waitForTimeout(600); await rest(p); const r = await where(p); assert.ok(Math.min(r.l, r.r, r.t, r.b) > 4, k + ' whole: ' + JSON.stringify(r)); assert.ok(Math.abs(r.t - r.b) < 3, k + ' in the middle'); seen.push(r.v[1]); }
+    assert.ok(seen[1] > seen[0] * 1.3, 'a large room from farther away ' + seen);
+    // the panel beside the views closes: the pictures get wider, and what was whole stays whole; the 3D view keeps its angle
+    const d3 = () => p.evaluate(() => { const v = mode === '3d' ? viewer : VP.panes.find(q => q.view === '3d').v['3d']; return [v.az, v.el, v.dist, v.tx, v.tz].map(x => +x.toFixed(3)); }), w0 = (await where(p)).W, a = await d3(); await p.evaluate(() => openPane(null)); await p.waitForTimeout(600); await rest(p);
+    let r = await where(p); assert.ok(r.W > w0 + 80, `wider ${w0} → ${r.W}`); assert.ok(Math.min(r.l, r.r, r.t, r.b) > 4 && Math.abs(r.t - r.b) < 3, 'still whole ' + JSON.stringify(r)); const c = await d3(); assert.deepEqual([c[0], c[1]], [a[0], a[1]]);
+    // a view that was turned or zoomed by hand is left as it is
+    await p.evaluate(() => { setMode('3d'); viewer.az += 25; viewer.dist = 9; setMode('top'); viewer.dist = 11; renderAll(); }); await p.waitForTimeout(500); const h = await d3(), t = (await where(p)).v; await p.evaluate(() => openPane('light')); await p.waitForTimeout(600); await rest(p); r = await where(p);
+    assert.ok(Math.abs(r.W - w0) < 3, 'narrow again'); assert.deepEqual(r.v, t); assert.deepEqual(await d3(), h); assert.deepEqual(errs, []); }
+});
+
+test('a set raised or built: the plan stays a plan and shows it whole, the 3D view that waits beside it or behind it stands far enough back', { timeout: 240_000 }, async () => {
+  const seen = async p => { await rest(p); return p.evaluate(() => { const i = multi() ? VP.panes.findIndex(q => q.view === 'top') : -1, on = mode === 'top' && (i < 0 || VP.act === i), r = i >= 0 ? vpRects()[i] : null, W = r ? r.w - 2 : wsz.W, H = r ? r.h - VP_HEAD - 1 : wsz.H, v = on ? viewer : VP.panes[i].v.top, k = spanOf(W, H) / Math.tan(v.fov * DEG);
+    const P = state.set.props.flatMap(o => footprint(o).map(q => { const f = k / (v.dist - boxOf(o).y - boxOf(o).h); return [W / 2 + (q.x - v.tx) * f, H / 2 - (q.z - v.tz) * f]; })); return { el: v.el, fov: v.fov, out: P.filter(q => q[0] < 0 || q[0] > W || q[1] < 0 || q[1] > H).length, n: P.length }; }); };
+  { const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p); await p.evaluate(() => { startSt.off = true; startSave(); startRender(); setMode('top'); }); await p.waitForTimeout(900);
+    await p.evaluate(() => quickSet('room')); await p.waitForTimeout(1200); const r = await seen(p); assert.deepEqual([Math.round(r.el), r.fov, r.out], [90, 18, 0], JSON.stringify(r)); assert.ok(r.n >= 20);
+    await p.evaluate(() => setMode('3d')); await rest(p); const v = await p.evaluate(() => [viewer.el, viewer.dist]); assert.ok(v[0] >= 40 && v[1] >= 10, 'the 3D view sees over the walls ' + v); assert.deepEqual(errs, []); }
+  { const { b, p, errs } = await open({ viewport: { width: 1440, height: 900 } }); after(() => b.close()); await blank(p); await p.evaluate(() => { startSt.off = true; startSave(); startRender(); }); await p.waitForTimeout(900);
+    // walls drawn in the 3D view, farther out than the plan beside it shows
+    await p.evaluate(() => { setMode('3d'); openPane('set'); paneTab('set', 'build'); buildTool('wall'); buildFree = true; try { [[-3, 4], [3, 4], [3, -1]].forEach(([x, z]) => buildTap({ x, z })); } finally { buildFree = false; } buildTool('pick'); }); await p.waitForTimeout(1200);
+    assert.equal(await p.evaluate(() => state.set.props.length), 2); let r = await seen(p); assert.deepEqual([r.out, Math.round(r.el)], [0, 90], JSON.stringify(r));
+    // a piece put down far out, too
+    await p.evaluate(() => { startPlace('chair'); putAt(downAt({ x: -8, z: -6 })); confirmPlace(); }); await p.waitForTimeout(900); r = await seen(p); assert.equal(r.out, 0, JSON.stringify(r));
+    // the plan is worked in: the 3D view beside it steps back from a new set
+    await p.evaluate(() => { state.set.props = []; changed(true, true); setMode('3d'); fitViewer(true); setMode('top'); quickSet('cee'); }); await p.waitForTimeout(1200); r = await seen(p); assert.deepEqual([r.out, Math.round(r.el), r.fov], [0, 90, 18], JSON.stringify(r));
+    const d3 = await p.evaluate(() => { const v = VP.panes.find(q => q.view === '3d').v['3d']; return [v.el, v.dist]; }); assert.ok(d3[0] >= 40 && d3[1] >= 10, 'beside it ' + d3); assert.deepEqual(errs, []); }
+});
+
+test('the guide and the start / end bar never lie on each other, on a computer and on a tablet held sideways; seven room sizes stand in one row under a finger', { timeout: 240_000 }, async () => {
+  for (const [D, W] of [[{ viewport: { width: 1440, height: 900 } }, ['3', '1']], [{ viewport: { width: 1180, height: 720 } }, ['3']], [{ device: 'iPad Mini landscape' }, ['1']]]) { const { b, p, errs } = await open(D); after(() => b.close()); await blank(p); await p.waitForFunction(() => !$('#startList').hidden, null, { timeout: 8000 });
+    for (const w of W) { await p.evaluate(v => { if (vpRoom()) setVp(v); openPane('shot'); if (cur().move === 'static') $('#moves [data-move="dollyin"]').click(); }, w);
+      for (const m of ['3d', 'top', 'mon']) { await p.evaluate(m => { setMode(m); renderAll(); }, m); await p.waitForTimeout(500);
+        const r = await p.evaluate(() => { const a = $('#startList').getBoundingClientRect(), c = $('#kfBar .toolbar').getBoundingClientRect(), s = $('#stage').getBoundingClientRect(); return { a: [a.left, a.top, a.right, a.bottom].map(Math.round), c: [c.left, c.top, c.right, c.bottom].map(Math.round), in: c.left >= s.left - 1 && c.right <= s.right + 1 && c.bottom <= s.bottom + 1 }; });
+        const say = JSON.stringify([D, w, m, r]); assert.ok(r.a[2] > r.a[0] && r.c[2] > r.c[0], say); assert.ok(r.in && (r.c[0] >= r.a[2] || r.c[2] <= r.a[0] || r.c[1] >= r.a[3] || r.c[3] <= r.a[1]), say); } }
+    // with the guide gone the bar goes back up
+    const t = await p.evaluate(() => { setMode('3d'); renderAll(); startSt.off = true; startSave(); startRender(); return $('#kfBar').style.marginTop; }); assert.equal(t, '');
+    if (D.device) { await p.evaluate(() => { newProject('r', 'set:living'); openPane('set'); paneTab('set', 'room'); }); await p.waitForTimeout(900);
+      const r = await p.evaluate(() => { const L = [...$('#roomSeg').previousElementSibling.querySelectorAll('button')].map(x => x.getBoundingClientRect()); return { n: L.length, rows: new Set(L.map(q => Math.round(q.top))).size, w: Math.min(...L.map(q => q.width)), h: Math.min(...L.map(q => q.height)) }; }); assert.ok(r.n === 7 && r.rows === 1 && r.w >= 44 && r.h >= 44, JSON.stringify(r)); }
+    assert.deepEqual(errs, []); }
 });

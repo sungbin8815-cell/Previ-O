@@ -2,7 +2,7 @@ const { test, after } = require('node:test'); const assert = require('node:asser
 const { open } = require('../lib/harness'), { blank } = require('../lib/start');
 // turn the view until the camera's mark lies on the body of person A
 const overlap = (p, dx) => p.evaluate(dx => { const hit = (t, q) => worldHandles.some(h => h.t === t && h.hit(q) < 98);
-  const pn = cur().cam.pan; for (const az of [180, 183, 177, 186, 174, 190, 170, 0, 3, -3, 6, -6].map(d => pn + d)) { viewer.az = az; viewer.el = 8; drawWorld(); if (!gizmoSpot) continue; const q = { x: gizmoSpot.x + dx, y: gizmoSpot.y }; const r = $('#world').getBoundingClientRect();
+  const pn = cur().cam.pan, T = [0, 3, -3, 6, -6, 10, -10, 15, -15, 20, -20, 26, -26, 32, -32]; for (const [el0, az] of [8, 14, 4, 20].flatMap(e => [180, 0].flatMap(h => T.map(d => [e, pn + h + d])))) { viewer.az = az; viewer.el = el0; drawWorld(); if (!gizmoSpot) continue; const q = { x: gizmoSpot.x + dx, y: gizmoSpot.y }; const r = $('#world').getBoundingClientRect();
     const el = document.elementFromPoint(r.left + q.x, r.top + q.y); if (el === $('#world') && hit('subj', q)) return { x: r.left + q.x, y: r.top + q.y }; } return null; }, dx);
 const where = p => p.evaluate(() => ({ cam: [cur().cam.x, cur().cam.z], A: [cur().A.x, cur().A.z] }));
 const drag = async (p, q, dx, dy) => { await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.mouse.move(q.x + dx / 2, q.y + dy / 2); await p.mouse.move(q.x + dx, q.y + dy, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(200); };
@@ -14,7 +14,7 @@ for (const [name, o] of [['computer', { viewport: { width: 1280, height: 800 } }
     assert.deepEqual(z.A, a.A, 'the person stays ' + dx); assert.notDeepEqual(z.cam, a.cam, 'the camera moves ' + dx); }
   // the arrows of the picked camera, where they lie over the person
   await p.evaluate(() => { setCamMove('axis'); camSel = true; selObj = null; syncBars(); }); await p.waitForTimeout(200);
-  const q = await p.evaluate(() => { for (const az of [170, 190, 165, 195, 160, 200, 175, 185, 155, 205, 150, 210].map(d => cur().cam.pan + d)) { viewer.az = az; drawWorld(); const r = $('#world').getBoundingClientRect(), sb = worldHandles.find(h => h.t === 'subj'); if (!sb) continue; for (const ax of worldHandles.filter(h => h.t === 'axis')) for (const f of [.4, .6, .8]) { const m = { x: ax.o0.x + (ax.tp.x - ax.o0.x) * f, y: ax.o0.y + (ax.tp.y - ax.o0.y) * f };
+  const q = await p.evaluate(() => { for (const el of [8, 3, 14, 22]) for (const az of [170, 190, 165, 195, 160, 200, 175, 185, 155, 205, 150, 210, 180, 145, 215, 10, 350, 20, 340].map(d => cur().cam.pan + d)) { viewer.az = az; viewer.el = el; drawWorld(); const r = $('#world').getBoundingClientRect(), sb = worldHandles.find(h => h.t === 'subj'); if (!sb) continue; for (const ax of worldHandles.filter(h => h.t === 'axis')) for (const f of [.4, .6, .8]) { const m = { x: ax.o0.x + (ax.tp.x - ax.o0.x) * f, y: ax.o0.y + (ax.tp.y - ax.o0.y) * f };
     if (Math.hypot(ax.tp.x - ax.o0.x, ax.tp.y - ax.o0.y) > 40 && sb.hit(m) < 98 && document.elementFromPoint(r.left + m.x, r.top + m.y) === $('#world')) return { x: r.left + m.x, y: r.top + m.y }; } } return null; });
   assert.ok(q, 'an arrow over the person'); const a = await where(p), y = await p.evaluate(() => cur().cam.y); await drag(p, q, 30, -30); const z = await where(p);
   assert.deepEqual(z.A, a.A); assert.ok(String(z.cam) !== String(a.cam) || await p.evaluate(() => cur().cam.y) !== y, 'the arrow moves the camera');

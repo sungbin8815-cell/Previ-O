@@ -10,7 +10,7 @@ const rows = (p, sel) => p.evaluate(s => new Set([...document.querySelectorAll(s
 
 test('프로 샷 크기 · 앵글: 약자 두 줄, 드문 앵글은 ⋯ 뒤에 (고른 앵글은 늘 보임)', { timeout: 180_000 }, async () => {
   const { p, errs } = await go(PC); await p.evaluate(() => openPane('cam')); await p.waitForTimeout(400);
-  assert.equal(await rows(p, '#shotPickP button'), 2);
+  assert.equal(await rows(p, '#shotPickP :is([data-ssize],[data-sangle],[data-smore])'), 2, 'one scale of sizes, one of angles');
   assert.equal(await rows(p, '#shotPickP [data-ssize]'), 1, 'eight sizes in one row');
   assert.equal(await p.getAttribute('#shotPickP [data-ssize="EWS"]', 'aria-label'), 'EWS 익스트림 와이드');
   assert.equal(await shown(p, '#shotPickP [data-sangle="BIRD"]'), false);
@@ -24,7 +24,7 @@ test('프로 샷 크기 · 앵글: 약자 두 줄, 드문 앵글은 ⋯ 뒤에 (
   assert.deepEqual(errs, []);
 });
 
-test('프로 아래 줄: 타임라인 · 샷 · 「+ 샷」, 복제 · 삭제는 ⋯ 메뉴 (간편은 그대로)', { timeout: 180_000 }, async () => {
+test('아래 줄: 타임라인 · 샷 · 「+ 샷」, 복제 · 삭제는 ⋯ 메뉴 (간편도 같고, 샷 길이는 간편 줄에만)', { timeout: 180_000 }, async () => {
   const { p, errs } = await go(PC);
   for (const s of ['#tlHead', '#dupBtn', '#delBtn']) assert.equal(await p.evaluate(s => getComputedStyle(document.querySelector(s)).display, s), 'none', s);
   await p.getByRole('button', { name: '샷 메뉴' }).click(); await p.waitForTimeout(300);
@@ -33,7 +33,7 @@ test('프로 아래 줄: 타임라인 · 샷 · 「+ 샷」, 복제 · 삭제는
   await p.getByRole('menuitem', { name: '이 샷 복제' }).click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => state.shots.length), 2);
   assert.deepEqual(errs, []);
   const s = await go(PC, false);
-  for (const q of ['#tlHead', '#dupBtn']) assert.notEqual(await s.p.evaluate(q => getComputedStyle(document.querySelector(q)).display, q), 'none', '간편 ' + q);
+  assert.deepEqual(await s.p.evaluate(() => ['#tlHead', '#dupBtn', '#delBtn'].map(q => getComputedStyle($(q)).display !== 'none')), [true, false, false]);
 });
 
 test('프로 「표시」: 그림 위 3분할 · 폴스 대신 카메라 칸 머리의 버튼 하나', { timeout: 180_000 }, async () => {

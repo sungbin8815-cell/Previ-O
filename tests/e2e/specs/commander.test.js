@@ -165,3 +165,13 @@ test('one entry per action, no doubled key hint', { timeout: 180_000 }, async ()
   assert.equal(names.filter(id => id === 'tool:lightAdd' || id === 'tab:light:add').length, 1);
   assert.equal(await p.evaluate(() => cmdItems().find(x => x.id === 'btn:keysBtn').name.includes('(?)')), false);
 });
+
+test('from the storyboard the search finds the tools of the edit screen as well, and leads to them', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(); await p.evaluate(() => setView('board')); await p.waitForTimeout(400);
+  const go = async (q, id) => { await p.keyboard.press('Control+k'); await p.waitForSelector('#cmdk:not([hidden])'); assert.ok(!(await p.evaluate(() => cmdShown.map(x => x.id))).includes('tab:light:sky'), 'nothing typed: only what the board itself can do');
+    await p.keyboard.type(q); await p.waitForTimeout(150); assert.equal(await p.evaluate(() => cmdShown[0].id), id); await p.keyboard.press('Enter'); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => view), 'edit'); };
+  await go('시간', 'tab:light:sky'); assert.deepEqual(await p.evaluate(() => [pane, paneTabSel.light]), ['light', 'sky']);
+  await p.evaluate(() => { try { localStorage.removeItem('previo.cmdrecent'); } catch (e) {} setView('board'); }); await p.waitForTimeout(300);
+  await p.keyboard.press('Control+k'); await p.keyboard.type('소화기'); await p.waitForTimeout(150); assert.match(await p.evaluate(() => cmdShown[0].id), /^prop:/); await p.keyboard.press('Enter'); await p.waitForTimeout(500);
+  assert.deepEqual(await p.evaluate(() => [view, !!placing]), ['edit', true]); assert.deepEqual(errs, []);
+});

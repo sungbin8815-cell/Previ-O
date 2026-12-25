@@ -137,10 +137,10 @@ test('inside a room the camera stays inside', { timeout: 180_000 }, async () => 
   await p.click('#shotPickS [data-ssize="MS"]'); await p.waitForTimeout(200);
   const r = await p.evaluate(() => { const s = cur(), R = roomInfo(); return { x: s.cam.x, z: s.cam.z, R }; });
   assert.ok(r.x > r.R.x0 && r.x < r.R.x1 && r.z > r.R.z0 && r.z < r.R.z1, JSON.stringify(r));
-  // a 6 m room has no spot for a wide shot at 35 mm: the camera stays put and the toast says so
+  // a 6 m room has no spot for a wide shot at 35 mm: the camera stays put, the message says so and offers to take the wall away
   await p.click('#shotPickS [data-ssize="WS"]'); await p.waitForTimeout(200);
   const r2 = await p.evaluate(() => ({ x: cur().cam.x, z: cur().cam.z, t: $('#toast').textContent }));
-  assert.deepEqual([r2.x, r2.z], [r.x, r.z]); assert.match(r2.t, /만들 수 없어요/);
+  assert.deepEqual([r2.x, r2.z], [r.x, r.z]); assert.match(r2.t, /방이 좁아 .*안 나와요.*벽 떼고 찍기/);
 });
 
 test('a photo composes on A when focus is automatic', { timeout: 180_000 }, async () => {

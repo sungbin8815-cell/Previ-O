@@ -11,7 +11,7 @@ test('인물 → 동작: the tool picks a person, a part and turns its joints on
   const { p, errs } = await start({ viewport: { width: 1280, height: 860 } });
   await setup(p); await p.click('#rail button[data-pane="person"]'); await p.waitForTimeout(400);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#drawer .psh')].filter(h => h.getBoundingClientRect().height > 0).map(h => h.textContent.trim())), ['인물', '동작'], '인물 holds the cast and 동작');
-  await p.click('#drawer .psh[data-sec="person:pose"]'); await p.waitForTimeout(300);
+  if (await p.evaluate(() => $('#drawer .psh[data-sec="person:pose"]').getAttribute('aria-expanded') !== 'true')) await p.click('#drawer .psh[data-sec="person:pose"]'); await p.waitForTimeout(300);
   assert.ok(await p.evaluate(() => $('#poseBody').getBoundingClientRect().height > 100), '동작 opens');
   await p.evaluate(() => document.querySelector('#poseBody [data-pk="B"]').click()); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => pane), 'person', 'picking a person keeps the panel');
@@ -19,10 +19,10 @@ test('인물 → 동작: the tool picks a person, a part and turns its joints on
   assert.equal(await p.evaluate(() => document.querySelectorAll('#poseBody .jdot').length), 6);
   await p.evaluate(() => document.querySelector('#poseBody .jdot[data-part="lR"]').click()); await p.waitForTimeout(200);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#poseBody input[data-jk]')].map(e => e.getAttribute('aria-label'))), ['왼다리 앞뒤로 들기', '왼다리 무릎 굽히기', '왼다리 옆으로 벌리기']);
-  const y0 = await p.evaluate(() => skeleton('B', cur().B).J.knR[1]);
+  const y0 = await p.evaluate(() => skeleton('B', cur().B).J.knR[1]), was = await p.evaluate(() => limbNow(cur().B, 'lR')); // the slider starts from the leg as it stands: the joints that are not touched stay where they are
   await p.evaluate(() => { const el = document.querySelector('#poseBody input[data-jk="0"]'); el.value = 80; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
   await p.waitForTimeout(300);
-  assert.deepEqual(await p.evaluate(() => cur().B.rig.lR), [80, 0, 0]);
+  const lR = await p.evaluate(() => cur().B.rig.lR); assert.equal(lR[0], 80); assert.deepEqual(lR.slice(1), was.slice(1).map(Math.round), 'the other joints of the leg stay'); assert.ok(lR.slice(1).every(v => Math.abs(v) < 15), 'a leg that stands is nearly straight');
   assert.ok(await p.evaluate(() => skeleton('B', cur().B).J.knR[1]) > y0 + 0.2, 'the knee comes up');
   // the upper body bends and the head follows the rings too
   await p.evaluate(() => document.querySelector('#poseBody .jdot[data-part="torso"]').click()); await p.waitForTimeout(200);
@@ -71,7 +71,7 @@ test('upright phone: the bottom bar is the five panels, 보드 is on the top bar
   const vis = sel => p.evaluate(sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return r.width > 0 ? Math.round(r.top) : null; }, sel);
   // the shot ⋯ menu holds what is done to a shot (대본→컷 among them); 샷 settings are the bottom tab, 보드 the top bar
   await p.evaluate(() => $('#shotMore').click()); await p.waitForTimeout(300);
-  for (const n of ['전체 재생', '이 샷 복제', '대본으로 컷 만들기', '이 샷 삭제']) assert.ok(await p.getByRole('menuitem', { name: n }).isVisible(), n + ' in the shot menu');
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#shotMenu button')].filter(x => x.getClientRects().length).map(x => x.textContent.trim())), ['이 샷 복제', '대본으로 컷 만들기', '이 샷 삭제']); assert.ok(await p.getByRole('button', { name: /전체 재생/ }).first().isVisible(), 'playing stands on the row itself');
   await p.keyboard.press('Escape'); await p.evaluate(() => openPane(null)); await p.waitForTimeout(300);
   const bottom = await p.evaluate(() => [...document.querySelectorAll('#rail .ax-host, #rail > button')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.textContent.trim().replace(/\s+/g, '')));
   const tabs = await p.evaluate(() => [...document.querySelectorAll('#rail .ax-host button')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.innerText.trim().replace(/\s*[A-Z]$/, '')));

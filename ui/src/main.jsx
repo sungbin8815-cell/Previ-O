@@ -21,7 +21,7 @@ import { lensTheme } from './themes/lens/lens.js';
 // ---- which controls are upgraded -------------------------------------------------------------------------------------
 // Left alone on purpose: things the app drives with pointer down / up or drag (move pad, crane keys, joystick, dials,
 // rulers, shot cards), the start screen and full-screen tools, and anything inside a dialog the app builds on the fly.
-const SKIP = '.movepad, #craneBar, #joy, .ax-c1-x, .fpresets, .ruler, .ticks, .card, .shots .cards, #home, .hm-top, .fp-top, .modal, .mc-panel, #lookModal, .ax-host, [data-ax-skip]';
+const SKIP = '.movepad, #craneBar, #joy, .ax-c1-x, .ruler, .ticks, .card, .shots .cards, #home, .hm-top, .fp-top, .modal, .mc-panel, #lookModal, .ax-host, [data-ax-skip]';
 const SPECS = [
   { kind: 'seg', sel: '.bar .vtoggle, .shots .vtoggle, #modeSeg, .drawer .seg, .dock .seg' },
   { kind: 'tabs', sel: '.drawer .ptabs, .drawer .dtabs' },
@@ -89,8 +89,9 @@ function LegacyButton({ el }) {
   // in a panel an on / off button is a toggle even when the app drew it lime (the crane), so its pressed state is announced
   if (el.hasAttribute('aria-pressed') && (!el.classList.contains('primary') || el.closest('.drawer')))
     return <ToggleButton {...common} isPressed={pressed(el)} onPressedChange={() => el.click()}>{text || undefined}</ToggleButton>;
-  // one lime button per screen (export): '+ 샷' is drawn as a secondary button; the shot delete reads as danger (text only)
-  const variant = el.id === 'addBtn' ? 'secondary' : el.id === 'delBtn' ? 'ghost' : el.classList.contains('primary') ? 'primary' : el.classList.contains('ghost') ? 'ghost' : el.classList.contains('warn') ? 'destructive' : el.classList.contains('fab') ? 'ghost' : 'secondary';
+  // one lime button per screen: the next shot while editing, export on the board; the shot delete reads as danger (text only)
+  const board = !!document.querySelector('.app.boarding');
+  const variant = el.id === 'addBtn' ? 'primary' : el.id === 'exportBtn' ? (board ? 'primary' : 'secondary') : el.id === 'delBtn' ? 'ghost' : el.classList.contains('primary') ? 'primary' : el.classList.contains('ghost') ? 'ghost' : el.classList.contains('warn') ? 'destructive' : el.classList.contains('fab') ? 'ghost' : 'secondary';
   return <Button {...common} variant={variant} onClick={() => el.click()}>{text || undefined}</Button>;
 }
 function SwitchRow({ el, text }) {
@@ -112,7 +113,9 @@ function LegacySeg({ el }) {
   const row = el.closest('.lh, .xrow'), rowName = row && row.querySelector('.mini, label, span'), groupName = el.getAttribute('aria-label') || (rowName && rowName.textContent.trim()) || '선택';
   if (panelSeg(el) && single && !icons && (items.length >= 5 || items.length < 2 || el.matches('.gtabs')))
     // one choice of many: a radio group (the app's data-radio keys give it one Tab stop and arrow keys)
-    return <span className="ax-chips" role="radiogroup" data-radio="[role=radio]" aria-label={groupName}>{showNameChip(row, rowName, groupName)}{items.map((b, i) => <ToggleButton key={i} role="radio" aria-checked={pressed(b)} label={labelOf(b) || String(i + 1)} size="sm" isDisabled={b.disabled} isPressed={pressed(b)} onPressedChange={() => { if (!pressed(b)) b.click(); }} />)}</span>;
+    // the row's own label names it; a group with no row (시간대) gets its name in the same left column; a catalogue's categories need none
+    { const scale = <Scale on={on[0] && items.indexOf(on[0])} name={groupName}>{items.map((b, i) => <ToggleButton key={i} role="radio" aria-checked={pressed(b)} label={labelOf(b) || String(i + 1)} size="sm" isDisabled={b.disabled} isPressed={pressed(b)} onPressedChange={() => { if (!pressed(b)) b.click(); }} />)}</Scale>;
+      return (row && rowName) || el.matches('.gtabs') ? scale : <span className="ax-choice"><span className="ax-choice-name" aria-hidden="true">{groupName}</span>{scale}</span>; }
   if (single) {
     const v = on.length ? String(items.indexOf(on[0])) : '';
     return <SegmentedControl label={groupName} aria-describedby={el.getAttribute('aria-describedby') || undefined} value={v} size={size(el)} layout={el.closest('.drawer') ? 'fill' : 'hug'} onChange={i => items[+i] && items[+i].click()}>
@@ -121,7 +124,14 @@ function LegacySeg({ el }) {
   }
   return <span className="ax-row">{items.map((b, i) => <LegacyButton key={i} el={b} />)}</span>;
 }
-const showNameChip = (row, rowName, name) => row && rowName ? null : <span className="ax-chips-name" aria-hidden="true">{name}</span>;
+// the scale a long choice stands on. On a phone it is one line pulled sideways: the chosen mark is brought into sight when it
+// changes, and only the scale moves, never the panel
+function Scale({ on, name, children }) {
+  const box = useRef(null);
+  useLayoutEffect(() => { const n = box.current; if (!n || n.scrollWidth <= n.clientWidth + 1) return; const b = n.querySelectorAll('button')[on]; if (!b) return;
+    const a = n.getBoundingClientRect(), r = b.getBoundingClientRect(); if (r.left < a.left + 24 || r.right > a.right - 24) n.scrollLeft += r.left + r.width / 2 - a.left - a.width / 2; }, [on]);
+  return <span className="ax-chips" role="radiogroup" data-radio="[role=radio]" aria-label={name} ref={box}>{children}</span>;
+}
 const panelSeg = el => !!el.closest('.drawer, .dock') && !el.matches('.ptabs, .dtabs, [role=tablist]');
 function LegacyTabs({ el }) {
   const items = [...el.querySelectorAll(':scope > button')].filter(shown); const on = items.findIndex(pressed);
@@ -232,7 +242,7 @@ function PlainSlider({ el, name, k, def, anim }) {
 // ---- the ring: a panel value turned like a lens ring ----------------------------------------------------------------------
 // A drum with fine knurling and engraved marks slides under a fixed lime index. Dragging turns it (relative to where it was
 // grabbed, so the app writing the value back never fights the hand), the wheel and the keys step it, a mark jumps to its
-// value. The app may give the input marks as data-marks='[[value, "label"], …]' and how many widths the whole range spans
+// value. The app may give the input marks as data-marks='[[value, "label", "name"?], …]' and how many widths the whole range spans
 // (data-span); without marks the ring draws plain ticks.
 function RingSlider({ el, name, k }) {
   const { min, max, step } = rangeOf(el);
@@ -240,6 +250,7 @@ function RingSlider({ el, name, k }) {
   let marks = null; try { marks = JSON.parse(el.dataset.marks || 'null'); } catch { marks = null; }
   const span = +el.dataset.span || 2.6, ppu = w * span / Math.max(1e-9, max - min);
   const clampV = v => Math.min(max, Math.max(min, v));
+  useLayoutEffect(() => { const n = box.current, c = n && getComputedStyle(n), at = n && n.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); if (at) setW(Math.max(80, at)); }, [el]); // its real width before it is first seen
   useEffect(() => { const n = box.current; if (!n) return; const ro = new ResizeObserver(e => setW(Math.max(80, e[0].contentRect.width))); ro.observe(n);
     let wt = 0; const wheel = e => { if (el.disabled) return; const vert = Math.abs(e.deltaY) >= Math.abs(e.deltaX); if (vert && performance.now() - lastScroll < 400) return;
       e.preventDefault(); const d = vert ? -e.deltaY : e.deltaX; if (!d) return; setVal(el, +el.value + Math.sign(d) * stepFor(rangeOf(el), e.shiftKey)); clearTimeout(wt); wt = setTimeout(() => fire(el, 'change'), 300); redraw(); };
@@ -254,12 +265,12 @@ function RingSlider({ el, name, k }) {
   const unit = step * Math.max(1, Math.ceil(7 / (ppu * step))), half = w / 2 / ppu, ticks = [];
   for (let t = Math.ceil((v - half) / unit) * unit; t <= v + half; t += unit) if (t >= min - 1e-9 && t <= max + 1e-9) ticks.push(t);
   const x = t => w / 2 + (t - v) * ppu;
-  return <div className={'ax-ring' + (drag.current ? ' turning' : '')} ref={box} role="slider" data-c1={k} tabIndex={el.disabled ? -1 : 0} aria-label={name} aria-disabled={el.disabled || undefined}
+  return <div className={'ax-ring' + ((marks || []).some(m => m[2]) ? ' named' : '') + (drag.current ? ' turning' : '')} ref={box} role="slider" data-c1={k} tabIndex={el.disabled ? -1 : 0} aria-label={name} aria-disabled={el.disabled || undefined}
     aria-valuemin={min} aria-valuemax={max} aria-valuenow={+el.value} aria-valuetext={outText(el).replace(/\u2212/g, '-') || undefined}
     onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={e => { if (keyStep(e, el)) redraw(); }}>
     <span className="ax-ring-knurl" style={{ backgroundPosition: `${(-v * ppu) % 6}px 0` }} />
     {ticks.map(t => <span key={'t' + t.toFixed(6)} className={'ax-ring-tick' + (Math.round((t - min) / unit) % 5 === 0 ? ' long' : '')} style={{ left: x(t) }} />)}
-    {(marks || []).filter(([mv]) => Math.abs(mv - v) <= half + 30 / ppu).map(([mv, lab]) => <span key={'m' + mv} data-v={mv} className={'ax-ring-mark' + (Math.abs(mv - +el.value) < step / 2 ? ' on' : '')} style={{ left: x(mv) }}>{lab}</span>)}
+    {(marks || []).filter(([mv]) => Math.abs(mv - v) <= half + 30 / ppu).map(([mv, lab, nm]) => <span key={'m' + mv} data-v={mv} className={'ax-ring-mark' + (Math.abs(mv - +el.value) < step / 2 ? ' on' : '')} style={{ left: x(mv) }}>{lab}{nm ? <small>{nm}</small> : null}</span>)}
     {v <= min + 1e-9 || v >= max - 1e-9 ? <span className={'ax-ring-stop ' + (v <= min + 1e-9 ? 'lo' : 'hi')} /> : null}
     <span className="ax-ring-index" aria-hidden="true" />
   </div>;
@@ -283,16 +294,17 @@ function App() {
     function go() { raf = 0; if (scan()) all = true; if (all) for (const [, r] of reg) r.v = (r.v || 0) + 1; else for (const el of dirty) { const r = reg.get(el); if (r) r.v = (r.v || 0) + 1; } all = false; dirty.clear(); tick(); }
     const mo = new MutationObserver(recs => { let now = false;
       for (const r of recs) {
+        if (r.type === 'attributes' && r.oldValue === r.target.getAttribute(r.attributeName)) continue; // the app writes every value on every step: most are the same as before
         const t = r.target.nodeType === 1 ? r.target : r.target.parentElement; if (!t || t.closest('.ax-host, #ax-root, .ax-c1-x')) continue;
+        if (r.type === 'attributes' && r.attributeName === 'hidden' && (t.matches('.drawer, .ptab, .csub, [data-pane]') || touches(t))) { all = now = true; continue; }
         if (r.type === 'attributes' && (t === document.body || t === document.documentElement || t.matches('.drawer, .ptab, .csub, .app, #rail, .bar, .stage, .shots, .ov, .toolbar, [data-pane]'))) { all = true; kick(); continue; }
         const o = owner(t); if (o) { dirty.add(o); kick(); continue; }
         if (r.type === 'childList' && ([...r.addedNodes].some(touches) || [...r.removedNodes].some(n => n.nodeType === 1 && (reg.has(n) || touches(n))))) { now = true; continue; }
-        if (r.type === 'attributes' && r.attributeName === 'hidden' && touches(t)) { all = true; kick(); }
       }
-      // controls the app just built are swapped before the browser paints, so the panel never shows them for a frame or jumps
+      // a panel that opens and controls the app just built are swapped before the browser paints, so nothing shows for a frame without them or jumps
       if (now) { if (raf) { cancelAnimationFrame(raf); raf = 0; } flushSync(go); }
     });
-    mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true, attributeFilter: ['aria-pressed', 'aria-selected', 'aria-expanded', 'disabled', 'hidden', 'class', 'title', 'aria-label'] });
+    mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeOldValue: true, characterData: true, attributeFilter: ['aria-pressed', 'aria-selected', 'aria-expanded', 'disabled', 'hidden', 'class', 'title', 'aria-label'] });
     // values the app sets from code fire no event and change no attribute: re-read sliders and selects a few times a second
     const iv = setInterval(() => { for (const [el, r] of reg) if ((r.kind === 'slider' || r.kind === 'select') && r.last !== el.value) { r.last = el.value; dirty.add(el); kick(); } }, 250);
     go(); return () => { mo.disconnect(); clearInterval(iv); };

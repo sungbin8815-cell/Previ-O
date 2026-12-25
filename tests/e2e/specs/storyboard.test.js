@@ -110,12 +110,12 @@ test('upright phones get no turn hint, on the storyboard or the editor', { timeo
   assert.equal(await p.evaluate(() => getComputedStyle($('#rotHint')).display), 'none');
 });
 
-test('print keeps the two-column board', { timeout: 180_000 }, async () => {
+test('print: three frames across, without the editing controls', { timeout: 180_000 }, async () => {
   const { p } = await board(3);
   await p.evaluate(() => { state.shots[0].action = '걷는다'; buildBoard(); });
   await p.emulateMedia({ media: 'print' }); await p.waitForTimeout(300);
   const r = await p.evaluate(() => ({ edit: getComputedStyle(document.querySelector('.bedit')).display, pr: getComputedStyle(document.querySelector('.bprompt')).display, pt: getComputedStyle(document.querySelector('.bprint')).display, cols: getComputedStyle($('#board')).gridTemplateColumns.split(' ').length, txt: document.querySelector('.bprint').textContent }));
-  assert.equal(r.edit, 'none'); assert.equal(r.pr, 'none'); assert.equal(r.pt, 'block'); assert.equal(r.cols, 2); assert.ok(r.txt.includes('걷는다'));
+  assert.equal(r.edit, 'none'); assert.equal(r.pr, 'none'); assert.equal(r.pt, 'block'); assert.equal(r.cols, 3); assert.ok(r.txt.includes('걷는다'));
 });
 
 // ---- review fixes ----
@@ -140,8 +140,8 @@ test('a duplicated shot does not take the text of the row being written', { time
 test('pictures redraw after a change made in the edit view', { timeout: 180_000 }, async () => {
   const { p } = await board(1);
   await p.waitForTimeout(400); const a = await p.evaluate(() => document.querySelector('#board canvas').toDataURL());
-  await p.evaluate(() => { setView('edit'); state.cast = state.cast || {}; state.cast.A = { ...castOf('A'), who: castOf('A').who === 'f' ? 'm' : 'f' }; renderAll(); setView('board'); }); await p.waitForTimeout(600);
-  assert.notEqual(await p.evaluate(() => document.querySelector('#board canvas').toDataURL()), a);
+  await p.evaluate(() => { setView('edit'); state.cast = state.cast || {}; state.cast.A = { ...castOf('A'), who: castOf('A').who === 'f' ? 'm' : 'f' }; renderAll(); setView('board'); });
+  await p.waitForFunction(a => { const c = document.querySelector('#board canvas'); return c && c.toDataURL() !== a; }, a, { timeout: 20_000 });
 });
 
 test('print has the text typed on the board, and the length', { timeout: 180_000 }, async () => {
@@ -168,4 +168,25 @@ test('+ 샷 at the end of the list adds the last row', { timeout: 180_000 }, asy
   const now = await p.evaluate(() => state.shots.map(x => x.id));
   assert.deepEqual(now.slice(0, 3), ids); assert.equal(now.length, 4);
   assert.equal(await p.evaluate(() => document.activeElement.closest('.brow') && document.activeElement.closest('.brow').dataset.i), '3');
+});
+
+test('choosing the other kind of prompt is seen on every row, and the rows stay the ones they were', { timeout: 180_000 }, async () => {
+  const { p, errs } = await board(2);
+  const rows = () => p.evaluate(() => [...document.querySelectorAll('#board .brow')].map(r => [r.querySelector('summary').textContent, r.querySelector('.bcopy').textContent, r.querySelector('.bcopy').getAttribute('aria-label')].join('|')));
+  await p.evaluate(() => { window.__row = document.querySelector('#board .brow'); }); assert.deepEqual(await rows(), ['이미지 프롬프트|복사|S01 이미지 프롬프트 복사', '이미지 프롬프트|복사|S02 이미지 프롬프트 복사']);
+  await p.click('#bKind [data-k="vid"]'); assert.deepEqual(await rows(), ['영상 프롬프트|복사|S01 영상 프롬프트 복사', '영상 프롬프트|복사|S02 영상 프롬프트 복사']);
+  assert.ok(await p.evaluate(() => __row === document.querySelector('#board .brow')), 'nothing was built anew'); assert.deepEqual(errs, []);
+});
+
+test('phone: the button in the bar leads to the board and back and says where, and a message stands clear of the heading', { timeout: 180_000 }, async () => {
+  const r = await open({ device: 'iPhone 13' }); after(() => r.b.close()); const { p, errs } = r; await blank(p, false);
+  for (const pro of [false, true]) { await p.evaluate(pro => { if (isPro() !== pro) $('#uiModeBtn').click(); setView('edit'); }, pro); await p.waitForTimeout(500);
+    const say = () => p.evaluate(() => { const b = document.querySelector('.ax-host[data-for="topBoard"] button'); return b && b.offsetWidth ? [b.getAttribute('aria-label') || b.textContent.trim(), b.textContent.trim()] : null; });
+    if (pro) { assert.deepEqual(await say(), ['스토리보드', '']); await p.getByRole('button', { name: '스토리보드', exact: true }).tap(); } else { assert.equal(await say(), null); await p.evaluate(() => setView('board')); }
+    await p.waitForTimeout(500); assert.equal(await p.evaluate(() => view), 'board'); assert.equal((await say())[1], '편집');
+    await p.evaluate(() => toast('저장했어요', { ms: 4000 })); await p.waitForTimeout(400);
+    const t = await p.evaluate(() => { const b = q => document.querySelector(q).getBoundingClientRect(); return { top: b('#toast').top, bottom: b('#toast').bottom, head: b('.bhead').bottom, rail: b('.rail').top }; });
+    assert.ok(t.top > t.head + 100 && t.bottom <= t.rail, JSON.stringify(t));
+    await p.getByRole('button', { name: '편집', exact: true }).tap(); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => view), 'edit'); }
+  assert.deepEqual(errs, []);
 });

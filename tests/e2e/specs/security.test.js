@@ -38,10 +38,10 @@ test('보안: a link with fields of the wrong kind still opens, put back in shap
   assert.deepEqual(errs, []);
 });
 
-test('scripts from a CDN carry an integrity hash and still load', { timeout: 120_000 }, async () => {
-  const { open } = require('../lib/harness'); const { b, p } = await open(); try {
-    const r = await p.evaluate(() => [...document.querySelectorAll('script[src^="https://"]')].map(s => !!s.integrity && s.crossOrigin === 'anonymous'));
-    assert.ok(r.length >= 3 && r.every(Boolean), JSON.stringify(r));
+test('no script, style or font comes from an outside server, and the libraries load', { timeout: 120_000 }, async () => {
+  const { open } = require('../lib/harness'); const { b, p, outside } = await open(); try {
+    const r = await p.evaluate(() => [...document.querySelectorAll('script[src],link[href],img[src]')].map(e => e.src || e.href).concat(Object.values((JSON.parse((document.querySelector('script[type^="importmap"]') || {}).textContent || '{}')).imports || {})).filter(u => /^(https?:)?\/\//.test(u) && new URL(u, location.href).origin !== location.origin));
+    assert.deepEqual([r, outside], [[], []]);
     assert.equal(await p.evaluate(() => !!window.Sortable && !!window.LZString), true);
   } finally { await b.close(); }
 });

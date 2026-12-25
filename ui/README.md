@@ -30,5 +30,9 @@ editor from the first design meeting's values (secondary text, borders `#686B70`
     npm install
     npm run build      # writes dist/previo-ui.js and dist/previo-ui.css; commit dist/
 
+The build writes `light-dark()` and `@scope` out into plain rules (the app is dark only and has one theme): Safari knows them only from
+17.5 and 17.4 on, and an iPhone that stopped at iOS 16 would show the parts without colours and shapes. Everything else in the style
+sheets works from iOS 16.4 on; look at a new Astryx version with that in mind.
+
 `index.html` loads both files. The app's own stylesheet (`app/app.css`) sits in the `app` cascade layer, above Astryx's page reset and below
 Astryx's component styles (`@layer reset, app, astryx-base, astryx-theme`).

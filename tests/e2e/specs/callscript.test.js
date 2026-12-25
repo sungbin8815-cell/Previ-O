@@ -40,7 +40,7 @@ test('script parser: screenplay layout and replace', { timeout: 240_000 }, async
 test('call sheet: fields save, times follow setups, prints', { timeout: 240_000 }, async () => {
   const { p, errs } = await start();
   await p.evaluate(() => { addShot(); addShot(); state.shots[2].cam.pan += 90; state.shots[2].takes = 3; renderAll(); });
-  await p.evaluate(() => xMenu(true)); await p.click('#callBtn'); await p.waitForTimeout(200);
+  await p.evaluate(() => { xMenu(true); menuMore($('#xMore'), true); }); await p.click('#callBtn'); /* in 간편 it lies behind 더 보기 */ await p.waitForTimeout(200);
   await p.fill('#cDate', '2026-12-15'); await p.fill('#cTime', '07:30'); await p.fill('#cPlace', '성수동 카페'); await p.click('#cPrepOut'); await p.keyboard.type('30'); await p.keyboard.press('Enter'); await p.click('#cPerOut'); await p.keyboard.type('10'); await p.keyboard.press('Enter');
   const r = await p.evaluate(() => ({ call: state.call, prev: $('#callPrev').textContent, plan: callPlan().rows.map(x => hm(x.at)) }));
   assert.equal(r.call.location, '성수동 카페'); assert.equal(r.call.time, '07:30'); assert.equal(r.call.prep, 30);
@@ -56,7 +56,7 @@ test('light and rig lists show a picture for each item', { timeout: 240_000 }, a
   const { p, errs } = await start(BIG, true);
   await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300);
   if (await p.evaluate(() => $('#drawer .psh[data-sec="light:add"]').getAttribute('aria-expanded') !== 'true')) await p.click('#drawer .psh[data-sec="light:add"]'); await p.waitForTimeout(400);
-  const pics = sel => p.evaluate(sel => [...document.querySelectorAll(sel)].map(e => /^url\("?data:image\/png/.test(e.style.backgroundImage)), sel);
+  const pics = sel => p.evaluate(sel => [...document.querySelectorAll(sel)].map(e => /^url\("?(data:image\/png|[^"]*props\/thumbs\/)/.test(e.style.backgroundImage)), sel);
   const scrollAll = sel => p.evaluate(sel => document.querySelectorAll(sel).forEach(e => e.scrollIntoView()), sel);
   await scrollAll('#fxAdd [data-lpic]'); await p.waitForTimeout(600);
   let r = await pics('#fxAdd [data-lpic]'); assert.ok(r.length >= 3 && r.every(Boolean), JSON.stringify(r));

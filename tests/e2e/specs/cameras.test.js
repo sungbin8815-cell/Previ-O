@@ -22,7 +22,7 @@ test('카메라: brands first, then the model and mode; browsing a brand keeps t
   // picking the FX6 changes the camera, its ISO steps and the frame
   const w0 = await p.evaluate(() => optics(cur()).hf);
   await p.evaluate(() => { const s = $('#sensorSel'); s.value = 'fx6'; s.dispatchEvent(new Event('change')); }); await p.waitForTimeout(400);
-  assert.deepEqual(await p.evaluate(() => [SENSOR().name, SENSOR().w, isoInfo().native.join()]), ['Sony FX6', 35.6, '640,12800']);
+  assert.deepEqual(await p.evaluate(() => [SENSOR().name, SENSOR().w, isoInfo().native.join()]), ['Sony FX6', 35.6, '800,12800']);
   assert.ok(Math.abs(await p.evaluate(() => optics(cur()).hf) - w0) < 0.02, 'FX6 frames almost like 36 mm');
   // an older project's camera id still loads and shows under its brand
   await p.evaluate(() => { state.sensor = { id: 'fx', name: 'Sony FX3 · FX6 · A7S III', mode: 'FF', w: 35.6, h: 23.8 }; renderAll(); syncSensorSel(); }); await p.waitForTimeout(300);

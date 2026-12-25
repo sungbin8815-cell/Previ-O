@@ -133,7 +133,7 @@ test('single-choice chips are one radio group: one Tab stop, arrows move and pic
   assert.equal(await p.evaluate(() => $('#lensPanel .pkchips').getAttribute('role')), 'radiogroup');
   assert.equal(await p.evaluate(() => [...document.querySelectorAll('#lensPanel .pkb')].filter(b => b.tabIndex === 0).length), 1);
   // the Astryx chips (a catalogue's group tabs) are radios as well
-  await p.evaluate(() => { $('#lensPick').click(); openPane('set'); paneTab('set', 'add'); }); await p.waitForTimeout(500);
+  await p.evaluate(() => { $('#lensPick').click(); openPane('set'); paneTab('set', 'add'); }); await p.waitForFunction(() => document.querySelector('#propAdd .ax-chips [role=radio]'), null, { timeout: 8000 });
   assert.ok(await p.evaluate(() => { const g = document.querySelector('#propAdd .ax-chips'); return !!g && g.getAttribute('role') === 'radiogroup' && g.querySelectorAll('[role=radio][aria-checked="true"]').length === 1; }));
   assert.deepEqual(errs, []);
 });

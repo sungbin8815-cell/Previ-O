@@ -63,3 +63,7 @@ test('Esc and outside presses close the export menu', { timeout: 180_000 }, asyn
   await p.getByRole('button', { name: '실행 취소' }).click({ force: true }).catch(() => {}); await p.waitForTimeout(300); const d = await p.evaluate(() => !$('#xMenu').hidden);
   assert.deepEqual({ open: a, afterEsc: e, afterCanvasClick: c, afterOtherButton: d }, { open: true, afterEsc: false, afterCanvasClick: false, afterOtherButton: false }); assert.deepEqual(errs, []);
 });
+
+test('the style sheets use nothing that an iPhone on iOS 16 does not know', () => {
+  const fs = require('fs'), root = path.join(__dirname, '..', '..', '..'); for (const f of ['ui/dist/previo-ui.css', 'app/app.css', 'app/home.css']) { const s = fs.readFileSync(path.join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''); assert.deepEqual(s.match(/light-dark\(|@scope\b|:scope\b|\b(?:rgb|hsl|oklch|color)\(from\b/g), null, f); }
+});

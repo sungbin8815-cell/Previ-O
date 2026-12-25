@@ -1,5 +1,9 @@
 // PREVIO data: cameras, lenses, lights, props, sets and other fixed tables. Loaded before app/main.js; plain constants only, nothing runs here.
 const $ = s => document.querySelector(s);
+// a part of a panel that is written again on every step of a drag: rewritten only when what it says has changed.
+// Whatever a hand does inside it (typing, a slider) makes the next writing go through, so a refused value is put right
+function putHTML(el, html) { if (el._put === html) return false; el.innerHTML = el._put = html; return true; }
+for (const ev of ['input', 'change']) document.addEventListener(ev, e => { for (let n = e.target; n && n.nodeType === 1; n = n.parentElement) if (n._put !== undefined) n._put = undefined; }, true);
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d);
@@ -50,19 +54,21 @@ const FF_DIAG = Math.hypot(36, 24);
 // lens kits: focal lengths and fastest T-stop per manufacturer line-ups; circle = nominal image circle (mm) of the format they cover
 const KITS = [
   { id: 'free', name: '자유 입력 (키트 없음)' },
-  { id: 'sig', name: 'ARRI Signature Prime', type: 'prime', cover: 'LF', circle: 46.3, f: [12, 15, 18, 21, 25, 29, 35, 40, 47, 58, 75, 95, 125, 150, 200, 280], T: { d: 1.8, 280: 2.8 } },
-  { id: 'supreme', name: 'ZEISS Supreme Prime', type: 'prime', cover: 'FF', circle: 46.3, f: [15, 18, 21, 25, 29, 35, 50, 65, 85, 100, 135, 150, 200], T: { d: 1.5, 15: 1.8, 150: 1.8, 200: 2.2 } },
-  { id: 'cp3', name: 'ZEISS CP.3', type: 'prime', cover: 'FF', circle: 46.3, f: [15, 18, 21, 25, 28, 35, 50, 85, 100, 135], T: { d: 2.1, 15: 2.9, 18: 2.9 } },
-  { id: 'sigma', name: 'Sigma Cine FF High Speed', type: 'prime', cover: 'FF', circle: 46.3, f: [14, 20, 24, 28, 35, 40, 50, 85, 105, 135], T: { d: 1.5, 14: 2, 135: 2 } },
-  { id: 'sumire', name: 'Canon Sumire Prime', type: 'prime', cover: 'FF', circle: 46.3, f: [14, 20, 24, 35, 50, 85, 135], T: { d: 1.5, 14: 3.1, 135: 2.2 } },
-  { id: 'ultra', name: 'ZEISS Ultra Prime', type: 'prime', cover: 'S35', circle: 31.1, f: [8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 50, 65, 85, 100, 135, 180], T: { d: 1.9, 8: 2.8 } },
+  { id: 'sig', name: 'ARRI Signature Prime', type: 'prime', cover: 'LF', circle: 46.3, f: [12, 15, 18, 21, 25, 29, 35, 40, 47, 58, 75, 95, 125, 150, 200, 280], T: { d: 1.8, 200: 2.5, 280: 2.8 } },
+  { id: 'supreme', name: 'ZEISS Supreme Prime', type: 'prime', cover: 'FF', circle: 46.3, f: [15, 18, 21, 25, 29, 35, 40, 50, 65, 85, 100, 135, 150, 200], T: { d: 1.5, 15: 1.8, 150: 1.8, 200: 2.2 } },
+  { id: 'cp3', name: 'ZEISS CP.3', type: 'prime', cover: 'FF', circle: 46.3, f: [15, 18, 21, 25, 28, 35, 50, 85, 100, 135], T: { d: 2.1, 15: 2.9, 18: 2.9, 21: 2.9 } },
+  { id: 'sigma', name: 'Sigma Cine FF High Speed', type: 'prime', cover: 'FF', circle: 46.3, f: [14, 20, 24, 28, 35, 40, 50, 65, 85, 105, 135], T: { d: 1.5, 14: 2, 135: 2 } },
+  { id: 'sumire', name: 'Canon Sumire Prime', type: 'prime', cover: 'FF', circle: 46.3, f: [14, 20, 24, 35, 50, 85, 135], T: { d: 1.5, 14: 3.1, 50: 1.3, 85: 1.3, 135: 2.2 } },
+  { id: 'ultra', name: 'ZEISS Ultra Prime', type: 'prime', cover: 'S35', circle: 31.1, f: [8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 50, 65, 85, 100, 135, 180], T: { d: 1.9, 8: 2.8, 10: 2.1, 12: 2 } },
   { id: 's4', name: 'Cooke S4/i', type: 'prime', cover: 'S35', circle: 31.1, f: [12, 14, 16, 18, 21, 25, 27, 32, 35, 40, 50, 65, 75, 100, 135, 150, 180, 300], T: { d: 2, 300: 2.8 } },
-  { id: 'master', name: 'ARRI Master Anamorphic', type: 'prime', cover: 'S35', circle: 31.1, sq: 2, f: [28, 35, 40, 50, 60, 75, 100, 135, 180], T: { d: 1.9 } },
-  { id: 'cookeana', name: 'Cooke Anamorphic/i', type: 'prime', cover: 'S35', circle: 31.1, sq: 2, f: [25, 32, 40, 50, 65, 75, 100, 135, 180, 300], T: { d: 2.3, 300: 2.8 } },
-  { id: 'orion', name: 'Atlas Orion Anamorphic', type: 'prime', cover: 'S35', circle: 31.1, sq: 2, f: [25, 32, 40, 50, 65, 80, 100], T: { d: 2 } },
+  { id: 'master', name: 'ARRI Master Anamorphic', type: 'prime', cover: 'S35', circle: 31.1, sq: 2, f: [28, 35, 40, 50, 60, 75, 100, 135, 180], T: { d: 1.9, 180: 2.8 } },
+  { id: 'cookeana', name: 'Cooke Anamorphic/i', type: 'prime', cover: 'S35', circle: 31.1, sq: 2, f: [25, 32, 40, 50, 65, 75, 100, 135, 180, 300], T: { d: 2.3, 65: 2.6, 180: 2.8, 300: 3.5 } },
+  { id: 'orion', name: 'Atlas Orion Anamorphic', type: 'prime', cover: 'S35', circle: 31.1, sq: 2, f: [18, 21, 25, 28, 32, 40, 50, 65, 80, 100, 135], T: { d: 2, 135: 2.2 } },
   { id: 'optimo', name: 'Angénieux Optimo 24-290', type: 'zoom', cover: 'S35', circle: 31.1, range: [24, 290], T: { d: 2.8 } },
   { id: 'premista', name: 'Fujinon Premista 28-100', type: 'zoom', cover: 'FF', circle: 46.3, range: [28, 100], T: { d: 2.9 } },
 ];
+// a set that was listed twice: a project saved with the second name opens with the first
+const KIT_SAME = { k_laowaprobe: 'gecko', k_nikkortelephotos: 'k_nikkortelephoto' };
 // distortion tendency of each kit as a multiplier on the generic curve; anamorphics carry extra barrel. Estimates, not manufacturer measurements.
 const KIT_DIST = { s7: 0.9, summilux: 0.6, primo70: 0.7, xeen: 1.1, vespid: 1, gecko: 1.2, ultra12: 1.2, cn7: 1.4, zk: 1.2, eanam: 1.1, free: 1, sig: 0.6, supreme: 0.7, cp3: 0.9, sigma: 0.9, sumire: 1, ultra: 0.8, s4: 1, master: 1.3, cookeana: 1.5, orion: 1.8, optimo: 1.3, premista: 1 };
 const KIT = () => KITS.find(k => k.id === state.kit) || KITS[0];
@@ -82,7 +88,9 @@ const LENS_DATA = {
   supreme: { mod: { 21: 0.35, 25: 0.26, 29: 0.33, 35: 0.32, 50: 0.45, 65: 0.60, 85: 0.84, 100: 1.14, 135: 1.35 }, throw: 300,
     src: 'ZEISS Supreme Prime table (21–65mm); Panavision table (85–135mm); 300° rotation from retailer listings' },
   cp3: { mod: { 18: 0.30, 25: 0.26, 35: 0.30, 50: 0.45, 85: 1.00, 100: 0.70 }, throw: 300, src: 'retailer listings of ZEISS CP.3 (from the image plane); 300° rotation' },
-  sig: { mod: { 12: 0.35, 25: 0.35, 29: 0.35, 35: 0.35, 40: 0.35, 47: 0.45, 75: 0.65, 280: 2.18 }, src: 'ARRI Signature Prime manual (25–40mm), ARRI product page (280mm), Standard Camera (12, 47, 75mm)' },
+  sig: { mod: { 12: 0.35, 15: 0.35, 18: 0.35, 21: 0.35, 25: 0.35, 29: 0.35, 35: 0.35, 40: 0.35, 47: 0.45, 58: 0.45, 75: 0.65, 95: 0.85, 125: 1.00, 150: 1.50, 200: 1.80, 280: 2.50 },
+    src: 'ARRI Signature Prime product page (given from the lens front; lens length + 44mm LPL flange added)' },
+  master: { mod: { 28: 0.65, 35: 0.75, 40: 0.70, 50: 0.75, 60: 0.90, 75: 0.90, 100: 0.95, 135: 1.20, 180: 1.50 }, src: 'ARRI Master Anamorphic technical data (from the sensor plane)' },
   sigma: { mod: { 20: 0.276, 28: 0.30, 50: 0.40, 65: 0.65, 85: 0.85 }, throw: 180, src: 'Sigma Cine FF High Speed listings (from the sensor); 180° focus rotation' },
   s4: { mod: { 14: 0.23, 18: 0.23, 21: 0.23, 25: 0.23, 50: 0.51, 100: 0.91 }, src: 'Cooke S4/i rental tables (No Drama, Keslow)' },
 };
@@ -128,7 +136,7 @@ const LENS_PHYS = {
   masterp: { m: "PL (LDS)", len: 'mf', f: { 12: [2.9, 197.0], 14: [2.4, 172.0], 16: [2.2, 153.0], 18: [2.2, 153.0], 21: [2.4, 153.0], 25: [2.6, 153.0], 27: [2.2, 153.0], 32: [2.3, 153.0], 35: [2.2, 153.0], 40: [2.3, 153.0], 50: [2.7, 153.0], 65: [2.6, 153.0], 75: [2.8, 153.0], 100: [2.9, 153.0], 135: [2.8, 172.0], 150: [4.0, 210.0] }, src: "ARRI Master Prime technical data", url: "https://www.arri.com/en/cine-lenses/arri-zeiss-fujinon-lenses/master-primes/master-primes/arri-master-prime-technical-data" },
   supreme: { m: "PL", len: 'mf', f: { 15: [2.24, 149.0], 18: [2.27, 163.0], 21: [1.61, 120.0], 25: [1.42, 119.0], 29: [1.61, 121.0], 35: [1.4, 119.0], 50: [1.22, 119.0], 65: [1.63, 121.0], 85: [1.42, 119.0], 100: [1.7, 119.0], 135: [2.27, 146.0], 150: [2.27, 146.0], 200: [2.87, 183.0] }, src: "ZEISS Supreme Prime technical data", url: "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/supreme-prime-lenses.html" },
   cp3: { m: "PL (교환식: EF·F·E·MFT)", len: 'mf', f: { 15: [0.87, 83.7], 18: [0.86, 83.7], 21: [0.82, 83.7], 25: [0.82, 83.7], 28: [0.84, 83.7], 35: [0.8, 83.7], 50: [0.77, 83.7], 85: [0.88, 83.7], 100: [1.01, 126.5], 135: [1.15, 126.5] }, src: "ZEISS CP.3 technical data", url: "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/compact-prime-cp-3-lenses.html" },
-  nano: { m: "Sony E (교환식: RF·Z·L)", len: 'mf', f: { 18: [1.19, 112.0], 24: [0.87, 89.0], 35: [0.87, 89.0], 50: [0.92, 89.0], 100: [1.26, 112.0] }, src: "ZEISS Nano Prime technical data (85mm은 제조사 목록에 없음 — 실제 라인업은 75mm)", url: "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/nano-prime-lenses.html" },
+  nano: { m: "Sony E (교환식: RF·Z·L)", len: 'mf', f: { 18: [1.19, 112.0], 24: [0.87, 89.0], 35: [0.87, 89.0], 50: [0.92, 89.0], 100: [1.26, 112.0] }, src: "ZEISS Nano Prime technical data", url: "https://www.zeiss.com/photonics-and-optics/en/cinematography/lenses/nano-prime-lenses.html" },
   batis: { m: "Sony E", len: 'cap', f: { 18: [0.33, 80.0], 25: [0.335, 78.0], 40: [0.361, 93.0], 85: [0.452, 92.0], 135: [0.614, 120.0] }, src: "ZEISS Batis specs (length without caps)", url: "https://www.zeiss.com/consumer-products/int/photography/batis.html" },
   s4: { m: "PL", len: 'mf', f: { 12: [3.0, 126.0], 14: [2.2, 127.0], 16: [2.45, 127.0], 18: [1.75, 113.0], 21: [2.0, 113.0], 25: [1.6, 113.0], 27: [1.6, 113.0], 32: [1.85, 129.0], 35: [1.9, 129.0], 40: [2.0, 141.0], 50: [1.5, 125.0], 65: [1.6, 125.0], 75: [1.75, 125.0], 100: [2.0, 141.0], 135: [2.25, 184.0], 150: [3.5, 157.0], 180: [4.3, 185.0], 300: [4.7, 202.0] }, src: "Cooke S4/i specification", url: "https://cookeoptics.com/lens/s4-i/" },
   s7: { m: "PL / LPL", len: 'mf', f: { 16: [4.0, 197.0], 18: [3.5, 200.0], 21: [3.3, 189.0], 25: [3.3, 189.0], 27: [3.3, 189.0], 32: [3.4, 189.0], 40: [3.5, 189.0], 50: [3.4, 189.0], 65: [3.0, 189.0], 75: [3.0, 189.0], 100: [3.3, 189.0], 135: [3.7, 189.0], 180: [3.6, 198.0], 300: [4.4, 256.0] }, src: "Cooke S7/i FF specification", url: "https://cookeoptics.com/lens/cooke-s7-i-ff/" },
@@ -148,7 +156,7 @@ const LENS_PHYS = {
   xeen: { m: "PL (EF·E 버전 있음)", len: 'na', f: { 16: [0.9, 82.3], 24: [0.9, 90.5], 35: [1.1, 113.7], 50: [0.9, 90.5], 85: [1.0, 90.5] }, src: "XEEN CF specifications (PL 기준)", url: "https://xeenglobal.com/en/xeen-cf.php" },
   primo: { m: "Panavision (PV)", len: 'na', f: { 14.5: [1.7, 111.0], 17.5: [1.5, 106.0], 21: [1.8, 134.0], 27: [2.4, 157.0], 35: [2.4, 157.0], 40: [2.1, 116.0], 50: [2.7, 152.0], 75: [1.6, 129.0], 100: [1.8, 134.0] }, src: "Panavision Primo product detail (10·150mm 수치 판독 불가)", url: "https://www.panavision.com/camera-and-optics/optics/product-detail/sl-primo" },
   primo70: { m: "Panavision 70", len: 'na', f: { 24: [1.3, 119.0], 27: [2.4, 185.0], 35: [2.1, 172.0], 40: [2.1, 172.0], 50: [2.3, 180.0], 65: [2.3, 172.0], 80: [2.2, 172.0], 100: [2.3, 172.0], 125: [2.2, 180.0], 150: [2.6, 180.0], 200: [2.5, 200.0], 250: [3.1, 215.0] }, src: "Panavision Primo 70 product detail", url: "https://www.panavision.com/camera-and-optics/optics/product-detail/4p-primo-70" },
-  s5: { m: "PL", len: 'mf', f: { 18: [3.03, 171.0], 25: [2.89, 171.0], 32: [2.7, 177.0], 40: [2.7, 177.0], 50: [3.2, 177.0], 65: [3.0, 177.0], 75: [2.9, 177.0], 100: [2.8, 177.0], 135: [5.1, 219.0] }, src: "Cooke 5/i specification (제조사 라인업은 18–135mm 9개)", url: "https://cookeoptics.com/lens/5-i/" },
+  s5: { m: "PL", len: 'mf', f: { 18: [3.03, 171.0], 25: [2.89, 171.0], 32: [2.7, 177.0], 40: [2.7, 177.0], 50: [3.2, 177.0], 65: [3.0, 177.0], 75: [2.9, 177.0], 100: [2.8, 177.0], 135: [5.1, 219.0] }, src: "Cooke 5/i specification", url: "https://cookeoptics.com/lens/5-i/" },
   nanomorph: { m: "PL / EF (교환식)", len: 'na', f: { "all": [0.32, 90.0] }, src: "Laowa Nanomorph 1.5x S35 (세트 공통 수치, 렌즈별 표기 없음)", url: "https://laowacine.com/product/laowa-1-5x-nanomorph-27mm-t2-8-35mm-t2-4-50mm-t2-4-pl-ef/" },
   gecko: { m: "PL·EF·RF·FE·Z (시네)", len: 'na', f: { 24: [0.474, 408.0] }, src: "Laowa 24mm f/14 2X Macro Probe (치수 38×408mm)", url: "https://www.venuslens.net/product/laowa-24mm-f-14-2x-macro-probe/" },
   optimo: { m: "PL (EF·PV 마운트 별매)", len: 'na', f: { "z": [11.0, 440.0] }, src: "Angénieux Optimo 24-290 (legacy)", url: "https://www.angenieux.com/lenses/legacy-series/optimo-long-lens-zoom-24-290/" },
@@ -259,8 +267,9 @@ const ENG = {
   // several lights on one surface: illuminance adds, E = E1 + E2 + … ; each part's share of the total
   sum(list) { const total = list.reduce((m, x) => m + (x > 0 ? x : 0), 0); return { total, share: list.map(x => total > 0 ? Math.max(0, x) / total : 0) }; },
   // the app's beam model: flux spread over a cone of the beam angle with a soft edge (used by the 3D lighting too)
-  cdOfCone(lm, beamDeg) { if (!(lm >= 0)) return NaN; if (beamDeg >= 360) return lm / (4 * Math.PI);
-    const a = clamp(beamDeg, 5, 170) / 2 * DEG, fld = Math.min(a * 1.35, Math.PI * 0.95); return lm / (2 * Math.PI * (1 - Math.cos((a + fld) / 2))); },
+  srOfCone(beamDeg) { if (beamDeg >= 360) return 4 * Math.PI;
+    const a = clamp(beamDeg, 5, 170) / 2 * DEG, fld = Math.min(a * 1.35, Math.PI * 0.95); return 2 * Math.PI * (1 - Math.cos((a + fld) / 2)); },
+  cdOfCone: (lm, beamDeg) => lm >= 0 ? lm / ENG.srOfCone(beamDeg) : NaN,
   shutterS: (deg, fps) => deg > 0 && fps > 0 ? deg / 360 / fps : NaN,
   // light reaching the sensor ∝ t·ISO·2^-ND / N²; stops from setting a to b (positive = brighter picture)
   expoStops(a, b) { const v = x => x.t * x.iso * Math.pow(2, -(x.nd || 0)) / (x.N * x.N); return Math.log2(v(b) / v(a)); },
@@ -322,14 +331,22 @@ const SEGS = [['n0', 'n1', .10], ['ch', 'pv', .27], ['hiL', 'hiR', .17], ['shL',
 const HEAD_R = 0.115;
 const J0H = J;
 /* ---------- poses: limb angles in degrees (thigh/upper arm forward of straight down, knee/elbow bend), torso lean ---------- */
-// legs: [thigh, knee] per side; arms: [upper arm, elbow, outward]; lean tips the upper body forward about the pelvis; drop lowers the hips
+// legs: [thigh, knee] per side; arms: [upper arm, elbow, outward]; lean tips the upper body forward about the pelvis. Those who sit: hip = height of the hip joints,
+// foot = the floor their feet reach for (in a car), cross = legs folded across each other, heel = sitting on the heels,
+// hands = where the hands lie: on the knees, on the thighs, on the steering wheel
 const POSES = {
   stand: { name: '서기' }, sit: { name: '앉기' },
+  floor: { name: '바닥 앉기', legs: { L: [84, 150, 44], R: [84, 150, 44] }, arms: { L: [38, 34, 16], R: [38, 34, 16] }, lean: 5, hip: 0.13, cross: true, hands: 'knees' },
+  kneel: { name: '무릎 꿇기', legs: { L: [72, 164], R: [72, 164] }, arms: { L: [16, 52, 2], R: [16, 52, 2] }, lean: 0, hip: 0.215, heel: true, hands: 'lap' },
   walk: { name: '걷기', legs: { L: [22, 6], R: [-16, 18] }, arms: { L: [-18, 12, 4], R: [20, 16, 4] }, lean: 3 },
   run: { name: '뛰기', legs: { L: [48, 55], R: [-28, 95] }, arms: { L: [-40, 95, 6], R: [45, 95, 6] }, lean: 12 },
   squat: { name: '쪼그려', legs: { L: [100, 128], R: [96, 124] }, arms: { L: [55, 25, 10], R: [55, 25, 10] }, lean: 32 },
   wave: { name: '손 들기', legs: { L: [0, 0], R: [0, 0] }, arms: { L: [4, 8, 4], R: [165, 25, 22] }, lean: 0 },
   point: { name: '가리키기', legs: { L: [4, 2], R: [-4, 2] }, arms: { L: [4, 8, 4], R: [82, 0, 8] }, lean: 0 },
+  phone: { name: '전화', legs: { L: [0, 0], R: [0, 0] }, arms: { L: [4, 8, 4], R: [44, 132, 16] }, lean: 0 },
+  bow: { name: '인사', legs: { L: [0, 0], R: [0, 0] }, arms: { L: [-6, 4, 3], R: [-6, 4, 3] }, lean: 36 },
+  drive: { name: '운전', legs: { L: [97, 40], R: [99, 40] }, arms: { L: [66, 22, 1], R: [66, 22, 1] }, lean: -13, hip: 0.525, foot: 0.275, car: true, hands: 'wheel' },
+  ride: { name: '차에 앉기', legs: { L: [97, 40], R: [97, 40] }, arms: { L: [24, 52, 3], R: [24, 52, 3] }, lean: -15, hip: 0.525, foot: 0.275, car: true, hands: 'lap' },
   lie: { name: '눕기' },
 };
 const LIE_Z = 0.9; // a lying figure: on its back, feet toward where it faces, head about 0.8 m behind its spot
@@ -381,7 +398,7 @@ const subjCol = (k, s) => { const c = castOf(k); return c.who === 'dog' ? FURS[c
 const eggR = t => Math.sqrt(Math.max(0, 1 - t * t)) * (1 + 0.1 * t);
 // faces: dots for eyes and lines for the mouth and brows, as [latitude, longitude] in radians on the head (right side positive)
 const FACE_EYE = 0.14;
-const EXPRS = { smile: '웃음', calm: '무표정', sad: '슬픔', wow: '놀람', angry: '화남' };
+const EXPR0 = 'calm', EXPRS = { calm: '무표정', smile: '웃음', sad: '슬픔', wow: '놀람', angry: '화남' };
 const EXPR_EN = { smile: 'smiling', calm: 'with a neutral expression', sad: 'looking sad', wow: 'looking surprised', angry: 'looking angry' };
 const EXPR_KO = { smile: '웃는 얼굴', calm: '무표정', sad: '슬픈 얼굴', wow: '놀란 얼굴', angry: '화난 얼굴' };
 const norm = v => { const l = Math.hypot(v.x, v.y, v.z) || 1; return { x: v.x / l, y: v.y / l, z: v.z / l }; };
@@ -413,7 +430,7 @@ const RIGS = [
 ];
 const RIG_GROUPS = [['손 · 바닥', ['hand', 'shoulder', 'hihat', 'baby', 'legs', 'slider']], ['이동', ['steadi', 'dolly', 'dollyc', 'ped', 'carc']],
   ['지미집 · 크레인', ['jib3', 'jib6', 'jib9', 'jib12', 'tc15', 'tc30', 'tc50']], ['공중', ['drone', 'cable']]];
-const AUTO_RIGS = ['legs', 'baby', 'hihat', 'dolly', 'dollyc', 'jib3', 'jib6', 'tc15', 'jib9', 'tc30', 'jib12', 'tc50', 'drone'];
+const AUTO_RIGS = ['legs', 'baby', 'hihat', 'dolly', 'dollyc', 'hand', 'jib3', 'jib6', 'tc15', 'jib9', 'tc30', 'jib12', 'tc50', 'drone'];
 const ARM_MAX = { jib: 55 * DEG, tele: 50 * DEG }, HEAD_DROP = 0.35; // max arm angle; an underslung remote head hangs the lens below the arm tip
 const RIG = id => RIGS.find(r => r.id === id);
 // a crane set up by hand: the base stays on the floor, the arm swings (heading, °), booms (angle, °) and, on a telescopic crane, runs in and out (m).
@@ -424,17 +441,17 @@ const isCrane = r => r && (r.kind === 'jib' || r.kind === 'tele');
 /* ---------- set: room, flats, furniture ---------- */
 const PY = 3.3058; // 1평 in m²
 const FINISH = {
-  white: { name: '흰 벽', rho: 0.8, rgb: [0.82, 0.81, 0.78] }, beige: { name: '베이지', rho: 0.6, rgb: [0.66, 0.58, 0.47] },
-  gray: { name: '회색', rho: 0.35, rgb: [0.35, 0.35, 0.36] }, dark: { name: '어두운 벽', rho: 0.08, rgb: [0.08, 0.08, 0.09] },
+  white: { name: '흰색', rho: 0.8, rgb: [0.82, 0.81, 0.78] }, beige: { name: '베이지', rho: 0.6, rgb: [0.66, 0.58, 0.47] },
+  gray: { name: '회색', rho: 0.35, rgb: [0.35, 0.35, 0.36] }, dark: { name: '짙은 회색', rho: 0.08, rgb: [0.08, 0.08, 0.09] },
 };
 // pieces with a scanned model and a rendered catalogue picture (props/<type>.glb, props/thumbs/<type>.webp)
-const PH_PROPS = ['barrel',  'crate',  'schoolchair',  'schooldesk',  'projscreen',  'ladder',  'handtruck',  'acunit',  'campfire',  'shelfrack',  'dining',  'ottoman',  'rocking',  'lounge',  'modernarm',  'sofa2',  'sofa3',  'sidetable',  'coffeeround',  'cabinet',  'vcabinet',  'woodshelves',  'grandclock',  'daybed',  'ironbed',  'screenpanel',  'roundtable',  'barchair',  'diningchair',  'metalstool',  'monobloc',  'coffeecart',  'chalkboard',  'metaldesk',  'drawers',  'barber',  'trashcan',  'wetfloor',  'paintedbench',  'outdoorset',  'concbarrier',  'coveredcar',  'planter',  'bigplant',  'generator',  'floodlight',  'tyre',  'toolchest',  'storagecart',  'propane',  'cardboard',  'plasticcrate'];
+const PH_PROPS = ['car', 'barrel',  'crate',  'schoolchair',  'schooldesk',  'projscreen',  'ladder',  'handtruck',  'acunit',  'campfire',  'shelfrack',  'dining',  'ottoman',  'rocking',  'lounge',  'modernarm',  'sofa2',  'sofa3',  'sidetable',  'coffeeround',  'cabinet',  'vcabinet',  'woodshelves',  'grandclock',  'daybed',  'ironbed',  'screenpanel',  'roundtable',  'barchair',  'diningchair',  'metalstool',  'monobloc',  'coffeecart',  'chalkboard',  'metaldesk',  'drawers',  'barber',  'trashcan',  'wetfloor',  'paintedbench',  'outdoorset',  'concbarrier',  'coveredcar',  'planter',  'bigplant',  'generator',  'floodlight',  'tyre',  'toolchest',  'storagecart',  'propane',  'cardboard',  'plasticcrate'];
 const PROPS = {
   sofa: { name: '소파', w: 2.0, d: 0.9, h: 0.85, rgb: [0.34, 0.29, 0.27] }, table: { name: '테이블', w: 1.2, d: 0.8, h: 0.75, rgb: [0.42, 0.3, 0.2] },
   cafe: { name: '카페 테이블', w: 0.7, d: 0.7, h: 0.74, rgb: [0.48, 0.36, 0.25] }, chair: { name: '의자', w: 0.45, d: 0.5, h: 0.9, rgb: [0.3, 0.24, 0.19] },
   desk: { name: '책상', w: 1.4, d: 0.7, h: 0.75, rgb: [0.55, 0.5, 0.45] }, bed: { name: '침대', w: 1.6, d: 2.05, h: 0.55, rgb: [0.75, 0.73, 0.7] },
   shelf: { name: '책장', w: 0.9, d: 0.35, h: 2.0, rgb: [0.38, 0.28, 0.19] }, flat: { name: '가벽 (4×8ft)', w: 1.22, d: 0.08, h: 2.44, wall: true },
-  flatdoor: { name: '문 가벽', w: 1.22, d: 0.08, h: 2.44, wall: true }, flatwin: { name: '창 가벽', w: 1.22, d: 0.08, h: 2.44, wall: true },
+  flatdoor: { name: '방문', w: 1.22, d: 0.08, h: 2.44, wall: true }, flatwin: { name: '창문', w: 1.22, d: 0.08, h: 2.44, wall: true },
   armchair: { name: '1인 소파', w: 0.85, d: 0.85, h: 0.85, rgb: [0.3, 0.33, 0.36] }, counter: { name: '바 카운터', w: 2.4, d: 0.6, h: 1.05, rgb: [0.3, 0.22, 0.15] },
   stool: { name: '바 스툴', w: 0.4, d: 0.4, h: 0.75, rgb: [0.12, 0.12, 0.13] }, kitchen: { name: '주방 싱크대', w: 2.4, d: 0.6, h: 0.9, rgb: [0.78, 0.77, 0.74] },
   fridge: { name: '냉장고', w: 0.7, d: 0.7, h: 1.8, rgb: [0.7, 0.71, 0.72] }, tv: { name: 'TV + 거실장', w: 1.6, d: 0.45, h: 1.2, rgb: [0.42, 0.32, 0.22] },
@@ -485,7 +502,7 @@ const PROPS = {
   synth: { name: '키보드 (신디)', w: 1.2, d: 0.45, h: 0.95, rgb: [0.08, 0.08, 0.09] },
   // for the set presets
   cooler: { name: '음료 냉장고', w: 1.2, d: 0.7, h: 2.0, rgb: [0.85, 0.86, 0.87] }, schoolchair: { name: '학교 의자', w: 0.566, d: 0.675, h: 1.006, rgb: [0.68, 0.52, 0.34] },
-  cubicle: { name: '사무실 파티션', w: 1.6, d: 0.06, h: 1.3, rgb: [0.45, 0.5, 0.56] }, watercooler: { name: '정수기', w: 0.35, d: 0.38, h: 1.25, rgb: [0.92, 0.92, 0.93] },
+  cubicle: { name: '사무실 파티션', w: 1.6, d: 0.06, h: 1.3, rgb: [0.45, 0.5, 0.56] }, watercooler: { name: '생수 냉온수기', w: 0.35, d: 0.38, h: 1.25, rgb: [0.92, 0.92, 0.93] },
   printer: { name: '복합기', w: 0.6, d: 0.65, h: 1.15, rgb: [0.88, 0.88, 0.87] }, showerbooth: { name: '샤워 부스', w: 0.9, d: 0.9, h: 2.0, rgb: [0.8, 0.82, 0.84] },
   hospitalbed: { name: '병원 침대', w: 1.0, d: 2.15, h: 0.95, rgb: [0.9, 0.91, 0.92] }, ivstand: { name: '링거대', w: 0.5, d: 0.5, h: 1.9, rgb: [0.7, 0.71, 0.72] },
   fountain: { name: '분수대', w: 2.4, d: 2.4, h: 1.3, rgb: [0.72, 0.7, 0.66] }, campchair: { name: '캠핑 의자', w: 0.55, d: 0.55, h: 0.85, rgb: [0.18, 0.32, 0.28] },
@@ -553,15 +570,97 @@ const PROPS = {
   propane: { name: '가스통', w: 0.337, d: 0.337, h: 0.554, rgb: [0.275, 0.083, 0.086] },
   cardboard: { name: '종이 상자', w: 0.387, d: 0.516, h: 0.342, rgb: [0.399, 0.313, 0.184] },
   plasticcrate: { name: '플라스틱 상자', w: 0.298, d: 0.408, h: 0.264, rgb: [0.117, 0.042, 0.045] },
-  // drawn with 짓기 (build mode), not from the catalogue: sx · sd · sh hold their size in metres
+  // doors and windows: in a wall they cut their own hole through it (OPENINGS); standing by themselves they are a flat that holds them
+  door2: { name: '양문', w: 1.22, d: 0.08, h: 2.44, wall: true }, doorslide: { name: '미닫이문', w: 1.22, d: 0.08, h: 2.44, wall: true }, doorglass: { name: '유리문', w: 1.22, d: 0.08, h: 2.44, wall: true },
+  doorsteel: { name: '철문', w: 1.22, d: 0.08, h: 2.44, wall: true }, shutter: { name: '셔터', w: 1.22, d: 0.08, h: 2.44, wall: true }, lift: { name: '엘리베이터 문', w: 1.22, d: 0.08, h: 2.44, wall: true },
+  bars: { name: '철창', w: 1.22, d: 0.08, h: 2.44, wall: true }, opening: { name: '뚫린 문', w: 1.22, d: 0.08, h: 2.44, wall: true }, arch: { name: '아치', w: 1.22, d: 0.08, h: 2.44, wall: true },
+  winbig: { name: '통창', w: 1.22, d: 0.08, h: 2.44, wall: true }, wingrid: { name: '격자창', w: 1.22, d: 0.08, h: 2.44, wall: true }, windouble: { name: '이중창', w: 1.22, d: 0.08, h: 2.44, wall: true },
+  winblind: { name: '블라인드 창', w: 1.22, d: 0.08, h: 2.44, wall: true }, winhanok: { name: '한옥 창호', w: 1.22, d: 0.08, h: 2.44, wall: true }, winround: { name: '둥근 창', w: 1.22, d: 0.08, h: 2.44, wall: true },
+  // shapes drawn to size in 짓기, not from the catalogue: sx · sd · sh hold their size in metres
   wall: { name: '벽', w: 1, d: 0.12, h: 2.6, wall: true, free: true }, floor: { name: '바닥', w: 1, d: 1, h: 0.03, flat: true, free: true, rgb: [0.5, 0.36, 0.22] },
-  block: { name: '블록', w: 1, d: 1, h: 0.4, free: true, rgb: [0.8, 0.79, 0.76] },
+  block: { name: '블록', w: 1, d: 1, h: 0.4, free: true, rgb: [0.8, 0.79, 0.76] }, cyl: { name: '원기둥', w: 0.6, d: 0.6, h: 2.6, free: true, rgb: [0.8, 0.79, 0.76] },
+  steps: { name: '계단', w: 1.2, d: 1.5, h: 0.9, free: true, rgb: [0.52, 0.52, 0.5] }, ramp: { name: '경사로', w: 1.2, d: 2.4, h: 0.4, free: true, rgb: [0.52, 0.52, 0.5] },
+  ceil: { name: '천장', w: 3, d: 3, h: 0.1, free: true, rgb: [0.8, 0.79, 0.76] }, roof: { name: '지붕', w: 4, d: 4, h: 1.4, free: true, rgb: [0.3, 0.16, 0.12] },
+  cyc: { name: '호리존', w: 5, d: 4, h: 3.2, free: true, rgb: [0.82, 0.81, 0.78] }, rail: { name: '난간', w: 2, d: 0.08, h: 1.05, free: true, rgb: [0.3, 0.3, 0.32] },
 };
+// what goes into a wall, by the hole it needs (metres): w × h, and for a window sill = how far above the floor. k: how it is made (openFaces) · see: the light its area
+// lets through against clear glass · open: how far it can be opened or turned (percent it starts at)
+const OPENINGS = {
+  flatdoor: { k: 'door', w: 0.9, h: 2.05, open: 0 }, door2: { k: 'door', n: 2, w: 1.6, h: 2.1, open: 0 }, doorslide: { k: 'slide', w: 1.1, h: 2.1, open: 0 }, doorglass: { k: 'glass', w: 1.0, h: 2.2, see: 0.95, open: 0 },
+  doorsteel: { k: 'steel', w: 0.95, h: 2.1, open: 0 }, shutter: { k: 'shutter', w: 2.6, h: 2.3, open: 0 }, lift: { k: 'lift', w: 1.0, h: 2.1, open: 0 }, bars: { k: 'bars', w: 1.0, h: 2.1, see: 0.8 },
+  opening: { k: 'hole', w: 1.0, h: 2.1, see: 1 }, arch: { k: 'arch', w: 1.2, h: 2.2, see: 0.9 },
+  flatwin: { k: 'win', w: 1.0, h: 1.05, sill: 0.9, see: 1 }, winbig: { k: 'big', w: 2.4, h: 2.1, sill: 0.1, see: 1 }, wingrid: { k: 'grid', w: 1.3, h: 1.5, sill: 0.8, see: 0.9 }, windouble: { k: 'sash', w: 1.8, h: 1.2, sill: 0.9, see: 0.85 },
+  winblind: { k: 'blind', w: 1.2, h: 1.2, sill: 0.9, see: 0.5, open: 60 }, winhanok: { k: 'hanok', w: 1.2, h: 1.4, sill: 0.4, see: 0.4 }, winround: { k: 'round', w: 0.8, h: 0.8, sill: 1.1, see: 0.75 },
+};
+// what small things may stand on is anything with a top; people, and furniture with legs, only on these. top: small enough to stand on a table, a shelf or each other
+for (const k of ['block', 'cyl', 'steps', 'ramp', 'riser', 'stairs', 'pallet', 'apple']) PROPS[k].plat = 1;
+for (const k of ['crate', 'barrel', 'cardboard', 'plasticcrate', 'propane', 'toolchest', 'apple', 'tyre', 'amp', 'generator', 'pallet', 'cone', 'wetfloor']) PROPS[k].top = 1;
+// back: it stands with its back to a wall, so a new one turns that way when it comes near one
+for (const k of ['sofa', 'sofa2', 'sofa3', 'daybed', 'bed', 'ironbed', 'hospitalbed', 'examtable', 'bunkbed', 'crib', 'nightstand', 'wardrobe', 'dresser', 'tv', 'shelf', 'piano', 'vanity', 'fireplace', 'aquarium', 'cabinet', 'vcabinet', 'woodshelves', 'grandclock', 'mirror',
+  'kitchen', 'fridge', 'stove', 'coffeebar', 'whiteboard', 'locker', 'filing', 'drawers', 'printer', 'watercooler', 'serverrack', 'projscreen', 'storeshelf', 'cooler', 'vending', 'atm', 'hanger', 'toilet', 'sink', 'bathtub', 'showerbooth', 'shelfrack', 'acunit', 'backdrop', 'curtain']) PROPS[k].back = 1;
+// a seat may go under a table
+const SEATS = new Set(['chair', 'stool', 'officechair', 'schoolchair', 'barchair', 'diningchair', 'metalstool', 'monobloc', 'director', 'campchair', 'wheelchair', 'ottoman', 'armchair', 'modernarm', 'bench', 'paintedbench']);
+const TABLES = new Set(['table', 'cafe', 'desk', 'dining', 'meeting', 'roundtable', 'schooldesk', 'metaldesk', 'coffee', 'coffeeround', 'sidetable', 'vanity', 'counter', 'coffeebar', 'piano', 'podium', 'register', 'djbooth', 'synth', 'parasol', 'picnic', 'coffeecart']);
+// where people sit on a piece (m): [height of the seat under their weight, how far in front of its middle, how many side by side, how far apart],
+// or places of its own: at = [across, along, turned by°]. car: the first is the driver's
+const SITS = { chair: [0.46], stool: [0.75], officechair: [0.51], schoolchair: [0.5, 0.03], barchair: [0.69, 0.05], diningchair: [0.45, 0.08], metalstool: [0.87], monobloc: [0.44, 0.02], director: [0.49], campchair: [0.36, 0.02], wheelchair: [0.47, 0.04], ottoman: [0.57, 0.11], armchair: [0.5, 0.1], modernarm: [0.49, 0.18],
+  sofa: [0.49, 0.13, 3, 0.56], sofa2: [0.37, 0.1, 2, 0.66], sofa3: [0.51, 0.16, 3, 0.52], sofa4: [0.35, 0.03, 2, 0.66], greenchair: [0.44, 0.02], rocking: [0.42, 0.1], lounge: [0.4, 0.28], beanbag: [0.4, 0.12], chchair: [0.65, 0.06], chstool: [0.62, 0.06], chsofa: [0.47, 0.17, 3, 0.66], daybed: { h: 0.47, at: [[0.05, 0.12, 0], [0.65, 0.12, 0]] },
+  foldstool: [0.44], plasticstool: [0.43], shopstool: [0.45], barber: [0.75, -0.1], bench: [0.46, 0.02, 3, 0.5], paintedbench: [0.64, 0.05, 2, 0.54], pew: [0.43, 0.04, 3, 0.5], pyeongsang: [0.41, 0.38, 3, 0.6], log: [0.4, 0.02, 3, 0.6], crate: [0.28], milcrate: [0.45, 0, 2, 0.5], toilet: [0.42, 0.08],
+  subwayseat: [0.45, 0, 7, 0.45], busseat: [0.47, 0.03, 2, 0.44], planeseat: [0.46, 0.08, 3, 0.5], busstop: { h: 0.45, at: [[0.325, -0.18, 0], [0.9, -0.18, 0], [-0.25, -0.18, 0]] }, swing: { h: 0.46, at: [[-0.6, 0.04, 0], [0.6, 0.04, 0]] },
+  booth: { h: 0.45, at: [[0.32, -0.45, 0], [-0.32, -0.45, 0], [0.32, 0.45, 180], [-0.32, 0.45, 180]] }, picnic: { h: 0.46, at: [[0.42, -0.6, 0], [-0.42, -0.6, 0], [0.42, 0.6, 180], [-0.42, 0.6, 180]] },
+  bed: { h: 0.52, at: [[0.5, 0.1, 90], [-0.5, 0.1, -90], [0, 0.73, 0]] }, gothbed: { h: 0.42, at: [[0.435, 0.1, 90], [-0.435, 0.1, -90]] }, examtable: { h: 0.58, at: [[-0.01, 0.1, 90], [0.01, 0.1, -90]] },
+  car: { car: 1, at: [[-0.37, 0.02, 0], [0.37, 0.02, 0], [0.36, -0.8, 0], [-0.36, -0.8, 0]] } };
 // surfaces for drawn floors and blocks; tex = the scanned texture (env/) used in the 3D view
-const BMATS = { oak: { name: '원목', rgb: [0.5, 0.36, 0.22], tex: 'floor_oak' }, tile: { name: '타일', rgb: [0.84, 0.84, 0.82] }, concrete: { name: '콘크리트', rgb: [0.52, 0.52, 0.5], tex: 'ground_paving' },
+const BMATS = { oak: { name: '원목', rgb: [0.5, 0.36, 0.22], tex: 'floor_oak', rho: 0.3 }, tile: { name: '타일', rgb: [0.84, 0.84, 0.82], tex: 'floor_tile' }, concrete: { name: '콘크리트', rgb: [0.52, 0.52, 0.5], tex: 'floor_concrete' },
   asphalt: { name: '아스팔트', rgb: [0.2, 0.2, 0.21], tex: 'ground_asphalt' }, grass: { name: '잔디', rgb: [0.2, 0.32, 0.12], tex: 'ground_grass' }, sand: { name: '모래', rgb: [0.66, 0.58, 0.42], tex: 'ground_sand' },
-  carpet: { name: '카펫', rgb: [0.34, 0.3, 0.3] }, white: { name: '흰색', rgb: [0.82, 0.81, 0.78] }, dark: { name: '검정', rgb: [0.06, 0.06, 0.07] } };
-const bmatOf = o => BMATS[o.mat] || BMATS[o.type === 'block' ? 'white' : 'oak'];
+  carpet: { name: '카펫', rgb: [0.34, 0.3, 0.3], m: 0.8, pic: 'carpetp', ro: 0.98, bump: 1 }, white: { name: '흰색', rgb: [0.82, 0.81, 0.78] }, dark: { name: '검정', rgb: [0.06, 0.06, 0.07] } };
+// paints and coverings beside the first ones (FINISH for walls, BMATS for floors): rho = how much light they give back, worked out from the colour when left out
+const SURFS = {
+  sage: { name: '세이지', en: 'sage green', g: '페인트', rgb: [0.3, 0.38, 0.27] }, navy: { name: '네이비', en: 'navy blue', g: '페인트', rgb: [0.035, 0.055, 0.12] }, terra: { name: '테라코타', en: 'terracotta', g: '페인트', rgb: [0.5, 0.2, 0.11] }, mustard: { name: '머스터드', en: 'mustard yellow', g: '페인트', rgb: [0.6, 0.38, 0.06] },
+  pinkp: { name: '연핑크', en: 'pale pink', g: '페인트', rgb: [0.72, 0.42, 0.4] }, skyp: { name: '하늘색', en: 'light blue', g: '페인트', rgb: [0.32, 0.5, 0.64] }, wine: { name: '와인', en: 'wine red', g: '페인트', rgb: [0.16, 0.02, 0.035] }, black: { name: '무광 검정', en: 'matte black', g: '페인트', rgb: [0.018, 0.018, 0.02] },
+  grey18: { name: '18% 그레이', en: 'mid-grey', g: '페인트', rgb: [0.18, 0.18, 0.18] }, chromag: { name: '크로마 그린', en: 'chroma green', g: '페인트', rgb: [0.045, 0.42, 0.075] }, chromab: { name: '크로마 블루', en: 'chroma blue', g: '페인트', rgb: [0.02, 0.09, 0.5] },
+  silk: { name: '실크 벽지', en: 'off-white silk wallpaper', g: '벽지', m: 1.06, rgb: [0.758, 0.725, 0.665], ro: 0.72, bump: 1 }, hanji: { name: '한지', en: 'Korean hanji paper', g: '벽지', m: 1, rgb: [0.801, 0.723, 0.557], ro: 0.95, bump: 1 }, wpstripe: { name: '줄무늬 벽지', en: 'blue-grey and cream striped wallpaper', g: '벽지', m: 0.96, rgb: [0.481, 0.493, 0.449], ro: 0.85, bump: 1 },
+  damask: { name: '다마스크 벽지', en: 'wine red damask wallpaper', g: '벽지', m: 0.53, rgb: [0.173, 0.022, 0.021], ro: 0.6, bump: 1 }, wpflower: { name: '꽃무늬 벽지', en: 'retro floral wallpaper', g: '벽지', m: 0.8, rgb: [0.711, 0.588, 0.464], ro: 0.85, bump: 1 }, wpleaf: { name: '잎무늬 벽지', en: 'dark green tropical leaf wallpaper', g: '벽지', m: 1.06, rgb: [0.026, 0.093, 0.048], ro: 0.85, bump: 1 },
+  wpgeo: { name: '복고 무늬 벽지', en: '1970s orange geometric wallpaper', g: '벽지', m: 0.53, rgb: [0.549, 0.255, 0.105], ro: 0.8, bump: 1 }, wpcloud: { name: '구름무늬 벽지', en: 'sky blue cloud wallpaper', g: '벽지', m: 1.06, rgb: [0.475, 0.633, 0.759], ro: 0.85, bump: 1 }, wpold: { name: '얼룩진 벽지', en: 'stained old wallpaper', g: '벽지', m: 2.5, rgb: [0.213, 0.17, 0.13], ro: 0.92, bump: 0.7 },
+  brickred: { name: '붉은 벽돌', en: 'red brick', g: '벽돌 · 타일', m: 1.4, rgb: [0.277, 0.138, 0.086], ro: 0.92, bump: 0.9 }, brickold: { name: '고벽돌', en: 'reclaimed old brick', g: '벽돌 · 타일', m: 1, rgb: [0.161, 0.089, 0.059], ro: 0.92, bump: 0.9 }, brickwhite: { name: '흰 벽돌', en: 'white painted brick', g: '벽돌 · 타일', m: 1.6, rgb: [0.66, 0.65, 0.62], ro: 0.7, bump: 0.5 },
+  brickyellow: { name: '노란 벽돌', en: 'buff yellow brick', g: '벽돌 · 타일', m: 1.8, rgb: [0.402, 0.277, 0.173], ro: 0.94, bump: 0.8 }, brickworn: { name: '낡은 벽돌', en: 'crumbling old brick', g: '벽돌 · 타일', m: 1.5, rgb: [0.243, 0.131, 0.066], ro: 0.95, bump: 0.9 }, brickblack: { name: '검은 벽돌', en: 'black brick with pale mortar', g: '벽돌 · 타일', m: 0.9, rgb: [0.125, 0.086, 0.053], ro: 0.8, bump: 0.8 },
+  block: { name: '시멘트 블록', en: 'cinder block', g: '벽돌 · 타일', m: 1.8, rgb: [0.299, 0.295, 0.281], ro: 0.95, bump: 0.8 }, subway: { name: '지하철 타일', en: 'white subway tile', g: '벽돌 · 타일', m: 0.6, rgb: [0.759, 0.759, 0.72], ro: 0.08, bump: 1, gl: 1 }, tilesq: { name: '흰 타일', en: 'small white square tile', g: '벽돌 · 타일', m: 0.8, rgb: [0.736, 0.753, 0.742], ro: 0.1, bump: 1, gl: 1 },
+  tilegreen: { name: '초록 타일', en: 'glossy green tile', g: '벽돌 · 타일', m: 0.96, rgb: [0.018, 0.069, 0.041], ro: 0.07, bump: 1, gl: 1 }, mosaic: { name: '모자이크 타일', en: 'blue mosaic tile', g: '벽돌 · 타일', m: 0.6, rgb: [0.291, 0.464, 0.541], ro: 0.09, bump: 1, gl: 1 },
+  ply: { name: '합판', en: 'plywood', g: '나무', m: 0.9, rgb: [0.261, 0.154, 0.073], ro: 0.75, bump: 0.6 }, woodmix: { name: '조각 목재', en: 'reclaimed wood plank', g: '나무', m: 1.87, rgb: [0.388, 0.226, 0.098], ro: 0.8, bump: 0.8 }, walnut: { name: '월넛', en: 'walnut wood panel', g: '나무', m: 1.7, rgb: [0.157, 0.085, 0.04], ro: 0.5, bump: 0.7 },
+  louver: { name: '나무 루버', en: 'vertical wood slat', g: '나무', m: 2, rgb: [0.304, 0.169, 0.083], ro: 0.55, bump: 0.9 }, boardwhite: { name: '흰 판자', en: 'white wood panel', g: '나무', m: 1.8, rgb: [0.7, 0.69, 0.66], ro: 0.6, bump: 0.9 }, boardold: { name: '낡은 판자', en: 'weathered wood plank', g: '나무', m: 2, rgb: [0.123, 0.092, 0.064], ro: 0.9, bump: 0.9 },
+  siding: { name: '비늘판', en: 'dark clapboard', g: '나무', m: 2, rgb: [0.134, 0.124, 0.098], ro: 0.85, bump: 0.9 }, boardblue: { name: '벗겨진 파란 판자', en: 'peeling blue painted plank', g: '나무', m: 1, rgb: [0.104, 0.147, 0.153], ro: 0.75, bump: 0.9 }, boardblack: { name: '탄화목', en: 'charred black wood', g: '나무', m: 1.82, rgb: [0.012, 0.012, 0.012], ro: 0.7, bump: 0.9 },
+  bamboo: { name: '대나무', en: 'bamboo', g: '나무', m: 2, rgb: [0.242, 0.153, 0.091], ro: 0.6, bump: 0.9 },
+  tieconc: { name: '노출 콘크리트', en: 'exposed concrete', g: '콘크리트 · 돌', m: 1.8, rgb: [0.328, 0.321, 0.305], ro: 0.75, bump: 1 }, slabconc: { name: '거푸집 콘크리트', en: 'board-formed concrete', g: '콘크리트 · 돌', m: 2.3, rgb: [0.365, 0.353, 0.34], ro: 0.85, bump: 0.8 }, cement: { name: '시멘트 미장', en: 'bare cement', g: '콘크리트 · 돌', m: 2.5, rgb: [0.3, 0.295, 0.285], ro: 0.85, bump: 0.7 },
+  plaster: { name: '회벽', en: 'grey plaster', g: '콘크리트 · 돌', m: 3.2, rgb: [0.52, 0.51, 0.49], ro: 0.92, bump: 0.8 }, stucco: { name: '스타코', en: 'white stucco', g: '콘크리트 · 돌', m: 2, rgb: [0.68, 0.651, 0.629], ro: 0.95, bump: 0.9 }, clay: { name: '황토벽', en: 'earthen clay', g: '콘크리트 · 돌', m: 1.7, rgb: [0.44, 0.255, 0.125], ro: 0.97, bump: 0.9 },
+  peel: { name: '벗겨진 페인트', en: 'peeling pink paint', g: '콘크리트 · 돌', m: 1.8, rgb: [0.305, 0.15, 0.109], ro: 0.8, bump: 0.9 }, plasterold: { name: '낡은 회벽', en: 'crumbling white plaster', g: '콘크리트 · 돌', m: 2, rgb: [0.497, 0.492, 0.456], ro: 0.95, bump: 0.9 }, travertine: { name: '트래버틴', en: 'travertine stone', g: '콘크리트 · 돌', m: 1.5, rgb: [0.443, 0.338, 0.194], ro: 0.45, bump: 0.6 },
+  marble: { name: '흰 대리석', en: 'white marble', g: '콘크리트 · 돌', m: 2.4, rgb: [0.783, 0.775, 0.76], ro: 0.12, bump: 1, gl: 1 }, marbleb: { name: '검은 대리석', en: 'black marble', g: '콘크리트 · 돌', m: 2.4, rgb: [0.014, 0.013, 0.013], ro: 0.1, bump: 1, gl: 1 }, stone: { name: '돌담', en: 'fieldstone', g: '콘크리트 · 돌', m: 2, rgb: [0.373, 0.297, 0.204], ro: 0.95, bump: 0.9 },
+  basalt: { name: '현무암', en: 'dark basalt stone', g: '콘크리트 · 돌', m: 1.8, rgb: [0.086, 0.073, 0.058], ro: 0.95, bump: 0.9 }, slate: { name: '쌓은 판석', en: 'stacked slate stone', g: '콘크리트 · 돌', m: 2, rgb: [0.119, 0.062, 0.031], ro: 0.92, bump: 0.9 }, castle: { name: '성벽', en: 'old castle stone', g: '콘크리트 · 돌', m: 2, rgb: [0.377, 0.244, 0.137], ro: 0.95, bump: 0.9 },
+  steel: { name: '스테인리스', en: 'brushed stainless steel', g: '금속', m: 1.2, rgb: [0.603, 0.603, 0.586], ro: 0.33, bump: 1, met: 1 }, brass: { name: '황동', en: 'brushed brass', g: '금속', m: 1.2, rgb: [0.747, 0.476, 0.14], ro: 0.3, bump: 1, met: 1 }, corr: { name: '골함석', en: 'corrugated iron', g: '금속', m: 2, rgb: [0.186, 0.207, 0.206], ro: 0.45, bump: 0.9, met: 0.6 },
+  container: { name: '컨테이너', en: 'blue shipping container', g: '금속', m: 1.94, rgb: [0.045, 0.12, 0.26], ro: 0.5, bump: 0.9 }, factory: { name: '녹슨 철골벽', en: 'rusty green corrugated metal', g: '금속', m: 3, rgb: [0.124, 0.185, 0.075], ro: 0.65, bump: 0.9 }, rust: { name: '녹슨 철판', en: 'rusted metal plate', g: '금속', m: 2, rgb: [0.106, 0.074, 0.056], ro: 0.75, bump: 0.7 },
+  shutter: { name: '철제 셔터', en: 'metal roller shutter', g: '금속', m: 2, rgb: [0.218, 0.231, 0.242], ro: 0.45, bump: 0.9, met: 0.4 }, plate: { name: '철판', en: 'dark steel plate', g: '금속', m: 2, rgb: [0.09, 0.067, 0.049], ro: 0.55, bump: 0.7, met: 0.4 },
+  floorlight: { name: '밝은 마루', en: 'pale oak floorboards', g: '바닥', m: 1.7, rgb: [0.364, 0.241, 0.14], ro: 0.5, bump: 0.6 }, floorpine: { name: '소나무 마루', en: 'orange pine floorboards', g: '바닥', m: 2, rgb: [0.253, 0.1, 0.029], ro: 0.4, bump: 0.6 }, herring: { name: '헤링본 마루', en: 'herringbone parquet', g: '바닥', m: 3.4, rgb: [0.295, 0.164, 0.075], ro: 0.42, bump: 0.6 },
+  floorold: { name: '낡은 마루', en: 'worn old floorboards', g: '바닥', m: 3, rgb: [0.106, 0.074, 0.054], ro: 0.85, bump: 0.8 }, vinyl: { name: '노란 장판', en: 'yellow Korean vinyl', g: '바닥', m: 2, rgb: [0.603, 0.386, 0.106], ro: 0.28, bump: 1 }, lino: { name: '무늬 장판', en: 'retro patterned linoleum', g: '바닥', m: 1.99, rgb: [0.439, 0.235, 0.086], ro: 0.35, bump: 0.6 },
+  checker: { name: '흑백 타일', en: 'black and white checkered tile', g: '바닥', m: 1.2, rgb: [0.356, 0.342, 0.303], ro: 0.22, bump: 1, gl: 1 }, terrazzo: { name: '테라조', en: 'terrazzo', g: '바닥', m: 1.8, rgb: [0.378, 0.347, 0.291], ro: 0.2, bump: 1 }, limestone: { name: '석재 타일', en: 'large limestone tile', g: '바닥', m: 4, rgb: [0.346, 0.282, 0.211], ro: 0.5, bump: 0.7 },
+  cotto: { name: '테라코타 타일', en: 'terracotta tile', g: '바닥', m: 2.08, rgb: [0.095, 0.025, 0.013], ro: 0.6, bump: 0.8 }, hex: { name: '육각 타일', en: 'hexagonal tile', g: '바닥', m: 1.6, rgb: [0.408, 0.333, 0.24], ro: 0.75, bump: 0.8 }, tileold: { name: '낡은 타일', en: 'grimy old tile', g: '바닥', m: 2, rgb: [0.089, 0.076, 0.055], ro: 0.6, bump: 0.9 },
+  rubber: { name: '고무 매트', en: 'black rubber mat', g: '바닥', m: 2, rgb: [0.019, 0.02, 0.024], ro: 0.85, bump: 0.7 }, epoxy: { name: '초록 에폭시', en: 'glossy green epoxy', g: '바닥', m: 2.5, rgb: [0.045, 0.2, 0.1], ro: 0.14, bump: 0.25, pic: 'cement' }, epoxyg: { name: '회색 에폭시', en: 'glossy grey epoxy', g: '바닥', m: 2.5, rgb: [0.3, 0.31, 0.32], ro: 0.14, bump: 0.25, pic: 'cement' },
+  carpetred: { name: '빨간 카펫', en: 'red carpet', g: '카펫', m: 0.8, rgb: [0.36, 0.018, 0.03], ro: 0.98, bump: 1, pic: 'carpetp' }, carpetbeige: { name: '베이지 카펫', en: 'beige carpet', g: '카펫', m: 0.8, rgb: [0.5, 0.42, 0.32], ro: 0.98, bump: 1, pic: 'carpetp' }, carpetnavy: { name: '남색 카펫', en: 'navy carpet', g: '카펫', m: 0.8, rgb: [0.03, 0.05, 0.12], ro: 0.98, bump: 1, pic: 'carpetp' },
+  carpetoff: { name: '사무실 카펫', en: 'dark office carpet', g: '카펫', m: 0.6, rgb: [0.04, 0.041, 0.045], ro: 0.98, bump: 0.8 },
+  wetroad: { name: '젖은 아스팔트', en: 'wet asphalt with puddles', g: '야외', m: 4, rgb: [0.033, 0.033, 0.033], ro: 0.4, bump: 0.8, gl: 1 }, paver: { name: '보도블록', en: 'interlocking paving blocks', g: '야외', m: 1.8, rgb: [0.142, 0.081, 0.046], ro: 0.9, bump: 0.8 }, cobble: { name: '돌길', en: 'cobblestones', g: '야외', m: 1.6, rgb: [0.302, 0.275, 0.231], ro: 0.9, bump: 0.9 },
+  brickpave: { name: '벽돌길', en: 'brick paving', g: '야외', m: 2, rgb: [0.11, 0.092, 0.075], ro: 0.92, bump: 0.9 }, flagstone: { name: '판석길', en: 'flagstone paving', g: '야외', m: 3.17, rgb: [0.101, 0.11, 0.084], ro: 0.85, bump: 0.8 }, gravel: { name: '자갈', en: 'gravel', g: '야외', m: 2, rgb: [0.339, 0.322, 0.278], ro: 0.97, bump: 0.9 },
+  yard: { name: '마사토', en: 'sandy bare ground', g: '야외', m: 2.07, rgb: [0.38, 0.228, 0.131], ro: 0.97, bump: 0.8 }, soil: { name: '흙', en: 'bare soil', g: '야외', m: 2, rgb: [0.099, 0.051, 0.022], ro: 0.97, bump: 0.9 }, snow: { name: '눈', en: 'snow', g: '야외', m: 2, rgb: [0.569, 0.568, 0.579], ro: 0.8, bump: 0.8 },
+  leaves: { name: '낙엽', en: 'fallen leaves', g: '야외', m: 3, rgb: [0.295, 0.179, 0.057], ro: 0.95, bump: 0.8 }, deck: { name: '나무 데크', en: 'wooden decking', g: '야외', m: 1.8, rgb: [0.145, 0.043, 0.017], ro: 0.7, bump: 0.8 },
+  drapered: { name: '붉은 커튼', en: 'red velvet drapes', g: '천', m: 1.2, rgb: [0.286, 0.003, 0.006], ro: 0.95, bump: 1 }, drapeblack: { name: '검은 천', en: 'black drapes', g: '천', m: 1.2, rgb: [0.01, 0.01, 0.011], ro: 0.98, bump: 1 }, drapewhite: { name: '흰 천', en: 'white drapes', g: '천', m: 1.2, rgb: [0.743, 0.725, 0.68], ro: 0.95, bump: 1 },
+  foam: { name: '흡음재', en: 'acoustic foam', g: '천', m: 0.6, rgb: [0.019, 0.019, 0.021], ro: 0.98, bump: 1 },
+  texboard: { name: '텍스', en: 'perforated ceiling board', g: '천장', m: 1.2, rgb: [0.784, 0.769, 0.725], ro: 0.95, bump: 1 }, tbar: { name: '시스템 천장', en: 'suspended grid ceiling', g: '천장', m: 1.2, rgb: [0.721, 0.712, 0.677], ro: 0.92, bump: 1 },
+};
+const SURF_PIC = { cement: [0.3, 0.295, 0.285], carpetp: [0.467, 0.467, 0.467] }; // the mean colour of a picture that several finishes tint
+const lumRgb = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+// a surface by its key: a wall reads the wall paints first, everything else the floor coverings; '#rrggbb' is a colour of one's own
+const surfOf = (key, wall) => { const S = wall ? FINISH[key] || BMATS[key] || SURFS[key] : BMATS[key] || FINISH[key] || SURFS[key]; if (S) return S;
+  if (typeof key === 'string' && /^#[0-9a-f]{6}$/i.test(key)) return { name: '직접 고른 색', rgb: hexLin(key), own: 1 }; return null; };
+const rhoOf = S => S.rho ?? clamp(lumRgb(S.rgb), 0.03, 0.9);
+const MAT0 = { floor: 'oak', steps: 'concrete', ramp: 'concrete', roof: 'terra', rail: 'black' }; // the surface a shape starts with (white otherwise)
+const bmatOf = o => surfOf(o.mat) || BMATS[MAT0[o.type]] || SURFS[MAT0[o.type]] || BMATS.white;
 // outdoors: a street backdrop — a ring of trees 11–16 m out and buildings from 26 m — so a long lens visibly pulls the background in.
 // Fixed layout (seeded), the same for every shot; hidden when a room is set up or the backdrop is switched off.
 const BD_TREE = 11, BD_BLDG = 26;
@@ -573,76 +672,85 @@ const backdropOn = () => !roomInfo() && bgOf() !== 'none';
 const inRoom = (p, rm) => rm && p.x > rm.x0 && p.x < rm.x1 && p.z > rm.z0 && p.z < rm.z1 && p.y < rm.h + 0.01;
 // every solid in the set as an upright box (yaw follows the subject convention: forward = (sin, cos))
 // size of a placed piece: catalogue size × its own scale (sx · sd · sh); windows and doors size their opening and the flat grows to fit
-const PARAM = { flatwin: 1, flatdoor: 1 };
-const freeWallOf = p => WALLED[p.type] && state.set.props.find(w => w.type === 'wall' && inWall(p, w));
-// window flats standing against a room wall (within 45 cm of it): each cuts its opening through that wall
-const WIN = { half: 0.5, y0: 0.9, y1: 1.95 };
-const figBoxes = s => subjKeys(s).map(k => { const sb = s[k], sk = skeleton(k, sb); return { id: 'fig' + k, kind: 'fig', cx: sb.x, cz: sb.z, cy: sk.top / 2, hx: sk.half[0], hy: sk.top / 2, hz: sk.half[1], yaw: sb.face }; });
+const figBoxes = s => subjKeys(s).map(k => { const sb = s[k], sk = skeleton(k, sb), y = footY(sb); return { id: 'fig' + k, kind: 'fig', cx: sb.x, cz: sb.z, cy: (sk.top + y) / 2, hx: sk.half[0], hy: (sk.top - y) / 2, hz: sk.half[1], yaw: sb.face }; });
 /* ---------- lighting ---------- */
-// output (lm) and beam angles are typical values for each class of fixture, not a specific model's photometric data
+// lm = the flux the app's beam model needs at the fixture's widest beam to give the brightness makers measure on the axis (ARRI, Aputure, Kino Flo, Nanlite, Dedolight,
+// ETC photometric tables, read Dec 2026; sizes without a table are scaled by power). It is not the lamp's own lumens: the picker shows lux at 3 m instead.
 const FIXTURES = [
-  { id: 'tung1k', name: '텅스텐 프레넬 1K', K: 3200, lm: 12000, beam: [15, 60], size: 0.15, w: 1000 },
-  { id: 'tung2k', name: '텅스텐 프레넬 2K', K: 3200, lm: 25000, beam: [15, 60], size: 0.2, w: 2000 },
-  { id: 'cob300', name: 'LED COB 300W급', K: 5600, lm: 22000, beam: [30, 60], size: 0.2, w: 350 },
-  { id: 'cob600', name: 'LED COB 600W급', K: 5600, lm: 45000, beam: [30, 60], size: 0.3, w: 720 },
-  { id: 'hmi18', name: 'HMI 1.8K', K: 5600, lm: 90000, beam: [18, 60], size: 0.3, w: 1800 },
-  { id: 'panel', name: 'LED 패널 4×1', K: [2800, 10000], lm: 9000, beam: [105, 105], size: 0.7, w: 450 , rgb: true },
-  { id: 'tube', name: 'LED 튜브 4ft (일반)', K: [2700, 10000], lm: 1600, beam: [160, 160], size: 1.2, w: 50 , rgb: true },
-  { id: 'tung650', name: '텅스텐 프레넬 650W', K: 3200, lm: 7800, beam: [15, 60], size: 0.12, w: 650 },
-  { id: 'tung5k', name: '텅스텐 프레넬 5K', K: 3200, lm: 65000, beam: [12, 55], size: 0.35, w: 5000 },
-  { id: 'cob120', name: 'LED COB 120W급', K: 5600, lm: 9000, beam: [30, 60], size: 0.15, w: 135 },
-  { id: 'cob1200', name: 'LED COB 1200W급', K: 5600, lm: 95000, beam: [30, 55], size: 0.4, w: 1400 },
-  { id: 'hmi4k', name: 'HMI 4K 파', K: 5600, lm: 200000, beam: [10, 50], size: 0.4, w: 4000 },
-  { id: 'skypanel', name: 'LED 소프트 패널 (S60급)', K: [2800, 10000], lm: 13000, beam: [110, 110], size: 0.75, w: 450 , rgb: true },
-  { id: 'kino', name: '형광 4뱅크 4ft (키노급)', K: [3200, 5600], lm: 10000, beam: [110, 110], size: 1.25, w: 220 },
-  { id: 'china', name: '차이나볼 (250W 상당)', K: 3200, lm: 3200, beam: [360, 360], size: 0.6, w: 250 },
-  { id: 'balloon', name: '벌룬 라이트 2K', K: [3200, 5600], lm: 40000, beam: [360, 360], size: 1.6, w: 2000 },
+  { id: 'tung1k', name: '텅스텐 프레넬 1K', K: 3200, lm: 15400, beam: [15, 60], size: 0.15, foc: 'fres', w: 1000 },
+  { id: 'tung2k', name: '텅스텐 프레넬 2K', K: 3200, lm: 37400, beam: [15, 60], size: 0.2, foc: 'fres', w: 2000 },
+  { id: 'cob300', name: 'LED COB 300W급', K: 5600, lm: 30000, beam: [30, 60], size: 0.2, w: 350 },
+  { id: 'cob600', name: 'LED COB 600W급', K: 5600, lm: 74000, beam: [30, 60], size: 0.3, w: 720 },
+  { id: 'hmi18', name: 'HMI 1.8K', K: 5600, lm: 119000, beam: [18, 60], size: 0.3, foc: 'par', w: 1800 },
+  { id: 'panel', name: 'LED 패널 4×1', K: [2800, 10000], lm: 21600, beam: [105, 105], size: 0.7, w: 250, rgb: true },
+  { id: 'tube', name: 'LED 튜브 4ft (일반)', K: [2700, 10000], lm: 4500, beam: [160, 160], size: 1.2, w: 50, rgb: true },
+  { id: 'tung650', name: '텅스텐 프레넬 650W', K: 3200, lm: 10100, beam: [15, 60], size: 0.12, foc: 'fres', w: 650 },
+  { id: 'tung5k', name: '텅스텐 프레넬 5K', K: 3200, lm: 95800, beam: [12, 55], size: 0.35, foc: 'fres', w: 5000 },
+  { id: 'cob120', name: 'LED COB 120W급', K: 5600, lm: 12000, beam: [30, 60], size: 0.15, w: 135 },
+  { id: 'cob1200', name: 'LED COB 1200W급', K: 5600, lm: 140000, beam: [30, 55], size: 0.4, w: 1400 },
+  { id: 'hmi4k', name: 'HMI 4K 파', K: 5600, lm: 214000, beam: [10, 50], size: 0.4, foc: 'par', w: 4000 },
+  { id: 'skypanel', name: 'LED 소프트 패널 (S60급)', K: [2800, 10000], lm: 49600, beam: [110, 110], size: 0.75, w: 450, rgb: true },
+  { id: 'kino', name: '형광 4뱅크 4ft (키노급)', K: [3200, 5600], lm: 11100, beam: [110, 110], size: 1.25, w: 220 },
+  { id: 'china', name: '차이나볼 (250W 상당)', K: 3200, lm: 4500, beam: [360, 360], size: 0.6, w: 250 },
+  { id: 'balloon', name: '벌룬 라이트 2K', K: [3200, 5600], lm: 54000, beam: [360, 360], size: 1.6, w: 2000 },
   { id: 'bulb', name: '실용등 전구 (60W 상당)', K: 2700, lm: 800, beam: [360, 360], size: 0.1, w: 9 },
   { id: 'bulb40', name: '실용등 전구 (40W 상당)', K: 2700, lm: 450, beam: [360, 360], size: 0.09, w: 5 },
   { id: 'bulb100', name: '실용등 전구 (100W 상당)', K: 2700, lm: 1600, beam: [360, 360], size: 0.12, w: 14 },
-  { id: 'tung300', name: '텅스텐 프레넬 300W', K: 3200, lm: 3600, beam: [15, 60], size: 0.1, w: 300 },
-  { id: 'dedo', name: '데도라이트 150W', K: 3200, lm: 1900, beam: [4, 56], size: 0.07, w: 150 },
-  { id: 'pavo2', name: '파보튜브 2ft (15X급)', K: [2700, 12000], lm: 850, beam: [160, 160], size: 0.6, w: 18 , rgb: true },
-  { id: 'pavo4', name: '파보튜브 4ft (30X급)', K: [2700, 12000], lm: 1700, beam: [160, 160], size: 1.2, w: 36 , rgb: true },
-  { id: 'pavo8', name: '파보튜브 8ft (60X급)', K: [2700, 12000], lm: 3400, beam: [160, 160], size: 2.4, w: 72 , rgb: true },
-  { id: 'leko', name: '엘립소이달 750W', K: 3200, lm: 11000, beam: [19, 50], size: 0.12, w: 750, gobo: true },
-  { id: 'leko575', name: '엘립소이달 575W', K: 3200, lm: 8000, beam: [19, 50], size: 0.1, w: 575, gobo: true },
-  { id: 'tung100', name: '텅스텐 프레넬 100W', K: 3200, lm: 1200, beam: [15, 60], size: 0.06, w: 100 },
-  { id: 'tung200', name: '텅스텐 프레넬 200W', K: 3200, lm: 2400, beam: [15, 60], size: 0.08, w: 200 },
-  { id: 'tung10k', name: '텅스텐 프레넬 10K', K: 3200, lm: 130000, beam: [12, 50], size: 0.45, w: 10000 },
-  { id: 'dedo100', name: '데도라이트 100W', K: 3200, lm: 1250, beam: [4, 56], size: 0.05, w: 100 },
-  { id: 'red800', name: '오픈페이스 800W (레드헤드)', K: 3200, lm: 12000, beam: [40, 80], size: 0.15, w: 800 },
-  { id: 'blonde2k', name: '오픈페이스 2K (블론드)', K: 3200, lm: 30000, beam: [40, 80], size: 0.25, w: 2000 },
-  { id: 'hmi200', name: 'HMI 200W', K: 5600, lm: 10000, beam: [15, 55], size: 0.12, w: 200 },
-  { id: 'hmi575', name: 'HMI 575W', K: 5600, lm: 29000, beam: [15, 55], size: 0.15, w: 575 },
-  { id: 'hmi800', name: 'HMI 800W', K: 5600, lm: 40000, beam: [15, 60], size: 0.18, w: 800 },
-  { id: 'hmi12', name: 'HMI 1.2K', K: 5600, lm: 60000, beam: [15, 60], size: 0.22, w: 1200 },
-  { id: 'hmi25', name: 'HMI 2.5K', K: 5600, lm: 125000, beam: [12, 55], size: 0.3, w: 2500 },
-  { id: 'hmi6k', name: 'HMI 6K', K: 5600, lm: 300000, beam: [10, 50], size: 0.45, w: 6000 },
-  { id: 'hmi12k', name: 'HMI 12K', K: 5600, lm: 600000, beam: [10, 50], size: 0.55, w: 12000 },
-  { id: 'hmi18k', name: 'HMI 18K', K: 5600, lm: 900000, beam: [10, 50], size: 0.6, w: 18000 },
-  { id: 'led5', name: 'RGB 포켓 LED 5W', K: [2700, 10000], lm: 250, beam: [120, 120], size: 0.05, w: 5, rgb: true },
-  { id: 'led10', name: 'RGB 포켓 LED 10W', K: [2700, 10000], lm: 600, beam: [120, 120], size: 0.08, w: 10, rgb: true },
+  { id: 'tung300', name: '텅스텐 프레넬 300W', K: 3200, lm: 4400, beam: [15, 60], size: 0.1, foc: 'fres', w: 300 },
+  { id: 'dedo', name: '데도라이트 150W', K: 3200, lm: 4000, beam: [4, 56], size: 0.07, foc: 'dedo', w: 150 },
+  { id: 'pavo2', name: '파보튜브 2ft (15X급)', K: [2700, 12000], lm: 2700, beam: [160, 160], size: 0.6, w: 35, rgb: true },
+  { id: 'pavo4', name: '파보튜브 4ft (30X급)', K: [2700, 12000], lm: 6000, beam: [160, 160], size: 1.2, w: 70, rgb: true },
+  { id: 'pavo8', name: '파보튜브 8ft (60X급)', K: [2700, 12000], lm: 11500, beam: [160, 160], size: 2.4, w: 106, rgb: true },
+  { id: 'leko', name: '엘립소이달 750W', K: 3200, lm: 40000, beam: [19, 50], size: 0.12, w: 750, gobo: true },
+  { id: 'leko575', name: '엘립소이달 575W', K: 3200, lm: 29000, beam: [19, 50], size: 0.1, w: 575, gobo: true },
+  { id: 'tung100', name: '텅스텐 프레넬 100W', K: 3200, lm: 1000, beam: [15, 60], size: 0.06, foc: 'fres', w: 100 },
+  { id: 'tung200', name: '텅스텐 프레넬 200W', K: 3200, lm: 2600, beam: [15, 60], size: 0.08, foc: 'fres', w: 200 },
+  { id: 'tung10k', name: '텅스텐 프레넬 10K', K: 3200, lm: 190000, beam: [12, 50], size: 0.45, foc: 'fres', w: 10000 },
+  { id: 'dedo100', name: '데도라이트 100W', K: 3200, lm: 2600, beam: [4, 56], size: 0.05, foc: 'dedo', w: 100 },
+  { id: 'red800', name: '오픈페이스 800W (레드헤드)', K: 3200, lm: 19100, beam: [40, 80], size: 0.15, w: 800 },
+  { id: 'blonde2k', name: '오픈페이스 2K (블론드)', K: 3200, lm: 40000, beam: [40, 80], size: 0.25, w: 2000 },
+  { id: 'hmi200', name: 'HMI 200W', K: 5600, lm: 10000, beam: [15, 55], size: 0.12, foc: 'fres', w: 200 },
+  { id: 'hmi575', name: 'HMI 575W', K: 5600, lm: 29200, beam: [15, 55], size: 0.15, foc: 'fres', w: 575 },
+  { id: 'hmi800', name: 'HMI 800W', K: 5600, lm: 46000, beam: [15, 60], size: 0.18, foc: 'par', w: 800 },
+  { id: 'hmi12', name: 'HMI 1.2K', K: 5600, lm: 56500, beam: [15, 60], size: 0.22, foc: 'fres', w: 1200 },
+  { id: 'hmi25', name: 'HMI 2.5K', K: 5600, lm: 137000, beam: [12, 55], size: 0.3, foc: 'fres', w: 2500 },
+  { id: 'hmi6k', name: 'HMI 6K', K: 5600, lm: 390000, beam: [10, 50], size: 0.45, foc: 'par', w: 6000 },
+  { id: 'hmi12k', name: 'HMI 12K', K: 5600, lm: 690000, beam: [10, 50], size: 0.55, foc: 'par', w: 12000 },
+  { id: 'hmi18k', name: 'HMI 18K', K: 5600, lm: 1036000, beam: [10, 50], size: 0.6, foc: 'par', w: 18000 },
+  { id: 'led5', name: 'RGB 포켓 LED 5W', K: [2700, 10000], lm: 420, beam: [120, 120], size: 0.05, w: 5, rgb: true },
+  { id: 'led10', name: 'RGB 포켓 LED 10W', K: [2700, 10000], lm: 850, beam: [120, 120], size: 0.08, w: 10, rgb: true },
   { id: 'led30', name: 'LED 30W 바이컬러', K: [2700, 6500], lm: 2200, beam: [30, 60], size: 0.1, w: 30 },
-  { id: 'cob60c', name: 'LED COB 컬러 60W급 (60c)', K: [2300, 10000], lm: 4000, beam: [55, 55], size: 0.12, w: 60, rgb: true },
-  { id: 'cob150c', name: 'LED COB 컬러 150W급 (150c)', K: [2300, 10000], lm: 10000, beam: [55, 55], size: 0.15, w: 150, rgb: true },
-  { id: 'cob300c', name: 'LED COB 컬러 300W급 (300c)', K: [2300, 10000], lm: 18000, beam: [55, 55], size: 0.2, w: 350, rgb: true },
-  { id: 'cob600c', name: 'LED COB 컬러 600W급 (600c)', K: [2300, 10000], lm: 38000, beam: [55, 55], size: 0.3, w: 720, rgb: true },
-  { id: 'cob60', name: 'LED COB 60W급', K: 5600, lm: 4500, beam: [30, 60], size: 0.12, w: 60 },
-  { id: 'cob200', name: 'LED COB 200W급', K: 5600, lm: 15000, beam: [30, 60], size: 0.18, w: 200 },
-  { id: 'panel1x1', name: 'LED 패널 1×1', K: [2800, 10000], lm: 3000, beam: [100, 100], size: 0.3, w: 50, rgb: true },
-  { id: 'panel2x1', name: 'LED 패널 2×1', K: [2800, 10000], lm: 6000, beam: [100, 100], size: 0.6, w: 100, rgb: true },
-  { id: 's30', name: 'LED 소프트 패널 (S30급)', K: [2800, 10000], lm: 6500, beam: [110, 110], size: 0.55, w: 220, rgb: true },
-  { id: 's120', name: 'LED 소프트 패널 (S120급)', K: [2800, 10000], lm: 26000, beam: [110, 110], size: 1.2, w: 800, rgb: true },
-  { id: 's360', name: 'LED 소프트 패널 (S360급)', K: [2800, 10000], lm: 52000, beam: [110, 110], size: 1.8, w: 1500, rgb: true },
+  { id: 'cob60c', name: 'LED COB 컬러 60W급 (60c)', K: [2300, 10000], lm: 4500, beam: [55, 55], size: 0.12, w: 60, rgb: true },
+  { id: 'cob150c', name: 'LED COB 컬러 150W급 (150c)', K: [2300, 10000], lm: 11600, beam: [55, 55], size: 0.15, w: 150, rgb: true },
+  { id: 'cob300c', name: 'LED COB 컬러 300W급 (300c)', K: [2300, 10000], lm: 20600, beam: [55, 55], size: 0.2, w: 350, rgb: true },
+  { id: 'cob600c', name: 'LED COB 컬러 600W급 (600c)', K: [2300, 10000], lm: 44000, beam: [55, 55], size: 0.3, w: 720, rgb: true },
+  { id: 'cob60', name: 'LED COB 60W급', K: 5600, lm: 6500, beam: [30, 60], size: 0.12, w: 60 },
+  { id: 'cob200', name: 'LED COB 200W급', K: 5600, lm: 20000, beam: [30, 60], size: 0.18, w: 200 },
+  { id: 'panel1x1', name: 'LED 패널 1×1', K: [2800, 10000], lm: 4500, beam: [100, 100], size: 0.3, w: 50, rgb: true },
+  { id: 'panel2x1', name: 'LED 패널 2×1', K: [2800, 10000], lm: 9000, beam: [100, 100], size: 0.6, w: 100, rgb: true },
+  { id: 's30', name: 'LED 소프트 패널 (S30급)', K: [2800, 10000], lm: 25300, beam: [110, 110], size: 0.55, w: 220, rgb: true },
+  { id: 's120', name: 'LED 소프트 패널 (S120급)', K: [2800, 10000], lm: 50300, beam: [110, 110], size: 1.2, w: 420, rgb: true },
+  { id: 's360', name: 'LED 소프트 패널 (S360급)', K: [2800, 10000], lm: 208300, beam: [110, 110], size: 1.8, w: 1500, rgb: true },
   { id: 'kino2', name: '형광 2뱅크 2ft (키노급)', K: [3200, 5600], lm: 2400, beam: [110, 110], size: 0.6, w: 60 },
-  { id: 'balloon4k', name: '벌룬 라이트 4K', K: [3200, 5600], lm: 80000, beam: [360, 360], size: 2.0, w: 4000 },
+  { id: 'balloon4k', name: '벌룬 라이트 4K', K: [3200, 5600], lm: 108000, beam: [360, 360], size: 2.0, w: 4000 },
   { id: 'bulb25', name: '실용등 전구 (25W 상당)', K: 2700, lm: 220, beam: [360, 360], size: 0.08, w: 3 },
   { id: 'bulb150', name: '실용등 전구 (150W 상당)', K: 2700, lm: 2600, beam: [360, 360], size: 0.13, w: 22 },
-  { id: 'china60', name: '차이나볼 (60W 상당)', K: 2700, lm: 800, beam: [360, 360], size: 0.45, w: 60 },
+  { id: 'china60', name: '차이나볼 (60W 상당)', K: 2700, lm: 560, beam: [360, 360], size: 0.45, w: 60 },
   { id: 'china150', name: '차이나볼 (150W 상당)', K: 3000, lm: 2000, beam: [360, 360], size: 0.5, w: 150 },
-  { id: 'china500', name: '차이나볼 (500W 상당)', K: 3200, lm: 6400, beam: [360, 360], size: 0.75, w: 500 },
+  { id: 'china500', name: '차이나볼 (500W 상당)', K: 3200, lm: 9500, beam: [360, 360], size: 0.75, w: 500 },
+  { id: 'street50', name: '가로등 LED 50W', K: [2200, 5000], lm: 6500, beam: [140, 140], size: 0.25, w: 50 },
+  { id: 'street150', name: '가로등 LED 150W', K: [2200, 5000], lm: 19500, beam: [140, 140], size: 0.4, w: 150 },
 ];
+// the output these fixtures had in projects made before schema 11 (see normalizeState): old scenes keep their brightness
+const LM_WAS = { tung1k: 12000, tung2k: 25000, cob300: 22000, cob600: 45000, hmi18: 90000, panel: 9000, tube: 1600, tung650: 7800, tung5k: 65000, cob120: 9000, cob1200: 95000, hmi4k: 200000, skypanel: 13000, kino: 10000, china: 3200, balloon: 40000, tung300: 3600, dedo: 1900, pavo2: 850, pavo4: 1700,
+  pavo8: 3400, leko: 11000, leko575: 8000, tung100: 1200, tung200: 2400, tung10k: 130000, dedo100: 1250, red800: 12000, blonde2k: 30000, hmi575: 29000, hmi800: 40000, hmi12: 60000, hmi25: 125000, hmi6k: 300000, hmi12k: 600000, hmi18k: 900000, led5: 250, led10: 600,
+  cob60c: 4000, cob150c: 10000, cob300c: 18000, cob600c: 38000, cob60: 4500, cob200: 15000, panel1x1: 3000, panel2x1: 6000, s30: 6500, s120: 26000, s360: 52000, balloon4k: 80000, china60: 800, china500: 6400 };
+// focusing a light tighter: the share of the flood output that still leaves it. A Fresnel's lamp moves back from the lens and most of its light misses it (about in
+// proportion to the beam, all of it from 50°); an HMI PAR's reflector keeps most; a dedolight's two lenses sit between. From the same tables.
+const FOCUS = { fres: b => Math.min(1, b / 50), par: (b, max) => Math.min(1, 0.6 + 0.4 * b / max), dedo: (b, max) => Math.min(1, 0.1 + 0.9 * b / max) };
+const focusEff = (foc, b, max) => FOCUS[foc] ? FOCUS[foc](b, max) : 1;
+// what the picker says about a light's strength: lux on the axis at 3 m (widest beam); bulbs and paper lanterns go by lumens, as on their box
+const fixLux = fx => fx.beam[0] >= 360 ? lmTxt(fx.lm) : (v => `3m ${(v >= 1000 ? Math.round(v / 100) * 100 : v >= 100 ? Math.round(v / 10) * 10 : Math.round(v)).toLocaleString('en-US')} lx`)(ENG.cdOfCone(fx.lm, fx.beam[1]) / 9);
 // colour: a gel (or an RGB fixture's colour mode) passes these fractions of red, green and blue, so a deep blue costs most of the light
 const GELS = { none: { name: '없음' }, red: { name: '빨강', t: [1, 0.04, 0.04] }, orange: { name: '주황', t: [1, 0.35, 0.05] }, yellow: { name: '노랑', t: [1, 0.85, 0.1] },
   green: { name: '초록', t: [0.1, 1, 0.15] }, cyan: { name: '청록', t: [0.05, 0.8, 1] }, blue: { name: '파랑', t: [0.08, 0.2, 1] }, purple: { name: '보라', t: [0.45, 0.08, 1] }, magenta: { name: '마젠타', t: [1, 0.08, 0.7] } };
@@ -659,7 +767,7 @@ const FAMILIES = [
   ['LED', '소형 LED', ['led5', 'led10', 'led30']], ['LED', 'LED COB 데이라이트', ['cob60', 'cob120', 'cob200', 'cob300', 'cob600', 'cob1200']], ['LED', 'LED COB 컬러 (CCT·HSI)', ['cob60c', 'cob150c', 'cob300c', 'cob600c']],
   ['소프트', 'LED 튜브', ['pavo2', 'pavo4', 'pavo8', 'tube']], ['소프트', 'LED 패널', ['panel1x1', 'panel2x1', 'panel']],
   ['소프트', '대형 소프트 패널', ['s30', 'skypanel', 's120', 's360']], ['소프트', '키노플로', ['kino2', 'kino']], ['소프트', '벌룬', ['balloon', 'balloon4k']],
-  ['실용등', '전구', ['bulb25', 'bulb40', 'bulb', 'bulb100', 'bulb150']], ['실용등', '차이나볼', ['china60', 'china150', 'china', 'china500']],
+  ['실용등', '전구', ['bulb25', 'bulb40', 'bulb', 'bulb100', 'bulb150']], ['실용등', '차이나볼', ['china60', 'china150', 'china', 'china500']], ['실용등', '가로등', ['street50', 'street150']],
   ['그립', '실크', ['silk44', 'silk66', 'silk88', 'silk1212']], ['그립', '플래그', ['flag1824', 'flag2436', 'flag44']], ['그립', '네트', ['net1s', 'net2s', 'net144', 'net244']],
 ];
 const FIX_TAG = { pavo2: '파보 2ft', pavo4: '파보 4ft', pavo8: '파보 8ft', tube: '일반 4ft', panel1x1: '1×1', panel2x1: '2×1', panel: '4×1', s30: 'S30급', skypanel: 'S60급', s120: 'S120급', s360: 'S360급',
@@ -682,39 +790,42 @@ const FIX = id => FIXTURES.find(f => f.id === id) || FIXTURES[0];
 // what goes on the front of a fixture. Beam angle can only be changed where the hardware allows it: a fresnel's spot/flood
 // (tungsten, HMI, dedo, open face — through barn doors or a diffusion frame) or a fresnel attachment on a COB; everything else
 // has the beam its reflector, box or grid gives it. trans = share of the light that gets through, size = new source size (m).
+// keep / of: a grid or egg crate takes only a little from the axis (ARRI measured 1–9 %) and cuts what spreads, so the brightness ahead stays that of the open face (beam `of`).
 const MODS = {
   barn: { name: '반도어', trans: 1, size: 0, spot: true }, fdiff: { name: '디퓨전 프레임', trans: 0.6, size: 0.6, spot: true, beamAdd: 25 }, chimera: { name: '소프트박스 (키메라)', trans: 0.45, size: 0.9, beam: 110 },
-  refl: { name: '리플렉터 55°', trans: 1, size: 0, beam: 55 }, hyper: { name: '하이퍼 리플렉터 26°', trans: 0.95, size: 0, beam: 26 }, fresatt: { name: '프레넬 어태치', trans: 0.7, size: 0.18, range: [15, 45] },
-  dome: { name: '소프트박스 (라이트 돔)', trans: 0.5, size: 0.9, beam: 110 }, domegrid: { name: '소프트박스 + 그리드', trans: 0.38, size: 0.9, beam: 45 }, lantern: { name: '랜턴 (잼볼)', trans: 0.6, size: 0.9, omni: true },
-  open: { name: '기본 디퓨저', trans: 1, size: 0 }, grid: { name: '그리드 (허니콤)', trans: 0.7, size: 0, beam: 50 }, pbox: { name: '소프트박스', trans: 0.6, size: 0.4, beam: 100 },
+  refl: { name: '리플렉터 55°', trans: 1, size: 0, beam: 55 }, hyper: { name: '하이퍼 리플렉터 26°', trans: 0.45, size: 0, beam: 26 }, fresatt: { name: '프레넬 어태치', trans: 0.9, size: 0.18, range: [15, 45], foc: 'fres' },
+  dome: { name: '소프트박스 (라이트 돔)', trans: 0.5, size: 0.9, beam: 110 }, domegrid: { name: '소프트박스 + 그리드', trans: 0.5, size: 0.9, beam: 45, keep: 0.95, of: 110 }, lantern: { name: '랜턴 (잼볼)', trans: 0.6, size: 0.9, omni: true },
+  open: { name: '기본 디퓨저', trans: 1, size: 0 }, grid: { name: '그리드 (허니콤)', trans: 1, size: 0, beam: 50, keep: 0.93 }, pbox: { name: '소프트박스', trans: 0.6, size: 0.4, beam: 100 },
 };
 const MOD_SETS = { fresnel: ['barn', 'fdiff', 'chimera'], cob: ['refl', 'hyper', 'fresatt', 'dome', 'domegrid', 'lantern'], panel: ['open', 'grid', 'pbox'], tube: ['open', 'grid'] };
 const modsFor = fx => MOD_SETS[fixKind(fx.id)] || [];
-const DIFFUSION = { none: { name: '하드', trans: 1, beamAdd: 0, size: 0 }, diff: { name: '디퓨전 1장', trans: 0.6, beamAdd: 25, size: 0.6 }, box: { name: '소프트박스', trans: 0.45, beamAdd: 70, size: 0.9 } };
 // illuminance on a horizontal surface (lux) from the sky and sun
 const ENVS = {
-  studio: { name: '암전', sky: 0, sun: 0, K: 5600 }, night: { name: '도심 야간', sky: 5, sun: 0, K: 4000 },
+  studio: { name: '암전', sky: 0, sun: 0, K: 5600 }, night: { name: '도심 야간', sky: 5, sun: 0, K: 4000, dome: 0.15 }, // 5 lx is what lamps and windows around scatter; the city's sky itself is only about 0.15 cd/m²
   magic: { name: '매직아워', sky: 250, sun: 0, K: 4200 }, overcast: { name: '흐린 낮', sky: 12000, sun: 0, K: 6500 },
   blue: { name: '블루아워', sky: 40, sun: 0, K: 9000 }, shade: { name: '그늘', sky: 5000, sun: 0, K: 7500 },
   sun: { name: '맑은 낮', sky: 15000, sun: 90000, K: 5600, az: 140, el: 45 },
 };
-// ISO / EI each camera really offers, with its native (base) sensitivity marked; a camera not listed keeps the general list
+// ISO / EI steps a camera offers, by the profile named in its row (iso: '…'). native = the base sensitivity, or the pair, that the maker
+// states for log / RAW video (α7S III and ZV-E1: the pair measured by CineD). A camera whose base could not be confirmed uses a plain list
+// with nothing marked: no borrowed number. Read Dec 2026.
+const isoP = (native, list, ei) => ({ list, native, ...(ei ? { ei: true } : {}) });
+const ISO_PHOTO = [100, 200, 400, 800, 1600, 3200, 6400];
 const CAMERA_ISO = {
-  alexalf: { list: [200, 400, 640, 800, 1280, 1600, 3200], native: [800], ei: true }, alexa35: { list: [200, 400, 800, 1280, 1600, 3200, 6400], native: [800], ei: true },
-  alexamini: { list: [200, 400, 640, 800, 1280, 1600, 3200], native: [800], ei: true }, venice2: { list: [200, 400, 800, 1600, 3200, 6400], native: [800, 3200] },
-  fx: { list: [200, 400, 640, 1600, 3200, 6400, 12800], native: [640, 12800] }, vraptor: { list: [250, 400, 800, 1600, 3200], native: [800] },
-  komodo: { list: [250, 400, 800, 1600, 3200], native: [800] }, c70: { list: [160, 400, 800, 1600, 3200, 6400], native: [800] },
-  bm6k: { list: [100, 200, 400, 800, 1600, 3200, 6400], native: [400, 3200] }, bm4k: { list: [100, 200, 400, 800, 1600, 3200, 6400], native: [400, 3200] },
-  s16: { list: [50, 200, 250, 500], native: [] }, iphone: { list: [50, 100, 200, 400, 800, 1600], native: [] },
-  alexa65: { list: [200, 400, 640, 800, 1280, 1600, 3200], native: [800], ei: true }, burano: { list: [200, 400, 800, 1600, 3200, 6400], native: [800, 3200] },
-  fx9: { list: [200, 400, 800, 1600, 4000, 8000], native: [800, 4000] }, fx30: { list: [200, 400, 800, 1600, 2500, 5000], native: [800, 2500] },
-  c500: { list: [160, 400, 800, 1600, 3200, 6400], native: [800] }, c400: { list: [200, 400, 800, 1600, 3200, 6400, 12800], native: [800, 3200, 12800] },
-  r5c: { list: [200, 400, 800, 1600, 3200, 6400], native: [800] }, vraps35: { list: [250, 400, 800, 1600, 3200], native: [800] },
-  ursacine: { list: [200, 400, 800, 1600, 3200], native: [800] }, bmcc6k: { list: [100, 200, 400, 800, 1600, 3200, 6400], native: [400, 3200] },
-  ursa12k: { list: [200, 400, 800, 1600, 3200], native: [800] }, s1h: { list: [200, 400, 640, 1600, 4000, 6400], native: [640, 4000] },
-  r4d: { list: [200, 400, 800, 1600, 5000, 10000], native: [800, 5000] }, s35film: { list: [50, 200, 250, 500], native: [] }, film3p: { list: [50, 200, 250, 500], native: [] },
+  arri64: isoP([800], [160, 200, 400, 800, 1600, 3200, 6400], true), arri32: isoP([800], [160, 200, 400, 800, 1280, 1600, 3200], true), arri65: isoP([800], [200, 400, 800, 1280, 1600, 3200], true),
+  venice: isoP([500, 2500], [250, 500, 1000, 2000, 2500, 5000, 10000]), dual32: isoP([800, 3200], [200, 400, 800, 1600, 3200, 6400]), dual40: isoP([800, 4000], [200, 400, 800, 1600, 4000, 8000]),
+  dual50: isoP([800, 5000], [200, 400, 800, 1600, 5000, 10000]), dual25: isoP([800, 2500], [200, 400, 800, 1600, 2500, 5000]), fx: isoP([800, 12800], [200, 400, 800, 1600, 3200, 6400, 12800]),
+  a7s: isoP([640, 12800], [160, 320, 640, 1600, 3200, 6400, 12800]), f55: isoP([1250], [320, 640, 1250, 2500, 5000]), f5: isoP([2000], [500, 1000, 2000, 4000, 8000]),
+  ctriple: isoP([800, 3200, 12800], [200, 400, 800, 1600, 3200, 6400, 12800]), c50: isoP([800, 6400], [200, 400, 800, 1600, 3200, 6400, 12800]), c800: isoP([800], [160, 400, 800, 1600, 3200, 6400]),
+  c850: isoP([850], [320, 640, 850, 1600, 3200, 6400]), bmdual: isoP([400, 3200], [100, 200, 400, 800, 1600, 3200, 6400]), bm800: isoP([800], [200, 400, 800, 1600, 3200]),
+  bmold: isoP([800], [200, 400, 800, 1600]), bm4k400: isoP([400], [200, 400, 800]), red: isoP([800], [250, 400, 800, 1600, 3200]), gemini: isoP([800, 3200], [250, 400, 800, 1600, 3200, 6400]),
+  red1600: isoP([1600], [400, 800, 1600, 3200, 6400]), lumix: isoP([640, 4000], [160, 320, 640, 1600, 4000, 6400]), leicalow: isoP([200, 640], [100, 200, 400, 640, 1600, 3200, 6400]),
+  sl3s: isoP([400, 2500], [100, 200, 400, 800, 2500, 6400]), sl2: isoP([400], [100, 200, 400, 800, 1600, 3200, 6400]), sigmafp: isoP([100, 3200], [100, 200, 400, 800, 1600, 3200, 6400]),
+  xh2s: isoP([1250], [640, 1250, 2500, 5000, 12800]), kine8: isoP([640, 2560], [320, 640, 1280, 2560, 5120]), kinelf: isoP([800, 5120], [400, 800, 1600, 3200, 5120]),
+  e2dual12: isoP([400, 1250], [200, 400, 800, 1250, 2500, 5000]), e2dual25: isoP([400, 2500], [200, 400, 800, 1600, 2500, 5000]), e2m4: isoP([500, 2500], [250, 500, 1000, 2500, 5000]),
+  photo: isoP([], ISO_PHOTO), phone: isoP([], [50, 100, 200, 400, 800, 1600]), film: isoP([], [50, 200, 250, 500]), d16: isoP([], [100, 200, 400, 800]), ember: isoP([], [100, 200, 400]), phantom: isoP([], [250, 400, 640, 1000, 1250]),
 };
-const isoInfo = () => { const S = state.sensor || SENSORS[0]; return CAMERA_ISO[S.id] || CAMERA_ISO[S.iso] || { list: ISOS, native: [] }; };
+const isoInfo = () => { const S = state.sensor || SENSORS[0]; return CAMERA_ISO[S.iso] || { list: ISOS, native: [] }; };
 const isoNear = (want, info = isoInfo()) => info.list.reduce((b, x) => Math.abs(Math.log(x / want)) < Math.abs(Math.log(b / want)) ? x : b, info.list[0]);
 const ISOS = [200, 400, 800, 1280, 1600, 3200], SHUTTERS = [360, 270, 180, 90, 45], NDS = [0, 1, 2, 3, 4, 5, 6, 7], WBS = [2700, 3200, 4300, 5600, 6500], FPS_LIST = [23.976, 24, 25, 29.97, 30, 48, 50, 60, 120];
 const fpsNow = () => (state && state.fps) || 24;
@@ -733,7 +844,7 @@ const compass = a => ['북', '북동', '동', '남동', '남', '남서', '서', 
 const TODS = { dawn: '새벽', morning: '오전', noon: '한낮', afternoon: '오후', golden: '골든아워', blue: '블루아워', night: '밤', studio: '실내 조명만' };
 const TOD_EN = { dawn: 'dawn, first light just before sunrise', morning: 'morning, low clean sunlight', noon: 'midday, high overhead sun', afternoon: 'afternoon sun',
   golden: 'golden hour, low warm sun just above the horizon', blue: 'blue hour just after sunset, deep blue sky, no direct sun', night: 'night', studio: 'interior lit only by film lights, no daylight' };
-// new scenes start without the sun: its hard light blew out everything outside the set. The sky stays, soft, by the time of day.
+// new rooms start without the sun: its hard light blew out everything outside the set. The sky stays, soft, by the time of day.
 const SKY_ONLY = { shade: 1, overcast: 1, magic: 1 };
 // the line every output shares (monitor, board, shot list, prompt): e.g. "골든아워 · 10월 · 맑음"
 const todLabel = (set = state.set) => { if (set.sun && !set.sun.on && SKY_ONLY[set.env]) return ENVS[set.env].name + ' · 해 없음'; const t = todOf(set); return t === 'night' || t === 'studio' ? TODS[t] : `${TODS[t]} · ${set.sun.month}월 · ${WEATHER[set.sun.wx || 'clear']}`; };
@@ -746,14 +857,15 @@ const ALB = { A: [0.25, 0.33, 0.45], B: [0.45, 0.34, 0.24], skin: [0.5, 0.36, 0.
 const heatCol = lx => { const t = clamp(Math.log10(Math.max(1, lx)) / 4, 0, 1), hue = 250 - t * 250; return `hsl(${hue},85%,${35 + t * 20}%)`; }; // 1 lux blue → 10,000 lux red
 // 간편 모드 lighting: lights by what they do, not by fixture — each one placed where that light usually goes around the person
 const SIMPLE_LIGHTS = [
-  { k: 'key', name: '주 조명', desc: '인물을 밝히는 크고 부드러운 빛', fx: 'cob300', mod: 'dome', ang: -45, dist: 2.3, y: 2.1, dim: 0.6 },
-  { k: 'fill', name: '보조광', desc: '반대쪽 그림자를 옅게', fx: 'panel', mod: 'open', ang: 55, dist: 2.6, y: 1.8, dim: 0.25 },
-  { k: 'back', name: '역광 (윤곽)', desc: '머리 · 어깨 테두리를 밝게', fx: 'cob120', mod: 'refl', ang: 160, dist: 2.2, y: 2.5, dim: 0.5 },
-  { k: 'bg', name: '배경 조명', desc: '인물 뒤 배경을 밝게', fx: 'tube', mod: 'open', ang: 180, dist: 3.4, y: 1.3, dim: 0.7, free: true },
-  { k: 'lamp', name: '스탠드 · 전구', desc: '화면에 보이는 실내등', fx: 'bulb', ang: 120, dist: 1.5, y: 1.0, dim: 1, free: true },
+  { k: 'key', name: '주 조명', desc: '인물을 밝히는 크고 부드러운 빛', fx: 'cob300', mod: 'dome', ang: -45, dist: 2.3, y: 2.1, dim: 0.45 },
+  { k: 'fill', name: '보조광', desc: '반대쪽 그림자를 옅게', fx: 'panel1x1', mod: 'open', ang: 55, dist: 2.6, y: 1.8, dim: 0.45 },
+  { k: 'back', name: '역광', desc: '머리 · 어깨 테두리를 밝게', fx: 'cob120', mod: 'refl', ang: 160, dist: 2.2, y: 2.5, dim: 0.4 },
+  { k: 'bg', name: '배경 조명', desc: '인물 뒤 배경을 밝게', fx: 'tube', mod: 'open', ang: 180, dist: 3.4, y: 1.3, dim: 0.25, free: true },
+  { k: 'lamp', name: '스탠드', desc: '화면에 보이는 실내등', fx: 'bulb', ang: 120, dist: 1.5, y: 1.0, dim: 1, free: true },
   { k: 'SUN', name: '햇빛', desc: '시간 · 날씨 탭에서 바꿔요' }];
 const simpleOf = l => l && l.role && SIMPLE_LIGHTS.find(x => x.k === l.role);
-const lightLabel = l => isPro() || GRIPS[l.fx] ? fixName(l.fx).replace(/ \(.*\)/, '') : simpleOf(l) ? simpleOf(l).name : '조명'; // 간편 모드: by what it does, or just 조명
+const LIGHT_KO = { bulb: '전구', china: '종이 등', balloon: '풍선 조명', tube: '막대 조명', panel: '패널 조명', street: '가로등', leko: '스포트라이트', fresnel: '스포트라이트' };
+const lightLabel = l => isPro() || GRIPS[l.fx] ? fixName(l.fx).replace(/ \(.*\)/, '') : simpleOf(l) ? simpleOf(l).name : LIGHT_KO[fixKind(l.fx)] || '조명'; // 간편 모드: by what it does, or by what it is
 const kfShot = () => kf === 'end' && state.shots.find(x => x.id === kfId);
 const MOVING = { dollyin: 1, dollyout: 1, track: 1, arc: 1, crane: 1, craned: 1, zoom: 1, zoomout: 1, rack: 1, pan: 1, tilt: 1, whip: 1, steadi: 1 };
 const kfShown = s => !!s.end && (!!MOVING[s.move] || (kf === 'end' && kfId === s.id) || canon(() => endDiffers(state.shots.find(x => x.id === s.id) || s)));
@@ -775,13 +887,13 @@ const dirFrame = (P, D) => { const f = norm(D), r = norm(Math.abs(f.y) > 0.985 ?
 const fp3 = (F, x, y, z) => ({ x: F.P.x + F.r.x * x + F.u.x * y + F.f.x * z, y: F.P.y + F.r.y * x + F.u.y * y + F.f.y * z, z: F.P.z + F.r.z * x + F.u.z * y + F.f.z * z });
 const fv3 = (F, x, y, z) => ({ x: F.r.x * x + F.u.x * y + F.f.x * z, y: F.r.y * x + F.u.y * y + F.f.y * z, z: F.r.z * x + F.u.z * y + F.f.z * z });
 const BOXF = [[0, 3, 2, 1, 0, 0, -1], [4, 5, 6, 7, 0, 0, 1], [0, 4, 7, 3, -1, 0, 0], [1, 2, 6, 5, 1, 0, 0], [3, 7, 6, 2, 0, 1, 0], [0, 1, 5, 4, 0, -1, 0]];
-const MAT = { metal: { rgb: [0.5, 0.51, 0.53] }, black: { rgb: [0.035, 0.037, 0.04] }, body: { rgb: [0.13, 0.135, 0.145] }, grey: { rgb: [0.24, 0.245, 0.25] }, wood: { rgb: [0.42, 0.3, 0.2] } };
+const MAT = { metal: { rgb: [0.5, 0.51, 0.53] }, black: { rgb: [0.035, 0.037, 0.04] }, body: { rgb: [0.13, 0.135, 0.145] }, grey: { rgb: [0.24, 0.245, 0.25] }, wood: { rgb: [0.42, 0.3, 0.2], tex: 'wood' } };
 const hashRnd = str => { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; };
 // light fixtures with their stand (or a ceiling pipe when they hang near the ceiling)
 const fixKind = id => ({ tung650: 'fresnel', tung1k: 'fresnel', tung2k: 'fresnel', tung5k: 'fresnel', hmi18: 'fresnel', hmi4k: 'fresnel', cob120: 'cob', cob300: 'cob', cob600: 'cob', cob1200: 'cob', cob60c: 'cob', cob150c: 'cob', cob300c: 'cob', cob600c: 'cob', led30: 'cob', panel: 'panel', skypanel: 'panel', kino: 'panel', tube: 'tube', pavo2: 'tube', pavo4: 'tube', pavo8: 'tube', bulb: 'bulb', bulb40: 'bulb', bulb100: 'bulb', tung300: 'fresnel', dedo: 'fresnel', leko: 'leko', leko575: 'leko', tung100: 'fresnel', tung200: 'fresnel', tung10k: 'fresnel', dedo100: 'fresnel', red800: 'fresnel', blonde2k: 'fresnel',
   hmi200: 'fresnel', hmi575: 'fresnel', hmi800: 'fresnel', hmi12: 'fresnel', hmi25: 'fresnel', hmi6k: 'fresnel', hmi12k: 'fresnel', hmi18k: 'fresnel', panel1x1: 'panel', panel2x1: 'panel', led5: 'panel', led10: 'panel', s30: 'panel', s120: 'panel', s360: 'panel', kino2: 'panel',
-  balloon4k: 'balloon', bulb25: 'bulb', bulb150: 'bulb', china60: 'china', china150: 'china', china500: 'china', china: 'china', balloon: 'balloon' }[id] || 'cob');
+  balloon4k: 'balloon', bulb25: 'bulb', bulb150: 'bulb', china60: 'china', china150: 'china', china500: 'china', china: 'china', balloon: 'balloon', street50: 'street', street150: 'street' }[id] || 'cob');
 // the move drawn over the frame, pointing the way it really goes (from the shot's start and end; without an end, the usual way)
 /* ---------- composition guides over the picture (the monitor's 구도 button) ---------- */
 // thirds · phi grid (0.382 / 0.618) · diagonals with their reciprocals (dynamic symmetry) · golden triangles · golden spiral (fitted to the frame,
@@ -790,7 +902,7 @@ const GUIDES = [['thirds', '3분할'], ['phi', '황금비'], ['diag', '대각선
 const PHI = (1 + Math.sqrt(5)) / 2;
 // how the guide lines look: colour and strength (연하게 / 보통 / 진하게), so they read on a bright or a dark picture
 const GUIDE_COLS = [['#FFFFFF', '흰색'], ['#111111', '검정'], ['#FFD43B', '노랑'], ['#3BE8FF', '청록'], ['#FF4FD8', '분홍'], ['#5CFF6A', '초록']];
-const GUIDE_STR = [[0.45, 1, '연하게'], [0.75, 1.4, '보통'], [1, 2.2, '진하게']];
+const GUIDE_STR = [[0.34, 1, '연하게'], [0.6, 1, '보통'], [1, 1.8, '진하게']];
 const POST_VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
 const POST_FS = `
 precision highp float;
@@ -826,18 +938,18 @@ void main(){
 }`;
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const hexLin = h => { const n = parseInt(h.slice(1), 16), c = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return [c(n >> 16 & 255), c(n >> 8 & 255), c(n & 255)]; };
-const emitScale = (e, ex) => { gl.mats.emit.color.setScalar(e / ex); gl.mats.emit2.color.setScalar(e / ex); gl.mats.emitA.color.setScalar(e * 0.6 / ex); gl.glows.forEach(g => g.material.opacity = 1); };
+const emitScale = (e, ex) => { gl.mats.emit.color.setScalar(e / ex); gl.mats.emit2.color.setScalar(e / ex); gl.mats.emitA.color.setScalar(e * 0.6 / ex); if (gl.mats.flame) gl.mats.flame.color.setScalar(e * 0.16 / ex); if (gl.mats.flame1) gl.mats.flame1.color.setScalar(e * 0.3 / ex); gl.glows.forEach(g => { if (g) g.material.opacity = 1; }); };
 const gltfLoadLib = () => gltfLib || (gltfLib = Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/utils/SkeletonUtils.js')])
   .then(([g, u]) => ({ GLTFLoader: g.GLTFLoader, clone: u.clone })).catch(e => { gltfLib = null; throw e; }));
-const ENV_SKY = { 'e-4': -4, e2: 2, e8: 8, e18: 18, e35: 35, e60: 60 };
-const ENV_GROUND = { street: 'ground_paving', city: 'ground_asphalt', forest: 'ground_grass', mountain: 'ground_grass', field: 'ground_grass', sea: 'ground_sand', none: 'ground_paving' };
-const PROP_GLB = new Set(['sofa', 'armchair', 'coffee', 'table', 'chair', 'cafe', 'stool', 'counter', 'desk', 'officechair', 'bed', 'nightstand', 'wardrobe', 'dresser',
+// the photographed sky for a sun of at least so many degrees (env/sky_*.jpg): without clouds, and with a few
+const ENV_SKY = { clear: [['e1', 0], ['e6', 2.4], ['e18', 10], ['e50', 27]], partly: [['p5', 0], ['p48', 14]] };
+const ENV_GROUND = { street: 'ground_paving', city: 'ground_asphalt', forest: 'ground_grass', mountain: 'ground_grass', field: 'ground_grass', sea: 'ground_sand', none: 'floor_concrete' };
+const PROP_GLB = new Set(['rock', 'sofa', 'armchair', 'coffee', 'table', 'chair', 'cafe', 'stool', 'counter', 'desk', 'officechair', 'bed', 'nightstand', 'wardrobe', 'dresser',
   'shelf', 'tv', 'plant', 'rug', 'floorlamp', 'kitchen', 'fridge', 'bench', 'lamp', 'car', 'bin', 'cone', 'hydrant', 'bollard',
   ...PH_PROPS]);
 const propSrc = {};
 const propMetal = new Set();
 // metals reflect the current sky (pre-filtered once per sky picture); its brightness follows the sky — or the room's bounce light indoors
-const propEnv = {};
 /* ---------- 3D set view ---------- */
 const viewer = { tx: 0, ty: 1, tz: -1.5, az: 235, el: 28, dist: 9, fov: 30 };
 const vpRoom = () => !phone.matches && innerWidth >= 1000 && innerHeight >= 560;
@@ -851,10 +963,10 @@ const GRID_STEPS = [[0.05, 0.5], [0.1, 1], [0.25, 1], [0.5, 2], [1, 5], [2, 10],
 const fmtGrid = v => { v = Math.round(v * 100) / 100; return v === 0 ? '0' : (Math.abs(v) < 1 ? Math.round(Math.abs(v) * 100) + 'cm' : +Math.abs(v).toFixed(2) + 'm'); };
 // the measuring tape (top view): drag between two points on the floor; the length stays until the tape is put away
 const tape = { on: false, a: null, b: null };
-const build = { on: false, tool: 'wall', pts: [], hover: null, made: [], h: { wall: 2.6, block: 0.4 } };
-const BUILD_H = { wall: [[2.4, '2.4m'], [2.6, '2.6m'], [3.0, '3m'], [1.1, '난간 1.1m']], block: [[0.2, '20cm'], [0.4, '40cm'], [0.8, '80cm'], [1.2, '1.2m']] };
+// 짓기 (app/build.js): the tool in hand, the corners set so far, and what the next piece will be. id: the last piece drawn, whose numbers and knobs show
+const build = { on: false, tool: 'pick', pts: [], hover: null, typed: '', id: null, shape: 'block', key: 'sage', trim: null, all: false, mats: {}, h: { wall: 2.7, rail: 1.1, block: 0.4, cyl: 0.8, steps: 0.6, ramp: 0.6, roof: 1.2, cyc: 3.6 } };
+const BUILD_H = Object.fromEntries(Object.entries({ wall: [1.1, 2.4, 2.7, 3, 3.6], rail: [0.9, 1.1, 1.2], block: [0.2, 0.4, 0.8, 1.2, 2.4], cyl: [0.2, 0.45, 0.8, 1.2, 2.7], steps: [0.3, 0.6, 0.9, 1.8, 2.7], ramp: [0.2, 0.4, 0.6, 1, 1.5], roof: [0.8, 1.2, 1.8, 2.5], cyc: [2.4, 3, 3.6, 4.5] }).map(([k, v]) => [k, v.map(h => [h, h + 'm'])]));
 const BUILD_T = 0.12; // wall thickness
-const buildId = () => 'P' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
 // 인물 동작 open: dots on the person's head, chest, hands and feet; the picked part's dot is lime. Dragging a hand or a foot pulls it
 // where the pointer goes (the arm or leg bends to reach), dragging the head or the chest turns and tips it.
 const JOINT_DOTS = [['hd', 'head'], ['ch', 'torso'], ['haR', 'aR'], ['haL', 'aL'], ['anR', 'lR'], ['anL', 'lL']];
@@ -863,8 +975,8 @@ const jointWorld = (sb, j) => { const th = sb.face * DEG, fw = { x: Math.sin(th)
 const findObj = id => id === 'SUN' ? state.set.sun : id && id.startsWith('SUBJ_') ? cur()[id.slice(5)] : shotLights().find(o => o.id === id) || state.set.props.find(o => o.id === id);
 /* ---------- placing furniture like a room-decorating game: catalogue → ghost on a 25 cm grid → tap to put it down ---------- */
 // Korean particle after a word: 받침 → first form (과·을·이), otherwise the second (와·를·가)
-const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1); return w + (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b); };
-const GRID = 0.25, WALLED = { flatwin: 1, flatdoor: 1 };
+const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1), t = c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 : 0; return w + (t && !(a === '으로' && t === 8) ? a : b); }; // 노을로, 밤으로
+const WALLED = OPENINGS;
 const rigCan = o => { const c = selObj && selObj.kind === 'subj' && castOf(selObj.k); return !!o && !!c && c.who !== 'dog'; };
 /* ---------- 인물 동작: the pose, the face and every joint of one person in this shot, on rings in the panel and on dots in 3D ---------- */
 // parts by the rig's table side: the figure's own left arm is the table's R side
@@ -880,7 +992,7 @@ const POSE_MAP = { head: [50, 10], torso: [50, 33], aR: [80, 44], aL: [20, 44], 
 const limbPart = p => p[0] === 'a' || p[0] === 'l';
 const poseWho = () => { const s = cur(), keys = subjKeys(s); if (!keys.includes(poseK)) poseK = keys.includes('A') ? 'A' : keys[0]; return { s, k: poseK, o: s[poseK], c: castOf(poseK) }; };
 const posePartDone = (o, p) => !!(o.rig && (limbPart(p) ? o.rig[p] : POSE_PARTS[p].rows.some(([k]) => o.rig[k])));
-const rotObj = d => { const o = findObj(selObj.id); if (selObj.kind === 'subj') { o.face = Math.round((o.face + d / 2 + 360) % 360); changed(true, true); return; } const y0 = o.yaw || 0; o.yaw = (y0 + d + 360) % 360; const why = placeCheck(o, o.id); if (why) { o.yaw = y0; toast(`돌리면 ${why}`); return; } changed(true, true); syncBars(); };
+const rotObj = d => { const o = findObj(selObj.id); if (selObj.kind === 'subj') { o.face = Math.round((o.face + d / 2 + 360) % 360); changed(true, true); return; } if (chosen().length > 1) { const why = turnTo(turning(), d); if (why) toast(`돌리면 ${why}`); else changed(true, true); syncBars(); return; } if (!turnPiece(o, d)) return; const why = placeCheck(o, o.id); if (why) { turnPiece(o, -d); toast(`돌리면 ${why}`); return; } changed(true, true); syncBars(); };
 /* ---------- two-finger gestures: decide once whether it is a pinch or a same-direction drag, then stay with it ---------- */
 // pinch = viewer zoom only; vertical drag = camera dolly (or, if chosen in settings, moving the 3D view); twisting does nothing
 const GEST_LOCK = 14; // px before a two-finger gesture commits
@@ -890,17 +1002,21 @@ const wcv = $('#world');
 const endW = e => { ptrs.delete(e.pointerId); if (!wDrag) return; const d = wDrag; wDrag = null; wcv.classList.remove('grabbing');
   // a tap on a light or a piece of furniture opens its panel; a drag only moves it
   if (d.t === 'place') { if (!d.moved) confirmPlace(); return; }
-  if (d.t === 'build') { buildTap(groundHit(d.p, d.V)); if (e.pointerType !== 'mouse') build.hover = null; renderWorld(); return; }
+  if (d.t === 'build') { if (build.tool === 'paint') paintAt(rayAt(d.p, d.V), d.V); else buildTap(buildAt(d.p, d.V)); if (e.pointerType !== 'mouse') build.hover = null; syncBuild(); renderWorld(); return; }
+  if (d.t === 'pull') { if (d.moved) changed(true, true); else renderWorld(); return; }
   if (d.t === 'arm' && !d.moved) { craneToggle(); return; }
   if ((d.t === 'camtap' || d.t === 'camfree') && !d.moved) { camSel = !camSel; selObj = null; syncSet(); syncBars(); renderWorld(); return; }
-  if (d.t === 'orbit' && !d.moved && (camSel || selObj)) { camSel = false; selObj = null; syncSet(); syncBars(); }
+  if (d.tap && !d.moved) { if (chosen().length && (many.on || e.shiftKey)) chooseToo(d.tap); else chooseAll([d.tap], false); syncSet(); followPane('set'); syncBars(); renderWorld(); return; }
+  if (d.t === 'objmove' && !d.moved && (many.on || e.shiftKey)) { chooseToo(d.hit); syncSet(); }
+  if (d.t === 'orbit' && !d.moved && !many.on && (camSel || selObj)) { camSel = false; selObj = null; syncSet(); syncBars(); }
   if (d.t === 'subj' && !d.moved) { selObj = { id: 'SUBJ_' + d.k, kind: 'subj', k: d.k }; if (pane === 'person') poseK = d.k; syncSet(); }
-  if (!d.moved && (d.t === 'subj' || d.t === 'objmove')) followPane(d.t === 'subj' ? 'person' : selObj && selObj.kind === 'light' ? 'light' : 'set');
+  if (!d.moved && ['subj', 'objmove', 'lightmove'].includes(d.t)) followPane(d.t === 'subj' ? 'person' : d.t === 'lightmove' ? 'light' : 'set');
   if (d.t === 'objmove' && d.why && d.moved) toast(`${d.why} · 마지막으로 놓을 수 있던 자리에 두었어요`);
   syncBars();
   if (d.t === 'two') { if (d.lock === 'dolly') changed(true); else renderWorld(); return; }
   if (!['orbit', 'pan'].includes(d.t) && d.moved) changed(true); else renderWorld(); };
-const frameViewer = () => { vpForget(); return mode === 'top' ? topViewer() : mode === '3d' ? fitViewer() : null; };
+// the view in hand framed on the shot; all: the shot or the set is another one, so the 3D view that waits beside it or behind it is framed anew as well
+const frameViewer = all => { vpForget(); if (all === true && mode !== '3d') view3d = null; return mode === 'top' ? topViewer() : mode === '3d' ? fitViewer() : null; };
 // direction keys (앞 뒤 좌 우, plus 붐 ↑↓) drive the camera in the monitor (dolly forward/back, truck sideways, boom); in 3D with a person
 // picked a joystick walks that person across the floor relative to your view (speed by how far the thumb goes), turning them to face the way they go.
 // Held keys start slow and reach full speed in under a second; for the camera the speed also follows the distance to the subject.
@@ -931,8 +1047,8 @@ const vcam = { on: false, base: null, f: null, t: 0 };
 /* ---------- lens panel ---------- */
 const F_MIN = 2, F_MAX = 800;
 const f2r = f => Math.round(Math.log(f / F_MIN) / Math.log(F_MAX / F_MIN) * 1000), r2f = r => F_MIN * Math.pow(F_MAX / F_MIN, r / 1000);
-const keepDone = () => { const R = keepRef; keepRef = null; if (!R || state.keepSize !== true) return; const s = cur(), d = Math.hypot(s.cam.x - R.h.x, s.cam.z - R.h.z), rm = roomInfo(), sb = s[afKey(s)];
-  keepMsg = d > 0.05 ? { s, t: `카메라 ${s.f > R.f ? '뒤로' : '앞으로'} ${fmt(d, 1)}m · 피사체까지 ${fmt(Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z), 1)}m` + (rm && !inRoom(s.cam, rm) ? ' · 방 밖이에요' : ''), warn: !!(rm && !inRoom(s.cam, rm)) } : null; };
+const keepDone = () => { const R = keepRef; keepRef = null; if (!R || state.keepSize !== true) return; const s = cur(), d = Math.hypot(s.cam.x - R.h.x, s.cam.z - R.h.z), rm = roomInfo(), sb = s[afKey(s)]; if (d > 0.05) camFollow();
+  keepMsg = d > 0.05 ? { s, t: `카메라 ${s.f > R.f ? '뒤로' : '앞으로'} ${fmt(d, 1)}m · 피사체까지 ${fmt(Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z), 1)}m` + (rm && !inRoom(s.cam, rm) ? ' · 벽을 떼고 봐요' : ''), warn: !!(rm && !inRoom(s.cam, rm)) } : null; };
 // changing the lens shows the picture right away: the monitor opens beside the panel
 const lensView = () => { if (mode !== 'mon' && view === 'edit') setMode('mon'); };
 // lenses are picked by brand, then set: the brand list only browses, the lens changes when a set is picked (as with the camera)
@@ -951,16 +1067,24 @@ const ringSet = (s, P, t) => { const d = RING.dist(P, t); s.focus = 'M'; s.fd = 
 /* ---------- exposure ---------- */
 const segFill = (id, list, lab, attr) => { $(id).innerHTML = list.map(v => `<button data-${attr}="${v}">${lab(v)}</button>`).join(''); };
 // daylight changes by stops between presets: offer to re-meter every shot, but never touch a chosen stop unasked
-const todDone = () => { changed(true, true); toast(`${todLabel()}로 바꿨어요`, { label: '전체 노출 맞추기', action: () => { state.shots.forEach(fitExposure); changed(true, true); toast('모든 샷의 노출을 다시 맞췄어요'); }, ms: 6000 }); };
+const todDone = fresh => { if (!isPro()) { fitAll(fresh); changed(true, true); return toast(`${josa(todLabel(), '으로', '로')} 바꿨어요`); } changed(true, true); toast(`${josa(todLabel(), '으로', '로')} 바꿨어요`, { label: '전체 노출 맞추기', action: () => { state.shots.forEach(fitExposure); changed(true, true); toast('모든 샷의 노출을 다시 맞췄어요'); }, ms: 6000 }); };
 const lmTxt = lm => lm >= 1000 ? (lm >= 10000 ? Math.round(lm / 1000) : Math.round(lm / 100) / 10) + 'k lm' : lm + ' lm';
-const PROP_GROUPS = [['거실 · 침실', ['sofa', 'armchair', 'coffee', 'table', 'bed', 'nightstand', 'wardrobe', 'dresser', 'tv', 'shelf', 'piano', 'floorlamp', 'mirror', 'curtain', 'rug', 'plant', 'dining', 'bunkbed', 'crib', 'vanity', 'fireplace', 'beanbag', 'fan', 'aquarium', 'easel', 'ottoman', 'rocking', 'lounge', 'modernarm', 'sofa2', 'sofa3', 'sidetable', 'coffeeround', 'cabinet', 'vcabinet', 'woodshelves', 'grandclock', 'daybed', 'ironbed', 'screenpanel', 'bigplant']],
-  ['카페 · 주방', ['cafe', 'chair', 'counter', 'stool', 'kitchen', 'fridge', 'booth', 'coffeebar', 'showcase', 'stove', 'menuboard', 'roundtable', 'barchair', 'diningchair', 'metalstool', 'monobloc', 'coffeecart', 'chalkboard']], ['사무실 · 학교', ['desk', 'officechair', 'cubicle', 'printer', 'watercooler', 'schooldesk', 'schoolchair', 'whiteboard', 'locker', 'filing', 'podium', 'meeting', 'projscreen', 'serverrack', 'metaldesk', 'drawers']],
+const PROP_GROUPS = [['거실 · 침실', ['sofa', 'armchair', 'coffee', 'table', 'bed', 'nightstand', 'wardrobe', 'dresser', 'tv', 'shelf', 'piano', 'mirror', 'curtain', 'rug', 'plant', 'dining', 'bunkbed', 'crib', 'vanity', 'fireplace', 'beanbag', 'fan', 'aquarium', 'easel', 'ottoman', 'rocking', 'lounge', 'modernarm', 'sofa2', 'sofa3', 'sidetable', 'coffeeround', 'cabinet', 'vcabinet', 'woodshelves', 'grandclock', 'daybed', 'ironbed', 'screenpanel', 'bigplant']],
+  ['카페 · 주방', ['cafe', 'chair', 'counter', 'stool', 'kitchen', 'fridge', 'booth', 'coffeebar', 'showcase', 'stove', 'menuboard', 'roundtable', 'barchair', 'diningchair', 'metalstool', 'monobloc', 'coffeecart', 'chalkboard']],
+  ['작은 소품', []], ['전등 · 불', ['floorlamp']], ['벽 · 천장 · 설비', []],
+  ['사무실 · 학교', ['desk', 'officechair', 'cubicle', 'printer', 'watercooler', 'schooldesk', 'schoolchair', 'whiteboard', 'locker', 'filing', 'podium', 'meeting', 'projscreen', 'serverrack', 'metaldesk', 'drawers']],
   ['가게', ['storeshelf', 'cooler', 'register', 'vending', 'cart', 'mannequin', 'hanger', 'atm', 'barber', 'wetfloor']], ['욕실 · 병원', ['bathtub', 'showerbooth', 'toilet', 'sink', 'hospitalbed', 'ivstand', 'wheelchair', 'examtable']],
-  ['세트 구조물', ['flat', 'flatdoor', 'flatwin', 'stairs', 'riser', 'pillar', 'backdrop', 'apple']], ['촬영 현장', ['director', 'monitorcart', 'cstand']],
+  ['한국 공간', []], ['시대극', []],
+  ['문 · 창', Object.keys(OPENINGS)], ['세트 구조물', ['flat', 'stairs', 'riser', 'pillar', 'backdrop', 'apple']], ['촬영 현장', ['director', 'monitorcart', 'cstand']], ['음악 · 놀이 · 운동', ['drums', 'micstand', 'amp', 'speaker', 'synth', 'guitar', 'djbooth']],
   ['야외 · 자연', ['tree', 'pine', 'bush', 'hedge', 'flowerbed', 'rock', 'log', 'fence', 'parasol', 'picnic', 'tent', 'campfire', 'campchair', 'fountain', 'slide', 'swing', 'seesaw', 'gazebo', 'palm', 'boat', 'snowman', 'outdoorset']],
-  ['야외 · 거리', ['bench', 'lamp', 'busstop', 'trafficlight', 'streetsign', 'bollard', 'guardrail', 'crosswalk', 'stall', 'bike', 'motorbike', 'car', 'van', 'cone', 'bin', 'hydrant', 'bus', 'truck', 'phonebooth', 'mailbox', 'barricade', 'billboard', 'trashcan', 'paintedbench', 'concbarrier', 'coveredcar', 'planter']],
-  ['창고 · 옥상', ['crate', 'barrel', 'pallet', 'ladder', 'watertank', 'acunit', 'shelfrack', 'handtruck', 'antenna', 'clothesline', 'generator', 'floodlight', 'tyre', 'toolchest', 'storagecart', 'propane', 'cardboard', 'plasticcrate']], ['음악 · 공연', ['drums', 'micstand', 'amp', 'speaker', 'synth', 'guitar', 'djbooth']]];
-const thumbSrc = t => PROPS_ON && PH_PROPS.includes(t) ? 'props/thumbs/' + t + '.webp' + PROP_V : propThumb(t);
+  ['야외 · 거리', ['bench', 'lamp', 'busstop', 'trafficlight', 'streetsign', 'bollard', 'guardrail', 'crosswalk', 'stall', 'cone', 'bin', 'hydrant', 'phonebooth', 'mailbox', 'barricade', 'billboard', 'trashcan', 'paintedbench', 'concbarrier', 'planter']],
+  ['탈것 · 교통', ['car', 'van', 'bus', 'truck', 'bike', 'motorbike', 'coveredcar']],
+  ['창고 · 옥상', ['crate', 'barrel', 'pallet', 'ladder', 'watertank', 'acunit', 'shelfrack', 'handtruck', 'antenna', 'clothesline', 'generator', 'floodlight', 'tyre', 'toolchest', 'storagecart', 'propane', 'cardboard', 'plasticcrate']]];
+// catalogue pictures (pieces, lights, camera rigs): drawn beforehand from the 3-D models themselves (props/thumbs). A drawn wall or floor, or a picture that will not
+// load, is sketched here instead
+const picInto = (el, id, sketch) => { const put = u => { if (u) el.style.backgroundImage = `url(${u})`; else el.classList.add('nopic'); }; if (!PROPS_ON || !id) return put(sketch());
+  const im = new Image(), src = 'props/thumbs/' + id + '.webp' + PROP_V; im.onload = () => put(src); im.onerror = () => put(sketch()); im.src = src; };
+const thumbInto = (el, t) => picInto(el, PROPS[t].free ? '' : t, () => propThumb(t));
 // def: the value ↺ returns to (left out when a slider has no fixed default)
 const rangeRow = (k, lab, min, max, step, v, out, def) => `<div class="xrow"><label for="ed_${k}">${lab}</label><input type="range" id="ed_${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}"${def === undefined ? '' : ` data-def="${def}"`}><output>${out}</output></div>`;
 const lightCss = c => { const m = Math.max(...c); return `rgb(${c.map(v => enc(v / m)).join(',')})`; };
@@ -968,7 +1092,9 @@ const linCss = rgb => `rgb(${rgb.map(v => enc(Math.min(1, v * 1.25))).join(',')}
 // actor height in 1 cm steps; the number shows the default for age and sex until it is changed
 const heightCtl = k => { const c = castOf(k), h = castHeight(k); return `<div class="hstep"><button data-hd="-1" aria-label="키 1cm 줄이기${h <= 90 ? ', 최소' : ''}"${h <= 90 ? ' aria-disabled="true"' : ''}>−</button><output class="${c.height ? 'chg' : ''}" title="${c.height ? '' : '나이·성별 기본값'}">${h}cm</output><button data-hd="1" aria-label="키 1cm 늘리기${h >= 220 ? ', 최대' : ''}"${h >= 220 ? ' aria-disabled="true"' : ''}>+</button></div><button type="button" class="c2rs" data-hrs="1" aria-label="키 기본값으로 되돌리기"${c.height ? '' : ' hidden'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>`; };
 const axisBadge = s => axisOf().show && axisCheck(s).state === 'cross' ? '<i class="axw" title="180° 가상선을 넘었어요">⚠ 180°</i>' : '';
-const cardMeta = s => `${axisBadge(s)}<b>${autoSize(s, optics(s)) || '—'}</b><span>${fmt(s.f, s.f < 20 ? 1 : 0)}mm${phone.matches ? '' : ` · ${s.dur}s`}</span>`;
+// under a shot's picture: its size in the mode's own words (nobody in the picture: none), the lens where there is room for it
+const sizeWord = s => { const z = autoSize(s, optics(s)); return z ? isPro() ? z : SIZES[z].ko : ''; };
+const cardMeta = s => { const z = sizeWord(s); return `${axisBadge(s)}${z ? `<b>${z}</b>` : ''}<span>${fmt(s.f, s.f < 20 ? 1 : 0)}mm${phone.matches || !isPro() ? '' : ` · ${s.dur}s`}</span>`; };
 const tlHead = f => { const tl = $('#tl'); if (tl) tl.style.setProperty('--ph', clamp(f, 0, 1)); };
 const nextOrder = () => Math.max(0, ...state.shots.map(x => x.order || 0)) + 1;
 /* ---------- board ---------- */
@@ -991,7 +1117,9 @@ const PK_ALIAS = {
     // bi-colour names go to the daylight COB of the same output; the brand name finds every COB; ARRI's M18 is a 1.8K HMI
     ['60x', ['cob60']], ['200x', ['cob200']], ['300x', ['cob300']], ['600x', ['cob600']], ['1200x', ['cob1200']],
     ['아퓨처', ['cob60', 'cob120', 'cob200', 'cob300', 'cob600', 'cob1200', 'cob60c', 'cob150c', 'cob300c', 'cob600c']], ['어퓨처', ['cob60', 'cob120', 'cob200', 'cob300', 'cob600', 'cob1200', 'cob60c', 'cob150c', 'cob300c', 'cob600c']], ['aputure', ['cob60', 'cob120', 'cob200', 'cob300', 'cob600', 'cob1200', 'cob60c', 'cob150c', 'cob300c', 'cob600c']], ['m18', ['hmi18']]] },
-  prop: { text: [], ids: [] },
+  prop: { text: [['윈도우', '창'], ['현관문', '철문'], ['방화문', '철문'], ['도어', '문'], ['중문', '미닫이문'], ['새시', '이중창'], ['샷시', '이중창'], ['격자문', '한옥 창호'], ['엘베', '엘리베이터 문'], ['쇼파', '소파'], ['카우치', '소파'], ['안락의자', '1인 소파'], ['체어', '의자'], ['데스크', '책상'], ['책꽂이', '책장'],
+    ['티비', 'TV'], ['텔레비전', 'TV'], ['식물', '화분'], ['카펫', '러그'], ['양탄자', '러그'], ['차', '승용차'], ['자동차', '승용차'], ['세단', '승용차'], ['봉고', '승합차'], ['스쿠터', '오토바이'], ['휴지통', '쓰레기통'], ['꼬깔', '라바콘'], ['블라인드', '커튼'],
+    ['캠프파이어', '모닥불'], ['병상', '병원 침대'], ['박스', '상자'], ['스탠드 조명', '플로어 스탠드'], ['개수대', '주방 싱크대'], ['엘리베이터', '엘리베이터 문'], ['파티션', '사무실 파티션'], ['단상', '연단']], ids: [] },
 };
 // search text: lower case, no accents, no spaces or joining marks (Hangul stays whole syllables)
 const fnorm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[\s\-·/()_.,'"]+/g, '');
@@ -1027,7 +1155,7 @@ const boardPrompt = i => (aiKind === 'vid' ? promptVideo : promptImage)(state.sh
 const boardIdx = row => row ? state.shots.findIndex(x => x.id === row.dataset.id) : -1; // rows find their shot by id, never by a position that may have moved
 const boardFit = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; };
 const boardPics = new Map();
-const boardDrawAll = () => document.querySelectorAll('#board canvas').forEach(boardDraw);
+const boardDrawAll = () => document.querySelectorAll('#board canvas').forEach(cv => boardDraw(cv));
 /* ---------- AI prompts: each shot written out for an image (ChatGPT) or video (Higgsfield) generator; the style is left to the user (no photoreal wording) ---------- */
 // Everything comes from the shot as planned: framing, lens, camera height, who stands where and faces which way, the set,
 // and every light by role, direction, quality and colour. Prompts are in English (what these models follow best); the
@@ -1039,7 +1167,7 @@ const EN_MOVE = { arc: ['slow arc around the subject', 'Arc'], craned: ['crane /
   static: ['locked-off static camera', 'Static'], pan: ['slow pan across the scene', 'Pan'], tilt: ['slow tilt', 'Tilt'], dollyin: ['slow dolly in toward the subject', 'Dolly In'],
   dollyout: ['slow dolly out away from the subject', 'Dolly Out'], track: ['tracking shot moving alongside the subject', 'Tracking'], crane: ['crane / boom up rising over the scene', 'Crane Up'],
   zoom: ['slow zoom in', 'Zoom In'], hand: ['handheld camera with subtle natural shake', 'Handheld'] };
-const EN_POSE = { stand: 'standing', sit: 'sitting', walk: 'walking', run: 'running', squat: 'crouching down', wave: 'raising one hand', point: 'pointing', lie: 'lying on their back' };
+const EN_POSE = { stand: 'standing', sit: 'sitting', walk: 'walking', run: 'running', squat: 'crouching down', floor: 'sitting cross-legged on the floor', kneel: 'kneeling, seated back on their heels', phone: 'talking on a phone held to the ear', bow: 'bowing politely from the waist', drive: 'sitting at the wheel of the car, driving', ride: 'sitting in the car', wave: 'raising one hand', point: 'pointing', lie: 'lying on their back' };
 const BG_KO = { street: '나무와 낮은 건물이 있는 조용한 거리', city: '고층 빌딩이 둘러싼 도심', forest: '침엽수와 활엽수가 섞인 숲속', mountain: '멀리 산맥이 보이는 산자락', sea: '수평선이 보이는 바닷가 모래사장', field: '낮은 언덕이 이어지는 넓은 들판' };
 const BG_EN = { street: 'a quiet city street with trees and low buildings in the background', city: 'a downtown street surrounded by high-rise buildings', forest: 'a clearing in a mixed forest of pines and broadleaf trees', mountain: 'a foothill meadow with a mountain range in the distance', sea: 'a sandy beach with the open sea and the horizon behind', field: 'a wide open grass field with low rolling hills in the distance' };
 const EN_PROP = { ottoman: 'a leather ottoman', rocking: 'a wooden rocking chair', lounge: 'a mid-century leather lounge chair', modernarm: 'a modern wooden armchair', sofa2: 'a black leather chesterfield sofa', sofa3: 'a vintage fabric three-seat sofa', sidetable: 'a small wooden side table', coffeeround: 'a round marble coffee table', cabinet: 'a long wooden sideboard', vcabinet: 'an antique dark wood display cabinet', woodshelves: 'a small painted wooden shelf', grandclock: 'a grandfather clock', daybed: 'a vintage daybed', ironbed: 'an old iron bed frame', screenpanel: 'a painted folding screen', roundtable: 'a round wooden pedestal table', barchair: 'a round wooden bar stool', diningchair: 'a leather dining chair', metalstool: 'a tall metal stool', monobloc: 'a white plastic chair', coffeecart: 'a coffee cart', chalkboard: 'an A-frame chalkboard sign', metaldesk: 'a steel office desk', drawers: 'a shelving unit with drawers', barber: 'a vintage barber chair', trashcan: 'a galvanised metal trash can', wetfloor: 'a yellow wet floor sign', paintedbench: 'a painted wooden bench', outdoorset: 'a folding bistro table and chairs', concbarrier: 'a concrete road barrier', coveredcar: 'a car under a cover', planter: 'a wooden planter box', bigplant: 'a potted plant', generator: 'a portable generator', floodlight: 'work floodlights on a stand', tyre: 'an old tyre', toolchest: 'a red metal tool chest', storagecart: 'an industrial storage cart', propane: 'a propane tank', cardboard: 'a cardboard box', plasticcrate: 'a plastic crate', wall: 'a wall', floor: 'a floor area', block: 'a box-shaped platform', dining: 'a dining table', meeting: 'a conference table', bunkbed: 'a bunk bed', crib: 'a baby crib', vanity: 'a dressing table with a mirror', fireplace: 'a brick fireplace', beanbag: 'a bean bag chair', fan: 'a standing electric fan', aquarium: 'a fish tank on a stand', easel: 'a painting easel', coffeebar: 'a counter with an espresso machine', showcase: 'a glass cake display case', stove: 'a gas range with an oven', menuboard: 'an A-frame chalkboard sign', projscreen: 'a tripod projector screen', serverrack: 'a server rack', cart: 'a shopping cart', mannequin: 'a shop mannequin', hanger: 'a clothes rack', atm: 'an ATM', wheelchair: 'a wheelchair', examtable: 'a medical examination table', palm: 'a palm tree', snowman: 'a snowman', boat: 'a small wooden rowing boat', seesaw: 'a playground seesaw', gazebo: 'a wooden gazebo', bus: 'a city bus', truck: 'a small flatbed truck', phonebooth: 'a public phone booth', mailbox: 'a red post box', barricade: 'a striped construction barricade', billboard: 'a billboard', shelfrack: 'a warehouse pallet rack with boxes', handtruck: 'a hand truck', antenna: 'a satellite dish', clothesline: 'a clothesline with laundry', guitar: 'an acoustic guitar on a stand', djbooth: 'a DJ booth',
@@ -1051,14 +1179,23 @@ const EN_PROP = { ottoman: 'a leather ottoman', rocking: 'a wooden rocking chair
   pine: 'a pine tree', hedge: 'a hedge', flowerbed: 'a flower bed', log: 'a fallen log', tent: 'a camping tent', campfire: 'a campfire', busstop: 'a bus shelter', trafficlight: 'a traffic light',
   streetsign: 'a road sign', bollard: 'a bollard', guardrail: 'a guardrail', crosswalk: 'a zebra crossing', motorbike: 'a motorcycle', van: 'a van', stall: 'a Korean street food tent (pojangmacha)',
   crate: 'a wooden crate', barrel: 'an oil drum', pallet: 'a wooden pallet', ladder: 'a stepladder', drums: 'a drum kit', micstand: 'a microphone stand', amp: 'a guitar amplifier', speaker: 'a PA speaker', synth: 'a keyboard synthesizer on a stand',
-  sofa: 'a sofa', table: 'a dining table', cafe: 'a small round café table', chair: 'a chair', desk: 'a desk', bed: 'a bed', shelf: 'a bookshelf', flat: 'a wall', flatdoor: 'a wall with a door', flatwin: 'a wall with a window',
+  sofa: 'a sofa', table: 'a dining table', cafe: 'a small round café table', chair: 'a chair', desk: 'a desk', bed: 'a bed', shelf: 'a bookshelf', flat: 'a wall', flatdoor: 'a door', flatwin: 'a window', door2: 'double doors', doorslide: 'a sliding barn door', doorglass: 'a glass door', doorsteel: 'a steel door', shutter: 'a roller shutter', lift: 'elevator doors', bars: 'a barred gate', opening: 'an open doorway', arch: 'an archway',
+  winbig: 'a large picture window', wingrid: 'a black grid window', windouble: 'a sliding window', winblind: 'a window with venetian blinds', winhanok: 'a Korean lattice paper window', winround: 'a round window', steps: 'a flight of steps', roof: 'a roof', cyc: 'a white cyclorama', rail: 'a railing',
   armchair: 'an armchair', counter: 'a bar counter', stool: 'a bar stool', kitchen: 'a kitchen counter with sink', fridge: 'a fridge', tv: 'a TV on a low cabinet', plant: 'a potted plant', rug: 'a rug', car: 'a parked car', apple: 'an apple box',
   tree: 'a tree', bush: 'a bush', rock: 'a rock', fence: 'a wooden fence', parasol: 'a patio umbrella', picnic: 'a picnic table', bench: 'a park bench', lamp: 'a street lamp', bike: 'a bicycle', cone: 'a traffic cone', bin: 'a trash bin', hydrant: 'a fire hydrant' };
-const EN_FIN = { white: 'white', beige: 'beige', gray: 'grey', dark: 'dark' };
+const EN_FIN = { white: 'white', beige: 'beige', gray: 'grey', dark: 'dark', oak: 'wood-panelled', tile: 'tiled', concrete: 'bare concrete', carpet: 'fabric-covered' };
+// a colour in one plain word or two, for a colour of one's own: its hue, chroma and lightness as the eye takes them (OKLab)
+const HUES = [[20, '분홍색', 'pink'], [40, '빨간색', 'red'], [72, '주황색', 'orange'], [112, '노란색', 'yellow'], [133, '연두색', 'lime green'], [168, '초록색', 'green'], [215, '청록색', 'teal'], [275, '파란색', 'blue'], [318, '보라색', 'purple'], [361, '자주색', 'magenta']];
+function colName(c, ko) { const f = (a, b, d) => Math.cbrt(a * c[0] + b * c[1] + d * c[2]), l = f(0.4122, 0.5363, 0.0514), m = f(0.2119, 0.6807, 0.1074), s = f(0.0883, 0.2817, 0.63), L = 0.2105 * l + 0.7936 * m - 0.0041 * s, a = 1.978 * l - 2.4286 * m + 0.4506 * s, b = 0.0259 * l + 0.7828 * m - 0.8087 * s, C = Math.hypot(a, b), h = (Math.atan2(b, a) / DEG + 360) % 360, w = (k, e) => ko ? k : e;
+  if (C < 0.03 || (L < 0.3 && C < 0.045)) return L > 0.93 ? w('흰색', 'white') : L > 0.78 ? w('밝은 회색', 'light grey') : L > 0.5 ? w('회색', 'grey') : L > 0.3 ? w('짙은 회색', 'dark grey') : w('검은색', 'black');
+  if (h > 30 && h < 115 && C < 0.1 && L > 0.7) return L > 0.9 ? w('크림색', 'cream') : w('베이지색', 'beige'); if (h > 30 && h < 105 && L < 0.62 && C < 0.14) return L < 0.4 ? w('짙은 갈색', 'dark brown') : w('갈색', 'brown');
+  const q = HUES.find(([to]) => h < to), light = L > (h > 72 && h < 133 ? 0.92 : 0.78) && C < 0.14, dark = L < (h > 72 && h < 133 ? 0.6 : 0.42); return w((light ? '연한 ' : dark ? '짙은 ' : '') + q[1], (light ? 'light ' : dark ? 'dark ' : '') + q[2]); }
+// the finish of a wall in words, for prompts and papers
+const finWord = (key, ko) => { const S = surfOf(key, true) || FINISH.white; return S.own ? colName(S.rgb, ko) : ko ? S.name : EN_FIN[key] || S.en || 'plain'; };
 const EN_GOBO = { win: 'a window-pane pattern', blind: 'venetian-blind stripes', leaf: 'dappled leaf shadows', break: 'a broken-up breakup pattern', none: 'a clean round spot' };
 const EN_MOD = { barn: '', fdiff: 'through a diffusion frame', chimera: 'through a softbox', refl: '', hyper: 'with a narrow reflector', fresatt: 'with a fresnel lens', dome: 'through a large softbox', domegrid: 'through a gridded softbox',
   lantern: 'through a lantern that spreads light all around', open: '', grid: 'with a honeycomb grid', pbox: 'through a softbox' };
-const KO_POSE = { stand: '서 있다', sit: '앉아 있다', walk: '걷고 있다', run: '뛰고 있다', squat: '쪼그려 앉아 있다', wave: '한 손을 들고 있다', point: '손가락으로 가리키고 있다', lie: '누워 있다' };
+const KO_POSE = { stand: '서 있다', sit: '앉아 있다', walk: '걷고 있다', run: '뛰고 있다', squat: '쪼그려 앉아 있다', floor: '바닥에 양반다리로 앉아 있다', kneel: '무릎을 꿇고 앉아 있다', phone: '전화를 귀에 대고 통화하고 있다', bow: '허리를 숙여 인사하고 있다', drive: '운전석에서 운전하고 있다', ride: '차 안에 앉아 있다', wave: '한 손을 들고 있다', point: '손가락으로 가리키고 있다', lie: '누워 있다' };
 const KO_AGE = { child: '어린이', teen: '10대', adult: '성인', senior: '노년' };
 const DOF_TXT = { en: { deep: 'deep focus, background sharp', moderate: 'moderate depth of field, background slightly soft', shallow: 'shallow depth of field, background softly blurred', 'very shallow': 'very shallow depth of field, background strongly blurred (creamy bokeh)' },
   ko: { deep: '딥 포커스, 배경까지 선명', moderate: '적당한 심도, 배경이 살짝 흐림', shallow: '얕은 심도, 배경이 부드럽게 흐림', 'very shallow': '아주 얕은 심도, 배경이 크게 흐림 (보케)' } };
@@ -1067,7 +1204,7 @@ const HUE_KO = { red: '빨간', orange: '주황', yellow: '노란', green: '초�
 const BUILD_EN = { slim: 'slim', normal: '', fit: 'athletic', muscle: 'muscular', big: 'heavyset' }, BUILD_KO = { slim: '마른', normal: '', fit: '탄탄한', muscle: '근육질', big: '큰 체격의' };
 const noteLines = (s, ko) => ko ? [s.action ? `액션: ${s.action}` : '', s.dialogue ? `대사: "${s.dialogue}"` : '', s.note ? `메모: ${s.note}` : '']
   : [[s.action, s.dialogue && `"${s.dialogue}"`, s.note].filter(Boolean).length ? `Scene note (Korean): ${[s.action, s.dialogue && `대사 "${s.dialogue}"`, s.note].filter(Boolean).join(' / ')}` : ''];
-const aiCopy = text => { try { navigator.clipboard.writeText(text).then(() => toast('프롬프트를 복사했어요'), () => { $('#aiText').select(); toast('자동 복사가 막혔어요 — 글을 길게 눌러 복사하세요'); }); } catch (e) { $('#aiText').select(); } };
+const aiCopy = text => { try { navigator.clipboard.writeText(text).then(() => toast('프롬프트를 복사했어요'), () => { $('#aiText').select(); toast('자동 복사가 막혔어요. 글을 길게 눌러 복사하세요'); }); } catch (e) { $('#aiText').select(); } };
 /* ---------- setups: every camera of the scene on one plan, grouped by the way it looks, in a shooting order kept apart from the story ---------- */
 // A setup = shots whose cameras look within 45° of each other (taken from the first shot of the group), so they share the lighting.
 // Shooting order lives in each shot's `order` (story order is the strip). All of it reads the stored layout (start keyframes).
@@ -1097,7 +1234,7 @@ const openList = x => Array.isArray(x) ? x : x ? [x] : [];
 const inspOpenSet = (v, key, on = true) => { const l = openList(inspOpenK[v]).filter(k => k !== key); if (on && key) l.push(key); inspOpenK[v] = l; try { localStorage.setItem('previo.inspopen3', JSON.stringify(inspOpenK)); } catch (e) {} };
 // computers: the panel shows the sections of the tool picked on the right index (which stays on screen to switch at once);
 // each section lives in one place, the same on a phone and a computer (no windows of their own)
-const INSP_PANE = { cam: ['cam:dist', 'cam:shoot', 'cam:rig'], light: ['light:placed', 'light:add', 'light:sky'], set: ['set:room', 'set:props', 'set:add'], person: ['person:cast', 'person:pose'], shot: ['shot:move', 'shot:axis', 'shot:memo', 'shot:order', 'shot:tech'] };
+const INSP_PANE = { cam: ['cam:dist', 'cam:shoot', 'cam:rig'], light: ['light:placed', 'light:add', 'light:sky'], set: ['set:room', 'set:build', 'set:add', 'set:props'], person: ['person:cast', 'person:pose'], shot: ['shot:move', 'shot:axis', 'shot:memo', 'shot:order', 'shot:tech'] };
 const inspBase = () => pane || 'cam', inspList = () => inspFocus ? [inspFocus] : (INSP_PANE[pane] || []);
 const inspTabBtn = (p, t) => document.querySelector(`.pane[data-pane="${p}"] .ptabs button[data-tab="${t}"]`);
 const inspOk = (p, t) => { const rb = $(`#rail button[data-pane="${p}"]`); if (rb && rb.hasAttribute('data-pro') && !isPro()) return false; if (t === '*') return true; const b = inspTabBtn(p, t); return !!b && !(b.hasAttribute('data-pro') && !isPro()); };
@@ -1114,39 +1251,20 @@ const palGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d
 const PAL_GROUPS = [['fav', '즐겨찾기'], ['move', '선택·이동'], ['rotate', '회전'], ['camera', '카메라'], ['object', '오브젝트'], ['measure', '짓기·측정']]; // adding lives on the right index (조명 · 세트)
 // other words people type for a feature: [a pattern on the item's name, the words]. Search reads them; the list shows only the name
 const CMD_SYN = [[/가상선/, '180도 180° 180 이매지너리 라인 액션라인 축 넘기 시선 방향'], [/사진으로 구도/, '레퍼런스 참고 이미지 따라 하기 불러오기'],
-  [/현장 카메라/, 'lut 룩 스카우트 헌팅 로케이션 답사 폰 뷰파인더 필터'], [/계산기/, '심도 dof 화각 노출 피사계 초점거리 센서 크롭 조도'], [/인쇄/, 'pdf 프린트 출력 스토리보드 종이'],
-  [/스토리보드/, '컷 모아 보기 그림'], [/링크로 공유/, 'url 보내기 카톡 전송'], [/프로젝트 파일 저장/, '백업 내려받기 다운로드'], [/파일 가져오기/, '불러오기 열기 백업 복원'], [/csv/i, '엑셀 표 시트'],
-  [/AI 프롬프트/, '챗지피티 gpt 이미지 생성 영상'], [/콜시트/, '일정 스케줄 촬영표 호출'], [/히트맵/, '조도 럭스 밝기 노출'], [/튜토리얼/, '도움말 배우기 사용법 강의 설명'], [/조작키/, '단축키 키보드 도움말'],
-  [/새로 시작/, '초기화 리셋 지우기'], [/포커스 연습/, '초점 포커스풀러 훈련 게임'], [/모니터/, '뷰파인더 찍히는 화면 미리보기'], [/탑 보기/, '평면도 부감 위에서'], [/무빙/, '달리 팬 틸트 크레인 트래킹 줌 카메라 움직임'],
-  [/카메라 › 카메라/, '센서 바디 기종 알렉사 소니 레드'], [/렌즈/, '화각 밀리 mm 초점거리 줌 단렌즈'], [/초점/, '포커스 심도 흐림 아웃포커스 보케'], [/노출/, '조리개 iso 감도 셔터 nd 밝기'], [/장비/, '삼각대 짐벌 지미집 달리 슬라이더 그립'],
-  [/조명/, '라이트 불 빛'], [/시간|날씨/, '해 태양 햇빛 계절 낮 밤 구름'], [/가구|세트/, '소품 의자 책상 방 배경'], [/짓기/, '벽 바닥 블록 건물'], [/인물/, '배우 사람 캐릭터 등장인물 연기자'], [/메모/, '대사 지문 노트 액션'], [/재생/, '애니매틱 플레이']];
-const CMD_GROUPS = [['tool', '도구'], ['view', '보기'], ['shot', '샷'], ['export', '내보내기'], ['settings', '설정']];
+  [/현장 카메라/, 'lut 룩 스카우트 헌팅 로케이션 답사 폰 뷰파인더 필터 컬러'], [/계산기/, '심도 dof 화각 노출 피사계 초점거리 센서 크롭 조도 측정'], [/인쇄|콘티 PDF/, 'pdf 프린트 출력 인쇄 스토리보드 종이'],
+  [/스토리보드/, '컷 모아 보기 그림 대사'], [/링크로 공유/, 'url 보내기 카톡 전송'], [/프로젝트 파일 저장/, '백업 내려받기 다운로드'], [/파일 가져오기/, '불러오기 열기 백업 복원'], [/csv/i, '엑셀 표 시트'],
+  [/AI 프롬프트/, '챗지피티 gpt 이미지 생성 영상 동영상'], [/콜시트/, '일정 스케줄 촬영표 호출'], [/히트맵/, '조도 럭스 밝기 노출'], [/튜토리얼/, '도움말 배우기 사용법 강의 설명'], [/조작키/, '단축키 키보드 도움말'],
+  [/새로 시작/, '초기화 리셋 지우기'], [/포커스 연습/, '초점 포커스풀러 훈련 게임'], [/모니터/, '뷰파인더 찍히는 화면 미리보기'], [/탑 보기/, '평면도 부감 위에서'], [/무빙/, '달리 팬 틸트 크레인 트래킹 줌 카메라 움직임 흔들림 핸드헬드'],
+  [/카메라 › 카메라/, '센서 바디 기종 알렉사 소니 레드'], [/렌즈/, '화각 밀리 mm 초점거리 줌 단렌즈 망원 광각 표준 확대 넓게 좁게'], [/샷 크기|렌즈 · 화면비/, '클로즈업 풀샷 풀 샷 와이드 미디엄 바스트 웨이스트 니 샷 cu ms fs ws 앵글 하이 로우 버즈아이 더치 높이 각도 크기'],
+  [/초점/, '포커스 심도 흐림 아웃포커스 보케'], [/노출/, '조리개 iso 감도 셔터 nd 밝기 밝게 어둡게'], [/장비/, '삼각대 짐벌 지미집 달리 슬라이더 그립 드론 크레인 스테디캠'],
+  [/조명/, '라이트 불 빛 밝기 밝게 어둡게 색 컬러'], [/시간|날씨/, '해 태양 햇빛 계절 낮 밤 저녁 아침 노을 구름 비 눈 밝게 어둡게'], [/세트 › (놓은 )?소품/, '가구 의자 책상 물건 배치'], [/세트 › 짓기|^짓기/, '벽 문 창문 바닥 천장 지붕 계단 난간 블록 그리기 만들기 세트 건축 스케치업 칠하기 페인트 도배 몰딩 걸레받이 웨인스코팅 인테리어'], [/세트 › 공간/, '방 크기 넓이 평 벽 색 천장 배경 야외 실내'], [/짓기/, '벽 바닥 블록 건물 문 창문'],
+  [/인물/, '배우 사람 캐릭터 등장인물 연기자 강아지 키 나이'], [/동작/, '자세 포즈 표정 앉기 서기 관절'], [/메모/, '대사 지문 노트 액션'], [/재생/, '애니매틱 플레이 영상 동영상 미리보기'], [/줄자/, '측정 거리 재기 길이'], [/함께 고르기/, '여러 개 여러개 다중 선택 그룹 묶기 묶음 한꺼번에 같이'], [/^복제/, '복사 붙여넣기 반복 배열 줄지어 같은 간격'],
+  [/홈으로/, '처음 화면 프로젝트 목록 문의 새 프로젝트'], [/최신 버전/, '업데이트 새로고침']];
+const CMD_GROUPS = [['tool', '도구'], ['view', '보기'], ['shot', '샷'], ['export', '내보내기'], ['settings', '설정'], ['prop', '소품 놓기'], ['fx', '조명 놓기']];
 const PANE_NAME = { cam: '카메라', rig: '장비', light: '조명', set: '세트', person: '인물', shot: '샷' };
 const cmdOk = () => $('#startScreen').hidden && $('#keyHelp').hidden && !fp && !seq && !placing;
-/* ---------- tutorial: short lessons, each a coached walk through one part of the app; "직접 해 보세요" steps wait until you have done it ---------- */
-const T3D = () => { openPane(null); if (mode !== '3d') setMode('3d'); }, TMON = () => { openPane(null); if (mode !== 'mon') setMode('mon'); };
-const TPANE = (p, tab) => () => { if (mode === 'mon') setMode('3d'); openPane(p); if (tab) paneTab(p, tab); };
-// what the "do it" steps compare against: taken when the step starts
-const lessonSnap = () => { const s = canon(() => cur()); return { xz: s.cam.x.toFixed(2) + ',' + s.cam.z.toFixed(2), pan: s.cam.pan.toFixed(1), look: s.cam.pan.toFixed(1) + ',' + s.cam.tilt.toFixed(1),
-  cam: [s.cam.x, s.cam.y, s.cam.z, s.cam.pan, s.cam.tilt].map(v => v.toFixed(2)).join(), f: s.f.toFixed(2), subj: subjKeys(s).map(k => `${s[k].x.toFixed(2)},${s[k].z.toFixed(2)},${s[k].face}`).join(),
-  nsubj: subjKeys(s).length, props: state.set.props.length, pyaw: state.set.props.map(o => `${o.x},${o.z},${o.yaw}`).join(), lights: shotLights(s).length, shots: state.shots.length,
-  moving: MOVING[s.move] ? s.move : '', guide: showThirds, py: state.set.room ? state.set.room.py : 0, rig: s.rig || 'auto', dur: s.dur, camMove, title: state.title,
-  ldim: shotLights(s).map(l => `${l.dim},${l.K || ''},${l.gel || ''},${l.x},${l.z}`).join(), tod: todOf() + (state.set.sun && state.set.sun.on ? 1 : 0) }; };
 const vcamOK = () => coarse.matches && !!window.DeviceOrientationEvent;
-// helpers for the steps: rings on a panel's tool button or one of its tabs; checks that a panel / tab is open
-// on a computer the panel tabs are folding sections of the inspector: a step points at the section header (or, for a library, the palette tool)
-const RAIL = p => `#rail [data-pane="${p}"]`, TAB = (p, t) => `.pane[data-pane="${p}"] .ptabs [data-tab="${t}"], .app.inspx .psh[data-sec="${p}:${t}"]`;
-const onPane = p => () => pane === p, onTab = (p, t) => () => (pane === p || (inspX && inspSecShown(p, t))) && paneTabSel[p] === t;
-const eqNow = () => optics(cur()).eq, sizeNow = () => autoSize(cur(), optics(cur())), angNow = () => autoAngle(cur()).k;
-const lensEl = () => isPro() ? '#fRange' : '#fPresets';
-// the tutorial builds one scene, chapter by chapter: an empty room → furniture and people → five shots (wide, two-shot, low close-up, dolly in, crane up) → animatic
-const TUT_SET = { k: 'tut', name: '튜토리얼 씬', room: [10, 2.7, 'white'], tod: 'afternoon', ie: 'INT', props: [], lights: [], shot: { size: 'FS', ff: 35, A: { x: 0, z: 0.8, face: 180 } } };
-const tutHit = id => tutHits.has(id);
-const stepEl = st => { const q = st.elFn ? st.elFn() : st.el, all = q ? [...document.querySelectorAll(q)] : [], e = all.find(x => x.getBoundingClientRect().width > 0 && !x.closest('[hidden]')) || all[0]; if (!e || e.hidden || e.closest('[hidden]')) return null; // a list of targets: the first one on screen
-  // when the camera tools are in the camera sheet: point at the copy there (and open that sheet)
-  if (!e.getBoundingClientRect().width && typeof q === 'string') { const px = document.querySelector(`.ctools [data-proxy="${q}"]`); if (px) { if (pane !== 'cam') openPane('cam'); return px; } }
-  return e; };
-const syncUiMode = () => { $('#uiModeBtn').textContent = isPro() ? '간편 모드로 바꾸기' : '프로 모드로 바꾸기 (렌즈 · 노출 · 장비)'; };
+const syncUiMode = () => { $('#uiModeBtn').textContent = isPro() ? '간편 모드로 바꾸기' : '프로 모드로 바꾸기'; };
 /* ---------- projects: each scene is saved on its own; an index lists them for the start screen ---------- */
 const IDX = 'framecontis.projects', PK = id => 'framecontis.p.' + id;
 const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
@@ -1154,7 +1272,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retu
 const projects = () => store.list();
 const thumbTried = new Set(); // projects whose missing card picture was already attempted this visit
 // data version: bump when the saved shape changes and add the step here
-const SCHEMA = 10;
+const SCHEMA = 11;
 // A project can come from someone else (a shared link, a file). The words people write (title, action, dialogue, note, names,
 // scene heading, an older project's own camera name and mode) keep every character and are escaped wherever they are shown; every
 // other string (ids, kinds, numbers stored as text) loses the characters that could start HTML, keys must be plain words, and
@@ -1170,19 +1288,19 @@ const solo = { x: 0, z: 0, face: 180 }, noB = { on: false, x: 1.1, z: 0, face: 2
 // the first shot of an empty scene: a full shot of the one person, eye level, 35 mm
 const firstShots = () => [placeShot({ size: 'FS', eye: true, elev: 0, ff: 35, az: 180, aim: 'A', N: 2.8, dur: 3, A: { x: 0, z: 0, face: 180 }, B: { on: false, x: 1.1, z: 0, face: 270 } })];
 const TEMPLATES = {
-  blank: { name: '빈 프로젝트', desc: '빈 야외 세트와 인물 한 명', meta: { ie: 'INT', dn: 'DAY' } },
+  blank: { name: '빈 프로젝트', desc: '빈 야외 세트와 인물 한 명', meta: { ie: 'EXT', dn: 'DAY' } },
   ad: { name: '광고', desc: '스튜디오 배경지 · 3점 조명 · 제품 테이블', meta: { sceneNo: '1', location: '스튜디오', ie: 'INT', dn: 'DAY' },
     set: () => ({ env: 'studio', room: null, sun: { on: false, month: 10, hour: 12, north: 0, wx: 'clear' }, bg: 'none',
-      lights: [{ id: 'L1', fx: 'cob300', mod: 'dome', role: 'key', x: -2.0, y: 2.2, z: -1.6, track: 'A', dim: 0.6 }, { id: 'L2', fx: 'panel', mod: 'open', role: 'fill', x: 2.2, y: 1.8, z: -1.4, track: 'A', dim: 0.25 },
-        { id: 'L3', fx: 'cob120', mod: 'refl', role: 'back', x: 1.2, y: 2.5, z: 2.0, track: 'A', dim: 0.5 }],
+      lights: [{ id: 'L1', fx: 'cob300', mod: 'dome', role: 'key', x: -2.0, y: 2.2, z: -1.6, track: 'A', dim: 0.45 }, { id: 'L2', fx: 'panel1x1', mod: 'open', role: 'fill', x: 2.2, y: 1.8, z: -1.4, track: 'A', dim: 0.45 },
+        { id: 'L3', fx: 'cob120', mod: 'refl', role: 'back', x: 2.1, y: 2.5, z: 1.0, track: 'A', dim: 0.4 }],
       props: [{ id: 'P1', type: 'backdrop', x: 0, z: 1.7, yaw: 180 }, { id: 'P2', type: 'table', x: 0, z: -0.75, yaw: 0 }] }),
-    shots: () => [placeShot({ size: 'WS', eye: true, elev: 0, ff: 35, az: 180, aim: 'A', N: 4, dur: 4, A: solo, B: noB, action: '스튜디오 와이드. 모델이 제품 뒤에 선다.' }),
+    shots: () => [placeShot({ size: 'MLS', eye: true, elev: 0, ff: 40, az: 180, aim: 'A', N: 4, dur: 4, A: solo, B: noB, action: '스튜디오. 모델이 제품 뒤에 선다.' }),
       placeShot({ size: 'MS', eye: true, elev: 0, ff: 50, az: 200, aim: 'A', N: 2.8, dur: 3, A: solo, B: noB, action: '제품을 들어 보인다.' }),
       placeShot({ size: 'CU', elev: 0, ff: 85, az: 165, aim: 'A', N: 2, move: 'dollyin', dur: 3, A: solo, B: noB, action: '미소 · 제품 이름을 말한다.' })] },
   mv: { name: '뮤직비디오', desc: '무대 · 밴드 장비 · 컬러 조명', meta: { sceneNo: '1', location: '공연 무대', ie: 'INT', dn: 'NIGHT' },
-    set: () => ({ env: 'night', room: null, sun: { on: false, month: 10, hour: 21, north: 0, wx: 'clear' }, bg: 'none',
-      lights: [{ id: 'L1', fx: 'skypanel', mod: 'grid', x: -2.4, y: 2.6, z: 2.2, track: 'A', dim: 0.05, cmode: 'rgb', hue: 300, sat: 95 }, { id: 'L2', fx: 'skypanel', mod: 'grid', x: 2.4, y: 2.6, z: 2.2, track: 'A', dim: 0.05, cmode: 'rgb', hue: 190, sat: 95 },
-        { id: 'L3', fx: 'cob600', mod: 'dome', role: 'key', x: -1.3, y: 2.0, z: -1.5, track: 'A', dim: 1 }],
+    set: () => ({ env: 'studio', room: null, sun: { on: false, month: 10, hour: 21, north: 0, wx: 'clear' }, bg: 'none',
+      lights: [{ id: 'L1', fx: 'skypanel', mod: 'grid', x: -2.3, y: 2.9, z: 1.5, track: 'A', dim: 0.4, cmode: 'rgb', hue: 300, sat: 90 }, { id: 'L2', fx: 'skypanel', mod: 'grid', x: 2.3, y: 2.9, z: 1.5, track: 'A', dim: 0.4, cmode: 'rgb', hue: 200, sat: 90 },
+        { id: 'L3', fx: 'leko', gobo: 'none', role: 'key', x: -3.0, y: 3.2, z: -3.4, track: 'A', dim: 0.25 }],
       props: [{ id: 'P2', type: 'drums', x: 0, z: 2.6, yaw: 180 }, { id: 'P3', type: 'micstand', x: 0.5, z: -0.35, yaw: 200 },
         { id: 'P4', type: 'amp', x: 1.7, z: 1.4, yaw: 200 }, { id: 'P5', type: 'speaker', x: -2.6, z: 0.6, yaw: 150 }, { id: 'P6', type: 'speaker', x: 2.6, z: 0.6, yaw: 210 }] }),
     shots: () => [placeShot({ size: 'WS', elev: -8, ff: 24, az: 180, aim: 'A', N: 2.8, dur: 4, A: solo, B: noB, action: '인트로. 무대 전체, 로우 앵글.' }),
@@ -1191,7 +1309,7 @@ const TEMPLATES = {
 /* ---------- set presets: ready-made spaces (room, furniture, lights, time of day) with a first shot; Home previews them from a high corner ---------- */
 // pP(type, x, z, yaw): a piece; rooms are centred on 0,0 with the camera on the −z side, so "the back wall" is +z and a piece facing the camera has yaw 180
 const pP = (type, x, z, yaw = 0, o = {}) => ({ type, x, z, yaw, ...o }), pL = (fx, x, y, z, o = {}) => ({ fx, x, y, z, dim: 0.6, ...o });
-const pKEY = (x, z, o = {}) => pL('panel', x, 2.2, z, { mod: 'open', role: 'key', track: 'A', dim: 0.55, ...o }), pTOP = (x, z, o = {}) => pL('panel', x, 2.45, z, { mod: 'open', pan: 0, tilt: -89, dim: 0.5, ...o });
+const pKEY = (x, z, o = {}) => pL('panel', x, 2.2, z, { mod: 'open', role: 'key', track: 'A', dim: 0.23, ...o }), pTOP = (x, z, o = {}) => pL('panel', x, 2.45, z, { mod: 'open', pan: 0, tilt: -89, dim: 0.21, ...o });
 const snapOf = () => canon(() => JSON.stringify({ ...state, sel: 0 }));
 /* ---------- project file (.previo, formerly .frameconti): download, share sheet on phones, import as a new project ---------- */
 const fileName = () => (state.title || 'PREVIO').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60) + '.previo'; // older .frameconti files still import
@@ -1200,17 +1318,11 @@ const packProject = () => JSON.stringify({ format: 'previo', schema: SCHEMA, exp
 const blobURL = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(b); });
 /* ---------- address bar: #/p/<id> follows the open project; #d=<compressed> carries a whole project in the link ---------- */
 const setHash = h => { try { history.replaceState(null, '', h || location.pathname + location.search); } catch (e) {} };
-// the preset seen from high in a corner (inside the room, or above the set outdoors) for its Home card; drawn once, kept on the device
-const PRESET_THUMB_V = 'previo.presetthumbs.4';
-// Home: templates to start from, then the recent projects as picture cards (first shot, saved with the project)
-const TPL_ICON = { blank: '<path d="M12 5v14M5 12h14"/>', film: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 8l3-4h4l-3 4M10 8l3-4h4l-3 4M17 8l2-4"/>',
-  ad: '<path d="M12 3l1.9 4.6L19 9l-4 3.3 1.2 5L12 14.8 7.8 17.3 9 12.3 5 9l5.1-1.4z"/>', mv: '<path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>' };
-// the home's template line: the same templates in one row, starting a project the same way; the last chip opens the full 새 프로젝트 panel
-// 새로 시작: blank project, set presets, load. Ad and MV templates stay in the 새 프로젝트 panel.
-const HM_ICO = { sets: '<path d="M3 10.5L12 4l9 6.5V20H3z"/><path d="M9 20v-6h6v6"/>', load: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>' };
+// pictures of the places used to be drawn and kept on the device; they come with the app now (props/sets), so the old copies are cleared
+try { Object.keys(localStorage).filter(k => k.startsWith('previo.presetthumbs')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
 const mcDate = t => { const d = new Date(t), now = new Date(); return d.toDateString() === now.toDateString() ? `오늘 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : `${d.getMonth() + 1}월 ${d.getDate()}일`; };
 // settings menu: mode and contact moved off the main screen
-const mcMenu = open => { if (open) mcTutSync(); $('#mcMenu').hidden = !open; $('#mcMenuBtn').setAttribute('aria-expanded', open); };
+const mcMenu = open => { $('#mcMenu').hidden = !open; $('#mcMenuBtn').setAttribute('aria-expanded', open); };
 // enquiries go to the address the maker gave; the mail app opens with the message filled in
 const ASK_TO = 'soungbin8815@naver.com';
 const mcMail = () => { $('#mcSend').href = `mailto:${ASK_TO}?subject=${encodeURIComponent($('#mcSubj').value || '[PREVIO] 문의')}&body=${encodeURIComponent(($('#mcBody').value || '') + '\n\n— PREVIO')}`; };
@@ -1306,7 +1418,7 @@ const physCell = (p, q) => p && p[q] != null ? (q === 'kg' ? `${engNum(p.kg, p.k
 const PHYS_LEN = { mf: '마운트면에서 렌즈 앞까지', all: '제조사 표기 전체 길이', cap: '캡을 뺀 길이', na: '제조사가 측정 기준을 밝히지 않음' };
 // save status beside the title: what the store actually did, not a guess
 const shellHM = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-const saveState = (t, cls = '') => { const el = $('#saveState'); if (!el) return; el.textContent = t; el.className = 'savest ' + cls; };
+const saveState = (t, cls = '') => { const el = $('#saveState'); if (!el) return; el.textContent = t; el.className = 'savest ' + cls; $('#savedAt').textContent = t; };
 // upright phones: 샷 and 스토리보드 sit in the top bar, so the bottom bar keeps only the tools
 const syncPhTop = () => { $('#topBoard').hidden = !phone.matches; $('#topShot').hidden = true; }; // phones: 보드 is always on the top bar; 샷 is a bottom tab now
 // two marked points (head top, lowest visible point) and what that point is → the same shape
@@ -1368,7 +1480,7 @@ const scWxAt = () => { const w = sc.wx; if (!w || w.none) return null; const i =
 const lookDB = () => new Promise((ok, no) => { const r = indexedDB.open('previo-looks', 1); r.onupgradeneeded = () => r.result.createObjectStore('looks', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const lookTx = (mode, fn) => lookDB().then(db => new Promise((ok, no) => { const t = db.transaction('looks', mode), q = fn(t.objectStore('looks')); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }));
 // the tool rail folds away to leave the whole picture
-const scSideShow = on => { sc.opt.side = on; scKeep(); $('#scout').classList.toggle('sideoff', !on); if (!on) scTool(null); };
+const scSideShow = on => { sc.opt.side = on; scKeep(); $('#scout').classList.toggle('sideoff', !on); sc.L = null; if (!on) scTool(null); };
 // like a director's viewfinder app: the phone lens changes by itself to the narrowest one that still sees the whole frame
 const scVirt = lab => /dual|triple|듀얼|트리플|이중/i.test(lab || '');
 // the picker: brand on the left, its cameras (or lens sets) on the right; formats as chips under the chosen camera
