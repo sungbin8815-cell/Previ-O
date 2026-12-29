@@ -571,8 +571,9 @@ if (state.lit === undefined) state.lit = true;
 let aspOverride = 0; // set only while the monitor's surround view renders
 let view = 'edit', showThirds = 'thirds', guideFlip = 0, mode = '3d'; // showThirds: the composition guide shown in the monitor (GUIDES), or 'none'
 try { const g = localStorage.getItem('framecontis.guide'); if (g) showThirds = g; guideFlip = +localStorage.getItem('framecontis.guideflip') || 0; } catch (e) {}
-let saveT;
-function save() { clearTimeout(saveT); saveT = setTimeout(() => canon(saveProject), 250); } // canon: the stored layout, even mid-edit of an end keyframe
+let saveT = 0;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { saveT = 0; canon(saveProject); }, 250); } // canon: the stored layout, even mid-edit of an end keyframe
+function saveNow(gone) { if (!saveT) return; clearTimeout(saveT); saveT = 0; canon(() => saveProject(false, gone === true ? 2 : 1)); } // before this page is left (gone: it is closing), or another work takes its place
 
 /* ---------- optics ---------- */
 // image area used for the delivery aspect (desqueezed mm), cut from the sensor
@@ -2880,7 +2881,7 @@ function warmUp() { const S = $('#startScreen'), q = gl && gl.warm; clearTimeout
     const seen = up.map(x => x.visible), cull = o.frustumCulled, sh = R.shadowMap.needsUpdate; if (own) gl.scene.add(o); up.forEach(x => { x.visible = true; }); gl.scene.traverse(x => { if (x.isLight) x.layers.enable(9); }); o.layers.enable(9); o.frustumCulled = false; gl.cam.layers.set(9); R.shadowMap.needsUpdate = false;
     try { tiny(); } finally { gl.cam.layers.set(0); o.layers.disable(9); o.frustumCulled = cull; R.shadowMap.needsUpdate = sh; up.forEach((x, i) => { x.visible = seen[i]; }); if (own) gl.scene.remove(o); } return; }
   if (wait) return later(80); q.list.clear(); const all = gl.built + askedFor; if (q.whole !== all) { q.whole = all; tiny(); } }
-function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R; keepPrograms(R.info.programs); if (!R.properties.get(gl.post).currentProgram) { const Q = gl.postScene.userData.quad; [...(gl.dof || []), gl.post].forEach((m, i) => { Q.material = m; R.setRenderTarget(gl.dof && i < 5 ? glStep('tile0', 4, 4) : null); R.compile(gl.postScene, gl.postCam); }); } // all asked for at once, each for where it draws
+function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R; keepPrograms(R.info.programs); if (!R.properties.get(gl.post).currentProgram) { const Q = gl.postScene.userData.quad; [...(gl.dof || []), gl.post].forEach((m, i) => { Q.material = m; R.setRenderTarget(gl.dof && i < 5 ? glRT('warm', 8, 8) : null); R.compile(gl.postScene, gl.postCam); }); } // all asked for at once, each for where it draws
   // the start screens lie over everything and are finished pictures themselves: what is behind them is got ready, not drawn (a project's card is)
   if (!$('#startScreen').hidden && kind !== 'shotthumb') { R.setRenderTarget(null); askPrograms(true); return warmLater(); }
   const rt = glRT(kind, rw, rh);
@@ -6352,7 +6353,7 @@ const store = (() => {
   let db = null, idx = [], failed = false;
   const openDb = () => new Promise(res => { if (!window.indexedDB) return res(null); let rq; try { rq = indexedDB.open('frameconti', 1); } catch (e) { return res(null); }
     rq.onupgradeneeded = () => rq.result.createObjectStore('kv'); rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null); rq.onblocked = () => res(null); });
-  const tx = (mode, fn) => new Promise((res, rej) => { let t; try { t = db.transaction('kv', mode); } catch (e) { return rej(e); } const r = fn(t.objectStore('kv'));
+  const tx = (mode, fn) => new Promise((res, rej) => { let t; try { t = db.transaction('kv', mode); } catch (e) { return rej(e); } const r = fn(t.objectStore('kv'), t);
     t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort')); });
   return {
     async init() {
@@ -6368,18 +6369,46 @@ const store = (() => {
     },
     list: () => idx.slice().sort((a, b) => b.updated - a.updated),
     has: id => idx.some(p => p.id === id),
-    async get(id) { return db ? tx('readonly', s => s.get('p.' + id)) : lsGet(PK(id)); },
-    async put(id, st, row) { const i = idx.findIndex(p => p.id === id); if (i < 0) idx.push(row); else idx[i] = row;
-      if (db) await tx('readwrite', s => { s.put(st, 'p.' + id); s.put(idx, 'index'); });
-      else if (!lsSet(PK(id), st) || !lsSet(IDX, idx)) throw new Error('quota'); failed = false; },
-    async del(id) { idx = idx.filter(p => p.id !== id); if (db) await tx('readwrite', s => { s.delete('p.' + id); s.put(idx, 'index'); });
+    // another tab may have changed the list since this one read it: it is read anew here, with every scene that is read, and inside every write
+    async fresh() { idx = (db ? await tx('readonly', s => s.get('index')) : lsGet(IDX)) || idx; },
+    at: id => (idx.find(p => p.id === id) || { updated: 0 }).updated,
+    async get(id) { if (!db) { idx = lsGet(IDX) || idx; return lsGet(PK(id)); } let r; idx = await tx('readonly', s => { r = s.get('p.' + id); return s.get('index'); }) || idx; return r.result; },
+    // seen: the saves of this scene that the tab has read or made. If the last one is not among them another tab has saved since, and nothing is written (the error is `late`)
+    async put(id, st, row, seen) { let late = false; const into = l => { const i = l.findIndex(p => p.id === id); if (i >= 0 && seen && !seen.has(l[i].updated)) late = true; else if (i < 0) l.push(row); else l[i] = row; return l; };
+      const was = idx; idx = into(idx.slice()); if (late) { idx = was; late = false; }
+      try { if (db) await tx('readwrite', (s, t) => { s.put(st, 'p.' + id); const q = s.get('index'); q.onsuccess = () => { idx = into(q.result || idx); if (late) t.abort(); else s.put(idx, 'index'); }; });
+        else { idx = into(lsGet(IDX) || idx); if (!late && (!lsSet(PK(id), st) || !lsSet(IDX, idx))) throw new Error('quota'); } } catch (e) { if (!late) throw e; }
+      if (late) throw Object.assign(new Error('late'), { late }); failed = false; tabTell(); },
+    // the page is closing and cannot wait for an answer: written as this tab, the one that was just worked in, knows it
+    last(id, st, row) { const i = idx.findIndex(p => p.id === id); if (i < 0) idx.push(row); else idx[i] = row; if (!db) { lsSet(PK(id), st); lsSet(IDX, idx); return; }
+      const t = db.transaction('kv', 'readwrite'), s = t.objectStore('kv'); s.put(st, 'p.' + id); s.put(idx, 'index'); if (t.commit) t.commit(); },
+    async del(id) { idx = idx.filter(p => p.id !== id); if (db) await tx('readwrite', s => { s.delete('p.' + id); const q = s.get('index'); q.onsuccess = () => { idx = (q.result || idx).filter(p => p.id !== id); s.put(idx, 'index'); }; });
       // the localStorage backup goes too, or init would copy the scene back in
-      try { localStorage.removeItem(PK(id)); } catch (e) {} const li = lsGet(IDX); if (!db || (li && li.some(p => p.id === id))) lsSet(IDX, (li || []).filter(p => p.id !== id)); },
+      try { localStorage.removeItem(PK(id)); } catch (e) {} const li = lsGet(IDX); if (!db || (li && li.some(p => p.id === id))) lsSet(IDX, (li || []).filter(p => p.id !== id)); tabTell(); },
     fail(e) { if (failed) return; failed = true; const q = e && (e.name === 'QuotaExceededError' || /quota/i.test(e.message || ''));
       toast(q ? '저장 공간이 부족해 저장하지 못했어요' : '저장하지 못했어요', { action: exportFile, label: '파일로 저장', ms: 12000 }); },
     backend: () => db ? 'IndexedDB' : 'localStorage',
   };
 })();
+/* ---------- the same work in two tabs: each hears when the other has saved, and reads it — at once if it is in sight, else when it is looked at again ---------- */
+let tabLine = null, tabT = 0, tabBusy = false, tabAgain = false, savedSnap = null; // savedSnap: what the open work held when it was last read or saved
+try { tabLine = new BroadcastChannel('previo'); tabLine.onmessage = () => { clearTimeout(tabT); tabT = setTimeout(tabRead, 60); }; } catch (e) {}
+function tabTell() { try { if (tabLine) tabLine.postMessage(1); } catch (e) {} }
+const savesSeen = new Map(), savesOf = id => { if (!savesSeen.has(id)) savesSeen.set(id, new Set()); return savesSeen.get(id); };
+async function tabRead() { if (document.hidden) return; if (tabBusy) { tabAgain = true; return; } tabBusy = true;
+  try { const list = () => JSON.stringify(store.list().map(p => [p.id, p.updated])), was = list(); await store.fresh(); const id = projId;
+    if (!$('#startScreen').hidden) { if (!$('#startScreen').classList.contains('opening') && list() !== was) mcSync(); return; }
+    if (!id || !store.has(id) || savesOf(id).has(store.at(id)) || saveT) return; // a change made here is on its way: its save finds out, and nothing is lost
+    const st = await store.get(id), at = store.at(id); if (projId !== id || saveT || !st || !Array.isArray(st.shots)) return;
+    histCommit(); const mine = state, end = [kf, kfId]; state = st; normalizeState(); const now = snapOf(); savesOf(id).add(at); state = mine; [kf, kfId] = end; savedSnap = now;
+    if (now === lastSnap) return; // only another shot was looked at there
+    if (seq) stopSeq(); undoS.push(lastSnap); if (undoS.length > 50) undoS.shift(); redoS = []; showState(st, cur().id); lastSnap = snapOf(); syncUndo(); toast('다른 탭에서 고친 내용을 불러왔어요');
+  } catch (e) {} finally { tabBusy = false; if (tabAgain) { tabAgain = false; tabRead(); } } }
+// both tabs changed the same work before either had read the other's: what this tab holds goes on as a work of its own, so that neither is lost
+async function tabApart(id, st, row) { const nid = newId(), title = `${st.title || '제목 없는 씬'} (사본)`;
+  if (projId === id) { projId = nid; state.title = title; lastSnap = snapOf(); setHash('#/p/' + nid); renderAll(); await canon(saveProject); } else { st.title = title; await store.put(nid, st, { ...row, id: nid, title }).catch(e => store.fail(e)); }
+  toast(`같은 작업을 다른 탭에서도 고쳤어요. 이 탭의 것은 「${title}」으로 따로 저장했어요`, { ms: 8000 }); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); else tabRead(); }); addEventListener('pagehide', () => saveNow(true));
 // a small picture of the first shot for the Home screen's project cards (redrawn at most every 20 s while working)
 let thumbT = 0, thumbURL = null, thumbId = null;
 // older projects saved before cards had pictures get one drawn in the background; only the list row changes, the scene itself is written back as it was
@@ -6387,11 +6416,11 @@ async function fillThumbs() {
   // the scene is swapped only inside one synchronous step and put back to what was open just then (a project opened during an await stays open)
   const busy = () => $('#startScreen').hidden || $('#startScreen').classList.contains('opening'); if (busy()) return; // not while a project is being opened or worked on: the pictures are for the list
   try { for (const r of projects().slice(0, 12)) { if (busy()) break; if (r.thumb || thumbTried.has(r.id)) continue; thumbTried.add(r.id);
-      let st = null; try { st = await store.get(r.id); } catch (e) {} if (!st || !Array.isArray(st.shots)) continue;
+      let st = null; try { st = await store.get(r.id); } catch (e) {} if (!st || !Array.isArray(st.shots) || store.at(r.id) !== r.updated) continue; // another tab is at work on it
       if (busy()) { thumbTried.delete(r.id); break; } const was = state, wasId = projId, end = [kf, kfId]; let url = null;
       try { state = JSON.parse(JSON.stringify(st)); normalizeState(); projId = r.id; thumbId = null; thumbURL = null; url = projectThumb(); } catch (e) {}
       finally { state = was; projId = wasId; [kf, kfId] = end; thumbId = null; thumbURL = null; }
-      try { if (url) await store.put(r.id, st, { ...r, thumb: url }); } catch (e) {} } }
+      try { if (url) await store.put(r.id, st, { ...r, thumb: url }, new Set([r.updated])); } catch (e) {} } }
   finally { thumbId = null; thumbURL = null; }
   if (!$('#startScreen').hidden && !busy()) mcSync(); }
 function projectThumb() { const now = Date.now(); if (thumbId === projId && thumbURL && now - thumbT < 20000) return thumbURL;
@@ -6413,11 +6442,12 @@ function keepData() { if (keepAsked) return; keepAsked = true;
 var keepWait = false;
 function keepTell() { if (!keepWait || !state || !state.shots || state.shots.length < 2 || lessonCur || (state.meta && state.meta.tut)) return; keepWait = false; lsSet('previo-keep-told', 1);
   setTimeout(() => toast('공유 버튼에서 홈 화면에 추가하면 작업이 지워지지 않아요', { ms: 6000 }), 4000); }
-function saveProject(fresh) { keepTell(); if (!projId) return; state.schema = SCHEMA; // fresh: its models are still on their way, so its picture is drawn with the next save, or by fillThumbs()
-  keepData();
+function saveProject(fresh, going) { keepTell(); if (!projId) return; state.schema = SCHEMA; // fresh: its models are still on their way, so its picture is drawn with the next save, or by fillThumbs(); going: the page is being left (1), or closing (2), and the picture there is will do
+  keepData(); const id = projId, st = state, seen = savesOf(id), snap = JSON.stringify({ ...state, sel: 0 }), same = snap === savedSnap; savedSnap = snap;
   const row = { id: projId, title: state.title || '제목 없는 씬', shots: state.shots.length, updated: Date.now(), sensor: SENSOR().name.split(' (')[0],
-    secs: state.shots.reduce((a, x) => a + (x.dur || 3), 0), thumb: fresh ? null : projectThumb() };
-  return store.put(projId, state, row).catch(e => store.fail(e)); }
+    secs: state.shots.reduce((a, x) => a + (x.dur || 3), 0), thumb: fresh ? null : going ? (thumbId === id && thumbURL) || (store.list().find(p => p.id === id) || {}).thumb || null : projectThumb() };
+  seen.add(row.updated); if (going === 2) { try { store.last(id, state, row); tabTell(); } catch (e) {} return; }
+  return store.put(id, state, row, seen).catch(e => !e.late ? store.fail(e) : same ? tabRead() : tabApart(id, st, row)); }
 function cleanData(o, key) {
   if (Array.isArray(o)) return o.map(x => cleanData(x, key));
   if (o && typeof o === 'object') { const r = {}; for (const [k, v] of Object.entries(o)) if (/^[\w-]{1,40}$/.test(k) && k !== '__proto__') r[k] = cleanData(v, k); return r; }
@@ -6513,9 +6543,9 @@ function afterLoad() { evAim.clear();
   if (mode !== '3d') setMode('3d'); vpForget(); /* the other views frame this project, also the one worked in last */ setView('edit', true); /* drawn once, below */ openPane(vpRoom() ? 'cam' : null); // computers open the settings panel from the start (user decision); phones start closed
   buildTicks(); buildStrip(); wsz = sizeWorld(); vsz = null; fitViewer(true); renderAll(); histReset(); syncShared();
 }
-async function openProject(id) { let st = null; try { st = await store.get(id); } catch (e) {}
+async function openProject(id) { saveNow(); let st = null; try { st = await store.get(id); } catch (e) {} const at = store.at(id);
   if (!st || !Array.isArray(st.shots)) { toast('이 기기에 없는 프로젝트예요'); setHash(''); showStart(); return false; }
-  state = st; normalizeState(); projId = id; sharedView = false; hideStart(); afterLoad(); setHash('#/p/' + id); return true; }
+  state = st; normalizeState(); projId = id; savesOf(id).add(at); savedSnap = snapOf(); sharedView = false; hideStart(); afterLoad(); setHash('#/p/' + id); return true; }
 const SET_PRESETS = [
   { k: 'living', name: '거실', desc: '소파 · 창가 · 스탠드', room: [12, 2.6, 'beige'], tod: 'afternoon', ie: 'INT',
     props: [pP('sofa', 0, 2.6, 180), pP('rug', 0, 1.4), pP('coffee', 0, 1.5), pP('tv', -2.85, 0.6, 90), pP('armchair', 2.0, 1.4, 230), pP('floorlamp', -1.4, 2.8), pP('plant', 2.7, 2.7), pP('shelf', 2.95, -0.4, 270), pP('flatwin', 0, 3.1, 180, { fin: 'beige' })],
@@ -6607,8 +6637,10 @@ let undoS = [], redoS = [], lastSnap = null;
 function histReset() { undoS = []; redoS = []; lastSnap = snapOf(); syncUndo(); }
 function histCommit() { if (holdHist) { holdHist = 2; return; } /* a held −/+ is one undo step, written when it is let go */ if (lastSnap === null) return; const now = snapOf(); if (now === lastSnap) return;
   undoS.push(lastSnap); if (undoS.length > 50) undoS.shift(); redoS = []; lastSnap = now; syncUndo(); }
-function histRestore(snap) { const sel = state.sel; evAim.clear(); if (play) stopPlay(); kf = 'start'; kfId = null; state = JSON.parse(snap); normalizeState(); state.sel = clamp(sel, 0, state.shots.length - 1);
-  selObj = null; placing = null; while (build.pts.length > 1 && !findPiece(build.pts[build.pts.length - 1].id)) build.pts.pop(); if (gl) gl.keys = {}; cellCache = { key: '', cells: null }; buildTicks(); buildStrip(); renderAll(); updateBoardIfOpen(); save(); lastSnap = snapOf(); syncUndo(); }
+function histRestore(snap) { showState(JSON.parse(snap)); save(); lastSnap = snapOf(); syncUndo(); }
+// another state of the same work in place of this one (id: the shot to stay on, where it is still there)
+function showState(st, id) { const sel = state.sel; evAim.clear(); if (play) stopPlay(); kf = 'start'; kfId = null; state = st; normalizeState(); const i = id ? state.shots.findIndex(s => s.id === id) : -1; state.sel = i >= 0 ? i : clamp(sel, 0, state.shots.length - 1);
+  selObj = null; placing = null; while (build.pts.length > 1 && !findPiece(build.pts[build.pts.length - 1].id)) build.pts.pop(); if (gl) gl.keys = {}; cellCache = { key: '', cells: null }; buildTicks(); buildStrip(); renderAll(); updateBoardIfOpen(); }
 function undo() { if (build.on && build.pts.length === 1) { build.pts = []; build.hover = null; syncBuild(); renderWorld(); return; } histCommit(); if (!undoS.length) return toast('되돌릴 작업이 없어요'); redoS.push(lastSnap); histRestore(undoS.pop()); toast('되돌렸어요'); }
 function redo() { if (!redoS.length) return; undoS.push(lastSnap); histRestore(redoS.pop()); toast('다시 했어요'); }
 function syncUndo() { $('#undoBtn').disabled = !undoS.length; $('#redoBtn').disabled = !redoS.length; }
@@ -6821,7 +6853,7 @@ function fpScene(lv) {
   return { L, v };
 }
 // --- the session ---
-function fpOpen(id) { if (fp) return; const keep = { state, projId, mode, home: !$('#startScreen').hidden };
+function fpOpen(id) { if (fp) return; saveNow(); const keep = { state, projId, mode, home: !$('#startScreen').hidden };
   if (play) stopPlay(); if (seq) stopSeq(); try { tutStop(); } catch (e) {} projId = null; hideStart();
   fp = { keep, guide: showThirds, lv: null, run: null, ring: 0, raf: 0 }; showThirds = 'none'; $('#fp').hidden = false; document.documentElement.classList.add('fping');
   fpList(); if (id) fpPick(id); }
@@ -7211,7 +7243,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-engt
    full-screen viewport, resizable inspector. Everything here presses or wraps the app's existing controls; no feature
    logic lives here, so every route to a tool that existed before still works. ---------- */
 { const put = store.put.bind(store);
-  store.put = (...a) => put(...a).then(r => { if (a[0] === projId) saveState('저장됨 ' + shellHM(new Date()), 'ok'); return r; }, e => { saveState('저장 실패', 'bad'); throw e; }); }
+  store.put = (...a) => put(...a).then(r => { if (a[0] === projId) saveState('저장됨 ' + shellHM(new Date()), 'ok'); return r; }, e => { if (!e.late) saveState('저장 실패', 'bad'); throw e; }); }
 { const save0 = save; save = function () { if (projId) saveState('저장 중…'); return save0.apply(this, arguments); }; }
 function syncSaveState() { if (sharedView) saveState('저장 전 · 공유받은 프로젝트', 'bad'); else if (!projId) saveState(''); else if (!/저장/.test($('#saveState').textContent)) saveState('저장됨', 'ok'); }
 { const sync0 = syncShared; syncShared = function () { const r = sync0.apply(this, arguments); syncSaveState(); return r; }; }

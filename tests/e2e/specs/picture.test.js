@@ -73,7 +73,7 @@ test('간편: a night outdoors stays dark until a lamp stands there; a new time 
 });
 
 // one set: ND / T / ISO / the face in stops / does the chosen support hold the shot
-const OPEN_SET = `async k => { newProject(null, 'set:' + k); await T.wait(350); const s = cur(), e = autoRig(s); return [s.nd, s.N, s.iso, +faceLight(s).ev.toFixed(1), !!(e && e.ok)].join('/'); }`;
+const OPEN_SET = `async k => { newProject(null, 'set:' + k); await T.wait(350); const s = cur(), e = shotRig(s); return [s.nd, s.N, s.iso, +faceLight(s).ev.toFixed(1), !!(e && e.ok)].join('/'); }`;
 for (const part of [0, 1, 2]) test(`every ready-made set opens with a support that can hold the shot and the face exposed (${part + 1} of 3)`, { timeout: 180_000 }, async () => {
   const { p, errs } = await start(false, { viewport: { width: 390, height: 664 } });
   const r = await p.evaluate(`(async () => { const one = ${OPEN_SET}, o = {}; for (const [i, x] of SET_PRESETS.entries()) if (i % 3 === ${part}) o[x.k] = await one(x.k); return o; })()`);
