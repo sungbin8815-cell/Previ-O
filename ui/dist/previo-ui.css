@@ -3962,6 +3962,8 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:44px;min-hei
 
 /* the shot strip's delete reads as danger, without a filled block */
 .ax-host[data-for="delBtn"] button{color:#E5675C}
+#kfBar .ax-host[data-for="playBtn"] .astryx-button{width:44px;height:40px;min-height:40px;border-radius:0} /* ▶ of a moving shot: as tall as 시작 · 끝 beside it */
+@media (max-width:999px) and (orientation:portrait),(max-width:519px){ #kfBar .ax-host[data-for="playBtn"] .astryx-button{height:44px;min-height:44px} }
 
 /* ==== the panels' controls: three forms that cannot be mistaken for each other ====
    Tabs are words with a thin line under the open one. Choices stand on one engraved scale, like the marks on a lens barrel: the

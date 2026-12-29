@@ -1088,7 +1088,10 @@ function craneLive(s, r) {
   const cr = s.crane; if (!cr || cr.rig !== r.id) return null;
   const g = craneGeo(r, cr); return Math.hypot(g.tip.x - s.cam.x, g.tip.y - HEAD_DROP - s.cam.y, g.tip.z - s.cam.z) < 0.02 ? g : null;
 }
-function rigEval(r, s) {
+// the arm from a base that stays where it is to the camera (tip): a jib is a little longer or shorter than it is built when the path is not the arc its arm draws
+function armGeo(r, base, tip) { const back = r.kind === 'jib' ? r.arm * 0.25 + 0.4 : 1.6, rh = Math.hypot(tip.x - base.x, tip.z - base.z) || 0.01, d = { x: (tip.x - base.x) / rh, z: (tip.z - base.z) / rh }, phi = Math.atan2(tip.y - r.pivot, rh);
+  return { base, pivot: { x: base.x, y: r.pivot, z: base.z }, tip, tail: { x: base.x - d.x * back * Math.cos(phi), y: r.pivot - back * Math.sin(phi), z: base.z - d.z * back * Math.cos(phi) }, L: Math.hypot(rh, tip.y - r.pivot), off: 0, phi }; }
+function rigEval(r, s, stand) {
   const rg = rigRange(r), c = s.cam, why = [], up = ceilOver(c.x, c.z), rm = roomInfo() || up < 1e6;
   if (c.y < rg.min - 0.005) why.push(`렌즈 높이 ${fmt(c.y, 2)}m가 최저 ${fmt(rg.min, 2)}m보다 낮아요`);
   if (c.y > rg.max + 0.005) why.push(`렌즈 높이 ${fmt(c.y, 2)}m가 최고 ${fmt(rg.max, 2)}m보다 높아요`);
@@ -1096,6 +1099,9 @@ function rigEval(r, s) {
   const live = (r.kind === 'jib' || r.kind === 'tele') && craneLive(s, r);
   if (live) { const f = fitCheck(live.base, r.foot / 2, [live.tail, live.tip, { x: (live.tip.x + live.pivot.x) / 2, y: (live.tip.y + live.pivot.y) / 2, z: (live.tip.z + live.pivot.z) / 2 }], Math.max(live.tip.y, live.tail.y, r.pivot) + 0.15);
     if (f) why.push(f); geo = live; }
+  else if (stand && isCrane(r)) { const g = geo = armGeo(r, stand, { x: c.x, y: c.y + HEAD_DROP, z: c.z }), [l0, l1] = r.kind === 'jib' ? [r.arm * 0.75 * 0.75, r.arm * 0.75 * 1.25] : craneLen(r);
+    const f = g.L < l0 || g.L > l1 + 0.05 || Math.abs(g.phi) > ARM_MAX[r.kind] + 0.02 ? '이 암으로는 한자리에서 시작과 끝을 다 잡을 수 없어요' : fitCheck(g.base, r.foot / 2, [g.tail, g.tip, { x: (g.tip.x + g.pivot.x) / 2, y: (g.tip.y + g.pivot.y) / 2, z: (g.tip.z + g.pivot.z) / 2 }], Math.max(g.tip.y, g.tail.y, r.pivot) + 0.15);
+    if (f) why.push(f); }
   else if (r.kind === 'jib' || r.kind === 'tele') {
     const need = c.y + HEAD_DROP - r.pivot, smax = Math.sin(ARM_MAX[r.kind]);
     const L = r.kind === 'jib' ? r.arm * 0.75 : clamp(Math.abs(need) / smax + 0.05, r.armMin, r.armMax);
@@ -1120,9 +1126,25 @@ function rigEval(r, s) {
   else if (c.y + 0.2 > up) why.push('천장에 닿아요');
   return { r, rg, ok: why.length === 0, why, geo };
 }
-// the first support that reaches the lens height and fits where it has to stand; when none fits (a camera set into a wall, say), the one a crew would bring for that height, with what is in its way
-function autoRig(s) { for (const id of AUTO_RIGS) { const e = rigEval(RIG(id), s); if (e.ok) return e; }
-  const y = s.cam.y, id = AUTO_RIGS.find(id => { const g = rigRange(RIG(id)); return y >= g.min - 0.005 && y <= g.max + 0.005; }) || 'tc50'; return rigEval(RIG(id), s); }
+// How the camera travels in a shot: metres along the floor and up or down between its two ends, whichever of them is being edited and however far it has played
+function rigPath(s) { const b = s.whole || s, e = b.end; if (!e) return { b, v: null, track: 0, rise: 0 };
+  return { b, v: shotAt(b, 1), track: Math.hypot(e.cam.x - b.cam.x, e.cam.z - b.cam.z), rise: Math.abs(e.cam.y - b.cam.y) }; }
+const rigStand = (r, q) => q.v && isCrane(r) && !craneLive(q.b, r) && (q.track > 0.05 || q.rise > 0.05) ? (rigEval(r, shotAt(q.b, 0.5)).geo || {}).base : null; // a crane stands in one place through the move: where it reaches the middle of the path
+// what the support cannot do of the move
+function rigStuck(r, q) { const out = []; if (!q.v || (q.track <= 0.05 && q.rise <= 0.05)) return out;
+  if (r.kind === 'tripod') out.push('삼각대로는 찍는 동안 카메라를 옮길 수 없어요');
+  if (r.kind === 'slider' && q.track > SLIDE_MAX + 0.02) out.push(`슬라이더는 ${SLIDE_MAX}m까지만 움직여요 (지금 ${fmt(q.track, 1)}m)`);
+  if (r.kind === 'slider' && q.rise > 0.05) out.push('슬라이더로는 높이를 바꿀 수 없어요');
+  return out; }
+// the support of a shot. Left to 자동, the move decides first (a camera that only turns stands on a head, one that travels rolls, one that climbs hangs from an arm), then the first that reaches both
+// ends of the move and fits where it has to stand; when none fits (a camera set into a wall, say), the one a crew would bring for that height, with what is in its way
+function autoRig(q) { if (play && play.orig === q.b && play.rig) return play.rig; const s = q.b, ids = (s.move === 'hand' ? ['hand'] : s.move === 'steadi' ? ['steadi', 'hand'] : q.rise > 0.4 ? RISE_RIGS : q.track > 0.05 || q.rise > 0.05 ? ROLL_RIGS : AUTO_RIGS).map(RIG);
+  const fits = r => { if (rigStuck(r, q).length) return false; const at = rigStand(r, q); return rigEval(r, s, at).ok && (!q.v || rigEval(r, q.v, at).ok); }, tall = r => { const g = rigRange(r); return [s, q.v || s].every(v => v.cam.y >= g.min - 0.005 && v.cam.y <= g.max + 0.005); };
+  const r = ids.find(fits) || ids.find(tall) || (ids.length < 3 ? ids[0] : RIG('tc50')); if (play && play.orig === q.b) play.rig = r; return r; }
+function shotRig(s) { const q = rigPath(s), r = !s.rig || s.rig === 'auto' ? autoRig(q) : RIG(s.rig), at = rigStand(r, q), ev = rigEval(r, s, at), add = w => { if (!ev.why.includes(w)) ev.why.push(w); };
+  rigStuck(r, q).forEach(add); if (q.v && s === q.b) rigEval(r, q.v, at).why.forEach(w => { if (!ev.why.includes(w)) add((kf === 'end' && s === kfShot() ? '시작에서 ' : '끝에서 ') + w); }); ev.ok = !ev.why.length; ev.q = q; return ev; }
+// the same words for it on every paper: a dolly that travels needs its track
+const kitName = (s, ev = shotRig(s)) => ev.r.name + (/^dollyc?$/.test(ev.r.id) && ev.q.track > 0.05 ? (s.move === 'arc' ? ' + 커브 트랙' : ' + 직선 트랙') : '');
 // take the crane in hand where it stands now; the shot is pinned to this crane so the automatic choice can't swap it mid-move
 function craneTake(s) {
   const ev = shotRig(s), r = ev.r; if (!isCrane(r)) return null; s.rig = r.id;
@@ -1373,7 +1395,7 @@ function autoEnd(s, move) {
   if (move === 'dollyout') { c.x -= B.fh.x; c.z -= B.fh.z; }
   if (move === 'track') { c.x += B.rh.x * 2; c.z += B.rh.z * 2; }
   if (move === 'arc') { const a = 30 * DEG, dx = c.x - sb.x, dz = c.z - sb.z; c.x = sb.x + dx * Math.cos(a) + dz * Math.sin(a); c.z = sb.z - dx * Math.sin(a) + dz * Math.cos(a); aim(); }
-  if (move === 'crane') { c.y += 1.5; aim(); }
+  if (move === 'crane') { c.y = Math.max(c.y, Math.min(c.y + 1.5, ceilOver(c.x, c.z) - 0.5)); aim(); } // indoors it stops half a metre under the ceiling
   if (move === 'craned') { c.y = Math.max(0.3, c.y - 1.5); aim(); }
   if (move === 'zoom') e.f = roundF(kitF(s.f * 2)); if (move === 'zoomout') e.f = roundF(kitF(s.f * 0.5));
   if (move === 'rack') { const other = subjKeys(s).find(x => x !== k); if (s.afT === 'auto') s.afT = k; e.afT = other || k; }
@@ -1406,7 +1428,7 @@ function endsSeen() { if (play) return; const c = cur(), k = kfShot(); for (cons
 // the shot at time t (0 → 1 already eased): camera along a line (round the subject for an arc), angles the short way round, focal length
 // geometric, focus target switching halfway, people walking (or running, when fast) between their marks
 function shotAt(s, t) {
-  const e = s.end; if (!e) return s; const v = { ...s, cam: { ...s.cam } }, L = (a, b) => a + (b - a) * t, LA = (a, b) => a + wrap180(b - a) * t;
+  const e = s.end; if (!e) return s; const v = { ...s, cam: { ...s.cam } }; Object.defineProperty(v, 'whole', { value: s.whole || s }); /* the shot this is a moment of */ const L = (a, b) => a + (b - a) * t, LA = (a, b) => a + wrap180(b - a) * t;
   if (s.move === 'arc') { const k = afKey(s), P = s[k], a0 = Math.atan2(s.cam.x - P.x, s.cam.z - P.z), a1 = Math.atan2(e.cam.x - P.x, e.cam.z - P.z), r = L(Math.hypot(s.cam.x - P.x, s.cam.z - P.z), Math.hypot(e.cam.x - P.x, e.cam.z - P.z)), a = a0 + wrap180((a1 - a0) / DEG) * DEG * t;
     v.cam.x = P.x + Math.sin(a) * r; v.cam.z = P.z + Math.cos(a) * r; }
   else { v.cam.x = L(s.cam.x, e.cam.x); v.cam.z = L(s.cam.z, e.cam.z); }
@@ -1447,11 +1469,9 @@ function techRows(s) {
     ['방향', `팬 ${fmt(s.cam.pan, 0)}° · 틸트 ${fmt(s.cam.tilt, 0)}°${Math.abs(s.cam.roll || 0) >= 1 ? ` · 롤 ${fmt(s.cam.roll, 0)}°` : ''}`, ''],
     ['렌즈', `${fmt(s.f, s.f < 20 ? 1 : 0)}mm (35mm 환산 ${Math.round(o.eq)}mm) · ${stopTxt(s.N)}`, ''], ['초점 · 심도', `${fmtM(o.fd)} · ${fmtM(o.near)}–${fmtM(o.far)}`, '']);
   const e = s.end, len = Math.max(1, s.dur || 3);
-  if (!e) { rows.push(['장비', s.move === 'hand' ? '핸드헬드' : '삼각대 (고정)', '']); return rows; }
-  const v1 = shotAt(s, 1), track = Math.hypot(e.cam.x - s.cam.x, e.cam.z - s.cam.z), rise = e.cam.y - s.cam.y, dir = moveDir(s), sp = track / len;
-  const kit = s.move === 'steadi' ? '스테디캠 · 짐벌' : Math.abs(rise) > 0.4 ? `지브 · 크레인 (높이 ${rise > 0 ? '+' : ''}${fmt(rise, 2)}m)` : track > 0.05 ? (s.move === 'arc' ? '돌리 + 커브 트랙' : '돌리 + 직선 트랙') : '삼각대 (헤드만)';
-  rows.push(['장비', kit, '']);
-  if (track > 0.05) rows.push(['이동 거리 · 트랙', `${fmt(track, 2)}m 이동 · 트랙 ${fmt(Math.ceil((track + 0.6) * 2) / 2, 1)}m 이상`, '양끝 여유 30cm씩'],
+  { const ev = shotRig(s); rows.push(['장비', kitName(s, ev), ev.why.join(' · ')]); } if (!e) return rows;
+  const v1 = shotAt(s, 1), track = Math.hypot(e.cam.x - s.cam.x, e.cam.z - s.cam.z), rise = e.cam.y - s.cam.y, dir = moveDir(s), sp = track / len, rails = kitName(s).includes('트랙');
+  if (track > 0.05) rows.push(rails ? ['이동 거리 · 트랙', `${fmt(track, 2)}m 이동 · 트랙 ${fmt(Math.ceil((track + 0.6) * 2) / 2, 1)}m 이상`, '양끝 여유 30cm씩'] : ['이동 거리', `${fmt(track, 2)}m`, ''],
     ['이동 속도', `${fmt(sp, 2)}m/s (${len}초)`, sp > 1.5 ? '아주 빠름 · 그립과 안전 확인' : sp > 0.8 ? '빠른 편' : sp < 0.08 ? '아주 느림 · 슬라이더나 모터 돌리 추천' : '']);
   if (Math.abs(rise) > 0.05) rows.push(['높이 변화', `${fmt(s.cam.y, 2)} → ${fmt(e.cam.y, 2)}m`, '']);
   if (dir && Math.abs(dir.pan) > 1) rows.push(['팬', `${dir.pan > 0 ? '오른쪽' : '왼쪽'} ${Math.abs(Math.round(dir.pan))}° (${fmt(Math.abs(dir.pan) / len, 0)}°/초)`, Math.abs(dir.pan) / len > 60 ? '휘 팬 속도' : '']);
@@ -2110,6 +2130,16 @@ function camFaces(s) {
   return out;
 }
 
+// the track lies where the dolly goes: along the path between both ends of the move, 30 cm longer at each, and stays there while the shot plays
+function dollyTrack(s, ev) { const q = ev.q; if (!q || !q.v || q.track <= 0.05 || !/^dollyc?$/.test(ev.r.id)) return null;
+  const n = s.move === 'arc' ? 16 : 1, P = []; for (let i = 0; i <= n; i++) { const c = shotAt(q.b, i / n).cam; P.push({ x: c.x, z: c.z }); }
+  const dir = (a, b) => { const l = Math.hypot(b.x - a.x, b.z - a.z) || 1; return { dx: (b.x - a.x) / l, dz: (b.z - a.z) / l }; }, d0 = dir(P[0], P[1]), d1 = dir(P[n - 1], P[n]);
+  P.unshift({ x: P[0].x - d0.dx * 0.3, z: P[0].z - d0.dz * 0.3 }); P.push({ x: P[n + 1].x + d1.dx * 0.3, z: P[n + 1].z + d1.dz * 0.3 });
+  const pts = P.map((p, i) => ({ ...p, ...dir(P[Math.max(0, i - 1)], P[Math.min(P.length - 1, i + 1)]) })), ties = []; let left = 0.1;
+  for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], l = Math.hypot(b.x - a.x, b.z - a.z); let t = left; for (; t <= l; t += 0.6) ties.push({ x: a.x + (b.x - a.x) * t / l, z: a.z + (b.z - a.z) * t / l, dx: a.dx + (b.dx - a.dx) * t / l, dz: a.dz + (b.dz - a.dz) * t / l }); left = t - l; }
+  // where the camera is on it, and the way the track runs there; the push bar stays on the side behind the camera
+  const h = pts.reduce((m, p) => { const e = Math.hypot(p.x - s.cam.x, p.z - s.cam.z); return e < m.e ? { e, p } : m; }, { e: 1e9 }).p, f = shotBasis(s).fh, g = h.dx * f.x + h.dz * f.z < -0.01 ? -1 : 1;
+  return { pts, ties, yaw: Math.atan2(h.dx * g, h.dz * g) / DEG }; }
 // camera support for the shot: tripod legs, dolly with track, jib / crane arm with counterweight, drone
 function rigFaces(s) {
   const ev = shotRig(s), r = ev.r, c = s.cam, g = ev.geo, SB = shotBasis(s), out = [], bad = !ev.ok;
@@ -2125,13 +2155,13 @@ function rigFaces(s) {
       const a0 = { x: c.x + Math.sin(a) * 0.05, y: y - 0.03, z: c.z + Math.cos(a) * 0.05 }, d = sub3(f, a0);
       if (!G('leg', dirFrame(a0, d), { sz: Math.hypot(d.x, d.y, d.z) })) mRod(out, a0, f, 0.035, mt); mRod(out, f, { x: c.x, y: 0.02, z: c.z }, 0.015, bk); } }
   else if (r.kind === 'dolly') {
-    if (!G('dolly', hf)) { mBox(out, hf, -0.33, 0.1, -0.55, 0.33, 0.3, 0.55, chassis); wheels(hf, 0.33, 0.45, 0.08, 0.06);
-      mRod(out, fp3(hf, 0, 0.3, -0.55), fp3(hf, 0, 1.0, -0.8), 0.03, mt); mRod(out, fp3(hf, -0.2, 1.0, -0.8), fp3(hf, 0.2, 1.0, -0.8), 0.03, mt); }
+    const rail = dollyTrack(s, ev), df = rail ? yawFrame({ x: c.x, y: 0, z: c.z }, rail.yaw) : hf; // on its track the dolly stands the way the track runs, whichever way the camera looks
+    if (!G('dolly', df)) { mBox(out, df, -0.33, 0.1, -0.55, 0.33, 0.3, 0.55, chassis); wheels(df, 0.33, 0.45, 0.08, 0.06);
+      mRod(out, fp3(df, 0, 0.3, -0.55), fp3(df, 0, 1.0, -0.8), 0.03, mt); mRod(out, fp3(df, -0.2, 1.0, -0.8), fp3(df, 0.2, 1.0, -0.8), 0.03, mt); }
     if (!G('col', at(0.3), { sy: Math.max(0.05, top - 0.17 - 0.3) })) mCyl(out, hf, 'y', [0, 0.3, 0], 0.085, 0.085, Math.max(0.05, top - 0.17 - 0.3), 14, mt, 2); head();
-    const along = s.move === 'track' ? SB.rh : (s.move === 'dollyin' || s.move === 'dollyout') ? SB.fh : null;
-    if (along) { const sd = { x: along.z, y: 0, z: -along.x }, at = (k, t, y) => ({ x: c.x + sd.x * k + along.x * t, y, z: c.z + sd.z * k + along.z * t });
-      for (const k of [-0.31, 0.31]) mRod(out, at(k, -2.4, 0.03), at(k, 2.4, 0.03), 0.04, MAT.metal);
-      for (let i = -4; i <= 4; i++) mRod(out, at(-0.42, i * 0.6, 0.008), at(0.42, i * 0.6, 0.008), 0.05, MAT.wood); } }
+    if (rail) { const at = (p, k, y) => ({ x: p.x + p.dz * k, y, z: p.z - p.dx * k });
+      for (const k of [-0.31, 0.31]) for (let i = 1; i < rail.pts.length; i++) mRod(out, at(rail.pts[i - 1], k, 0.03), at(rail.pts[i], k, 0.03), 0.04, MAT.metal);
+      for (const p of rail.ties) mRod(out, at(p, -0.42, 0.008), at(p, 0.42, 0.008), 0.05, MAT.wood); } }
   else if ((r.kind === 'jib' || r.kind === 'tele') && g && g.pivot) {
     const bf = yawFrame({ x: g.base.x, y: 0, z: g.base.z }, Math.atan2(g.tip.x - g.pivot.x, g.tip.z - g.pivot.z) / DEG);
     if (r.kind === 'jib') { const ty = Math.min(g.pivot.y - 0.25, 1.1);
@@ -4095,12 +4125,17 @@ function syncKfBar() {
   document.querySelectorAll('#kfSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.kf === kf));
   $('#playBtn').innerHTML = play ? '<svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>' : '<svg class="i" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>';
   const hud = $('#kfHud');
-  if (play) hud.textContent = `${fmt(play.t * play.dur / 1000, 1)}s / ${fmt(play.dur / 1000, 0)}s${play.sizes ? ' · ' + play.sizes : ''}${play.ev.filter(x => x.t <= play.t * play.dur / 1000 + 0.01).length ? ' · ' + eventTxt(play.ev.filter(x => x.t <= play.t * play.dur / 1000 + 0.01)) : ''}`;
+  if (play) { const at = play.t * play.dur / 1000, ev = play.ev.filter(x => x.t <= at + 0.01), more = (play.sizes ? ' · ' + play.sizes : '') + (ev.length ? ' · ' + eventTxt(ev) : ''); hud.textContent = `${fmt(at, 1)}s / ${fmt(play.dur / 1000, 0)}s`;
+    if (more) { const i = document.createElement('i'); i.textContent = more; hud.append(i); } } // what the move does comes after the time, where there is room for it
   else hud.textContent = ''; // the amber [끝] already says the end is being edited
   hud.hidden = !hud.textContent; if (mode !== 'mon') bar.style.top = ''; placeKf();
 }
-// on a computer the guide's line stands in the same corner of the picture: where the two would meet the bar goes under it
-function placeKf() { const b = $('#kfBar'), g = $('#startList'); if (!b) return; if (b.style.marginTop) b.style.marginTop = ''; if (b.hidden || !g || g.hidden || phone.matches) return;
+// on a computer the guide's line stands in the same corner of the picture: where the two would meet the bar goes under it. On a phone the guide
+// takes the row of the view switch and the bar has the next one: the readouts and the picture of the monitor then stand under it
+const kfLow = () => { const b = $('#kfBar'); return phone.matches && b && !b.hidden && b.offsetTop > 40 ? 44 : 0; };
+function placeKf() { const b = $('#kfBar'), g = $('#startList'); if (!b) return; if (b.style.marginTop) b.style.marginTop = '';
+  if (mode === 'mon' && vsz && vsz.kf !== undefined && vsz.kf !== kfLow()) { vsz = null; requestAnimationFrame(() => { if (!vsz) drawMonitor(); }); }
+  if (b.hidden || !g || g.hidden || phone.matches) return;
   const r = b.firstElementChild.getBoundingClientRect(), q = g.getBoundingClientRect(); if (r.width && r.left < q.right + 8 && r.right > q.left - 8 && r.top < q.bottom + 4 && r.bottom > q.top - 4) b.style.marginTop = Math.round(q.bottom + 8 - r.top) + 'px'; }
 $('#kfSeg').addEventListener('click', e => { const b = e.target.closest('[data-kf]'); if (!b) return; setKf(b.dataset.kf); selObj = selObj && selObj.kind === 'subj' ? selObj : null; renderAll(); if (mode !== 'mon') renderWorld();
   if (b.dataset.kf === 'end') toast('지금 옮기면 끝 위치가 바뀌어요'); });
@@ -4110,13 +4145,13 @@ $('#kfAdd').onclick = () => { const s = cur(); if (!s.end) s.end = autoEnd(s, s.
 // upright phone, from the top: the view switch, one line of readouts, the picture, and the control band (pad · guide buttons · height). With a
 // sheet open the band is gone, and the picture goes up only as far as the sheet makes it
 function sizeViewPhone(st, cv, dh, asp, dpr) {
-  const box = $('#vfbox'), pro = isPro(), sh = st.clientHeight, mw = st.clientWidth, top = 52 + (pro ? 38 : 26) + (tutTop || 0), foot = pro ? 24 : 0; // foot: the second line of 프로
+  const box = $('#vfbox'), pro = isPro(), sh = st.clientHeight, mw = st.clientWidth, low = kfLow(), off = pro && dh > 0 && pane === 'cam', top = 52 + (tutTop || 0) + (off && low ? low : (pro ? 38 : 26) + low), foot = pro ? 24 : 0; // foot: the second line of 프로; low: the row of 시작 · 끝 while the guide has the first one; off: the camera sheet has the readouts
   const pad = Math.round(clamp(sh - top - foot - mw / asp - 32, 104, 132)), band = seq ? 12 : pad + 24 /* while the scene plays the pad is away */, fit = b => Math.min(mw / asp, Math.max(50, sh - top - foot - b));
   const H0 = fit(band), rest = top + (sh - top - foot - band - H0) / 2, H1 = dh ? fit(dh + 8) : H0, H = Math.floor(H1), W = Math.round(Math.max(80, H1 * asp)) /* the whole width, not a pixel less */, y = dh ? Math.max(top, Math.min(rest, sh - dh - 8 - foot - H)) : rest;
   cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; box.style.width = W + 'px'; st.style.paddingBottom = '';
   box.style.transform = `translateY(${Math.round(y - (sh - H) / 2)}px)`; $('#movePad').style.setProperty('--pad', pad + 'px');
   const vt = $('.vfbox .vf-tools'); vt.classList.remove('edge'); vt.style.right = ''; vt.style.top = Math.round(sh - 12 - pad - y + (pad - vt.offsetHeight) / 2) + 'px';
-  return { W, H, dpr };
+  return { W, H, dpr, kf: low };
 }
 function sizeView() {
   const st = $('#vf'), cv = $('#view'), asp = aspectV(), dpr = devicePixelRatio || 1;
@@ -4780,7 +4815,7 @@ function syncSet() {
   putHTML($('#rigStat'), `<div class="rs-t"><b>${ev.r.name}${auto ? ' · 자동' : ''}</b><span>렌즈 높이 ${fmt(s.cam.y, 2)}m · 가능 ${fmt(ev.rg.min, 2)}–${fmt(ev.rg.max, 2)}m</span>` +
     (ev.ok ? '' : `<span class="warn-t">${ev.why.join(' · ')}</span>`) + `</div><div class="row">` +
     (isCrane(ev.r) ? `<button class="btn sm primary" id="rigCrane" aria-pressed="${craneOn}">${craneOn ? '크레인 조작 끝' : '크레인 움직이기'}</button>` : '') +
-    (ev.ok ? '' : `<button class="btn sm" id="rigFit">높이 맞추기</button>`) + (auto ? '' : `<button class="btn sm" id="rigAuto">자동</button>`) + `</div>`);
+    (s.cam.y >= ev.rg.min - 0.005 && s.cam.y <= ev.rg.max + 0.005 ? '' : `<button class="btn sm" id="rigFit">높이 맞추기</button>`) + (auto ? '' : `<button class="btn sm" id="rigAuto">자동</button>`) + `</div>`);
   const rigBtn = r => { const e = rigEval(r, s); return `<button data-rig="${r.id}" class="${e.ok ? 'ok' : 'no'}" aria-pressed="${!auto && s.rig === r.id}" title="${esc(r.name)}${e.ok ? '' : ' · ' + esc(e.why.join(' · '))}"><i class="pthumb" data-rpic="${r.id}" aria-hidden="true"></i><b>${r.name.replace('텔레스코픽 크레인 ', '텔레크레인 ').replace(/ \(.*\)$/, '')}</b><small>${fmt(e.rg.min, 2)}–${fmt(e.rg.max, r.kind === 'drone' || r.kind === 'cable' ? 0 : 2)}m</small></button>`; };
   if (putHTML($('#rigList'), RIG_GROUPS.map(([t, ids]) => `<div class="cat">${t}</div><div class="riglist thumbs">${ids.map(id => rigBtn(RIG(id))).join('')}</div>`).join(''))) { paintPics($('#rigList')); groupTabs($('#rigList'), (RIG_GROUPS.find(([, ids]) => ids.includes(ev.r.id)) || [])[0]); }
   // lights
@@ -5098,7 +5133,7 @@ function specList(s) { const o = optics(s), sz = autoSize(s, o), an = autoAngle(
   const dist = o.fish ? '피시아이' : `왜곡 ${o.k > 0 ? '+' : ''}${fmt(o.k * 100, 1)}%`, cp = compression(s, o);
   const text = [sz ? `${sz} ${SIZES[sz].ko}` : '—', an.ko + (an.dutch ? ' · 더치' : ''), `${fmt(s.f, s.f < 20 ? 1 : 0)}mm ${stopTxt(s.N)}`, `H ${fmt(o.hf / DEG)}°`, `높이 ${fmt(s.cam.y, 2)}m`];
   if (o.fish || Math.abs(o.k) >= 0.005) text.push(dist);
-  const rg = shotRig(s); text.push(rg.r.name + (rg.ok ? '' : ' ✕'));
+  const rg = shotRig(s); text.push(kitName(s, rg) + (rg.ok ? '' : ' ✕'));
   const cast = subjKeys(s).map(k => castName(k)).join('·');
   return { o, mv, dist, cp, text, cast }; }
 let boardGen = 0, boardW = 0; // boardGen: bumped by every full redraw elsewhere, so cached pictures never outlive a change
@@ -5237,9 +5272,9 @@ async function saveCsv() {
   downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), name); toast(`${name} 저장했어요`); }
 
 function rentalText() {
-  const groups = {}; state.shots.forEach((sh, i) => { const e = shotRig(sh); (groups[e.r.id] = groups[e.r.id] || { r: e.r, shots: [] }).shots.push(`S${String(i + 1).padStart(2, '0')}`); });
+  const groups = {}; state.shots.forEach((sh, i) => { const n = kitName(sh); (groups[n] = groups[n] || []).push(`S${String(i + 1).padStart(2, '0')}`); });
   const q = placeOf(lightCtx(cur())), env = envNow();
-  return `\n\n카메라 장비\n` + Object.values(groups).map(g => `${g.r.name}\t${g.shots.join(', ')}`).join('\n') +
+  return `\n\n카메라 장비\n` + Object.entries(groups).map(([n, shots]) => `${n}\t${shots.join(', ')}`).join('\n') +
     `\n\n조명 (${q ? `${q.own ? `실내 세트 약 ${Math.round(q.area)}㎡` : `${q.py}평 실내`}, 천장 ${q.h}m, ${finWord(q.fin, true)} 벽` : `야외 · ${env.name}`})\n` +
     [...new Map(state.shots.flatMap(sh => shotLights(sh).filter(l => !isGrip(l))).map(l => [l.id, l])).values()].map(l => `${FIX(l.fx).name}\t${Math.round((l.dim ?? 1) * 100)}%\t${(modOf(l) || { name: '—' }).name}\t높이 ${fmt(l.y, 2)}m`).join('\n') +
     (state.set.props.length ? `\n\n세트 · 소품\n` + state.set.props.map(o => propWord(o, true)).join(', ') : '');

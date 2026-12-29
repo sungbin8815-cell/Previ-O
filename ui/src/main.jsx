@@ -228,10 +228,12 @@ function PlainSlider({ el, name, k, def, anim }) {
     setVal(el, atX(e.clientX) + d.grab); };
   const up = e => { const d = drag.current; if (!d) return; drag.current = null; if (d.moved) fire(el, 'change'); else if (!d.th) setVal(el, atX(e.clientX), true); redraw();
     const t = bar.current && bar.current.querySelector('[role=slider]'); if (t && document.activeElement !== t) t.focus({ preventScroll: true }); refocus(k); };
+  // the browser took the finger to scroll the sheet: nothing was chosen, and what the first few pixels did to the value goes back
+  const drop = () => { const d = drag.current; if (!d) return; drag.current = null; if (d.moved) setVal(el, d.v0, true); redraw(); };
   const lo = Math.min(P(o), P(v)), hi = Math.max(P(o), P(v)), ticks = [];
   for (let i = 0; i <= 10; i++) ticks.push(<span key={i} className={'ax-c1-tick' + (i % 5 === 0 ? ' major' : '')} style={{ left: i * 10 + '%' }} />);
   if (o > min) ticks.push(<span key="z" className="ax-c1-tick major" style={{ left: P(0) * 100 + '%' }} />);
-  return <div className={'ax-c1-bar' + (drag.current && drag.current.moved ? ' dragging' : '')} data-anim={anim ? 'reset' : undefined} ref={bar} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+  return <div className={'ax-c1-bar' + (drag.current && drag.current.moved ? ' dragging' : '')} data-anim={anim ? 'reset' : undefined} ref={bar} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={drop}>
     <span className="ax-c1-track"><span className="ax-c1-fill" style={{ left: lo * 100 + '%', width: (hi - lo) * 100 + '%' }} /></span>
     <span className="ax-c1-ticks" aria-hidden="true">{ticks}{def === null ? null : <span className="ax-c1-def" style={{ left: P(def) * 100 + '%' }} />}</span>
     <span className="ax-c1-rail"><span className="ax-c1-thumb" role="slider" data-c1={k} tabIndex={el.disabled ? -1 : 0} aria-label={name} aria-disabled={el.disabled || undefined}
@@ -261,13 +263,14 @@ function RingSlider({ el, name, k }) {
   const move = e => { const d = drag.current; if (!d) return; const dx = e.clientX - d.x; if (!d.moved) { if (Math.abs(dx) <= 4) return; if (Math.abs(e.clientY - d.y) > Math.abs(dx)) { drag.current = null; redraw(); return; } d.moved = true; }
     d.v = clampV(d.v0 - dx / ppu); setVal(el, d.v); redraw(); };
   const up = () => { const d = drag.current; if (!d) return; drag.current = null; if (!d.moved && d.mk !== null) setVal(el, d.mk, true); else setVal(el, d.moved ? d.v : +el.value, true); redraw(); };
+  const drop = () => { const d = drag.current; if (!d) return; drag.current = null; if (d.moved) setVal(el, d.v0, true); redraw(); }; // the browser took the finger to scroll: the ring turns back
   // ticks: the finest step that keeps them 7px apart, every fifth one longer
   const unit = step * Math.max(1, Math.ceil(7 / (ppu * step))), half = w / 2 / ppu, ticks = [];
   for (let t = Math.ceil((v - half) / unit) * unit; t <= v + half; t += unit) if (t >= min - 1e-9 && t <= max + 1e-9) ticks.push(t);
   const x = t => w / 2 + (t - v) * ppu;
   return <div className={'ax-ring' + ((marks || []).some(m => m[2]) ? ' named' : '') + (drag.current ? ' turning' : '')} ref={box} role="slider" data-c1={k} tabIndex={el.disabled ? -1 : 0} aria-label={name} aria-disabled={el.disabled || undefined}
     aria-valuemin={min} aria-valuemax={max} aria-valuenow={+el.value} aria-valuetext={outText(el).replace(/\u2212/g, '-') || undefined}
-    onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={e => { if (keyStep(e, el)) redraw(); }}>
+    onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={drop} onKeyDown={e => { if (keyStep(e, el)) redraw(); }}>
     <span className="ax-ring-knurl" style={{ backgroundPosition: `${(-v * ppu) % 6}px 0` }} />
     {ticks.map(t => <span key={'t' + t.toFixed(6)} className={'ax-ring-tick' + (Math.round((t - min) / unit) % 5 === 0 ? ' long' : '')} style={{ left: x(t) }} />)}
     {(marks || []).filter(([mv]) => Math.abs(mv - v) <= half + 30 / ppu).map(([mv, lab, nm]) => <span key={'m' + mv} data-v={mv} className={'ax-ring-mark' + (Math.abs(mv - +el.value) < step / 2 ? ' on' : '')} style={{ left: x(mv) }}>{lab}{nm ? <small>{nm}</small> : null}</span>)}

@@ -430,13 +430,16 @@ const RIGS = [
 ];
 const RIG_GROUPS = [['손 · 바닥', ['hand', 'shoulder', 'hihat', 'baby', 'legs', 'slider']], ['이동', ['steadi', 'dolly', 'dollyc', 'ped', 'carc']],
   ['지미집 · 크레인', ['jib3', 'jib6', 'jib9', 'jib12', 'tc15', 'tc30', 'tc50']], ['공중', ['drone', 'cable']]];
+// what a crew would bring, in the order it is tried: for a camera that stays where it is, one that travels along the floor, and one that climbs
 const AUTO_RIGS = ['legs', 'baby', 'hihat', 'dolly', 'dollyc', 'hand', 'jib3', 'jib6', 'tc15', 'jib9', 'tc30', 'jib12', 'tc50', 'drone'];
+const ROLL_RIGS = ['dolly', 'dollyc', 'slider', 'steadi', 'hand', 'jib3', 'jib6', 'tc15', 'jib9', 'tc30', 'jib12', 'tc50', 'drone'];
+const RISE_RIGS = ['jib3', 'jib6', 'tc15', 'jib9', 'tc30', 'jib12', 'tc50', 'dollyc', 'dolly', 'steadi', 'hand', 'drone'];
+const SLIDE_MAX = 1.2; // m of travel on the slider
 const ARM_MAX = { jib: 55 * DEG, tele: 50 * DEG }, HEAD_DROP = 0.35; // max arm angle; an underslung remote head hangs the lens below the arm tip
 const RIG = id => RIGS.find(r => r.id === id);
 // a crane set up by hand: the base stays on the floor, the arm swings (heading, °), booms (angle, °) and, on a telescopic crane, runs in and out (m).
 // The camera hangs from the arm tip, so it follows; the remote head keeps its own pan and tilt.
 const craneLen = r => r.kind === 'jib' ? [r.arm * 0.75, r.arm * 0.75] : [r.armMin, r.armMax];
-const shotRig = s => (!s.rig || s.rig === 'auto') ? autoRig(s) : rigEval(RIG(s.rig), s);
 const isCrane = r => r && (r.kind === 'jib' || r.kind === 'tele');
 /* ---------- set: room, flats, furniture ---------- */
 const PY = 3.3058; // 1평 in m²

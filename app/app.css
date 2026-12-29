@@ -558,13 +558,14 @@ textarea#aiText{font-size:var(--fs-1)!important}
 #kfBar #kfSeg{gap:0;padding:0;border:0;background:none} #kfBar #kfSeg button{min-width:44px;height:40px;min-height:40px;padding:0 12px;border:0;border-radius:0;background:transparent;box-shadow:none;color:var(--ink2);font:500 14px var(--f-body)}
 #kfBar #kfSeg button[aria-pressed="true"]{color:var(--on)!important;font-weight:600;background:linear-gradient(var(--on),var(--on)) 50% 100%/calc(100% - 24px) 2px no-repeat!important;box-shadow:none!important}
 #playBtn{width:44px;height:40px;min-height:40px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;justify-content:center}
-.kfhud{padding-right:12px;font:500 13px var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.kfhud i{font-style:normal} .kfhud{padding-right:12px;font:500 13px var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
 .app.boarding #kfBar{display:none}
 /* 15 moves: a compact grid of Korean names everywhere the panel is short */
 /* upright phone: on the row of the view switch, at its right end; one row lower while the first guide stands there. The small monitor makes room */
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){
-  .ov-tc{top:0;right:0;left:auto;transform:none;max-width:none} #kfBar #kfSeg button,#playBtn{height:44px;min-height:44px} .ov-tc .kfhud{order:-1;padding:0 0 0 12px;max-width:112px}
-  html.startlist .ov-tc{top:48px} html:not(.lite) .ov-tc{top:44px} html:not(.lite).startlist .ov-tc{top:88px} html:not(.lite) .stage[data-mode="mon"] .ov-tc{top:0;right:44px}
+  .ov-tc{top:0;right:0;left:auto;transform:none;max-width:none} #kfBar #kfSeg button,#playBtn{height:44px;min-height:44px} .ov-tc .kfhud{order:-1;padding:0 0 0 8px;max-width:240px} .ov-tc .kfhud i{display:none}
+  html.startlist .ov-tc{top:48px} html:not(.lite) .ov-tc{top:44px} html:not(.lite):not(.startlist) .stage[data-mode="mon"] .ov-tc{top:0;right:44px} /* with the guide in the first row the bar has the next one: the readouts and the picture go down by it (sizeViewPhone) */
+  html.startlist .ov-tc .kfhud i,html:not(.lite) .stage:not([data-mode="mon"]) .ov-tc .kfhud i{display:inline} /* a row of its own has room for what the move does; beside the view switch only the time fits */
 }
 .orderlist{display:flex;flex-direction:column;max-height:320px;overflow-y:auto;overscroll-behavior:contain}
 .orow{--h:40px;display:flex;align-items:center;min-height:var(--h);border-bottom:1px solid var(--line)} .orow:last-child{border-bottom:0} .orow.on{box-shadow:inset 2px 0 0 var(--on)}
