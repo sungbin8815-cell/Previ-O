@@ -347,11 +347,14 @@ function wallFaces() { const out = [], rm = roomInfo(), put = (x, z, n, half, y0
     for (const s of [1, -1]) put(w.x + f.x * s * dm.d / 2, w.z + f.z * s * dm.d / 2, { x: f.x * s, z: f.z * s }, dm.w / 2, yOf(w), dm.h, w.id, { w }); }
   return out; }
 const uvOf = (W, x, z) => ({ u: (x - W.x) * W.r.x + (z - W.z) * W.r.z, v: (x - W.x) * W.n.x + (z - W.z) * W.n.z }), onWall = (W, u, v = 0) => ({ x: W.x + W.r.x * u + W.n.x * v, z: W.z + W.r.z * u + W.n.z * v });
-// the wall face the ray meets first (a room's wall is looked through from behind, like in the 3D view)
-function wallHit(R, ok = () => true) { let best = null; if (steep(R)) return null;
-  for (const W of wallFaces()) { if (!ok(W)) continue; const den = R.D.x * W.n.x + R.D.z * W.n.z; if (den > -0.02) continue; const t = ((W.x - R.P.x) * W.n.x + (W.z - R.P.z) * W.n.z) / den; if (!(t > 0.05) || (best && best.t < t)) continue;
+// the wall face the ray meets first (a room's wall is looked through from behind, a drawn one while the 3D view leaves it out)
+function wallHit(R, ok = () => true) { let best = null; if (steep(R)) return null; const cut = R.V ? (R.V.cut || cutsOf(R.V)).ids : {};
+  for (const W of wallFaces()) { if (!ok(W) || (W.w && cut[W.w.id])) continue; const den = R.D.x * W.n.x + R.D.z * W.n.z; if (den > -0.02) continue; const t = ((W.x - R.P.x) * W.n.x + (W.z - R.P.z) * W.n.z) / den; if (!(t > 0.05) || (best && best.t < t)) continue;
     const q = along(R, t), { u } = uvOf(W, q.x, q.z); if (Math.abs(u) > W.half || q.y < W.y0 - 0.02 || q.y > W.y0 + W.h) continue; best = { W, t, u, y: q.y }; }
   return best; }
+// the door or the window in a wall's face that takes in a spot u along it (and y above its foot)
+const holeAt = (W, u, y) => openings().find(p => { const q = holeOf(p), v = uvOf(W, p.x, p.z); return Math.abs(v.v) < 0.45 && Math.abs(v.u) < W.half && Math.abs(u - v.u) < q.w / 2 && (y === undefined || (y > q.y && y < q.y + q.h)); });
+const walkIn = p => ['hole', 'arch'].includes(OPENINGS[p.type].k) || (OPENINGS[p.type].sill === undefined && openOf(p) > 0.12); // one sees and walks through it
 // the wall nearest to a spot of the plan, no farther than `far`
 function wallNear(g, far, ok = () => true) { let best = null, bd = far; for (const W of wallFaces()) { if (!ok(W)) continue; const { u, v } = uvOf(W, g.x, g.z); if (v < (W.w ? -propDims(W.w).d / 2 - 0.001 : -far) || Math.abs(v) >= bd || Math.abs(u) > W.half + 0.3) continue; bd = Math.abs(v); best = { W, u, v }; } return best; }
 // how high the ceiling is over a spot: the room's, or a drawn one's underside. Infinity under the open sky
@@ -386,9 +389,12 @@ function landAt(R, small, skip) { let best = planeAt(R, 0), bt = best ? best.t :
 // how high the top of a piece is at a spot (null: nothing of it there)
 function topOf(o, x, z) { if (PROPS[o.type].plat || o.type === 'floor') return platTop(o, x, z); const h = hitPiece(downAt({ x, z }), o); return h ? 60 - h.t : null; }
 
+// how far a piece's box reaches from its middle towards a wall that looks along n. A curtain hangs a little off the wall behind it, clear of a window's frame
+const OFF_WALL = 0.03, SILL = { flatwin: 0.07, winblind: 0.05, doorslide: 0.095 }; // SILL: how far a window's sill or a sliding door's rail stands out of the wall; a curtain hangs clear of it
+function reachOf(o, n) { const b = propDims(o), a = (o.yaw || 0) * DEG, u = Math.abs(n.x * Math.cos(a) - n.z * Math.sin(a)), v = Math.abs(n.x * Math.sin(a) + n.z * Math.cos(a)); return u * b.w / 2 + v * b.d / 2 + (o.type === 'curtain' && v > 0.99 ? OFF_WALL : 0); }
 /* lining up: walls first, then the edges and middles of what stands beside it, then a 5 cm grid. lines: what it lined up with, for the drawing */
 function lineUp(o, g, tol, { grid = GRID, walls = true, near = true, skip = () => false } = {}) { const b = propDims(o), a = (o.yaw || 0) * DEG, r = { x: Math.cos(a), z: -Math.sin(a) }, f = { x: Math.sin(a), z: Math.cos(a) }, y = yOf(o), lines = [], used = []; let x = g.x, z = g.z;
-  const ext = n => Math.abs(n.x * r.x + n.z * r.z) * b.w / 2 + Math.abs(n.x * f.x + n.z * f.z) * b.d / 2;
+  const ext = n => reachOf(o, n);
   const pull = (n, d) => { if (used.length > 1) return false; if (used.length) { const m = used[0], t = { x: -m.z, z: m.x }, k = n.x * t.x + n.z * t.z; if (Math.abs(k) < 0.25) return false; x += t.x * d / k; z += t.z * d / k; } else { x += n.x * d; z += n.z * d; } used.push(n); return true; };
   if (walls) for (const q of wallFaces().map(W => { const { u, v } = uvOf(W, x, z); return { W, gap: v - ext(W.n), u }; }).filter(({ W, gap, u }) => Math.abs(gap) < tol && Math.abs(u) < W.half + ext(W.r) - 0.02 && y < W.y0 + W.h && y + b.h > W.y0 && !skip(W.w || {})).sort((p, q) => Math.abs(p.gap) - Math.abs(q.gap))) pull(q.W.n, -(uvOf(q.W, x, z).v - ext(q.W.n)));
   if (near) { const N = []; for (const q of state.set.props) { if (skip(q) || q.id === o.id || LIES(q.type) || PROPS[q.type].wall || PROPS[q.type].on || Math.abs(yOf(q) - y) > 0.03 || q.type === 'ceil' || q.type === 'roof' || q.type === 'cyc') continue; const dy = ((((q.yaw || 0) - (o.yaw || 0)) % 90) + 90) % 90; if (Math.min(dy, 90 - dy) > 1) continue;
@@ -416,10 +422,20 @@ function landOn(o, R, { skip = () => false, turned = true, first = false, exact 
     const P = onWall(W, u, dm.d / 2 + 0.002); Object.assign(o, { x: +P.x.toFixed(3), z: +P.z.toFixed(3), yaw: +((Math.atan2(W.n.x, W.n.z) / DEG + 360) % 360).toFixed(2), of: W.of }); o.y = +(W.y0 + v).toFixed(3); return { why: '', lines }; }
   if (kind === 'ceil') { let h = ceilAt(o.x, o.z) - dropOf(o) - dm.h / 2, q = planeAt(R, Math.max(0.5, h)); if (q && !steep(R)) { h = ceilAt(q.x, q.z) - dropOf(o) - dm.h / 2; q = planeAt(R, Math.max(0.5, h)); } else if (!q) q = G0; if (!q) return { why: '', lines: [] };
     delete o.y; const lines = lineUp(o, q, tolAt(R, q.t || 6), { walls: false, near: false }), tol = 0.12; for (const p of state.set.props) if (PROPS[p.type].on === 'ceil' && p.id !== o.id && !skip(p)) { if (Math.abs(p.x - o.x) < tol) { o.x = p.x; lines.push([{ x: o.x, z: o.z }, { x: p.x, z: p.z }]); } if (Math.abs(p.z - o.z) < tol) { o.z = p.z; lines.push([{ x: o.x, z: o.z }, { x: p.x, z: p.z }]); } } hangUp(o); delete o.of; return { why: '', lines }; }
-  const q = landAt(R, kind === 'top', skip); if (!q) return { why: '', lines: [] }; const host = q.of && findPiece(q.of), tol = tolAt(R, q.t);
+  let q = landAt(R, kind === 'top', skip); const drape = o.type === 'curtain', at = R.V && !d.free && !d.wall && !LIES(o.type) ? wallHit(R, W => !skip(W.w || {})) : null, gate = at && holeAt(at.W, at.u, at.y - at.W.y0);
+  // a wall that is pointed at is met before what lies behind it: the piece stands at its foot. Through an open door one points at the floor beyond
+  if (at && (!q || at.t < q.t) && (drape || !gate || !walkIn(gate))) { const W = at.W; if (first && !turned && d.back) o.yaw = +((Math.atan2(W.n.x, W.n.z) / DEG + 360) % 360).toFixed(2); q = { ...onWall(W, at.u, reachOf(o, W.n)), y: W.y0, of: null, t: at.t }; }
+  if (!q) return { why: '', lines: [] }; const host = q.of && findPiece(q.of), tol = tolAt(R, q.t);
   if (first && !turned && d.back) { const W = wallNear(q, dm.d / 2 + 0.6); if (W) o.yaw = +((Math.atan2(W.W.n.x, W.W.n.z) / DEG + 360) % 360).toFixed(2); } // a new piece with a back turns it to the wall it comes near
   if (kind === 'top' && host && !PROPS[host.type].plat) { setY(o, q.y, q.of); o.x = +q.x.toFixed(2); o.z = +q.z.toFixed(2); const t = topOf(host, o.x, o.z); if (t !== null && Math.abs(t - q.y) < 0.2) setY(o, t, q.of); return { why: '', lines: [] }; }
-  setY(o, q.y, q.of); const lines = lineUp(o, q, tol, { skip }); if (host || q.y) { const y = floorAt(o.x, o.z, q.y, o.id), on = state.set.props.find(p => !skip(p) && p.id !== o.id && (PROPS[p.type].plat || p.type === 'floor') && platTop(p, o.x, o.z) === y); setY(o, y, y > 0.012 && on ? on.id : null); } return { why: '', lines }; }
+  setY(o, q.y, q.of); const lines = lineUp(o, q, tol, { skip }); if (host || q.y) { const y = floorAt(o.x, o.z, q.y, o.id), on = state.set.props.find(p => !skip(p) && p.id !== o.id && (PROPS[p.type].plat || p.type === 'floor') && platTop(p, o.x, o.z) === y); setY(o, y, y > 0.012 && on ? on.id : null); } if (drape) drapeAt(o, q, lines); return { why: '', lines }; }
+// a curtain close to a wall goes to the middle of the door or the window that is pointed at, and stays between the walls beside it
+function drapeAt(o, q, lines) { const dm = propDims(o), a = (o.yaw || 0) * DEG, W = wallFaces().find(W => { const { u, v } = uvOf(W, o.x, o.z); return Math.abs(Math.sin(a) * W.n.x + Math.cos(a) * W.n.z) > 0.99 && Math.abs(v - dm.d / 2 - OFF_WALL) < 0.012 && Math.abs(u) < W.half + dm.w / 2 && Math.abs(yOf(o) - W.y0) < 0.3; }); if (!W) return;
+  const hit = uvOf(W, q.x, q.z).u, p = holeAt(W, hit), c = p ? uvOf(W, p.x, p.z).u : uvOf(W, o.x, o.z).u; let lo = -W.half, hi = W.half; if (p) lines.push([onWall(W, c, 0.02), { x: p.x, z: p.z }]);
+  for (const S of wallFaces()) { const k = S.n.x * W.r.x + S.n.z * W.r.z, g = uvOf(W, S.x, S.z).u; if (Math.abs(k) < 0.99 || Math.abs(uvOf(S, o.x, o.z).u) > S.half) continue; if (k < 0 && g > c) hi = Math.min(hi, g); if (k > 0 && g < c) lo = Math.max(lo, g); }
+  const u = hi - lo < dm.w ? (lo + hi) / 2 : clamp(c, lo + dm.w / 2, hi - dm.w / 2), P = onWall(W, u, dm.d / 2 + Math.max(OFF_WALL, p && SILL[p.type] ? SILL[p.type] + 0.01 : 0)); o.x = +P.x.toFixed(3); o.z = +P.z.toFixed(3); }
+// the drawn wall a curtain hangs at: it is close behind it
+const drapesOn = (o, w) => { const a = wallAxis(w), dx = o.x - w.x, dz = o.z - w.z, e = propDims(w), t = Math.abs((((o.yaw || 0) - (w.yaw || 0)) % 180 + 180) % 180); return Math.min(t, 180 - t) < 3 && Math.abs(Math.abs(dx * a.z - dz * a.x) - (e.d + propDims(o).d) / 2 - 0.04) < 0.07 && Math.abs(dx * a.x + dz * a.z) < e.w / 2 && Math.abs(yOf(o) - yOf(w)) < 0.3; };
 // a hanging piece hangs from whatever ceiling is over it
 function hangUp(o) { const h = ceilAt(o.x, o.z) - dropOf(o) - propDims(o).h; o.y = +Math.max(0.05, h).toFixed(3); }
 const hangAll = () => state.set.props.forEach(p => { if (PROPS[p.type].on === 'ceil') hangUp(p); });
@@ -447,7 +463,7 @@ function placeCheck(o, except) {
   if (rm && !(WALLED[o.type] && hostOf(o)) && fp.some(out) && !(o.type === 'cyc' && !footprint({ ...o, sx: Math.max(0.2, propDims(o).w - 0.1), sd: Math.max(0.2, propDims(o).d - 0.1) }).some(out))) return '방 밖으로 나가요';
   if (LIES(o.type) || d.free) return ''; // shapes may run into each other and into the furniture, like lines on a drawing
   const b = boxOf(o), gone = p => (except instanceof Set ? except.has(p.id) : p.id === except) || p.id === o.id || p.id === o.of || p.of === o.id || placingAway(p.id);
-  for (const q of state.set.props) { const e = PROPS[q.type]; if (gone(q) || LIES(q.type) || q.type === 'ceil' || q.type === 'roof' || q.type === 'cyc' || (d.wall && e.wall) || (q.type === 'wall' && d.on)) continue;
+  for (const q of state.set.props) { const e = PROPS[q.type]; if (gone(q) || LIES(q.type) || q.type === 'ceil' || q.type === 'roof' || q.type === 'cyc' || (d.wall && e.wall) || (q.type === 'wall' && d.on) || (WALLED[q.type] ? o : WALLED[o.type] ? q : {}).type === 'curtain') continue; // a curtain is there to hang before a window
     if (d.top && !e.top && !e.on && !e.free && !e.wall) continue; if (e.top && !d.top && q.of) continue; // a small thing may stand anywhere on, in or under the larger one
     const c = boxOf(q); if (b.y + b.h <= c.y + 0.012 || c.y + c.h <= b.y + 0.012 || pairs(o.type, q.type, SEATS, TABLES)) continue;
     if (q.type === 'wall' ? pieceBoxes(q).some(p => b.y + b.h > p.cy - p.hy + 0.012 && b.y < p.cy + p.hy - 0.012 && overlap(fp, boxFoot(p))) : overlap(fp, footprint(q))) return `${josa(e.name, '과', '와')} 겹쳐요`; }
@@ -456,7 +472,7 @@ const boxFoot = b => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => { cons
 
 /* ---------- what goes with a piece ---------- */
 // everything that stands on it, hangs on it or is set into it, and what stands on that
-function ridersOf(id) { const out = [], seen = new Set([id]), walk = i => { const w = findPiece(i); for (const p of state.set.props) if (!seen.has(p.id) && (p.of === i || (w && w.type === 'wall' && WALLED[p.type] && inWall(p, w)))) { seen.add(p.id); out.push(p); walk(p.id); } }; walk(id); return out; }
+function ridersOf(id) { const out = [], seen = new Set([id]), walk = i => { const w = findPiece(i); for (const p of state.set.props) if (!seen.has(p.id) && (p.of === i || (w && w.type === 'wall' && (WALLED[p.type] ? inWall(p, w) : p.type === 'curtain' && !p.of && drapesOn(p, w))))) { seen.add(p.id); out.push(p); walk(p.id); } }; walk(id); return out; }
 // the same riders after their piece went from a to b (turned, moved, raised)
 function carried(p, a, b) { const t = ((b.yaw || 0) - (a.yaw || 0)) * DEG, c = Math.cos(t), s = Math.sin(t), dx = p.x - a.x, dz = p.z - a.z, q = { ...p, x: +(b.x + dx * c + dz * s).toFixed(3), z: +(b.z - dx * s + dz * c).toFixed(3) }; if (t) q.yaw = +((((p.yaw || 0) + (b.yaw || 0) - (a.yaw || 0)) % 360 + 360) % 360).toFixed(2); const y = yOf(p) + yOf(b) - yOf(a); if (y > 0.012) q.y = +y.toFixed(3); else delete q.y; return q; }
 const spotOf = o => ({ x: o.x, z: o.z, yaw: o.yaw || 0, y: yOf(o) });
@@ -595,7 +611,7 @@ const floorLift = o => { let n = 0; for (const p of state.set.props) { if (p.id 
 function pieceKey(o) { const { x, z, y, yaw, of, id, lit, K, ...own } = o, d = PROPS[o.type], S = propSrc[o.type], pic = k => { const T = surfOf(k, d.wall); return T && (T.tex || T.m) ? (surfPic(k, T) ? 1 : 0) : ''; }; let k = JSON.stringify(own) + (lit === undefined ? '' : '*') + (S ? S.state : '') + (gl.mats.wood ? 1 : 0) + (envA ? 1 : 0) + pic(o.fin) + pic(o.finB) + pic(o.mat || MAT0[o.type]);
   if (o.type === 'wall') k += JSON.stringify([wallHoles(o).map(h => [h.u, h.half, h.y0, h.y1, h.cas].map(v => +v.toFixed(3))), (K => [K.x, K.m, K.c, K.open, K.sunk, o.trim || o.trimB ? K.by.map(e => e.map(b => b && [b[0].trim, b[0].trimB, b[0].fin, b[0].finB, b[1]])) : 0])(wallCut(o))]); else if (o.type === 'floor') k += floorLift(o); else if (WALLED[o.type]) { const H = hostOf(o); k += H ? [H.t, H.z.toFixed(3), hostFins(o, H).map(f => f + pic(f))].join() : 'alone'; } if (GREENS.has(o.type)) k += id; return k; }
 // the wall a piece is set in or hangs on, however many pieces between: { wi } a room's, { id } a drawn one
-function hostWall(o, n = 0) { if (WALLED[o.type] || (o.type === 'curtain' && !o.of)) { const w = freeWallOf(o); if (w) return { id: w.id }; const i = wallOfPiece(o); return i < 0 ? null : { wi: i }; } if (!o.of || n > 5) return null; if (/^w[0-3]$/.test(o.of)) return { wi: +o.of[1] }; const p = findPiece(o.of); return !p ? null : p.type === 'wall' || p.type === 'flat' ? { id: p.id } : hostWall(p, n + 1); }
+function hostWall(o, n = 0) { if (WALLED[o.type] || (o.type === 'curtain' && !o.of)) { const w = freeWallOf(o) || (o.type === 'curtain' && inHand(w => w.type === 'wall').find(w => drapesOn(o, w))); if (w) return { id: w.id }; const i = wallOfPiece(o); return i < 0 ? null : { wi: i }; } if (!o.of || n > 5) return null; if (/^w[0-3]$/.test(o.of)) return { wi: +o.of[1] }; const p = findPiece(o.of); return !p ? null : p.type === 'wall' || p.type === 'flat' ? { id: p.id } : hostWall(p, n + 1); }
 const spotGL = (G, o) => { G.position.set(o.x, yOf(o), o.z); G.rotation.y = (o.yaw || 0) * DEG; };
 function glBuildStatic() { const rm = roomInfo(); wallsMet(); let S = gl.set; if (!S) { S = gl.set = { ground: new THREE.Group(), room: new THREE.Group(), all: new THREE.Group(), pcs: new Map() }; gl.parts.stat.add(S.ground, S.room, S.all); }
   if (!envA) envLoad(); const kg = JSON.stringify([bgOf(), backdropOn(), !!rm, !!envA, envA ? Object.values(envA.ground).map(g => g.ready ? 1 : 0).join('') : '']); if (S.kg !== kg) { clearGroup(S.ground); glGround(S.ground, rm); S.kg = kg; }
@@ -668,6 +684,7 @@ function firstSpots(s, o) { const c = s.cam, V = shotBasis(s), hf = Math.min(1.1
   if (kind === 'wall' || kind === 'open') { const y = kind === 'wall' ? (d.hy ?? 1.2) + m.h / 2 : (OPENINGS[o.type].sill ?? 0) + holeOf(o).h / 2; const eye = mode === '3d' ? viewNow().P : null, W = [0.5, -0.5, 0.25, -0.25, 0.75, -0.75, 0].map((u, i) => { const t = Math.tan(hf) * u * side, R = { P: { x: c.x, y, z: c.z }, D: norm({ x: f.x + r.x * t, y: 0, z: f.z + r.z * t }) }, h = wallHit(R), n = h && h.W.n, q = h && along(R, h.t); return h && (!eye || (eye.x - q.x) * n.x + (eye.z - q.z) * n.z > 0) ? { R, on: 'wall', v: i / 10 + (n.x * f.x + n.z * f.z < -0.6 ? 0 : 1) } : null; }).filter(Boolean);
     if (kind === 'wall' || W.length) return W.sort((p, q) => p.v - q.v); } // one that faces the lens and the eye of the 3D view first
   const L = []; if (LIES(o.type)) L.push({ R: down(0, 0), v: -9 });
+  if (o.type === 'curtain') for (const p of openings()) { const H = hostOf(p), F = yawFrame({ x: p.x, y: 0, z: p.z }, p.yaw || 0), l = H && Math.sign(toBox({ cx: p.x, cy: 0, cz: p.z, yaw: p.yaw || 0 }, { x: A.x, y: 0, z: A.z }).z) || 1, q = H && fp3(F, 0, 0, H.z + l * (H.t / 2 + 0.1)); if (q) L.push({ R: downAt(q), v: -5 + Math.min(3, Math.abs(see(q).a)) }); } // before a window, on the side of the people
   if (kind === 'top') for (const q of state.set.props) { if (!TABLES.has(q.type) || Math.hypot(q.x - A.x, q.z - A.z) > 3 || Math.abs(see(q).a) > hf || yOf(q) > 1.2) continue; const e = propDims(q), g = (Math.min(e.w, e.d) / 2 - 0.12) * 0.6; for (const [l, b, k] of [[0, -g, 0], [g, -g, 0.1], [-g, -g, 0.1], [0, 0, 0.2], [g, 0, 0.3], [-g, 0, 0.3]]) L.push({ R: down(l, b, q), on: q.id, v: Math.hypot(q.x - A.x, q.z - A.z) - 4 + k }); }
   const w = m.w / 2, b = m.d / 2, gap = 0.55, put = (l, e, v) => { const p = { x: A.x + r.x * l + f.x * e, z: A.z + r.z * l + f.z * e }, q = see(p), h = half(w, q.d); v += 4 * clamp((Math.abs(q.a) + h - hf) / (2 * h), 0, 1); if (kind !== 'ceil' && q.d - b < 0.9) v += 8;
     for (const n of P) { if (kind === 'ceil') break; const x = Math.abs((n.x - p.x) * r.x + (n.z - p.z) * r.z), z = Math.abs((n.x - p.x) * f.x + (n.z - p.z) * f.z), hw = half(0.28, n.d), over = h + hw - Math.abs(q.a - n.a); if (x < w + 0.28 && z < b + 0.28) return; if (over > 0) v += q.d < n.d + 0.2 ? 6 * Math.min(1, over / (2 * hw)) : 1.2 * Math.min(1, over / (2 * h)); }
@@ -745,6 +762,9 @@ function dragPiece(d, p) { const o = findPiece(d.id); if (!o) return; if (!d.P) 
   d.ghost = c; d.lines = r.lines; d.why = r.why || placeCheck(c, d.P.own) || q.why; if (!d.why) lay(d.P, c, q.list, d.seats); }
 
 /* ---------- the set on paper and in the file ---------- */
+// a door on the plan, in its own frame, z = the middle of its wall, th = how thick that is: its leaf and the way it swings, or the leaf that slides along the wall
+function leafLines(p, th, z = 0) { const d = OPENINGS[p.type], q = holeOf(p), a = q.w / 2, s = p.flip ? -1 : 1, v = z + th / 2; if (d.k === 'slide') return [[[-a, v + 0.05], [a, v + 0.05]], [[s * a, v + 0.05], [s * (a + q.w), v + 0.05]]];
+  return ['door', 'glass', 'steel'].includes(d.k) ? (d.n === 2 ? [[-a, 1, a], [a, -1, a]] : [[-s * a, s, q.w]]).flatMap(([h, t, w]) => [[[h, v], [h, v + w]], Array.from({ length: 13 }, (_, i) => { const b = i / 12 * Math.PI / 2; return [h + t * Math.cos(b) * w, v + Math.sin(b) * w]; })]) : []; }
 // the set in the crew's plan: walls solid with their real openings (a window with its glass, a door with its leaf and swing), furniture, platforms, what hangs above dashed
 const hangs = p => p.type === 'ceil' || p.type === 'roof' || PROPS[p.type].on === 'ceil', planned = p => !PROPS[p.type].wall && !hangs(p) && p.type !== 'cyc'; // over one's head: dashed on a plan
 function planSet(ctx, { X, Y, k, dark, pic }) { wallsMet(); const rm = roomInfo(), L = state.set.props; // pic: the furniture drawn from its models (planPic); without it, boxes
@@ -764,8 +784,8 @@ function planSet(ctx, { X, Y, k, dark, pic }) { wallsMet(); const rm = roomInfo(
     if (!H) { ctx.fillStyle = dark; box(F, propDims(p).w, th); ctx.fill(); } path([at(F, -a, z - th * 0.58), at(F, a, z - th * 0.58), at(F, a, z + th * 0.58), at(F, -a, z + th * 0.58)]); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = dark; ctx.lineWidth = 1;
     line(at(F, -a, z - th / 2), at(F, -a, z + th / 2)); line(at(F, a, z - th / 2), at(F, a, z + th / 2));
     if (d.sill !== undefined) { line(at(F, -a, z - th / 2), at(F, a, z - th / 2)); line(at(F, -a, z + th / 2), at(F, a, z + th / 2)); line(at(F, -a, z), at(F, a, z)); }
-    else if (['door', 'glass', 'steel'].includes(d.k)) { const arcs = d.n === 2 ? [[-a, 1, a], [a, -1, a]] : [[p.flip ? a : -a, p.flip ? -1 : 1, q.w]]; for (const [h, s, w] of arcs) { line(at(F, h, z + th / 2), at(F, h, z + th / 2 + w)); ctx.beginPath(); for (let i = 0; i <= 12; i++) { const t = i / 12 * Math.PI / 2, e = at(F, h + s * Math.cos(t) * w, z + th / 2 + Math.sin(t) * w); i ? ctx.lineTo(...e) : ctx.moveTo(...e); } ctx.stroke(); } }
-    else if (d.k !== 'hole' && d.k !== 'arch') { if (d.k === 'bars' || d.k === 'shutter') ctx.setLineDash([3, 2]); line(at(F, -a, z), at(F, a, z)); ctx.setLineDash([]); if (d.k === 'slide') { const s = p.flip ? -1 : 1; line(at(F, -a, z + th / 2 + 0.05), at(F, a, z + th / 2 + 0.05)); line(at(F, s * a, z + th / 2 + 0.05), at(F, s * (a + q.w), z + th / 2 + 0.05)); } } }
+    else if (!['door', 'glass', 'steel', 'hole', 'arch'].includes(d.k)) { if (d.k === 'bars' || d.k === 'shutter') ctx.setLineDash([3, 2]); line(at(F, -a, z), at(F, a, z)); ctx.setLineDash([]); }
+    for (const l of leafLines(p, th, z)) line(...l.map(([u, v]) => at(F, u, v))); }
   if (!pic) for (const p of L.filter(p => p.type === 'rail')) { const b = boxOf(p); ctx.lineWidth = 1.5; line(at(b, -b.w / 2, 0), at(b, b.w / 2, 0)); }
   ctx.setLineDash([4, 3]); ctx.strokeStyle = '#99958B'; ctx.lineWidth = 1; for (const p of L.filter(hangs)) { box(boxOf(p)); ctx.stroke(); } ctx.setLineDash([]); }
 // a file from anywhere: every size and height is a number within reason, every finish one there is; what is not is left out, so the piece takes its usual one
