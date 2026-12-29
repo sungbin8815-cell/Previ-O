@@ -787,10 +787,13 @@ function autoAngle(s, k) { const it = !k && insertOf(s); k = k || afKey(s);
   return { ...a, dutch: Math.abs(s.cam.roll) >= 4 };
 }
 
+// the air over the head of person k, as a share of the picture's height (below 0: the crown is cut off)
+function airOver(s, k, o) { const sb = s[k], sk = skeleton(k, sb), f = sb.face * DEG, [x, , z] = sk.J.hd, B = shotBasis(s), q = sub3({ x: sb.x + Math.cos(f) * x + Math.sin(f) * z, y: sk.top, z: sb.z - Math.sin(f) * x + Math.cos(f) * z }, B.P), d = dot(q, B.f); return d > 0.05 ? (1 - dot(q, B.u) / d / o.tanV) / 2 : -1; }
+
 /* ---------- shot size / angle by a press: the camera is placed for the person in focus so that the automatic reading gives exactly the
    size and angle pressed. The camera stays on its side of the person; the distance is found by scanning, and the middle of the range
    that reads right is used (the most robust spot). The lens never changes. ---------- */
-function shotPlace(want = {}) { const s = cur(), k = afKey(s), sb = s[k], o = optics(s), eye = headY(s, sb), fy = footY(sb), commit = () => { if (want.commit !== false) changed(true); };
+function shotPlace(want = {}) { const s = cur(), k = afKey(s), sb = s[k], eye = headY(s, sb), fy = footY(sb), commit = () => { if (want.commit !== false) changed(true); }; let o = optics(s);
   if (want.dutch !== undefined) { s.cam.roll = want.dutch ? 10 : 0; commit(); return true; }
   const size = want.size || autoSize(s, o, k) || 'MS', ang = want.angle || autoAngle(s, k).k, roll = s.cam.roll;
   let dx = s.cam.x - sb.x, dz = s.cam.z - sb.z, L = Math.hypot(dx, dz); if (L < 0.05) { const f = sb.face * DEG; dx = Math.sin(f); dz = Math.cos(f); L = 1; } dx /= L; dz /= L;
@@ -812,11 +815,16 @@ function shotPlace(want = {}) { const s = cur(), k = afKey(s), sb = s[k], o = op
     ds.forEach(d => { place(d, a, phiDeg); if (test() && framed()) run.push(d); else flush(); }); flush(); return best && best[Math.floor((best.length - 1) * 0.25)]; };
   // the pressed angle at its usual steepness, then steeper / flatter; if no distance reads both, the size wins at eye level
   // looking down shows more below the aim point (and up, more above): the aim height is tried a little higher and lower too
-  const find = () => { for (const ph of ANG_PHI[ang]) for (const da of [0, 0.08, -0.08, 0.16, -0.16]) { T.y = aimY(Math.min(1.02, aim0 + da)); const d = pick(ang, ph, () => autoSize(s, o, k) === size && autoAngle(s, k).k === ang); if (d != null) { place(d, ang, ph); if (autoSize(s, o, k) === size && autoAngle(s, k).k === ang) return 'both'; } }
-    T.y = aimY(aim0); const d = pick('EYE', 0, () => autoSize(s, o, k) === size); if (d == null) return null; place(d, 'EYE', 0); return 'size'; };
+  let at = null; const find = () => { for (const ph of ANG_PHI[ang]) for (const da of [0, 0.08, -0.08, 0.16, -0.16]) { T.y = aimY(Math.min(1.02, aim0 + da)); const d = pick(ang, ph, () => autoSize(s, o, k) === size && autoAngle(s, k).k === ang); if (d != null) { place(d, ang, ph); at = [d, ang, ph]; if (autoSize(s, o, k) === size && autoAngle(s, k).k === ang) return 'both'; } }
+    T.y = aimY(aim0); const d = pick('EYE', 0, () => autoSize(s, o, k) === size); if (d == null) return null; place(d, 'EYE', 0); at = [d, 'EYE', 0]; return 'size'; };
+  // then the lens tips up until there is air over the head. It stays as close as it was, or goes back a little where the size would read otherwise
+  const tip = air => { const [d, a, ph] = at, y0 = T.y, go = (D, y) => { T.y = y; place(D, a, ph); o = optics(s); return airOver(s, k, o); }; // focused where it stands now: close up a lens takes in a little less
+    for (let n = 0; n < 7; n++) { const D = d * 1.035 ** n, step = 0.1 * D * o.tanV; let y = y0; if (go(D, y) < air) { while (go(D, y += step) < air && y < y0 + 8 * step); let lo = y - step; for (let i = 0; i < 6; i++) { const m = (lo + y) / 2; if (go(D, m) < air) lo = m; else y = m; } go(D, y); }
+      if (airOver(s, k, o) >= air - 0.002 && autoSize(s, o, k) === size && framed() && (got !== 'both' || autoAngle(s, k).k === ang)) return true; } go(d, y0); return false; };
   let got = find(); if (!got && rm) { room = null; got = find();
     if (got && !wild) { Object.assign(s.cam, keep); toast('방이 좁아 이 렌즈로는 그 크기가 안 나와요', { label: '벽 떼고 찍기', action: () => { syncHud.told = true; shotPlace({ ...want, wild: true }); syncShotPick(); } }); return false; } }
   if (!got) { Object.assign(s.cam, keep); toast(sb.pose === 'lie' ? '누운 자세로는 그 크기를 만들 수 없어요' : rm ? '방이 좁아 이 렌즈로는 그 크기가 안 나와요 · 더 넓은 렌즈로 바꿔 보세요' : '이 렌즈로는 그 크기를 만들 수 없어요'); return false; }
+  if (AIR[size] && sb.pose !== 'lie' && !['BIRD', 'WORM'].includes(at[1])) tip(AIR[size]) || tip(AIR[size] / 2);
   if (want.commit !== false) camFollow(); if (got === 'both') { commit(); return true; }
   if (want.angle || ang !== 'EYE') toast(`${SIZES[size].ko}에서는 ${SHOT_ANGLES.find(x => x[0] === ang)[1]} 앵글을 만들 수 없어 크기만 맞췄어요`);
   commit(); return false; }
@@ -2571,9 +2579,10 @@ function initGL() {
     const skyM = domeMat(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false })); skyM.userData.shared = true;
     const sky = new THREE.Mesh(sg, skyM); sky.frustumCulled = false; sky.renderOrder = -1; parts.env.add(sky);
     const post = new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: POST_FS, depthTest: false, depthWrite: false,
-      uniforms: Object.fromEntries(['tCol', 'tDep', 'renTan', 'area', 'v', 'tD', 'k', 'rc', 'distort', 'expo', 'fc', 'nearZ', 'farZ', 'blur', 'fmm', 'Nst', 'smm', 'pxmm', 'maxR', 'vig', 'circR', 'sq', 'circOn'].map(k => [k, { value: k === 'renTan' || k === 'area' ? new THREE.Vector2() : 0 }])) });
-    const postScene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post); quad.frustumCulled = false; postScene.add(quad);
-    return { R, canvas, scene, root, parts, cam, mats, geo, charMats: {}, taper: {}, ground, glow, hemi, work, amb, sun, sunN, sky, post, postScene, postCam: new THREE.Camera(), keys: {}, rts: {}, walls: [], ceiling: null, lights: [], glows: [], glowMats: [], cw: 0, ch: 0 };
+      uniforms: Object.fromEntries(['tCol', 'tDep', 'tTile', 'tSoft', 'tOwn', 'tFore', 'renTan', 'area', 'size', 'res', 'grid', 'v', 'tD', 'k', 'rc', 'distort', 'expo', 'fc', 'nearZ', 'farZ', 'blur', 'fmm', 'Nst', 'smm', 'pxmm', 'maxR', 'vig', 'circR', 'sq', 'circOn', 'looks'].map(k => [k, { value: ['renTan', 'area', 'size', 'res', 'grid'].includes(k) ? new THREE.Vector2() : k[0] === 't' && k !== 'tD' ? null : 0 }])) });
+    const dof = hdr && R.capabilities.isWebGL2 ? [0, 1, 2, 3, 4, 5].map(PASS => new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: DOF_FS, defines: { PASS }, depthTest: false, depthWrite: false, uniforms: post.uniforms })) : null; // the blur of the lens, step by step (needs pictures brighter than white)
+    const postScene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post); quad.frustumCulled = false; postScene.add(quad); postScene.userData.quad = quad;
+    return { R, canvas, scene, root, parts, cam, mats, geo, charMats: {}, taper: {}, ground, glow, hemi, work, amb, sun, sunN, sky, post, dof, postScene, postCam: new THREE.Camera(), keys: {}, rts: {}, walls: [], ceiling: null, lights: [], glows: [], glowMats: [], cw: 0, ch: 0 };
   } catch (e) { console.warn('WebGL unavailable, using the canvas renderer', e); return null; }
 }
 // a picture of one white dot: a plain thing that carries it is drawn by the shader of its patterned neighbours. One shader less is one wait less before the first picture
@@ -2832,6 +2841,13 @@ function glRT(kind, w, h) { let rt = gl.rts[kind];
   if (!rt || rt.width !== w || rt.height !== h) { if (rt) { if (rt.depthTexture) rt.depthTexture.dispose(); rt.dispose(); }
     rt = gl.rts[kind] = new THREE.WebGLRenderTarget(w, h, { type: rtType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthTexture: new THREE.DepthTexture(w, h) }); }
   return rt; }
+// a picture for a step of the lens's blur: colour alone. Each is kept by its name and made anew when its size changes
+function glStep(kind, w, h, smooth, mips) { let rt = gl.rts[kind]; if (!rt || rt.width !== w || rt.height !== h) { if (rt) rt.dispose(); const f = smooth ? THREE.LinearFilter : THREE.NearestFilter; rt = gl.rts[kind] = new THREE.WebGLRenderTarget(w, h, { type: rtType, minFilter: mips ? THREE.LinearMipmapNearestFilter : f, magFilter: f, generateMipmaps: !!mips, depthBuffer: false }); } return rt; }
+// the lens's blur (DOF_FS): each step into a picture of its own, the last onto the canvas
+function glBlur(kind, ow, oh, looks) { const R = gl.R, U = gl.post.uniforms, Q = gl.postScene.userData.quad, tile = Math.max(4, U.maxR.value / 7), gw = Math.ceil(ow / tile), gh = Math.ceil(oh / tile), T0 = glStep('tile0' + kind, gw, gh), T1 = glStep('tile1' + kind, gw, gh), soft = glStep('soft' + kind, Math.ceil(ow / 2), Math.ceil(oh / 2), true, true), own = glStep('own' + kind, ow, oh, true), fore = glStep('fore' + kind, ow, oh, true);
+  const step = (i, to) => { Q.material = gl.dof[i]; R.setRenderTarget(to); if (!to) R.setViewport(0, 0, ow, oh); R.render(gl.postScene, gl.postCam); }; U.res.value.set(ow, oh); U.grid.value.set(gw, gh); U.looks.value = looks;
+  try { U.tTile.value = U.tSoft.value = U.tOwn.value = U.tFore.value = null; step(0, T0); U.tTile.value = T0.texture; step(1, T1); U.tTile.value = T1.texture; step(2, soft); U.tSoft.value = soft.texture; step(3, own); step(4, fore); U.tOwn.value = own.texture; U.tFore.value = fore.texture; step(5, null); } finally { Q.material = gl.post; }
+  if (kind === 'still') ['soft', 'own', 'fore'].forEach(k => { gl.rts[k + kind].dispose(); delete gl.rts[k + kind]; }); } // a large picture is made once: its steps are not kept
 // the shadow maps are drawn again only when a light, or something that throws a shadow, has changed: turning the view or moving the
 // camera changes none (the gear stands in the 3D view only, so there its own place counts too)
 function glShadow(world, L) {
@@ -2864,14 +2880,15 @@ function warmUp() { const S = $('#startScreen'), q = gl && gl.warm; clearTimeout
     const seen = up.map(x => x.visible), cull = o.frustumCulled, sh = R.shadowMap.needsUpdate; if (own) gl.scene.add(o); up.forEach(x => { x.visible = true; }); gl.scene.traverse(x => { if (x.isLight) x.layers.enable(9); }); o.layers.enable(9); o.frustumCulled = false; gl.cam.layers.set(9); R.shadowMap.needsUpdate = false;
     try { tiny(); } finally { gl.cam.layers.set(0); o.layers.disable(9); o.frustumCulled = cull; R.shadowMap.needsUpdate = sh; up.forEach((x, i) => { x.visible = seen[i]; }); if (own) gl.scene.remove(o); } return; }
   if (wait) return later(80); q.list.clear(); const all = gl.built + askedFor; if (q.whole !== all) { q.whole = all; tiny(); } }
-function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R; keepPrograms(R.info.programs); if (!R.properties.get(gl.post).currentProgram) { R.setRenderTarget(null); R.compile(gl.postScene, gl.postCam); }
+function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R; keepPrograms(R.info.programs); if (!R.properties.get(gl.post).currentProgram) { const Q = gl.postScene.userData.quad; [...(gl.dof || []), gl.post].forEach((m, i) => { Q.material = m; R.setRenderTarget(gl.dof && i < 5 ? glStep('tile0', 4, 4) : null); R.compile(gl.postScene, gl.postCam); }); } // all asked for at once, each for where it draws
   // the start screens lie over everything and are finished pictures themselves: what is behind them is got ready, not drawn (a project's card is)
   if (!$('#startScreen').hidden && kind !== 'shotthumb') { R.setRenderTarget(null); askPrograms(true); return warmLater(); }
   const rt = glRT(kind, rw, rh);
   R.setRenderTarget(rt); askPrograms(); R.render(gl.scene, gl.cam);
   if (gl.cw < ow || gl.ch < oh) { gl.cw = Math.max(gl.cw, ow); gl.ch = Math.max(gl.ch, oh); R.setSize(gl.cw, gl.ch, false); }
   R.setRenderTarget(null); R.setViewport(0, 0, ow, oh);
-  const U = gl.post.uniforms; U.tCol.value = rt.texture; U.tDep.value = rt.depthTexture; for (const k in u) { if (U[k].value && U[k].value.set) U[k].value.set(...u[k]); else U[k].value = u[k]; }
+  const U = gl.post.uniforms; U.tCol.value = rt.texture; U.tDep.value = rt.depthTexture; U.size.value.set(rt.width, rt.height); for (const k in u) { if (U[k].value && U[k].value.set) U[k].value.set(...u[k]); else U[k].value = u[k]; }
+  if (u.blur && gl.dof) { const live = /^shot(mon|pip)/.exec(kind); return glBlur(live ? live[1] : 'still', ow, oh, !live ? 48 : PACE.rough ? 8 : 12); }
   R.render(gl.postScene, gl.postCam);
 }
 // the sky over the scene: its picture, the sun in it, and what shiny things mirror of it
@@ -2894,7 +2911,7 @@ function glShot(ctx, W, H, s, opt) {
   const kt = KIT(), sq = state.squeeze || 1, rc = o.k < 0 ? Math.min(3, Math.sqrt(-1 / (3 * o.k)) * 0.97) : 3;
   glDraw('shot' + (opt.slot || '') + (live && PACE.rough ? '~' : ''), Math.round(ow * sc * tx / o.tanH), Math.round(oh * sc * ty / o.tanV), ow, oh, {
     renTan: [tx, ty], area: [o.iw, o.ih], v: o.v, tD: Math.hypot(o.iw, o.ih) / 2 / o.v, k: o.k, rc, distort: Math.abs(o.k) > 1e-4 ? 1 : 0, expo: ex, fc: opt.fc ? 1 : 0,
-    nearZ: near, farZ: far, blur: opt.blur ? 1 : 0, fmm: o.f, Nst: o.N, smm: o.smm, pxmm: oh / o.ih, maxR: oh / 22, vig: 0, circR: (kt.circle || 1e4) / 2, sq,
+    nearZ: near, farZ: far, blur: opt.blur ? 1 : 0, fmm: o.f, Nst: o.N, smm: o.smm, pxmm: oh / o.ih, maxR: oh / 5, vig: 0, circR: (kt.circle || 1e4) / 2, sq,
     circOn: kt.circle && Math.hypot(o.iw / sq, o.ih) > kt.circle ? 1 : 0 });
   ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H); if (live) paceEnd();
   return V;

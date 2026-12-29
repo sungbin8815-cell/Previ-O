@@ -306,7 +306,8 @@ const sub3 = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
 const UP = { x: 0, y: 1, z: 0 };
 const shotBasis = s => basis({ x: s.cam.x, y: s.cam.y, z: s.cam.z }, s.cam.pan, s.cam.tilt, s.cam.roll);
 const subjOf = (s, k) => k !== 'A' && s[k] && s[k].on ? s[k] : s.A;
-const ANG_PHI = { EYE: [0], HIGH: [30, 42, 55, 20], LOW: [-20, -12, -30], BIRD: [82, 75], WORM: [-58, -70, -45] }, SIZE_AIM = { EWS: .5, WS: .5, FS: .55, MLS: .72, MS: .82, MCU: .9, CU: .95, ECU: .99 };
+const ANG_PHI = { EYE: [0], HIGH: [30, 42, 55, 20], LOW: [-20, -12, -30], BIRD: [82, 75], WORM: [-58, -70, -45] }, SIZE_AIM = { EWS: .5, WS: .5, FS: .55, MLS: .72, MS: .82, MCU: .9, CU: .95, ECU: .99 },
+  AIR = { FS: .08, MLS: .08, MS: .08, MCU: .08, CU: .05 }; // the air a size leaves over the head, as a share of the picture's height
 const SHOT_ANGLES = [['EYE', '아이 레벨'], ['HIGH', '하이'], ['LOW', '로우'], ['BIRD', '버즈아이'], ['WORM', '웜즈아이']];
 /* ---------- colour names for prompts: an albedo (linear) shown as the UI swatch shows it (×1.25, sRGB), nearest named colour in Lab ---------- */
 const COLOR_NAMES = [['#1f2a44', 'navy', '네이비'], ['#2b4c7e', 'dark blue', '진청색'], ['#4f7cac', 'steel blue', '스틸 블루'], ['#8db4e2', 'light blue', '하늘색'],
@@ -914,38 +915,90 @@ const PHI = (1 + Math.sqrt(5)) / 2;
 const GUIDE_COLS = [['#FFFFFF', '흰색'], ['#111111', '검정'], ['#FFD43B', '노랑'], ['#3BE8FF', '청록'], ['#FF4FD8', '분홍'], ['#5CFF6A', '초록']];
 const GUIDE_STR = [[0.34, 1, '연하게'], [0.6, 1, '보통'], [1, 1.8, '진하게']];
 const POST_VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
-const POST_FS = `
+const POST_LIB = `
 precision highp float;
-uniform sampler2D tCol, tDep; uniform vec2 renTan, area; uniform float v, tD, k, rc, distort, expo, fc, nearZ, farZ, blur, fmm, Nst, smm, pxmm, maxR, vig, circR, sq, circOn;
+#if __VERSION__ >= 300
+#define look(s, u) textureLod(s, u, 0.) // said outright, so that a loop that ends early needs no working out of slopes
+#else
+#define look(s, u) texture2D(s, u)
+#endif
+uniform sampler2D tCol, tDep, tTile, tSoft, tOwn, tFore; uniform vec2 renTan, area, size, res, grid; uniform float v, tD, k, rc, distort, expo, fc, nearZ, farZ, blur, fmm, Nst, smm, pxmm, maxR, vig, circR, sq, circOn, looks;
 varying vec2 vUv;
 float gN(float p){ return p <= rc ? p * (1. + k * p * p) : rc * (1. + k * rc * rc) + (p - rc) * max(.05, 1. + 3. * k * rc * rc); }
 float sl(float p){ return p <= rc ? 1. + 3. * k * p * p : max(.05, 1. + 3. * k * rc * rc); }
 vec2 toUv(vec2 X){ float r = length(X); vec2 tn = X / v;
   if (distort > .5 && r > 1e-5) { float t = r / (v * tD), p = t; for (int i = 0; i < 6; i++) { p -= (gN(p) - t) / sl(p); p = max(p, 0.); } tn = X / r * p * tD; }
   return tn / renTan * .5 + .5; }
+bool off(vec2 uv){ return uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.; }
 float linZ(float d){ float z = d * 2. - 1.; return 2. * nearZ * farZ / (farZ + nearZ - z * (farZ - nearZ)); }
 float cocAt(float dm){ return min(maxR, .5 * fmm * fmm / (Nst * (smm - fmm)) * abs(dm - smm) / dm * pxmm); }
-float dep(vec2 uv){ return linZ(texture2D(tDep, uv).x) * 1000.; }
+float dep(vec2 uv){ return linZ(look(tDep, uv).x) * 1000.; }
 float tn1(float x){ x = max(x, 0.); return x * (1. + x / 9.) / (1. + x); }
 float enc(float c){ c = clamp(c, 0., 1.); return c <= .0031308 ? c * 12.92 : 1.055 * pow(c, 1. / 2.4) - .055; }
 vec3 fcol(float y){ float st = log2(max(1e-7, y) / .18);
   if (st < -6.) return vec3(.42,.17,.57); if (st < -4.5) return vec3(.18,.37,.82); if (st > 5.3) return vec3(.9,.22,.21); if (st > 4.5) return vec3(.95,.83,.23);
   if (st > .7 && st < 1.5) return vec3(.93,.47,.72); if (abs(st) < .35) return vec3(.25,.68,.35); float g = enc(tn1(y)); return vec3(g); }
+vec4 finish(vec3 c, vec2 X){ c *= expo; vec3 o;
+  if (fc > .5) o = fcol(dot(c, vec3(.2126, .7152, .0722))); else o = vec3(enc(tn1(c.r)), enc(tn1(c.g)), enc(tn1(c.b)));
+  if (circOn > .5) { float e = length(vec2(X.x / sq, X.y)) / circR; o *= 1. - smoothstep(.9, 1.06, e); }
+  vec2 q = X / area; o *= 1. - vig * dot(q, q) * 1.6;
+  return vec4(o, 1.); }`;
+const POST_FS = POST_LIB + `
 void main(){
   vec2 X = (vUv - .5) * area; vec2 uv = toUv(X);
-  if (uv.x < 0. || uv.x > 1. || uv.y < 0. || uv.y > 1.) { gl_FragColor = vec4(0., 0., 0., 1.); return; }
+  if (off(uv)) { gl_FragColor = vec4(0., 0., 0., 1.); return; }
   vec3 c = texture2D(tCol, uv).rgb;
-  if (blur > .5) { float dC = dep(uv), R0 = cocAt(dC);
+  if (blur > .5) { float dC = dep(uv), R0 = min(cocAt(dC), maxR * .23); // only where a device cannot draw brighter than white: a plain blur in one step (DOF_FS does it everywhere else)
     if (R0 > .7) { vec3 acc = c; float ws = 1.; vec2 sc = 1. / (pxmm * v * renTan * 2.);
       for (int i = 0; i < 28; i++) { float fi = float(i) + .5, r = sqrt(fi / 28.) * R0, a = fi * 2.39996; vec2 su = uv + vec2(cos(a), sin(a)) * r * sc;
         float dS = dep(su), w = dS > dC * .97 ? 1. : clamp(cocAt(dS) - r + 1.5, 0., 1.); acc += texture2D(tCol, su).rgb * w; ws += w; }
       c = acc / ws; } }
-  c *= expo; vec3 o;
-  if (fc > .5) o = fcol(dot(c, vec3(.2126, .7152, .0722))); else o = vec3(enc(tn1(c.r)), enc(tn1(c.g)), enc(tn1(c.b)));
-  if (circOn > .5) { float e = length(vec2(X.x / sq, X.y)) / circR; o *= 1. - smoothstep(.9, 1.06, e); }
-  vec2 q = vUv - .5; o *= 1. - vig * dot(q, q) * 1.6;
-  gl_FragColor = vec4(o, 1.);
+  gl_FragColor = finish(c, X);
 }`;
+// The blur of a lens. A point at depth d makes a disc of radius cocAt(d) on the sensor, and a place in the picture shows the mean of the discs that cover it, what is nearer before what is farther. In steps (PASS):
+// 0 how far the blur of what stands before the focus reaches, tile by tile · 1 that, told to every tile it reaches · 2 the blurred things beyond the focus alone, in coarser and coarser pictures · 3 each place's own surface with what is behind it · 4 what is blurred before the focus, laid over all · 5 the whole
+// Each place takes `looks` samples, the 8 × 8 places round it others in between, and step 5 takes their mean: as smooth as 64 times as many. A sample is one drawn dot, colour and depth alike, so no bright edge leaks into the blur behind it;
+// for a large disc its colour comes from step 2, as coarse as the samples lie apart, so that a small light becomes an even disc and not a cloud of dots
+const DOF_FS = POST_LIB + `
+#define ROUND 6.2831853
+#define LUM vec3(.2126, .7152, .0722)
+vec2 dot1(vec2 uv){ return (floor(uv * size) + .5) / size; }
+vec2 atPx(vec2 q){ return toUv((q / res - .5) * area); }
+float order2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
+vec2 turn(float R){ vec2 q = gl_FragCoord.xy; float b = (order2(q * .25) * .25 + order2(q * .5)) * .25 + order2(q), k = smoothstep(2., 5., R); return vec2(ROUND * b * k, mix(.5, fract(b * 39.5541753 + .5), k)); } // neighbours look as differently as they can (an ordered 8 × 8 square); a small disc is seen whole from every place, and needs no such mean after it
+float even(float R){ return clamp((R - 2.) * .12, 0., 1.); }
+float many(float R){ return min(looks, ceil(8. + R * R * 2.)); } // a small disc needs few samples
+vec2 disc(float i, float n, vec2 t){ float a = t.x + i * 2.3999632; return vec2(cos(a), sin(a)) * sqrt((i + t.y) / n); }
+vec4 mean(sampler2D m, float w){ if (w <= 0.) return look(m, gl_FragCoord.xy / res); vec4 s = vec4(0.); for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) s += look(m, (gl_FragCoord.xy - .5 + (vec2(float(i), float(j)) * 2. - 3.) * w) / res); return s / 16.; }
+#if PASS == 0
+void main(){ float m = 0.; vec2 s = res / grid, o = (gl_FragCoord.xy - .5) * s, a = atPx(o), x = atPx(o + vec2(s.x, 0.)) - a, y = atPx(o + vec2(0., s.y)) - a;
+  for (int j = 0; j < 12; j++) for (int i = 0; i < 12; i++) { float d = dep(a + x * (float(i) + .5) / 12. + y * (float(j) + .5) / 12.); if (d < smm) m = max(m, cocAt(d)); } gl_FragColor = vec4(m / maxR); }
+#elif PASS == 1
+void main(){ float m = 0.; for (int j = -8; j <= 8; j++) for (int i = -8; i <= 8; i++) { vec2 o = vec2(float(i), float(j)), q = (gl_FragCoord.xy + o) / grid; if (off(q)) continue; float r = look(tTile, q).r; if (r * maxR >= length(max(abs(o) - 1., 0.) * res / grid)) m = max(m, r); } gl_FragColor = vec4(m); }
+#elif PASS == 2
+void main(){ vec4 s = vec4(0.); bool whole = true; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 q = dot1(vUv + vec2(float(i), float(j)) * vec2(dFdx(vUv.x), dFdy(vUv.y)) / 3.); float d = dep(q); vec3 c = look(tCol, q).rgb; if (d < smm) whole = false; s += vec4(c, (dot(c, LUM) + 1e-3) * cocAt(d) / maxR); }
+  gl_FragColor = whole ? s / 9. : vec4(0., 0., 0., -1e4); } // alpha: how wide its light spreads, by how bright it is (a lamp before a wall spreads as the lamp does); below nothing where something nearer has a part in it
+#elif PASS == 3
+void main(){ vec2 uv = atPx(gl_FragCoord.xy); gl_FragColor = vec4(0.); if (off(uv)) return; uv = dot1(uv); float dC = dep(uv), R0 = cocAt(dC); if (R0 < .5) return;
+  bool fore = dC < smm, wide = !fore && R0 > 5.; float lod = max(0., log2(R0 * .2 / sqrt(looks))); vec2 t = turn(R0), sc = vec2(1. / sq, 1.) / (pxmm * v * renTan * 2.); vec3 A = look(tCol, uv).rgb * 1e-4, F = vec3(0.), H = vec3(0.); float n = 1e-4, f = 0., h = 0., all = 1., N = many(R0), near = 1e9;
+  for (int i = 0; i < 64; i++) { if (float(i) >= N) break; vec2 e = disc(float(i), N, t), su = uv + e * R0 * sc; if (off(su)) continue; su = dot1(su); all += 1.;
+    float dS = dep(su), RS = cocAt(dS); bool foreS = dS < smm && RS > .7, own = dS > dC * .97; if (foreS && !fore) continue; vec4 q = wide ? textureLod(tSoft, su, lod) : vec4(-1.); vec3 c = q.rgb; if (q.a < 0.) c = look(tCol, su).rgb; else { RS = q.a / (dot(c, LUM) + 1e-3) * maxR; own = RS > R0 * .97; }
+    if (own) { A += c; n += 1.; if (fore && !foreS) { float q = dot(e, e) * R0 * R0, w = 1. / (1. + q * q); H += c * w; h += w; near = min(near, q); } }
+    else if (!foreS && RS > .7) { float w = clamp(RS - length(e) * R0 + 1., 0., 1.) * min(R0 * R0 / (RS * RS), N); F += c * w; f += w; } }
+  A /= n; if (fore) gl_FragColor = h > 0. ? vec4(H / h, 1.) * clamp(16. / (1. + near * near), 1e-4, 1.) : vec4(A, 1.) * 4e-5; else gl_FragColor = vec4(f > 0. ? mix(A, F / f, min(1., f / all)) : A, 1.); } // behind a blurred thing before the focus: what is seen closest beside it
+#elif PASS == 4
+void main(){ gl_FragColor = vec4(0.); float R = look(tTile, gl_FragCoord.xy / res).r * maxR; if (R < .7) return; vec2 uv = atPx(gl_FragCoord.xy), t = turn(R), sc = vec2(1. / sq, 1.) / (pxmm * v * renTan * 2.); vec4 F = vec4(0.); float all = 0., N = min(looks, ceil(12. + R * R * 3.));
+  for (int i = 0; i < 64; i++) { if (float(i) >= N) break; vec2 e = disc(float(i), N, t), su = uv + e * R * sc; if (off(su)) continue; su = dot1(su); all += 1.;
+    float dS = dep(su), RS = cocAt(dS); if (dS < smm && RS > .5) F += vec4(look(tCol, su).rgb, 1.) * smoothstep(.5, 1.2, RS) * clamp(RS - length(e) * R + 1., 0., 1.) * min(R * R / (RS * RS), N); }
+  gl_FragColor = F / max(all, 1.); }
+#else
+void main(){ vec2 X = (gl_FragCoord.xy / res - .5) * area, uv = toUv(X); if (off(uv)) { gl_FragColor = vec4(0., 0., 0., 1.); return; }
+  vec2 g = uv * size - .5, b = floor(g), m = g - b; vec3 c = vec3(0.); float s = 0., R0 = 0.;
+  for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) { vec2 o = vec2(float(i), float(j)), q = (b + o + .5) / size, w = mix(1. - m, m, o); float r = cocAt(dep(q)), z = w.x * w.y * (1. - smoothstep(.5, 1.2, r)); c += look(tCol, q).rgb * z; s += z; R0 = max(R0, r); }
+  if (s < .999) { vec4 B = mean(tOwn, even(R0)); c += (1. - s) * (B.a > 1e-5 ? B.rgb / B.a : look(tCol, uv).rgb); }
+  float R = look(tTile, gl_FragCoord.xy / res).r * maxR; if (R >= .7) { vec4 F = mean(tFore, even(R)); if (F.a > 1.) F /= F.a; c = c * (1. - F.a) + F.rgb; }
+  gl_FragColor = finish(max(c, 0.), X); }
+#endif`;
 const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
 const hexLin = h => { const n = parseInt(h.slice(1), 16), c = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return [c(n >> 16 & 255), c(n >> 8 & 255), c(n & 255)]; };
 const emitScale = (e, ex) => { gl.mats.emit.color.setScalar(e / ex); gl.mats.emit2.color.setScalar(e / ex); gl.mats.emitA.color.setScalar(e * 0.6 / ex); if (gl.mats.flame) gl.mats.flame.color.setScalar(e * 0.16 / ex); if (gl.mats.flame1) gl.mats.flame1.color.setScalar(e * 0.3 / ex); gl.glows.forEach(g => { if (g) g.material.opacity = 1; }); };
