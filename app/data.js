@@ -17,6 +17,7 @@ const SIZES = {
   EWS: { ko: '익스트림 와이드', h: 16, c: 1.6 }, WS: { ko: '와이드', h: 4.6, c: 1.35 }, FS: { ko: '풀 샷', h: 2.1, c: 0.93 },
   MLS: { ko: '니 샷', h: 1.42, c: 1.19 }, MS: { ko: '미디엄', h: 0.95, c: 1.40 }, MCU: { ko: '미디엄 클로즈업', h: 0.62, c: 1.52 },
   CU: { ko: '클로즈업', h: 0.40, c: 1.60 }, ECU: { ko: '익스트림 클로즈업', h: 0.15, c: 1.645 },
+  INS: { ko: '인서트' }, // of a thing, not of a person (insertOf): it is read from the picture, there is no button for it
 };
 const SIZE_ORDER = ['EWS', 'WS', 'FS', 'MLS', 'MS', 'MCU', 'CU', 'ECU'];
 // how a shot size is judged from the picture (autoSize): the body runs 0 (soles) → 1 (crown).
@@ -849,8 +850,14 @@ const TOD_EN = { dawn: 'dawn, first light just before sunrise', morning: 'mornin
   golden: 'golden hour, low warm sun just above the horizon', blue: 'blue hour just after sunset, deep blue sky, no direct sun', night: 'night', studio: 'interior lit only by film lights, no daylight' };
 // new rooms start without the sun: its hard light blew out everything outside the set. The sky stays, soft, by the time of day.
 const SKY_ONLY = { shade: 1, overcast: 1, magic: 1 };
-// the line every output shares (monitor, board, shot list, prompt): e.g. "골든아워 · 10월 · 맑음"
+// the line every output shares (monitor, board, shot list): e.g. "골든아워 · 10월 · 맑음"
 const todLabel = (set = state.set) => { if (set.sun && !set.sun.on && SKY_ONLY[set.env]) return ENVS[set.env].name + ' · 해 없음'; const t = todOf(set); return t === 'night' || t === 'studio' ? TODS[t] : `${TODS[t]} · ${set.sun.month}월 · ${WEATHER[set.sun.wx || 'clear']}`; };
+// the same light in the words of a prompt. A set lit by the sky alone is told by that sky, never by the sunshine of the hour; under a closed sky no sun is spoken of either
+const SKY_WORDS = { shade: ['낮, 그늘의 부드러운 하늘빛, 직사광 없음', 'daytime in open shade, soft skylight, no direct sun'], overcast: ['흐린 낮, 고르고 부드러운 빛, 직사광 없음', 'overcast daytime, soft even light, no direct sun'],
+  magic: ['매직아워, 부드러운 노을빛 하늘, 직사광 없음', 'magic hour, soft glowing sky, no direct sun'] };
+const TOD_GREY = { dawn: 'dawn', morning: 'morning', noon: 'midday', afternoon: 'afternoon', golden: 'early evening just before sunset', blue: 'blue hour just after sunset' };
+const timeWords = (ko, set = state.set) => { if (set.sun && !set.sun.on && SKY_ONLY[set.env]) return SKY_WORDS[set.env][ko ? 0 : 1]; const t = todOf(set), wx = (set.sun && set.sun.wx) || 'clear', day = t !== 'night' && t !== 'studio';
+  if (ko) return day ? `${TODS[t]}, ${WEATHER[wx]}${wx === 'overcast' ? ', 직사광 없음' : ''}` : TODS[t]; return !day ? TOD_EN[t] : wx === 'overcast' ? `${TOD_GREY[t]}, overcast sky, no direct sun` : `${TOD_EN[t]}, ${wx === 'partly' ? 'scattered clouds' : 'clear sky'}`; };
 const envNow = () => state.set.sun && state.set.sun.on ? sunEnv(state.set.sun) : (ENVS[state.set.env] || ENVS.studio);
 // lights belong to the shot, like the camera: each shot keeps its own rig of fixtures (a new shot starts from the current one's)
 const shotLights = (s = cur()) => s.lights || (s.lights = []);
@@ -1163,7 +1170,7 @@ const boardDrawAll = () => document.querySelectorAll('#board canvas').forEach(cv
 // Everything comes from the shot as planned: framing, lens, camera height, who stands where and faces which way, the set,
 // and every light by role, direction, quality and colour. Prompts are in English (what these models follow best); the
 // action and dialogue stay as written. The same character lines repeat in every shot, so people stay consistent.
-const EN_SIZE = { EWS: 'extreme wide shot', WS: 'wide shot', FS: 'full shot (head to toe)', MLS: 'medium long shot (knees up)', MS: 'medium shot (waist up)', MCU: 'medium close-up (chest up)', CU: 'close-up (face)', ECU: 'extreme close-up' };
+const EN_SIZE = { EWS: 'extreme wide shot', WS: 'wide shot', FS: 'full shot (head to toe)', MLS: 'medium long shot (knees up)', MS: 'medium shot (waist up)', MCU: 'medium close-up (chest up)', CU: 'close-up (face)', ECU: 'extreme close-up', INS: 'insert shot' };
 const EN_ANGLE = { EYE: 'eye-level angle', HIGH: 'high angle looking down', LOW: 'low angle looking up', BIRD: "bird's-eye view from directly above", WORM: "worm's-eye view from the ground" };
 const EN_MOVE = { arc: ['slow arc around the subject', 'Arc'], craned: ['crane / boom down lowering toward the scene', 'Crane Down'], zoomout: ['slow zoom out', 'Zoom Out'],
   rack: ['locked-off camera with a rack focus', 'Rack Focus'], whip: ['fast whip pan', 'Whip Pan'], steadi: ['smooth steadicam following the subject', 'Steadicam'],

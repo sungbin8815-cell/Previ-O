@@ -706,9 +706,43 @@ function afKey(s) { const t = s.afT || 'auto'; if (t !== 'auto' && (t === 'A' ||
     const off = Math.hypot(dot(d, B.r), dot(d, B.u)) / z; if (off < bd) { bd = off; best = k; } }
   return best; }
 function focusDist(s) {
-  if (s.focus === 'M') return s.fd;
-  return depthTo(s, s[afKey(s)]);
+  if (s.focus === 'M') return s.fd; if (s.fdAt) return s.fdAt; // fdAt: between the two ends of a move (shotAt)
+  const it = (s.afT || 'auto') === 'auto' && insertOf(s); return it ? it.d : depthTo(s, s[afKey(s)]);
 }
+/* ---------- a shot of a thing (인서트): nobody's head is in the picture and it is aimed at a thing. With the focus set by hand on the thing, a head the lens leaves soft
+   does not count. Walls, floors and drawn shapes are the place, not a thing; so is what the picture shows from afar, and a body standing before the thing makes it a shot of the person.
+   → { o: the piece, b: its box, m: the point of it the picture is aimed at, z: how far along the lens axis that is, d: where the lens is focused on it, close } or null ---------- */
+const INSERT = { mid: 0.6, least: 0.1, high: 3, close: 1.2 }, NOT_THING = new Set(['rug', 'curtain', 'dollytrack']); // it lies this near the middle (in half pictures) · it takes this share of the picture or more · the picture is at most this high (m) at the thing, and a close-up of it below that
+const boxAt = b => ({ cx: b.x, cy: b.y + b.h / 2, cz: b.z, hx: b.w / 2, hy: b.h / 2, hz: b.d / 2, yaw: b.yaw });
+function insertOf(s) {
+  if (s.ins !== undefined) return s.ins; if (KIT().fish) return null; // ins: a moment of a moving shot is what the nearer of its two ends is (shotAt)
+  const B = shotBasis(s), P = B.P, area = imageArea(), tH = area.iw / 2 / s.f, tV = area.ih / 2 / s.f, hand = s.focus === 'M' ? optics(s) : null, L = []; let soft = false;
+  const at = q => { const d = sub3(q, P), z = dot(d, B.f), n = Math.max(1e-6, Math.abs(z)); return { x: dot(d, B.r) / n / tH, y: dot(d, B.u) / n / tV, z }; };
+  for (const k of subjKeys(s)) { const q = at(headAt(s, k)); if (q.z < 0.05 || Math.abs(q.x) > 1 || Math.abs(q.y) > 1) continue; if (!hand || (q.z > hand.near && q.z < hand.far)) return null; soft = true; }
+  for (const o of state.set.props) { const c = PROPS[o.type]; if (!c || c.free || c.wall || c.flat || NOT_THING.has(o.type)) continue;
+    const far = (o.x - P.x) * B.f.x + (yOf(o) - P.y) * B.f.y + (o.z - P.z) * B.f.z; if (far < -4 || (far - 4) * 2 * tV > INSERT.high) continue; // nowhere near: not worth measuring
+    const b = boxOf(o), x = boxAt(b), e0 = toBox(x, P); if (Math.abs(e0.x) < x.hx && Math.abs(e0.y) < x.hy && Math.abs(e0.z) < x.hz) continue; // the camera is inside it (a car, under a tree)
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < 8; i++) { const e = at(fromBox(x, { x: i & 1 ? x.hx : -x.hx, y: i & 2 ? x.hy : -x.hy, z: i & 4 ? x.hz : -x.hz })); if (e.z < 0.05) continue; x0 = Math.min(x0, e.x); x1 = Math.max(x1, e.x); y0 = Math.min(y0, e.y); y1 = Math.max(y1, e.y); }
+    if (Math.max(x1 - x0, y1 - y0) / 2 < INSERT.least) continue;
+    // aimed at: the middle of its longest side (a lamp post by its pole, a bench by its seat), a table by its top. What only reaches into the middle with an edge or a branch is in the way
+    const tall = x.hy > Math.max(x.hx, x.hz), wide = !tall && x.hx >= x.hz; let mid = 9, m = null, z = 0;
+    for (let i = -4; i <= 4; i++) { const t = i / 4.5, w = fromBox(x, { x: wide ? t * x.hx : 0, y: tall ? t * x.hy : TABLES.has(o.type) ? x.hy : 0, z: tall || wide ? 0 : t * x.hz }), e = at(w), r = Math.hypot(e.x, e.y); if (e.z > 0.05 && r < mid) { mid = r; m = w; z = e.z; } }
+    if (mid > INSERT.mid && WHEELS.has(o.type) && x0 < -INSERT.mid && x1 > INSERT.mid && y0 < -INSERT.mid && y1 > INSERT.mid) { const t = segBox(x, P, fromBox(x, { x: 0, y: 0, z: 0 })), c = at(fromBox(x, { x: 0, y: 0, z: 0 })); if (c.z > 0.1 && t) { mid = INSERT.mid; z = c.z * t; m = add(P, B.f, z); } } // a car fills the picture: a detail of it
+    if (soft ? mid < 0.95 && z + b.d / 2 > hand.near && z - b.d / 2 < hand.far : mid <= INSERT.mid) L.push({ o, b, m, z, mid }); } // before a soft face the focus says which one it is, wherever it lies
+  if (!L.length) return null; const it = L.sort((a, b) => a.mid - b.mid || a.z - b.z)[0], q = L.find(e => e !== it && standsOn(e.b, it.b, e.o, it.o)) || it, high = 2 * q.z * tV; // a table with a cup on it near the middle: the cup
+  if (high > INSERT.high) return null;
+  const l = Math.hypot(q.m.x - P.x, q.m.z - P.z) || 1e-6, ux = (q.m.x - P.x) / l, uz = (q.m.z - P.z) / l, A = headAt(s, afKey(s)), hit = (w, e) => pieceBoxes(w).some(b => { const t = segBox(b, P, e); return t !== null && t < 0.98; });
+  if (subjKeys(s).some(k => { const dx = s[k].x - P.x, dz = s[k].z - P.z, t = dx * ux + dz * uz, y = P.y + (q.m.y - P.y) * t / l; return t > 0.1 && t < l - 0.1 && Math.hypot(dx - ux * t, dz - uz * t) < 0.2 && y > footY(s[k]) && y < skeleton(k, s[k]).top; })) return null; // a body stands before it
+  if (state.set.props.some(w => PROPS[w.type] && PROPS[w.type].wall && !(s.walls || {})[w.id] && hit(w, q.m) && !hit(w, A))) return null; // a wall does (one that hides the person too is taken out of the picture: wildFree)
+  const front = q.z * (segBox(boxAt(q.b), P, q.m) ?? 0); return { ...q, d: +(q.z - front <= 0.35 ? q.z : front + 0.15).toFixed(3), close: high <= INSERT.close }; // focused on its middle; on a deep thing (a sofa, a car) just behind its front
+}
+const headAt = (s, k) => { const sb = s[k], sk = skeleton(k, sb), h = sk.J.hd, c = Math.cos(sb.face * DEG), n = Math.sin(sb.face * DEG); return { x: sb.x + c * h[0] + n * h[2], y: sk.eye, z: sb.z - n * h[0] + c * h[2] }; };
+// does the box a stand on, in or against the box b (o, q: their pieces)
+const standsOn = (a, b, o, q) => { if (o.of) return o.of === q.id; if (a.y < b.y + 0.05 || a.y > b.y + b.h + 0.02) return false; const c = Math.cos(b.yaw * DEG), n = Math.sin(b.yaw * DEG), dx = a.x - b.x, dz = a.z - b.z; return Math.abs(dx * c - dz * n) < b.w / 2 + 0.02 && Math.abs(dx * n + dz * c) < b.d / 2 + 0.02; };
+// the thing of an insert in words, with what it stands on: 카페 테이블 위 찻잔 세트 / a tea set on a café table
+const thingName = it => PROPS[it.o.type].name;
+function thingWords(it, ko) { const w = propWord(it.o, ko) || (ko ? '물건' : 'an object'), on = state.set.props.find(q => q !== it.o && PROPS[q.type] && !PROPS[q.type].flat && yOf(it.o) > 0.05 && standsOn(it.b, boxOf(q), it.o, q)), n = on && propWord(on, ko);
+  if (/^w[0-3]$/.test(it.o.of || '') || (on && PROPS[on.type].wall)) return ko ? `벽의 ${w}` : `${w} on the wall`; if (!n || on.type === 'ceil') return w; const top = boxOf(on), up = it.b.y > top.y + top.h - 0.1; return ko ? `${n} ${up ? '위' : '안'} ${w}` : `${w} ${up ? 'on' : 'in'} ${n}`; }
 function depthTo(s, sub) { const B = shotBasis(s); const d = dot(sub3({ x: sub.x, y: headY(s, sub), z: sub.z }, B.P), B.f); return d > 0.05 ? d : s.fd; }
 function monitorView(s, W, H) {
   const o = optics(s), B = shotBasis(s), sc = W / o.iw, curved = o.fish || Math.abs(o.k) > 1e-4;
@@ -735,7 +769,8 @@ function bodyInFrame(s, k, o = optics(s)) {
     if (t0 === null) { t0 = t; y0 = ny; } t1 = t; y1 = ny; }
   return t0 === null ? null : { t0, t1, span: Math.abs(y1 - y0) / 2, feetY: y0, topY: y1 };
 }
-function autoSize(s, o, k = afKey(s)) {
+function autoSize(s, o, k) {
+  if (!k) { if (insertOf(s)) return 'INS'; k = afKey(s); } // asked about one person (k): always by that person
   const v = bodyInFrame(s, k, o); if (!v) return null; const R = SIZE_RULES;
   if (v.t1 - v.t0 < R.ecuSpan) return 'ECU';
   if (v.t0 <= R.feet && v.t1 >= R.crown) { if (s.cam.tilt <= -60) return 2 * depthTo(s, s[k]) * o.tanH < R.birdWS ? 'WS' : 'EWS';
@@ -743,8 +778,8 @@ function autoSize(s, o, k = afKey(s)) {
   return (R.cut.find(([, c]) => v.t0 <= c) || ['ECU'])[0];
 }
 // high / low are judged against the eye height of the person in focus (a tall actor's eye level is higher)
-function autoAngle(s, k = afKey(s)) {
-  const sb = s[k], t = s.cam.tilt, eye = headY(s, sb), h = s.cam.y - (eye - 1.6);
+function autoAngle(s, k) { const it = !k && insertOf(s); k = k || afKey(s);
+  const sb = it ? it.m : s[k], t = s.cam.tilt, eye = it ? it.m.y : headY(s, sb), h = it ? 1.6 : s.cam.y - (eye - 1.6); // a thing is looked at from its own height
   // up close the height difference is small but the angle to the eyes is steep: 25 cm under the eyes from 40 cm away is a low angle
   const el = Math.atan2(s.cam.y - eye, Math.max(0.01, Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z))) / DEG;
   let a = t <= -60 ? { k: 'BIRD', ko: '버즈아이' } : (t >= 35 && (h < 0.8 || el <= -40)) ? { k: 'WORM', ko: '웜즈아이' } :
@@ -1438,8 +1473,14 @@ function shotAt(s, t) {
     v[k] = { ...s[k], x: L(s[k].x, a.x), z: L(s[k].z, a.z), face: LA(s[k].face, a.face) }; if (s[k].y || a.y) v[k].y = L(s[k].y || 0, a.y || 0);
     if (dist > 0.3 && t > 0.02 && t < 0.98 && (s[k].pose || 'stand') === 'stand') v[k].pose = dist / (s.dur || 3) > 2.5 ? 'run' : 'walk';
     if (t >= 0.98 && a.pose) { v[k].pose = a.pose; if (a.seat) v[k].seat = a.seat; else delete v[k].seat; } }
+  // of a thing at one end or at both: the focus is pulled from the one to the other over the whole move, and what the camera passes on its way does not catch it
+  const z = endView(s), i0 = insertOf(s), i1 = insertOf(z); Object.defineProperty(v, 'ins', { value: t < 0.5 ? i0 : i1 });
+  if ((i0 || i1) && s.focus !== 'M') { const B = shotBasis(v), far = (it, u) => { if (!it || (u.afT || 'auto') !== 'auto') return depthTo(v, v[afKey(u)]); const d = dot(sub3(it.m, B.P), B.f) - it.z + it.d; return d > 0.05 ? d : it.d; };
+    Object.defineProperty(v, 'fdAt', { value: far(i0, s) + (far(i1, z) - far(i0, s)) * t * t * (3 - 2 * t) }); }
   return v;
 }
+// the shot as it stands at its end
+const endView = s => { const e = s.end, v = { ...s, cam: e.cam, f: e.f || s.f, afT: e.afT }; for (const k of Object.keys(e.actors || {})) if (s[k]) v[k] = { ...s[k], ...e.actors[k] }; return v; };
 // which way a move really goes, read from its start and end (pan + = right, as everywhere): also while the end is being edited,
 // when the two sit swapped. null for a shot without an end.
 // (while playing, read from the real start, not the moving copy)
@@ -2908,11 +2949,11 @@ function shotOverlay(ctx, W, H, s, V, opt) {
   // who is who, when more than one person is in the shot
   if (opt.labels !== false && subjKeys(s).length > 1) subjKeys(s).forEach(k => { const sb = s[k], q = toC({ x: sb.x, y: skeleton(k, sb).top + 0.06, z: sb.z }); if (q.z < 0.2) return; const p = scr(q); if (p.y > 0 && p.y < H && p.x > 0 && p.x < W) nameTag(ctx, k, k, p, W); });
   // AF frame: corner brackets around the target's face (in the warning colour when the lens can't focus that close)
-  if (opt.af && s.focus !== 'M') { const k = afKey(s), sb = s[k], sk = skeleton(k, sb), q = toC({ x: sb.x, y: sk.eye, z: sb.z });
-    if (q.z > 0.15) { const c = scr(q), r = clamp(sk.headR * 1.6 * V.fp / q.z, 10, H * 0.35), L = r * 0.45;
+  if (opt.af && s.focus !== 'M') { const it = (s.afT || 'auto') === 'auto' && insertOf(s), k = afKey(s), sb = s[k], sk = skeleton(k, sb), q = toC(it ? it.m : { x: sb.x, y: sk.eye, z: sb.z });
+    if (q.z > 0.15) { const c = scr(q), r = clamp((it ? Math.min(it.b.h, Math.max(it.b.w, it.b.d)) * 0.6 : sk.headR * 1.6) * V.fp / q.z, 10, H * 0.35), L = r * 0.45;
       ctx.save(); ctx.strokeStyle = o.tooClose ? C.warn : C.accent; ctx.lineWidth = 1.5; ctx.beginPath();
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = c.x + sx * r, y = c.y + sy * r; ctx.moveTo(x, y - sy * L); ctx.lineTo(x, y); ctx.lineTo(x - sx * L, y); }
-      ctx.stroke(); if (!isPro()) { ctx.restore(); } else { ctx.font = '600 12px "Archivo Narrow", "Pretendard Variable", sans-serif'; ctx.fillStyle = ctx.strokeStyle; ctx.textAlign = 'left'; const below = c.y + r + 16 < H - 26; ctx.textBaseline = below ? 'top' : 'bottom'; ctx.fillText(`AF ${k}`, c.x - r, below ? c.y + r + 3 : Math.max(28, c.y - r - 3)); ctx.restore(); } } } // under the box, clear of the top readout; above it only near the bottom
+      ctx.stroke(); if (!isPro()) { ctx.restore(); } else { ctx.font = '600 12px "Archivo Narrow", "Pretendard Variable", sans-serif'; ctx.fillStyle = ctx.strokeStyle; ctx.textAlign = 'left'; const below = c.y + r + 16 < H - 26; ctx.textBaseline = below ? 'top' : 'bottom'; ctx.fillText(`AF ${it ? thingName(it) : k}`, c.x - r, below ? c.y + r + 3 : Math.max(28, c.y - r - 3)); ctx.restore(); } } } // under the box, clear of the top readout; above it only near the bottom
   if (opt.lensGrid) { const tH = o.tanH * 1.1, tV = o.tanV * 1.1, pr = q => V.proj ? V.proj(q) : { x: W / 2 + q.x * V.fp, y: H / 2 - q.y * V.fp };
     ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.beginPath();
     const line = fn => { for (let i = 0; i <= 32; i++) { const [a, b] = fn(i / 16 - 1), p = pr({ x: a, y: b, z: 1 }); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); } };
@@ -4196,7 +4237,7 @@ function drawMonitor() {
   hudForms = { L: [`${lens} · H ${fmt(o.hf / DEG)}°${dutch}`, lens + dutch, lens + dutch], cross,
     B: [`PAN ${sg(s.cam.pan, 5)}°  TILT ${sg(s.cam.tilt, 4)}°  ROLL ${sg(s.cam.roll || 0, 4)}°`, `P ${sg(s.cam.pan, 5)}° T ${sg(s.cam.tilt, 4)}° R ${sg(s.cam.roll || 0, 4)}°`, `T ${sg(s.cam.tilt, 4)}°`] };
   if (axisOf().show) drawEyelines(ctx, vsz.W, vsz.H, s, o);
-  { const af = `${s.focus === 'M' ? 'MF' : 'AF ' + afKey(s)} ${fmtM(o.fd)}`, dof = `${fmtM(o.near)}–${fmtM(o.far)}`, bad = `초점 불가 · 최소 ${fmtM(o.mod)}`;
+  { const it = (s.afT || 'auto') === 'auto' && insertOf(s), af = `${s.focus === 'M' ? 'MF' : 'AF ' + (it ? thingName(it) : afKey(s))} ${fmtM(o.fd)}`, dof = `${fmtM(o.near)}–${fmtM(o.far)}`, bad = `초점 불가 · 최소 ${fmtM(o.mod)}`;
     hudForms.I = o.tooClose ? [`초점 불가 · ${fmtM(o.want)} < 최소 ${fmtM(o.mod)}`, bad, bad] : [`${af} · 심도 ${dof}`, `${af} · ${dof}`, `심도 ${dof}`]; }
   $('#monInfo').classList.toggle('warn', o.tooClose);
   drawSurround(s, o); placeVfTools(); placeLegend(); placeHud();
@@ -4262,9 +4303,9 @@ $('#stageInfo').addEventListener('click', e => { if (e.target.closest('[data-aut
 $('#pip').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMode('mon'); } });
 // shot size, angle and lens over the stage in every mode
 function syncHud() {
-  const s = cur(), o = optics(s), sz = autoSize(s, o), an = autoAngle(s), tg = s[afKey(s)];
+  const s = cur(), o = optics(s), sz = autoSize(s, o), an = autoAngle(s), it = insertOf(s), tg = it ? it.m : s[afKey(s)];
   const pop = syncHud.last !== undefined && syncHud.last !== sz; syncHud.last = sz;
-  $('#stageInfo').innerHTML = `<span class="chipi glass${pop ? ' pop' : ''}"><b>${sz || '—'}</b><span class="k">${sz ? SIZES[sz].ko : '인물이 카메라 뒤'}</span></span><span class="chipi glass"><b>${an.k}</b><span class="k">${an.ko}</span></span>` +
+  $('#stageInfo').innerHTML = `<span class="chipi glass${pop ? ' pop' : ''}"><b>${sz || '—'}</b><span class="k">${sz ? SIZES[sz].ko + (it ? ' · ' + esc(thingName(it)) : '') : '화면에 인물 없음'}</span></span><span class="chipi glass"><b>${an.k}</b><span class="k">${an.ko}</span></span>` +
     (an.dutch ? `<span class="chipi glass"><b>DUTCH</b>${fmt(s.cam.roll, 0)}°</span>` : '') +
     `<span class="chipi glass mono">${fmt(s.f, s.f < 20 ? 1 : 0)}mm ${stopTxt(s.N)} · ↕${fmt(s.cam.y, 2)}m · ↔${fmtM(Math.hypot(s.cam.x - tg.x, s.cam.z - tg.z))}</span>` +
     '<span class="stagewarn">' + (o.tooClose ? `<span class="chipi glass bad">초점 불가 · 최소 ${fmtM(o.mod)}</span>` : '') +
@@ -5131,10 +5172,10 @@ function endCols(s) { const e = s.end; if (!e) return ['', '', s.afT === 'auto' 
     walks.map(([k, m]) => `${castName(k)} ${fmt(m, 1)}m`).join(', ')]; }
 function specList(s) { const o = optics(s), sz = autoSize(s, o), an = autoAngle(s), mv = { ...(MOVES.find(m => m.k === s.move) || MOVES[0]), ko: moveName(s) };
   const dist = o.fish ? '피시아이' : `왜곡 ${o.k > 0 ? '+' : ''}${fmt(o.k * 100, 1)}%`, cp = compression(s, o);
-  const text = [sz ? `${sz} ${SIZES[sz].ko}` : '—', an.ko + (an.dutch ? ' · 더치' : ''), `${fmt(s.f, s.f < 20 ? 1 : 0)}mm ${stopTxt(s.N)}`, `H ${fmt(o.hf / DEG)}°`, `높이 ${fmt(s.cam.y, 2)}m`];
+  const it = insertOf(s), text = [sz ? `${sz} ${SIZES[sz].ko}${it ? ` · ${thingName(it)}` : ''}` : '—', an.ko + (an.dutch ? ' · 더치' : ''), `${fmt(s.f, s.f < 20 ? 1 : 0)}mm ${stopTxt(s.N)}`, `H ${fmt(o.hf / DEG)}°`, `높이 ${fmt(s.cam.y, 2)}m`];
   if (o.fish || Math.abs(o.k) >= 0.005) text.push(dist);
   const rg = shotRig(s); text.push(kitName(s, rg) + (rg.ok ? '' : ' ✕'));
-  const cast = subjKeys(s).map(k => castName(k)).join('·');
+  const cast = subjKeys(s).filter(k => !it || bodyInFrame(s, k, o)).map(k => castName(k)).join('·'); // of a thing: only who is in the picture
   return { o, mv, dist, cp, text, cast }; }
 let boardGen = 0, boardW = 0; // boardGen: bumped by every full redraw elsewhere, so cached pictures never outlive a change
 // a storyboard frame on paper: size, angle and move with the length on the first line, the camera's numbers under it, then what happens
@@ -5334,7 +5375,7 @@ const WHEELS = new Set(['car', 'taxi', 'policecar', 'ambulance', 'van', 'bus', '
 function lampWord(t, n) { const w = (EN_PROP[t] || 'lamp').replace(/^(an?|the|some) /, ''); return n < 2 ? w : w.replace(/^.*?(?= (?:of|with|on) |$)/, m => /(lights|bras)$/.test(m) ? m : m + (/(s|x|ch|sh)$/.test(m) ? 'es' : 's')); }
 function promptParts(s, lang = 'en') {
   const ko = lang === 'ko', o = optics(s), B = shotBasis(s), L = lightCtx(s), sz = autoSize(s, o), an = autoAngle(s), keys = subjKeys(s), WB = s.wb || 5600;
-  const scr = p => { const d = sub3(p, B.P), z = dot(d, B.f); return z > 0.1 ? { x: dot(d, B.r) / z / o.tanH, y: dot(d, B.u) / z / o.tanV, z } : null; };
+  const scr = p => { const d = sub3(p, B.P), z = dot(d, B.f); return z > 0.1 ? { x: dot(d, B.r) / z / o.tanH, y: dot(d, B.u) / z / o.tanV, z } : null; }, it = insertOf(s), thing = it && thingWords(it, ko);
   const third = x => ko ? (x < -0.45 ? '화면 왼쪽 1/3' : x < -0.1 ? '중앙에서 약간 왼쪽' : x > 0.45 ? '화면 오른쪽 1/3' : x > 0.1 ? '중앙에서 약간 오른쪽' : '화면 중앙')
     : (x < -0.45 ? 'on the left third of the frame' : x < -0.1 ? 'just left of centre' : x > 0.45 ? 'on the right third of the frame' : x > 0.1 ? 'just right of centre' : 'in the centre of the frame');
   // people: who they are (sex, age, build), how they stand, where in frame and which way they face
@@ -5342,15 +5383,16 @@ function promptParts(s, lang = 'en') {
     const fa = sb.face * DEG, toC = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z), da = Math.abs(((fa - toC) / DEG + 540) % 360 - 180), fi = da < 30 ? 0 : da < 75 ? 1 : da < 115 ? 2 : 3;
     const facing = (ko ? ['카메라를 정면으로 봄', '3/4 측면', '옆모습', '뒷모습'] : ['facing the camera', 'in three-quarter view', 'in profile', 'with their back to the camera'])[fi];
     const out = !q || Math.abs(q.x) > 1.05, on = c.who !== 'dog' && sb.pose === 'sit' && seatUnder(sb), pose = on ? (ko ? `${PROPS[on.o.type].name}에 앉아 있다` : `sitting on ${EN_PROP[on.o.type] || 'a chair'}`) : ko ? KO_POSE[sb.pose || 'stand'] : EN_POSE[sb.pose || 'stand'];
-    return { k, out, look: lookWords(k, ko), line: `${k}${nm ? ` (${nm})` : ''}: ${lookWords(k, ko)}, ${pose}${c.who !== 'dog' && EXPRS[sb.expr] ? ', ' + (ko ? EXPR_KO : EXPR_EN)[sb.expr] : ''}, ${facing}, ${out ? (ko ? '화면 밖' : 'outside the frame') : third(q.x)}` }; });
+    if (it && !(q && Math.abs(q.x) < 1 && Math.abs(q.y) < 1)) { const part = !!bodyInFrame(s, k, o); return { k, out: !part, look: lookWords(k, ko), line: `${k}${nm ? ` (${nm})` : ''}: ${ko ? `${lookWords(k, true)}, 얼굴은 화면 밖이고 몸 일부만 보임` : `${lookWords(k)}, only part of the body in frame, no face visible`}` }; } // a shot of a thing
+    return { k, out, look: lookWords(k, ko), line: `${k}${nm ? ` (${nm})` : ''}: ${lookWords(k, ko)}, ${pose}${c.who !== 'dog' && EXPRS[sb.expr] ? ', ' + (ko ? EXPR_KO : EXPR_EN)[sb.expr] : ''}, ${facing}, ${out ? (ko ? '화면 밖' : 'outside the frame') : third(q.x)}${it ? (ko ? ', 초점 밖이라 흐리게 보임' : ', soft and out of focus') : ''}` }; });
   // the place, and the time of day — only from the time-of-day field and the weather
-  const q = placeOf(L), t = todOf(), wx = state.set.sun.wx || 'clear', daylight = t !== 'night' && t !== 'studio';
+  const q = placeOf(L), t = todOf(), daylight = t !== 'night' && t !== 'studio';
   const place = ko ? (q ? `실내: 약 ${Math.round(q.area)}㎡ ${q.own ? '세트' : '방'}, ${finWord(q.fin, true)} 벽${trimWord(q, true)}, 천장 ${q.h}m${q.n ? `, 창 ${q.n}개` : ''}` : `야외${backdropOn() ? ': ' + BG_KO[bgOf()] : ''}`)
     : (q ? `Interior: a room of about ${Math.round(q.area)} m² with ${finWord(q.fin)} walls${trimWord(q)} and a ${q.h} m ceiling${q.n ? `, ${q.n} window${q.n > 1 ? 's' : ''}` : ''}` : `Exterior${backdropOn() ? ': ' + BG_EN[bgOf()] : ': an open outdoor location'}`);
-  const time = ko ? `${TODS[t]}${daylight ? `, ${WEATHER[wx]}` : ''}` : `${TOD_EN[t]}${daylight ? { clear: ', clear sky', partly: ', scattered clouds', overcast: ', overcast sky' }[wx] : ''}`;
-  const props = [...new Set(state.set.props.filter(p => { const d = propDims(p), q = scr({ x: p.x, y: d.h / 2, z: p.z }); return q && Math.abs(q.x) < 1.1 && Math.abs(q.y) < 1.2 && q.z < 25; }).map(p => propWord(p, ko)).filter(Boolean))];
+  const time = timeWords(ko);
+  const props = [...new Set(state.set.props.filter(p => { if (it && p === it.o) return false; const d = propDims(p), q = scr({ x: p.x, y: yOf(p) + d.h / 2, z: p.z }); return q && Math.abs(q.x) < 1.1 && Math.abs(q.y) < 1.2 && q.z < 25; }).map(p => propWord(p, ko)).filter(Boolean))];
   // lights, from the placed fixtures and the sun the time of day sets: role, fixture, direction, quality, colour
-  const fk = afKey(s), T = { x: s[fk].x, y: headY(s, s[fk]), z: s[fk].z };
+  const fk = afKey(s), T = it ? it.m : { x: s[fk].x, y: headY(s, s[fk]), z: s[fk].z };
   const all = L.lights.map(li => { const d = sub3(li.P, T), E = li.I0 / Math.max(0.2, dot(d, d)); return { li, E, dw: dirWords(s, li.P, T, ko) }; }).sort((a, b) => b.E - a.E), set = {};
   // the lamps, signs and headlights of the set are told by kind, when they are in the frame or light the person
   for (const x of all) { const o = x.li.prop; if (!o) continue; const g = set[o.type] || (set[o.type] = { ...x, E: 0, at: new Map() }); g.E += x.E; if (!g.at.has(o.id)) { const q = scr({ x: o.x, y: yOf(o) + propDims(o).h * 0.7, z: o.z }); g.at.set(o.id, q && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 ? q : null); } }
@@ -5374,11 +5416,12 @@ function promptParts(s, lang = 'en') {
   const ratio = key ? key.E / Math.max(1, ambient + lit.slice(1).filter(x => x.dw.a < 115).reduce((m, x) => m + x.E, 0)) : 0, ci = !key ? 3 : ratio > 8 ? 0 : ratio > 3 ? 1 : 2;
   const contrast = (ko ? ['강한 대비, 깊은 그림자의 로우키', '적당한 대비, 자연스러운 그림자', '부드럽고 대비가 낮은 톤', '환경광만으로 밝힘'] : ['high-contrast, low-key look with deep shadows', 'moderate contrast, natural shadows', 'soft, low-contrast look', 'lit only by ambient light'])[ci];
   // lens: full-frame equivalent; depth of field from the computed limits and how far the background is
-  const sbF = s[fk], depth = depthTo(s, sbF), bg = bgDistance(s, sbF), dofK = dofClass(o, depth + (isFinite(bg) ? bg : 60));
+  const sbF = it ? { ...s[fk], x: it.m.x, z: it.m.z } : s[fk], depth = it ? it.z : depthTo(s, sbF), bg = bgDistance(s, sbF), dofK = dofClass(o, depth + (isFinite(bg) ? bg : 60));
   const kit = KIT(), ana = kit.sq > 1, asp = state.aspect === '2.39:1' ? (ko ? '2.39:1 아나모픽 와이드' : '2.39:1 anamorphic widescreen') : state.aspect === '9:16' ? (ko ? '9:16 세로' : '9:16 vertical') : state.aspect;
   const tilt = Math.abs(s.cam.tilt) < 4 ? (ko ? '수평' : 'level') : s.cam.tilt < 0 ? (ko ? `${Math.round(-s.cam.tilt)}° 아래로` : `tilted down ${Math.round(-s.cam.tilt)}°`) : (ko ? `${Math.round(s.cam.tilt)}° 위로` : `tilted up ${Math.round(s.cam.tilt)}°`);
   const mv = { ...(MOVES.find(m => m.k === s.move) || MOVES[0]), ko: moveName(s) };
-  return { ko, o, sz, an, eq: Math.round(o.eq), dofK, dof: DOF_TXT[lang][dofK], asp, ana, tilt, people, place, time, t, props, lights, contrast, WB, mv, move: EN_MOVE[s.move] || EN_MOVE.static, focusK: fk };
+  const size = it ? (ko ? `${SIZES.INS.ko}, ${thing}${it.close ? ' 클로즈업' : ''}` : it.close ? `${EN_SIZE.INS}, close-up of ${thing}` : `${EN_SIZE.INS} of ${thing}`) : ko ? (SIZES[sz] ? SIZES[sz].ko : '샷') : EN_SIZE[sz] || 'shot';
+  return { ko, o, sz, size, thing, an, eq: Math.round(o.eq), dofK, dof: DOF_TXT[lang][dofK], asp, ana, tilt, people, place, time, t, props, lights, contrast, WB, mv, move: EN_MOVE[s.move] || EN_MOVE.static, focusK: it && (s.focus === 'M' || (s.afT || 'auto') === 'auto') ? (ko ? thingName(it) : (propWord(it.o, false) || 'the object').replace(/^(an?|some) /, 'the ')) : s.focus !== 'M' || (depth > o.near && depth < o.far) ? fk : ko ? `${fmtM(o.fd)} 앞 (${fk}는 흐림)` : `a point ${fmt(o.fd, 2)} m from the lens (${fk} is soft)` };
 }
 // notes written in Korean go on their own line, so the English prompt stays English
 // the move and the blocking in words, measured against the start camera: forward/back, sideways, up/down, pan, lens, focus;
@@ -5400,7 +5443,7 @@ function promptImage(s, i, lang = aiLang) {
   const out = p.ko ? [`[S${n}] 시네마틱 스틸 컷, 풀프레임 시네마 카메라 기준. 화면비 ${p.asp}.`,
     `콘티 프레임을 첨부했다면: 구도, 카메라 앵글, 프레이밍, 인물 위치, 빛 방향을 그대로 따르고, 단순한 3D 인형과 세트를 완성된 인물과 장소로 그려 주세요.`,
     `장소: ${p.place}. 시간대: ${p.time}.`,
-    `카메라: ${SIZES[p.sz] ? SIZES[p.sz].ko : '샷'}, ${p.an.ko}${p.an.dutch ? ', 더치 앵글' : ''}, ${p.eq}mm 렌즈${p.ana ? ' (아나모픽, 타원 보케, 가로 플레어)' : ''} ${stopTxt(s.N)}, 카메라 높이 ${fmt(s.cam.y, 2)}m, ${p.tilt}, 초점 ${p.focusK}, ${p.dof}.`,
+    `카메라: ${p.size}, ${p.an.ko}${p.an.dutch ? ', 더치 앵글' : ''}, ${p.eq}mm 렌즈${p.ana ? ' (아나모픽, 타원 보케, 가로 플레어)' : ''} ${stopTxt(s.N)}, 카메라 높이 ${fmt(s.cam.y, 2)}m, ${p.tilt}, 초점 ${p.focusK}, ${p.dof}.`,
     `인물: ${inF.map(x => x.line).join('; ') || '화면에 사람 없음'}.${outF.length ? ` 화면 밖(안 보임): ${outF.map(x => x.k).join(', ')}.` : ''}`,
     p.props.length ? `화면 속 소품: ${p.props.join(', ')}.` : '',
     `조명: ${p.lights.join('; ') || '환경광만'}. 전체적으로 ${p.contrast}, 화이트밸런스 ${p.WB}K.`, ...noteLines(s, true),
@@ -5408,7 +5451,7 @@ function promptImage(s, i, lang = aiLang) {
   : [`[S${n}] Cinematic still frame, framed as on a full-frame cinema camera. Aspect ratio ${p.asp}.`,
     `If a storyboard frame is attached: keep its exact composition, camera angle, framing, character positions and light directions, and draw the simple 3D figures and set as finished characters and a finished location.`,
     `Location: ${p.place}. Time: ${p.time}.`,
-    `Camera: ${EN_SIZE[p.sz] || 'shot'}, ${EN_ANGLE[p.an.k]}${p.an.dutch ? ', dutch tilt' : ''}, ${p.eq}mm lens${p.ana ? ' (anamorphic, oval bokeh, horizontal flares)' : ''} at ${stopTxt(s.N)}, camera ${fmt(s.cam.y, 2)} m high, ${p.tilt}, focus on ${p.focusK}, ${p.dof}.`,
+    `Camera: ${p.size}, ${EN_ANGLE[p.an.k]}${p.an.dutch ? ', dutch tilt' : ''}, ${p.eq}mm lens${p.ana ? ' (anamorphic, oval bokeh, horizontal flares)' : ''} at ${stopTxt(s.N)}, camera ${fmt(s.cam.y, 2)} m high, ${p.tilt}, focus on ${p.focusK}, ${p.dof}.`,
     `People: ${inF.map(x => x.line).join('; ') || 'nobody in frame'}.${outF.length ? ` Off-screen (not visible): ${outF.map(x => x.k).join(', ')}.` : ''}`,
     p.props.length ? `In frame: ${p.props.join(', ')}.` : '',
     `Lighting: ${p.lights.join('; ') || 'ambient only'}. Overall ${p.contrast}, white balance ${p.WB}K.`, ...noteLines(s, false),
@@ -5418,19 +5461,19 @@ function promptImage(s, i, lang = aiLang) {
 function promptVideo(s, i, lang = aiLang) {
   const p = promptParts(s, lang), n = String(i + 1).padStart(2, '0'), who = p.people.filter(x => !x.out).map(x => x.line.replace(/^\w+( \([^)]*\))?: /, '')).join('; ');
   const out = p.ko ? [`[S${n}] 카메라 무브 프리셋: ${p.move[1]} (${p.mv.ko}) · 길이 ${s.dur || 3}초 · ${p.asp}`,
-    `${p.mv.ko}. ${SIZES[p.sz] ? SIZES[p.sz].ko : '샷'}, ${p.an.ko}, ${p.eq}mm 렌즈, ${p.dof}.`, `${who || '빈 장면'}.`,
+    `${p.mv.ko}. ${p.size}, ${p.an.ko}, ${p.eq}mm 렌즈, ${p.dof}.`, `${who || (p.thing ? '화면에 사람 없음' : '빈 장면')}.`,
     pathWords(s, true), `${p.place}, ${p.time}.${p.props.length ? ' 화면 속: ' + p.props.join(', ') + '.' : ''}`, `조명: ${p.lights.slice(0, 3).join('; ') || '환경광'}; ${p.contrast}.`, ...noteLines(s, true),
     `시네마틱, 자연스러운 움직임, 24fps, 얼굴과 옷이 샷마다 같게. 글자 없음.`]
   : [`[S${n}] Camera motion preset: ${p.move[1]} · duration ${s.dur || 3}s · ${p.asp}`,
-    `${p.move[0][0].toUpperCase() + p.move[0].slice(1)}. ${((EN_SIZE[p.sz] || 'shot').replace(/ \(.*\)/, '')).replace(/^./, c => c.toUpperCase())} at ${EN_ANGLE[p.an.k]}, ${p.eq}mm lens, ${p.dof}.`,
-    `${who || 'The empty scene'}.`, pathWords(s, false), `${p.place}, ${p.time}.${p.props.length ? ' ' + p.props.join(', ') + ' in frame.' : ''}`,
+    `${p.move[0][0].toUpperCase() + p.move[0].slice(1)}. ${p.size.replace(/ \(.*\)/, '').replace(/^./, c => c.toUpperCase())}${p.thing ? ',' : ''} at ${EN_ANGLE[p.an.k]}, ${p.eq}mm lens, ${p.dof}.`,
+    `${who || (p.thing ? 'Nobody in frame' : 'The empty scene')}.`, pathWords(s, false), `${p.place}, ${p.time}.${p.props.length ? ' ' + p.props.join(', ') + ' in frame.' : ''}`,
     `Lighting: ${p.lights.slice(0, 3).join('; ') || 'ambient'}; ${p.contrast}.`, ...noteLines(s, false),
     `Cinematic, natural motion, 24fps, consistent faces and clothing. No text.`];
   const text = out.filter(Boolean).join('\n'); promptCheck(s, i, p, text); return text;
 }
 // self-check: what the prompt says must match the shot as the monitor shows it; a mismatch is logged, never silently shipped
 function promptCheck(s, i, p, text) {
-  const o = optics(s), want = { size: autoSize(s, o), lens: Math.round(o.eq) + 'mm', time: p.ko ? TODS[todOf()] : TOD_EN[todOf()], dof: DOF_TXT[p.ko ? 'ko' : 'en'][p.dofK] };
+  const o = optics(s), want = { size: autoSize(s, o), lens: Math.round(o.eq) + 'mm', time: timeWords(p.ko), dof: DOF_TXT[p.ko ? 'ko' : 'en'][p.dofK] };
   const bad = [];
   if (want.size && !text.toLowerCase().includes(p.ko ? SIZES[want.size].ko : EN_SIZE[want.size].replace(/ \(.*\)/, ''))) bad.push('size ' + want.size); // the video prompt drops the bracket
   if (!text.includes(want.lens)) bad.push('lens ' + want.lens); if (!text.includes(want.time)) bad.push('time ' + todOf()); if (!text.includes(want.dof)) bad.push('depth of field');
