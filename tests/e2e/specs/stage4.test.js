@@ -17,7 +17,7 @@ for (const [name, opt] of [['PC', {}], ['휴대폰', { device: 'iPhone 13' }]]) 
     await p.evaluate(() => { if (multi()) { cur().cam.pan += 15; changed(true, true); } else setMode('mon'); }); await n('2/4');
     await p.evaluate(() => $('#addBtn').click()); await n('3/4');
     await p.evaluate(() => setView('board')); await p.waitForFunction(() => startAll(), null, { timeout: 5000 });
-    await p.evaluate(() => setView('edit')); await p.waitForFunction(() => !$('#startList').hidden && !$('#startTut').hidden, null, { timeout: 5000 }); assert.equal(await p.evaluate(() => $('#startNow').textContent), '기본은 다 익혔어요');
+    await p.evaluate(() => setView('edit')); await p.waitForFunction(() => !$('#startList').hidden && !$('#startTut').hidden, null, { timeout: 5000 }); assert.equal(await p.evaluate(() => $('#startNow').textContent), await p.evaluate(() => phone.matches) ? '다 익혔어요' : '기본은 다 익혔어요');
     await p.locator('#startTut').click();
     await p.waitForFunction(() => isTutScene() && !$('#coach').hidden, null, { timeout: 10000 });
     assert.equal(await p.evaluate(() => $('#startList').hidden), true); assert.deepEqual(errs, []); });
