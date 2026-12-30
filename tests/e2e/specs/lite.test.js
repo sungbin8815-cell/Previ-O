@@ -79,8 +79,8 @@ test('휴대폰 프로 모드: 자세 줄 · 조이스틱은 누를 때만 열�
   await p.getByRole('button', { name: '움직이기', exact: true }).click(); await p.waitForTimeout(300);
   assert.deepEqual(await p.evaluate(() => [$('#poseBar').hidden, $('#movePad').hidden]), [true, false]);
   assert.equal(await overlap(p, '#joy', '#objBar .toolbar'), false);
-  // the same phone: 샷 is a bottom tab, 스토리보드 (보드) is on the top bar, the shot ⋯ menu holds the shot actions
-  for (const n of ['샷', '스토리보드']) assert.equal(await p.getByRole('button', { name: n, exact: true }).isVisible(), true, n);
+  // the same phone: 무빙 is a bottom tab, 스토리보드 (보드) is on the top bar, the shot ⋯ menu holds the shot actions
+  for (const n of ['무빙', '스토리보드']) assert.equal(await p.getByRole('button', { name: n, exact: true }).isVisible(), true, n);
   assert.ok(await p.getByRole('button', { name: '샷 메뉴' }).isVisible());
   assert.deepEqual(errs, []);
 });
@@ -88,7 +88,7 @@ test('휴대폰 프로 모드: 자세 줄 · 조이스틱은 누를 때만 열�
 test('휴대폰 간편 모드: 위쪽 줄과 샷 줄이 짧아지고, 숨긴 기능은 ☰와 샷 메뉴에서 쓴다', { timeout: 180_000 }, async () => {
   const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, false);
   const vis = n => p.getByRole('button', { name: n, exact: true }).isVisible();
-  for (const n of ['다시 실행', '스토리보드', '샷 메뉴', '샷', '현재 샷 복제', '현재 샷 삭제']) assert.equal(await vis(n), false, n + ' is folded away');
+  for (const n of ['다시 실행', '스토리보드', '샷 메뉴', '현재 샷 복제', '현재 샷 삭제']) assert.equal(await vis(n), false, n + ' is folded away');
   for (const n of ['앱 메뉴', '실행 취소', '내보내기', '＋ 다음 컷', '카메라', '무빙', '인물', '장소', '빛']) assert.ok(await vis(n), n);
   const tabs = await p.evaluate(() => [...document.querySelectorAll('#rail .ax-rail button')].filter(x => x.offsetParent).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(x => x.querySelector('.ax-rail-t').textContent.trim())); assert.deepEqual(tabs, ['카메라', '무빙', '인물', '장소', '빛']);
   await p.click('#stripToggle'); await p.waitForTimeout(300); // the line opens to the shots and their menu

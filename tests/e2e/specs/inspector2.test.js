@@ -16,7 +16,7 @@ test('each tool on the index has its own sections, no 샷 | 씬 tabs', { timeout
   assert.equal(await p.evaluate(() => [...document.querySelectorAll('#drawer .ptabs')].some(e => e.getBoundingClientRect().height > 0)), false, 'no tabs inside tabs');
   assert.deepEqual(await secs(p), ['샷 크기 · 앵글', '촬영', '장비']);
   await p.screenshot({ path: path.join(OUT, 'insp2-shot.png') });
-  await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['무빙', '가상선', '메모', '촬영 순서', '테크비즈']);
+  await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['무빙']);
   await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['놓은 조명', '조명 추가', '시간 · 날씨']);
   await p.click('#rail [data-pane="set"]'); await p.waitForTimeout(300); const set = await secs(p);
   for (const n of ['공간', '짓기', '소품', '놓은 소품']) assert.ok(set.includes(n), set.join());
@@ -24,17 +24,14 @@ test('each tool on the index has its own sections, no 샷 | 씬 tabs', { timeout
   await p.screenshot({ path: path.join(OUT, 'insp2-scene.png') }); assert.deepEqual(errs, []);
 });
 
-test('one address: memo, order, tech and the 180° line are sections of 샷, the camera body one of 카메라 (no windows)', { timeout: 180_000 }, async () => {
+test('one address: memo, order, tech and the 180° line are in the storyboard, the camera body in 카메라 (no windows)', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(true);
   assert.equal(await p.evaluate(() => !!document.querySelector('#infoPop, #axisPop')), false, 'no top-bar window');
-  await p.evaluate(() => { openPane('shot'); paneTab('shot', 'memo'); }); await p.waitForTimeout(400);
-  await p.locator('#fAction').fill('서랍에서 쓴 액션'); await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(() => cur().action), '서랍에서 쓴 액션');
-  await p.evaluate(() => openPane(null)); await p.locator('#palette [data-tool="axis"]').click(); await p.waitForTimeout(400);
-  assert.equal(await p.evaluate(() => pane), 'shot'); assert.equal(await shown(p, '#axShow'), true);
-  // phones: the same sections are back in their panels
+  await p.locator('#palette [data-tool="axis"]').click(); await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(() => view), 'board'); assert.equal(await shown(p, '#axShow'), true);
+  await p.locator('#bTabs button', { hasText: '콘티' }).click(); assert.equal(await shown(p, '#board textarea[data-bf="action"]'), true);
   await p.setViewportSize({ width: 800, height: 400 }); await p.waitForTimeout(600);
-  assert.equal(await p.evaluate(() => !!document.querySelector('.pane[data-pane="shot"] .ptab[data-tab="memo"]') && !!document.querySelector('.pane[data-pane="cam"] .csub[data-tab="fmt"]')), true);
+  assert.equal(await p.evaluate(() => !!document.querySelector('.pane[data-pane="cam"] .csub[data-tab="fmt"]')), true);
   assert.deepEqual(errs, []);
 });
 
@@ -55,8 +52,8 @@ test('paneTab opens and shows its section', { timeout: 180_000 }, async () => {
   const { p } = await start(true);
   await p.evaluate(() => { openPane('cam'); paneTab('cam', 'expo'); }); await p.waitForTimeout(400);
   assert.ok((await p.evaluate(() => [...document.querySelectorAll('#drawer .psh[aria-expanded="true"]')].filter(h => h.getBoundingClientRect().height > 0).map(h => h.dataset.sec))).includes('cam:shoot')); assert.equal(await shown(p, '.csub[data-tab="expo"] .ax-ring'), true, 'the aperture ring');
-  await p.evaluate(() => { openPane('shot'); paneTab('shot', 'tech'); }); await p.waitForTimeout(400);
-  assert.ok((await p.evaluate(() => [...document.querySelectorAll('#drawer .psh[aria-expanded="true"]')].filter(h => h.getBoundingClientRect().height > 0).map(h => h.dataset.sec))).includes('shot:tech'));
+  await p.evaluate(() => { openPane('person'); paneTab('person', 'pose'); }); await p.waitForTimeout(400);
+  assert.ok((await p.evaluate(() => [...document.querySelectorAll('#drawer .psh[aria-expanded="true"]')].filter(h => h.getBoundingClientRect().height > 0).map(h => h.dataset.sec))).includes('person:pose'));
 });
 
 test('picking switches to the picked thing and back', { timeout: 180_000 }, async () => {
@@ -227,9 +224,9 @@ test('the camera view names the rig and opens 장비 in the camera panel', { tim
   assert.deepEqual(errs, []);
 });
 
-test('촬영 순서: one line a shot, the current one marked, a press opens the shot, ↑ and ↓ on its handle move it', { timeout: 180_000 }, async () => {
+test('촬영 순서: one line a shot, the current one marked, a press picks the shot, ↑ and ↓ on its handle move it', { timeout: 180_000 }, async () => {
   const { p, errs } = await start();
-  await p.evaluate(() => { startSt.off = true; startSave(); startRender(); addShot(); addShot(); openPane('shot'); paneTab('shot', 'order'); }); await p.waitForTimeout(500);
+  await p.evaluate(() => { startSt.off = true; startSave(); startRender(); addShot(); addShot(); boardTab('order'); }); await p.waitForTimeout(500);
   const rows = () => p.evaluate(() => [...document.querySelectorAll('#orderList .orow')].map(r => [r.querySelector('.onum').textContent, r.querySelector('.ogo > span').textContent, r.classList.contains('on'), r.querySelector('.ogo').getAttribute('aria-current')]));
   assert.deepEqual(await rows(), [['1', 'S01', false, null], ['2', 'S02', false, null], ['3', 'S03', true, 'true']]);
   assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#orderList .orow')].map(r => [getComputedStyle(r).borderLeftWidth, getComputedStyle(r.querySelector('.otag')).borderTopWidth])), [['0px', '0px'], ['0px', '0px'], ['0px', '0px']], 'no boxes');

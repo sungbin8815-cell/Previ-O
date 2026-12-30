@@ -37,7 +37,7 @@ test('the menus split by what they do: ☰ the app, 내보내기 only results', 
 test('phone: five tabs, 보드 on the top bar, the scout opens from 카메라 and comes back upright to where it was', { timeout: 240_000 }, async () => {
   const { p, errs } = await start(PHONE, true);
   const tabs = await p.evaluate(() => [...document.querySelectorAll('#rail .ax-host button')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.innerText.trim().replace(/\s*[A-Z]$/, '')));
-  assert.deepEqual(tabs, ['카메라', '조명', '세트', '인물', '샷']);
+  assert.deepEqual(tabs, ['카메라', '조명', '세트', '인물', '무빙']);
   assert.equal(await seen(p, '.ax-host[data-for="topBoard"] button'), true, '보드 is always on the top bar');
   await p.locator('.ax-host[data-for="topBoard"] button').click(); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => view), 'board');
   await p.locator('.ax-host[data-for="topBoard"] button').click(); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => view), 'edit');
