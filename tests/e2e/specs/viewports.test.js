@@ -142,13 +142,14 @@ test('splitters stop at their limits and are remembered', { timeout: 180_000 }, 
 
 test('double-click maximizes a pane and restores it', { timeout: 180_000 }, async () => {
   const { p, errs } = await three();
+  // the bare part of a pane's head; every head keeps some, also on the narrowest computer
   const st = await rect(p, '#stage'), h1 = await rect(p, '.vpframe[data-vpi="1"] .vphead');
-  await p.mouse.dblclick(h1.l + h1.w * 0.6, h1.t + h1.h / 2); await p.waitForTimeout(400);
+  await p.mouse.dblclick(h1.l + h1.w * 0.3, h1.t + h1.h / 2); await p.waitForTimeout(400);
   assert.equal(await p.evaluate(() => VP.max), 1);
   assert.deepEqual(await rect(p, '.vpframe[data-vpi="1"]'), st);
   assert.equal(await rect(p, '.vpframe[data-vpi="0"]'), null);
   const h1b = await rect(p, '.vpframe[data-vpi="1"] .vphead');
-  await p.mouse.dblclick(h1b.l + h1b.w * 0.6, h1b.t + h1b.h / 2); await p.waitForTimeout(400);
+  await p.mouse.dblclick(h1b.l + h1b.w * 0.3, h1b.t + h1b.h / 2); await p.waitForTimeout(400);
   assert.equal(await p.evaluate(() => VP.max), null);
   assert.ok(await rect(p, '.vpframe[data-vpi="0"]'));
   // an empty spot of the active 3D canvas maximizes too
