@@ -36,7 +36,7 @@ test('portrait panel floats low over the picture, just above the bottom bar', { 
   await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('cam'); }); await p.waitForTimeout(500);
   const d = await rectOf(p, '#drawer'), rail = await rectOf(p, '#rail');
   assert.ok(rail.t - d.b >= 0 && rail.t - d.b <= 8, JSON.stringify([d, rail])); assert.ok(d.h <= 300, 'a low panel ' + d.h); // the camera's: its values and one dial
-  for (const k of ['light', 'set', 'person', 'shot']) { await p.evaluate(k => openPane(k), k); await p.waitForTimeout(400); assert.ok(Math.abs((await rectOf(p, '#drawer')).h - d.h) <= 10, k + ': the same height, so the picture does not jump'); }
+  for (const k of ['light', 'set', 'person']) { await p.evaluate(k => openPane(k), k); await p.waitForTimeout(400); assert.ok(Math.abs((await rectOf(p, '#drawer')).h - d.h) <= 10, k + ': the same height, so the picture does not jump'); }
   assert.equal(await p.evaluate(() => $('#app').dataset.sheet), 'peek');
   await p.screenshot({ path: path.join(OUT, 'ph7-port-sheet.png') });
 });
@@ -100,10 +100,11 @@ test('only numbers that are the slider\'s own value can be typed; looking change
   assert.equal(await p.evaluate(q => +document.querySelector(q).value, found.q), want); assert.deepEqual(errs, []);
 });
 
-test('portrait: the five panels are in the bottom bar and each opens in one press; 장비 is a camera tab', { timeout: 180_000 }, async () => {
+test('portrait: the four panels are in the bottom bar and each opens in one press, 무빙 opens no panel; 장비 is a camera tab', { timeout: 180_000 }, async () => {
   const { p } = await phoneStart(PORT);
   await p.evaluate(() => { document.documentElement.classList.add('port-ok'); openPane('cam'); }); await p.waitForTimeout(400);
-  for (const pn of ['light', 'set', 'person', 'shot', 'cam']) { await p.click(`#rail [data-pane="${pn}"]`); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => pane), pn); }
+  for (const pn of ['light', 'set', 'person', 'cam']) { await p.click(`#rail [data-pane="${pn}"]`); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => pane), pn); }
+  await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(300); assert.deepEqual(await p.evaluate(() => [pane, moveOn, !!$('#mvBar').offsetParent]), [null, true, true]);
   await p.evaluate(() => openPane('rig')); await p.waitForTimeout(300); assert.deepEqual(await p.evaluate(() => [pane, paneTabSel.cam, !!$('#rigList').offsetParent]), ['cam', 'rig', true]);
   assert.ok((await rectOf(p, '#rail')).h >= 44);
 });
@@ -111,7 +112,7 @@ test('portrait: the five panels are in the bottom bar and each opens in one pres
 test('a sheet starts at its top, and its tabs stay in sight while it is scrolled', { timeout: 180_000 }, async () => {
   const { p } = await phoneStart(PORT); await p.evaluate(() => newProject('s', 'set:cafe')); await p.waitForTimeout(2500);
   const at = () => p.evaluate(() => { const db = $('#drawer .db'), bar = document.querySelector('.pane:not([hidden]) .ax-host:has(+ .ptabs) > .astryx-segmented-control'), r = bar && bar.getBoundingClientRect(), hit = r && document.elementFromPoint(r.left + 24, r.top + 20); return { y: db.scrollTop, room: db.scrollHeight - db.clientHeight, top: r && Math.round(r.top - db.getBoundingClientRect().top), hit: !!hit && bar.contains(hit) }; });
-  for (const [pn, t] of [['cam', 'shoot'], ['light', 'sky'], ['set', 'add'], ['set', 'room'], ['person', 'pose'], ['shot', 'move']]) {
+  for (const [pn, t] of [['cam', 'shoot'], ['light', 'sky'], ['set', 'add'], ['set', 'room'], ['person', 'pose']]) {
     await p.evaluate(([a, b]) => { openPane(a); paneTab(a, b); }, [pn, t]); await p.waitForTimeout(400); const a = await at(); assert.deepEqual([a.y, a.top, a.hit], [0, 0, true], `${pn}:${t} ` + JSON.stringify(a));
     await p.evaluate(() => { $('#drawer .db').scrollTop = 120; }); await p.waitForTimeout(150); const c = await at(); assert.ok(c.y > 0 || !a.room, `${pn}:${t} scrolls`); assert.deepEqual([c.top, c.hit], [0, true], `${pn}:${t} scrolled ` + JSON.stringify(c)); }
   // what a sheet holds is there in the first frame it is seen: nothing jumps down when its tabs and rows arrive
@@ -135,7 +136,7 @@ test('upright, a panel floats small over the picture and keeps its size; all of 
   await blank(p, true); await p.waitForTimeout(600);
   const box = s => p.evaluate(s => { const b = document.querySelector(s).getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom), h: Math.round(b.height), w: Math.round(b.width) }; }, s);
   const s0 = await box('#stage');
-  for (const pn of ['cam', 'light', 'set', 'shot']) {
+  for (const pn of ['cam', 'light', 'set', 'person']) {
     await p.evaluate(pn => openPane(pn), pn); await p.waitForTimeout(400);
     const st = await box('#stage'), d = await box('#drawer');
     assert.deepEqual([st.t, st.h], [s0.t, s0.h], pn + ': the picture keeps its size');

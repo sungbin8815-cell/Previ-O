@@ -2,8 +2,8 @@
    세트 = building (plan.js) · 인물 = the plan and the 3D view · 촬영 = the plan and the monitor, with 카메라 and 조명 side by side as two tabs · 무빙 = the same two and the timeline · 전체 = every tool and view.
    A phone has one view: each tab of its tools opens the one that shows that work, until another one is chosen for it.
    Loaded after plan.js and before main.js; it only declares things, and main.js calls deskInit(). */
-const DESKS = { set: { name: '세트' }, cast: { name: '인물', side: '3d', x: 0.4, tabs: ['person'] }, shoot: { name: '촬영', title: '카메라 · 조명', side: 'cam', x: 0.42, tabs: ['cam', 'light'] }, move: { name: '무빙', side: 'cam', x: 0.42, tabs: ['shot'] }, all: { name: '전체' } };
-const DESK = { x: {}, tab: 'cam', at: (() => { try { const k = localStorage.getItem('previo.desk'); if (['cast', 'shoot', 'move'].includes(k)) return k; } catch (e) {} return 'all'; })() };
+const DESKS = { set: { name: '세트' }, cast: { name: '인물', side: '3d', x: 0.4, tabs: ['person'] }, shoot: { name: '촬영', title: '카메라 · 조명', side: 'cam', x: 0.42, tabs: ['cam', 'light'] }, move: { name: '무빙', side: 'cam', x: 0.42, tabs: ['cam'] }, all: { name: '전체' } };
+const DESK = { x: {}, tab: 'cam', at: (() => { try { const k = localStorage.getItem('previo.desk'); if (['cast', 'shoot'].includes(k)) return k; } catch (e) {} return 'all'; })() };
 const deskTwo = () => !PLAN.on && DESK.at !== 'all' && vpRoom(), deskX = () => DESK.x[DESK.at] || DESKS[DESK.at].x;
 const deskPane = () => DESK.at === 'shoot' ? DESK.tab : DESKS[DESK.at].tabs[0];
 // the plan on the left, what the work is looked at in beside it
@@ -13,8 +13,8 @@ const deskHas = m => m === 'top' || DESKS[DESK.at].side === (m === 'mon' ? 'cam'
 function deskSee(m) { if (deskTwo() && !deskHas(m)) setDesk(m === 'mon' ? 'shoot' : 'all'); setMode(m); }
 function setDesk(k) { if (!DESKS[k] || !vpRoom()) return; if (view !== 'edit') setView('edit'); if (k === 'set') return planStart(state.set.props.some(o => o.type === 'wall') ? 'pick' : 'wall');
   if (PLAN.on) planEnd(); if (placing) cancelPlace(); if (seq) stopSeq(); else if (play) stopPlay(); if (build.on) buildTool('pick'); if (tape.on) $('#tapeBtn').click(); craneOn = false; selObj = null; camSel = false; inspFocus = null; inspFocusSel = false;
-  DESK.at = k; try { localStorage.setItem('previo.desk', k); } catch (e) {} VP.max = null; if (k !== 'move') kfReset(); deskSync();
-  if (k !== 'all') { openPane(deskPane()); if (k === 'move') inspShow('shot', 'move'); }
+  DESK.at = k; try { localStorage.setItem('previo.desk', k); } catch (e) {} VP.max = null; const to = k !== 'all' && deskPane(); deskSync(); if ((k === 'move') !== moveOn) moveMode(k === 'move');
+  if (to) openPane(to);
   if (multi() === $('#app').classList.contains('vpm')) { if (deskTwo() && mode !== 'top') setMode('top'); vpLayout(); } else applyVp();
   wsz = null; vsz = null; vpForget(); renderAll(); requestAnimationFrame(() => { wsz = null; vsz = null; renderAll(); if (mode === 'top') topViewer(); }); }
 function deskSync() { const two = deskTwo(), app = $('#app'), now = PLAN.on ? 'set' : DESK.at; app.classList.toggle('deskon', two); app.dataset.desk = now;
@@ -45,7 +45,7 @@ function lampTap(e, d) { if (!LAMP.id || !LAMP.touch) return false; const l = la
 /* ---------- a phone: the view that goes with each tab ---------- */
 const PHONE_VIEW = { cam: 'mon', light: 'top', person: '3d', shot: 'mon' };
 function phoneView(p) { const m = PHONE_VIEW[p]; if (!small() || !m || PLAN.on || view !== 'edit' || isTutScene() || play || seq || placing) return; if (mode !== m) setMode(m); }
-function phoneViewKeep(m) { if (small() && pane && PHONE_VIEW[pane]) PHONE_VIEW[pane] = m; }
+function phoneViewKeep(m) { const p = pane || (moveOn ? 'shot' : ''); if (small() && PHONE_VIEW[p]) PHONE_VIEW[p] = m; }
 function deskInit() { $('#deskBar').innerHTML = Object.entries(DESKS).map(([k, d]) => `<button type="button" data-desk="${k}" aria-pressed="false"${d.title ? ` title="${d.title}"` : ''}>${d.name}</button>`).join('');
   $('#deskBar').onclick = e => { const b = e.target.closest('[data-desk]'); if (b && b.getAttribute('aria-pressed') !== 'true') setDesk(b.dataset.desk); };
   $('#deskTabs').onclick = e => { const b = e.target.closest('[data-dk]'); if (!b) return; selObj = null; camSel = false; inspFocus = null; inspFocusSel = false; openPane(b.dataset.dk); syncBars(); renderWorld(); };

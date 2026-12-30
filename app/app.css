@@ -109,7 +109,7 @@ html.simple .vfbox .hud.b{display:none}
 @media (min-width:1000px) and (min-height:560px){ .deskbar{display:flex} .app:not([data-desk="all"]) .vplay,.app.boarding .deskbar{display:none} .app.deskon.deskon.deskon{--palw:0px;grid-template-columns:0 minmax(0,1fr) auto 0} }
 @media (min-width:1000px) and (max-width:1200px){ .deskbar button{padding:0 9px} .deskbar button:last-child{margin-left:0} .brand,.bar>.vsep{display:none} } /* the name of the project keeps its room */
 .app.deskon :is(.rail,.palette,#stripToggle,#snav,#tlResize,#tlHead,.sl,#drawerClose,.ax-host[data-for="scriptBtn"],.ax-host[data-for="drawerClose"]){display:none!important} .app.deskon:not([data-desk="move"]) :is(.tl,.ax-host[data-for="seqBtn"]),.app.deskon[data-desk="move"] :is(.strip,.ax-host[data-for="shotMore"]){display:none!important}
-.app.deskon .stools{margin-left:auto} .app.deskon[data-desk="move"] .drawer .psh[data-sec="shot:move"]{display:none} .app.deskon.deskon[data-desk="move"] .drawer .ptab[data-tab="move"]{padding-top:16px}
+.app.deskon .stools{margin-left:auto} 
 .app.desktab #objBar{display:none!important} .app.lamphand #world{cursor:grabbing} /* the panel beside it says and does the same */
 .desktabs{display:flex;align-items:stretch;gap:4px;height:100%} .desktabs[hidden]{display:none} .desktabs button{position:relative;padding:0 12px;border:0;background:none;color:var(--ink2);font:600 14px/20px var(--f-body)} .desktabs button[aria-pressed="true"]{color:var(--on)} .desktabs button[aria-pressed="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:2px;background:var(--on)} .app.desktab .dh .tt{visibility:hidden} .app.deskon .desktabs:not([hidden])+.tt h3{font:600 14px/20px var(--f-body);color:var(--on)}
 /* building on a computer: everything that is not for building steps aside */
@@ -156,7 +156,7 @@ html.simple .vfbox .hud.b{display:none}
 #buildBar .bgo{display:flex;align-items:center;gap:8px;min-height:44px} #buildBar .bgo :is(.ax-host,.btn){flex:none}
 /* what the set amounts to, and its drawings on paper */
 .bsum{display:flex;align-items:center;gap:12px;min-height:44px} .bsum[hidden]{display:none} .bsum b{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:500 13px var(--f-body);font-variant-numeric:tabular-nums;color:var(--muted)}
-.bsum button{flex:none;height:44px;padding:0;border:0;background:none;color:var(--ink);font:600 13px var(--f-body);cursor:pointer} .bsum button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 1px 8px;border:solid var(--muted);border-width:1.6px 1.6px 0 0;transform:rotate(45deg)}
+.bsum button{flex:none;height:44px;min-width:44px;padding:0;border:0;background:none;color:var(--ink);font:600 13px var(--f-body);cursor:pointer} .bsum button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 1px 8px;border:solid var(--muted);border-width:1.6px 1.6px 0 0;transform:rotate(45deg)}
 /* on a phone the tab fills the sheet: the tools on top, the next step at its foot whatever is between them, which scrolls when the sheet is too low for it */
 .app.docked .drawer .db:has(#buildBar):has(.ptab[data-tab="build"]:not([hidden])){display:flex;flex-direction:column} .app.docked .drawer .pane:has(> .ptab[data-tab="build"]:not([hidden])):not([hidden]){flex:1 0 auto}
 .app.docked .drawer .ptab[data-tab="build"]:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column;padding:0 16px} .app.docked #buildBar{flex:1 0 auto;gap:0}
@@ -602,13 +602,22 @@ textarea#aiText{font-size:var(--fs-1)!important}
 #kfBar #kfSeg button[aria-pressed="true"]{color:var(--on)!important;font-weight:600;background:linear-gradient(var(--on),var(--on)) 50% 100%/calc(100% - 24px) 2px no-repeat!important;box-shadow:none!important}
 #playBtn{width:44px;height:40px;min-height:40px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;justify-content:center}
 .kfhud i{font-style:normal} .kfhud{padding-right:12px;font:500 13px var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.app.moving #kfBar .toolbar{flex-wrap:wrap;width:396px;max-width:100%} .app.moving #kfHud{order:0;margin-left:auto}
+.mvbar{display:flex;flex:1 0 100%;min-width:0;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:0 4px;border-top:1px solid var(--line)} .mvbar[hidden]{display:none}
+.app:not(.moving) #mvTurn,#mvTurn[hidden]{display:none} #mvTurn{margin-left:8px;background:none!important} #mvTurn button{width:36px;min-width:36px;height:40px;min-height:40px;background:none!important} #mvTurn output{width:52px;min-width:0;padding:0;font-size:14px!important} #mvTurn > button::after,#mvTurn > button::before{display:none}
+.mvname{flex:1 1 96px;min-width:0;height:40px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--on);font:600 14px var(--f-body)}
+.mvbar .dur{background:none!important} .mvbar .dur button,.mvbar .ax-host button{background:none!important} #mvBar .dur button{width:36px;min-width:36px;height:40px;min-height:40px} #mvBar .dur output{min-width:0;width:44px;padding:0;font-size:14px!important} .mvbar .dur > button::after,.mvbar .dur > button::before{display:none} .mvbar .c2rs{display:none}
+.mvb{height:40px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--ink2);font:500 14px var(--f-body);white-space:nowrap} .mvb[aria-pressed="true"]{color:var(--on)} .mvb:disabled{opacity:.4}
 .app.boarding #kfBar{display:none}
-/* 15 moves: a compact grid of Korean names everywhere the panel is short */
 /* upright phone: on the row of the view switch, at its right end; one row lower while the first guide stands there. The small monitor makes room */
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .ov-tc{top:0;right:0;left:auto;transform:none;max-width:none} #kfBar #kfSeg button,#playBtn{height:44px;min-height:44px} .ov-tc .kfhud{order:-1;padding:0 0 0 8px;max-width:240px} .ov-tc .kfhud i{display:none}
   html.startlist .ov-tc{top:48px} html:not(.lite) .ov-tc{top:44px} html:not(.lite):not(.startlist) .stage[data-mode="mon"] .ov-tc{top:0;right:44px} /* with the guide in the first row the bar has the next one: the readouts and the picture go down by it (sizeViewPhone) */
   html.startlist .ov-tc .kfhud i,html:not(.lite) .stage:not([data-mode="mon"]) .ov-tc .kfhud i{display:inline} /* a row of its own has room for what the move does; beside the view switch only the time fits */
+  /* while a move is being set: two rows of its own under the view switch, start · end · play and the time on the first, what the move is on the second */
+  html:root .app.moving .stage #kfBar.ov-tc{top:calc(44px + var(--tut-h,0px))!important;left:0;right:0} html:root .app.moving .stage #kfBar .toolbar{width:100%;max-width:none;background:var(--paper)}
+  .mvbar{padding:0 4px;flex-wrap:nowrap} #mvBar :is(.mvname,.mvb,.dur button),#mvTurn button{height:44px;min-height:44px} #mvTurn button{width:44px;min-width:44px} #mvBar .dur button{width:44px;min-width:44px} #mvBar .dur output{width:56px}
+  html:root .app.moving .stage #pip{top:calc(144px + var(--tut-h,0px))!important}
 }
 .orderlist{display:flex;flex-direction:column}
 .orow{--h:40px;display:flex;align-items:center;min-height:var(--h);border-bottom:1px solid var(--line)} .orow:last-child{border-bottom:0} .orow.on{box-shadow:inset 2px 0 0 var(--on)}
@@ -653,7 +662,6 @@ textarea#aiText{font-size:var(--fs-1)!important}
 /* a static shot gets its start/end bar only once something moves: this makes an end for blocking alone */
 .blockadd{margin-top:8px;min-height:44px;width:100%}
 .blockadd[hidden]{display:none}
-#easeRow[hidden],#kfSum[hidden]{display:none}
 /* composition guide picker, opened from the monitor's 구도 button */
 .guidemenu{position:absolute;z-index:30;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px;border-radius:var(--r-3);width:236px;max-height:calc(100% - 12px);overflow-y:auto}
 .guidemenu[hidden]{display:none}
@@ -675,7 +683,7 @@ html:not(.simple) [data-simple]{display:none!important}
 .kh-box h3{margin:0;font-size:18px} .kh-box h4{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:500}
 .kh-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 28px}
 .kh-cols p{margin:0 0 6px;font-size:14px;line-height:1.7;color:var(--ink2)} :is(.kh-touch,.kh-mouse) p b{display:inline-block;min-width:124px;color:var(--ink);font-weight:600} .kh-mouse{display:none} @media (hover:hover) and (pointer:fine){ .kh-touch{display:none} .kh-mouse{display:grid} }
-.kh-more{display:none;align-self:flex-start;min-height:44px;padding:0;border:0;background:none;color:var(--ink2);font:500 14px var(--f-body)} .kh-more::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 3px 8px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.kh-cols p i{display:inline-block;width:16px} .kh-more{display:none;align-self:flex-start;min-height:44px;padding:0;border:0;background:none;color:var(--ink2);font:500 14px var(--f-body)} .kh-more::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 3px 8px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){ .kh-more{display:block} .keyhelp.all .kh-more::after{transform:rotate(225deg)} .keyhelp:not(.all) :is(#khKeys,.kh-foot),.kh-head span{display:none} .kh-box{padding:16px 20px} }
 .keyhelp kbd,.kh-cols kbd{display:inline-block;min-width:22px;padding:1px 8px;margin-right:4px;border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--r-2);font:600 var(--fs-1) var(--f-mono);text-align:center;background:var(--soft);color:var(--ink)}
 .kh-head{display:flex;align-items:center;gap:12px} .kh-head span{font-size:var(--fs-2);color:var(--ink2)} .kh-head .xbtn{margin:-8px -12px -8px auto}
@@ -1223,7 +1231,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .tl-ph{background:var(--tally);box-shadow:none;border-radius:0} .tl-ph::before{border-top-color:var(--tally)}
 }
 /* the camera tool row and the sheet grip are hidden unless a layout below shows them */
-.ctools{display:none} .sheetgrip{display:none}
+.sheetgrip{display:none}
 /* ---------- viewport layouts (computer): wells on the grey body, like monitors on a cart ---------- */
 :root{--body:var(--paper)}
 .vpane,#world2wrap,#world3wrap,.vpframe,.vplabel{display:none}
@@ -1283,7 +1291,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .tlhead{display:flex;align-items:center;gap:16px;order:-1;flex:1 0 100%;min-width:0;font:500 13px var(--f-body);color:var(--ink2)}
   .tlno{font:600 15px var(--f-num);color:var(--ink)}
   .tlf{display:flex;align-items:center;gap:6px;white-space:nowrap} .tlf > span:first-child{font-size:12px;color:var(--ink2)}
-  .tlf select,.tlf input{height:32px;min-height:32px;border:0;border-radius:6px;background:var(--fill);color:var(--ink);font:500 13px var(--f-body);padding:0 10px}
+  .tlf #tlMove{font:600 13px var(--f-body);color:var(--on)} .tlf input{height:32px;min-height:32px;border:0;border-radius:6px;background:var(--fill);color:var(--ink);font:500 13px var(--f-body);padding:0 10px}
   .tlnote{flex:1;min-width:120px} .tlnote input{width:100%}
   .tlb{width:32px;height:32px;border:0;border-radius:6px;background:var(--fill);color:var(--ink);font:500 16px var(--f-num)}
   .tlb:hover{background:var(--fill-hover)} #tlDur{min-width:3ch;text-align:center;font:600 15px var(--f-num);color:var(--ink)}
@@ -1320,6 +1328,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sprow{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:12px;align-items:start} .sprow[hidden]{display:none} .spname{padding-top:12px;font:500 13px/18px var(--f-body);color:var(--ink2)}
 .spscale{display:flex;flex-wrap:wrap;min-width:0}
 .sppair{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:12px;align-items:center;margin-top:4px} .sppair .spname{padding:0} .app.inspx .sppair{grid-template-columns:auto minmax(0,1fr)}
+.sppair.aim{display:none} .app.docked .sppair.aim{display:grid} .sppair .btn:disabled{color:var(--dim)}
+.ov-vb{right:0;bottom:0;padding:8px;display:flex;gap:8px;align-items:flex-end} .ov-vb[hidden],.stage.planon .ov-vb{display:none} .ov-vb button{min-width:44px;height:44px;padding:0;border:0;border-radius:var(--r-1);background:var(--plate);color:var(--ink);display:grid;place-items:center;font:600 13px var(--f-body);cursor:pointer} .ov-vb button[hidden]{display:none} .ov-vb #vTape{padding:0 14px} .ov-vb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .btns3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px} .btns3 .btn{padding-inline:4px;white-space:nowrap}
 .spscale button{position:relative;flex:1 0 auto;height:38px;min-width:36px;padding:8px 10px 0;border:0;background:linear-gradient(var(--line-strong),var(--line-strong)) 50% 0/1px 6px no-repeat,linear-gradient(var(--line-strong),var(--line-strong)) 0 0/100% 1px no-repeat;color:var(--ink2);font:500 14px var(--f-body);white-space:nowrap;cursor:pointer;transition:color 120ms}
 .compact .spsize .spscale button{font:500 14px var(--f-num)} .spval,.spends{display:none}
@@ -1418,11 +1428,6 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
 /* phones (docked sheet): the same camera-menu look; the tab contents sit on the sheet instead of in a card */
 .app.docked .drawer .ptab{background:transparent;border:0;box-shadow:none;border-radius:0;padding:6px 16px 18px;gap:12px}
 /* phones: the camera tools are a strip of icons with a word under them, like the palette (no boxes) */
-.app.docked .ctools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:0;padding:2px 4px 0;border-bottom:1px solid var(--line)}
-.app.docked .ctools button{flex:1 1 0;flex-direction:column;justify-content:center;gap:3px;min-width:44px;min-height:52px;padding:6px 2px 8px;line-height:1.15;text-align:center;word-break:keep-all;border:0;border-radius:0;background:transparent;color:var(--ink);font:500 12px var(--f-body)}
-.app.docked .ctools button svg{width:20px;height:20px}
-.app.docked .ctools button[aria-pressed="true"]{color:var(--on);box-shadow:inset 0 -2px 0 var(--on)}
-.app.docked .ctools button:disabled{color:var(--dim)}
 /* phones held upright: the panel is a small sheet over the bottom of the picture and the shot strip (the picture keeps its size).
    Everything of the panel is in it (tight tabs, then its own scroll); no half / full stages */
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){
@@ -1752,19 +1757,7 @@ html.scouting .rothint{display:none!important}
 #propAdd.searching > :not(.pkresgrid):not(.pkresfoot){display:none!important}
 .fxpath{display:flex;align-items:center;gap:var(--sp-2);margin:0 0 var(--sp-2)} .fxpath .pkmorebtn{margin:0}
 /* camera moves: five groups of chips under a heading each */
-.drawer #moves{display:flex;flex-direction:column;gap:var(--sp-3)}
 /* camera moves: one row for each thing that moves, its name in the left column and its moves on the scale (the bridge's look) */
-#moves{display:flex;flex-direction:column;gap:0}
-#moves .mvgrp{display:grid;grid-template-columns:72px repeat(4,auto) 1fr;align-items:start;background:linear-gradient(var(--line-strong),var(--line-strong)) 84px 0/100% 1px no-repeat}
-#moves .mvhd{padding:12px 12px 0 0;font:500 13px/18px var(--f-body);color:var(--ink2)}
-#moves .chip{position:relative;min-height:38px;min-width:44px;padding:10px 12px 0;border:0;border-radius:0;background:linear-gradient(var(--line-strong),var(--line-strong)) 50% 0/1px 6px no-repeat;color:var(--ink2);box-shadow:none;justify-content:flex-start}
-#moves .chip small{font:500 14px/20px var(--f-body);color:inherit;white-space:nowrap}
-#moves .chip[aria-pressed="true"]{background:linear-gradient(var(--on),var(--on)) 50% 0/3px 11px no-repeat;color:var(--on);box-shadow:none}
-#moves .chip[aria-pressed="true"] small{font-weight:600}
-@media (hover:hover){ #moves .chip:hover{color:var(--on)} }
-.movedoes{margin:0 0 6px;font:500 13px/1.45 var(--f-body);color:var(--ink)}
-#moves .chip b{display:none} /* the chips read in Korean; the English name stays in the markup */
-@media (any-pointer:coarse){ #moves .chip{min-height:44px;padding-top:12px} #moves .mvhd{padding-top:13px} }
 /* phones: picking lifts the sheet almost to the top; with the keyboard up the head folds to the box alone */
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .app.picking .drawer{position:fixed;left:0;right:0;bottom:0;align-self:stretch;justify-self:stretch;top:calc(env(safe-area-inset-top,0px) + 8px);height:auto;max-height:none;z-index:25;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
@@ -1795,10 +1788,6 @@ html.scouting .rothint{display:none!important}
    and the camera preview. Shot chips and the floating camera tools step aside (the camera pane has the same tools);
    the hint toast sits below the top buttons instead of over them. */
 html.lite #stageInfo,html.lite #camBar{display:none}
-html.lite .ctools{display:flex}
-html.lite .ctools button svg{stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
-html.lite .app.docked .ctools button{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:3px;white-space:nowrap}
-html.lite .app.docked .ctools{padding-right:44px} /* the sheet's close button sits at the end of the first row */
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .toast{top:calc(104px + env(safe-area-inset-top,0px))}
 }
@@ -1806,7 +1795,7 @@ html.lite .app.docked .ctools{padding-right:44px} /* the sheet's close button si
    button, then only the things it can do, in words. A person's poses and faces open from 자세 / 표정. */
 .lablite,.labph,.phonly{display:none} html:not(.lite) .liteonly{display:none!important}
 html.lite #propAdd .addgrid small{display:none}
-.app.docked #propFind .pkcount{display:none} .app.docked .ptabs button[data-tab="props"]{display:none} .app.docked .phonly{display:flex}
+.app.docked #propFind .pkcount{display:none} .app.docked .ptabs button[data-tab="props"]{display:none} .app.docked .phonly{display:flex} .app.docked #bTape{display:block}
 .app.docked #propFind{flex-direction:row;align-items:center;gap:14px;padding:0 0 4px;margin:0} .app.docked #propFind .pkfind{flex:1;min-width:0} .app.kb #propPlaced{display:none}
 .drawer .objlist button:has(.pthumb){display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:52px;padding:0;border:0!important;background:none!important;box-shadow:none!important;text-align:left} .objlist .pthumb{flex:none;width:56px;height:40px}
 .objlist button[aria-pressed="true"] .nm{font-weight:600;color:var(--on)} .objlist button[aria-pressed="true"] .pthumb{box-shadow:0 0 0 1px var(--on)}
@@ -1927,9 +1916,7 @@ html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled){display:none}
     .bar .ax-host:is([data-for="appMenuBtn"],[data-for="undoBtn"],[data-for="redoBtn"],[data-for="topBoard"],[data-for="exportBtn"]) .astryx-button{min-width:44px;min-height:44px;margin-block:-3px}
     .shots .ax-host:is([data-for="seqBtn"],[data-for="addBtn"],[data-for="shotMore"]) .astryx-button{min-width:44px;min-height:44px}
   }
-  /* 2. on a phone the camera sheet opens on its values; the tool row comes after them */
-  .app.docked .pane[data-pane="cam"] .ctools{order:2;border-top:1px solid var(--line)}
-  /* 4. no 프로 practice on the 간편 phone */
+    /* 4. no 프로 practice on the 간편 phone */
   html.lite :is(#appMenu .litenot){display:none!important}
   /* 6. one way to learn at a time: the start list first, the tutorial after it */
   /* 8. plain words in 간편 */
@@ -1942,11 +1929,6 @@ html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled){display:none}
 }
 
 /* ---------- 프로 정리 (2026-12): one place for each control (unlayered, like the 간편 rules above) ---------- */
-/* phone: the camera tools sit in the camera sheet; the bar over the set comes only with the camera chosen */
-html:not(.simple) .app.docked .ctools{display:flex}
-html:not(.simple) .app.docked .ctools button{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:3px;white-space:nowrap}
-html:not(.simple) .app.docked .ctools button svg{stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
-html:not(.simple) .app.docked .ctools{padding-right:44px}
 /* left tools: what cannot be used right now steps out instead of showing greyed */
 /* tools that cannot be used now stay in place, greyed (see syncPalette) */
 /* the per-lens distance table folds, so the lens section is not pushed down */
@@ -2031,7 +2013,6 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/contain no-repeat}
 .drawer .sw.gels button[aria-pressed="true"].dk::after{background:var(--ink)}
-#kfAdd svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-linecap:round}
 @media (prefers-reduced-motion:reduce){ .toast,.dur button,.hstep button,.c2rs{transition:none} .toast,.toast.on{transform:translate(-50%,0)} .dur button:active,.hstep button:active{transform:none} }
 
 /* 5. [디자인-2·감사-2·폰-4, 감사 r3 표] 포커스 고리 한 벌 */
@@ -2104,7 +2085,7 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
   .ptool{height:46px} .phead{line-height:36px}
   .app.inspx .spscale button,html.simple .app.inspx .spsize .spscale button{height:44px;padding-top:10px} html.simple .app.inspx .spsize .spends{margin-top:-26px}
   .app.inspx .sws :is(button,.own){width:40px;height:40px}
-  .tlhead{gap:8px} .tlf select,.tlf input,.tlb{height:44px;min-height:44px} .tlb{width:44px}
+  .tlhead{gap:8px} .tlf input,.tlb{height:44px;min-height:44px} .tlb{width:44px}
   .shots .stog,.shots .ax-host[data-for="scriptBtn"] .astryx-button{min-width:44px;min-height:44px}
   .vfbox .vf-tools.edge button{width:44px;min-height:44px} #craneBar .fab{min-width:44px}
 }
@@ -2159,7 +2140,7 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 /* 8. 12px 미만 글자를 var(--fs-1) */
 .fclegend,.fclegend b,.vf > .fclegend,.vf > .fclegend.compact em,.bref figcaption,
 .vphead [data-vgrid],.vphead [data-vrig],.vphead [data-vshow],.cmdbtn kbd,
-:is(.app.inspx,.app.docked) .drawer .lh.stoprow > .mini,:is(.app.inspx,.app.docked) .drawer .bigval .eq,.app.docked .ctools button,
+:is(.app.inspx,.app.docked) .drawer .lh.stoprow > .mini,:is(.app.inspx,.app.docked) .drawer .bigval .eq,
 .rail button,.rail .navx,#rail .ax-rail button,.ax-rail-b,
 .sc-mi,.sc-day,.sc-list button[aria-pressed]::after,.sc-note,.sc-legend,.sc-sun,.sc-rig small,.sc-rtabs small,.ax-ring-mark{font-size:var(--fs-1)}
 

@@ -100,13 +100,14 @@ test('choices: 2–4 are one segmented row, 5 or more wrap as chips, the floor h
 
 test('phone: steppers are 44 px, stop at the ends, show ↺ when changed; the toast sits above the sheet', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(PHONE, true);
-  await p.evaluate(() => { openPane('shot'); paneTab('shot', 'move'); }); await p.waitForTimeout(700);
+  await p.evaluate(() => { moveMode(true); kfReset(); }); await p.waitForTimeout(700);
   const r = await p.evaluate(() => { const bs = [...document.querySelectorAll('.dur button:not(.c2rs)')].filter(b => b.getBoundingClientRect().width); return bs.map(b => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)]); });
   assert.ok(r.length >= 2 && r.every(([w, h]) => w >= 44 && h >= 44), JSON.stringify(r));
   await p.evaluate(() => { cur().dur = 5; changed(true, true); }); await p.waitForTimeout(500);
   assert.equal(await p.evaluate(() => $('#durRs').hidden), false);
   await p.evaluate(() => $('#durRs').click()); await p.waitForTimeout(400);
   assert.equal(await p.evaluate(() => cur().dur), 3);
+  await p.evaluate(() => { openPane('cam'); toast('저장됨'); }); await p.waitForTimeout(500);
   const t = await p.evaluate(() => { const t = $('#toast').getBoundingClientRect(), d = $('#drawer').getBoundingClientRect(); return [$('#toast').classList.contains('insheet'), Math.round(d.top - t.bottom)]; });
   assert.equal(t[0], true); assert.ok(t[1] >= 0 && t[1] <= 20, JSON.stringify(t));
   await p.screenshot({ path: path.join(OUT, 'stage2-phone.png') });
@@ -115,7 +116,7 @@ test('phone: steppers are 44 px, stop at the ends, show ↺ when changed; the to
 
 test('steppers type their value too; a held + is one undo step', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(DESK, true);
-  await p.evaluate(() => { openPane('shot'); paneTab('shot', 'move'); cur().dur = 3; changed(true, true); }); await p.waitForTimeout(600);
+  await p.evaluate(() => { moveMode(true); kfReset(); cur().dur = 3; changed(true, true); }); await p.waitForTimeout(600);
   assert.equal(await p.locator('#durOut').getAttribute('role'), 'button');
   await p.locator('#durOut').click(); const box = p.locator('.dur .c2edit'); await box.fill('12'); await box.press('Enter'); await p.waitForTimeout(400);
   assert.equal(await p.evaluate(() => cur().dur), 12);

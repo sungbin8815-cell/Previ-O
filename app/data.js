@@ -30,7 +30,7 @@ const MOVES = [
   { k: 'dollyin', ko: '달리 인', en: 'DOLLY IN' }, { k: 'dollyout', ko: '달리 아웃', en: 'DOLLY OUT' }, { k: 'track', ko: '트래킹', en: 'TRACK' },
   { k: 'crane', ko: '크레인 업', en: 'BOOM UP' }, { k: 'craned', ko: '크레인 다운', en: 'BOOM DOWN' }, { k: 'arc', ko: '아크', en: 'ARC' },
   { k: 'zoom', ko: '줌 인', en: 'ZOOM IN' }, { k: 'zoomout', ko: '줌 아웃', en: 'ZOOM OUT' }, { k: 'rack', ko: '랙 포커스', en: 'RACK FOCUS' },
-  { k: 'whip', ko: '휘 팬', en: 'WHIP PAN' }, { k: 'steadi', ko: '스테디캠·짐벌', en: 'STEADICAM' }, { k: 'hand', ko: '핸드헬드', en: 'HANDHELD' },
+  { k: 'whip', ko: '휘 팬', en: 'WHIP PAN' },
 ];
 const ASPECTS = [{ k: '16:9', v: 16 / 9 }, { k: '2.39:1', v: 2.39 }, { k: '1.85:1', v: 1.85 }, { k: '4:3', v: 4 / 3 }, { k: '9:16', v: 9 / 16 }];
 const STOPS = [1.0, 1.4, 2, 2.8, 4, 5.6, 8, 11, 16, 22, 32];
@@ -874,12 +874,14 @@ const SIMPLE_LIGHTS = [
   { k: 'back', name: '역광', desc: '머리 · 어깨 테두리를 밝게', fx: 'cob120', mod: 'refl', ang: 160, dist: 2.2, y: 2.5, dim: 0.4 },
   { k: 'bg', name: '배경 조명', desc: '인물 뒤 배경을 밝게', fx: 'tube', mod: 'open', ang: 180, dist: 3.4, y: 1.3, dim: 0.25, free: true },
   { k: 'lamp', name: '스탠드', desc: '화면에 보이는 실내등', fx: 'bulb', ang: 120, dist: 1.5, y: 1.0, dim: 1, free: true },
-  { k: 'SUN', name: '햇빛', desc: '시간 · 날씨 탭에서 바꿔요' }];
+  { k: 'SUN', name: '햇빛', desc: '시간 · 날씨' }];
 const simpleOf = l => l && l.role && SIMPLE_LIGHTS.find(x => x.k === l.role);
 const LIGHT_KO = { bulb: '전구', china: '종이 등', balloon: '풍선 조명', tube: '막대 조명', panel: '패널 조명', street: '가로등', leko: '스포트라이트', fresnel: '스포트라이트' };
 const lightLabel = l => isPro() || GRIPS[l.fx] ? fixName(l.fx).replace(/ \(.*\)/, '') : simpleOf(l) ? simpleOf(l).name : LIGHT_KO[fixKind(l.fx)] || '조명'; // 간편 모드: by what it does, or by what it is
 const kfShot = () => kf === 'end' && state.shots.find(x => x.id === kfId);
-const MOVING = { dollyin: 1, dollyout: 1, track: 1, arc: 1, crane: 1, craned: 1, zoom: 1, zoomout: 1, rack: 1, pan: 1, tilt: 1, whip: 1, steadi: 1 };
+const MOVING = { dollyin: 1, dollyout: 1, track: 1, arc: 1, crane: 1, craned: 1, zoom: 1, zoomout: 1, rack: 1, pan: 1, tilt: 1, whip: 1 };
+// 무빙 is no panel: its button opens the bar over the picture, the start and the end are set there, and the move takes its name from the two (moveKind)
+var moveOn = false;
 const kfShown = s => !!s.end && (!!MOVING[s.move] || (kf === 'end' && kfId === s.id) || canon(() => endDiffers(state.shots.find(x => x.id === s.id) || s)));
 const ease = (s, t) => s.ease === 'linear' ? t : t * t * (3 - 2 * t);
 const hasEnd = s => !!s.end;
@@ -1228,10 +1230,12 @@ const boardDrawAll = () => document.querySelectorAll('#board canvas').forEach(cv
 const EN_SIZE = { EWS: 'extreme wide shot', WS: 'wide shot', FS: 'full shot (head to toe)', MLS: 'medium long shot (knees up)', MS: 'medium shot (waist up)', MCU: 'medium close-up (chest up)', CU: 'close-up (face)', ECU: 'extreme close-up', INS: 'insert shot' };
 const EN_ANGLE = { EYE: 'eye-level angle', HIGH: 'high angle looking down', LOW: 'low angle looking up', BIRD: "bird's-eye view from directly above", WORM: "worm's-eye view from the ground" };
 const EN_MOVE = { arc: ['slow arc around the subject', 'Arc'], craned: ['crane / boom down lowering toward the scene', 'Crane Down'], zoomout: ['slow zoom out', 'Zoom Out'],
-  rack: ['locked-off camera with a rack focus', 'Rack Focus'], whip: ['fast whip pan', 'Whip Pan'], steadi: ['smooth steadicam following the subject', 'Steadicam'],
+  rack: ['locked-off camera with a rack focus', 'Rack Focus'], whip: ['fast whip pan', 'Whip Pan'],
   static: ['locked-off static camera', 'Static'], pan: ['slow pan across the scene', 'Pan'], tilt: ['slow tilt', 'Tilt'], dollyin: ['slow dolly in toward the subject', 'Dolly In'],
   dollyout: ['slow dolly out away from the subject', 'Dolly Out'], track: ['tracking shot moving alongside the subject', 'Tracking'], crane: ['crane / boom up rising over the scene', 'Crane Up'],
-  zoom: ['slow zoom in', 'Zoom In'], hand: ['handheld camera with subtle natural shake', 'Handheld'] };
+  zoom: ['slow zoom in', 'Zoom In'] };
+// how the camera is carried is its support (장비), not its move: said beside the move when one of these was chosen
+const CARRY = { hand: ['handheld with subtle natural shake', 'Handheld', '핸드헬드'], shoulder: ['shoulder-mounted with subtle natural shake', 'Handheld', '숄더 핸드헬드'], steadi: ['on a smooth, floating Steadicam', 'Steadicam', '스테디캠'] };
 const EN_POSE = { stand: 'standing', sit: 'sitting', walk: 'walking', run: 'running', squat: 'crouching down', floor: 'sitting cross-legged on the floor', kneel: 'kneeling, seated back on their heels', phone: 'talking on a phone held to the ear', bow: 'bowing politely from the waist', drive: 'sitting at the wheel of the car, driving', ride: 'sitting in the car', wave: 'raising one hand', point: 'pointing', lie: 'lying on their back' };
 const BG_KO = { street: '나무와 낮은 건물이 있는 조용한 거리', city: '고층 빌딩이 둘러싼 도심', forest: '침엽수와 활엽수가 섞인 숲속', mountain: '멀리 산맥이 보이는 산자락', sea: '수평선이 보이는 바닷가 모래사장', field: '낮은 언덕이 이어지는 넓은 들판' };
 const BG_EN = { street: 'a quiet city street with trees and low buildings in the background', city: 'a downtown street surrounded by high-rise buildings', forest: 'a clearing in a mixed forest of pines and broadleaf trees', mountain: 'a foothill meadow with a mountain range in the distance', sea: 'a sandy beach with the open sea and the horizon behind', field: 'a wide open grass field with low rolling hills in the distance' };
@@ -1292,14 +1296,14 @@ const CAM_PART = { lens: 'lens', focus: 'focus', expo: 'iris', fmt: 'fmt' };
 const camPartOf = v => CAM_PART[v] ? v : 'expo', secOf = (p, t) => p === 'cam' && CAM_PART[t] ? 'shoot' : t;
 let camCv = 'lens', camCvLast = 'lens';
 const paneTabSel = { cam: 'lens' }; // the camera opens on the lens (its first tab, 샷 크기, is 프로 only)
-const INSP_SHOT = ['cam:shoot', 'cam:dist', 'cam:rig', 'person:pose', 'shot:move'];
+const INSP_SHOT = ['cam:shoot', 'cam:dist', 'cam:rig', 'person:pose'];
 const INSP_SCENE = ['light:sky', 'set:room', 'person:cast', 'light:placed', 'set:props'];
 // several sections can be open together; each view remembers which (a list, an old single key still reads)
 const openList = x => Array.isArray(x) ? x : x ? [x] : [];
 const inspOpenSet = (v, key, on = true) => { const l = openList(inspOpenK[v]).filter(k => k !== key); if (on && key) l.push(key); inspOpenK[v] = l; try { localStorage.setItem('previo.inspopen3', JSON.stringify(inspOpenK)); } catch (e) {} };
 // computers: the panel shows the sections of the tool picked on the right index (which stays on screen to switch at once);
 // each section lives in one place, the same on a phone and a computer (no windows of their own)
-const INSP_PANE = { cam: ['cam:dist', 'cam:shoot', 'cam:rig'], light: ['light:placed', 'light:add', 'light:sky'], set: ['set:room', 'set:build', 'set:add', 'set:props'], person: ['person:cast', 'person:pose'], shot: ['shot:move'] };
+const INSP_PANE = { cam: ['cam:dist', 'cam:shoot', 'cam:rig'], light: ['light:placed', 'light:add', 'light:sky'], set: ['set:room', 'set:build', 'set:add', 'set:props'], person: ['person:cast', 'person:pose'] };
 const inspBase = () => pane || 'cam', inspList = () => inspFocus ? [inspFocus] : (INSP_PANE[pane] || []);
 const inspTabBtn = (p, t) => document.querySelector(`.pane[data-pane="${p}"] .ptabs button[data-tab="${t}"]`);
 const inspOk = (p, t) => { const rb = $(`#rail button[data-pane="${p}"]`); if (rb && rb.hasAttribute('data-pro') && !isPro()) return false; if (t === '*') return true; const b = inspTabBtn(p, t); return !!b && !(b.hasAttribute('data-pro') && !isPro()); };
@@ -1318,12 +1322,12 @@ const PAL_GROUPS = [['fav', '즐겨찾기'], ['move', '선택·이동'], ['rotat
 const CMD_SYN = [[/가상선/, '180도 180° 180 이매지너리 라인 액션라인 축 넘기 시선 방향'], [/사진으로 구도/, '레퍼런스 참고 이미지 따라 하기 불러오기'],
   [/현장 카메라/, 'lut 룩 스카우트 헌팅 로케이션 답사 폰 뷰파인더 필터 컬러'], [/계산기/, '심도 dof 화각 노출 피사계 초점거리 센서 크롭 조도 측정'], [/인쇄|콘티 PDF/, 'pdf 프린트 출력 인쇄 스토리보드 종이'],
   [/스토리보드/, '컷 모아 보기 그림 대사'], [/링크로 공유/, 'url 보내기 카톡 전송'], [/프로젝트 파일 저장/, '백업 내려받기 다운로드'], [/파일 가져오기/, '불러오기 열기 백업 복원'], [/csv/i, '엑셀 표 시트'],
-  [/AI 프롬프트/, '챗지피티 gpt 이미지 생성 영상 동영상'], [/콜시트/, '일정 스케줄 촬영표 호출'], [/히트맵/, '조도 럭스 밝기 노출'], [/튜토리얼/, '도움말 배우기 사용법 강의 설명'], [/조작키/, '단축키 키보드 도움말'],
-  [/새로 시작/, '초기화 리셋 지우기'], [/포커스 연습/, '초점 포커스풀러 훈련 게임'], [/모니터/, '뷰파인더 찍히는 화면 미리보기'], [/탑 보기/, '평면도 부감 위에서'], [/무빙/, '달리 팬 틸트 크레인 트래킹 줌 카메라 움직임 흔들림 핸드헬드'],
+  [/AI 프롬프트/, '챗지피티 gpt 이미지 생성 영상 동영상'], [/콜시트/, '일정 스케줄 촬영표 호출'], [/히트맵/, '조도 럭스 밝기 노출'], [/튜토리얼/, '도움말 배우기 사용법 강의 설명'], [/단축키|조작키/, '조작 가이드 단축키 키보드 도움말'],
+  [/새로 시작/, '초기화 리셋 지우기'], [/포커스 연습/, '초점 포커스풀러 훈련 게임'], [/모니터/, '뷰파인더 찍히는 화면 미리보기'], [/탑 뷰/, '평면도 부감 위에서'], [/무빙/, '달리 팬 틸트 크레인 트래킹 줌 카메라 움직임'],
   [/카메라 › 카메라/, '센서 바디 기종 알렉사 소니 레드'], [/렌즈/, '화각 밀리 mm 초점거리 줌 단렌즈 망원 광각 표준 확대 넓게 좁게'], [/샷 크기|렌즈 · 화면비/, '클로즈업 풀샷 풀 샷 와이드 미디엄 바스트 웨이스트 니 샷 cu ms fs ws 앵글 하이 로우 버즈아이 더치 높이 각도 크기'],
-  [/초점/, '포커스 심도 흐림 아웃포커스 보케 랙 포커스 랙포커스 팔로우 포커스 af mf'], [/노출/, '노출계 조리개 스톱 t값 f값 iso 감도 셔터 nd 밝기 밝게 어둡게'], [/장비/, '삼각대 짐벌 지미집 달리 슬라이더 그립 드론 크레인 스테디캠'],
+  [/초점/, '포커스 심도 흐림 아웃포커스 보케 랙 포커스 랙포커스 팔로우 포커스 af mf'], [/노출/, '노출계 조리개 스톱 t값 f값 iso 감도 셔터 nd 밝기 밝게 어둡게'], [/장비/, '삼각대 짐벌 지미집 달리 슬라이더 그립 드론 크레인 스테디캠 핸드헬드 흔들림 들고 찍기'],
   [/조명/, '라이트 불 빛 밝기 밝게 어둡게 색 컬러'], [/시간|날씨/, '해 태양 햇빛 계절 낮 밤 저녁 아침 노을 구름 비 눈 밝게 어둡게'], [/세트 › (놓은 )?소품|^소품 추가/, '가구 의자 책상 물건 배치 인서트 테이블 침대 소파'], [/세트 › 짓기|^짓기/, '벽 문 창문 바닥 천장 지붕 계단 난간 블록 그리기 만들기 세트 건축 스케치업 칠하기 페인트 도배 몰딩 걸레받이 웨인스코팅 인테리어'], [/세트 › 공간/, '방 크기 넓이 평 벽 색 천장 배경 야외 실내'], [/짓기/, '벽 바닥 블록 건물 문 창문'],
-  [/인물/, '배우 사람 캐릭터 등장인물 연기자 강아지 키 나이'], [/동작/, '자세 포즈 표정 앉기 서기 관절'], [/메모/, '대사 지문 노트 액션'], [/재생/, '애니매틱 플레이 영상 동영상 미리보기'], [/줄자/, '측정 거리 재기 길이'], [/함께 고르기/, '여러 개 여러개 다중 선택 그룹 묶기 묶음 한꺼번에 같이'], [/^복제/, '복사 붙여넣기 반복 배열 줄지어 같은 간격'],
+  [/인물/, '배우 사람 캐릭터 등장인물 연기자 강아지 키 나이'], [/동작/, '자세 포즈 표정 앉기 서기 관절'], [/메모/, '대사 지문 노트 액션'], [/재생/, '애니매틱 플레이 영상 동영상 미리보기'], [/줄자/, '측정 거리 재기 길이'], [/다중 선택/, '함께 고르기 여러 개 여러개 다중 선택 그룹 묶기 묶음 한꺼번에 같이'], [/^복제/, '복사 붙여넣기 반복 배열 줄지어 같은 간격'],
   [/영상 MP4/, '동영상 비디오 애니매틱 mp4 내보내기 렌더 무비'], [/배치도/, '카메라 위치 평면도 오버헤드 동선 셋업 지도'], [/세트 도면/, '평면도 치수 미술 목공 합판'], [/홈으로/, '처음 화면 프로젝트 목록 문의 새 프로젝트'], [/최신 버전/, '업데이트 새로고침']];
 const CMD_GROUPS = [['tool', '도구'], ['view', '보기'], ['shot', '샷'], ['export', '내보내기'], ['settings', '설정'], ['prop', '소품 놓기'], ['fx', '조명 놓기']];
 const PANE_NAME = { cam: '카메라', rig: '장비', light: '조명', set: '세트', person: '인물', shot: '무빙' };
@@ -1415,34 +1419,34 @@ const zMinOf = L => Math.max(L.mod + 0.15, 0.7);
 const alt = (first, n, gap0, gap1) => { const c = [[0, first]]; let t = 0, k = first; for (let i = 1; i < n; i++) { t += RND(gap0, gap1); k = k === 'A' ? 'B' : 'A'; c.push([t, k]); } return { c, end: t + RND(gap0, gap1) }; };
 // shot types: default lens, and a generator that builds this attempt's action for the lens actually used (L)
 const FP_LEVELS = [
-  { id: 'still', t: '정지 피사체', d: '어디 서 있을지 몰라요. 보이면 최대한 빨리 맞춰요', kit: 'masterp', f: 50, N: 2, speed: true,
+  { id: 'still', t: '정지 피사체', d: '임의 거리 · 최단 시간 포커스', kit: 'masterp', f: 50, N: 2, speed: true,
     gen: L => { const z = LOGR(Math.max(zMinOf(L), 0.8), 9), x = RND(-0.7, 0.7); return { dur: 5, warm: 0, at: () => ({ A: { x, z } }), cues: [[0, 'A']], info: `${z.toFixed(1)}m` }; } },
-  { id: 'rack', t: '랙 포커스', d: '신호에 맞춰 앞사람 ↔ 뒷사람으로 초점을 옮겨요', kit: 'masterp', f: 50, N: 2,
+  { id: 'rack', t: '랙 포커스', d: '큐에 맞춰 전경 ↔ 후경', kit: 'masterp', f: 50, N: 2,
     gen: L => { const z1 = LOGR(Math.max(zMinOf(L), 1), 3.2), z2 = Math.min(10, z1 * RND(1.6, 2.6)), s = PICK([-1, 1]), q = alt(PICK(['A', 'B']), 3 + Math.floor(Math.random() * 2), 2.2, 3.4);
       return { dur: q.end, warm: 0.8, at: () => ({ A: { x: -0.5 * s, z: z1 }, B: { x: 0.6 * s, z: z2 } }), cues: q.c, info: `${z1.toFixed(1)}m ↔ ${z2.toFixed(1)}m` }; } },
-  { id: 'walk', t: '걸어오는 인물', d: '멀리서 다가오는 인물을 놓치지 말아요', kit: 'masterp', f: 50, N: 2,
+  { id: 'walk', t: '걸어오는 인물', d: '카메라로 접근하는 피사체', kit: 'masterp', f: 50, N: 2,
     gen: L => { const z0 = RND(6, 9.5), z1 = RND(Math.max(zMinOf(L), 1.3), 2.6), t0 = RND(0.6, 1.4), T = RND(3.5, 6.5), x0 = RND(-0.4, 0.4), x1 = RND(-0.4, 0.4);
       return { dur: t0 + T + 1.2, warm: 0.6, at: t => ({ A: { x: lerp(x0, x1, (t - t0) / T), z: lerp(z0, z1, (t - t0) / T) } }), cues: [[0, 'A']], info: `${z0.toFixed(1)} → ${z1.toFixed(1)}m · ${T.toFixed(1)}초` }; } },
-  { id: 'away', t: '멀어지는 인물', d: '가까이서 걸어 나가는 인물. 초점을 밀어 줘요', kit: 'masterp', f: 65, N: 2,
+  { id: 'away', t: '멀어지는 인물', d: '카메라에서 멀어지는 피사체', kit: 'masterp', f: 65, N: 2,
     gen: L => { const z0 = RND(Math.max(zMinOf(L), 1.2), 2.2), z1 = RND(6, 9), t0 = RND(0.8, 1.6), T = RND(3.5, 6);
       return { dur: t0 + T + 1, warm: 0.6, at: t => ({ A: { x: 0.2 * Math.sin(t), z: lerp(z0, z1, (t - t0) / T) } }), cues: [[0, 'A']], info: `${z0.toFixed(1)} → ${z1.toFixed(1)}m` }; } },
-  { id: 'diag', t: '대각선으로 지나가기', d: '옆에서 비스듬히 다가와요. 거리는 생각보다 천천히 변해요', kit: 'supreme', f: 50, N: 1.5,
+  { id: 'diag', t: '대각선으로 지나가기', d: '사선 접근 · 완만한 거리 변화', kit: 'supreme', f: 50, N: 1.5,
     gen: L => { const s = PICK([-1, 1]), z0 = RND(5.5, 8), z1 = RND(Math.max(zMinOf(L), 1.6), 2.8), t0 = RND(0.6, 1.2), T = RND(4, 6);
       return { dur: t0 + T + 1, warm: 0.6, at: t => ({ A: { x: lerp(2.6 * s, -1.2 * s, (t - t0) / T), z: lerp(z0, z1, (t - t0) / T) } }), cues: [[0, 'A']], info: `${z0.toFixed(1)} → ${z1.toFixed(1)}m 대각선` }; } },
-  { id: 'run', t: '뛰어오는 인물', d: '순식간에 다가와요. 손이 먼저 움직여야 해요', kit: 'ultra', f: 40, N: 1.9,
+  { id: 'run', t: '뛰어오는 인물', d: '고속 접근', kit: 'ultra', f: 40, N: 1.9,
     gen: L => { const z0 = RND(9, 11.5), z1 = RND(Math.max(zMinOf(L), 1.6), 2.6), t0 = RND(0.8, 1.5), T = RND(2, 3);
       return { dur: t0 + T + 1, warm: 0.5, at: t => ({ A: { x: 0.25 * Math.sin(t * 5), z: lerp(z0, z1, (t - t0) / T) } }), cues: [[0, 'A']], info: `${z0.toFixed(0)} → ${z1.toFixed(1)}m · ${T.toFixed(1)}초` }; } },
-  { id: 'stopgo', t: '멈칫멈칫', d: '걷다 서다 해요. 뒤에 다른 사람도 있어요', kit: 'ultra', f: 85, N: 1.9,
+  { id: 'stopgo', t: '멈칫멈칫', d: '불규칙한 정지 · 후경 인물', kit: 'ultra', f: 85, N: 1.9,
     gen: L => { let t = 0, z = RND(7.5, 9.5); const zEnd = RND(Math.max(zMinOf(L), 1.8), 2.6), n = 3 + Math.floor(Math.random() * 2), k = [[0, z]];
       for (let i = 1; i <= n; i++) { t += RND(0.6, 1.8); k.push([t, z]); const nz = i === n ? zEnd : z - (z - zEnd) * RND(0.25, 0.5); t += RND(0.8, 1.6); z = nz; k.push([t, z]); }
       const f = keysAt(k), bz = RND(6, 8.5), bx = PICK([-1.1, 1.1]); return { dur: t + 1.2, warm: 0.6, at: tt => ({ A: { x: -0.2, z: f(tt) }, B: { x: bx, z: bz } }), cues: [[0, 'A']], info: `${k[0][1].toFixed(1)} → ${zEnd.toFixed(1)}m · ${n}번 멈춤` }; } },
-  { id: 'sway', t: '대화 중 흔들림', d: '망원 클로즈업. 서서 말하며 몸이 앞뒤로 흔들려요', kit: 'masterp', f: 135, N: 2,
+  { id: 'sway', t: '대화 중 흔들림', d: '망원 클로즈업 · 전후 흔들림', kit: 'masterp', f: 135, N: 2,
     gen: L => { const z = RND(Math.max(zMinOf(L) + 0.6, 2.2), 4), a = RND(0.08, 0.2), w1 = RND(0.5, 1.1), w2 = RND(1.3, 2.2), p = RND(0, 6);
       return { dur: 7, warm: 0.8, at: t => ({ A: { x: 0.03 * Math.sin(t * w2), z: z + a * Math.sin(t * w1 * 2 * Math.PI / 2 + p) + a * 0.4 * Math.sin(t * w2 * 2 + p) } }), cues: [[0, 'A']], info: `${z.toFixed(1)}m ± ${Math.round(a * 100)}cm` }; } },
-  { id: 'close', t: '클로즈업 접근', d: '망원으로 얼굴이 가까이 다가와요. 심도가 몇 cm예요', kit: 'masterp', f: 100, N: 2.8,
+  { id: 'close', t: '클로즈업 접근', d: '망원 접근 · 심도 수 cm', kit: 'masterp', f: 100, N: 2.8,
     gen: L => { const z0 = RND(3.5, 4.6), z1 = Math.max(zMinOf(L) + 0.2, RND(1.3, 1.8)), t0 = RND(0.8, 1.4), T = RND(5, 7), back = RND(0.15, 0.35);
       return { dur: t0 + T + 2.2, warm: 0.8, at: t => ({ A: { x: 0.05 * Math.sin(t * 1.7), z: lerp(z0, z1, (t - t0) / T) + 0.04 * Math.sin(t * 2.3) + (t > t0 + T + 0.5 ? lerp(0, back, (t - t0 - T - 0.5) / 1.2) : 0) } }), cues: [[0, 'A']], info: `${z0.toFixed(1)} → ${z1.toFixed(1)}m` }; } },
-  { id: 'duo', t: '엇갈리는 두 사람', d: '한 사람은 다가오고 한 사람은 멀어지며 대사를 주고받아요', kit: 'supreme', f: 65, N: 1.5,
+  { id: 'duo', t: '엇갈리는 두 사람', d: '두 인물 교차 · 대사마다 랙', kit: 'supreme', f: 65, N: 1.5,
     gen: L => { const a0 = RND(Math.max(zMinOf(L), 1.8), 2.8), a1 = RND(4.5, 6.2), b0 = RND(5, 6.5), b1 = RND(Math.max(zMinOf(L), 2), 3), q = alt(PICK(['A', 'B']), 4 + Math.floor(Math.random() * 2), 2.4, 3.4), T = q.end;
       return { dur: T, warm: 0.8, at: t => ({ A: { x: -0.5, z: lerp(a0, a1, (t - 0.8) / (T - 1.5)) }, B: { x: 0.6, z: lerp(b0, b1, (t - 0.8) / (T - 1.5)) } }), cues: q.c, info: `${q.c.length}번 주고받기` }; } },
 ];

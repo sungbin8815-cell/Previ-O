@@ -80,6 +80,7 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:44px;min-hei
 /* ---- actions: a filled plate; danger is its colour alone; a link is words ---- */
 .drawer .ptab .ax-button > button:not([aria-pressed],.astryx-button-primary,.ax-switch),.drawer .edit .ax-button > button:not([aria-pressed],.ax-switch){height:36px;min-height:36px;width:auto;padding:0 14px;border:0;border-radius:6px;background:var(--fill);box-shadow:none;
   color:var(--ink);font-size:14px;font-weight:600;justify-content:center;transition:background-color 120ms,transform 100ms}
+.drawer .ptab .sppair.aim .ax-button > button:not([aria-pressed]){background:transparent} /* beside 두 사람: the same plain words */
 .drawer .ax-button > button:active{transform:scale(.98)}
 @media (hover:hover){ .drawer .ptab .ax-button > button:not([aria-pressed],.ax-switch):hover{background:var(--fill-hover)} }
 .drawer .ax-host:has(+ .warn) > .ax-button > button,.drawer .ax-host:has(+ .btn.warn) button{color:var(--danger-ink)!important}
@@ -178,7 +179,6 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:44px;min-hei
 .drawer .ax-host:has(+ .castpick) button{height:36px;min-height:36px;min-width:44px;padding:0 10px;border:0;border-radius:0;box-shadow:none;background:transparent;color:var(--ink2);font-size:15px;font-weight:500}
 .drawer .ax-host:has(+ .castpick) button[aria-pressed="true"]{color:var(--on);font-weight:600;background:linear-gradient(var(--on),var(--on)) 50% 100%/calc(100% - 20px) 2px no-repeat}
 .drawer .ax-host:has(+ .castpick) button:not([aria-pressed]){margin-left:auto;border-radius:6px;background:var(--fill)}
-.drawer .ax-host:has(+ #kfAdd) button{width:auto!important;align-self:flex-start;justify-self:start}
 /* ---- touch: 44 px everywhere a finger lands ---- */
 @media (any-pointer:coarse){
   :is(.drawer,.dock) :is(.ax-chips button,.astryx-segmented-control-item){height:44px;min-height:44px;padding-top:10px}

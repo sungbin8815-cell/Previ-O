@@ -212,7 +212,7 @@ test('several pieces at once: chosen with Shift, carried, turned about their mid
   assert.deepEqual(errs, []);
 });
 
-test('on a phone 함께 고르기 stands beside the name; a whole set goes along with its window, its picture, its ceiling lamp and whoever sits in it', { timeout: 240_000 }, async () => {
+test('on a phone 다중 선택 stands beside the name; a whole set goes along with its window, its picture, its ceiling lamp and whoever sits in it', { timeout: 240_000 }, async () => {
   const { p, errs } = await start({ device: 'iPhone 13' }, false); await props(p, [{ type: 'sofa', x: -1.1, z: 3 }, { type: 'armchair', x: 1.2, z: 3 }]); await p.evaluate(() => { cur().B.on = false; Object.assign(cur().A, { x: -4, z: -1 }); openPane(null); setMode('3d'); Object.assign(viewer, { tx: 0, ty: 0.4, tz: 2.6, az: 200, el: 40, dist: 7 }); chooseAll(['p0'], false); changed(true, true); }); await p.waitForTimeout(700);
   const more = p.locator('#objBar .ax-host[data-for="oMore"] button'); await more.click(); await p.waitForTimeout(250); assert.equal(await more.getAttribute('aria-pressed'), 'true'); const ids = () => p.evaluate(() => chosen().map(o => o.id));
   const row = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), m = r('#objBar .ax-host[data-for="oMore"] button'), x = r('#objBar .ax-host[data-for="oClose"] button, #oClose'), t = r('#objBar .ax-host[data-for="oRotR"] button, #objBar .ax-host[data-for="oEdit"] button'); return { h: m.height, same: Math.abs(m.top - r('#objName').top) < 4, over: m.bottom <= t.top, right: m.right <= innerWidth, x: x.width }; }); assert.ok(row.h >= 44 && row.same && row.over && row.right, JSON.stringify(row));

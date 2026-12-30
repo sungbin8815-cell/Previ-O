@@ -85,16 +85,6 @@ test('furniture: 소파 and sofa find the sofas; clearing the box brings the gro
   assert.deepEqual(errs, []);
 });
 
-test('camera moves: the same 15 chips, under five named groups', { timeout: 180_000 }, async () => {
-  const { p, errs } = await start(DESK, true);
-  await p.evaluate(() => { openPane('shot'); paneTab('shot', 'move'); }); await p.waitForTimeout(400);
-  const g = await p.evaluate(() => [...document.querySelectorAll('#moves .mvgrp')].map(e => [e.getAttribute('role'), e.querySelector('.mvhd').textContent, e.querySelectorAll('button').length]));
-  assert.deepEqual(g.map(x => x[1]), ['고정·회전', '이동', '높이', '렌즈', '손']);
-  assert.ok(g.every(x => x[0] === 'group'));
-  assert.equal(g.reduce((a, x) => a + x[2], 0), 15);
-  assert.deepEqual(errs, []);
-});
-
 test('phone: the search box is 16 px, opening a list lifts the sheet and closing it lets it down', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(PHONE, true);
   await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.waitForTimeout(400);
@@ -122,13 +112,7 @@ test('more other names: 600x → the 600 W COB, 아퓨처 → every COB, m18 →
 
 test('single-choice chips are one radio group: one Tab stop, arrows move and pick', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(DESK, true);
-  await p.evaluate(() => { openPane('shot'); paneTab('shot', 'move'); }); await p.waitForTimeout(400);
-  const st = () => p.evaluate(() => { const r = [...document.querySelectorAll('#moves [role=radio]')]; return { group: $('#moves').getAttribute('role'), n: r.length, stops: r.filter(b => b.tabIndex === 0).map(b => b.dataset.move), checked: r.filter(b => b.getAttribute('aria-checked') === 'true').map(b => b.dataset.move), move: cur().move }; });
-  const a = await st(); assert.equal(a.group, 'radiogroup'); assert.equal(a.n, 15); assert.deepEqual(a.stops, a.checked); assert.equal(a.checked[0], a.move);
-  await p.focus(`#moves [data-move="${a.move}"]`); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(300);
-  const b = await st(); assert.notEqual(b.move, a.move); assert.deepEqual(b.checked, [b.move]); assert.deepEqual(b.stops, [b.move]);
-  assert.equal(await p.evaluate(() => document.activeElement.dataset.move), b.move);
-  // the picker's brand chips too
+  // the picker's brand chips
   await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.click('#lensPick'); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => $('#lensPanel .pkchips').getAttribute('role')), 'radiogroup');
   assert.equal(await p.evaluate(() => [...document.querySelectorAll('#lensPanel .pkb')].filter(b => b.tabIndex === 0).length), 1);

@@ -76,7 +76,7 @@ test('upright phone: the bottom bar is the five panels, 보드 is on the top bar
   const bottom = await p.evaluate(() => [...document.querySelectorAll('#rail .ax-host, #rail > button')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.textContent.trim().replace(/\s+/g, '')));
   const tabs = await p.evaluate(() => [...document.querySelectorAll('#rail .ax-host button')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.innerText.trim().replace(/\s*[A-Z]$/, '')));
   assert.deepEqual(tabs, ['카메라', '조명', '세트', '인물', '무빙'], bottom.join());
-  await p.locator('#rail .ax-host:has(+ [data-pane="shot"]) button').click(); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => pane), 'shot');
+  await p.locator('#rail .ax-host:has(+ [data-pane="shot"]) button').click(); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => moveOn), true);
   assert.ok(await vis('.ax-host[data-for="topBoard"] button') !== null, '보드 on the top bar');
   await p.evaluate(() => $('#topBoard').click()); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => view), 'board');
   await p.screenshot({ path: path.join(OUT, 'phone-topbar.png') }); assert.deepEqual(errs, []);

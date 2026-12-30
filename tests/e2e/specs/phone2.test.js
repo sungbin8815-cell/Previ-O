@@ -110,7 +110,7 @@ test('the bars of what is in hand fit the narrowest phone in both modes: nothing
     // two chairs on one spot
     await p.evaluate(() => { startPlace('chair'); confirmPlace(); const o = state.set.props[0]; startPlace('chair'); putAt(downAt({ x: o.x, z: o.z })); syncBars(); }); await p.waitForTimeout(700);
     const no = await p.evaluate(() => { const css = v => { const i = document.createElement('i'); i.style.color = `var(${v})`; document.body.append(i); const c = getComputedStyle(i).color; i.remove(); return c; }, k = document.querySelector('#placeBar .ax-host[data-for="pOk"] button'); return [$('#placeStat').textContent, getComputedStyle($('#placeStat')).color === css('--warn'), k.disabled || k.getAttribute('aria-disabled') === 'true', getComputedStyle(k).backgroundColor === css('--accent')]; }); assert.deepEqual(no, ['의자와 겹쳐요', true, true, false], say);
-    await p.evaluate(() => { cancelPlace(); chooseAll([state.set.props[0].id], false); syncBars(); renderAll(); }); await p.waitForTimeout(700); ok(await inBar(p, '#objBar'), ['의자', '돌리기', '옮기기', '크기', '함께 고르기', '복제', '삭제', '닫기']);
+    await p.evaluate(() => { cancelPlace(); chooseAll([state.set.props[0].id], false); syncBars(); renderAll(); }); await p.waitForTimeout(700); ok(await inBar(p, '#objBar'), ['의자', '돌리기', '옮기기', '크기', '다중 선택', '복제', '삭제', '닫기']);
     // the board's row at the top: the way back, undo and export all inside
     await p.evaluate(() => { selObj = null; syncBars(); setView('board'); }); await p.waitForTimeout(700); const top = await p.evaluate(() => [...document.querySelectorAll('.bar button')].filter(e => e.getBoundingClientRect().width > 6 && getComputedStyle(e).visibility !== 'hidden').map(e => [e.getAttribute('aria-label') || e.textContent.trim(), Math.round(innerWidth - e.getBoundingClientRect().right)]));
     assert.ok(top.length >= 4 && top.every(q => q[1] >= 2), `${say} ${JSON.stringify(top)}`); assert.deepEqual(errs, []); await b.close(); }
@@ -125,7 +125,7 @@ test('a small tablet held sideways has the computer\'s layout under a finger: 44
     await p.evaluate(() => { startSt.off = true; startRender(); setMode('3d'); startPlace('chair'); confirmPlace(); chooseAll([state.set.props[0].id], false); syncSet(); syncBars(); renderAll(); }); await p.waitForTimeout(1200);
     for (const q of await inBar(p, '#objBar')) assert.ok(q.in && !q.cut && q.hit && (!q.key || q.h >= 44), `${say} ${JSON.stringify(q)}`);
     await p.evaluate(() => { selObj = null; syncBars(); openPane('set'); paneTab('set', 'room'); }); await p.waitForTimeout(1200);
-    const low = await p.evaluate(() => ['.ptool', '#drawer .psh', '.shots .stog', '#tlDurM', '#tlMove', '.shots .ax-host[data-for="scriptBtn"] button', '#rail .ax-rail button', '#drawer .ax-chips button'].flatMap(q => [...document.querySelectorAll(q)].filter(e => e.offsetParent).map(e => [q, e.textContent.trim().slice(0, 12), Math.round(e.getBoundingClientRect().height)])).filter(q => q[2] < (q[0].includes('rail') ? 40 : 44))); assert.deepEqual(low, [], say);
+    const low = await p.evaluate(() => ['.ptool', '#drawer .psh', '.shots .stog', '#tlDurM', '.shots .ax-host[data-for="scriptBtn"] button', '#rail .ax-rail button', '#drawer .ax-chips button'].flatMap(q => [...document.querySelectorAll(q)].filter(e => e.offsetParent).map(e => [q, e.textContent.trim().slice(0, 12), Math.round(e.getBoundingClientRect().height)])).filter(q => q[2] < (q[0].includes('rail') ? 40 : 44))); assert.deepEqual(low, [], say);
     assert.deepEqual(errs, []); await b.close(); }
 });
 

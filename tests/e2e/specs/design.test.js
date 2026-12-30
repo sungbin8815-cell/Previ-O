@@ -73,7 +73,7 @@ const limes = p => p.evaluate(() => { const lime = c => { const m = c.match(/[\d
 for (const [name, opts, pro] of [['computer, 프로', { viewport: { width: 1440, height: 900 } }, true], ['computer, 간편', { viewport: { width: 1440, height: 900 } }, false], ['phone, 프로', { device: 'iPhone 13' }, true], ['phone, 간편', { device: 'iPhone 13' }, false]])
   test(`${name}: lime marks one main action at most, what is chosen is white`, { timeout: 240_000 }, async () => {
     const { b, p, errs } = await open(opts); after(() => b.close()); await blank(p, pro); await p.evaluate(() => { startSt.off = true; startRender(); newProject('카페', 'set:cafe'); }); await p.waitForTimeout(2500); await p.evaluate(() => { const c = $('#coach'); if (c) c.hidden = true; });
-    for (const [pn, tab] of [['cam', 'shoot'], ['light', 'placed'], ['light', 'sky'], ['set', 'room'], ['set', 'placed'], ['person', 'cast'], ['person', 'pose'], ['shot', 'move']]) { await p.evaluate(([pn, tab]) => { openPane(pn); paneTab(pn, tab); }, [pn, tab]); await p.waitForTimeout(450);
+    for (const [pn, tab] of [['cam', 'shoot'], ['light', 'placed'], ['light', 'sky'], ['set', 'room'], ['set', 'placed'], ['person', 'cast'], ['person', 'pose']]) { await p.evaluate(([pn, tab]) => { openPane(pn); paneTab(pn, tab); }, [pn, tab]); await p.waitForTimeout(450);
       const l = [...new Set(await limes(p))]; assert.ok(l.length <= 1, `${pn}:${tab} ${l.join(' | ')}`); }
     assert.deepEqual(errs, []);
   });
