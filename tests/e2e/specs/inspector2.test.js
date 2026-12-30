@@ -24,12 +24,12 @@ test('each tool on the index has its own sections, no 샷 | 씬 tabs', { timeout
   await p.screenshot({ path: path.join(OUT, 'insp2-scene.png') }); assert.deepEqual(errs, []);
 });
 
-test('one address: memo, order, tech and the 180° line are in the storyboard, the camera body in 카메라 (no windows)', { timeout: 180_000 }, async () => {
+test('one address: memo, order and tech are in the storyboard, the camera body in 카메라, the 180° line one switch (no windows)', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(true);
-  assert.equal(await p.evaluate(() => !!document.querySelector('#infoPop, #axisPop')), false, 'no top-bar window');
-  await p.locator('#palette [data-tool="axis"]').click(); await p.waitForTimeout(400);
-  assert.equal(await p.evaluate(() => view), 'board'); assert.equal(await shown(p, '#axShow'), true);
-  await p.locator('#bTabs button', { hasText: '콘티' }).click(); assert.equal(await shown(p, '#board textarea[data-bf="action"]'), true);
+  assert.equal(await p.evaluate(() => !!document.querySelector('#infoPop, #axisPop, #bAxis')), false, 'no window and no page of its own');
+  const at = () => p.evaluate(() => [axisOf().show, $('#palette [data-tool="axis"]').getAttribute('aria-pressed'), view]);
+  const was = (await at())[0]; await p.locator('#palette [data-tool="axis"]').click(); await p.waitForTimeout(400); assert.deepEqual(await at(), [!was, String(!was), 'edit']);
+  await p.evaluate(() => setView('board')); assert.equal(await shown(p, '#board textarea[data-bf="action"]'), true); await p.evaluate(() => setView('edit'));
   await p.setViewportSize({ width: 800, height: 400 }); await p.waitForTimeout(600);
   assert.equal(await p.evaluate(() => !!document.querySelector('.pane[data-pane="cam"] .csub[data-tab="fmt"]')), true);
   assert.deepEqual(errs, []);

@@ -317,7 +317,8 @@ const COLOR_NAMES = [['#1f2a44', 'navy', '네이비'], ['#2b4c7e', 'dark blue', 
   ['#e3d5b8', 'beige', '베이지'], ['#f2ead3', 'cream', '크림색'], ['#f5f5f2', 'white', '흰색'], ['#c8c8c8', 'light grey', '연회색'], ['#808080', 'grey', '회색'],
   ['#3a3a3c', 'charcoal', '차콜'], ['#141414', 'black', '검정'], ['#3b2a20', 'dark brown', '짙은 갈색'], ['#6e3b6e', 'plum', '자두색'], ['#b9a7d9', 'lavender', '라벤더'], ['#6c3fa0', 'purple', '보라색']];
 const srgb8 = v => { v = Math.max(0, Math.min(1, v)); return 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055); };
-const axisOf = () => { const ax = state.axis || {}; return { a: ax.a || 'A', b: ax.b || 'B', master: ax.master, show: ax.show !== false }; };
+// the two people of the 180° line: the saved pair, or where one of them is not in the reference shot the two who are
+const axisOf = () => { const ax = state.axis || {}, S = state.shots || [], m = S.find(x => x.id === ax.master) || S[0], on = k => k === 'A' || !!(m[k] && m[k].on); let a = ax.a || 'A', b = ax.b || 'B'; if (m && m.A && !(on(a) && on(b))) { const P = pairOf(m); if (P) [a, b] = P; } return { a, b, master: ax.master, show: ax.show !== false }; };
 /* ---------- setups: shots whose cameras look within 45° of each other (vs the group's first shot) share a setup and its lighting ---------- */
 const SETUP_DEG = 45;
 const AX = { x: '#E5484D', y: '#2FA36B', z: '#3E7BFA', pan: '#E8A317', tilt: '#13A8B8', roll: '#A65FE0' };

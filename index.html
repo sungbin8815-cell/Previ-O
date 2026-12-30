@@ -316,20 +316,13 @@
 
   <div class="boardov" id="boardView" hidden>
     <div class="bhead"><h2 id="boardTitle"></h2>
-      <div class="btabs" id="bTabs" role="group" aria-label="스토리보드 화면" data-ax-skip><button type="button" data-bt="shots" aria-pressed="true">콘티</button><button type="button" data-bt="order" aria-pressed="false" data-pro>촬영 순서</button><button type="button" data-bt="axis" aria-pressed="false">가상선</button><button type="button" data-bt="tech" aria-pressed="false" data-pro>테크비즈</button></div>
+      <div class="btabs" id="bTabs" role="group" aria-label="스토리보드 화면" data-ax-skip data-pro><button type="button" data-bt="shots" aria-pressed="true">콘티</button><button type="button" data-bt="order" aria-pressed="false" data-pro>촬영 순서</button><button type="button" data-bt="tech" aria-pressed="false" data-pro>테크비즈</button></div>
       <span class="sp"></span><span id="boardMeta"></span><div class="seg kr bkind" id="bKind" role="group" aria-label="프롬프트 종류"><button data-k="img" aria-pressed="true">이미지 프롬프트</button><button data-k="vid" aria-pressed="false">영상 프롬프트</button></div></div>
     <div class="bplan" id="bSplit" hidden>
       <div class="bcol">
         <section id="bOrder" hidden>
           <div class="bacts"><p class="sum" id="orderSum"></p><button class="btn sm" id="orderAuto">방향별로 자동 정리</button><button class="btn sm" id="orderMap">배치도 PDF</button></div>
           <div class="orderlist" id="orderList"></div>
-        </section>
-        <section id="bAxis" hidden>
-          <div class="empty" id="axEmpty" hidden><b>인물이 둘이면 가상선이 켜져요</b><button type="button" class="btn sm" id="axAdd">＋ 인물 추가</button></div>
-          <label class="swrow"><span>가상선 · 시선 표시</span><input type="checkbox" class="swk" id="axShow"></label>
-          <div class="axset"><span class="mini">기준 인물</span><div class="seg kr" id="axPair"></div></div>
-          <div class="axset"><span class="mini">기준 샷</span><div class="seg" id="axMaster"></div></div>
-          <div class="axlist" id="axList" data-ax-skip></div>
         </section>
       </div>
       <canvas class="bmap" id="bMap" role="img" aria-label="카메라 배치도"></canvas>
