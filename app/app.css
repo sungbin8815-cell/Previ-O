@@ -478,7 +478,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
 /* driving the camera by touch: a round pad for the floor (dolly, truck) and a lever for the height, held to move. Each key is its own touch, so
    two can be held while the other hand drags the picture. The rim is knurled like the lens ring. */
 .movepad{--pad:132px;display:flex;flex-wrap:nowrap;align-items:flex-end;gap:12px;z-index:6;touch-action:none}
-.movepad[hidden],.app.mondock .movepad,.app.mondock .vfbox .vf-tools{display:none!important}
+.movepad[hidden],.app.mondock .movepad,.app.mondock .vfbox .vf-tools{display:none!important} .app.tallvf .vfbox .hud{visibility:hidden} html .app.tallvf .stage::before{display:none}
 .mp-pad,.mp-lift,.mp-joy{position:relative;flex:none;height:var(--pad);background:var(--plate);pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
 .mp-pad,.mp-joy{width:var(--pad);border-radius:50%}
 .mp-lift{width:56px;border-radius:28px;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between}
@@ -508,7 +508,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
   .vfbox .vf-tools button{width:auto;min-width:88px;white-space:nowrap;min-height:44px;flex-direction:row;justify-content:flex-start;gap:8px;padding:0 12px;border:0;background:transparent;box-shadow:none;color:var(--ink2);font:500 14px var(--f-body)}
   .vfbox .vf-tools button svg{width:20px;height:20px}
   .vfbox .vf-tools button[aria-pressed="true"]{background:transparent;color:var(--on);box-shadow:none}
-  .vfbox .hud.t{left:50%;right:auto;width:calc(100vw - 24px);transform:translateX(-50%)} /* the readouts use the whole width, however small the picture gets */
+  .vfbox .hud.t{left:calc(50% - var(--hx,0px));right:auto;width:calc(100vw - 24px);transform:translateX(-50%)} /* the readouts use the whole width, however small the picture gets */
   .vfbox .hud.b{left:12px;right:12px}
   .surround{filter:brightness(.2) saturate(.5)}
   .stage[data-mode="mon"] .movepad{left:16px;right:16px;bottom:12px;justify-content:space-between} .stage[data-mode="mon"] :is(.mp-pad,.mp-lift){background:rgba(58,60,65,.5)} /* on the dark round the picture */
@@ -909,6 +909,9 @@ body{background:var(--paper)}
 .stog,.snav button{background:var(--raise);border:0;border-radius:var(--r-m)}
 /* menus and modal sheets */
 .xmenu button{min-height:40px;border-radius:var(--r-3)} .xmenu button:hover{background:var(--raise)}
+@media (any-pointer:coarse){ .xmenu button{min-height:44px} }
+.vidsheet{max-width:560px} .vidsheet .aihead{margin:0} #vidMake,#vidDone{display:flex;flex-direction:column;gap:14px} #vidMake[hidden],#vidDone[hidden]{display:none} .vidsheet p{font:400 14px/20px var(--f-body);color:var(--ink2);font-variant-numeric:tabular-nums}
+.vidtrack{height:4px;border-radius:2px;background:var(--raise);overflow:hidden} .vidtrack i{display:block;height:100%;width:0;background:var(--on)} #vidPlay{align-self:center;max-width:100%;max-height:56vh;background:#000;border-radius:4px} .vidsheet .btn{align-self:flex-start;min-height:44px;padding-inline:18px}
 .msheet{background:var(--sheet);box-shadow:var(--sh-2);border:0}
 /* text hierarchy: 22 / 17 / 15 / 13 / 11, weights 600 for titles, 500 for controls, 400 for body */
 .msheet h2{font-size:var(--fs-4);font-weight:600;letter-spacing:-.01em}
@@ -1275,6 +1278,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .shotpickbox{padding:0} .shotpick{display:flex;flex-direction:column;gap:6px}
 .sprow{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:12px;align-items:start} .sprow[hidden]{display:none} .spname{padding-top:12px;font:500 13px/18px var(--f-body);color:var(--ink2)}
 .spscale{display:flex;flex-wrap:wrap;min-width:0}
+.sppair{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:12px;align-items:center;margin-top:4px} .sppair .spname{padding:0} .app.inspx .sppair{grid-template-columns:auto minmax(0,1fr)}
+.btns3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px} .btns3 .btn{padding-inline:4px;white-space:nowrap}
 .spscale button{position:relative;flex:1 0 auto;height:38px;min-width:36px;padding:8px 10px 0;border:0;background:linear-gradient(var(--line-strong),var(--line-strong)) 50% 0/1px 6px no-repeat,linear-gradient(var(--line-strong),var(--line-strong)) 0 0/100% 1px no-repeat;color:var(--ink2);font:500 14px var(--f-body);white-space:nowrap;cursor:pointer;transition:color 120ms}
 .compact .spsize .spscale button{font:500 14px var(--f-num)} .spval,.spends{display:none}
 .app.inspx .sprow{grid-template-columns:minmax(0,1fr) auto} .app.inspx .spname{padding:0;line-height:24px} .app.inspx .sprare .spname{display:none} .app.inspx .spscale{grid-column:1/-1;flex-wrap:nowrap}
@@ -2051,6 +2056,7 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
   .sunbtn,.cname{min-height:44px}
   .dur button{width:44px;height:44px}
   .bno,.bcopy{min-width:44px;min-height:44px}
+  .bfield textarea{min-height:44px;padding-block:12px} .bfield span{line-height:44px} .airow .btn.sm{min-height:44px} .msheet .seg button{min-width:44px}
 }
 /* a tablet held sideways has the computer's layout under a finger: what is pressed grows to 44 px, everything else keeps the computer's density */
 @media (pointer:coarse) and (min-width:1000px) and (min-height:560px){

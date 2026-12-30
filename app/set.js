@@ -166,6 +166,7 @@ function pieceBoxes(p) { const d = PROPS[p.type], dm = propDims(p), y = yOf(p), 
     case 'roof': { const n = 6; for (let i = 0; i < n; i++) { const z0 = -D + i * dm.d / n, z1 = z0 + dm.d / n, m = (z0 + z1) / 2, h = p.form === 'shed' ? dm.h * (D - m) / dm.d : dm.h * (1 - Math.abs(m) / D), k = dm.h / n; part(-W, W, Math.max(0, h - k), h + 0.1, z0, z1); } return out; }
     case 'cyc': part(-W, W, 0, dm.h, -D - 0.06, -D + 0.02); return out;
     case 'rail': return [];
+    case 'kitchen': { const k = p.sh ?? 1; part(-W, W, 0, dm.h); part(-W, W, 1.45 * k, 2.15 * k, -D, -D + 0.35 * (p.sd ?? 1)); return out; } // the counter, and the cupboards on the wall over it
     case 'car': case 'taxi': case 'policecar': { const [kx, kh, kd] = [p.sx ?? 1, p.sh ?? 1, p.sd ?? 1]; part(-W, W, 0.18 * kh, 0.93 * kh); part(-0.6 * kx, 0.6 * kx, 1.38 * kh, 1.45 * kh, -0.9 * kd, 0.35 * kd); return out; } } // light comes in through its windows
   return [main]; }
 function setBoxes() { const out = [], set = state.set, rm = roomInfo();
