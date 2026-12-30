@@ -762,7 +762,7 @@ function insertOf(s) {
   const it = L.sort((a, b) => rank(a) - rank(b))[0], q = L.find(e => e !== it && standsOn(e.b, it.b, e.o, it.o)) || it, high = 2 * q.z * tV; // a table with a cup on it near the middle: the cup
   if (high > INSERT.high) return null;
   const lb = (q.mid > 0.12 || q.cut > 0.3) && limbAt(s); if (lb && !lb.off && lb.z < q.z + 0.1) return null; // aimed at a hand or a foot, with the thing beside or under it
-  const l = Math.hypot(q.m.x - P.x, q.m.z - P.z) || 1e-6, ux = (q.m.x - P.x) / l, uz = (q.m.z - P.z) / l, A = headAt(s, afKey(s)), hit = (w, e) => pieceBoxes(w).some(b => { const t = segBox(b, P, e); return t !== null && t < 0.98; });
+  const l = Math.hypot(q.m.x - P.x, q.m.z - P.z) || 1e-6, ux = (q.m.x - P.x) / l, uz = (q.m.z - P.z) / l, A = headAt(s, afKey(s)), hit = (w, e) => pieceBoxes(w).some(b => { const t = segBox(b, P, e); return t !== null && t < 0.98; }) || shutHole(w, [P, e]);
   if (subjKeys(s).some(k => { const dx = s[k].x - P.x, dz = s[k].z - P.z, t = dx * ux + dz * uz, y = P.y + (q.m.y - P.y) * t / l; return t > 0.1 && t < l - 0.1 && Math.hypot(dx - ux * t, dz - uz * t) < 0.2 && y > footY(s[k]) && y < skeleton(k, s[k]).top; })) return null; // a body stands before it
   if (state.set.props.some(w => PROPS[w.type] && PROPS[w.type].wall && !(s.walls || {})[w.id] && hit(w, q.m) && !hit(w, A))) return null; // a wall does (one that hides the person too is taken out of the picture: wildFree)
   const front = q.z * (segBox(boxAt(q.b), P, q.m) ?? 0); return { ...q, d: +(q.z - front <= 0.35 ? q.z : front + 0.15).toFixed(3), close: high <= INSERT.close }; // focused on its middle; on a deep thing (a sofa, a car) just behind its front
@@ -4410,7 +4410,7 @@ function syncHud() {
     ((ev => Math.abs(ev) > 2.5 ? `<button class="chipi glass bad act" data-autoexp="1">노출 ${ev > 0 ? '+' : ''}${fmt(ev, 1)}스톱</button>` : '')(faceLight(s).ev)) + '</span>';
   $('#aimB').disabled = !s.B.on;
   // the first time the camera goes out through a wall: why the wall is not in the picture (then the monitor's 「벽 뗌」 says so)
-  const wild = wildAny(s); if (wild && syncHud.wild === false && !syncHud.told && !PLAN.on) { syncHud.told = true; toast('카메라와 인물 사이를 가리는 벽을 떼고 보여요'); } syncHud.wild = wild;
+  const wild = wildAny(s); if (wild && syncHud.wild === false && !syncHud.told && !PLAN.on) { syncHud.told = true; const L = Object.keys(wildFree(s)).map(findPiece); toast('가리는 벽을 떼고 보여요', L.length ? { label: '세워 두기', action: () => { if (cur() === s) wildTurn(L.filter(o => findPiece(o.id)), false); } } : {}); } if (!PLAN.on) syncHud.wild = wild;
 }
 let vDrag = null;
 vcv.addEventListener('pointerdown', e => { const s = cur(); capture(vcv, e.pointerId); vptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -4921,7 +4921,7 @@ let editLock = null; // the edit pane whose slider is being dragged is not rebui
     if (d.del) { const lt = selObj.kind === 'light'; let n = 1; if (lt) { const arr = shotLights(); arr.splice(arr.indexOf(o), 1); } else n = removeChosen(); selObj = null; changed(true, true); if (n > 1) toast(`소품 ${n}개를 지웠어요`, { action: undo, label: '실행 취소' });
       if (lt) toast(isGrip(o) ? '그립을 삭제했어요' : '조명을 삭제했어요', { action: undo, label: '실행 취소' }); return; }
     if (d.diff) o.diff = d.diff; if (d.gobo) o.gobo = d.gobo; if (d.gel) o.gel = d.gel; if (d.gripfit) gripPlace(o); if (d.cmode) o.cmode = d.cmode; if (d.aim) aimLight(o, cur()); if (d.track !== undefined) { o.track = d.track || null; if (!o.track) { const L = lightCtx(cur()), li = L.lights.find(x => x.l === o); if (li) { o.pan = +(Math.atan2(li.D.x, li.D.z) / DEG).toFixed(1); o.tilt = +(Math.asin(li.D.y) / DEG).toFixed(1); } } }
-    if (d.surfg || d.fin || d.mat) return; /* the finishes have their own handler (surfWire) */ if (d.dup) { startPlace(o.type, null, o); return; } if (d.whole) { const ids = wholeSet(o); chooseAll(ids, false); if (small()) openPane(null); syncSet(); syncBars(); renderWorld(); toast(`${ids.length}개를 함께 골랐어요 · 끌면 같이 움직여요`); return; } if (d.oneside) { const T = surfTab.fin === '몰딩' ? trimOf(o.trim, o.fin || 'white') || 'b' : null; build.key = o.fin || 'white'; selObj = null; syncSet(); build.trim = T; surfTab.paint = T === null ? '' : '몰딩'; buildToggle(true); buildTool('paint'); return; } if (d.rot) turnPiece(o, 90); if (d.flip) { if (o.flip) delete o.flip; else o.flip = 1; } if (d.form !== undefined) { if (d.form) o.form = d.form; else delete o.form; }
+    if (d.surfg || d.fin || d.mat) return; /* the finishes have their own handler (surfWire) */ if (d.dup) { startPlace(o.type, null, o); return; } if (d.wild) return wildTurn([o], !wildOut(o)); if (d.whole) { const ids = wholeSet(o); chooseAll(ids, false); if (small()) openPane(null); syncSet(); syncBars(); renderWorld(); toast(`${ids.length}개를 함께 골랐어요`); return; } if (d.oneside) { const T = surfTab.fin === '몰딩' ? trimOf(o.trim, o.fin || 'white') || 'b' : null; build.key = o.fin || 'white'; selObj = null; syncSet(); build.trim = T; surfTab.paint = T === null ? '' : '몰딩'; buildToggle(true); buildTool('paint'); return; } if (d.rot) turnPiece(o, 90); if (d.flip) { if (o.flip) delete o.flip; else o.flip = 1; } if (d.form !== undefined) { if (d.form) o.form = d.form; else delete o.form; }
     if (d.snap) landOn(o, downAt(o), { skip: p => p.id === o.id });
     changed(true, true); });
 });

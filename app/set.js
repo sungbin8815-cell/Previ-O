@@ -666,11 +666,14 @@ function cutsOf(V) { const rm = roomInfo(), ids = {}, E = V.P, T = { x: viewer.t
 // the line passes the wall where a door stands that is shut (or a window of paper): it hides as much as the wall does
 function shutHole(w, [p, q]) { if (w.type !== 'wall') return false; const a = wallAxis(w), at = P => [(P.x - w.x) * a.x + (P.z - w.z) * a.z, (P.z - w.z) * a.x - (P.x - w.x) * a.z], [u0, v0] = at(p), [u1, v1] = at(q); if (v0 * v1 >= 0) return false;
   const t = v0 / (v0 - v1), u = u0 + (u1 - u0) * t, y = p.y + (q.y - p.y) * t - yOf(w); return wallHoles(w).some(h => h.see < 0.45 && Math.abs(u - h.u) < h.half && y > h.y0 && y < h.y1); }
-// a drawn wall, ceiling or roof that stands between the camera and the person in focus, at the start and at the end of the shot, is left out of its picture
+// a drawn wall, ceiling or roof that stands between the camera and what the picture is of (the person in focus, or the thing of an insert), at the start and at the end of the shot, is left out of its picture
 // like a wild wall on a stage. shot.walls holds what was decided by hand: 0 = it stays, 1 = it is out
 function wildFree(s) { const src = play && s === play.view ? play.orig : s, hand = src.walls || {}, ids = {}, W = state.set.props.filter(w => CUTS.has(w.type) || w.type === 'flat'); if (!W.length) return ids;
-  const see = v => { const sb = v[afKey(v)] || v.A, sk = skeleton(afKey(v), sb); return [v.cam, { x: sb.x, y: sk.eye, z: sb.z }]; }, A = see(src), B = src.end ? see(shotAt(src, 1)) : null;
+  const see = v => { const it = insertOf(v); if (it) return [v.cam, it.m]; const sb = v[afKey(v)] || v.A, sk = skeleton(afKey(v), sb); return [v.cam, { x: sb.x, y: sk.eye, z: sb.z }]; }, A = see(src), B = src.end ? see(shotAt(src, 1)) : null;
   for (const w of W) { if (hand[w.id] !== undefined) { if (hand[w.id]) ids[w.id] = 1; continue; } const bx = pieceBoxes(w), hit = ([p, q]) => bx.some(b => segBox(b, p, q) !== null) || shutHole(w, [p, q]); if (hit(A) && (!B || hit(B))) ids[w.id] = 1; } return ids; }
+// taken out or put back by hand in the shot on screen; a choice that comes to the same as the rule is not written down
+const wildOut = o => !!wildFree(cur())[o.id], canWild = t => CUTS.has(t) || t === 'flat';
+function wildTurn(L, out) { const s = cur(), h = { ...s.walls }; s.walls = h; for (const o of L) { delete h[o.id]; if (wildOut(o) !== out) h[o.id] = out ? 1 : 0; } if (!Object.keys(h).length) delete s.walls; changed(true, true); }
 const wildAny = s => wildWalls(s.cam, roomInfo()).some(Boolean) || Object.keys(wildFree(s)).length > 0;
 // the piece in hand and what goes with it, red where it cannot stay
 function ghostGL() { const g = gl.parts.ghost, L = placing && !PLAN.wait ? [placing.o, ...(placing.riders || [])] : [], k = placing ? L.map(pieceKey).join('|') + !!placing.why : ''; g.visible = !!placing; if (gl.keys.ghost !== k) { gl.keys.ghost = k; clearGroup(g);

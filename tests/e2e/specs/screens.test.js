@@ -112,6 +112,16 @@ test('직접 지은 벽의 닫힌 문이 인물을 가리면 벽과 함께 떼�
   assert.deepEqual(await seen({ type: 'flatdoor', x: 1.2 }), [true, true, true], 'a door beside the line goes with its wall'); for (const o of [{ type: 'flatdoor', open: 90 }, { type: 'doorglass' }, { type: 'opening' }, { type: 'winbig' }]) assert.deepEqual(await seen({ x: 0, ...o }), [false, false, false], JSON.stringify(o)); assert.deepEqual(errs, []);
 });
 
+test('물건을 찍은 컷은 그 물건을 가리는 벽만 떼고, 벽은 샷마다 손으로 떼고 세울 수 있다', { timeout: 180_000 }, async () => {
+  const { p, errs } = await go(PC, true, 'empty'); const look = o => p.evaluate(o => { const s = cur(); if (o) { Object.assign(s.cam, o); const la = lookAngles(s.cam, { x: 0.4, y: 0.6, z: 0 }); s.cam.pan = la.pan; s.cam.tilt = la.tilt; s.f = 50; changed(true, true); renderAll(); } const it = insertOf(s); return { of: it && it.o.type, out: Object.keys(wildFree(s)).map(id => state.set.props.findIndex(w => w.id === id)).join(), hand: s.walls ? Object.values(s.walls).join() : null, told: /벽 뗌/.test($('.vfbox').innerText) }; }, o);
+  await p.evaluate(() => { state.set.props = []; const W = (a, b) => state.set.props.push(lineOf('wall', { x: a[0], z: a[1] }, { x: b[0], z: b[1] })); W([0, -2.5], [0, 2.5]); W([3, -2.5], [3, 2.5]); state.set.props.push({ id: pieceId(), type: 'plant', x: 0.4, z: 0, yaw: 0 }); Object.assign(cur().A, { x: -1.5, z: 0 }); changed(true, true); });
+  assert.deepEqual(await look({ x: 2.2, y: 1.1, z: 0 }), { of: 'plant', out: '', hand: null, told: false }, 'the wall behind the plant stays, though the person stands behind it');
+  assert.deepEqual(await look({ x: 3.8, y: 1.1, z: 0 }), { of: 'plant', out: '1', hand: null, told: true }, 'the one before it goes');
+  const press = async (i, out) => { await p.evaluate(i => { chooseAll([state.set.props[i].id], false); openPane('set'); syncSet(); }, i); await p.waitForTimeout(250); await p.locator('#propEdit button:visible').filter({ hasText: out ? '이 샷에 다시 넣기' : '이 샷에서 떼기' }).first().click(); await p.waitForTimeout(250); return look(); };
+  assert.deepEqual(await press(1, true), { of: 'plant', out: '', hand: '0', told: false }, 'put back by hand'); assert.equal((await press(1)).hand, null, 'and left to the rule again'); assert.deepEqual(await press(0), { of: 'plant', out: '0,1', hand: '1', told: true }, 'taken out by hand');
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(300); assert.deepEqual(await look(), { of: 'plant', out: '1', hand: null, told: true }, 'one step to undo'); assert.deepEqual(errs, []);
+});
+
 test('카메라가 방 밖에 서면 그 벽을 떼고 보여 주고, 벽이 가리면 떼고 찍을 수 있다', { timeout: 180_000 }, async () => {
   const { p, errs } = await go(PC, true, 'set:living');
   const r = await p.evaluate(async () => { const s = cur(), rm = roomInfo(), c = document.createElement('canvas'); c.width = 160; c.height = 90; const x = c.getContext('2d', { willReadFrequently: true }), look = () => { renderShot(x, 160, 90, s, { labels: false, lit: true, slot: 'thumb' }); const d = x.getImageData(0, 0, 160, 90).data, seen = new Set(); for (let i = 0; i < d.length; i += 16) seen.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); return seen.size; };
