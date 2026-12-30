@@ -523,7 +523,7 @@ KITS.push(
   LENS_DATA.k_laowaprobe1524 = { mod: {}, front: { z: 0.005 }, mag: 1.6 }; LENS_DATA.k_laowaprobe1535 = { mod: {}, front: { z: 0.005 }, mag: 2.3 }; }
  { const raw = k => (LENS_BRANDS_RE.find(([r]) => r.test(k.name)) || [0, k.name.split(/[ -]/)[0]])[1];
   const n = {}; KITS.forEach(k => n[raw(k)] = (n[raw(k)] || 0) + 1); KITS.forEach(k => { const b = raw(k); LENS_BRAND[k.id] = n[b] > 1 || b === '일반' ? b : '기타'; }); }
-function lensInfo(k) { if (k.id === 'free') return { facts: ['렌즈 세트 없이 초점거리를 자유롭게 고릅니다'] };
+function lensInfo(k) { if (k.id === 'free') return { facts: ['초점거리 자유 선택'] };
   const n = k.name, fs = [];
   fs.push(`${LENS_COVER_TXT[k.cover] || k.cover} 커버 (이미지 서클 ${k.circle}mm)`);
   fs.push(k.type === 'zoom' ? `${k.range[0]}–${k.range[1]}mm 줌` : k.f.length > 1 ? `단렌즈 ${k.f.length}개 (${k.f[0]}–${k.f[k.f.length - 1]}mm)` : `${k.f[0]}mm 단렌즈`);
@@ -901,8 +901,8 @@ function shotPickHtml(pro) { const sizes = SIZE_ORDER; // every size in both mod
     ${pro ? row('앵글', '', SHOT_ANGLES.filter(([k]) => !rare.includes(k)).map(ang).join('') + '<button type="button" class="spmore" data-smore aria-expanded="false" title="다른 앵글" aria-label="다른 앵글: 버즈아이 · 웜즈아이 · 더치">⋯</button>') + row('', '', SHOT_ANGLES.filter(([k]) => rare.includes(k)).map(ang).join('') + dutch, 'sprare')
       : row('앵글', '[data-sangle]', SHOT_ANGLES.map(ang).join('') + dutch)}
     <div class="sppair" role="group" aria-label="두 사람"><span class="spname" aria-hidden="true">두 사람</span><div class="btns3"><button type="button" class="btn sm" data-pair="two" aria-pressed="false">투샷</button><button type="button" class="btn sm" data-pair="0" aria-pressed="false">A 너머 B</button><button type="button" class="btn sm" data-pair="1" aria-pressed="false">B 너머 A</button></div></div>
-    <div class="sppair aim" role="group" aria-label="바라보기"><span class="spname" aria-hidden="true">바라보기</span><div class="btns3"><button type="button" class="btn sm" data-aim="#aimA">A 보기</button><button type="button" class="btn sm" data-aim="#aimB">B 보기</button><button type="button" class="btn sm" data-aim="#levelBtn">수평</button></div></div>
-    ${pro ? '' : '<div class="sppair aim" role="group" aria-label="카메라 옮기기"><span class="spname" aria-hidden="true">카메라 옮기기</span><div class="btns3"><button type="button" class="btn sm" data-aim="#moveModeBtn" aria-pressed="true">끌어서</button></div></div>'}
+    <div class="sppair aim" role="group" aria-label="바라보기"><span class="spname" aria-hidden="true">바라보기</span><div class="btns3"><button type="button" class="btn sm ghost" data-press="#aimA">A 보기</button><button type="button" class="btn sm ghost" data-press="#aimB">B 보기</button><button type="button" class="btn sm ghost" data-press="#levelBtn">수평</button></div></div>
+    ${pro ? '' : '<div class="sppair aim" role="group" aria-label="카메라 옮기기"><span class="spname" aria-hidden="true">카메라 옮기기</span><div class="btns3"><button type="button" class="btn sm ghost" data-press="#moveModeBtn" aria-pressed="true">끌어서</button></div></div>'}
     ${photo}</div>`; }
 function syncShotPick() { const s = cur(); if (!s) return; let sz = null, an = null; try { sz = autoSize(s, optics(s)); an = autoAngle(s); } catch (e) {}
   syncQuick(s, sz, an);
@@ -3538,7 +3538,7 @@ let showGrid = true; let gridInfo = null, gizmoSpot = null;
 let camMove = (() => { try { return localStorage.getItem('previo.cammove') || 'free'; } catch (e) { return 'free'; } })();
 function syncCamMove() { const b = $('#moveModeBtn'); if (!b) return; b.setAttribute('aria-pressed', camMove === 'free'); $('#moveModeT').textContent = camMove === 'free' ? '끌기' : '축'; }
 function setCamMove(m) { camMove = m; try { localStorage.setItem('previo.cammove', m); } catch (e) {} syncCamMove(); renderWorld();
-  toast(m === 'free' ? '카메라를 잡고 끌어서 옮겨요 · 높이는 그대로예요' : '화살표 축을 따라 옮겨요 · 붐(높이)도 여기서'); }
+  toast(m === 'free' ? '이동 방식 · 자유 (높이 고정)' : '화살표 축을 따라 옮겨요 · 붐(높이)도 여기서'); }
 function glGrid(V, ex, dark) {
   const paint = build.on && build.tool === 'paint', moving = placing || (build.on && !paint) || (wDrag && wDrag.moved && !['orbit', 'pan', 'two'].includes(wDrag.t));
   const g = gl.parts.grid; g.visible = showGrid && !paint && (isPro() || !roomInfo() || mode === 'top' || !!moving); if (!g.visible) return null;
@@ -3664,7 +3664,7 @@ function drawTape(ctx, toC, scr) { if (mode !== 'top' || !tape.on || !tape.a || 
   for (const p of [a, b]) { ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, Math.PI * 2); ctx.fill(); }
   const t = `${fmt(L, 2)}m`, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; ctx.font = '700 12.5px "Pretendard Variable", sans-serif'; const w = ctx.measureText(t).width;
   ctx.fillStyle = 'rgba(10,12,16,.85)'; ctx.fillRect(mx - w / 2 - 6, my - 20, w + 12, 18); ctx.fillStyle = '#F2B22E'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, mx, my - 11); ctx.restore(); }
-$('#tapeBtn').onclick = () => { tape.on = !tape.on; tape.a = tape.b = null; $('#tapeBtn').setAttribute('aria-pressed', tape.on); renderWorld(); if (tape.on) toast('바닥에서 두 점 사이를 끌어 거리를 재요'); };
+$('#tapeBtn').onclick = () => { tape.on = !tape.on; tape.a = tape.b = null; $('#tapeBtn').setAttribute('aria-pressed', tape.on); renderWorld(); if (tape.on) toast('줄자 켜짐'); };
 buildInit(); planInit();
 function drawCrane(ctx, toC, scr, s, r, g, k) {
   const cr = s.crane, P = g.pivot, a0 = cr.swing * DEG, rh = g.L * Math.cos(g.phi), mx = ARM_MAX[r.kind];
@@ -3863,7 +3863,7 @@ function syncPose() { const box = $('#poseBody'); if (!box || pane !== 'person')
   const who = `<div class="lh"><span class="mini">인물</span><div class="seg kr posewho" role="group" aria-label="움직일 인물">${keys.map(x => `<button data-pk="${x}" aria-pressed="${x === k}">${esc(castLabel(x))}</button>`).join('')}</div></div>`;
   const poses = `<div class="addgrid thumbs picrow poserow" role="group" aria-label="자세">${Object.entries(POSES).filter(([p]) => !dog || p === 'stand' || p === 'sit').map(([p, v]) => `<button type="button" data-ppose="${p}" aria-pressed="${pose === p}"><i class="pthumb" data-pic="p_${dog ? 'dog_' : ''}${p}" aria-hidden="true"></i><b>${v.name}</b></button>`).join('')}</div>`;
   const show = () => { box.querySelectorAll('[data-pic]').forEach(el => picInto(el, el.dataset.pic, () => '')); const r = box.querySelector('.poserow'), on = r && r.querySelector('[aria-pressed="true"]'); if (on && r.scrollWidth > r.clientWidth) r.scrollLeft = on.offsetLeft - (r.clientWidth - on.offsetWidth) / 2; };
-  if (dog) { box.innerHTML = who + poses + '<p class="sum">강아지는 자세만 고를 수 있어요.</p>'; show(); return; }
+  if (dog) { box.innerHTML = who + poses + ''; show(); return; }
   const face = `<div class="lh"><span class="mini">표정</span><div class="seg kr" role="group" aria-label="표정">${Object.entries(EXPRS).map(([x, n]) => `<button data-pexpr="${x}" aria-pressed="${(o.expr || EXPR0) === x}">${n}</button>`).join('')}</div></div>`;
   const P = POSE_PARTS[posePart], map = `<div class="bodymap" role="group" aria-label="움직일 부위">
       <svg viewBox="0 0 100 160" aria-hidden="true"><ellipse cx="50" cy="15" rx="9" ry="11"/><path d="M50 27v6M33 36h34l-4 28H37zM39 66h22l3 16H36zM34 38l-9 24-3 22M66 38l9 24 3 22M43 82l-3 34-1 34M57 82l3 34 1 34"/></svg>
@@ -3907,7 +3907,7 @@ function syncBars() { manySync(); autoInspect(); syncCrane(); syncPalette(); syn
 $('#pRotL').onclick = () => rotPlace(-90); $('#pRotR').onclick = () => rotPlace(90); $('#pOk').onclick = confirmPlace; $('#pCancel').onclick = cancelPlace;
 $('#oRotL').onclick = () => rotObj(-90); $('#oRotR').onclick = () => rotObj(90);
 $('#oMove').onclick = () => { const o = selObj && findObj(selObj.id); if (o) startPlace(o.type, o); };
-$('#oMore').onclick = () => { many.on = !many.on; syncBars(); if (many.on && !phone.matches) toast('함께 고를 소품을 누르세요'); };
+$('#oMore').onclick = () => { many.on = !many.on; syncBars(); if (many.on && !phone.matches) toast('다중 선택 켜짐'); };
 $('#oDup').onclick = () => { const o = selObj && findObj(selObj.id); if (o) startPlace(o.type, null, o); };
 $('#oEdit').onclick = () => selObj && openPane(selObj.kind === 'prop' ? 'set' : selObj.kind === 'subj' ? 'person' : 'light');
 $('#poseBar').addEventListener('click', e => { const o = selObj && findObj(selObj.id); if (!o) return; if (e.target.closest('[data-rig]')) { poseK = selObj.k; openPane('person'); paneTab('person', 'pose'); return; }
@@ -4254,7 +4254,7 @@ function gpPoll() { const pad = [...(navigator.getGamepads ? navigator.getGamepa
       if (hit(14) || hit(15)) { const order = ['3d', 'mon', 'top'], i = order.indexOf(mode); deskSee(order[(i + (hit(15) ? 1 : 2)) % 3]); } } }
   if (hit(8)) keyHelp($('#keyHelp').hidden);
   gp.prev = pad.buttons.map(b => b.pressed || b.value > 0.5); }
-addEventListener('gamepadconnected', () => { if (!gp.raf) gp.raf = requestAnimationFrame(gpPoll); toast('게임패드 연결됨 · 왼쪽 스틱 이동, 오른쪽 스틱 둘러보기, Select 조작 가이드'); });
+addEventListener('gamepadconnected', () => { if (!gp.raf) gp.raf = requestAnimationFrame(gpPoll); toast('게임패드 연결됨'); });
 addEventListener('gamepaddisconnected', () => { mvKeys.delete('pad'); toast('게임패드 연결이 끊겼어요'); });
 $('#modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { phoneViewKeep(b.dataset.mode); setMode(b.dataset.mode); } });
 $('#fitBtn').onclick = frameViewer;
@@ -4286,7 +4286,7 @@ function placeKf() { const b = $('#kfBar'), g = $('#startList'); if (!b) return;
 $('#kfSeg').addEventListener('click', e => { const b = e.target.closest('[data-kf]'); if (!b) return; setKf(b.dataset.kf); selObj = selObj && selObj.kind === 'subj' ? selObj : null; renderAll(); if (mode !== 'mon') renderWorld();
   if (b.dataset.kf === 'end') toast('지금 옮기면 끝 위치가 바뀌어요'); });
 $('#playBtn').onclick = () => playShot();
-$('#kfAdd').onclick = () => { const s = cur(); if (!s.end) s.end = autoEnd(s, s.move) || endFrom(s); setKf('end'); changed(true, true); toast('끝 위치가 생겼어요. 인물을 도착할 곳으로 옮기세요'); };
+$('#kfAdd').onclick = () => { const s = cur(); if (!s.end) s.end = autoEnd(s, s.move) || endFrom(s); setKf('end'); changed(true, true); toast('끝 위치를 만들었어요'); };
 /* ---------- monitor ---------- */
 // upright phone, from the top: the view switch, one line of readouts, the picture, and the control band (pad · guide buttons · height). With a
 // sheet open the band is gone, and the picture goes up only as far as the sheet makes it
@@ -4407,7 +4407,7 @@ $('#fpsSeg').addEventListener('click', e => { const b = e.target.closest('button
 // a frame rate from an old file or a shared link that is not in the list shows as one more chip at the end (the saved value is left as it is)
 function syncProduction() { const v = fpsNow(), seg = $('#fpsSeg'), x = seg.querySelector('[data-fpsx]'); if (FPS_LIST.includes(v)) { if (x) x.remove(); }
   else if (!x || +x.dataset.fps !== v) { if (x) x.remove(); seg.insertAdjacentHTML('beforeend', `<button data-fps="${v}" data-fpsx aria-describedby="fpsNote">${v}</button>`); }
-  { let n = $('#fpsNote'); const off = !FPS_LIST.includes(v); if (off && !n) { seg.closest('.lh').insertAdjacentHTML('afterend', '<p class="mini fpsnote" id="fpsNote"></p>'); n = $('#fpsNote'); } if (n) { n.hidden = !off; n.textContent = off ? `${v} fps는 목록에 없는 값이에요. 불러온 그대로 둡니다.` : ''; } }
+  { let n = $('#fpsNote'); const off = !FPS_LIST.includes(v); if (off && !n) { seg.closest('.lh').insertAdjacentHTML('afterend', '<p class="mini fpsnote" id="fpsNote"></p>'); n = $('#fpsNote'); } if (n) { n.hidden = !off; n.textContent = off ? `${v} fps · 목록에 없는 값` : ''; } }
   seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.fps === v)); }
 $('#stageInfo').addEventListener('click', e => { if (e.target.closest('[data-autoexp]')) { openPane('cam'); paneTab('cam', 'expo'); } });
 $('#pip').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); deskSee('mon'); } });
@@ -4479,7 +4479,7 @@ async function vcamToggle() { if (vcam.on) { vcam.on = false; removeEventListene
   try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission && (await DeviceOrientationEvent.requestPermission()) !== 'granted') { toast('동작 센서를 허용해야 가상 카메라를 쓸 수 있어요'); return; } }
   catch (e) { toast('이 브라우저에서는 동작 센서를 쓸 수 없어요'); return; }
   vcam.on = true; vcam.base = null; addEventListener('deviceorientation', onPhoneTurn); $('#gVcam').setAttribute('aria-pressed', 'true');
-  toast('폰을 돌려 구도를 잡아 보세요. 다시 누르면 고정돼요');
+  toast('가상 카메라 켜짐');
   setTimeout(() => { if (vcam.on && !vcam.base) { vcamToggle(); toast('동작 센서 신호가 없어요. 휴대폰에서 해 보세요'); } }, 1500); }
 $('#gVcam').onclick = vcamToggle;
 // 바닥 조도 히트맵 (프로): how much light reaches the floor, in the 3D and top views; switched in 조명 › 놓은 조명
@@ -4578,7 +4578,7 @@ syncKitSel();
 $('#kitSel').addEventListener('change', e => { if (!KITS.some(k => k.id === e.target.value)) return; const prev = KIT(); lensBrowse = null; state.kit = e.target.value; const k = KIT();
   if (k.sq) state.squeeze = k.sq; else if (prev.sq) state.squeeze = 1;
   fitLenses(state.shots.map(lensesOf), 1); buildTicks(); vsz = null; changed(true, true);
-  toast(k.id === 'free' ? '키트 없이 초점거리를 자유롭게 고릅니다' : `${k.name} · 샷마다 가장 가까운 초점거리로 바꿨어요${k.sq ? ` · 아나모픽 ${k.sq}x 스퀴즈 적용` : ''}`); });
+  toast(k.id === 'free' ? '초점거리 자유 선택' : `${k.name} · 샷마다 가장 가까운 초점거리로 바꿨어요${k.sq ? ` · 아나모픽 ${k.sq}x 스퀴즈 적용` : ''}`); });
 document.addEventListener('input', e => { if (e.target.type === 'range') rangeFill(e.target); }, true);
 $('#nRuler').addEventListener('click', e => { const b = e.target.closest('[data-ni]'); if (!b) return; const s = cur(); s.N = stopsFor(s)[+b.dataset.ni]; changed(true); });
 $('#stopSeg').addEventListener('click', e => { const b = e.target.closest('[data-stop]'); if (!b) return; state.freeStop = b.dataset.stop; changed(true, true); });
@@ -4697,8 +4697,8 @@ function pkHead(o) { const h = document.createElement('div'); h.className = 'pkh
 function pkCount(head, text, short) { clearTimeout(head._ct); head._ct = setTimeout(() => { head.querySelector('.pkcount').textContent = text; head.querySelector('.pkc-short').textContent = short; }, 300); }
 const pkMoreHtml = (shown, total) => total > shown ? `<button type="button" class="pkmorebtn" data-more>${total - shown > 80 ? `80개 더 보기 · 남은 ${total - shown}개` : `남은 ${total - shown}개 보기`}</button>` : '';
 const pkEmptyHtml = msg => `<p class="pkempty">${msg}</p><button type="button" class="pkmorebtn" data-clearq>찾기 지우기</button>`;
-const PK_EMPTY = { 카메라: q => `'${esc(q)}'에 맞는 카메라가 없어요. 모델 이름 일부(ALEXA, FX)나 브랜드로 찾아 보세요.`, 렌즈: q => `'${esc(q)}'에 맞는 렌즈가 없어요. 라인 이름(Master, S4)이나 브랜드(쿡)로 찾아 보세요.`,
-  조명: q => `'${esc(q)}'에 맞는 조명이 없어요. 와트 수(600)나 종류(프레넬)로 찾아 보세요.`, 소품: q => `'${esc(q)}'에 맞는 소품이 없어요. 짧은 이름(의자)이나 영어 이름(chair)으로 찾아 보세요.` };
+const PK_EMPTY = { 카메라: q => `'${esc(q)}'에 맞는 카메라가 없어요`, 렌즈: q => `'${esc(q)}'에 맞는 렌즈가 없어요`,
+  조명: q => `'${esc(q)}'에 맞는 조명이 없어요`, 소품: q => `'${esc(q)}'에 맞는 소품이 없어요` };
 const pkSearchCount = (q, noun, n, shown) => n ? `'${q}' ${noun} ${n > shown ? `${n}개 중 ${shown}개` : n + '개'}` : `맞는 ${noun} 없음`;
 // keys and pointer for one list: ↑↓ (a grid of pictures: ↑↓ by position, ←→ one by one), Home/End, Enter picks, the mouse points too
 function pkNav(input, o) { let act = null;
@@ -4782,7 +4782,7 @@ $('#fxAdd').addEventListener('click', e => {
   const b = e.target.closest('button[data-fx]'); if (!b) return;
   fxBox.input.blur(); pickSheet(false); fxPut(b.dataset.fx); });
 function fxPut(id) {
-  if (id === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요. 계절과 시각을 바꾸거나 3D에서 해를 끌어 보세요'); return; }
+  if (id === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요'); return; }
   if (GRIPS[id]) return addGrip(id);
   const s = cur(), k = afKey(s), sb = s[k];
   // start as a 45° key from the camera's left, 2.5 m off the subject
@@ -4792,7 +4792,7 @@ function fxPut(id) {
 $('#fxSimple').innerHTML = `<div class="sechd" id="fxSimpleHd">조명 추가</div><div class="addgrid simple thumbs picrow" role="group" aria-labelledby="fxSimpleHd">${SIMPLE_LIGHTS.map(x => `<button data-lrole="${x.k}" aria-label="${x.name}: ${x.desc}">${x.fx ? `<i class="pthumb" data-lpic="${x.fx}" data-lmod="${x.mod || ''}" aria-hidden="true"></i>` : '<i class="pthumb sunpic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.4M12 18.600v2.400M3 12h2.400M18.600 12H21M5.600 5.600l1.700 1.700M16.700 16.700l1.700 1.700M5.600 18.400l1.700-1.700M16.700 7.300l1.700-1.700"/></svg></i>'}<b>${x.name}</b></button>`).join('')}</div>`;
 paintPics($('#fxSimple'));
 $('#fxSimple').addEventListener('click', e => { const b = e.target.closest('[data-lrole]'); if (!b) return; const x = SIMPLE_LIGHTS.find(v => v.k === b.dataset.lrole);
-  if (x.k === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요. 시간 · 날씨에서 바꿔 보세요'); return; }
+  if (x.k === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요'); return; }
   const s = cur(), k = afKey(s), sb = s[k], a = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z) + x.ang * DEG, fx = FIX(x.fx);
   const l = { id: 'L' + Date.now().toString(36), fx: fx.id, role: x.k, mod: x.mod || modsFor(fx)[0], x: +(sb.x + Math.sin(a) * x.dist).toFixed(2), y: x.y, z: +(sb.z + Math.cos(a) * x.dist).toFixed(2), track: null, dim: x.dim, pan: 0, tilt: -20 }; if (!x.free) aimLight(l, s, k);
   if (x.free) { const la = lookAngles(l, { x: sb.x, y: 1.2, z: sb.z }); l.pan = +la.pan.toFixed(1); l.tilt = +la.tilt.toFixed(1); if (x.k === 'bg') { l.pan = +wrap180(l.pan + 180).toFixed(1); l.tilt = 0; } }
@@ -4812,7 +4812,7 @@ function gripPlace(g, s = cur()) {
   if (G.kind === 'flag') g.y = +(g.y + G.h * 0.3).toFixed(2); // set a little high, so it cuts the top of the beam (the usual first cut) rather than the face
 }
 function addGrip(id) { const g = { id: 'G' + Date.now().toString(36), fx: id }; gripPlace(g); shotLights().push(g); selObj = { id: g.id, kind: 'light' }; changed(true, true); topShow(g);
-  toast(`${josa(GRIPS[id].name, '을', '를')} 세웠어요. 3D에서 끌어 옮기세요`); }
+  toast(`${josa(GRIPS[id].name, '을', '를')} 세웠어요`); }
 // empty lists offer the way to add something
 document.addEventListener('click', e => { const g = e.target.closest('[data-goadd]'); if (g) paneTab(g.dataset.goadd, 'add'); });
 $('#lightList').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b && b.dataset.id.startsWith('T:')) { const o = shineOf(b.dataset.id.slice(2))[0]; if (o) { if (small()) openPane('set'); selObj = { id: o.id, kind: 'prop' }; syncSet(); syncBars(); renderWorld(); } } else if (b) { selObj = { id: b.dataset.id, kind: 'light' }; lightPage = b.dataset.id; syncSet(); syncBars(); renderWorld(); } });
@@ -4941,7 +4941,7 @@ const BACK_BTN = '<button class="btn sm ghost" data-back aria-label="목록으�
 // folds inside a page that is redrawn on every change remember that they are open
 const keepFold = e => { const k = e.target.dataset && e.target.dataset.keep; if (!k) return; foldOpen[e.target.open ? 'add' : 'delete'](k); if (k === 'joints') renderWorld(); };
 $('#drawer').addEventListener('toggle', keepFold, true); $('#board').addEventListener('toggle', keepFold, true);
-const PROP_NONE = '<div class="empty"><b>아직 놓은 소품이 없어요</b><button class="btn sm" data-goadd="set">소품 고르기</button></div>';
+const PROP_NONE = '<div class="empty"><b>놓은 소품 없음</b><button class="btn sm" data-goadd="set">소품 고르기</button></div>';
 // 간편: the placed lights as a dimmer board. A row for each light: its colour and name (they open its page), its dimmer, its level.
 // The rows stay where they are while a dimmer is held; only their values are written
 // the lamps, signs and screens among the pieces: those of one kind are dimmed together here, each by itself on its own page
@@ -4956,7 +4956,7 @@ function syncMix(L, sn, se) { const box = $('#lightList'), tot = {}, nth = {}, s
     ...L.grips.map(g => ({ id: g.id, name: GRIPS[g.fx].name, css: { silk: '#e8e8e4', net: '#555', flag: '#111' }[GRIPS[g.fx].kind], txt: '' }))];
   rows.forEach(r => tot[r.name] = (tot[r.name] || 0) + 1); rows.forEach(r => { const n = r.name; if (tot[n] > 1) r.name = `${n} ${nth[n] = (nth[n] || 0) + 1}`; });
   const sig = 'm' + isPro() + rows.map(r => r.id + ':' + r.name + (r.v === undefined ? '-' : '')).join('|');
-  if (sig !== mixSig) { mixSig = sig; box._put = undefined; box.innerHTML = rows.length ? `<div class="sechd">놓은 조명</div>` + rows.map(r => `<div class="mixrow" data-id="${r.id}"><button type="button" class="mixname" data-id="${r.id}" aria-pressed="false"><i class="sw"></i><b>${r.name}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg></button>${r.v === undefined ? '' : `<input type="range" data-ldim="${r.id}" min="${r.lo ?? 1}" max="100" step="1" value="${r.v}" aria-label="${r.name} 밝기">`}<output></output></div>`).join('') : isPro() ? '<div class="empty"><b>아직 조명이 없어요</b><button class="btn sm" data-goadd="light">조명 추가</button></div>' : '<p class="sum mixnone">위에서 골라 놓으면 여기서 밝기를 조절해요.</p>'; }
+  if (sig !== mixSig) { mixSig = sig; box._put = undefined; box.innerHTML = rows.length ? `<div class="sechd">놓은 조명</div>` + rows.map(r => `<div class="mixrow" data-id="${r.id}"><button type="button" class="mixname" data-id="${r.id}" aria-pressed="false"><i class="sw"></i><b>${r.name}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg></button>${r.v === undefined ? '' : `<input type="range" data-ldim="${r.id}" min="${r.lo ?? 1}" max="100" step="1" value="${r.v}" aria-label="${r.name} 밝기">`}<output></output></div>`).join('') : isPro() ? '<div class="empty"><b>놓은 조명 없음</b><button class="btn sm" data-goadd="light">조명 추가</button></div>' : '<p class="sum mixnone">놓은 조명 없음</p>'; }
   rows.forEach(r => { const row = box.querySelector(`.mixrow[data-id="${CSS.escape(r.id)}"]`), i = row.querySelector('input'), o = row.querySelector('output'), t = r.v === undefined ? r.txt : r.v ? r.v + '%' : '꺼짐';
     row.querySelector('i').style.background = r.css; row.querySelector('.mixname').setAttribute('aria-pressed', sel === r.id); if (i && +i.value !== r.v) i.value = r.v; if (o.textContent !== t) o.textContent = t; }); }
 $('#lightList').addEventListener('input', e => { const el = e.target.closest('[data-ldim]'); if (el && el.dataset.ldim.startsWith('T:')) { shineOf(el.dataset.ldim.slice(2)).forEach(o => { o.lit = +el.value; }); el.nextElementSibling.textContent = +el.value ? el.value + '%' : '꺼짐'; changed(false); return; } const l = el && shotLights().find(x => x.id === el.dataset.ldim); if (!l) return; l.dim = +el.value / 100; el.nextElementSibling.textContent = el.value + '%'; changed(false); });
@@ -4981,7 +4981,7 @@ function syncSet() {
   { const t = todOf(set), sn = set.sun; document.querySelectorAll('#todSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tod === t));
     document.querySelectorAll('#wxSeg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.wx === (sn.wx || 'clear')); b.disabled = !sn.on; });
     document.querySelectorAll('#seasonSeg button').forEach(b => b.setAttribute('aria-pressed', SEASONS.find(x => x[2] === +b.dataset.m)[2] === SEASONS.reduce((m, x) => Math.abs(x[2] - sn.month) < Math.abs(m - sn.month) ? x[2] : m, 99)));
-    $('#todSum').textContent = sn.on ? `해 ${hhmm(sn.hour)} · 고도 ${fmt(sunPos(sn.month, sn.hour).el, 0)}°` : { night: '해가 진 밤이에요', studio: '햇빛도 하늘빛도 들어오지 않아요' }[t] || '하늘빛만 들어와요 · 햇빛은 꺼져 있어요'; }
+    $('#todSum').textContent = sn.on ? `해 ${hhmm(sn.hour)} · 고도 ${fmt(sunPos(sn.month, sn.hour).el, 0)}°` : { night: '야간 · 자연광 없음', studio: '스튜디오 · 자연광 없음' }[t] || '하늘빛만 · 햇빛 꺼짐'; }
   const L = lightCtx(s);
   const sn = set.sun, se = sn.on ? sunEnv(sn) : null;
   syncMix(L, sn, se);
@@ -5113,8 +5113,8 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
 /* ---------- moves / fields ---------- */
 // the 15 moves in five groups by what moves: the chips and their wiring stay as they were, only drawn under a heading each
 const MOVE_GRPS = [['고정·회전', ['static', 'pan', 'tilt', 'whip']], ['이동', ['dollyin', 'dollyout', 'track', 'arc']], ['높이', ['crane', 'craned']], ['렌즈', ['zoom', 'zoomout', 'rack']], ['손', ['steadi', 'hand']]];
-const MOVE_DOES = { static: '카메라를 움직이지 않아요', pan: '제자리에서 옆으로 돌아봐요', tilt: '제자리에서 위아래로 돌아봐요', whip: '아주 빠르게 옆으로 돌아봐요', dollyin: '카메라가 인물에게 다가가요', dollyout: '카메라가 뒤로 물러나요', track: '카메라가 옆으로 나란히 움직여요', arc: '카메라가 인물 둘레를 돌아요', crane: '카메라가 위로 올라가요', craned: '카메라가 아래로 내려와요',
-  zoom: '카메라는 그대로, 렌즈로 당겨요', zoomout: '카메라는 그대로, 렌즈로 넓혀요', rack: '초점을 다른 대상으로 옮겨요', steadi: '걷는 인물을 부드럽게 따라가요', hand: '손에 들고 찍어 조금 흔들려요' };
+const MOVE_DOES = { static: '카메라 고정', pan: '제자리 좌우 회전', tilt: '제자리 상하 회전', whip: '빠른 좌우 회전', dollyin: '인물 쪽으로 전진', dollyout: '뒤로 후진', track: '옆으로 평행 이동', arc: '인물 둘레 회전', crane: '위로 상승', craned: '아래로 하강',
+  zoom: '렌즈로 확대', zoomout: '렌즈로 축소', rack: '초점 이동', steadi: '걷는 인물 추적', hand: '손 떨림' };
 $('#moves').dataset.radio = '[data-move]'; $('#moves').setAttribute('aria-label', '무빙');
 $('#moves').innerHTML = MOVE_GRPS.map(([t, ks], i) => `<div class="mvgrp" role="group" aria-labelledby="mvg${i}"><span class="mvhd" id="mvg${i}">${t}</span>${ks.map(k => MOVES.find(m => m.k === k)).map(m => `<button class="chip" data-move="${m.k}"><b>${m.en}</b><small>${m.ko}</small></button>`).join('')}</div>`).join('');
 // picking a move gives the shot that move's default end (people keep their blocking); static / handheld keep only the blocking
@@ -5122,7 +5122,7 @@ $('#moves').addEventListener('click', e => { const b = e.target.closest('button'
   s.move = m; const auto = autoEnd(s, m);
   if (auto) { if (keep) for (const k of Object.keys(keep)) if (!(m === 'steadi' && k === afKey(s))) auto.actors[k] = keep[k]; s.end = auto; }
   else if (s.end) { const e = endFrom(s); s.end = Object.keys(keep).length ? { ...e, actors: { ...e.actors, ...keep } } : null; }
-  changed(true, true); if (auto) toast(`${MOVES.find(x => x.k === m).ko} · ▶를 누르면 움직임이 보여요`); });
+  changed(true, true); if (auto) toast(`${MOVES.find(x => x.k === m).ko}`); });
 $('#aspectSeg').innerHTML = ASPECTS.map(a => `<button data-aspect="${a.k}">${a.k}</button>`).join('');
 $('#aspectSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.aspect = b.dataset.aspect; vsz = null; changed(true, true); });
 /* ---------- casting ---------- */
@@ -5259,7 +5259,7 @@ function addShot() { stopPlay(); kfReset(); const s = JSON.parse(JSON.stringify(
   if (e && endDiffers(s)) { if (e.cam) Object.assign(s.cam, e.cam); if (e.f) s.f = e.f; if (e.afT) s.afT = e.afT;
     for (const k of Object.keys(e.actors || {})) if (s[k]) { const a = e.actors[k]; Object.assign(s[k], { x: a.x, z: a.z, face: a.face }); for (const p of ['y', 'seat']) if (a[p]) s[k][p] = a[p]; else delete s[k][p]; if (a.pose) s[k].pose = a.pose; } }
   Object.assign(s, { id: mkId(), action: '', dialogue: '', note: '', move: 'static', takes: 1, order: nextOrder(), end: null, cross: false });
-  state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); if (state.shots.length === 2) toast(`S${String(state.sel + 1).padStart(2, '0')}을 더했어요. 앞 샷의 카메라와 배치를 이어받아요`); } // said once: after that the new card speaks for itself
+  state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); if (state.shots.length === 2) toast(`S${String(state.sel + 1).padStart(2, '0')}을 더했어요`); } // said once: after that the new card speaks for itself
 $('#dupBtn').onclick = () => { stopPlay(); kfReset(); const s = JSON.parse(JSON.stringify(cur())); s.id = mkId(); s.order = nextOrder(); state.shots.splice(state.sel + 1, 0, s); state.sel++; save(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('복제됨'); };
 $('#delBtn').onclick = () => { stopPlay(); kfReset(); if (state.shots.length === 1) state.shots[0] = newShot({ f: cur().f }); else { state.shots.splice(state.sel, 1); state.sel = Math.min(state.sel, state.shots.length - 1); }
   save(); histCommit(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('샷 삭제됨', { label: '되돌리기', action: undo, ms: 5000 }); };
@@ -5403,14 +5403,14 @@ function shotTable() {
 // no clipboard (iframe, http, old Safari): show the text in settings, focused and selected, so a long-press copy is one step
 function copyFallback(text) {
   xMenu(true);
-  const box = $('#copyFallback'); box.hidden = false; box.innerHTML = '<p class="mini" style="margin:4px 0">길게 눌러 복사하세요.</p><textarea class="copybox" readonly></textarea>';
+  const box = $('#copyFallback'); box.hidden = false; box.innerHTML = '<p class="mini" style="margin:4px 0">길게 눌러 복사</p><textarea class="copybox" readonly></textarea>';
   const ta = box.querySelector('textarea'); ta.value = text;
   requestAnimationFrame(() => { ta.scrollIntoView({ block: 'center' }); ta.focus({ preventScroll: true }); ta.select(); try { ta.setSelectionRange(0, text.length); } catch (e) {} });
   toast('자동 복사가 막혀 있어 설정에 글을 띄웠어요'); }
 function copyShotList() {
   const { meta, head, rows } = shotTable(), text = `${meta.join('\n')}\n${head.join('\t')}\n${rows.map(r => r.join('\t')).join('\n')}` + rentalText();
   const fb = () => copyFallback(text);
-  try { navigator.clipboard.writeText(text).then(() => toast('샷 리스트를 복사했어요. 표 프로그램에 붙여넣으세요'), fb); } catch (e) { fb(); }
+  try { navigator.clipboard.writeText(text).then(() => toast('샷 리스트를 복사했어요'), fb); } catch (e) { fb(); }
 }
 $('#copyBtn').onclick = copyShotList;
 // CSV with a BOM so Excel opens the Korean text as UTF-8
@@ -5600,7 +5600,6 @@ function syncAi() {
   document.querySelectorAll('#aiLang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === aiLang));
   $('#aiShots').innerHTML = state.shots.map((s, i) => `<button data-i="${i}" aria-pressed="${i === aiSel}">S${String(i + 1).padStart(2, '0')}</button>`).join('');
   $('#aiText').value = (aiKind === 'img' ? promptImage : promptVideo)(state.shots[aiSel], aiSel);
-  $('#aiTip').textContent = aiKind === 'img' ? '참고 프레임과 함께 쓰세요' : '참고 프레임을 시작 이미지로';
 }
 // the planned frame as a PNG: the composition reference to attach next to the prompt
 async function aiFrame() { await draftReady();
@@ -6056,20 +6055,20 @@ function palTools() {
   return [
     { id: 'select', group: 'move', name: '선택', key: 'Esc', icon: ic('<path d="M5 3l13 8-6 1.5L9.5 19z"/>'), active: () => !placing && !build.on && !(tape && tape.on),
       run: () => { if (placing) cancelPlace(); if (build.on) buildToggle(false); if (tape && tape.on) $('#tapeBtn').click(); selObj = null; camSel = false; syncSet(); syncBars(); renderWorld(); } },
-    { id: 'camMove', group: 'move', name: '카메라 끌기 / 축', short: '끌기 / 축', key: 'J', icon: svgOf('#moveModeBtn'), run: press('#moveModeBtn'), on: () => mode !== 'mon', why: '모니터 화면에서는 쓸 수 없어요', active: () => camMove === 'free' },
-    { id: 'objMove', group: 'move', name: '물체 옮기기', short: '옮기기', icon: svgOf('#oMove'), run: press('#oMove'), on: objSel, why: '물체를 먼저 고르세요' },
+    { id: 'camMove', group: 'move', name: '카메라 이동 방식', short: '이동 방식', key: 'J', icon: svgOf('#moveModeBtn'), run: press('#moveModeBtn'), on: () => mode !== 'mon', why: '모니터 화면에서는 쓸 수 없어요', active: () => camMove === 'free' },
+    { id: 'objMove', group: 'move', name: '오브젝트 이동', short: '이동', icon: svgOf('#oMove'), run: press('#oMove'), on: objSel, why: '물체를 먼저 고르세요' },
     { id: 'rotL', group: 'rotate', name: '왼쪽으로 90°', short: '왼쪽 90°', icon: svgOf('#oRotL'), run: press('#oRotL'), on: objSel, why: '물체를 먼저 고르세요' },
     { id: 'rotR', group: 'rotate', name: '오른쪽으로 90°', short: '오른쪽 90°', icon: svgOf('#oRotR'), run: press('#oRotR'), on: objSel, why: '물체를 먼저 고르세요' },
-    { id: 'level', group: 'rotate', name: '수평 맞추기', short: '수평', key: 'O', icon: svgOf('#levelBtn'), run: press('#levelBtn') },
-    { id: 'aimA', group: 'camera', name: 'A 바라보기', short: 'A 보기', key: 'U', icon: svgOf('#aimA'), run: press('#aimA') },
-    { id: 'aimB', group: 'camera', name: 'B 바라보기', short: 'B 보기', icon: svgOf('#aimB'), run: press('#aimB'), on: () => !!(cur().B && cur().B.on), why: '인물 B가 이 샷에 나올 때 쓸 수 있어요' },
-    { id: 'fit', group: 'camera', name: '맞춤', key: '0', icon: svgOf('#fitBtn'), run: press('#fitBtn'), on: () => mode !== 'mon', why: '모니터 화면에서는 쓸 수 없어요' },
-    { id: 'wider', pro: true, group: 'camera', name: '렌즈 더 넓게', short: '렌즈 넓게', key: 'Z', icon: ic('<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>'), run: () => lensStep(-1) },
-    { id: 'narrower', pro: true, group: 'camera', name: '렌즈 더 좁게', short: '렌즈 좁게', key: 'X', icon: ic('<path d="M4 12h16M8 8l4 4-4 4M16 8l-4 4 4 4"/>'), run: () => lensStep(1) },
+    { id: 'level', group: 'rotate', name: '롤 수평', short: '수평', key: 'O', icon: svgOf('#levelBtn'), run: press('#levelBtn') },
+    { id: 'aimA', group: 'camera', name: '인물 A 조준', short: 'A 보기', key: 'U', icon: svgOf('#aimA'), run: press('#aimA') },
+    { id: 'aimB', group: 'camera', name: '인물 B 조준', short: 'B 보기', icon: svgOf('#aimB'), run: press('#aimB'), on: () => !!(cur().B && cur().B.on), why: '인물 B가 이 샷에 나올 때 쓸 수 있어요' },
+    { id: 'fit', group: 'camera', name: '화면 맞춤', short: '맞춤', key: '0', icon: svgOf('#fitBtn'), run: press('#fitBtn'), on: () => mode !== 'mon', why: '모니터 화면에서는 쓸 수 없어요' },
+    { id: 'wider', pro: true, group: 'camera', name: '렌즈 와이드', short: '와이드', key: 'Z', icon: ic('<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>'), run: () => lensStep(-1) },
+    { id: 'narrower', pro: true, group: 'camera', name: '렌즈 텔레', short: '텔레', key: 'X', icon: ic('<path d="M4 12h16M8 8l4 4-4 4M16 8l-4 4 4 4"/>'), run: () => lensStep(1) },
     { id: 'cast', group: 'add', name: '인물', key: 'Y', icon: ic('<circle cx="12" cy="7" r="3"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/>'), run: panel('person', 'cast') },
     { id: 'lightAdd', group: 'add', name: '조명 추가', key: 'L', icon: svgOf('#rail [data-pane="light"]'), run: panel('light', 'add') },
     { id: 'propAdd', group: 'add', name: '소품 추가', icon: svgOf('#rail [data-pane="set"]'), run: panel('set', 'add') },
-    { id: 'together', group: 'object', name: '함께 고르기', short: '함께', key: 'Shift+클릭', icon: svgOf('#oMore'), run: press('#oMore'), on: () => objSel() && !$('#oMore').hidden, why: '소품을 먼저 고르세요', active: () => many.on },
+    { id: 'together', group: 'object', name: '다중 선택', short: '다중', key: 'Shift+클릭', icon: svgOf('#oMore'), run: press('#oMore'), on: () => objSel() && !$('#oMore').hidden, why: '소품을 먼저 고르세요', active: () => many.on },
     { id: 'dup', group: 'object', name: '복제', icon: svgOf('#oDup'), run: press('#oDup'), on: () => objSel() && !$('#oDup').hidden, why: '물체를 먼저 고르세요' },
     { id: 'del', group: 'object', name: '삭제', key: 'Delete', icon: svgOf('#oDel'), run: press('#oDel'), on: () => objSel() && !$('#oDel').hidden, why: '물체를 먼저 고르세요' },
     { id: 'edit', group: 'object', name: '편집', icon: svgOf('#oEdit'), run: press('#oEdit'), on: () => objSel() && !$('#oEdit').hidden, why: '물체를 먼저 고르세요' },
@@ -6133,9 +6132,9 @@ function cmdItems(wide) { const out = [], add = it => { try { if (!it.on || it.o
   for (const [k, d] of Object.entries(DESKS)) add({ id: 'desk:' + k, group: 'view', name: `작업 화면 › ${d.name}`, words: `작업 화면 깔끔 ${d.title || ''} 레이아웃`, on: () => vpRoom() && (PLAN.on ? 'set' : DESK.at) !== k, run: () => setDesk(k) });
   add({ id: 'view:vp1', group: 'view', name: '한 화면', words: '1 화면 배치 레이아웃 뷰포트', on: () => vpRoom() && vpLay !== '1', run: () => setVp('1') });
   add({ id: 'view:vp3', group: 'view', name: '세 화면', words: '3 화면 배치 레이아웃 뷰포트 탑 카메라', on: () => vpRoom() && vpLay !== '3', run: () => setVp('3') });
-  add({ id: 'view:3d', group: 'view', name: '3D 보기', key: '1', words: '시점 세트', on: () => edit && mode !== '3d', run: toEdit(() => deskSee('3d')) });
-  add({ id: 'view:mon', group: 'view', name: '카메라 보기 (모니터)', key: '2', words: '시점 모니터 화면', on: () => edit && (multi() ? vpCamPane() < 0 : mode !== 'mon'), run: toEdit(() => setMode('mon')) });
-  add({ id: 'view:top', group: 'view', name: '탑 보기', key: '3', words: '시점 위 평면 배치도', on: () => edit && mode !== 'top', run: toEdit(() => deskSee('top')) });
+  add({ id: 'view:3d', group: 'view', name: '3D 뷰', key: '1', words: '시점 세트', on: () => edit && mode !== '3d', run: toEdit(() => deskSee('3d')) });
+  add({ id: 'view:mon', group: 'view', name: '모니터 뷰', key: '2', words: '시점 모니터 화면', on: () => edit && (multi() ? vpCamPane() < 0 : mode !== 'mon'), run: toEdit(() => setMode('mon')) });
+  add({ id: 'view:top', group: 'view', name: '탑 뷰', key: '3', words: '시점 위 평면 배치도', on: () => edit && mode !== 'top', run: toEdit(() => deskSee('top')) });
   add({ id: 'view:max', group: 'view', name: VP.max === null ? '지금 칸 크게' : '칸 크게 보기 끝내기', words: '최대화 칸 크게', on: () => multi(), run: () => vpMax(VP.max === null ? VP.hot : VP.max) });
   add({ id: 'view:edit', group: 'view', name: '편집 화면', words: '3D 편집', on: () => view !== 'edit', run: click('#editBtn') });
   add({ id: 'view:board', group: 'view', name: '스토리보드', words: '보드 콘티 메모 액션 대사', on: () => view !== 'board', run: click('#boardBtn') });
@@ -6323,7 +6322,7 @@ function lessons() { const pro = isPro(), three = multi(), pad = !matchMedia('(h
   return [
     { id: 'p1', t: '카메라 움직이기', steps: [S.mon, S.near, S.lift, S.look,
       { t: '3D에서 끌기', p: '3D에서 카메라를 끌어 옮겨요. 높이는 그대로예요.', at: 'cam', go: () => { tut3d(); if (camMove !== 'free') setCamMove('free'); camSel = true; renderWorld(); }, test: q => camFar(q) > 0.2 },
-      { t: '인물 겨누기', p: `「A 보기」를 눌러요. 카메라가 인물 쪽으로 돌아요.${pad ? '' : ' (U)'}`, el: () => tutSeen('#palette [data-tool="aimA"]') || tutSeen('#aimA') || tutLead('cam', isPro() ? 'dist' : 'shoot', '.sppair.aim [data-aim="#aimA"]')(), go: tut3d, test: () => tutHits.has('aimA') },
+      { t: '인물 겨누기', p: `「A 보기」를 눌러요. 카메라가 인물 쪽으로 돌아요.${pad ? '' : ' (U)'}`, el: () => tutSeen('#palette [data-tool="aimA"]') || tutSeen('#aimA') || tutLead('cam', isPro() ? 'dist' : 'shoot', '.sppair.aim [data-press="#aimA"]')(), go: tut3d, test: () => tutHits.has('aimA') },
       ...(vcamOK() ? [{ t: '가상캠', p: () => vcam.on ? '폰을 들고 좌우로 돌려 봐요.' : '「가상캠」을 켜요. 폰이 카메라가 돼요.', el: '#gVcam', go: tutMon, vcam: true, test: q => vcam.on && Math.abs(cur().cam.pan - q.cam.pan) > 3 }] : [])] },
     { id: 'p2', t: '렌즈와 노출', steps: [
       { t: '광각 렌즈', p: '초점거리를 24mm 근처로 내려요.', el: lens, go: tutMon, test: () => lensEq() <= 28 },
@@ -6433,7 +6432,7 @@ $('#seqBtn').onclick = () => playSeq(); $('#animStop').onclick = () => stopSeq()
 function setUiMode(m, quiet) { uiMode = m; try { localStorage.setItem('framecontis.uimode', m); } catch (e) {} document.documentElement.classList.toggle('simple', m === 'simple');
   if (m === 'simple') { if (showFC) $('#gFC').click(); if (pane === 'cam' && paneTabSel.cam === 'rig') paneTab('cam'); }
   inspQuiet = true; document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane)); inspQuiet = false; if (inspX && pane) inspRender(); if (palReady) buildPalette(); syncUiMode(); vsz = null; renderAll(); if (typeof mcSync === 'function') mcSync(); syncLite(); updateBoardIfOpen();
-  if (!quiet) toast(m === 'simple' ? '간편 모드: 앵글 · 위치 · 세트에 집중해요' : '프로 모드: 렌즈 키트 · 노출 · 조명 장비까지 모두 보여요'); }
+  if (!quiet) toast(m === 'simple' ? '간편 모드' : '프로 모드'); }
 $('#uiModeBtn').onclick = () => { xMenu(false); setUiMode(isPro() ? 'simple' : 'pro'); };
 syncUiMode();
 $('#tourBtn').onclick = () => { xMenu(false); questCard(true); };
@@ -6827,7 +6826,7 @@ const projRow = p => `<div class="hm-prow" data-id="${p.id}"><button class="hm-p
     ${mcRowMenu === p.id ? `<div class="hm-rmenu" role="menu"><button role="menuitem" class="warn" data-pdel="${p.id}">${mcRowDel ? '정말 삭제할까요?' : '삭제'}</button></div>` : ''}</div>`;
 function mcRecent() { const list = projects(), rest = list.slice(1, phone.matches ? 4 : 5);
   $('#mcRecentS').hidden = !rest.length; $('#mcRecent').innerHTML = rest.map(projRow).join('');
-  $('#mcList').innerHTML = list.length ? list.map(projRow).join('') : '<p class="mc-note">아직 저장한 프로젝트가 없어요.</p>'; }
+  $('#mcList').innerHTML = list.length ? list.map(projRow).join('') : '<p class="mc-note">저장한 프로젝트 없음</p>'; }
 for (const box of [$('#mcRecent'), $('#mcList')]) {
   box.addEventListener('keydown', e => { if (e.key !== 'Escape' || !mcRowMenu) return; e.stopPropagation(); const id = mcRowMenu; mcRowMenu = null; mcRecent(); const b = box.querySelector(`[data-pmenu="${id}"]`); if (b) b.focus(); });
   box.addEventListener('click', e => { const o = e.target.closest('[data-open]'), m = e.target.closest('[data-pmenu]'), d = e.target.closest('[data-pdel]');
@@ -7278,7 +7277,7 @@ function engFocusOut() { const S = engSensor(eng.camA), f = +eng.f, N = +eng.N, 
     ${er('초점 앞 / 뒤', `${engNum((s - near) * 100, 1)} cm / ${isFinite(far) ? engNum((far - s) * 100, 1) + ' cm' : '∞'}`)}${er('과초점 거리', engM(H), `여기에 맞추면 ${engNum(H / 2)} m부터 ∞까지`)}
     ${er('착란원', `${engNum(c * 1000, 1)} µm`, eng.coc === 'c' ? '직접 입력' : `대각선 ${engNum(ENG.diagMm(S.w, S.h), 1)}mm ÷ ${eng.coc === 'd1730' ? 1730 : 1500}`)}
     ${er('배율', `1 : ${engNum(-1 / FOPT.magnification(f, s * 1000), 1)}`)}</div>
-    <div class="ebox"><h4>회절 참고</h4>${er(`에어리 디스크 (${eng.lam}nm, f/${+Nf.toFixed(1)})`, `${engNum(airy, 2)} µm`, '')}${isFinite(p) ? er('픽셀 피치', `${engNum(p)} µm`, `에어리 디스크 = 픽셀 ${engNum(airy / p, 1)}개`) + er('회절이 보이기 시작 (경험칙: 픽셀 2개)', `f/${engNum(ENG.diffN(p, 2, +eng.lam), 1)} 부근`) : er('픽셀 피치', '—', '이 카메라는 해상도가 미입력이라 계산하지 않아요')}
+    <div class="ebox"><h4>회절 참고</h4>${er(`에어리 디스크 (${eng.lam}nm, f/${+Nf.toFixed(1)})`, `${engNum(airy, 2)} µm`, '')}${isFinite(p) ? er('픽셀 피치', `${engNum(p)} µm`, `에어리 디스크 = 픽셀 ${engNum(airy / p, 1)}개`) + er('회절이 보이기 시작 (경험칙: 픽셀 2개)', `f/${engNum(ENG.diffN(p, 2, +eng.lam), 1)} 부근`) : er('픽셀 피치', '—', '해상도 자료 없음')}
     </div>
     
     <div class="eacts">${engAct('applyFocus', `이 샷에 적용 (${roundF(kitF(f))}mm · ${stopTxt(Math.max(N, maxT(k, kitF(f))), k)} · MF ${engNum(s)} m)`, true)}${engAct('fromShot', '현재 샷 값 다시 불러오기')}</div>`; }
@@ -7500,10 +7499,10 @@ $('#drawer').addEventListener('click', e => { if (e.target.closest('[data-smore]
 $('#drawer').addEventListener('click', e => { if (e.target.closest('[data-sphoto]')) $('#photoIn').click(); else if (e.target.closest('[data-sref]')) refShow($('#refOverlay').hidden); });
 // the camera sheet's tool row presses the camera tools themselves (phone)
 // 바라보기 in the camera sheet of a phone, and what belongs to the view itself in its corner. They press the same buttons as the bar of a chosen camera
-$('#drawer').addEventListener('click', e => { const b = e.target.closest('[data-aim]'); if (!b) return; $(b.dataset.aim).click(); syncViewBtns(); });
+$('#drawer').addEventListener('click', e => { const b = e.target.closest('[data-press]'); if (!b) return; $(b.dataset.press).click(); syncViewBtns(); });
 $('#vFit').onclick = () => $('#fitBtn').click(); $('#vTape').onclick = () => { if (tape.on) $('#tapeBtn').click(); syncViewBtns(); };
 $('#bTape').onclick = () => { openPane(null); if (mode !== 'top') setMode('top'); if (!tape.on) $('#tapeBtn').click(); syncViewBtns(); };
-function syncViewBtns() { document.querySelectorAll('[data-aim]').forEach(b => { const t = $(b.dataset.aim), pr = t.getAttribute('aria-pressed'); b.disabled = t.disabled; if (pr) b.setAttribute('aria-pressed', pr); });
+function syncViewBtns() { document.querySelectorAll('[data-press]').forEach(b => { const t = $(b.dataset.press), pr = t.getAttribute('aria-pressed'); b.disabled = t.disabled; if (pr) b.setAttribute('aria-pressed', pr); });
   $('#viewBtns').hidden = !small() || mode === 'mon' || !['#placeBar', '#objBar', '#camBar', '#craneBar'].every(q => $(q).hidden); $('#vTape').hidden = !tape.on; }
 /* ---------- 현장 카메라 (phones, pro): the phone's camera seen through the chosen camera + lens frame, with the real sun ----------
    The frame is the chosen camera's image area at the project's aspect; the phone picture is scaled so both share one angle scale
@@ -7719,7 +7718,7 @@ function parseCube(txt) { let n = 0; const v = [];
 async function scLooks() { try { sc.looks = (await lookTx('readonly', s => s.getAll())) || []; } catch (e) { sc.looks = []; }
   if (sc.opt.look && !sc.looks.some(l => l.id === sc.opt.look)) sc.opt.look = null; scLookList(); glLut(sc.looks.find(l => l.id === sc.opt.look) || null); scMenuDots(); }
 function scLookList() { const cur = sc.opt.look, item = (id, name) => `<div class="sc-look"><button type="button" role="radio" data-look="${esc(id)}" aria-checked="${cur === id || (!cur && !id)}">${esc(name)}</button>${id ? `<button type="button" class="sc-del" data-lookdel="${esc(id)}" aria-label="${esc(name)} 지우기">✕</button>` : ''}</div>`;
-  $('#scLooks').innerHTML = item('', '없음') + sc.looks.map(l => item(l.id, l.name)).join('') + (sc.looks.length ? '' : '<p class="sc-note">아직 가져온 룩이 없어요.</p>');
+  $('#scLooks').innerHTML = item('', '없음') + sc.looks.map(l => item(l.id, l.name)).join('') + (sc.looks.length ? '' : '<p class="sc-note">가져온 룩 없음</p>');
   $('#scLookMix').disabled = !cur; $('#scLookMix').value = Math.round(sc.opt.mix * 100); $('#scLookMixOut').textContent = Math.round(sc.opt.mix * 100) + '%'; }
 $('#scLooks').addEventListener('click', async e => { const d = e.target.closest('[data-lookdel]'), b = e.target.closest('[data-look]');
   if (d) { await lookTx('readwrite', s => s.delete(d.dataset.lookdel)).catch(() => {}); if (sc.opt.look === d.dataset.lookdel) sc.opt.look = null; scKeep(); return scLooks(); }
@@ -7856,7 +7855,7 @@ function galAdd(cv) { const meta = scMeta(), t = Date.now(), k = Math.min(1, 320
 async function galLoad() { try { gal.list = ((await galTx('readonly', s => s.getAll())) || []).sort((a, b) => b.t - a.t); } catch (e) { gal.list = []; } galThumb(); }
 function galThumb() { const im = $('#scGalTh'), r = gal.list[0]; im.hidden = !r; if (r) im.src = r.thumb; }
 function galGrid() { $('#scGalN').textContent = gal.list.length ? `${gal.list.length}장` : '';
-  $('#scGalGrid').innerHTML = gal.list.length ? gal.list.map(r => `<button type="button" data-gid="${r.id}" aria-label="${new Date(r.t).toLocaleString('ko-KR')} 사진"><img src="${r.thumb}" alt=""></button>`).join('') : '<p>찍은 사진이 여기에 모여요</p>'; }
+  $('#scGalGrid').innerHTML = gal.list.length ? gal.list.map(r => `<button type="button" data-gid="${r.id}" aria-label="${new Date(r.t).toLocaleString('ko-KR')} 사진"><img src="${r.thumb}" alt=""></button>`).join('') : '<p>찍은 사진 없음</p>'; }
 function galOpen(on) { const p = $('#scGal'); p.hidden = !on; $('#scGalBtn').setAttribute('aria-expanded', on); if (on) { galShow(null); galGrid(); $('#scGalBack').focus(); } else $('#scGalBtn').focus(); }
 async function galShow(r) { gal.cur = r; $('#scGalOne').hidden = !r; $('#scGalGrid').hidden = !!r; $('#scGalT').textContent = r ? new Date(r.t).toLocaleString('ko-KR') : '갤러리';
   const im = $('#scGalImg'); if (im.src.startsWith('blob:')) URL.revokeObjectURL(im.src); im.removeAttribute('src');
@@ -8093,7 +8092,7 @@ function scriptShots(beats, replace) { if (play) stopPlay(); kfReset();
   if (replace) state.shots = state.shots.slice(at); state.sel = replace ? 0 : at;
   changed(true, true); return { n, people: used.length }; }
 function scriptInfo() { const b = parseScript($('#scriptText').value), n = b.filter(x => x.kind !== 'scene').length, sc = b.filter(x => x.kind === 'scene').length, who = [...new Set(b.filter(x => x.who).map(x => x.who))];
-  $('#scriptInfo').textContent = n ? `${Math.min(n, SCRIPT_MAX)}컷${sc ? ` · 씬 ${sc}개` : ''}${who.length ? ` · 인물 ${who.join(', ')}` : ''}${n > SCRIPT_MAX ? ` · 앞 ${SCRIPT_MAX}컷까지 만들어요` : ''}` : '대본을 붙여 넣으세요';
+  $('#scriptInfo').textContent = n ? `${Math.min(n, SCRIPT_MAX)}컷${sc ? ` · 씬 ${sc}개` : ''}${who.length ? ` · 인물 ${who.join(', ')}` : ''}${n > SCRIPT_MAX ? ` · 앞 ${SCRIPT_MAX}컷까지 만들어요` : ''}` : '';
   $('#scriptGo').disabled = !n; }
 $('#scriptBtn').onclick = () => { xMenu(false); $('#scriptModal').hidden = false; scriptInfo(); $('#scriptText').focus(); };
 $('#scriptClose').onclick = () => { $('#scriptModal').hidden = true; };
@@ -8112,7 +8111,6 @@ function syncLite() { const on = liteOn(); document.documentElement.classList.to
 $('#appBoard').onclick = () => { appMenu(false); setView('board'); };
 $('#appFull').onclick = () => { appMenu(false); if (view !== 'edit') setView('edit'); setFull(true); };
 // the folded switch opens a short list with names (the icons alone mean little to someone new); each item presses the real one
-const MODE_HINT = { '3d': '세트를 둘러봐요', mon: '카메라에 찍히는 화면', top: '위에서 본 배치도' };
 phone.addEventListener('change', syncLite);
 syncLite();
 

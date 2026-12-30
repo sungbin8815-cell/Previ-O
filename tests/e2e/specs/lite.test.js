@@ -132,14 +132,14 @@ test('휴대폰 간편 모드: 큰 버튼, 렌즈 먼저, 메뉴 하나(☰)와 
   const items = q => p.evaluate(q => [...document.querySelectorAll(q + ' button')].filter(x => x.getBoundingClientRect().width).map(x => x.textContent.trim()), q);
   assert.deepEqual(await items('#appMenu'), ['홈으로', '스토리보드', '기능 검색', '튜토리얼', '프로 모드로 바꾸기', '더 보기'], 'six lines, the rest behind 더 보기; no 프로 tools');
   await p.getByRole('menuitem', { name: '더 보기' }).click(); await p.waitForTimeout(200);
-  assert.deepEqual((await items('#appMenu')).slice(6), ['전체 화면', '파일 가져오기', '조작키 보기', '최신 버전 확인', '앱 정보', '처음부터 새로 시작']);
+  assert.deepEqual((await items('#appMenu')).slice(6), ['전체 화면', '파일 가져오기', '단축키', '최신 버전 확인', '앱 정보', '처음부터 새로 시작']);
   await p.locator('#resetBtn').click(); await p.waitForTimeout(100);
   assert.deepEqual(await p.evaluate(() => [$('#resetBtn').textContent, !$('#appMenu').hidden]), ['모두 지울까요? 한 번 더', true], 'wiping asks twice, in the menu');
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   await p.evaluate(() => openPane('cam')); await p.waitForFunction(() => document.querySelector('.pane[data-pane=cam] .ax-ring')); await p.waitForTimeout(400);
-  const dial = await p.evaluate(() => { const r = $('.pane[data-pane=cam] .ax-ring').getBoundingClientRect(); return { h: r.height, clear: r.top > 0 && r.bottom <= $('#rail').getBoundingClientRect().top, first: r.top < $('.pane[data-pane=cam] .shotpick').getBoundingClientRect().top, one: !document.querySelector('#fPresets') || !$('#fPresets').offsetParent }; });
+  const dial = await p.evaluate(() => { const r = $('.pane[data-pane=cam] .ax-ring').getBoundingClientRect(); return { h: r.height, clear: r.top > 0 && r.bottom <= $('#rail').getBoundingClientRect().top, first: r.top < [...document.querySelectorAll('.pane[data-pane=cam] .shotpick')].find(e => e.offsetParent).getBoundingClientRect().top, one: !document.querySelector('#fPresets') || !$('#fPresets').offsetParent }; });
   assert.ok(dial.h >= 44 && dial.clear && dial.first && dial.one, 'one lens dial, first in the sheet, clear of the tabs: ' + JSON.stringify(dial));
-  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.pane[data-pane=cam] .aim .ax-host button')].filter(x => x.getBoundingClientRect().width).map(x => x.textContent.trim())), ['A 보기', 'B 보기', '수평', '끌어서'], 'only what turns or moves the camera');
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.pane[data-pane=cam] .aim [data-press]')].filter(x => x.previousElementSibling.querySelector('button').getBoundingClientRect().width).map(x => x.textContent.trim())), ['A 보기', 'B 보기', '수평', '끌어서'], 'only what turns or moves the camera');
   await p.evaluate(() => $('#drawerClose').click()); await p.evaluate(() => $('#modeSeg [data-mode=mon]').click()); await p.waitForTimeout(700);
   assert.deepEqual(await p.evaluate(() => [$('#monInfo'), $('#hudB')].map(e => !!e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden')), [false, false], 'no technical line over the picture');
   assert.match(await p.evaluate(() => $('#hudTop').innerText.replace(/\s+/g, ' ')), /^풀 샷 35mm 표준 아이 레벨 높이 ?1\.55m 3초$/); assert.deepEqual(await p.evaluate(() => $('#movePad').innerText.split(/\s+/).filter(Boolean)), ['이동', '높이'], 'a round pad and a height lever, named');

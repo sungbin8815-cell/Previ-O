@@ -11,7 +11,7 @@ const WINDOWS = [
   ['촬영 계산기', () => engOpen(), '#engModal', '닫기'],
   ['앱 정보', () => $('#infoBtn').click(), '#infoModal', '닫기'],
   ['튜토리얼', () => $('#tourBtn').click(), '#questCard', '닫기'],
-  ['조작 가이드', () => keyHelp(true), '#keyHelp', '닫기'],
+  ['단축키', () => keyHelp(true), '#keyHelp', '닫기'],
   ['도구 검색', () => cmdOpen(), '#cmdk', '닫기'],
   ['사진 표시, 세로 사진', () => { const c = document.createElement('canvas'); c.width = 960; c.height = 1280; markOpen(c); }, '#photoMark', '취소'],
   ['사진 표시, 가로 사진', () => { const c = document.createElement('canvas'); c.width = 1280; c.height = 720; markOpen(c); }, '#photoMark', '취소'],
