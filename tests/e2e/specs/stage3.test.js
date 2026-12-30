@@ -85,14 +85,6 @@ test('furniture: 소파 and sofa find the sofas; clearing the box brings the gro
   assert.deepEqual(errs, []);
 });
 
-test('camera moves: the same 15, under five named groups, in the bar over the picture', { timeout: 180_000 }, async () => {
-  const { p, errs } = await start(DESK, true);
-  await p.evaluate(() => moveMode(true)); await p.waitForTimeout(400);
-  const g = await p.evaluate(() => [...document.querySelectorAll('#mvKind optgroup')].map(e => [e.label, e.children.length]));
-  assert.deepEqual(g.map(x => x[0]), ['고정·회전', '이동', '높이', '렌즈', '손']); assert.equal(g.reduce((a, x) => a + x[1], 0), 15);
-  assert.deepEqual(errs, []);
-});
-
 test('phone: the search box is 16 px, opening a list lifts the sheet and closing it lets it down', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(PHONE, true);
   await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.waitForTimeout(400);

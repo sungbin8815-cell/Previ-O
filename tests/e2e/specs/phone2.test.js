@@ -125,7 +125,7 @@ test('a small tablet held sideways has the computer\'s layout under a finger: 44
     await p.evaluate(() => { startSt.off = true; startRender(); setMode('3d'); startPlace('chair'); confirmPlace(); chooseAll([state.set.props[0].id], false); syncSet(); syncBars(); renderAll(); }); await p.waitForTimeout(1200);
     for (const q of await inBar(p, '#objBar')) assert.ok(q.in && !q.cut && q.hit && (!q.key || q.h >= 44), `${say} ${JSON.stringify(q)}`);
     await p.evaluate(() => { selObj = null; syncBars(); openPane('set'); paneTab('set', 'room'); }); await p.waitForTimeout(1200);
-    const low = await p.evaluate(() => ['.ptool', '#drawer .psh', '.shots .stog', '#tlDurM', '#tlMove', '.shots .ax-host[data-for="scriptBtn"] button', '#rail .ax-rail button', '#drawer .ax-chips button'].flatMap(q => [...document.querySelectorAll(q)].filter(e => e.offsetParent).map(e => [q, e.textContent.trim().slice(0, 12), Math.round(e.getBoundingClientRect().height)])).filter(q => q[2] < (q[0].includes('rail') ? 40 : 44))); assert.deepEqual(low, [], say);
+    const low = await p.evaluate(() => ['.ptool', '#drawer .psh', '.shots .stog', '#tlDurM', '.shots .ax-host[data-for="scriptBtn"] button', '#rail .ax-rail button', '#drawer .ax-chips button'].flatMap(q => [...document.querySelectorAll(q)].filter(e => e.offsetParent).map(e => [q, e.textContent.trim().slice(0, 12), Math.round(e.getBoundingClientRect().height)])).filter(q => q[2] < (q[0].includes('rail') ? 40 : 44))); assert.deepEqual(low, [], say);
     assert.deepEqual(errs, []); await b.close(); }
 });
 

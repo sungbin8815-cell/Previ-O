@@ -1237,7 +1237,7 @@ function rigEval(r, s, stand) {
 }
 // How the camera travels in a shot: metres along the floor and up or down between its two ends, whichever of them is being edited and however far it has played
 function rigPath(s) { const b = s.whole || s, e = b.end; if (!e) return { b, v: null, track: 0, rise: 0 };
-  return { b, v: shotAt(b, 1), track: Math.hypot(e.cam.x - b.cam.x, e.cam.z - b.cam.z), rise: Math.abs(e.cam.y - b.cam.y) }; }
+  return { b, v: shotAt(b, 1), track: wayOf(b), rise: Math.abs(e.cam.y - b.cam.y) }; }
 const rigStand = (r, q) => q.v && isCrane(r) && !craneLive(q.b, r) && (q.track > 0.05 || q.rise > 0.05) ? (rigEval(r, shotAt(q.b, 0.5)).geo || {}).base : null; // a crane stands in one place through the move: where it reaches the middle of the path
 // what the support cannot do of the move
 function rigStuck(r, q) { const out = []; if (!q.v || (q.track <= 0.05 && q.rise <= 0.05)) return out;
@@ -1247,9 +1247,9 @@ function rigStuck(r, q) { const out = []; if (!q.v || (q.track <= 0.05 && q.rise
   return out; }
 // the support of a shot. Left to 자동, the move decides first (a camera that only turns stands on a head, one that travels rolls, one that climbs hangs from an arm), then the first that reaches both
 // ends of the move and fits where it has to stand; when none fits (a camera set into a wall, say), the one a crew would bring for that height, with what is in its way
-function autoRig(q) { if (play && play.orig === q.b && play.rig) return play.rig; const s = q.b, ids = (s.move === 'hand' ? ['hand'] : s.move === 'steadi' ? ['steadi', 'hand'] : q.rise > 0.4 ? RISE_RIGS : q.track > 0.05 || q.rise > 0.05 ? ROLL_RIGS : AUTO_RIGS).map(RIG);
+function autoRig(q) { if (play && play.orig === q.b && play.rig) return play.rig; const s = q.b, ids = (q.rise > 0.4 ? RISE_RIGS : q.track > 0.05 || q.rise > 0.05 ? ROLL_RIGS : AUTO_RIGS).map(RIG);
   const fits = r => { if (rigStuck(r, q).length) return false; const at = rigStand(r, q); return rigEval(r, s, at).ok && (!q.v || rigEval(r, q.v, at).ok); }, tall = r => { const g = rigRange(r); return [s, q.v || s].every(v => v.cam.y >= g.min - 0.005 && v.cam.y <= g.max + 0.005); };
-  const r = ids.find(fits) || ids.find(tall) || (ids.length < 3 ? ids[0] : RIG('tc50')); if (play && play.orig === q.b) play.rig = r; return r; }
+  const r = ids.find(fits) || ids.find(tall) || RIG('tc50'); if (play && play.orig === q.b) play.rig = r; return r; }
 function shotRig(s) { const q = rigPath(s), r = !s.rig || s.rig === 'auto' ? autoRig(q) : RIG(s.rig), at = rigStand(r, q), ev = rigEval(r, s, at), add = w => { if (!ev.why.includes(w)) ev.why.push(w); };
   rigStuck(r, q).forEach(add); if (q.v && s === q.b) rigEval(r, q.v, at).why.forEach(w => { if (!ev.why.includes(w)) add((kf === 'end' && s === kfShot() ? '시작에서 ' : '끝에서 ') + w); }); ev.ok = !ev.why.length; ev.q = q; return ev; }
 // the same words for it on every paper: a dolly that travels needs its track
@@ -1486,7 +1486,8 @@ function aimLight(l, s, k) { const sb = subjOf(s, k || afKey(s)); if (!sb) retur
 // While the end is being edited its values sit in the shot's own fields (so every editor, handle and renderer works as is) and the
 // start waits in s.end; canon(fn) puts the stored layout back for saving, undo and exports. A preview swaps in an in-between copy.
 let kf = 'start', kfId = null, play = null;
-function kfSwap(s) { const e = s.end; if (!e) return;
+const kfTurned = new WeakSet(); // the shot whose start and end sit swapped at this moment: read from it, a way round runs backwards
+function kfSwap(s) { const e = s.end; if (!e) return; kfTurned.has(s) ? kfTurned.delete(s) : kfTurned.add(s);
   [s.cam, e.cam] = [e.cam, s.cam]; [s.f, e.f] = [e.f, s.f]; [s.afT, e.afT] = [e.afT, s.afT];
   // the end also holds each person's pose (walk in, then sit); an end saved before that starts with the start's pose
   for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (!s[k]) continue; if (a.pose === undefined) a.pose = s[k].pose || 'stand'; for (const p of ['x', 'z', 'face', 'pose']) [s[k][p], a[p]] = [a[p], s[k][p]];
@@ -1514,10 +1515,8 @@ function autoEnd(s, move) {
   if (move === 'zoom') e.f = roundF(kitF(s.f * 2)); if (move === 'zoomout') e.f = roundF(kitF(s.f * 0.5));
   if (move === 'rack') { const other = subjKeys(s).find(x => x !== k); if (s.afT === 'auto') s.afT = k; e.afT = other || k; }
   if (move === 'pan') c.pan += 30; if (move === 'tilt') c.tilt = clamp(c.tilt + 15, -90, 90); if (move === 'whip') c.pan += 90;
-  if (move === 'steadi') { const f = sb.face * DEG, dx = Math.sin(f) * 2, dz = Math.cos(f) * 2; c.x += dx; c.z += dz; e.actors[k] = { ...e.actors[k], x: sb.x + dx, z: sb.z + dz }; }
   for (const p of ['x', 'y', 'z', 'pan', 'tilt']) c[p] = +c[p].toFixed(3); c.pan = wrap180(c.pan);
   for (const a of Object.values(e.actors)) { a.x = +a.x.toFixed(3); a.z = +a.z.toFixed(3); }
-  if (move === 'steadi') stepTo(e.actors[k]);
   return e;
 }
 // A move goes along with its start. What of the end was never set by hand is the start's own value ('same') or what the move makes of it ('auto'); when the start is changed afterwards it is set anew, so that a dolly stays
@@ -1539,14 +1538,20 @@ const lensesOf = s => [s.f, s.end && (s.end.f || s.f)];
 function fitLenses(was, k) { state.shots.forEach((s, i) => { const [f, g] = was[i] || lensesOf(s), T = endTied.get(s), fit = v => roundF(kitF(v * k)); s.f = fit(f); s.N = Math.max(s.N, maxT(KIT(), s.f)); if (s.end && g && (s === kfShot() || !(T && T.f))) s.end.f = fit(g); }); }
 // looked at whenever the panels are drawn, so that it is known before the next change. Not while the end is being edited or the move is played: then the shot's own fields hold something else
 function endsSeen() { if (play) return; kindsSeen(); const c = cur(), k = kfShot(); for (const s of state.shots) if (s.end && s !== k) { const T = endTied.get(s); if (!T || (s === c && T.sig !== JSON.stringify(s.end))) endTied.set(s, endTies(s)); } }
+// how far round the subject the camera goes, start → end, in degrees (+ = to the right). Two places alone tell the short way only: more than half a turn is kept
+// with the end (end.turn), and while the end is carried round, turnSeen counts along
+const turnSeen = new WeakMap(), arcAt = (c, P) => Math.atan2(c.x - P.x, c.z - P.z) / DEG, wholeTurn = (short, was) => short + 360 * Math.round((was - short) / 360);
+function arcTurn(s, was = (s.end.turn ?? turnSeen.get(s)) * (kfTurned.has(s) ? -1 : 1)) { const P = s[afKey(s)], short = wrap180(arcAt(s.end.cam, P) - arcAt(s.cam, P)); return Number.isFinite(was) ? wholeTurn(short, was) : short; }
+const arcLen = s => { const P = s[afKey(s)], r = c => Math.hypot(c.x - P.x, c.z - P.z); return Math.abs(arcTurn(s)) * DEG * (r(s.cam) + r(s.end.cam)) / 2; }, wayOf = s => s.move === 'arc' ? arcLen(s) : Math.hypot(s.end.cam.x - s.cam.x, s.end.cam.z - s.cam.z);
 // the shot at time t (0 → 1 already eased): camera along a line (round the subject for an arc), angles the short way round, focal length
 // geometric, focus target switching halfway, people walking (or running, when fast) between their marks
 function shotAt(s, t) {
   const e = s.end; if (!e) return s; const v = { ...s, cam: { ...s.cam } }; Object.defineProperty(v, 'whole', { value: s.whole || s }); /* the shot this is a moment of */ const L = (a, b) => a + (b - a) * t, LA = (a, b) => a + wrap180(b - a) * t;
-  if (s.move === 'arc') { const k = afKey(s), P = s[k], a0 = Math.atan2(s.cam.x - P.x, s.cam.z - P.z), a1 = Math.atan2(e.cam.x - P.x, e.cam.z - P.z), r = L(Math.hypot(s.cam.x - P.x, s.cam.z - P.z), Math.hypot(e.cam.x - P.x, e.cam.z - P.z)), a = a0 + wrap180((a1 - a0) / DEG) * DEG * t;
+  const T = s.move === 'arc' ? arcTurn(s) : 0, dp = wrap180(e.cam.pan - s.cam.pan - T) + T; // on an arc the camera turns as far as it goes round
+  if (s.move === 'arc') { const P = s[afKey(s)], r = L(Math.hypot(s.cam.x - P.x, s.cam.z - P.z), Math.hypot(e.cam.x - P.x, e.cam.z - P.z)), a = (arcAt(s.cam, P) + T * t) * DEG;
     v.cam.x = P.x + Math.sin(a) * r; v.cam.z = P.z + Math.cos(a) * r; }
   else { v.cam.x = L(s.cam.x, e.cam.x); v.cam.z = L(s.cam.z, e.cam.z); }
-  v.cam.y = L(s.cam.y, e.cam.y); v.cam.pan = LA(s.cam.pan, e.cam.pan); v.cam.tilt = L(s.cam.tilt, e.cam.tilt); v.cam.roll = L(s.cam.roll || 0, e.cam.roll || 0);
+  v.cam.y = L(s.cam.y, e.cam.y); v.cam.pan = s.cam.pan + (s.move === 'arc' ? dp : wrap180(e.cam.pan - s.cam.pan)) * t; v.cam.tilt = L(s.cam.tilt, e.cam.tilt); v.cam.roll = L(s.cam.roll || 0, e.cam.roll || 0);
   v.f = s.f * Math.pow((e.f || s.f) / s.f, t); v.afT = t < 0.5 ? s.afT : e.afT;
   for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (!s[k]) continue; const dist = Math.hypot(a.x - s[k].x, a.z - s[k].z);
     v[k] = { ...s[k], x: L(s[k].x, a.x), z: L(s[k].z, a.z), face: LA(s[k].face, a.face) }; if (s[k].y || a.y) v[k].y = L(s[k].y || 0, a.y || 0);
@@ -1567,7 +1572,8 @@ const endView = s => { const e = s.end, v = { ...s, cam: e.cam, f: e.f || s.f, a
 function moveDir(s) { if (play && s === play.view) s = play.orig; const e = s.end; if (!e) return null; const sw = kf === 'end' && kfId === s.id;
   const a = sw ? { cam: e.cam, f: e.f || s.f } : { cam: s.cam, f: s.f }, b = sw ? { cam: s.cam, f: s.f } : { cam: e.cam, f: e.f || s.f };
   const B = shotBasis({ ...s, cam: a.cam }), dx = b.cam.x - a.cam.x, dz = b.cam.z - a.cam.z;
-  return { pan: wrap180(b.cam.pan - a.cam.pan), tilt: b.cam.tilt - a.cam.tilt, fw: dx * B.fh.x + dz * B.fh.z, rt: dx * B.rh.x + dz * B.rh.z, up: b.cam.y - a.cam.y, zoom: Math.log(b.f / a.f) }; }
+  const turn = s.move === 'arc' ? arcTurn({ ...s, cam: a.cam, end: { ...e, cam: b.cam } }, e.turn ?? turnSeen.get(s)) : 0;
+  return { turn, pan: wrap180(b.cam.pan - a.cam.pan), tilt: b.cam.tilt - a.cam.tilt, fw: dx * B.fh.x + dz * B.fh.z, rt: dx * B.rh.x + dz * B.rh.z, up: b.cam.y - a.cam.y, zoom: Math.log(b.f / a.f) }; }
 // the move's name with its real direction: 좌팬 / 우팬, 틸트 업 / 다운, … (en for the frame label)
 function moveName(s, lang = 'ko') { const m = MOVES.find(x => x.k === s.move) || MOVES[0], d = moveDir(s), ko = lang === 'ko'; if (!d) return ko ? m.ko : m.en;
   const lr = (v, t = 0.5) => Math.abs(v) < t ? null : v > 0, side = (v, t) => { const r = lr(v, t); return r == null ? '' : ko ? (r ? '우' : '좌') : (r ? ' RIGHT' : ' LEFT'); };
@@ -1575,26 +1581,36 @@ function moveName(s, lang = 'ko') { const m = MOVES.find(x => x.k === s.move) ||
   if (s.move === 'pan') return ko ? (side(d.pan) ? side(d.pan) + '팬' : m.ko) : m.en + side(d.pan);
   if (s.move === 'whip') return ko ? m.ko + (side(d.pan) ? ' ' + side(d.pan) : '') : m.en + side(d.pan);
   if (s.move === 'tilt') return (ko ? m.ko : m.en) + ud(d.tilt, 0.5);
-  if (s.move === 'track' || s.move === 'arc') return ko ? (side(d.rt, 0.05) ? side(d.rt, 0.05) + ' ' : '') + m.ko : m.en + side(d.rt, 0.05);
+  if (s.move === 'arc') return (ko ? (side(d.turn, 1) ? side(d.turn, 1) + ' ' : '') + m.ko : m.en + side(d.turn, 1)) + ` ${Math.round(Math.abs(d.turn))}°`;
+  if (s.move === 'track') return ko ? (side(d.rt, 0.05) ? side(d.rt, 0.05) + ' ' : '') + m.ko : m.en + side(d.rt, 0.05);
   return ko ? m.ko : m.en; }
 // which of the moves lies between the start and the end: travel first (up or sideways, whichever is more), then the lens, the turn, the focus. A turn round
 // somebody who stays where they are, at the same distance and with the camera kept on them, is an arc
 function moveKind(s) { const e = s.end; if (!e) return 'static'; const c = s.cam, d = e.cam, B = shotBasis(s), dx = d.x - c.x, dz = d.z - c.z, way = Math.hypot(dx, dz), up = d.y - c.y, pan = wrap180(d.pan - c.pan), tilt = d.tilt - c.tilt;
+  { const k = afKey(s), P = s[k], Q = P && { ...P, ...(e.actors || {})[k] }; if (P && Math.hypot(Q.x - P.x, Q.z - P.z) < 0.3) { const r0 = Math.hypot(P.x - c.x, P.z - c.z), r1 = Math.hypot(P.x - d.x, P.z - d.z), turn = arcTurn(s), big = Math.abs(turn), off = v => Math.abs(wrap180(arcAt(P, v) - v.pan));
+    // the further round, the less even the way by hand may be; the camera stays on them: turned as far as it went, or, on a long way, with them still in the picture at both ends
+    if (big >= 12 && r0 > 0.2 && Math.max(r1 / r0, r0 / r1) < 1.2 + Math.max(0, big - 30) / 360 && big * DEG * (r0 + r1) / 2 > Math.abs(up) && (Math.abs(wrap180(turn - pan)) < 10 || big >= 60 && Math.max(off(c), off(d)) < 25)) return 'arc'; } }
   if (way > 0.1 || Math.abs(up) > 0.1) { if (Math.abs(up) > way) return up > 0 ? 'crane' : 'craned';
-    const k = afKey(s), P = s[k], Q = P && { ...P, ...(e.actors || {})[k] }; if (P && Math.hypot(Q.x - P.x, Q.z - P.z) < 0.3) { const at = v => Math.atan2(P.x - v.x, P.z - v.z) / DEG, r0 = Math.hypot(P.x - c.x, P.z - c.z), r1 = Math.hypot(P.x - d.x, P.z - d.z), turn = wrap180(at(d) - at(c));
-      if (Math.abs(turn) >= 12 && Math.abs(r1 - r0) < r0 * 0.2 && Math.abs(wrap180(turn - pan)) < 10) return 'arc'; }
     const fw = dx * B.fh.x + dz * B.fh.z, rt = dx * B.rh.x + dz * B.rh.z; return Math.abs(rt) > Math.abs(fw) ? 'track' : fw > 0 ? 'dollyin' : 'dollyout'; }
   const z = Math.log((e.f || s.f) / s.f); if (Math.abs(z) > 0.05) return z > 0 ? 'zoom' : 'zoomout';
   if (Math.max(Math.abs(pan), Math.abs(tilt)) > 1) return Math.abs(tilt) > Math.abs(pan) ? 'tilt' : Math.abs(pan) >= 60 && Math.abs(pan) / Math.max(1, s.dur || 3) >= 25 ? 'whip' : 'pan';
   return e.afT !== s.afT ? 'rack' : 'static'; }
-// the name changes when what lies between the two changes, so that a move picked by name, or read from a file, keeps its own until then. How the camera is
-// carried (핸드헬드, 스테디캠) cannot be read from two places: that stays as it was picked
-const kindSeen = new WeakMap(), CARRIED = { hand: 1, steadi: 1 };
-function nameMove() { if (play) return; canon(() => { const s = cur(), k = moveKind(s), w = kindSeen.get(s); if (w !== undefined && w !== k && !CARRIED[s.move]) s.move = k; kindSeen.set(s, k); }); }
+// counts the way round while the end is carried: small steps add up, a jump (a new place at once) starts again. Let go almost where it began, a whole turn is made exact
+function countTurn(s, commit) { const e = s.end; if (!e || !s[afKey(s)]) { turnSeen.delete(s); return; } const was = e.turn ?? turnSeen.get(s); let t = arcTurn(s, was); if (was !== undefined && Math.abs(t - was) > 60) { t = arcTurn(s, null); delete e.turn; }
+  if (commit && kf === 'end' && Math.abs(t) > 340) { const n = 360 * Math.round(t / 360), P = s[afKey(s)], r = c => Math.hypot(c.x - P.x, c.z - P.z); if (n && Math.abs(t - n) < 12 && Math.abs(r(e.cam) / r(s.cam) - 1) < 0.15) { Object.assign(e.cam, { x: s.cam.x, z: s.cam.z, pan: s.cam.pan, ...(Math.abs(e.cam.y - s.cam.y) < 0.02 ? { tilt: s.cam.tilt } : {}) }); t = n; e.turn = n; } }
+  t = clamp(t, -720, 720); turnSeen.set(s, t); if (e.turn !== undefined) e.turn = t; }
+// the way round as a number: the end goes to that place on its circle, the camera as much on them as it was
+function setTurn(v) { canon(() => { const s = cur(), e = s.end, P = s[afKey(s)], was = arcTurn(s), t = clamp(v, -720, 720), r = Math.hypot(e.cam.x - P.x, e.cam.z - P.z), a = (arcAt(s.cam, P) + t) * DEG; e.cam.x = +(P.x + Math.sin(a) * r).toFixed(3); e.cam.z = +(P.z + Math.cos(a) * r).toFixed(3); e.cam.pan = +wrap180(e.cam.pan + t - was).toFixed(2);
+  s.move = 'arc'; turnSeen.set(s, t); if (Math.abs(t) > 180) e.turn = t; else delete e.turn; kindSeen.set(s, moveKind(s)); }); changed(true); if (mode !== 'mon') renderWorld(); }
+// the name changes when what lies between the two changes, so that a move picked by name, or read from a file, keeps its own until then
+const kindSeen = new WeakMap(), wasCarried = new WeakSet();
+// an end that is still what the move itself makes of the start: it only went along, and the move is what it was
+const endAsMade = s => { const T = s.end && MOVING[s.move] && endTies(s); return !!T && ['pos', 'y', 'pan', 'tilt', 'f', 'afT'].every(p => T[p]); };
+function nameMove(commit) { if (play) return; canon(() => { const s = cur(); countTurn(s, commit); const k = moveKind(s), w = kindSeen.get(s); if (w !== undefined && w !== k && (k === 'static' || !endAsMade(s))) s.move = k; kindSeen.set(s, k); if (s.end) { const t = s.move === 'arc' ? +arcTurn(s).toFixed(2) : 0; if (Math.abs(t) > 180) s.end.turn = t; else delete s.end.turn; } }); }
 const kindsSeen = () => { if (!play) canon(() => state.shots.forEach(s => { if (!kindSeen.has(s)) kindSeen.set(s, moveKind(s)); })); };
 // does the shot really move? a moving preset, an end that differs from the start (blocking), or the end being edited right now.
 // Shots migrated from before keyframes carry an end equal to their start: they count as static.
-function endDiffers(s) { const e = s.end; if (!e) return false; const c = s.cam, d = e.cam;
+function endDiffers(s) { const e = s.end; if (!e) return false; const c = s.cam, d = e.cam; if (Math.abs(e.turn) > 180) return true;
   if (Math.hypot(d.x - c.x, d.y - c.y, d.z - c.z) > 0.01 || Math.abs(wrap180(d.pan - c.pan)) > 0.2 || Math.abs(d.tilt - c.tilt) > 0.2 || Math.abs((e.f || s.f) - s.f) > 0.1 || e.afT !== s.afT) return true;
   return Object.keys(e.actors || {}).some(k => s[k] && (Math.hypot(e.actors[k].x - s[k].x, e.actors[k].z - s[k].z) > 0.01 || Math.abs(wrap180(e.actors[k].face - s[k].face)) > 1 || (e.actors[k].pose && e.actors[k].pose !== (s[k].pose || 'stand')))); }
 /* ---------- techvis: the numbers the crew sets the shot up from (heights, distances, track, speeds, focus pulls), read from the shot ---------- */
@@ -1606,11 +1622,12 @@ function techRows(s) {
     ['렌즈', `${fmt(s.f, s.f < 20 ? 1 : 0)}mm (35mm 환산 ${Math.round(o.eq)}mm) · ${stopTxt(s.N)}`, ''], ['초점 · 심도', `${fmtM(o.fd)} · ${fmtM(o.near)}–${fmtM(o.far)}`, '']);
   const e = s.end, len = Math.max(1, s.dur || 3);
   { const ev = shotRig(s); rows.push(['장비', kitName(s, ev), ev.why.join(' · ')]); } if (!e) return rows;
-  const v1 = shotAt(s, 1), track = Math.hypot(e.cam.x - s.cam.x, e.cam.z - s.cam.z), rise = e.cam.y - s.cam.y, dir = moveDir(s), sp = track / len, rails = kitName(s).includes('트랙');
+  const v1 = shotAt(s, 1), track = wayOf(s), rise = e.cam.y - s.cam.y, dir = moveDir(s), sp = track / len, rails = kitName(s).includes('트랙');
   if (track > 0.05) rows.push(rails ? ['이동 거리 · 트랙', `${fmt(track, 2)}m 이동 · 트랙 ${fmt(Math.ceil((track + 0.6) * 2) / 2, 1)}m 이상`, '양끝 여유 30cm씩'] : ['이동 거리', `${fmt(track, 2)}m`, ''],
     ['이동 속도', `${fmt(sp, 2)}m/s (${len}초)`, sp > 1.5 ? '아주 빠름 · 그립과 안전 확인' : sp > 0.8 ? '빠른 편' : sp < 0.08 ? '아주 느림 · 슬라이더나 모터 돌리 추천' : '']);
   if (Math.abs(rise) > 0.05) rows.push(['높이 변화', `${fmt(s.cam.y, 2)} → ${fmt(e.cam.y, 2)}m`, '']);
-  if (dir && Math.abs(dir.pan) > 1) rows.push(['팬', `${dir.pan > 0 ? '오른쪽' : '왼쪽'} ${Math.abs(Math.round(dir.pan))}° (${fmt(Math.abs(dir.pan) / len, 0)}°/초)`, Math.abs(dir.pan) / len > 60 ? '휘 팬 속도' : '']);
+  if (dir && dir.turn) rows.push(['아크 각도', `${dir.turn > 0 ? '오른쪽' : '왼쪽'} ${Math.abs(Math.round(dir.turn))}°`, '']);
+  else if (dir && Math.abs(dir.pan) > 1) rows.push(['팬', `${dir.pan > 0 ? '오른쪽' : '왼쪽'} ${Math.abs(Math.round(dir.pan))}° (${fmt(Math.abs(dir.pan) / len, 0)}°/초)`, Math.abs(dir.pan) / len > 60 ? '휘 팬 속도' : '']);
   if (Math.abs((e.f || s.f) - s.f) > 0.5) rows.push(['줌', `${Math.round(s.f)} → ${Math.round(e.f)}mm`, '']);
   const o1 = optics(v1), pull = Math.abs(o1.fd - o.fd), rack = rackOf(s);
   if (pull > 0.05 || rack) rows.push(['포커스 풀', `${fmtM(o.fd)} → ${fmtM(o1.fd)}${rack ? ` (${rack.join(' → ')})` : ''}`, pull > 1 && o.near > 0 && o.far - o.near < 0.6 ? '심도가 얕아 크게 당겨요 · 포커스 풀러 리허설' : '']);
@@ -2268,7 +2285,7 @@ function camFaces(s) {
 
 // the track lies where the dolly goes: along the path between both ends of the move, 30 cm longer at each, and stays there while the shot plays
 function dollyTrack(s, ev) { const q = ev.q; if (!q || !q.v || q.track <= 0.05 || !/^dollyc?$/.test(ev.r.id)) return null;
-  const n = s.move === 'arc' ? 16 : 1, P = []; for (let i = 0; i <= n; i++) { const c = shotAt(q.b, i / n).cam; P.push({ x: c.x, z: c.z }); }
+  const n = s.move === 'arc' ? Math.max(16, Math.ceil(q.track / 0.5)) : 1, P = []; for (let i = 0; i <= n; i++) { const c = shotAt(q.b, i / n).cam; P.push({ x: c.x, z: c.z }); }
   const dir = (a, b) => { const l = Math.hypot(b.x - a.x, b.z - a.z) || 1; return { dx: (b.x - a.x) / l, dz: (b.z - a.z) / l }; }, d0 = dir(P[0], P[1]), d1 = dir(P[n - 1], P[n]);
   P.unshift({ x: P[0].x - d0.dx * 0.3, z: P[0].z - d0.dz * 0.3 }); P.push({ x: P[n + 1].x + d1.dx * 0.3, z: P[n + 1].z + d1.dz * 0.3 });
   const pts = P.map((p, i) => ({ ...p, ...dir(P[Math.max(0, i - 1)], P[Math.min(P.length - 1, i + 1)]) })), ties = []; let left = 0.1;
@@ -2579,7 +2596,7 @@ function drawGuide(ctx, W, H, g, flip = 0) {
 function drawMove(ctx, W, H, k, s) {
   if (k === 'static') return;
   const lw = Math.max(1.6, W / 200), hw = lw * 4.5, m = Math.min(W, H), d = s && moveDir(s);
-  const R = !d || Math.abs(d.pan) < 0.5 || d.pan > 0, U = !d || Math.abs(d.tilt) < 0.5 || d.tilt > 0, TR = !d || Math.abs(d.rt) < 0.05 || d.rt > 0, BU = d ? d.up >= 0 : k !== 'craned';
+  const R = !d || Math.abs(d.pan) < 0.5 || d.pan > 0, U = !d || Math.abs(d.tilt) < 0.5 || d.tilt > 0, TR = !d || (k === 'arc' ? d.turn >= 0 : Math.abs(d.rt) < 0.05 || d.rt > 0), BU = d ? d.up >= 0 : k !== 'craned';
   const IN = d ? (Math.abs(d.fw) < 0.05 ? k !== 'dollyout' : d.fw > 0) : k !== 'dollyout', ZI = d ? (Math.abs(d.zoom) < 0.01 ? k !== 'zoomout' : d.zoom > 0) : k !== 'zoomout';
   const hx = (x1, x2, y, right) => right ? arrow(ctx, W * x1, y, W * x2, y, hw) : arrow(ctx, W * x2, y, W * x1, y, hw);
   ctx.save(); ctx.strokeStyle = C.accent; ctx.fillStyle = C.accent; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = lw * 2;
@@ -2596,7 +2613,6 @@ function drawMove(ctx, W, H, k, s) {
   if (k === 'zoom' || k === 'zoomout') { ctx.setLineDash([lw * 3, lw * 2]); ctx.strokeRect(W * .25, H * .25, W * .5, H * .5); ctx.setLineDash([]);
     if (ZI) { arrow(ctx, W * .08, H * .08, W * .23, H * .23, hw); arrow(ctx, W * .92, H * .92, W * .77, H * .77, hw); }
     else { arrow(ctx, W * .23, H * .23, W * .08, H * .08, hw); arrow(ctx, W * .77, H * .77, W * .92, H * .92, hw); } }
-  if (k === 'hand') { ctx.beginPath(); for (let x = W * .3; x <= W * .7; x += 2) { const y = H * .1 + Math.sin((x - W * .3) / (W * .4) * Math.PI * 5) * H * .025; x === W * .3 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); }
   const lang = isPro() ? 'en' : 'ko', label = s ? moveName(s, lang) : (MOVES.find(x => x.k === k) || {})[lang]; ctx.shadowBlur = 0;
   const fs = Math.max(9, W / 45); ctx.font = `600 ${fs}px "Pretendard Variable", sans-serif`;
   const tw = ctx.measureText(label).width; ctx.fillStyle = 'rgba(16,17,19,.78)'; ctx.fillRect(W - tw - fs * 1.4, H - fs * 2.1, tw + fs * .8, fs * 1.5);
@@ -3650,7 +3666,7 @@ function drawAxis(ctx, toC, scr, s) {
 // start → end paths: the camera along its move at lens height (blue, S → E), each person's walk on the floor (their colour, dashed)
 function drawPaths(ctx, toC, scr) {
   const d = canon(() => { const s = cur(); if (!s.end) return null; const cams = [], acts = {};
-    for (let i = 0; i <= 24; i++) { const v = shotAt(s, i / 24); cams.push({ ...v.cam }); for (const k of subjKeys(s)) (acts[k] = acts[k] || []).push({ x: v[k].x, y: 0.02, z: v[k].z }); } return { cams, acts }; });
+    for (let i = 0; i <= 72; i++) { const v = shotAt(s, i / 72); cams.push({ ...v.cam }); for (const k of subjKeys(s)) (acts[k] = acts[k] || []).push({ x: v[k].x, y: 0.02, z: v[k].z }); } return { cams, acts }; });
   if (!d) return;
   const line = (pts, col, dash, w) => { const ps = pts.map(p => { const q = toC(p); return q.z > 0.05 ? scr(q) : null; }); if (ps.filter(Boolean).length < 2) return null;
     const len = pts.reduce((m, p, i) => i ? m + Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y, p.z - pts[i - 1].z) : 0, 0); if (len < 0.05) return null;
@@ -4307,7 +4323,8 @@ function moveMode(on = !moveOn) { if (view !== 'edit') setView('edit'); if (PLAN
   if (on) { if (pane && small()) openPane(null); if (!canon(() => kfShown(cur()))) setKf('end'); } else { kfReset(); const s = cur(); if (s.end && !MOVING[s.move] && !endDiffers(s)) s.end = null; }
   railMove(); vsz = null; wsz = null; changed(false, true); }
 const railMove = () => $('#rail [data-pane="shot"]').setAttribute('aria-pressed', moveOn);
-function syncMoveBar(s) { const b = $('#mvBar'); b.hidden = !moveOn; if (!moveOn) return; if ($('#mvKind').value !== s.move) $('#mvKind').value = s.move; $('#mvEase').setAttribute('aria-pressed', (s.ease || 'ease') === 'ease'); $('#mvDel').disabled = !s.end; }
+function syncMoveBar(s) { const b = $('#mvBar'); b.hidden = !moveOn; if (!moveOn) return; $('#mvName').textContent = moveName(s).replace(/ \d+°$/, ''); const arc = s.move === 'arc' && !!s.end; $('#mvTurn').hidden = !arc; if (arc) $('#mvTurnOut').textContent = `${Math.round(Math.abs(canon(() => arcTurn(cur()))))}°`; $('#mvEase').setAttribute('aria-pressed', (s.ease || 'ease') === 'ease'); $('#mvDel').disabled = !s.end; }
+for (const [q, d] of [['#mvTurnM', -15], ['#mvTurnP', 15]]) $(q).onclick = () => { const t = canon(() => arcTurn(cur())), n = d > 0 ? Math.floor((Math.abs(t) + 0.5) / 15) * 15 + 15 : Math.ceil((Math.abs(t) - 0.5) / 15) * 15 - 15; setTurn((t < 0 ? -1 : 1) * clamp(n, 15, 720)); };
 $('#mvEase').onclick = () => { canon(() => { const s = cur(); s.ease = (s.ease || 'ease') === 'ease' ? 'linear' : 'ease'; }); changed(true); };
 $('#mvDel').onclick = () => { kfReset(); const s = cur(); s.end = null; s.move = 'static'; changed(true, true); toast('무빙을 삭제했어요', { action: undo, label: '실행 취소' }); };
 /* ---------- monitor ---------- */
@@ -5131,16 +5148,6 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
 }
 
 /* ---------- moves / fields ---------- */
-// the 15 moves in five groups by what moves
-const MOVE_GRPS = [['고정·회전', ['static', 'pan', 'tilt', 'whip']], ['이동', ['dollyin', 'dollyout', 'track', 'arc']], ['높이', ['crane', 'craned']], ['렌즈', ['zoom', 'zoomout', 'rack']], ['손', ['steadi', 'hand']]];
-for (const q of ['#mvKind', '#tlMove']) { $(q).innerHTML = MOVE_GRPS.map(([t, ks]) => `<optgroup label="${t}">${ks.map(k => `<option value="${k}">${MOVES.find(m => m.k === k).ko}</option>`).join('')}</optgroup>`).join(''); $(q).addEventListener('change', e => pickMove(e.target.value)); }
-// picking a move gives the shot that move's default end (people keep their blocking); static / handheld keep only the blocking.
-// An end that was set by hand stays when only the way of getting there is picked: carried (핸드헬드, 스테디캠), or round somebody instead of straight on
-function pickMove(m) { const at = kf; kfReset(); const s = cur(), T = s.end && endTies(s), keep = T && Object.fromEntries(Object.entries(s.end.actors || {}).filter(([k]) => T.who[k] && T.who[k].hand)), was = moveKind(s), own = T && was !== 'static' && !['pos', 'y', 'pan', 'tilt', 'f', 'afT'].every(p => T[p]);
-  s.move = m; let auto = null; if (!(own && (CARRIED[m] || (['arc', 'track'].includes(m) && ['arc', 'track'].includes(was))))) { auto = autoEnd(s, m);
-    if (auto) { if (keep) for (const k of Object.keys(keep)) if (!(m === 'steadi' && k === afKey(s))) auto.actors[k] = keep[k]; s.end = auto; }
-    else if (s.end) { const e = endFrom(s); s.end = Object.keys(keep).length ? { ...e, actors: { ...e.actors, ...keep } } : null; } }
-  kindSeen.set(s, moveKind(s)); changed(true, true); if (moveOn && at === 'end' && s.end) { setKf('end'); renderAll(); if (mode !== 'mon') renderWorld(); } }
 $('#aspectSeg').innerHTML = ASPECTS.map(a => `<button data-aspect="${a.k}">${a.k}</button>`).join('');
 $('#aspectSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.aspect = b.dataset.aspect; vsz = null; changed(true, true); });
 /* ---------- casting ---------- */
@@ -5210,7 +5217,7 @@ var holdHist = 0;
 
 
 // one line about what changes from start to end: camera travel, lens, height, focus target, who walks how far
-function kfSummary(s) { const e = s.end; if (!e) return ''; const d = Math.hypot(e.cam.x - s.cam.x, e.cam.z - s.cam.z), parts = [], rack = rackOf(s);
+function kfSummary(s) { const e = s.end; if (!e) return ''; const d = wayOf(s), parts = [], rack = rackOf(s);
   if (d > 0.05) parts.push(`카메라 ${fmt(d, 1)}m 이동`); if (Math.abs(e.cam.y - s.cam.y) > 0.05) parts.push(`높이 ${fmt(s.cam.y, 2)}→${fmt(e.cam.y, 2)}m`);
   if (Math.abs(wrap180(e.cam.pan - s.cam.pan)) > 1) parts.push(`팬 ${Math.round(wrap180(e.cam.pan - s.cam.pan))}°`);
   if (Math.abs(e.f - s.f) > 0.5) parts.push(`${fmt(s.f, 0)}→${fmt(e.f, 0)}mm`); if (rack) parts.push(`초점 ${rack.join('→')}`);
@@ -5548,16 +5555,20 @@ function promptParts(s, lang = 'en') {
   const tilt = Math.abs(s.cam.tilt) < 4 ? (ko ? '수평' : 'level') : s.cam.tilt < 0 ? (ko ? `${Math.round(-s.cam.tilt)}° 아래로` : `tilted down ${Math.round(-s.cam.tilt)}°`) : (ko ? `${Math.round(s.cam.tilt)}° 위로` : `tilted up ${Math.round(s.cam.tilt)}°`);
   const mv = { ...(MOVES.find(m => m.k === s.move) || MOVES[0]), ko: moveName(s) };
   const size = it ? (ko ? `${SIZES.INS.ko}, ${thing}${it.close ? ' 클로즈업' : ''}` : it.close ? `${EN_SIZE.INS}, close-up of ${thing}` : `${EN_SIZE.INS} of ${thing}`) : ko ? (SIZES[sz] ? SIZES[sz].ko : '샷') : EN_SIZE[sz] || 'shot';
-  return { ko, o, sz, size, thing, an, eq: Math.round(o.eq), dofK, dof: DOF_TXT[lang][dofK], asp, ana, tilt, people, place, time, t, props, lights, contrast, WB, mv, move: EN_MOVE[s.move] || EN_MOVE.static, focusK: it && (s.focus === 'M' || (s.afT || 'auto') === 'auto') ? thingThe(it, ko) : s.focus !== 'M' || (depth > o.near && depth < o.far) ? fk : ko ? `${fmtM(o.fd)} 앞 (${fk}는 흐림)` : `a point ${fmt(o.fd, 2)} m from the lens (${fk} is soft)` };
+  return { ko, o, sz, size, thing, an, eq: Math.round(o.eq), dofK, dof: DOF_TXT[lang][dofK], asp, ana, tilt, people, place, time, t, props, lights, contrast, WB, ...movePrompt(s, mv), focusK: it && (s.focus === 'M' || (s.afT || 'auto') === 'auto') ? thingThe(it, ko) : s.focus !== 'M' || (depth > o.near && depth < o.far) ? fk : ko ? `${fmtM(o.fd)} 앞 (${fk}는 흐림)` : `a point ${fmt(o.fd, 2)} m from the lens (${fk} is soft)` };
 }
+// the move with the way it is carried; a camera that only stands is then simply handheld, not locked off
+function movePrompt(s, mv) { const c = CARRY[s.rig], m = EN_MOVE[s.move] || EN_MOVE.static; if (!c) return { mv, move: m }; const still = s.move === 'static', t = still ? c[0].replace(/^/, 'camera ') : `${m[0].replace('locked-off camera with a ', '')}, ${c[0]}`;
+  return { mv: { ...mv, ko: still ? c[2] : `${mv.ko}, ${c[2]}` }, move: [t, still ? c[1] : `${m[1]} (${c[1]})`] }; }
 // notes written in Korean go on their own line, so the English prompt stays English
 // the move and the blocking in words, measured against the start camera: forward/back, sideways, up/down, pan, lens, focus;
 // each person's walk by screen direction, with the moment they leave or enter the frame
-function pathWords(s, ko) { const e = s.end; if (!e) return ''; const B = shotBasis(s), dx = e.cam.x - s.cam.x, dz = e.cam.z - s.cam.z, fw = dx * B.fh.x + dz * B.fh.z, rt = dx * B.rh.x + dz * B.rh.z, up = e.cam.y - s.cam.y, pan = wrap180(e.cam.pan - s.cam.pan), c = [];
-  if (Math.abs(fw) > 0.05) c.push(ko ? `${fmt(Math.abs(fw), 1)}m ${fw > 0 ? '앞으로' : '뒤로'}` : `${fmt(Math.abs(fw), 1)} m ${fw > 0 ? 'forward' : 'back'}`);
-  if (Math.abs(rt) > 0.05) c.push(ko ? `${fmt(Math.abs(rt), 1)}m ${rt > 0 ? '오른쪽' : '왼쪽'}으로` : `${fmt(Math.abs(rt), 1)} m to the ${rt > 0 ? 'right' : 'left'}`);
+function pathWords(s, ko) { const e = s.end; if (!e) return ''; const B = shotBasis(s), dx = e.cam.x - s.cam.x, dz = e.cam.z - s.cam.z, fw = dx * B.fh.x + dz * B.fh.z, rt = dx * B.rh.x + dz * B.rh.z, up = e.cam.y - s.cam.y, pan = wrap180(e.cam.pan - s.cam.pan), c = [], turn = s.move === 'arc' ? Math.round(arcTurn(s)) : 0;
+  if (turn) c.push(ko ? `인물을 중심으로 ${turn > 0 ? '오른쪽' : '왼쪽'}으로 ${Math.abs(turn)}° 돌기` : `orbiting ${Math.abs(turn)}° around the subject to the ${turn > 0 ? 'right' : 'left'}, always facing the subject`);
+  else if (Math.abs(fw) > 0.05) c.push(ko ? `${fmt(Math.abs(fw), 1)}m ${fw > 0 ? '앞으로' : '뒤로'}` : `${fmt(Math.abs(fw), 1)} m ${fw > 0 ? 'forward' : 'back'}`);
+  if (!turn && Math.abs(rt) > 0.05) c.push(ko ? `${fmt(Math.abs(rt), 1)}m ${rt > 0 ? '오른쪽' : '왼쪽'}으로` : `${fmt(Math.abs(rt), 1)} m to the ${rt > 0 ? 'right' : 'left'}`);
   if (Math.abs(up) > 0.05) c.push(ko ? `${fmt(Math.abs(up), 1)}m ${up > 0 ? '위로' : '아래로'}` : `${fmt(Math.abs(up), 1)} m ${up > 0 ? 'up' : 'down'}`);
-  if (Math.abs(pan) > 1) c.push(ko ? `팬 ${Math.abs(Math.round(pan))}° ${pan > 0 ? '오른쪽' : '왼쪽'}` : `panning ${Math.abs(Math.round(pan))}° ${pan > 0 ? 'right' : 'left'}`);
+  if (!turn && Math.abs(pan) > 1) c.push(ko ? `팬 ${Math.abs(Math.round(pan))}° ${pan > 0 ? '오른쪽' : '왼쪽'}` : `panning ${Math.abs(Math.round(pan))}° ${pan > 0 ? 'right' : 'left'}`);
   if (Math.abs(e.f - s.f) > 0.5) c.push(ko ? `${Math.round(s.f)}→${Math.round(e.f)}mm 줌` : `zooming ${Math.round(s.f)}→${Math.round(e.f)}mm`);
   const rack = rackOf(s, k => k, it => thingThe(it, ko)); if (rack) c.push(ko ? `초점 ${rack.join('→')}` : `racking focus from ${rack[0]} to ${rack[1]}`);
   const ev = frameEvents(s), walks = Object.keys(e.actors || {}).filter(k => s[k] && (k === 'A' || s[k].on)).map(k => { const a = e.actors[k], wx = a.x - s[k].x, wz = a.z - s[k].z, m = Math.hypot(wx, wz); if (m < 0.05) return '';
@@ -5703,7 +5714,7 @@ function drawSetupMap(ctx, W, H) {
   const col = s => SETUP_COL[of[s.id] % SETUP_COL.length];
   sh.forEach(s => { const o = optics(s), sb = s[afKey(s)], L = clamp(Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z) * 1.1, 1, 7), p = s.cam.pan * DEG, h = o.hf / 2; // what each camera sees
     path([[X(s.cam.x), Y(s.cam.z)], [X(s.cam.x + Math.sin(p - h) * L), Y(s.cam.z + Math.cos(p - h) * L)], [X(s.cam.x + Math.sin(p + h) * L), Y(s.cam.z + Math.cos(p + h) * L)]]); ctx.fillStyle = col(s) + '14'; ctx.fill(); ctx.strokeStyle = col(s) + '99'; ctx.lineWidth = 1; ctx.stroke();
-    const e = s.end && s.end.cam; if (e && Math.hypot(e.x - s.cam.x, e.z - s.cam.z) > 0.15) { const a = [X(s.cam.x), Y(s.cam.z)], b = [X(e.x), Y(e.z)], g = Math.atan2(b[1] - a[1], b[0] - a[0]); ctx.strokeStyle = col(s); ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]); line(a, b); ctx.setLineDash([]);
+    const e = s.end && s.end.cam; if (e && wayOf(s) > 0.15) { const W = s.move === 'arc' ? Array.from({ length: 49 }, (_, i) => shotAt(s, i / 48).cam) : [s.cam, e], Q = W.map(c => [X(c.x), Y(c.z)]), a = Q[Q.length - 2], b = Q[Q.length - 1], g = Math.atan2(b[1] - a[1], b[0] - a[0]); ctx.strokeStyle = col(s); ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]); for (let i = 1; i < Q.length; i++) line(Q[i - 1], Q[i]); ctx.setLineDash([]);
       path([b, [b[0] - Math.cos(g - 0.45) * 9, b[1] - Math.sin(g - 0.45) * 9], [b[0] - Math.cos(g + 0.45) * 9, b[1] - Math.sin(g + 0.45) * 9]]); ctx.fillStyle = col(s); ctx.fill(); } });
   const dot2 = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); used.push({ x0: x - r, x1: x + r, y0: y - r, y1: y + r }); };
   lights.forEach(l => { const x = X(l.x), y = Y(l.z), grip = isGrip(l), bm = grip ? 0 : beamOf(l).beam; if (!grip && bm < 360 && Math.abs(l.tilt || 0) < 80) { const p = (l.pan || 0) * DEG, h = clamp(bm / 2, 8, 40) * DEG, L = Math.max(16, k * 0.8); // sin of the pan runs with +x, cos with +z (up the sheet)
@@ -6030,7 +6041,7 @@ function changed(commit, all) {
   // 간편 모드 never asks about exposure: every change is metered so that the face stays as bright as it was. Only a light's own dimmer is left alone: turning it down is meant to be seen
   if (commit && !isPro() && !play) { const s = cur(); if (dimmed) evAim.set(s.id, faceLight(s).ev - darkAim(s)); else fitExposure(s, aimOf(s)); }
   if (commit) dimmed = false;
-  { const k = kfShot(); for (const s of commit ? state.shots : [cur()]) if (s !== k) endFollow(s); } nameMove();
+  { const k = kfShot(); for (const s of commit ? state.shots : [cur()]) if (s !== k) endFollow(s); } nameMove(commit);
   save(); if (commit) histCommit();
   if (all) { buildStrip(); renderAll(); updateBoardIfOpen(); return; }
   cancelAnimationFrame(raf);
@@ -6229,7 +6240,7 @@ addEventListener('keydown', e => { const k = e.key;
 
 // timeline header (computer): the picked shot's move, length and memo, through the same controls the shot panel uses
 function syncTlHead() { const h = $('#tlHead'); if (!h || !state || !state.shots || !state.shots.length) return; const s = cur();
-  $('#tlNo').textContent = `S${String(state.sel + 1).padStart(2, '0')}`; if ($('#tlMove').value !== s.move) $('#tlMove').value = s.move;
+  $('#tlNo').textContent = `S${String(state.sel + 1).padStart(2, '0')}`; $('#tlMove').textContent = moveName(s);
   $('#tlDur').textContent = `${s.dur}초`; if (document.activeElement !== $('#tlNote')) $('#tlNote').value = s.note || ''; }
 $('#tlDurM').onclick = () => $('#durM').click(); $('#tlDurP').onclick = () => $('#durP').click();
 $('#tlNote').addEventListener('input', e => { cur().note = e.target.value; save(); });
@@ -6601,13 +6612,14 @@ function fixProject() { const st = state;
     // a location photo is only ever a picture kept inside the project, never a web address
     if ('ref' in s && !(plainObj(s.ref) && typeof s.ref.img === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s.ref.img))) delete s.ref;
     if (typeof s.id !== 'string' || !s.id || ids.has(s.id)) s.id = mkId(); ids.add(s.id);
+    if (s.move === 'hand' || s.move === 'steadi') { if (!s.rig || s.rig === 'auto') s.rig = s.move; s.move = 'static'; wasCarried.add(s); } // these were moves once: now the support, and the move is named from the start and the end (normalizeState)
     s.move = okOf(s.move, v => MOVES.some(m => m.k === v), 'static'); s.rig = okOf(s.rig, v => v === 'auto' || !!RIG(v), 'auto'); s.focus = okOf(s.focus, v => v === 'AF' || v === 'M' || v === 'A' || v === 'B', 'AF');
     CAST_KEYS.forEach(k => { if (s[k] === undefined) return; if (!plainObj(s[k])) delete s[k]; else { fixShape(s[k], slot); fixNum(s[k], 'y', 0, 30); fixNum(s[k], 'seat', 0.05, 2); } });
     if (s.walls !== undefined && !plainObj(s.walls)) delete s.walls;
     if (s.lights !== undefined) { if (!Array.isArray(s.lights)) s.lights = []; s.lights = s.lights.filter(l => plainObj(l) && typeof l.fx === 'string' && (FIXTURES.some(f => f.id === l.fx) || GRIPS[l.fx])); }
     // the end of a move: kept only whole (a camera, and each person a position), else made again from the start
     if (s.end !== undefined && s.end !== null) { const e = s.end; if (!plainObj(e) || !plainObj(e.cam) || (e.actors !== undefined && (!plainObj(e.actors) || Object.values(e.actors).some(a => !plainObj(a))))) delete s.end;
-      else { fixShape(e.cam, ref.cam); if (e.actors) Object.values(e.actors).forEach(a => { fixShape(a, slot); fixNum(a, 'y', 0, 30); fixNum(a, 'seat', 0.05, 2); }); } } }); }
+      else { fixShape(e.cam, ref.cam); fixNum(e, 'turn', -720, 720); if (e.actors) Object.values(e.actors).forEach(a => { fixShape(a, slot); fixNum(a, 'y', 0, 30); fixNum(a, 'seat', 0.05, 2); }); } } }); }
 function normalizeState() { state = cleanData(state); if (!plainObj(state)) state = {}; fixProject();
   if (!state.set) state.set = blankSet();
   if (!state.set.sun) state.set.sun = { on: false, month: 10, hour: 17.6, north: 0, wx: 'clear' };
@@ -6623,6 +6635,7 @@ function normalizeState() { state = cleanData(state); if (!plainObj(state)) stat
   if (!state.cast) state.cast = JSON.parse(JSON.stringify(CAST0));
   if (!state.shots.length) state.shots = firstShots();
   state.shots.forEach(sh => { if (sh.focus !== 'M' && sh.focus !== 'AF') { sh.afT = sh.focus === 'B' ? 'B' : 'auto'; sh.focus = 'AF'; } }); // v2 → 3: A/B focus became AF with a target
+  state.shots.forEach(sh => { if (wasCarried.has(sh)) { sh.move = moveKind(sh); wasCarried.delete(sh); } });
   state.shots.forEach(sh => { if (!sh.C) sh.C = { on: false, x: +(sh.A.x - 0.8).toFixed(2), z: +(sh.A.z + 0.4).toFixed(2), face: sh.A.face }; });
   // v5 → 6: lights moved from the set into each shot; every shot starts with the set's old lights
   if (state.set.lights) { const old = state.set.lights; state.shots.forEach(sh => { if (!sh.lights) sh.lights = JSON.parse(JSON.stringify(old)); }); delete state.set.lights; }
@@ -7398,6 +7411,7 @@ function numEdit(out) { const r = numRange(out); if (!r || r.disabled || out.nex
   inp.addEventListener('blur', () => end(true)); }
 // C2 steppers (shot length, actor height) type their value too: the number between − and + opens a field
 function c2Of(o) { if (!o) return null;
+  if (o.id === 'mvTurnOut') return { name: '아크 각도', unit: '°', min: 15, max: 720, get: () => Math.round(Math.abs(canon(() => arcTurn(cur())))), set: v => setTurn((canon(() => arcTurn(cur())) < 0 ? -1 : 1) * v) };
   if (o.id === 'durOut') return { name: '샷 길이', unit: '초', min: 1, max: 120, get: () => cur().dur, set: v => { cur().dur = v; changed(true); } };
   if (CALL_C2[o.id]) { const c = CALL_C2[o.id], el = $('#' + c.id); return { name: c.name, unit: '분', min: +el.min, max: +el.max, get: () => +el.value, set: v => callSet(c.id, v) }; }
   if (o.id === 'scF') { const fl = scFocals(); return { name: '초점거리', unit: 'mm', dec: 1, min: fl[0], max: fl[fl.length - 1], get: () => sc.f, set: v => { scSetF(v); if (Math.abs(sc.f - v) > 0.5) toast(`이 렌즈에서 가장 가까운 ${scFmtF(sc.f)}로 맞췄어요`); } }; }

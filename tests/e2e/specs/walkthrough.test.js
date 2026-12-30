@@ -11,10 +11,10 @@ const near = (a, b, d, m) => assert.ok(Math.abs(a - b) <= d, `${m}: ${a}, expect
 test('one shot, one support: the board, the plan and the tech sheet name the same one for every move, and it does not change while the shot plays', { timeout: 180_000 }, async () => {
   const { p, errs } = await begin(true); await place(p, 'cafe');
   const r = await p.evaluate(() => { const names = s => { const ev = shotRig(s); return { id: ev.r.id, kind: ev.r.kind, kit: kitName(s, ev), sheet: techRows(s).find(q => q[0] === '장비')[1], board: specList(s).text.some(t => t.replace(' ✕', '') === kitName(s, ev)) }; }, out = { moves: [], own: [] };
-    for (const m of MOVES) { const q = $('#tlMove'); q.value = m.k; q.dispatchEvent(new Event('change', { bubbles: true })); const s = cur(), ev = shotRig(s); out.moves.push({ m: m.k, ...names(s), way: ev.q.track, up: ev.q.rise, on: [...new Set([0, 0.25, 0.5, 0.75, 1].map(u => shotRig(shotAt(s, u)).r.id))] }); }
-    { const q = $('#tlMove'); q.value = 'static'; q.dispatchEvent(new Event('change', { bubbles: true })); const s = cur(); for (const R of RIGS) { s.rig = R.id; out.own.push({ want: R.id, ...names(s) }); } s.rig = 'auto'; } return out; });
+    for (const m of MOVES) { pickMove(m.k); const s = cur(), ev = shotRig(s); out.moves.push({ m: m.k, ...names(s), way: ev.q.track, up: ev.q.rise, on: [...new Set([0, 0.25, 0.5, 0.75, 1].map(u => shotRig(shotAt(s, u)).r.id))] }); }
+    { pickMove('static'); const s = cur(); for (const R of RIGS) { s.rig = R.id; out.own.push({ want: R.id, ...names(s) }); } s.rig = 'auto'; } return out; });
   for (const q of r.moves) { assert.equal(q.sheet, q.kit, q.m); assert.equal(q.board, true, q.m + ' on the board'); assert.deepEqual(q.on, [q.id], q.m + ' while it plays');
-    if (q.way > 0.05 && !['hand', 'steadi'].includes(q.m)) assert.notEqual(q.kind, 'tripod', `${q.m}: a tripod does not travel`); if (/^dollyc?$/.test(q.id) && q.way > 0.05) assert.match(q.kit, /트랙/, q.m); }
+    if (q.way > 0.05) assert.notEqual(q.kind, 'tripod', `${q.m}: a tripod does not travel`); if (/^dollyc?$/.test(q.id) && q.way > 0.05) assert.match(q.kit, /트랙/, q.m); }
   assert.ok(r.moves.some(q => q.way > 0.05) && r.own.length > 5); for (const q of r.own) { assert.equal(q.id, q.want); assert.equal(q.sheet, q.kit, q.want); } assert.deepEqual(errs, []);
 });
 
@@ -101,7 +101,7 @@ test('phone: a finger that pushes the sheet up or down changes no value on its w
 });
 
 test('phone: the row 시작 · 끝 · ▶ lies on no readout and not on the view buttons, in the monitor, the 3D and the top view, upright and wide pictures, still and playing', { timeout: 240_000 }, async () => {
-  for (const pro of [false, true]) { const { b, p, errs } = await begin(pro, { device: 'iPhone 13' }); await place(p, 'street'); await p.evaluate(() => { const q = $('#tlMove'); q.value = 'dollyin'; q.dispatchEvent(new Event('change', { bubbles: true })); if (pane) openPane(null); cur().dur = 12; });
+  for (const pro of [false, true]) { const { b, p, errs } = await begin(pro, { device: 'iPhone 13' }); await place(p, 'street'); await p.evaluate(() => { pickMove('dollyin'); if (pane) openPane(null); cur().dur = 12; });
     for (const [m, asp, run] of [['mon', '16:9', 0], ['mon', '9:16', 0], ['mon', '16:9', 1], ['3d', '16:9', 0], ['top', '16:9', 1]]) { await p.evaluate(([m, a, run]) => { if (play) stopPlay(); state.aspect = a; setMode(m); changed(true, true); if (run) playShot(); }, [m, asp, run]); await p.waitForTimeout(900);
       const hit = await p.evaluate(() => { const R = e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden' ? r : null; }, B = R($('#kfBar .toolbar')); if (!B) return ['the row is not there']; const over = q => { const r = R(q); return r && r.left < B.right - 1 && B.left < r.right - 1 && r.top < B.bottom - 1 && B.top < r.bottom - 1; };
         return [...document.querySelectorAll('#hudTop > *'), $('.ov-tl'), $('.ov-fs'), $('#stageInfo')].filter(e => e && over(e)).map(e => (e.textContent || e.className).trim().slice(0, 30)); });

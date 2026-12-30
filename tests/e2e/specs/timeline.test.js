@@ -8,8 +8,8 @@ const setup = async (pro = true) => { const r = await open(W); after(() => r.b.c
 test('header edits move, length and memo of the picked shot (간편)', { timeout: 180_000 }, async () => {
   const { p, errs } = await setup(false);
   const mv = await p.evaluate(() => MOVES.find(m => m.k !== 'static').k);
-  await p.selectOption('#tlMove', mv); await p.waitForTimeout(300);
-  assert.equal(await p.evaluate(() => cur().move), mv);
+  await p.evaluate(m => pickMove(m), mv); await p.waitForTimeout(300);
+  assert.deepEqual(await p.evaluate(() => [cur().move, $('#tlMove').textContent === moveName(cur())]), [mv, true]);
   await p.click('#tlDurP'); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => cur().dur), 4);
   await p.fill('#tlNote', '테스트 메모'); await p.waitForTimeout(300);
@@ -30,7 +30,7 @@ test('프로: move and length live in the bar of 무빙, not under the timeline'
   const { p, errs } = await setup(true);
   assert.equal(await p.evaluate(() => getComputedStyle($('#tlHead')).display), 'none');
   await p.evaluate(() => moveMode(true)); await p.waitForTimeout(400);
-  assert.ok(await p.evaluate(() => !!$('#durP').offsetParent && !!$('#mvKind').offsetParent), 'length and move in the bar');
+  assert.ok(await p.evaluate(() => !!$('#durP').offsetParent && !!$('#mvName').offsetParent), 'length and move in the bar');
   await p.click('#durP'); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => cur().dur), 4);
   assert.deepEqual(errs, []);
 });

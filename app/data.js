@@ -30,7 +30,7 @@ const MOVES = [
   { k: 'dollyin', ko: '달리 인', en: 'DOLLY IN' }, { k: 'dollyout', ko: '달리 아웃', en: 'DOLLY OUT' }, { k: 'track', ko: '트래킹', en: 'TRACK' },
   { k: 'crane', ko: '크레인 업', en: 'BOOM UP' }, { k: 'craned', ko: '크레인 다운', en: 'BOOM DOWN' }, { k: 'arc', ko: '아크', en: 'ARC' },
   { k: 'zoom', ko: '줌 인', en: 'ZOOM IN' }, { k: 'zoomout', ko: '줌 아웃', en: 'ZOOM OUT' }, { k: 'rack', ko: '랙 포커스', en: 'RACK FOCUS' },
-  { k: 'whip', ko: '휘 팬', en: 'WHIP PAN' }, { k: 'steadi', ko: '스테디캠·짐벌', en: 'STEADICAM' }, { k: 'hand', ko: '핸드헬드', en: 'HANDHELD' },
+  { k: 'whip', ko: '휘 팬', en: 'WHIP PAN' },
 ];
 const ASPECTS = [{ k: '16:9', v: 16 / 9 }, { k: '2.39:1', v: 2.39 }, { k: '1.85:1', v: 1.85 }, { k: '4:3', v: 4 / 3 }, { k: '9:16', v: 9 / 16 }];
 const STOPS = [1.0, 1.4, 2, 2.8, 4, 5.6, 8, 11, 16, 22, 32];
@@ -879,7 +879,7 @@ const simpleOf = l => l && l.role && SIMPLE_LIGHTS.find(x => x.k === l.role);
 const LIGHT_KO = { bulb: '전구', china: '종이 등', balloon: '풍선 조명', tube: '막대 조명', panel: '패널 조명', street: '가로등', leko: '스포트라이트', fresnel: '스포트라이트' };
 const lightLabel = l => isPro() || GRIPS[l.fx] ? fixName(l.fx).replace(/ \(.*\)/, '') : simpleOf(l) ? simpleOf(l).name : LIGHT_KO[fixKind(l.fx)] || '조명'; // 간편 모드: by what it does, or by what it is
 const kfShot = () => kf === 'end' && state.shots.find(x => x.id === kfId);
-const MOVING = { dollyin: 1, dollyout: 1, track: 1, arc: 1, crane: 1, craned: 1, zoom: 1, zoomout: 1, rack: 1, pan: 1, tilt: 1, whip: 1, steadi: 1 };
+const MOVING = { dollyin: 1, dollyout: 1, track: 1, arc: 1, crane: 1, craned: 1, zoom: 1, zoomout: 1, rack: 1, pan: 1, tilt: 1, whip: 1 };
 // 무빙 is no panel: its button opens the bar over the picture, the start and the end are set there, and the move takes its name from the two (moveKind)
 var moveOn = false;
 const kfShown = s => !!s.end && (!!MOVING[s.move] || (kf === 'end' && kfId === s.id) || canon(() => endDiffers(state.shots.find(x => x.id === s.id) || s)));
@@ -1230,10 +1230,12 @@ const boardDrawAll = () => document.querySelectorAll('#board canvas').forEach(cv
 const EN_SIZE = { EWS: 'extreme wide shot', WS: 'wide shot', FS: 'full shot (head to toe)', MLS: 'medium long shot (knees up)', MS: 'medium shot (waist up)', MCU: 'medium close-up (chest up)', CU: 'close-up (face)', ECU: 'extreme close-up', INS: 'insert shot' };
 const EN_ANGLE = { EYE: 'eye-level angle', HIGH: 'high angle looking down', LOW: 'low angle looking up', BIRD: "bird's-eye view from directly above", WORM: "worm's-eye view from the ground" };
 const EN_MOVE = { arc: ['slow arc around the subject', 'Arc'], craned: ['crane / boom down lowering toward the scene', 'Crane Down'], zoomout: ['slow zoom out', 'Zoom Out'],
-  rack: ['locked-off camera with a rack focus', 'Rack Focus'], whip: ['fast whip pan', 'Whip Pan'], steadi: ['smooth steadicam following the subject', 'Steadicam'],
+  rack: ['locked-off camera with a rack focus', 'Rack Focus'], whip: ['fast whip pan', 'Whip Pan'],
   static: ['locked-off static camera', 'Static'], pan: ['slow pan across the scene', 'Pan'], tilt: ['slow tilt', 'Tilt'], dollyin: ['slow dolly in toward the subject', 'Dolly In'],
   dollyout: ['slow dolly out away from the subject', 'Dolly Out'], track: ['tracking shot moving alongside the subject', 'Tracking'], crane: ['crane / boom up rising over the scene', 'Crane Up'],
-  zoom: ['slow zoom in', 'Zoom In'], hand: ['handheld camera with subtle natural shake', 'Handheld'] };
+  zoom: ['slow zoom in', 'Zoom In'] };
+// how the camera is carried is its support (장비), not its move: said beside the move when one of these was chosen
+const CARRY = { hand: ['handheld with subtle natural shake', 'Handheld', '핸드헬드'], shoulder: ['shoulder-mounted with subtle natural shake', 'Handheld', '숄더 핸드헬드'], steadi: ['on a smooth, floating Steadicam', 'Steadicam', '스테디캠'] };
 const EN_POSE = { stand: 'standing', sit: 'sitting', walk: 'walking', run: 'running', squat: 'crouching down', floor: 'sitting cross-legged on the floor', kneel: 'kneeling, seated back on their heels', phone: 'talking on a phone held to the ear', bow: 'bowing politely from the waist', drive: 'sitting at the wheel of the car, driving', ride: 'sitting in the car', wave: 'raising one hand', point: 'pointing', lie: 'lying on their back' };
 const BG_KO = { street: '나무와 낮은 건물이 있는 조용한 거리', city: '고층 빌딩이 둘러싼 도심', forest: '침엽수와 활엽수가 섞인 숲속', mountain: '멀리 산맥이 보이는 산자락', sea: '수평선이 보이는 바닷가 모래사장', field: '낮은 언덕이 이어지는 넓은 들판' };
 const BG_EN = { street: 'a quiet city street with trees and low buildings in the background', city: 'a downtown street surrounded by high-rise buildings', forest: 'a clearing in a mixed forest of pines and broadleaf trees', mountain: 'a foothill meadow with a mountain range in the distance', sea: 'a sandy beach with the open sea and the horizon behind', field: 'a wide open grass field with low rolling hills in the distance' };
@@ -1321,9 +1323,9 @@ const CMD_SYN = [[/가상선/, '180도 180° 180 이매지너리 라인 액션�
   [/현장 카메라/, 'lut 룩 스카우트 헌팅 로케이션 답사 폰 뷰파인더 필터 컬러'], [/계산기/, '심도 dof 화각 노출 피사계 초점거리 센서 크롭 조도 측정'], [/인쇄|콘티 PDF/, 'pdf 프린트 출력 인쇄 스토리보드 종이'],
   [/스토리보드/, '컷 모아 보기 그림 대사'], [/링크로 공유/, 'url 보내기 카톡 전송'], [/프로젝트 파일 저장/, '백업 내려받기 다운로드'], [/파일 가져오기/, '불러오기 열기 백업 복원'], [/csv/i, '엑셀 표 시트'],
   [/AI 프롬프트/, '챗지피티 gpt 이미지 생성 영상 동영상'], [/콜시트/, '일정 스케줄 촬영표 호출'], [/히트맵/, '조도 럭스 밝기 노출'], [/튜토리얼/, '도움말 배우기 사용법 강의 설명'], [/단축키|조작키/, '조작 가이드 단축키 키보드 도움말'],
-  [/새로 시작/, '초기화 리셋 지우기'], [/포커스 연습/, '초점 포커스풀러 훈련 게임'], [/모니터/, '뷰파인더 찍히는 화면 미리보기'], [/탑 뷰/, '평면도 부감 위에서'], [/무빙/, '달리 팬 틸트 크레인 트래킹 줌 카메라 움직임 흔들림 핸드헬드'],
+  [/새로 시작/, '초기화 리셋 지우기'], [/포커스 연습/, '초점 포커스풀러 훈련 게임'], [/모니터/, '뷰파인더 찍히는 화면 미리보기'], [/탑 뷰/, '평면도 부감 위에서'], [/무빙/, '달리 팬 틸트 크레인 트래킹 줌 카메라 움직임'],
   [/카메라 › 카메라/, '센서 바디 기종 알렉사 소니 레드'], [/렌즈/, '화각 밀리 mm 초점거리 줌 단렌즈 망원 광각 표준 확대 넓게 좁게'], [/샷 크기|렌즈 · 화면비/, '클로즈업 풀샷 풀 샷 와이드 미디엄 바스트 웨이스트 니 샷 cu ms fs ws 앵글 하이 로우 버즈아이 더치 높이 각도 크기'],
-  [/초점/, '포커스 심도 흐림 아웃포커스 보케 랙 포커스 랙포커스 팔로우 포커스 af mf'], [/노출/, '노출계 조리개 스톱 t값 f값 iso 감도 셔터 nd 밝기 밝게 어둡게'], [/장비/, '삼각대 짐벌 지미집 달리 슬라이더 그립 드론 크레인 스테디캠'],
+  [/초점/, '포커스 심도 흐림 아웃포커스 보케 랙 포커스 랙포커스 팔로우 포커스 af mf'], [/노출/, '노출계 조리개 스톱 t값 f값 iso 감도 셔터 nd 밝기 밝게 어둡게'], [/장비/, '삼각대 짐벌 지미집 달리 슬라이더 그립 드론 크레인 스테디캠 핸드헬드 흔들림 들고 찍기'],
   [/조명/, '라이트 불 빛 밝기 밝게 어둡게 색 컬러'], [/시간|날씨/, '해 태양 햇빛 계절 낮 밤 저녁 아침 노을 구름 비 눈 밝게 어둡게'], [/세트 › (놓은 )?소품|^소품 추가/, '가구 의자 책상 물건 배치 인서트 테이블 침대 소파'], [/세트 › 짓기|^짓기/, '벽 문 창문 바닥 천장 지붕 계단 난간 블록 그리기 만들기 세트 건축 스케치업 칠하기 페인트 도배 몰딩 걸레받이 웨인스코팅 인테리어'], [/세트 › 공간/, '방 크기 넓이 평 벽 색 천장 배경 야외 실내'], [/짓기/, '벽 바닥 블록 건물 문 창문'],
   [/인물/, '배우 사람 캐릭터 등장인물 연기자 강아지 키 나이'], [/동작/, '자세 포즈 표정 앉기 서기 관절'], [/메모/, '대사 지문 노트 액션'], [/재생/, '애니매틱 플레이 영상 동영상 미리보기'], [/줄자/, '측정 거리 재기 길이'], [/다중 선택/, '함께 고르기 여러 개 여러개 다중 선택 그룹 묶기 묶음 한꺼번에 같이'], [/^복제/, '복사 붙여넣기 반복 배열 줄지어 같은 간격'],
   [/영상 MP4/, '동영상 비디오 애니매틱 mp4 내보내기 렌더 무비'], [/배치도/, '카메라 위치 평면도 오버헤드 동선 셋업 지도'], [/세트 도면/, '평면도 치수 미술 목공 합판'], [/홈으로/, '처음 화면 프로젝트 목록 문의 새 프로젝트'], [/최신 버전/, '업데이트 새로고침']];

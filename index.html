@@ -108,8 +108,9 @@
     <div class="ov ov-tc" id="kfBar"><div class="toolbar glass">
       <div class="seg kr" id="kfSeg"><button data-kf="start">시작</button><button data-kf="end">끝</button></div>
       <button class="fab" id="playBtn" aria-label="미리보기 재생"><svg class="i" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg></button>
+      <div class="dur mvturn" id="mvTurn" role="group" aria-label="아크 각도" hidden><button type="button" id="mvTurnM" aria-label="아크 각도 15도 줄이기">−</button><output id="mvTurnOut"></output><button type="button" id="mvTurnP" aria-label="아크 각도 15도 늘리기">+</button></div>
       <span class="kfhud" id="kfHud" aria-live="polite"></span>
-      <div class="mvbar" id="mvBar" role="group" aria-label="무빙" hidden><select id="mvKind" aria-label="무빙 종류"></select>
+      <div class="mvbar" id="mvBar" role="group" aria-label="무빙" hidden><output class="mvname" id="mvName" aria-live="polite"></output>
         <div class="dur"><button id="durM" aria-label="샷 길이 1초 줄이기">−</button><output id="durOut">3초</output><button id="durP" aria-label="샷 길이 1초 늘리기">+</button></div><button type="button" class="c2rs" id="durRs" aria-label="샷 길이 기본값 3초로 되돌리기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg></button>
         <button type="button" class="mvb" id="mvEase" aria-pressed="true" title="가속 · 감속">가감속</button><button type="button" class="mvb" id="mvDel" aria-label="무빙 삭제">삭제</button></div></div></div>
     <div class="ov ov-bl" id="camBar"><div class="toolbar glass">
@@ -291,7 +292,7 @@
     <div class="sl"><b>샷</b><span id="sum"></span></div>
     <div class="tlresize" id="tlResize" role="separator" aria-orientation="horizontal" aria-label="타임라인 높이" tabindex="0"></div>
     <div class="tlhead" id="tlHead" role="group" aria-label="고른 샷"><b class="tlno" id="tlNo"></b>
-      <label class="tlf"><span>무빙</span><select id="tlMove" aria-label="무빙"></select></label>
+      <span class="tlf"><span>무빙</span><output id="tlMove"></output></span>
       <span class="tlf tldur"><span>길이</span><button type="button" class="tlb" id="tlDurM" aria-label="샷 길이 1초 줄이기">−</button><output id="tlDur"></output><button type="button" class="tlb" id="tlDurP" aria-label="샷 길이 1초 늘리기">+</button></span>
       <label class="tlf tlnote"><span>메모</span><input id="tlNote" type="text" autocomplete="off" placeholder="연출 메모" aria-label="연출 메모"></label></div>
     <div class="strip" id="strip"></div>

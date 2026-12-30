@@ -26,6 +26,8 @@ async function open(opts = {}) {
 async function start(b, at, opts) {
   const ctx = await b.newContext({ ...(opts.device ? devices[opts.device] : { viewport: opts.viewport || { width: 1280, height: 800 } }), serviceWorkers: opts.sw ? 'allow' : 'block' }); // sw: the test needs the worker that keeps files for a time without a network
   const p = await ctx.newPage(), errs = [];
+  // a shot given one of the moves with the end that belongs to it, as projects made with the former list of moves hold it
+  await p.addInitScript(() => { window.pickMove = m => { kfReset(); const s = cur(); s.move = m; s.end = m === 'static' ? null : autoEnd(s, m); kindSeen.set(s, moveKind(s)); changed(true, true); }; });
   // a computer with a touch screen: the mouse viewport, but (any-pointer:coarse) matches
   if (opts.touch) await (await ctx.newCDPSession(p)).send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   const outside = []; if (!opts.sw) await p.route(u => /^https?:$/.test(u.protocol) && u.hostname !== 'localhost', rt => { outside.push(rt.request().url()); return rt.abort().catch(() => {}); });
