@@ -1799,7 +1799,7 @@ html.lite #stageInfo,html.lite #camBar{display:none}
    button, then only the things it can do, in words. A person's poses and faces open from 자세 / 표정. */
 .lablite,.labph,.phonly{display:none} html:not(.lite) .liteonly{display:none!important}
 html.lite #propAdd .addgrid small{display:none}
-.app.docked #propFind .pkcount{display:none} .app.docked .ptabs button[data-tab="props"]{display:none} .app.docked .phonly{display:flex}
+.app.docked #propFind .pkcount{display:none} .app.docked .ptabs button[data-tab="props"]{display:none} .app.docked .phonly{display:flex} .app.docked #bTape{display:block}
 .app.docked #propFind{flex-direction:row;align-items:center;gap:14px;padding:0 0 4px;margin:0} .app.docked #propFind .pkfind{flex:1;min-width:0} .app.kb #propPlaced{display:none}
 .drawer .objlist button:has(.pthumb){display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:52px;padding:0;border:0!important;background:none!important;box-shadow:none!important;text-align:left} .objlist .pthumb{flex:none;width:56px;height:40px}
 .objlist button[aria-pressed="true"] .nm{font-weight:600;color:var(--on)} .objlist button[aria-pressed="true"] .pthumb{box-shadow:0 0 0 1px var(--on)}

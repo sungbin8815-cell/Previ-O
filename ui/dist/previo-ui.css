@@ -4010,6 +4010,7 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:44px;min-hei
 /* ---- actions: a filled plate; danger is its colour alone; a link is words ---- */
 .drawer .ptab .ax-button > button:not([aria-pressed],.astryx-button-primary,.ax-switch),.drawer .edit .ax-button > button:not([aria-pressed],.ax-switch){height:36px;min-height:36px;width:auto;padding:0 14px;border:0;border-radius:6px;background:var(--fill);box-shadow:none;
   color:var(--ink);font-size:14px;font-weight:600;justify-content:center;transition:background-color 120ms,transform 100ms}
+.drawer .ptab .sppair.aim .ax-button > button:not([aria-pressed]){background:transparent} /* beside 두 사람: the same plain words */
 .drawer .ax-button > button:active{transform:scale(.98)}
 @media (hover:hover){ .drawer .ptab .ax-button > button:not([aria-pressed],.ax-switch):hover{background:var(--fill-hover)} }
 .drawer .ax-host:has(+ .warn) > .ax-button > button,.drawer .ax-host:has(+ .btn.warn) button{color:var(--danger-ink)!important}
