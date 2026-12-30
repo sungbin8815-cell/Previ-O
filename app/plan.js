@@ -8,15 +8,17 @@ const planFar = () => flat() ? Math.max(1, Math.min(20, 380 / Math.max(1, viewer
 
 /* ---------- on and off ---------- */
 function planStart(tool = 'wall') { if (PLAN.on) return; if (placing) cancelPlace(); if (seq) stopSeq(); else if (play) stopPlay(); kfReset(); PLAN.on = true; PLAN.pop = !small(); PLAN.max = VP.max; VP.max = null; planDesk(); camSel = false; selObj = null; craneOn = false; if (tape.on) $('#tapeBtn').click(); if (multi() && !$('#app').classList.contains('vpm')) applyVp(); if (mode !== 'top') setMode('top');
-  wsz = null; planLay(); buildTool(tool); topViewer(); planFrame(); renderAll(); }
+  wsz = null; planLay(); buildTool(tool); topViewer(); planFrame(true); renderAll(); }
 // a computer has what a tool can put down in the panel; a phone gives the plan all of its screen
 const planDesk = () => { if (small()) { if (pane) openPane(null); } else if ($('#drawer').hidden || pane !== 'set') openPane('set'); };
 function planEnd(to3d) { if (!PLAN.on) return; PLAN.on = false; PLAN.pop = false; PLAN.tool = 'pick'; PLAN.mark = ''; VP.max = PLAN.max; selObj = null; if (placing) cancelPlace(); buildTool('pick'); wsz = null; planLay(); if (!multi() && $('#app').classList.contains('vpm')) { if (to3d) VP.act = VP.hot = VP.panes.findIndex(q => q.view === '3d'); applyVp(); } if (to3d) setMode('3d'); vpForget(); renderAll(); if (mode === 'top') topViewer(); }
 function planLay() { const st = $('#stage'); st.classList.toggle('planon', PLAN.on); st.classList.toggle('planph', PLAN.on && small()); $('#app').classList.toggle('planfull', PLAN.on && !small()); if (multi()) vpLayout(); planSync(); }
-// the 3D view (beside the plan, or the one that a phone goes back to) takes in all that is built
-function planFrame() { const P = state.set.props.filter(o => PROPS[o.type].free || PROPS[o.type].wall).flatMap(footprint), rm = roomInfo(); if (rm) P.push({ x: rm.x0, z: rm.z0 }, { x: rm.x1, z: rm.z1 }); if (!P.length) return stepBack(setMiddle()); const x = P.map(p => p.x), z = P.map(p => p.z), x0 = Math.min(...x), x1 = Math.max(...x), z0 = Math.min(...z), z1 = Math.max(...z);
+// the 3D view (beside the plan, or the one that a phone goes back to) takes in all that is built. fresh: at first it looks from the side that lies below on the plan, so that left is left in both
+function planFrame(fresh) { const P = state.set.props.filter(o => PROPS[o.type].free || PROPS[o.type].wall).flatMap(footprint), rm = roomInfo(); if (rm) P.push({ x: rm.x0, z: rm.z0 }, { x: rm.x1, z: rm.z1 }); if (!P.length) return stepBack(setMiddle()); const x = P.map(p => p.x), z = P.map(p => p.z), x0 = Math.min(...x), x1 = Math.max(...x), z0 = Math.min(...z), z1 = Math.max(...z);
   const i = multi() ? VP.panes.findIndex(q => q.view === '3d') : -1, was = i >= 0 ? VP.panes[i].v['3d'] || view3d : view3d; if (mode === '3d') return; stepBack({ x: (x0 + x1) / 2, z: (z0 + z1) / 2 }); const v = i >= 0 ? VP.panes[i].v['3d'] : view3d, r = i >= 0 ? vpRects()[i] : { w: $('#stage').clientWidth, h: $('#stage').clientHeight }; if (!v || !r) return;
-  if (was) v.az = was.az; v.el = clamp(v.el, 42, 60); v.ty = 0.6; v.dist = clamp((Math.hypot(x1 - x0, z1 - z0) + 3) / 2 / Math.tan((v.fov || 30) * DEG) * spanOf(r.w, r.h) / Math.min(r.w, r.h * 1.35) * 1.05, 5, 70); view3d = { ...v }; if (i >= 0) drawPassive(true); }
+  if (fresh) v.az = 200; else if (was) v.az = was.az; v.el = clamp(v.el, 42, 60); v.ty = 0; v.dist = Math.hypot(x1 - x0, z1 - z0) * 1.5 + 8; const W = Math.max(50, r.w), H = Math.max(50, r.h), C = [x0, x1].flatMap(x => [z0, z1].flatMap(z => [0, 2.4].map(y => ({ x, y, z }))));
+  for (let n = 0; n < 6; n++) planIn3d(v, W, H, V => { const Q = C.map(c => projW(V, c)), X = Q.map(q => q.x), Y = Q.map(q => q.y), a = Math.min(...X), b = Math.max(...X), c = Math.min(...Y), d = Math.max(...Y), k = v.dist / V.fp, dx = W / 2 - (a + b) / 2, dy = H / 2 - (c + d) / 2; v.tx += V.fh.x * dy * k - V.rh.x * dx * k; v.tz += V.fh.z * dy * k - V.rh.z * dx * k; v.dist = clamp(v.dist * Math.max((b - a) / (W * 0.88), (d - c) / (H * 0.84)), 6, 90); }); // the box round the set, whole and in the middle
+  view3d = { ...v }; if (i >= 0) drawPassive(true); }
 
 /* ---------- a floor for every room that is closed ---------- */
 // the rooms (rings of wall middles) on either side of a wall, found by walking round from it, always taking the next wall on the same hand
