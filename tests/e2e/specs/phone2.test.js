@@ -26,7 +26,9 @@ test('휴대폰 모니터 모드: 아래 메뉴로 패널을 열어도 화면이
   const r = await open({ device: 'iPhone 13' }); after(() => r.b.close()); const p = r.p; await blank(p, true);
   await p.evaluate(() => setMode('mon')); await p.waitForTimeout(600);
   for (const k of ['cam', 'light', 'person']) {
-    await p.click(`#rail [data-pane="${k}"]`); await p.waitForTimeout(700);
+    await p.click(`#rail [data-pane="${k}"]`); await p.waitForTimeout(500);
+    assert.equal(await p.evaluate(() => mode), { cam: 'mon', light: 'top', person: '3d' }[k], k + ': its own view opens');
+    await p.evaluate(() => document.querySelector('#modeSeg [data-mode="mon"]').click()); await p.waitForTimeout(700); // the monitor is asked for with the panel open
     const g = await p.evaluate(() => { const a = $('#app').getBoundingClientRect(), d = $('#drawer').getBoundingClientRect(), v = $('#view').getBoundingClientRect(), n = $('#rail').getBoundingClientRect();
       return { app: [Math.round(a.top), Math.round(a.height)], inner: innerHeight, view: v.height, above: v.bottom <= d.top + 1, navLow: n.top >= d.bottom - 1, pos: getComputedStyle($('#app')).position }; });
     assert.equal(g.pos !== 'fixed' || g.app[1] >= g.inner - 2, true, k + ': the app keeps the whole screen');
