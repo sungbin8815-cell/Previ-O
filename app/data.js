@@ -1062,7 +1062,7 @@ const GEST_LOCK = 14; // px before a two-finger gesture commits
 const twoState = (a, b) => ({ d: Math.hypot(a.x - b.x, a.y - b.y), c: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } });
 const capture = (el, id) => { try { el.setPointerCapture(id); } catch (e) {} };
 const wcv = $('#world');
-const endW = e => { ptrs.delete(e.pointerId); if (!wDrag) return; const d = wDrag; wDrag = null; wcv.classList.remove('grabbing');
+const endW = e => { ptrs.delete(e.pointerId); if (!wDrag) return; const d = wDrag; wDrag = null; wcv.classList.remove('grabbing'); if (lampTap(e, d)) return;
   if (e.type === 'pointercancel' && ['place', 'build'].includes(d.t)) return dragOff(d); // the device took the touch away: nothing is put down
   // a tap on a light or a piece of furniture opens its panel; a drag only moves it
   if (d.t === 'place') { if (!d.moved || planTop()) confirmPlace(); return; }

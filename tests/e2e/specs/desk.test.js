@@ -66,3 +66,14 @@ test('도면에서 카메라를 옮기고 손잡이로 돌린다', { timeout: 18
   assert.ok(Math.abs(c2.yaw - c1.yaw) > 8, 'the knob turns it ' + JSON.stringify([c1, c2])); assert.deepEqual([c2.x, c2.z], [c1.x, c1.z]);
   await pull(await find('subj'), 30, 0); assert.equal(await p.evaluate(() => camSel), false, 'one thing in hand at a time'); assert.deepEqual(errs, []);
 });
+
+test('휴대폰: 조명을 고른 뒤 도면을 누르면 그 자리에 놓인다', { timeout: 180_000 }, async () => {
+  const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, true); await p.evaluate(() => $('#rail [data-pane="light"]').click()); await p.waitForTimeout(700);
+  const at = (x, z) => p.evaluate(([x, z]) => { const q = projW(viewerBasis(wsz.W, wsz.H), { x, y: 0, z }), w = $('#world').getBoundingClientRect(); return [w.left + q.x, w.top + q.y]; }, [x, z]);
+  const st = () => p.evaluate(() => { const l = shotLights(cur()).at(-1); return { x: l.x, z: l.z, n: shotLights(cur()).length, hand: LAMP.id, sel: selObj && selObj.id === l.id, pane, steps: undoS.length }; });
+  assert.equal(await p.evaluate(() => mode), 'top'); const n0 = await p.evaluate(() => undoS.length); await p.evaluate(() => fxPut('tung300')); await p.waitForTimeout(700); const a = await st(); assert.ok(a.hand && a.sel);
+  const to = await p.evaluate(() => [cur().A.x + 0.9, cur().A.z - 0.7]); await p.touchscreen.tap(...await at(...to)); await p.waitForTimeout(400); const c = await st();
+  assert.ok(Math.hypot(c.x - to[0], c.z - to[1]) < 0.12, JSON.stringify([c, to])); assert.deepEqual([c.hand, c.sel, c.n, c.pane, c.steps], [null, true, 1, 'light', n0 + 1]);
+  await p.touchscreen.tap(...await at(to[0] - 1.9, to[1])); await p.waitForTimeout(300); const d = await st(); assert.deepEqual([d.x, d.z], [c.x, c.z], 'only the first tap brings it');
+  await p.evaluate(() => { openPane('light'); fxPut('tung300'); }); await p.waitForTimeout(500); const e = await st(); await p.touchscreen.tap(...await p.evaluate(() => { const r = $('#lightEdit h4').getBoundingClientRect(); return [r.right - 30, r.top + r.height / 2]; })); await p.waitForTimeout(200); assert.equal((await st()).hand, null, 'pressing the panel leaves it where it is'); assert.deepEqual([(await st()).x, (await st()).z], [e.x, e.z]); assert.deepEqual(errs, []);
+});

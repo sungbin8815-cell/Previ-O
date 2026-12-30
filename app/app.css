@@ -1392,7 +1392,7 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
 .mixnone{margin:4px 0 0} html:not(.simple) .mixrow{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 40px} html:not(.simple) #lightList .sechd{display:none}
 /* a light's settings sit on the panel itself, not in a box inside it */
 :is(.app.inspx,.app.docked) .drawer .edit{background:transparent;border:0;box-shadow:none;padding:0;gap:6px}
-:is(.app.inspx,.app.docked) .drawer .ptab.editing > :is(.psh,.objlist,.pagehd,#fxSimple,.engopen,.ax-host:not(.edit .ax-host)){display:none!important}
+:is(.app.inspx,.app.docked) .drawer .ptab.editing > :is(.psh,.objlist,.pagehd,#fxSimple,.engopen,.luxfold,.ax-host:not(.edit .ax-host)){display:none!important}
 :is(.app.inspx,.app.docked) .drawer .edit h4{min-height:48px;margin:0;border:0;font:600 15px var(--f-body);color:var(--ink)} .app.inspx .drawer .edit h4 .ax-host button{margin-left:-10px;color:var(--ink2);font-weight:500}
 :is(.app.inspx,.app.docked) .drawer .edit .xrow{grid-template-columns:68px minmax(0,1fr) 52px;min-height:36px}
 :is(.app.inspx,.app.docked) .drawer .edit .xrow label{font-size:12px;color:var(--ink2)} :is(.app.inspx,.app.docked) .drawer .edit .xrow output{font:500 12px var(--f-num)}

@@ -51,7 +51,7 @@ test('phone: five tabs, 보드 on the top bar, the scout opens from 카메라 an
 
 test('two switches that had no button: the floor light heatmap and the lens distortion grid', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(DESK, true);
-  await p.evaluate(() => { openPane('light'); paneTab('light', 'placed'); }); await p.waitForTimeout(400);
+  await p.evaluate(() => { openPane('light'); paneTab('light', 'placed'); }); await p.waitForTimeout(400); await p.locator('.luxfold > summary').click(); await p.waitForTimeout(200);
   await p.locator('.ax-host[data-for="heatBtn"] button').click(); await p.waitForTimeout(400);
   assert.deepEqual(await p.evaluate(() => [showHeat, $('#heatBtn').getAttribute('aria-pressed')]), [true, 'true']);
   await p.locator('.ax-host[data-for="heatBtn"] button').click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => showHeat), false);
