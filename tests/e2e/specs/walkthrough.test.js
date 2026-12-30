@@ -18,15 +18,21 @@ test('one shot, one support: the board, the plan and the tech sheet name the sam
   assert.ok(r.moves.some(q => q.way > 0.05) && r.own.length > 5); for (const q of r.own) { assert.equal(q.id, q.want); assert.equal(q.sheet, q.kit, q.want); } assert.deepEqual(errs, []);
 });
 
-test('a cup filmed close is an insert: the size, the focus and both prompts are of the cup; aimed at the person again it is a shot of the person', { timeout: 180_000 }, async () => {
+test('a cup filmed close is an insert: the size, the focus, the papers and both prompts are of the cup, and so is the size a lens change keeps; aimed at the person again it is a shot of the person', { timeout: 180_000 }, async () => {
   const { p, errs } = await begin(true); await place(p, 'cafe');
   const r = await p.evaluate(() => { const s = cur(), t = state.set.props.filter(q => TABLES.has(q.type)).sort((a, b) => Math.hypot(a.x - s.A.x, a.z - s.A.z) - Math.hypot(b.x - s.A.x, b.z - s.A.z))[0], top = yOf(t) + propDims(t).h, was = { ...s.cam }, f = s.f, ko = PROPS.teaset.name;
     const say = () => ({ size: autoSize(s, optics(s)), spec: specList(s).text[0], fd: optics(s).fd, ko: promptImage(s, 0, 'ko'), en: promptImage(s, 0, 'en'), video: promptVideo(s, 0, 'en') }); const person = say();
     state.set.props.push({ id: 'cup1', type: 'teaset', x: t.x, z: t.z, yaw: 0, y: +top.toFixed(3), of: t.id }); const A = { x: t.x, y: top + propDims(findPiece('cup1')).h / 2, z: t.z }, a = Math.atan2(s.cam.x - t.x, s.cam.z - t.z);
     s.cam = { x: t.x + Math.sin(a) * 0.62, y: top + 0.3, z: t.z + Math.cos(a) * 0.62, pan: 0, tilt: 0, roll: 0 }; const la = lookAngles(s.cam, A); s.cam.pan = la.pan; s.cam.tilt = la.tilt; s.f = 50; changed(true, true); const cup = { ...say(), d: Math.hypot(s.cam.x - A.x, s.cam.y - A.y, s.cam.z - A.z) };
+    const row = k => (techRows(s).find(q => q[0] === k) || [])[1] || '', cam = { ...s.cam }, ha = lookAngles(cam, { x: s.A.x, y: headY(s, s.A), z: s.A.z }), keep = {}; cup.sheet = row('피사체까지'); cup.flat = Math.hypot(cam.x - A.x, cam.z - A.z);
+    s.end = { cam: { ...cam, pan: ha.pan, tilt: ha.tilt }, f: s.f, afT: 'A', actors: {} }; cup.rack = [row('포커스 풀'), kfSummary(s), endCols(s)[2], promptVideo(s, 0, 'ko'), promptVideo(s, 0, 'en')]; s.end = null; // from the cup to the face
+    { const wide = () => { const B = shotBasis(s); return optics(s).tanH * dot(sub3(A, B.P), B.f); }, on = state.keepSize; state.keepSize = true; keep.was = wide(); setF(85); keepDone(); keep.now = wide(); keep.f = s.f; state.keepSize = on; } cup.keep = keep;
     s.cam = was; s.f = f; changed(true, true); return { ko, person, cup, back: say() }; });
   assert.equal(r.cup.size, 'INS'); assert.match(r.cup.spec, new RegExp(`인서트 · ${r.ko.split(' ')[0]}`)); near(r.cup.fd, r.cup.d, 0.12, 'focused on the cup');
   assert.ok(r.cup.ko.includes('인서트') && r.cup.ko.includes(r.ko.split(' ')[0]), r.cup.ko); assert.match(r.cup.en, /insert shot/); assert.match(r.cup.en, /tea|cup/i); assert.match(r.cup.video, /tea|cup/i);
+  assert.ok(r.cup.sheet.includes(r.ko), r.cup.sheet); near(parseFloat(r.cup.sheet), r.cup.flat, 0.1, 'the distance to the cup');
+  for (const t of r.cup.rack.slice(0, 4)) { assert.ok(t.includes(r.ko) && /→ ?A/.test(t), t); assert.doesNotMatch(t, /auto/); } assert.match(r.cup.rack[4], /racking focus from the tea set to A/);
+  assert.notEqual(r.cup.keep.f, 50); near(r.cup.keep.now, r.cup.keep.was, r.cup.keep.was * 0.02, 'the cup keeps its size when the lens changes');
   assert.notEqual(r.person.size, 'INS'); assert.equal(r.back.size, r.person.size); near(r.back.fd, r.person.fd, 0.01, 'the focus is on the person again'); assert.deepEqual(errs, []);
 });
 

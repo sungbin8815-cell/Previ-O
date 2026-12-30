@@ -741,7 +741,12 @@ const headAt = (s, k) => { const sb = s[k], sk = skeleton(k, sb), h = sk.J.hd, c
 // does the box a stand on, in or against the box b (o, q: their pieces)
 const standsOn = (a, b, o, q) => { if (o.of) return o.of === q.id; if (a.y < b.y + 0.05 || a.y > b.y + b.h + 0.02) return false; const c = Math.cos(b.yaw * DEG), n = Math.sin(b.yaw * DEG), dx = a.x - b.x, dz = a.z - b.z; return Math.abs(dx * c - dz * n) < b.w / 2 + 0.02 && Math.abs(dx * n + dz * c) < b.d / 2 + 0.02; };
 // the thing of an insert in words, with what it stands on: 카페 테이블 위 찻잔 세트 / a tea set on a café table
-const thingName = it => PROPS[it.o.type].name;
+const thingName = it => PROPS[it.o.type].name, thingThe = (it, ko) => ko ? thingName(it) : (propWord(it.o, false) || 'the object').replace(/^(an?|some) /, 'the ');
+// what the picture is of: the thing of an insert, or the person the focus would take. p: where it stands · z: how far along the lens axis · name
+const filmed = s => { const it = insertOf(s), k = afKey(s), sb = s[k]; return it ? { p: { ...sb, x: it.m.x, z: it.m.z }, z: it.z, name: thingName(it) } : { p: sb, z: depthTo(s, sb), name: castName(k) }; };
+// what the lens is focused on, by name: the thing the picture is of, or a person. rackOf: the two names when a move takes the focus from the one to the other (by hand it stays where it was set)
+const focusName = (s, who = castName, what = thingName) => { const it = (s.afT || 'auto') === 'auto' && insertOf(s); return it ? what(it) : who(afKey(s)); };
+function rackOf(s, who, what) { if (!s.end || s.focus === 'M') return null; const z = endView(s), a = focusName(s, who, what), b = focusName(z, who, what); return a !== b && (s.end.afT !== s.afT || insertOf(s) || insertOf(z)) ? [a, b] : null; }
 function thingWords(it, ko) { const w = propWord(it.o, ko) || (ko ? '물건' : 'an object'), on = state.set.props.find(q => q !== it.o && PROPS[q.type] && !PROPS[q.type].flat && yOf(it.o) > 0.05 && standsOn(it.b, boxOf(q), it.o, q)), n = on && propWord(on, ko);
   if (/^w[0-3]$/.test(it.o.of || '') || (on && PROPS[on.type].wall)) return ko ? `벽의 ${w}` : `${w} on the wall`; if (!n || on.type === 'ceil') return w; const top = boxOf(on), up = it.b.y > top.y + top.h - 0.1; return ko ? `${n} ${up ? '위' : '안'} ${w}` : `${w} ${up ? 'on' : 'in'} ${n}`; }
 function depthTo(s, sub) { const B = shotBasis(s); const d = dot(sub3({ x: sub.x, y: headY(s, sub), z: sub.z }, B.P), B.f); return d > 0.05 ? d : s.fd; }
@@ -1514,8 +1519,8 @@ function endDiffers(s) { const e = s.end; if (!e) return false; const c = s.cam,
 /* ---------- techvis: the numbers the crew sets the shot up from (heights, distances, track, speeds, focus pulls), read from the shot ---------- */
 // rows of [label, value, note]; note flags what needs a decision (a fast dolly, a jib, a big focus pull)
 function techRows(s) {
-  const o = optics(s), k = afKey(s), sb = s[k], d = Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z), rows = [];
-  rows.push(['카메라 높이', `${fmt(s.cam.y, 2)}m (렌즈 중심)`, ''], ['피사체까지', `${fmt(d, 2)}m (${castName(k)}, 수평 거리)`, ''],
+  const o = optics(s), { p: sb, name } = filmed(s), d = Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z), rows = [];
+  rows.push(['카메라 높이', `${fmt(s.cam.y, 2)}m (렌즈 중심)`, ''], ['피사체까지', `${fmt(d, 2)}m (${name}, 수평 거리)`, ''],
     ['방향', `팬 ${fmt(s.cam.pan, 0)}° · 틸트 ${fmt(s.cam.tilt, 0)}°${Math.abs(s.cam.roll || 0) >= 1 ? ` · 롤 ${fmt(s.cam.roll, 0)}°` : ''}`, ''],
     ['렌즈', `${fmt(s.f, s.f < 20 ? 1 : 0)}mm (35mm 환산 ${Math.round(o.eq)}mm) · ${stopTxt(s.N)}`, ''], ['초점 · 심도', `${fmtM(o.fd)} · ${fmtM(o.near)}–${fmtM(o.far)}`, '']);
   const e = s.end, len = Math.max(1, s.dur || 3);
@@ -1526,8 +1531,8 @@ function techRows(s) {
   if (Math.abs(rise) > 0.05) rows.push(['높이 변화', `${fmt(s.cam.y, 2)} → ${fmt(e.cam.y, 2)}m`, '']);
   if (dir && Math.abs(dir.pan) > 1) rows.push(['팬', `${dir.pan > 0 ? '오른쪽' : '왼쪽'} ${Math.abs(Math.round(dir.pan))}° (${fmt(Math.abs(dir.pan) / len, 0)}°/초)`, Math.abs(dir.pan) / len > 60 ? '휘 팬 속도' : '']);
   if (Math.abs((e.f || s.f) - s.f) > 0.5) rows.push(['줌', `${Math.round(s.f)} → ${Math.round(e.f)}mm`, '']);
-  const o1 = optics(v1), pull = Math.abs(o1.fd - o.fd);
-  if (pull > 0.05 || e.afT !== s.afT) rows.push(['포커스 풀', `${fmtM(o.fd)} → ${fmtM(o1.fd)}${e.afT !== s.afT ? ` (${castName(s.afT === 'auto' ? k : s.afT)} → ${castName(e.afT)})` : ''}`, pull > 1 && o.near > 0 && o.far - o.near < 0.6 ? '심도가 얕아 크게 당겨요 · 포커스 풀러 리허설' : '']);
+  const o1 = optics(v1), pull = Math.abs(o1.fd - o.fd), rack = rackOf(s);
+  if (pull > 0.05 || rack) rows.push(['포커스 풀', `${fmtM(o.fd)} → ${fmtM(o1.fd)}${rack ? ` (${rack.join(' → ')})` : ''}`, pull > 1 && o.near > 0 && o.far - o.near < 0.6 ? '심도가 얕아 크게 당겨요 · 포커스 풀러 리허설' : '']);
   for (const a of Object.keys(e.actors || {})) { const p = s[a], q = e.actors[a]; if (!p || (a !== 'A' && !p.on)) continue; const w = Math.hypot(q.x - p.x, q.z - p.z); if (w < 0.05) continue;
     const ws = w / len; rows.push([`${castName(a)} 동선`, `${fmt(w, 1)}m · ${fmt(ws, 1)}m/s (${ws > 2.5 ? '뛰기' : ws > 1.6 ? '빠른 걸음' : '걷기'})`, '시작 · 끝 마크에 테이프']); }
   return rows; }
@@ -4437,7 +4442,7 @@ function setF(nf) { const s = cur(), f0 = s.f; s.f = roundF(kitF(nf)); s.N = Mat
 let keepRef = null;
 function keepShot(s, f0) {
   if (state.keepSize !== true || s.f === f0) return;
-  if (!keepRef || keepRef.s !== s) { const B = shotBasis(s), d = depthTo(s, s[afKey(s)]);
+  if (!keepRef || keepRef.s !== s) { const B = shotBasis(s), d = filmed({ ...s, f: f0 }).z; // what it was a picture of before the lens changed
     keepRef = { s, f: f0, y: s.cam.y, fd: s.fd, d, T: { x: B.P.x + B.f.x * d, y: B.P.y + B.f.y * d, z: B.P.z + B.f.z * d }, h: { x: s.cam.x, z: s.cam.z } }; }
   const R = keepRef, T = R.T, dy = R.y - T.y, want = R.d * s.f / R.f, h0 = Math.hypot(R.h.x - T.x, R.h.z - T.z);
   const h = Math.sqrt(Math.max(0.3 * 0.3, want * want - dy * dy)), ux = h0 > 1e-6 ? (R.h.x - T.x) / h0 : 0, uz = h0 > 1e-6 ? (R.h.z - T.z) / h0 : 1;
@@ -4461,7 +4466,7 @@ function bgDistance(s, sb) {
 // background compression: same-size objects shrink with distance, so the background's scale next to the subject is d / (d + B).
 // at(f) = the same subject size shot on focal length f: the camera stands at d·f/f₀
 function compression(s, o) {
-  const sb = s[afKey(s)], d = depthTo(s, sb), Braw = bgDistance(s, sb), B = isFinite(Braw) ? Braw : 60;
+  const { p: sb, z: d } = filmed(s), Braw = bgDistance(s, sb), B = isFinite(Braw) ? Braw : 60;
   const at = f => { const df = d * f / s.f; return { f, d: df, ratio: df / (df + B), bgH: 3 / (2 * (df + B) * (o.ih / 2 / f)) }; };
   return { ...at(s.f), d, B, far: !isFinite(Braw), at };
 }
@@ -5112,10 +5117,10 @@ $('#axCross').addEventListener('change', e => { cur().cross = e.target.checked; 
 $('#axShow').addEventListener('change', e => { state.axis = { ...axisOf(), show: e.target.checked }; changed(true, true); buildStrip(); });
 $('#easeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; canon(() => { cur().ease = b.dataset.ease; }); changed(true); });
 // one line about what changes from start to end: camera travel, lens, height, focus target, who walks how far
-function kfSummary(s) { const e = s.end; if (!e) return ''; const d = Math.hypot(e.cam.x - s.cam.x, e.cam.z - s.cam.z), parts = [];
+function kfSummary(s) { const e = s.end; if (!e) return ''; const d = Math.hypot(e.cam.x - s.cam.x, e.cam.z - s.cam.z), parts = [], rack = rackOf(s);
   if (d > 0.05) parts.push(`카메라 ${fmt(d, 1)}m 이동`); if (Math.abs(e.cam.y - s.cam.y) > 0.05) parts.push(`높이 ${fmt(s.cam.y, 2)}→${fmt(e.cam.y, 2)}m`);
   if (Math.abs(wrap180(e.cam.pan - s.cam.pan)) > 1) parts.push(`팬 ${Math.round(wrap180(e.cam.pan - s.cam.pan))}°`);
-  if (Math.abs(e.f - s.f) > 0.5) parts.push(`${fmt(s.f, 0)}→${fmt(e.f, 0)}mm`); if (e.afT !== s.afT) parts.push(`초점 ${s.afT}→${e.afT}`);
+  if (Math.abs(e.f - s.f) > 0.5) parts.push(`${fmt(s.f, 0)}→${fmt(e.f, 0)}mm`); if (rack) parts.push(`초점 ${rack.join('→')}`);
   for (const k of Object.keys(e.actors || {})) { const a = e.actors[k]; if (s[k] && (k === 'A' || s[k].on)) { const m = Math.hypot(a.x - s[k].x, a.z - s[k].z); if (m > 0.05) parts.push(`${castName(k)} ${fmt(m, 1)}m`); } }
   const ev = frameEvents(s); return (parts.join(' · ') || '시작과 끝이 같아요') + (ev.length ? ' · ' + eventTxt(ev) : ''); }
 /* ---------- strip ---------- */
@@ -5184,9 +5189,9 @@ $('#delBtn').onclick = () => { stopPlay(); kfReset(); if (state.shots.length ===
   save(); histCommit(); buildStrip(); renderAll(); updateBoardIfOpen(); toast('샷 삭제됨', { label: '되돌리기', action: undo, ms: 5000 }); };
 
 // the end keyframe in the shot list: end lens and height, focus target start→end, camera travel, who walks how far
-function endCols(s) { const e = s.end; if (!e) return ['', '', s.afT === 'auto' ? '자동' : s.afT, '', ''];
+function endCols(s) { const e = s.end, one = (s.afT || 'auto') === 'auto' ? '자동' : s.afT; if (!e) return ['', '', one, '', '']; const rack = rackOf(s);
   const walks = Object.keys(e.actors || {}).filter(k => s[k] && (k === 'A' || s[k].on)).map(k => [k, Math.hypot(e.actors[k].x - s[k].x, e.actors[k].z - s[k].z)]).filter(([, m]) => m > 0.05);
-  return [`${fmt(e.f, e.f < 20 ? 1 : 0)}mm`, `${fmt(e.cam.y, 2)}m`, e.afT !== s.afT ? `${s.afT}→${e.afT}` : s.afT === 'auto' ? '자동' : s.afT, fmt(Math.hypot(e.cam.x - s.cam.x, e.cam.y - s.cam.y, e.cam.z - s.cam.z), 1),
+  return [`${fmt(e.f, e.f < 20 ? 1 : 0)}mm`, `${fmt(e.cam.y, 2)}m`, rack ? rack.join('→') : one, fmt(Math.hypot(e.cam.x - s.cam.x, e.cam.y - s.cam.y, e.cam.z - s.cam.z), 1),
     walks.map(([k, m]) => `${castName(k)} ${fmt(m, 1)}m`).join(', ')]; }
 function specList(s) { const o = optics(s), sz = autoSize(s, o), an = autoAngle(s), mv = { ...(MOVES.find(m => m.k === s.move) || MOVES[0]), ko: moveName(s) };
   const dist = o.fish ? '피시아이' : `왜곡 ${o.k > 0 ? '+' : ''}${fmt(o.k * 100, 1)}%`, cp = compression(s, o);
@@ -5434,12 +5439,12 @@ function promptParts(s, lang = 'en') {
   const ratio = key ? key.E / Math.max(1, ambient + lit.slice(1).filter(x => x.dw.a < 115).reduce((m, x) => m + x.E, 0)) : 0, ci = !key ? 3 : ratio > 8 ? 0 : ratio > 3 ? 1 : 2;
   const contrast = (ko ? ['강한 대비, 깊은 그림자의 로우키', '적당한 대비, 자연스러운 그림자', '부드럽고 대비가 낮은 톤', '환경광만으로 밝힘'] : ['high-contrast, low-key look with deep shadows', 'moderate contrast, natural shadows', 'soft, low-contrast look', 'lit only by ambient light'])[ci];
   // lens: full-frame equivalent; depth of field from the computed limits and how far the background is
-  const sbF = it ? { ...s[fk], x: it.m.x, z: it.m.z } : s[fk], depth = it ? it.z : depthTo(s, sbF), bg = bgDistance(s, sbF), dofK = dofClass(o, depth + (isFinite(bg) ? bg : 60));
+  const { p: sbF, z: depth } = filmed(s), bg = bgDistance(s, sbF), dofK = dofClass(o, depth + (isFinite(bg) ? bg : 60));
   const kit = KIT(), ana = kit.sq > 1, asp = state.aspect === '2.39:1' ? (ko ? '2.39:1 아나모픽 와이드' : '2.39:1 anamorphic widescreen') : state.aspect === '9:16' ? (ko ? '9:16 세로' : '9:16 vertical') : state.aspect;
   const tilt = Math.abs(s.cam.tilt) < 4 ? (ko ? '수평' : 'level') : s.cam.tilt < 0 ? (ko ? `${Math.round(-s.cam.tilt)}° 아래로` : `tilted down ${Math.round(-s.cam.tilt)}°`) : (ko ? `${Math.round(s.cam.tilt)}° 위로` : `tilted up ${Math.round(s.cam.tilt)}°`);
   const mv = { ...(MOVES.find(m => m.k === s.move) || MOVES[0]), ko: moveName(s) };
   const size = it ? (ko ? `${SIZES.INS.ko}, ${thing}${it.close ? ' 클로즈업' : ''}` : it.close ? `${EN_SIZE.INS}, close-up of ${thing}` : `${EN_SIZE.INS} of ${thing}`) : ko ? (SIZES[sz] ? SIZES[sz].ko : '샷') : EN_SIZE[sz] || 'shot';
-  return { ko, o, sz, size, thing, an, eq: Math.round(o.eq), dofK, dof: DOF_TXT[lang][dofK], asp, ana, tilt, people, place, time, t, props, lights, contrast, WB, mv, move: EN_MOVE[s.move] || EN_MOVE.static, focusK: it && (s.focus === 'M' || (s.afT || 'auto') === 'auto') ? (ko ? thingName(it) : (propWord(it.o, false) || 'the object').replace(/^(an?|some) /, 'the ')) : s.focus !== 'M' || (depth > o.near && depth < o.far) ? fk : ko ? `${fmtM(o.fd)} 앞 (${fk}는 흐림)` : `a point ${fmt(o.fd, 2)} m from the lens (${fk} is soft)` };
+  return { ko, o, sz, size, thing, an, eq: Math.round(o.eq), dofK, dof: DOF_TXT[lang][dofK], asp, ana, tilt, people, place, time, t, props, lights, contrast, WB, mv, move: EN_MOVE[s.move] || EN_MOVE.static, focusK: it && (s.focus === 'M' || (s.afT || 'auto') === 'auto') ? thingThe(it, ko) : s.focus !== 'M' || (depth > o.near && depth < o.far) ? fk : ko ? `${fmtM(o.fd)} 앞 (${fk}는 흐림)` : `a point ${fmt(o.fd, 2)} m from the lens (${fk} is soft)` };
 }
 // notes written in Korean go on their own line, so the English prompt stays English
 // the move and the blocking in words, measured against the start camera: forward/back, sideways, up/down, pan, lens, focus;
@@ -5450,7 +5455,7 @@ function pathWords(s, ko) { const e = s.end; if (!e) return ''; const B = shotBa
   if (Math.abs(up) > 0.05) c.push(ko ? `${fmt(Math.abs(up), 1)}m ${up > 0 ? '위로' : '아래로'}` : `${fmt(Math.abs(up), 1)} m ${up > 0 ? 'up' : 'down'}`);
   if (Math.abs(pan) > 1) c.push(ko ? `팬 ${Math.abs(Math.round(pan))}° ${pan > 0 ? '오른쪽' : '왼쪽'}` : `panning ${Math.abs(Math.round(pan))}° ${pan > 0 ? 'right' : 'left'}`);
   if (Math.abs(e.f - s.f) > 0.5) c.push(ko ? `${Math.round(s.f)}→${Math.round(e.f)}mm 줌` : `zooming ${Math.round(s.f)}→${Math.round(e.f)}mm`);
-  if (e.afT !== s.afT) c.push(ko ? `초점 ${s.afT}→${e.afT}` : `racking focus from ${s.afT} to ${e.afT}`);
+  const rack = rackOf(s, k => k, it => thingThe(it, ko)); if (rack) c.push(ko ? `초점 ${rack.join('→')}` : `racking focus from ${rack[0]} to ${rack[1]}`);
   const ev = frameEvents(s), walks = Object.keys(e.actors || {}).filter(k => s[k] && (k === 'A' || s[k].on)).map(k => { const a = e.actors[k], wx = a.x - s[k].x, wz = a.z - s[k].z, m = Math.hypot(wx, wz); if (m < 0.05) return '';
     const r = wx * B.rh.x + wz * B.rh.z, f = wx * B.fh.x + wz * B.fh.z, dir = Math.abs(r) > Math.abs(f) ? (r > 0 ? (ko ? '화면 오른쪽으로' : 'toward screen right') : (ko ? '화면 왼쪽으로' : 'toward screen left')) : f > 0 ? (ko ? '카메라에서 멀어지며' : 'away from camera') : (ko ? '카메라 쪽으로' : 'toward camera');
     const x = ev.find(v => v.k === k); return ko ? `${castName(k)}: ${dir} ${fmt(m, 1)}m 걸어감${x ? `, ${fmt(x.t, 1)}초에 프레임 ${x.out ? '아웃' : '인'}` : ''}` : `${castName(k)} walks ${fmt(m, 1)} m ${dir}${x ? `, ${x.out ? 'leaving' : 'entering'} frame at ${fmt(x.t, 1)}s` : ''}`; }).filter(Boolean);
