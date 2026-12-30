@@ -105,6 +105,13 @@ test('컴퓨터: 연 도구가 오른쪽 목록에 표시되고, 작은 모니�
   await p.evaluate(() => { selObj = { id: 'SUBJ_A', kind: 'subj', k: 'A' }; syncBars(); }); await p.waitForTimeout(400); const o = await box(p, '#objBar .toolbar'); assert.ok(o.h <= 56, `one row, ${o.h}px`); assert.ok(!over(o, await box(p, '#pip'))); assert.deepEqual(errs, []);
 });
 
+test('직접 지은 벽의 닫힌 문이 인물을 가리면 벽과 함께 떼고, 열린 문과 창으로는 들여다본다', { timeout: 180_000 }, async () => {
+  const { p, errs } = await go(PC, true, 'empty'); const seen = o => p.evaluate(o => { state.set.props = []; const W = (a, b) => state.set.props.push(lineOf('wall', { x: a[0], z: a[1] }, { x: b[0], z: b[1] })), s = cur(); W([-2, -1.5], [2, -1.5]); W([-2, 1.5], [2, 1.5]); if (o) state.set.props.push({ id: pieceId(), yaw: 0, z: -1.5, ...o }); Object.assign(s.A, { x: 0, z: 0 }); Object.assign(s.cam, { x: 0, y: 1.5, z: -3.6, pan: 0, tilt: 0 }); s.walls = {}; changed(true, true);
+    const near = state.set.props[0].id; renderShot(document.createElement('canvas').getContext('2d'), 160, 90, s, { labels: false, lit: true, slot: 'thumb' }); const door = o && gl.set.pcs.get(state.set.props[2].id); return [Object.keys(wildFree(s)).join() === near, wildAny(s), door ? !!door.off : null]; }, o);
+  assert.deepEqual(await seen(null), [true, true, null], 'a wall alone'); for (const type of ['flatdoor', 'door2', 'doorslide', 'doorsteel', 'winhanok']) assert.deepEqual(await seen({ type, x: 0, ...(type === 'winhanok' ? { sill: 0.6 } : {}) }), [true, true, true], type);
+  assert.deepEqual(await seen({ type: 'flatdoor', x: 1.2 }), [true, true, true], 'a door beside the line goes with its wall'); for (const o of [{ type: 'flatdoor', open: 90 }, { type: 'doorglass' }, { type: 'opening' }, { type: 'winbig' }]) assert.deepEqual(await seen({ x: 0, ...o }), [false, false, false], JSON.stringify(o)); assert.deepEqual(errs, []);
+});
+
 test('카메라가 방 밖에 서면 그 벽을 떼고 보여 주고, 벽이 가리면 떼고 찍을 수 있다', { timeout: 180_000 }, async () => {
   const { p, errs } = await go(PC, true, 'set:living');
   const r = await p.evaluate(async () => { const s = cur(), rm = roomInfo(), c = document.createElement('canvas'); c.width = 160; c.height = 90; const x = c.getContext('2d', { willReadFrequently: true }), look = () => { renderShot(x, 160, 90, s, { labels: false, lit: true, slot: 'thumb' }); const d = x.getImageData(0, 0, 160, 90).data, seen = new Set(); for (let i = 0; i < d.length; i += 16) seen.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); return seen.size; };

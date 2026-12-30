@@ -20,6 +20,19 @@ test('first visit: one picture, one sentence, one button; 프로 is a quiet seco
     assert.deepEqual(await p.evaluate(() => [uiMode, $('#mcSetP').hidden]), [mode, false], 'straight on to choosing a place'); assert.deepEqual(errs, []); await b.close(); }
 });
 
+test('whoever starts before the storage is ready stays where they are', { timeout: 180_000 }, async () => {
+  const { b, p, errs } = await open(BIG); after(() => b.close());
+  // the storage answers three seconds late, as it may on a slow phone
+  await p.addInitScript(() => { const op = IDBFactory.prototype.open; IDBFactory.prototype.open = function (n, v) { const q = op.call(this, n, v); if (n !== 'frameconti') return q; return { get result() { return q.result; }, set onupgradeneeded(f) { q.onupgradeneeded = f; }, set onerror(f) { q.onerror = f; }, set onblocked(f) { q.onblocked = f; }, set onsuccess(f) { q.onsuccess = () => setTimeout(f, 3000); } }; }; });
+  const ready = () => p.waitForFunction(() => store.backend() === 'IndexedDB', null, { timeout: 60_000 }).then(() => p.waitForTimeout(900));
+  await p.reload({ waitUntil: 'load' }); await p.evaluate(() => { setUiMode('pro', true); newProject('빨리 시작', 'empty'); planStart('wall'); state.set.props.push(lineOf('wall', { x: -2, z: 0 }, { x: 2, z: 0 })); changed(true, true); histCommit(); });
+  assert.equal(await p.evaluate(() => store.backend()), 'localStorage', 'not ready yet'); await ready();
+  assert.deepEqual(await p.evaluate(() => [PLAN.on, mode, $('#startScreen').hidden, state.title, state.set.props.length, undoS.length > 0, location.hash === '#/p/' + projId]), [true, 'top', true, '빨리 시작', 1, true, true]);
+  // and it is kept: the same project stands in the list the next time, while a page of the start screen chosen before that stays in front
+  await p.evaluate(() => saveNow()); await p.waitForTimeout(500); await p.evaluate(() => { location.hash = ''; }); await p.reload({ waitUntil: 'load' }); await p.evaluate(() => $('#mcNew').click()); assert.equal(await p.evaluate(() => $('#mcSetP').hidden), false); await ready();
+  assert.deepEqual(await p.evaluate(() => [$('#startScreen').hidden, $('#mcSetP').hidden, projects().map(q => q.title).join()]), [false, false, '빨리 시작']); assert.deepEqual(errs, []);
+});
+
 test('computers: the last project is large, new and open stand beside it, the recent ones under it', { timeout: 180_000 }, async () => {
   const { p, errs } = await home(3);
   const box = s => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { l: Math.round(r.left), t: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom) }; }, s);

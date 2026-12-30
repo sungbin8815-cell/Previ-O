@@ -37,6 +37,12 @@ test('the keys on the plan: tools, turning, nudging as one step; no shot changes
   await click(p, s0.x, s0.z); await p.keyboard.press('Delete'); await p.waitForTimeout(200); assert.equal(await piece(p, 'sofa'), undefined); await p.keyboard.press('Control+z'); await p.waitForTimeout(200); assert.deepEqual(await piece(p, 'sofa'), s0); assert.deepEqual(errs, []);
 });
 
+test('what lies under the panel of the plan cannot be reached; the values of a chosen piece can', { timeout: 150_000 }, async () => {
+  const { p, errs } = await start(PC), open = () => p.evaluate(() => [...$('#drawer').querySelectorAll('button,input,select,[tabindex]')].filter(e => !e.closest('#planPop,.dh,[inert]') && e.getClientRects().length && e.tabIndex >= 0 && getComputedStyle(e).visibility !== 'hidden').length);
+  for (const t of ['pick', 'wall', 'open', 'floor', 'block', 'prop']) { await p.evaluate(t => planTake(t), t); await p.waitForTimeout(150); assert.equal(await open(), 0, t); } await p.evaluate(() => planTake('pick')); await click(p, -1.6, 0.6); await p.waitForTimeout(300); assert.ok(await open() > 5, 'the sofa'); assert.ok(await p.evaluate(() => $('#planPop').hidden));
+  await p.evaluate(() => planEnd(true)); await p.evaluate(() => { openPane('set'); paneTab('set', 'build'); }); await p.waitForTimeout(400); assert.ok(await open() > 5, 'after building'); assert.deepEqual(errs, []);
+});
+
 test('walls are drawn by a drag too, a typed length stays in sight, and painting goes to the 3D view', { timeout: 150_000 }, async () => {
   const { p, errs } = await start(PC, 'wall'); await drag(p, [-1, -1], [1, -1]); let W = await walls(p); assert.equal(W.length, 5); near(W[4][2], 2, 0.06, 'its length'); assert.equal(await tool(p), 'wall');
   // Escape before the button is let go: nothing of it stays
@@ -77,6 +83,19 @@ test('building begins with all of the set in the plan and in the 3D view, the sa
     const r = await p.evaluate(([x0, z0, x1, z1]) => { const V = viewerBasis(wsz.W, wsz.H), C = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], L = C.map(([x, z]) => projW(V, { x, y: 0, z })), left = small() ? 0 : 56, plan = Math.min(...L.map(q => Math.min(q.x - left, wsz.W - q.x, q.y, wsz.H - q.y))), P = VP.panes.find(q => q.view === '3d'), out = { plan }; if (small()) return out;
       const [w, h] = [P.el.clientWidth, P.el.clientHeight], S = planIn3d(P.v['3d'], w, h, V => C.flatMap(([x, z]) => [0, 2.4].map(y => projW(V, { x, y, z })))); out.side = Math.min(...S.map(q => Math.min(q.x, w - q.x, q.y, h - q.y))); out.same = [[0, 1], [3, 2]].every(([a, b]) => Math.sign(L[a].x - L[b].x) === Math.sign(S[a * 2].x - S[b * 2].x)) && [[0, 3], [1, 2]].every(([a, b]) => Math.sign(L[a].y - L[b].y) === Math.sign(S[a * 2].y - S[b * 2].y)); return out; }, R);
     assert.ok(r.plan >= 25, `${what}: ${JSON.stringify(r)}`); if (o === PC) assert.ok(r.side > 4 && r.same, `${what}: ${JSON.stringify(r)}`); } assert.deepEqual(errs, []); }
+});
+
+test('no tree or house of the scenery stands in what is built, and beside the plan the set stands alone', { timeout: 150_000 }, async () => {
+  const { p, errs } = await start(PC); await p.waitForFunction(() => !!envA, null, { timeout: 60_000 }); const R = [[5, 5, 19, 15], [-10, -3, 10, 3], [-24, -22, -8, -8]];
+  const seen = bg => p.evaluate(([bg, R]) => { planEnd(true); const count = () => { glBuildStatic(); let n = 0, inside = 0; const M = new THREE.Matrix4(), v = new THREE.Vector3(), look = () => { n++; if (R.some(([a, b, c, d]) => v.x > a && v.x < c && v.z > b && v.z < d)) inside++; }; gl.back.updateMatrixWorld(true);
+      gl.back.traverse(m => { if (m.isInstancedMesh) for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); v.setFromMatrixPosition(M); look(); } else if (m.isMesh && m.geometry.type === 'BoxGeometry') { v.copy(m.position); look(); } }); return [n, inside]; };
+    newProject('t', 'empty'); state.set.bg = bg; state.set.props = []; const free = count(); const W = (a, b) => state.set.props.push(lineOf('wall', { x: a[0], z: a[1] }, { x: b[0], z: b[1] })); for (const [x0, z0, x1, z1] of R) { W([x0, z0], [x1, z0]); W([x1, z0], [x1, z1]); W([x1, z1], [x0, z1]); W([x0, z1], [x0, z0]); state.set.props.push(...roomFloors(state.set.props.at(-4))); }
+    const built = count(); state.set.props = []; const again = count(); return { free, built, again, floors: 3 }; }, [bg, R]);
+  for (const bg of ['street', 'city', 'forest', 'mountain', 'field']) { const r = await seen(bg); assert.ok(r.free[1] > 0, `${bg}: something stands there before ${JSON.stringify(r)}`); assert.equal(r.built[1], 0, `${bg}: ${JSON.stringify(r)}`); assert.ok(r.built[0] > r.free[0] / 3, `${bg}: the rest stays ${JSON.stringify(r)}`); assert.deepEqual(r.again, r.free, `${bg}: and it comes back`); }
+  // the top of the 3D view: the dark stage while building, the sky before and after
+  const top = () => p.evaluate(() => { const q = VP.panes.find(q => q.view === '3d'), c = VP.panes[VP.act] === q ? $('#world') : q.el.querySelector('canvas'), d = c.getContext('2d').getImageData(c.width * 0.4 | 0, c.height * 0.12 | 0, c.width * 0.2 | 0, 8).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += (d[i] + d[i + 1] + d[i + 2]) / 3; return Math.round(s / (d.length / 4)); });
+  await p.evaluate(() => { newProject('t', 'empty'); state.set.bg = 'street'; changed(true, true); Object.assign(viewer, { pitch: 8 }); renderWorld(); }); await p.waitForTimeout(900); const sky = await top(); await p.evaluate(() => planStart('pick')); await p.waitForTimeout(900); const stage = await top(); await p.evaluate(() => { planEnd(true); Object.assign(viewer, { pitch: 8 }); renderWorld(); }); await p.waitForTimeout(900); const back = await top();
+  assert.ok(sky > 70 && stage < 40 && back > 70, JSON.stringify({ sky, stage, back })); assert.deepEqual(errs, []);
 });
 
 test('building shows names and numbers only; no sentence explains how', { timeout: 150_000 }, async () => {

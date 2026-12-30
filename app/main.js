@@ -1298,6 +1298,11 @@ function backdropExtra(kind) {
   else if (kind === 'field') { out.push({ k: 'land', rgb: [0.27, 0.36, 0.14] }); ring(12, 70, 110, (x, z, a, i) => out.push({ k: 'hill', x, z, h: 4 + r() * 7, rad: 30 + r() * 22, tint: i % 3 })); ring(9, 16, 55, (x, z, a, i) => tree(x, z, i)); }
   return out;
 }
+// what of the scenery stands where something is built: no tree grows through a room or a car, no house stands in a set
+function bdGone() { const L = backdropOn() ? backdropItems(bgOf()).filter(it => it.k === 'bldg' || it.k === 'tree' || it.k === 'pine') : [], out = new Set(); if (!L.length) return out;
+  for (const o of state.set.props) { const d = PROPS[o.type]; if (!d || d.on || WALLED[o.type]) continue; const b = boxOf(o), a = (b.yaw || 0) * DEG, c = Math.cos(a), s = Math.sin(a), m = d.free || d.wall ? 1.5 : 0.3, r = Math.hypot(b.w, b.d) / 2;
+    for (const it of L) { const x = it.x - b.x, z = it.z - b.z, house = it.k === 'bldg'; if (Math.hypot(x, z) > r + (house ? Math.hypot(it.w, it.d) / 2 : m * 1.5) || out.has(it)) continue;
+      if (house ? overlap(cornersOf(b), cornersOf({ x: it.x, z: it.z, w: it.w, d: it.d, yaw: it.yaw / DEG })) : Math.abs(x * c - z * s) < b.w / 2 + m && Math.abs(x * s + z * c) < b.d / 2 + m) out.add(it); } } return out; }
 // distance from the subject to the building line along the camera heading (the background the long lens squeezes)
 function backdropDistance(s, sb) {
   if (!backdropOn()) return Infinity;
@@ -2747,7 +2752,7 @@ function glBackdrop(g) {
   const std = (rgb, o = {}) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.95, ...o }); m.color.setRGB(...rgb); return m; };
   const pineM = [[0.07, 0.15, 0.08], [0.09, 0.18, 0.09], [0.06, 0.13, 0.09]].map(t => std(t, { flatShading: true })), hillM = [[0.2, 0.29, 0.13], [0.17, 0.25, 0.12], [0.24, 0.31, 0.15]].map(t => std(t));
   const rockM = [[0.3, 0.33, 0.36], [0.26, 0.3, 0.3], [0.34, 0.35, 0.37]].map(t => std(t, { flatShading: true })), snowM = std([0.9, 0.92, 0.95], { flatShading: true });
-  for (const it of backdropItems(bgOf())) {
+  const gone = bdGone(); for (const it of backdropItems(bgOf())) { if (gone.has(it)) continue;
     if (it.k === 'pine') { const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.17, it.h * 0.3, 6), bark); tr.position.set(it.x, it.h * 0.15, it.z); g.add(tr);
       for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(it.h * (0.2 - i * 0.045), it.h * 0.4, 7), pineM[it.tint]); c.position.set(it.x, it.h * (0.4 + i * 0.2), it.z); c.receiveShadow = true; g.add(c); } continue; }
     if (it.k === 'peak') { const c = new THREE.Mesh(new THREE.ConeGeometry(it.rad, it.h, 7, 1), rockM[it.tint]); c.position.set(it.x, it.h / 2 - 0.5, it.z); c.rotation.y = it.x; g.add(c);
@@ -2916,7 +2921,7 @@ function glBlur(kind, ow, oh, looks) { const R = gl.R, U = gl.post.uniforms, Q =
 // the shadow maps are drawn again only when a light, or something that throws a shadow, has changed: turning the view or moving the
 // camera changes none (the gear stands in the 3D view only, so there its own place counts too)
 function glShadow(world, L) {
-  const d = L.sunDir, k = [gl.built, world && !PACE.rough ? gl.keys.cam : '', d ? [d.x, d.y, d.z].join() : '', gl.parts.figs.children.map(g => [g.position.x, g.position.y, g.position.z, g.rotation.y].join()).join(';'), d ? [...gl.sunN.target.position.toArray(), gl.sunN.shadow.camera.right].join() : ''].join('|');
+  const d = L.sunDir, k = [gl.built, world && PLAN.on, world && !PACE.rough ? gl.keys.cam : '', d ? [d.x, d.y, d.z].join() : '', gl.parts.figs.children.map(g => [g.position.x, g.position.y, g.position.z, g.rotation.y].join()).join(';'), d ? [...gl.sunN.target.position.toArray(), gl.sunN.shadow.camera.right].join() : ''].join('|');
   if (gl.shK !== k) { gl.shK = k; gl.R.shadowMap.needsUpdate = true; } }
 // render into an HDR target, then expose / tone / distort into the shared canvas; the caller copies the bottom-left ow×oh region
 // New materials, or another number of lamps: all the shader programs this picture needs are asked for at once, so that the device can make them side by side.
@@ -2984,14 +2989,14 @@ function glShot(ctx, W, H, s, opt) {
 // In the 3D view a room, or a closed set of one's own, stands in a dark stage: no sky and no street round it, only a dark floor and a lit panel behind each window, the way a set is built.
 // (The picture itself still sees the real sky and ground outside.) Colours are given as they should look, so they are divided by the exposure.
 function stageOut(rm, L, ex) {
-  const shut = !rm && !!L && !!L.ins && L.ins.shut, bare = !rm && !shut && !!L && !backdropOn() && !(L.env.sky > 0), dark = !!rm || bare || shut; // bare: a studio or a stage with nothing round it and no sky light keeps its own floor
-  if (gl.sky) gl.sky.visible = !dark && !gl.noSky; if (gl.back) gl.back.visible = !shut; if (gl.gp) gl.gp.visible = rm ? false : shut || gl.gp.userData.on !== false; if (gl.stage) gl.stage.visible = dark; if (!dark) return;
+  const shut = !rm && !!L && !!L.ins && L.ins.shut, bare = !rm && !shut && !!L && !backdropOn() && !(L.env.sky > 0), alone = !rm && !shut && !!L && PLAN.on, dark = !!rm || bare || shut || alone; // bare: a studio or a stage with nothing round it and no sky light keeps its own floor · alone: while a set is built on the plan, the view beside it shows the set and nothing round it
+  if (gl.sky) gl.sky.visible = !dark && !gl.noSky; if (gl.back) gl.back.visible = !shut && !alone; if (gl.gp) gl.gp.visible = rm || alone ? false : shut || gl.gp.userData.on !== false; if (gl.stage) gl.stage.visible = dark; if (!dark) return;
   if (!gl.stage) { const S = gl.stage = new THREE.Group(), col = (g, f) => { const p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) c.push(...f(p.getX(i), p.getY(i), p.getZ(i))); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; };
     const near = [0.026, 0.0275, 0.031], far = [0.0085, 0.009, 0.0102], mix = t => near.map((v, i) => v + (far[i] - v) * t), mat = o => { const m = new THREE.MeshBasicMaterial({ vertexColors: true, ...o }); m.userData.shared = true; return m; };
     const dome = new THREE.Mesh(col(new THREE.SphereGeometry(180, 32, 24), (x, y) => mix(1 - 0.55 * Math.pow(clamp(y / 180, 0, 1), 0.7))), mat({ side: THREE.BackSide, depthWrite: false })); dome.frustumCulled = false; dome.renderOrder = -1;
     const fl = new THREE.Mesh(col(new THREE.CircleGeometry(1, 72, 0, Math.PI * 2), () => [1, 1, 1]), mat({})); fl.geometry.dispose(); fl.geometry = col(new THREE.RingGeometry(0.001, 60, 64, 24), (x, y) => mix(clamp(Math.hypot(x, y) / 26, 0, 1))); fl.rotation.x = -Math.PI / 2; fl.position.y = -0.06;
     S.userData = { dome, fl, win: new THREE.Group(), key: '' }; S.add(dome, fl, S.userData.win); gl.root.add(S); }
-  const U = gl.stage.userData; U.dome.material.color.setScalar(1 / ex); U.fl.material.color.setScalar(1 / ex); U.fl.visible = U.win.visible = !!rm || shut; if (!rm && !shut) return; const F = L.F; U.fl.position.set(rm ? 0 : F.x0 + F.W / 2, -0.06, rm ? 0 : F.z0 + F.D / 2);
+  const U = gl.stage.userData; U.dome.material.color.setScalar(1 / ex); U.fl.material.color.setScalar(1 / ex); U.win.visible = !!rm || shut; U.fl.visible = U.win.visible || alone; if (alone) U.fl.position.set(viewer.tx, -0.02, viewer.tz); if (!rm && !shut) return; const F = L.F; U.fl.position.set(rm ? 0 : F.x0 + F.W / 2, -0.06, rm ? 0 : F.z0 + F.D / 2);
   const ws = rm ? roomWindows(rm) : F.holes.filter(h => h.inn && h.see > 0), key = rm ? JSON.stringify([rm.side, ws]) : 'own' + F.v; if (U.key !== key) { U.key = key; clearGroup(U.win); const t = 0.12 + 0.02, put = (w, h, x, y, z, yaw) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.3, h + 0.3), new THREE.MeshBasicMaterial()); p.position.set(x, y, z); p.rotation.y = yaw; U.win.add(p); };
     if (rm) ws.forEach(w => { const at = [[w.u, rm.z1 + t, Math.PI], [w.u, rm.z0 - t, 0], [rm.x1 + t, w.u, -Math.PI / 2], [rm.x0 - t, w.u, Math.PI / 2]][w.i]; put(w.half * 2, w.y1 - w.y0, at[0], (w.y0 + w.y1) / 2, at[1], at[2]); });
     else ws.forEach(h => { const d = -h.inn * (h.t / 2 + 0.05); put(h.q.w, h.q.h, h.m.x + h.f.x * d, h.m.y, h.m.z + h.f.z * d, ((h.p.yaw || 0) + (h.inn < 0 ? 180 : 0)) * DEG); }); }
@@ -3011,7 +3016,7 @@ function glWorld(ctx, W, H, s, V) {
       const mesh = new THREE.Mesh(gg, gl.mats.heat); mesh.material.side = THREE.DoubleSide; gl.parts.heat.add(mesh); }
     gl.mats.heat.color.setScalar(1.3 / ex); }
   gl.parts.heat.visible = showHeat;
-  gridInfo = glGrid(V, ex, !!rm || !!(L.ins && L.ins.shut));
+  gridInfo = glGrid(V, ex, PLAN.on || !!rm || !!(L.ins && L.ins.shut));
   ghostGL(); gl.mats.ghostBad.color.setRGB(0.9 / ex, 0.2 / ex, 0.15 / ex);
   const near = 0.05, far = 400, tx = W / 2 / V.fp, ty = H / 2 / V.fp, sc = paceK(Math.min(1.5, Math.max(1, 1.5 / dpr)), dpr);
   glCamera(V, tx, ty, near, far, (H / 2 - V.cy) / V.fp);
@@ -3102,21 +3107,22 @@ function glassTex(k) { const F = envA.facade[k]; if (F.lit) return F.lit; const 
   x.putImageData(D, 0, 0); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t._keep = true; return F.lit = t; }
 // the backdrop itself: Blender trees, pines, peaks and hills (instanced, one draw per piece of each kind) and facade-textured buildings
 { const bd0 = glBackdrop; glBackdrop = function (g) { if (!envA) return bd0.apply(this, arguments);
-    const items = backdropItems(bgOf()), byKind = {}, rnd = hashRnd('env-' + bgOf());
+    const items = backdropItems(bgOf()), gone = bdGone(), byKind = {}, rnd = hashRnd('env-' + bgOf());
     const dot = plainPic(), roofM = new THREE.MeshStandardMaterial({ map: dot, roughnessMap: dot, metalnessMap: dot, roughness: 0.9 }); roofM.color.setRGB(0.18, 0.18, 0.19);
     const facM = envA.facade.map(F => new THREE.MeshStandardMaterial({ map: F.map, roughnessMap: F.rm, metalnessMap: F.rm, roughness: 1, metalness: 1 }));
     // after dark some rooms are lit: one card per lit bay, cut out by the glass of its own facade (shown by glSync at night and in the blue hour)
     const lr = hashRnd('lit-' + bgOf()), bays = facM.map(() => ({ p: [], u: [], c: [] })), tone = [[1, 0.94, 0.86], [1, 0.8, 0.6], [1, 1.08, 1.2]];
-    const litBays = (it, k) => { const c = Math.cos(it.yaw), sn = Math.sin(it.yaw), W = it.w / 2 + 0.03, D = it.d / 2 + 0.03, rows = Math.max(1, Math.round(it.h / 3)), at = (x, z) => [it.x + x * c + z * sn, it.z - x * sn + z * c];
+    const litBays = (it, q) => { const c = Math.cos(it.yaw), sn = Math.sin(it.yaw), W = it.w / 2 + 0.03, D = it.d / 2 + 0.03, rows = Math.max(1, Math.round(it.h / 3)), at = (x, z) => [it.x + x * c + z * sn, it.z - x * sn + z * c];
       for (const [wide, P] of [[it.w, t => at(it.w * (0.5 - t), -D)], [it.d, t => at(W, it.d * (0.5 - t))], [it.d, t => at(-W, it.d * (t - 0.5))]]) { const n = Math.max(1, Math.round(wide / 3));
-        for (let i = 0; i < n; i++) for (let j = 0; j < rows; j++) { if (lr() > (j ? 0.3 : 0.45)) continue; const a = P(i / n), b = P((i + 1) / n), y0 = j * it.h / rows, y1 = y0 + it.h / rows, v = 0.35 + lr() * 0.9, T = tone[lr() * 3 | 0], q = bays[k];
+        for (let i = 0; i < n; i++) for (let j = 0; j < rows; j++) { if (lr() > (j ? 0.3 : 0.45)) continue; const a = P(i / n), b = P((i + 1) / n), y0 = j * it.h / rows, y1 = y0 + it.h / rows, v = 0.35 + lr() * 0.9, T = tone[lr() * 3 | 0];
           for (const [s, y, U, V] of [[a, y0, 0, 0], [b, y0, 1, 0], [b, y1, 1, 1], [a, y0, 0, 0], [b, y1, 1, 1], [a, y1, 0, 1]]) { q.p.push(s[0], y, s[1]); q.u.push(U, V); q.c.push(T[0] * v, T[1] * v, T[2] * v); } } } };
-    for (const it of items) {
+    for (const it of items) { // what steps aside still takes its turn at the dice, so that all the rest stays as it was
+      if (it.k === 'bldg' && gone.has(it)) { litBays(it, { p: [], u: [], c: [] }); continue; }
       if (it.k === 'bldg') { const geo = new THREE.BoxGeometry(it.w, it.h, it.d), uv = geo.attributes.uv;
         for (let f = 0; f < 6; f++) { const wide = f < 2 ? it.d : it.w; for (let v = 0; v < 4; v++) { const i = f * 4 + v;
           if (f === 2 || f === 3) uv.setXY(i, 0.5, 0.5); else uv.setXY(i, uv.getX(i) * Math.max(1, Math.round(wide / 3)), uv.getY(i) * Math.max(1, Math.round(it.h / 3))); } }
         geo.clearGroups(); [0, 1, 2, 3, 4, 5].forEach(f => geo.addGroup(f * 6, 6, f === 2 || f === 3 ? 1 : 0));
-        const fm = facM[it.tint % facM.length]; const m = new THREE.Mesh(geo, [fm, roofM]); m.position.set(it.x, it.h / 2, it.z); m.rotation.y = it.yaw; m.receiveShadow = true; g.add(m); litBays(it, it.tint % facM.length); continue; }
+        const fm = facM[it.tint % facM.length]; const m = new THREE.Mesh(geo, [fm, roofM]); m.position.set(it.x, it.h / 2, it.z); m.rotation.y = it.yaw; m.receiveShadow = true; g.add(m); litBays(it, bays[it.tint % facM.length]); continue; }
       if (it.k === 'land') { const sand = bgOf() === 'sea', G = envGround(sand ? 'ground_sand' : 'ground_grass'), mat = new THREE.MeshStandardMaterial({ roughness: 0.95 }); if (G) { mat.map = G.map; mat.normalMap = G.nrm; } else mat.color.setRGB(...(sand ? [0.55, 0.45, 0.3] : [0.1, 0.17, 0.06]));
         const d = new THREE.Mesh(landGeo(), mat); d.rotation.x = -Math.PI / 2; d.position.y = roomInfo() ? -0.05 : -0.002; d.receiveShadow = true; g.add(d); if (gl.gp) gl.gp.visible = gl.gp.userData.on = false;
         if (G) { const n = 160 / G.m; G.map.repeat.set(n, n); G.nrm.repeat.set(n, n); } continue; }
@@ -3129,7 +3135,7 @@ function glassTex(k) { const F = envA.facade[k]; if (F.lit) return F.lit; const 
       else if (kind === 'peak') { sy = it.h; sx = it.rad; y = -0.5; }
       else { sy = it.h; sx = it.rad; y = -0.3; }
       const M = new THREE.Matrix4().compose(new THREE.Vector3(it.x, y, it.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rnd() * Math.PI * 2), new THREE.Vector3(sx, sy, sx));
-      (byKind[key] = byKind[key] || []).push(M); }
+      if (!gone.has(it)) (byKind[key] = byKind[key] || []).push(M); }
     gl.litWin = new THREE.Group(); g.add(gl.litWin); bays.forEach((q, k) => { if (!q.p.length) return; const geo = new THREE.BufferGeometry();
       for (const [n, a, w] of [['position', q.p, 3], ['uv', q.u, 2], ['color', q.c, 3]]) geo.setAttribute(n, new THREE.Float32BufferAttribute(a, w)); gl.litWin.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: glassTex(k), vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }))); });
     for (const [key, Ms] of Object.entries(byKind)) for (const part of envA.scen[key]) {
@@ -3542,7 +3548,7 @@ function glGrid(V, ex, dark) {
     for (let u = cz - R; u <= cz + R + 1e-6; u += mi) line(false, +u.toFixed(4));
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); geo.setAttribute('aMinor', new THREE.Float32BufferAttribute(Mn, 1));
     const ls = new THREE.LineSegments(geo, gl.mats.grid); ls.frustumCulled = false; ls.renderOrder = 2; g.add(ls); }
-  gl.mats.grid.color.setScalar(Math.max((dark ? 0.7 : moving ? 5 : 1.6) / ex, 0.05)); // round a room the lines lie on the dark stage and need far less light; on a street in the sun they have to stand out from the paving while something is being set down
+  gl.mats.grid.color.setScalar((PLAN.on ? 0.22 : Math.max(dark ? 0.7 : moving ? 5 : 1.6, 0.05 * ex)) / ex); // round a room the lines lie on the dark stage and need far less light; on a street in the sun they have to stand out from the paving while something is being set down
   // moiré: lines fade with view depth, and the fine lines go before they get closer than a few pixels apart
   const m = gl.mats.grid; if (!m.userData.fade) { const u = m.userData.fade = { uNear: { value: 5 }, uFar: { value: 10 }, uMiFp: { value: 100 } };
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u);
@@ -6446,12 +6452,14 @@ const store = (() => {
       if (!db) { idx = lsGet(IDX) || []; return; }
       if (!idx) idx = [];
       // every scene kept in localStorage (older versions, or saved while IndexedDB was unavailable) is copied in once if it is not
-      // listed yet; the localStorage copies stay where they are as a backup
-      let added = false;
-      try { for (const p of lsGet(IDX) || []) { if (idx.some(q => q.id === p.id)) continue; const st = lsGet(PK(p.id)); if (st) { await tx('readwrite', s => s.put(st, 'p.' + p.id)); idx.push(p); added = true; } }
-        if (added || !(await tx('readonly', s => s.get('index')))) await tx('readwrite', s => s.put(idx, 'index')); } catch (e) {} // a failed copy leaves the scene in localStorage for next time
+      // listed yet; the localStorage copies stay where they are as a backup. Work begun meanwhile may be saved between these steps: what
+      // stands in the database by then is newer and stays, and its row is not listed twice
+      const more = [];
+      try { for (const p of lsGet(IDX) || []) { if (idx.some(q => q.id === p.id)) continue; const st = lsGet(PK(p.id)); if (!st) continue;
+          await tx('readwrite', s => { const q = s.get('p.' + p.id); q.onsuccess = () => { if (!q.result) s.put(st, 'p.' + p.id); }; }); more.push(p); }
+        if (more.length || !(await tx('readonly', s => s.get('index')))) await tx('readwrite', s => { const q = s.get('index'); q.onsuccess = () => { const l = q.result || []; for (const p of more) if (!l.some(q => q.id === p.id)) l.push(p); s.put(idx = l, 'index'); }; }); } catch (e) {} // a failed copy leaves the scene in localStorage for next time
     },
-    list: () => idx.slice().sort((a, b) => b.updated - a.updated),
+    list: () => idx.filter((p, i) => idx.findIndex(q => q.id === p.id) === i).sort((a, b) => b.updated - a.updated),
     has: id => idx.some(p => p.id === id),
     // another tab may have changed the list since this one read it: it is read anew here, with every scene that is read, and inside every write
     async fresh() { idx = (db ? await tx('readonly', s => s.get('index')) : lsGet(IDX)) || idx; },
@@ -6906,7 +6914,8 @@ state.shots.forEach(sh => { if (!sh.C) sh.C = { on: false, x: +(sh.A.x - 0.8).to
 state.sel = clamp(state.sel | 0, 0, state.shots.length - 1);
 buildTicks(); buildStrip(); wsz = sizeWorld(); fitViewer(true); renderAll();
 { const bootHash = location.hash; // showStart() clears the address, so keep the link we were opened with for route()
-  showStart(); store.init().catch(() => {}).then(() => { if (bootHash) setHash(bootHash); route(); }); }
+  showStart(); store.init().catch(() => {}).then(() => { const S = $('#startScreen'); if (S.hidden || S.classList.contains('opening')) return; // whoever was quicker than the storage is at work already: nothing is opened over it
+    if (bootHash) { setHash(bootHash); route(); } else mcSync(); }); } // the list alone: a page of the start screen that was chosen meanwhile stays
 if (document.fonts) document.fonts.ready.then(() => { buildStrip(); renderLate(); });
 /* ---------- 포커스 연습: a follow-focus game on the real optics (02b-focus.js) ----------
    A scene plays (people walking, stopping, two people trading lines); you turn a follow-focus wheel geared to the lens's focus ring.

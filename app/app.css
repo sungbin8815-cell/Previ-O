@@ -94,6 +94,7 @@ html.simple .vfbox .hud.b{display:none}
 .plantools button[aria-pressed="true"]{background:var(--on);color:var(--paper)} .plantools button:not([aria-pressed="true"]):hover{color:var(--on);background:var(--accent-soft)}
 .planpop{display:flex;flex-direction:column;gap:8px;width:264px;max-height:100%;padding:12px;border-radius:var(--r-2);background:var(--sheet);color:var(--ink);overflow:hidden}
 .drawer>.planpop{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:none;padding:16px;border-radius:0;z-index:5} .drawer>.planpop .plangrid .pthumb{height:72px}
+.drawer:has(>.planpop:not([hidden]))>:not(.planpop,.dh){visibility:hidden} /* what lies under it is not reached with Tab either */
 .planpop input{flex:none;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-1);background:var(--raise);font-size:var(--fs-field)} .planpop #planFind{min-height:44px}
 #planPopBody{display:flex;flex-direction:column;gap:8px;min-height:0} #planPopBody>b{font:500 var(--fs-2)/18px var(--f-body);color:var(--ink2)} #planPopBody button{min-height:44px;border:0;border-radius:var(--r-1);background:var(--raise);color:var(--ink);font:500 var(--fs-2)/18px var(--f-body)}
 #planPopBody button[aria-pressed="true"]{background:var(--on);color:var(--paper)} .planchips{display:flex;flex-wrap:wrap;gap:4px} .planchips button{padding:0 12px;flex:none;white-space:nowrap} .planchips.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none}
