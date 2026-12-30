@@ -3989,7 +3989,7 @@ wcv.addEventListener('pointerdown', e => {
     if (best && (best.near || best.t === 'sun')) { if (c && c.dist(p) < c.core) { best = c; bd = 2; } else if (giz) { best = giz.h; bd = giz.d; } } }
   // top view: tapping another shot's numbered camera jumps to that shot (unless a handle of this shot is right there)
   if (mode === 'top' && (!best || bd > 12)) { const h = setupHits.find(q => Math.hypot(q.x - p.x, q.y - p.y) < 14 * pad()); if (h) { select(state.shots.findIndex(x => x.id === h.id)); return; } }
-  const V = worldV, base = { x: e.clientX, y: e.clientY }, held = planTop() && !more && best && best.t === 'obj' && best.sel ? planHeld(best.id, p, base) : null;
+  const V = worldV, base = { x: e.clientX, y: e.clientY }, held = planTop() && !more && best && best.t === 'obj' && (best.sel || planLoose(best.id)) ? planHeld(best.id, p, base, !best.sel) : null;
   if (held) wDrag = held;
   else if (best && best.t === 'axis') { const sa = { x: best.tp.x - best.o0.x, y: best.tp.y - best.o0.y }, len = Math.hypot(sa.x, sa.y);
     if (len < 6) return; wDrag = { t: 'axis', id: best.id, v: best.v, base, unit: { x: sa.x / len, y: sa.y / len }, ppm: len / best.Lm, cam0: { ...s.cam } }; }
@@ -4038,7 +4038,7 @@ wcv.addEventListener('pointermove', e => {
   if (wDrag.t === 'sun') { const h = sunHourAt(wDrag.V, { x: p.x + wDrag.off.x, y: p.y + wDrag.off.y }, state.set.sun); if (h !== null) { state.set.sun.hour = +h.toFixed(3); changed(false); } return; } // along its way
   const dx = wDrag.base ? e.clientX - wDrag.base.x : 0, dy = wDrag.base ? e.clientY - wDrag.base.y : 0;
   if (wDrag.t === 'build') { if (planTop() && drawType()) return planDrag(wDrag, p); wDrag.t = mode === 'top' ? 'pan' : 'orbit'; build.hover = null; }
-  if (wDrag.t === 'pull') { dragPull(wDrag, p); changed(false); return; }
+  if (wDrag.t === 'pull') { if (wDrag.tap) { chooseAll([wDrag.tap], false); wDrag.tap = null; syncSet(); syncBars(); } dragPull(wDrag, p); changed(false); return; }
   if (wDrag.t === 'arm' || wDrag.t === 'camtap') wDrag.t = 'orbit'; // dragging the arm turns the view; a tap takes the crane in hand
   if (wDrag.t === 'cring') { const dth = (dx * wDrag.tg.x + dy * wDrag.tg.y) / wDrag.tl2 / DEG; craneMove(s, { [wDrag.id]: wDrag.cr0[wDrag.id] + dth }); changed(false); return; }
   if (wDrag.t === 'clen') { craneMove(s, { len: wDrag.cr0.len + (dx * wDrag.unit.x + dy * wDrag.unit.y) / wDrag.ppm }); changed(false); return; }
@@ -4125,9 +4125,9 @@ function planBox() { const s = cur(), rm = roomInfo(), T = [], S = [], put = (L,
   if (rm) S.push([rm.x0 - ROOM_T, rm.z0 - ROOM_T], [rm.x1 + ROOM_T, rm.z1 + ROOM_T]); else for (const o of state.set.props) if (PROPS[o.type].wall && Math.hypot(o.x - s.A.x, o.z - s.A.z) < 9) { const b = boxOf(o), a = Math.max(b.w, b.d) / 2; put(S, o.x, o.z, a); }
   if (PLAN.on) { const [[a, b], [c, d]] = span([...S, ...T]); put(T, (a + b) / 2, (c + d) / 2, 3.4); } // room to draw in
   const set = S.length && wide([...S, ...T]) < 16, [[x0, x1], [z0, z1]] = span(set ? [...S, ...T] : T); return { x0, x1, z0, z1, pad: set ? 0 : 0.8, h: set ? (rm ? rm.h : 2.7) : 0 }; } // h: the tops of the walls come nearer to the eye and lean outwards
-function planView(sz, was) { const { W, H } = sz, f = was || planBox(), { x0, x1, z0, z1, pad, h } = f, fov = 18, fp = spanOf(W, H) / Math.tan(fov * DEG);
-  const need = t => h + fp * Math.max(((x1 - x0) / 2 + pad) / (W / 2 - 8), ((z1 - z0) / 2 + pad) / ((H - t) / 2 - 8)); let t = multi() ? 0 : 44; const pip = phone.matches && !$('#pip').hidden && $('#pip').getBoundingClientRect(), pb = pip ? pip.bottom - $('#world').getBoundingClientRect().top + 8 : 0; if (pb > t && pb < H / 2 && need(pb) < need(t) * 1.1) t = pb;
-  const dist = clamp(need(t), 5, 90); return fitted('top', sz, { tx: (x0 + x1) / 2, ty: 0, tz: (z0 + z1) / 2 + t / 2 * (dist - h) / fp, el: 89.9, az: 180, fov, dist }, f, planView); }
+function planView(sz, was) { const { W, H } = sz, f = was || planBox(), { x0, x1, z0, z1, pad, h } = f, fov = 18, fp = spanOf(W, H) / Math.tan(fov * DEG), left = PLAN.on && !small() ? 56 : 0; // left: the building tools stand there
+  const need = t => h + fp * Math.max(((x1 - x0) / 2 + pad) / ((W - left) / 2 - 8), ((z1 - z0) / 2 + pad) / ((H - t) / 2 - 8)); let t = multi() ? 0 : 44; const pip = phone.matches && !$('#pip').hidden && $('#pip').getBoundingClientRect(), pb = pip ? pip.bottom - $('#world').getBoundingClientRect().top + 8 : 0; if (pb > t && pb < H / 2 && need(pb) < need(t) * 1.1) t = pb;
+  const dist = clamp(need(t), 5, 90); return fitted('top', sz, { tx: (x0 + x1) / 2 - left / 2 * (dist - h) / fp, ty: 0, tz: (z0 + z1) / 2 + t / 2 * (dist - h) / fp, el: 89.9, az: 180, fov, dist }, f, planView); }
 function topViewer() { tweenViewer(planView(wsz || sizeWorld()), 560); }
 // something new put down outside the top view (a light 2.5 m out, a chair): the top view widens to take it in, without moving otherwise
 function topShow(...L) { L = L.filter(o => o && Number.isFinite(o.x)); if (!L.length) return; let v, i = -1, sz;
