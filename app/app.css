@@ -156,7 +156,7 @@ html.simple .vfbox .hud.b{display:none}
 #buildBar .bgo{display:flex;align-items:center;gap:8px;min-height:44px} #buildBar .bgo :is(.ax-host,.btn){flex:none}
 /* what the set amounts to, and its drawings on paper */
 .bsum{display:flex;align-items:center;gap:12px;min-height:44px} .bsum[hidden]{display:none} .bsum b{flex:1 1 0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:500 13px var(--f-body);font-variant-numeric:tabular-nums;color:var(--muted)}
-.bsum button{flex:none;height:44px;padding:0;border:0;background:none;color:var(--ink);font:600 13px var(--f-body);cursor:pointer} .bsum button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 1px 8px;border:solid var(--muted);border-width:1.6px 1.6px 0 0;transform:rotate(45deg)}
+.bsum button{flex:none;height:44px;min-width:44px;padding:0;border:0;background:none;color:var(--ink);font:600 13px var(--f-body);cursor:pointer} .bsum button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 1px 8px;border:solid var(--muted);border-width:1.6px 1.6px 0 0;transform:rotate(45deg)}
 /* on a phone the tab fills the sheet: the tools on top, the next step at its foot whatever is between them, which scrolls when the sheet is too low for it */
 .app.docked .drawer .db:has(#buildBar):has(.ptab[data-tab="build"]:not([hidden])){display:flex;flex-direction:column} .app.docked .drawer .pane:has(> .ptab[data-tab="build"]:not([hidden])):not([hidden]){flex:1 0 auto}
 .app.docked .drawer .ptab[data-tab="build"]:not([hidden]){flex:1 0 auto;display:flex;flex-direction:column;padding:0 16px} .app.docked #buildBar{flex:1 0 auto;gap:0}

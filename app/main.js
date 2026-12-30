@@ -7425,12 +7425,12 @@ function c2Edit(o) { const c = c2Of(o); if (!c || o.style.display === 'none') re
     const back = o.isConnected ? o : null; if (back) back.focus(); };
   inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') { e.preventDefault(); end(false); } });
   inp.addEventListener('blur', () => end(true)); }
-// the panels, the scout's tools and the call sheet's form
-const VAL_ROOTS = '#drawer, .sc-tool, .cform';
+// the panels, the moving bar, the scout's tools and the call sheet's form
+const VAL_ROOTS = '#drawer, #kfBar, .sc-tool, .cform';
 document.querySelectorAll(VAL_ROOTS).forEach(root => root.addEventListener('click', e => { const o = e.target.closest('output'); if (o && numRange(o)) numEdit(o); else if (o && c2Of(o)) c2Edit(o); }));
 // the same values are reached by keyboard: a value that can be typed is a focusable button-like output (Enter or Space opens the field).
 // The panels redraw their rows often, so the marks are put back after every change in the drawer (once per frame).
-{ let q = 0; const mark = () => { q = 0; document.querySelectorAll('#drawer output, .sc-tool output, .cform output').forEach(o => { // a shown minus is the true minus sign (U+2212), as in −45°
+{ let q = 0; const mark = () => { q = 0; document.querySelectorAll('#drawer output, #kfBar .dur output, .sc-tool output, .cform output').forEach(o => { // a shown minus is the true minus sign (U+2212), as in −45°
       if (/^-\d/.test(o.textContent)) o.textContent = '\u2212' + o.textContent.slice(1); const ok = !!numRange(o), c2 = !ok && c2Of(o);
       if (c2) { if (o.tabIndex !== 0) { o.tabIndex = 0; o.setAttribute('role', 'button'); } const n = `${c2.name} ${(o.textContent || '').trim()}, 눌러서 직접 입력`; if (o.getAttribute('aria-label') !== n) o.setAttribute('aria-label', n); return; }
       if (ok && o.tabIndex !== 0) { o.tabIndex = 0; o.setAttribute('role', 'button'); }

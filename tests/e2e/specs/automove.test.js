@@ -54,5 +54,8 @@ test('아크: 끌고 돌아간 만큼 이어서 세어 180도를 넘고, 한 바
     // past half a turn and back again
     await round(200); const s = cur(); for (let t = 190; t >= 60; t -= 10) { const a = t * Math.PI / 180; s.cam.x = 1 + Math.sin(a) * 4; s.cam.z = 0.5 + Math.cos(a) * 4; s.cam.pan = wrap180(180 + t); changed(false); } changed(true, true); await wait(); o.back = [...name(), s.end.turn === undefined]; return o; });
   assert.deepEqual(r, { 90: ['arc', '우 아크', '90°', 90, true], 180: ['arc', '우 아크', '180°', 180, true], 270: ['arc', '우 아크', '270°', 270, true], '-270': ['arc', '좌 아크', '270°', -270, true], 352: ['arc', '우 아크', '360°', 360, true], uneven: ['arc', '우 아크', '200°'],
-    step: ['우 아크', '105°'], full: ['우 아크', '360°', 360, true], opened: ['arc', 360, true, true], still: ['arc', 360, true], words: true, plan: '우 아크 360°', back: ['우 아크', '60°', true] }); assert.deepEqual(errs, []);
+    step: ['우 아크', '105°'], full: ['우 아크', '360°', 360, true], opened: ['arc', 360, true, true], still: ['arc', 360, true], words: true, plan: '우 아크 360°', back: ['우 아크', '60°', true] });
+  await p.evaluate(() => { if (!moveOn) moveMode(true); setTurn(90); }); await p.waitForTimeout(300);
+  await p.evaluate(() => $('#mvTurnOut').click()); const box = p.locator('#mvTurn .c2edit'); await box.fill('300'); await box.press('Enter'); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => $('#mvTurnOut').textContent), '300°', 'the angle can be typed'); assert.deepEqual(errs, []);
 });
