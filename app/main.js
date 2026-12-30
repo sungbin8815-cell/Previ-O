@@ -6405,8 +6405,9 @@ async function tabRead() { if (document.hidden) return; if (tabBusy) { tabAgain 
     if (seq) stopSeq(); undoS.push(lastSnap); if (undoS.length > 50) undoS.shift(); redoS = []; showState(st, cur().id); lastSnap = snapOf(); syncUndo(); toast('다른 탭에서 고친 내용을 불러왔어요');
   } catch (e) {} finally { tabBusy = false; if (tabAgain) { tabAgain = false; tabRead(); } } }
 // both tabs changed the same work before either had read the other's: what this tab holds goes on as a work of its own, so that neither is lost
-async function tabApart(id, st, row) { const nid = newId(), title = `${st.title || '제목 없는 씬'} (사본)`;
-  if (projId === id) { projId = nid; state.title = title; lastSnap = snapOf(); setHash('#/p/' + nid); renderAll(); await canon(saveProject); } else { st.title = title; await store.put(nid, st, { ...row, id: nid, title }).catch(e => store.fail(e)); }
+async function tabApart(id, st, row) { if (projId !== id && st === state) return; // an earlier save of the same change has done it
+  const nid = newId(), title = `${st.title || '제목 없는 씬'} (사본)`, name = j => JSON.stringify({ ...JSON.parse(j), title }); // its steps back keep the new name too
+  if (projId === id) { histCommit(); projId = nid; state.title = title; undoS = undoS.map(name); redoS = redoS.map(name); lastSnap = snapOf(); setHash('#/p/' + nid); renderAll(); await canon(saveProject); } else { st.title = title; await store.put(nid, st, { ...row, id: nid, title }).catch(e => store.fail(e)); }
   toast(`같은 작업을 다른 탭에서도 고쳤어요. 이 탭의 것은 「${title}」으로 따로 저장했어요`, { ms: 8000 }); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); else tabRead(); }); addEventListener('pagehide', () => saveNow(true));
 // a small picture of the first shot for the Home screen's project cards (redrawn at most every 20 s while working)
