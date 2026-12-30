@@ -75,7 +75,14 @@
     <div class="vpsplit" data-axis="x" role="separator" aria-orientation="vertical" aria-label="칸 너비 (←→)" tabindex="0" hidden></div><div class="vpsplit" data-axis="y" role="separator" aria-orientation="horizontal" aria-label="오른쪽 칸 높이 (↑↓)" tabindex="0" hidden></div>
     <div class="layer vpassive" id="world3wrap" hidden><canvas id="world3" aria-hidden="true"></canvas></div>
     <div class="layer vpassive" id="world2wrap" aria-label="세트 화면. 누르면 이 칸에서 바로 조작해요."><canvas id="world2" aria-hidden="true"></canvas><span class="vplabel" id="w2Label">탑</span></div>
-    <div class="layer" id="worldwrap"><canvas id="world" aria-label="3D 세트. 빈 곳을 드래그하면 시점이 돌아가고, 핀치나 휠로 확대, 두 손가락을 위아래로 밀면 카메라가 앞뒤로 달리합니다. 카메라의 화살표와 고리를 끌면 카메라가 움직입니다."></canvas></div>
+    <div class="layer" id="worldwrap"><canvas id="world" aria-label="3D 세트. 빈 곳을 드래그하면 시점이 돌아가고, 핀치나 휠로 확대, 두 손가락을 위아래로 밀면 카메라가 앞뒤로 달리합니다. 카메라의 화살표와 고리를 끌면 카메라가 움직입니다."></canvas>
+      <div class="planbar" id="planBar" data-ax-skip hidden>
+        <div class="plantools" id="planTools" role="group" aria-label="도면 도구"></div>
+        <div class="planpop" id="planPop" data-ax-skip hidden><input id="planFind" type="search" placeholder="가구 찾기" aria-label="가구 찾기" autocomplete="off" hidden><div id="planPopBody"></div></div>
+      </div>
+      <div class="planeye" id="planEye" data-ax-skip role="group" aria-label="도면에 보이는 것" hidden></div>
+      <div class="planline" id="planLine" data-ax-skip hidden><span id="planSay" role="status"></span><button type="button" id="planTurn" title="90° 돌리기 (R)" hidden>돌리기</button><button type="button" id="planSize" hidden>크기</button><button type="button" id="planCopy" hidden>복제</button><button type="button" id="planDel" hidden>삭제</button><button type="button" id="planCut" hidden>그만 잇기</button><button type="button" id="planDone" title="짓기 끝내기 (B)">완료</button></div>
+    </div>
     <div class="layer vf" id="vf" hidden>
       <canvas id="viewBg" class="surround" aria-hidden="true" hidden></canvas>
       <div class="fclegend" id="fcLegend" hidden aria-label="폴스컬러 범례"><b>폴스컬러 · 스톱 (18% 기준)</b><span style="--c:#e53935"><i style="background:#e53935"></i><em>+5.3↑</em><small>클리핑</small></span><span style="--c:#f2d33a"><i style="background:#f2d33a"></i><em>+4.5</em><small>하이라이트 끝</small></span><span style="--c:#ec79b8"><i style="background:#ec79b8"></i><em>+1</em><small>밝은 피부</small></span><span style="--c:#3fae5a"><i style="background:#3fae5a"></i><em>0</em><small>18% 회색</small></span><span style="--c:#2f5fd0"><i style="background:#2f5fd0"></i><em>−4.5</em><small>어두운 끝</small></span><span style="--c:#6b2c91"><i style="background:#6b2c91"></i><em>−6↓</em><small>블랙</small></span></div>
@@ -251,6 +258,7 @@
           <div class="roominfo" id="roomInfo"></div>
         </div>
         <div class="ptab" data-tab="build"><div id="buildBar">
+          <button type="button" class="btn bpaper" id="bPaper"><svg class="i" viewBox="0 0 24 24"><path d="M4 4.500h16v15H4zM4 11h8M12 4.500V8M12 11v8.500M16 14h4"/></svg>도면에서 그리기</button>
           <div id="bTool" role="group" aria-label="짓기 도구"></div>
           <div class="lh" id="bSizeRow"><span class="mini">높이</span><div class="seg kr" id="bSize" role="group"></div></div>
           <div id="bInfo" hidden></div>
@@ -538,10 +546,12 @@
   <div class="kh-cols kh-touch">
     <section><h4>3D 화면</h4><p><b>끌기</b> 둘러보기</p><p><b>두 손가락</b> 가까이 · 멀리</p><p><b>한 번 누르기</b> 고르기</p></section>
     <section><h4>모니터</h4><p><b>끌기</b> 카메라 방향 (팬 · 틸트)</p><p><b>두 손가락 벌리기</b> 렌즈 줌</p><p><b>두 손가락 위아래</b> 앞뒤로 이동 (달리)</p></section>
+    <section><h4>도면 짓기</h4><p><b>끌기</b> 벽 · 바닥 그리기</p><p><b>한 번 누르기</b> 모서리 찍기 · 고르기</p><p><b>두 손가락</b> 옮겨 보기 · 가까이</p></section>
   </div>
   <div class="kh-cols kh-mouse">
     <section><h4>3D 화면</h4><p><b>끌기</b> 둘러보기</p><p><b>오른쪽 끌기</b> 옮겨 보기</p><p><b>휠</b> 가까이 · 멀리</p><p><b>클릭</b> 고르기</p></section>
     <section><h4>모니터</h4><p><b>끌기</b> 카메라 방향 (팬 · 틸트)</p><p><b>휠</b> 앞뒤로 이동 (달리)</p><p><b>두 번 클릭</b> 초점 인물 바라보기</p></section>
+    <section><h4>도면 짓기</h4><p><b>끌기</b> 벽 · 바닥 그리기</p><p><b>클릭</b> 모서리 찍기 · 고르기</p><p><b>오른쪽 끌기</b> 옮겨 보기</p><p><b>휠</b> 가까이 · 멀리</p></section>
   </div>
   <button class="kh-more" id="khMore" type="button" aria-expanded="false" aria-controls="khKeys">키보드 · 게임패드</button>
   <div class="kh-cols" id="khKeys">
@@ -559,6 +569,9 @@
     <section><h4>샷 · 재생</h4>
       <p><kbd>[</kbd><kbd>]</kbd> 이전 · 다음 샷</p><p><kbd>N</kbd> 새 샷 · <kbd>⌘</kbd><kbd>D</kbd> 복제</p><p><kbd>,</kbd><kbd>.</kbd> 샷 길이 −1 · +1초</p>
       <p><kbd>M</kbd> 무빙 시작 ↔ 끝 편집</p><p><kbd>Space</kbd> 이 샷 재생 · <kbd>P</kbd> 전체 재생</p><p><kbd>⌘</kbd><kbd>Z</kbd> 실행 취소 · <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd> 다시</p></section>
+    <section><h4>도면 짓기</h4>
+      <p><kbd>V</kbd> 고르기 · <kbd>W</kbd> 벽 · <kbd>D</kbd> 문·창</p><p><kbd>F</kbd> 바닥 · <kbd>S</kbd> 블록 · <kbd>G</kbd> 가구</p><p>숫자 벽 길이 (m) · <kbd>Enter</kbd> 그만 잇기</p>
+      <p><kbd>R</kbd> 돌리기 · <kbd>⌘</kbd><kbd>D</kbd> 복제</p><p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> 조금씩 옮기기</p><p><kbd>Esc</kbd> 한 단계 뒤로 · <kbd>B</kbd> 완료</p></section>
     <section><h4>게임패드</h4>
       <p>왼쪽 스틱 이동 · 오른쪽 스틱 둘러보기</p><p>LT · RT 아래 · 위 (붐)</p><p>LB · RB 이전 · 다음 샷</p><p>십자 ↑↓ 렌즈 · ←→ 화면 바꾸기</p>
       <p>A 이 샷 재생 · B 닫기 · X 구도 · Y 새 샷</p><p>Start 전체 재생 · Select 이 가이드</p></section>
@@ -591,6 +604,7 @@
 <script src="app/props.js"></script>
 <script src="app/set.js"></script>
 <script src="app/build.js"></script>
+<script src="app/plan.js"></script>
 <script src="app/sky.js"></script>
 <script src="app/main.js"></script>
 <script src="app/video.js"></script>

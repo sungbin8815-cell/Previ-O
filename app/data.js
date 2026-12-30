@@ -1026,8 +1026,8 @@ const GRID_STEPS = [[0.05, 0.5], [0.1, 1], [0.25, 1], [0.5, 2], [1, 5], [2, 10],
 const fmtGrid = v => { v = Math.round(v * 100) / 100; return v === 0 ? '0' : (Math.abs(v) < 1 ? Math.round(Math.abs(v) * 100) + 'cm' : +Math.abs(v).toFixed(2) + 'm'); };
 // the measuring tape (top view): drag between two points on the floor; the length stays until the tape is put away
 const tape = { on: false, a: null, b: null };
-// 짓기 (app/build.js): the tool in hand, the corners set so far, and what the next piece will be. id: the last piece drawn, whose numbers and knobs show
-const build = { on: false, tool: 'pick', pts: [], hover: null, typed: '', id: null, shape: 'block', key: 'sage', trim: null, all: false, mats: {}, h: { wall: 2.7, rail: 1.1, block: 0.4, cyl: 0.8, steps: 0.6, ramp: 0.6, roof: 1.2, cyc: 3.6 } };
+// 짓기 (app/build.js): the tool in hand, the corners set so far, and what the next piece will be. id: the last piece drawn, whose numbers and knobs show; pulled: the last corner was reached by dragging
+const build = { on: false, tool: 'pick', pts: [], hover: null, typed: '', id: null, pulled: false, shape: 'block', key: 'sage', trim: null, all: false, mats: {}, h: { wall: 2.7, rail: 1.1, block: 0.4, cyl: 0.8, steps: 0.6, ramp: 0.6, roof: 1.2, cyc: 3.6 } };
 const BUILD_H = Object.fromEntries(Object.entries({ wall: [1.1, 2.4, 2.7, 3, 3.6], rail: [0.9, 1.1, 1.2], block: [0.2, 0.4, 0.8, 1.2, 2.4], cyl: [0.2, 0.45, 0.8, 1.2, 2.7], steps: [0.3, 0.6, 0.9, 1.8, 2.7], ramp: [0.2, 0.4, 0.6, 1, 1.5], roof: [0.8, 1.2, 1.8, 2.5], cyc: [2.4, 3, 3.6, 4.5] }).map(([k, v]) => [k, v.map(h => [h, h + 'm'])]));
 const BUILD_T = 0.12; // wall thickness
 // 인물 동작 open: dots on the person's head, chest, hands and feet; the picked part's dot is lime. Dragging a hand or a foot pulls it
@@ -1063,15 +1063,16 @@ const twoState = (a, b) => ({ d: Math.hypot(a.x - b.x, a.y - b.y), c: { x: (a.x 
 const capture = (el, id) => { try { el.setPointerCapture(id); } catch (e) {} };
 const wcv = $('#world');
 const endW = e => { ptrs.delete(e.pointerId); if (!wDrag) return; const d = wDrag; wDrag = null; wcv.classList.remove('grabbing');
+  if (e.type === 'pointercancel' && ['place', 'build'].includes(d.t)) return dragOff(d); // the device took the touch away: nothing is put down
   // a tap on a light or a piece of furniture opens its panel; a drag only moves it
-  if (d.t === 'place') { if (!d.moved) confirmPlace(); return; }
-  if (d.t === 'build') { if (build.tool === 'paint') paintAt(rayAt(d.p, d.V), d.V); else buildTap(buildAt(d.p, d.V)); if (e.pointerType !== 'mouse') build.hover = null; syncBuild(); renderWorld(); return; }
-  if (d.t === 'pull') { if (d.moved) changed(true, true); else renderWorld(); return; }
+  if (d.t === 'place') { if (!d.moved || planTop()) confirmPlace(); return; }
+  if (d.t === 'build') { if (build.tool === 'paint') paintAt(rayAt(d.p, d.V), d.V); else if (d.line) planDrop(d); else { build.pulled = false; buildTap(buildAt(d.p, d.V)); } if (e.pointerType !== 'mouse') build.hover = null; syncBuild(); renderWorld(); return; }
+  if (d.t === 'pull') { if (d.moved) changed(true, true); else if (planTop()) planUnder(d); else renderWorld(); return; }
   if (d.t === 'arm' && !d.moved) { craneToggle(); return; }
   if ((d.t === 'camtap' || d.t === 'camfree') && !d.moved) { camSel = !camSel; selObj = null; syncSet(); syncBars(); renderWorld(); return; }
   if (d.tap && !d.moved) { if (chosen().length && (many.on || e.shiftKey)) chooseToo(d.tap); else chooseAll([d.tap], false); syncSet(); followPane('set'); syncBars(); renderWorld(); return; }
   if (d.t === 'objmove' && !d.moved && (many.on || e.shiftKey)) { chooseToo(d.hit); syncSet(); }
-  if (d.t === 'orbit' && !d.moved && !many.on && (camSel || selObj)) { camSel = false; selObj = null; syncSet(); syncBars(); }
+  if ((d.t === 'orbit' || (d.t === 'pan' && planTop() && !d.side)) && !d.moved && !many.on && (camSel || selObj)) { camSel = false; selObj = null; syncSet(); syncBars(); }
   if (d.t === 'subj' && !d.moved) { selObj = { id: 'SUBJ_' + d.k, kind: 'subj', k: d.k }; if (pane === 'person') poseK = d.k; syncSet(); }
   if (!d.moved && ['subj', 'objmove', 'lightmove'].includes(d.t)) followPane(d.t === 'subj' ? 'person' : d.t === 'lightmove' ? 'light' : 'set');
   if (d.t === 'objmove' && d.why && d.moved) toast(`${d.why} · 마지막으로 놓을 수 있던 자리에 두었어요`);

@@ -1601,7 +1601,7 @@ function frameEvents(s) { const out = [], keys = subjKeys(s); let prev = null;
     if (prev) keys.forEach(k => { if (prev[k] !== now[k]) out.push({ k, t: t * (s.dur || 3), out: !now[k] }); }); prev = now; }
   return out; }
 // play the shot through its length: camera and people on one timeline; the HUD shows the size change and who leaves the frame
-function playShot() {
+function playShot() { if (PLAN.on) planEnd(true);
   if (play) return stopPlay(); kfReset(); const i = state.sel, orig = cur(); if (!orig.end) return toast('움직임이 없는 샷이에요. 먼저 무빙을 고르세요');
   const dur = Math.max(1, orig.dur || 3) * 1000, sz0 = autoSize(shotAt(orig, 0), optics(shotAt(orig, 0))), sz1 = autoSize(shotAt(orig, 1), optics(shotAt(orig, 1)));
   play = { i, orig, view: orig, t0: performance.now(), dur, ev: frameEvents(orig), sizes: sz0 && sz1 && sz0 !== sz1 ? `${sz0} → ${sz1}` : sz0 || '' };
@@ -1616,7 +1616,7 @@ function playShot() {
 // While it runs the play button of the shot row is the stop button, in the same place, and the row says where it is; the bar over the
 // picture is only for the full screen, which has no row. When it has run to its end, the shot and the view it was started from come back.
 let seq = null;
-function playSeq(from = 0) { if (seq) return stopSeq(); if (play) stopPlay(); kfReset(); const back = { id: cur().id, mode }; if (!inspOn()) openPane(null); /* beside the views it may stay */ if (mode !== 'mon' && !multi()) setMode('mon');
+function playSeq(from = 0) { if (seq) return stopSeq(); if (play) stopPlay(); if (PLAN.on) planEnd(true); kfReset(); const back = { id: cur().id, mode }; if (!inspOn()) openPane(null); /* beside the views it may stay */ if (mode !== 'mon' && !multi()) setMode('mon');
   const len = s => Math.max(1, s.dur || 3); seq = { i: from, total: state.shots.reduce((a, s) => a + len(s), 0), done: state.shots.slice(0, from).reduce((a, s) => a + len(s), 0), back, line: '' };
   seqFace(); seqShot(from); }
 function seqFace() { const b = $('#seqBtn'), on = !!seq; $('#app').classList.toggle('anim', on); $('#animHud').hidden = !on; b.title = on ? '정지 (P)' : '전체 재생 (P)'; vsz = null;
@@ -2865,7 +2865,7 @@ function glBuildFixtures(L) {
 const noLit = (k, v) => k === 'lit' || k === 'K' ? undefined : v;
 function glSync(s, world) {
   const L = lightCtx(s), set = state.set;
-  const k1 = JSON.stringify([set.room, set.props, placing && [placing.src, (placing.riders || []).length, WALLED[placing.o.type] && placing.o], set.bg], noLit); if (gl.keys.stat !== k1) { gl.keys.stat = k1; gl.built = (gl.built || 0) + 1; glBuildStatic(); }
+  const k1 = JSON.stringify([set.room, set.props, placing && [PLAN.wait, placing.src, (placing.riders || []).length, WALLED[placing.o.type] && placing.o], set.bg], noLit); if (gl.keys.stat !== k1) { gl.keys.stat = k1; gl.built = (gl.built || 0) + 1; glBuildStatic(); }
   const k2 = JSON.stringify([shotLights(s), set.room, set.props.map(p => [p.x, p.z, p.y, p.sh]), L.lights.map(li => [li.D.x.toFixed(3), li.D.y.toFixed(3), li.D.z.toFixed(3), ...(li.prop ? [li.l.id, li.P.x.toFixed(3), li.P.y.toFixed(3), li.P.z.toFixed(3)] : [])]), phone.matches]);
   if (gl.keys.fix !== k2) { gl.keys.fix = k2; gl.built++; glBuildFixtures(L); }
   // figures are rebuilt only when who they are or how they stand changes; where they stand and face is set on the group each time
@@ -3314,7 +3314,7 @@ const phone = matchMedia('(max-width: 999px) and (orientation: portrait), (max-w
    viewpoint; the active 3D/top pane owns the interactive canvas (#world) and the global viewer, the others are drawn from their own
    saved viewpoints a moment later (drawPassive). Phones always show one view. A stored '2' (two panes, retired) opens as three. */
 let vpLay = (() => { try { const v = localStorage.getItem('previo.vp'); if (v === '3' || v === '1') return v; } catch (e) {} return innerWidth >= 1280 ? '3' : '1'; })(), worldCv = null, w2sz = null, w2T = 0;
-const multi = () => vpLay === '3' && vpRoom(), vp3 = multi;
+const multi = () => (vpLay === '3' || PLAN.on) && vpRoom(), vp3 = multi; // building always has the 3D view beside the plan
 function vpLoad() { try { const o = JSON.parse(localStorage.getItem('previo.vpstate') || 'null'); if (!o) return;
     if (Array.isArray(o.panes) && o.panes.length === 3) o.panes.forEach((q, i) => { VP.panes[i].grid = q.grid !== false; }); // the views themselves are fixed: 3D, top, camera
     if (o.split) { VP.split.x = vpClamp(o.split.x, 0.3, 0.8, 0.45); VP.split.y = vpClamp(o.split.y, 0.2, 0.8, 0.5); } } catch (e) {}
@@ -3324,6 +3324,7 @@ vpLoad();
 // pane rectangles inside the stage, in px: left column full height, right column split top / bottom; a maximized pane takes it all
 function vpRects() { const st = $('#stage'), W = st.clientWidth, H = st.clientHeight;
   if (VP.max !== null) return VP.panes.map((q, i) => i === VP.max ? { l: 0, t: 0, w: W, h: H } : null);
+  if (PLAN.on) { const w = Math.round((W - VP_GAP) * Math.max(VP.split.x, 0.6)), a = VP.panes.findIndex(q => q.view === 'top'), b = VP.panes.findIndex((q, i) => i !== a && q.view === '3d'); return VP.panes.map((q, i) => i === a ? { l: 0, t: 0, w: b < 0 ? W : w, h: H } : i === b ? { l: w + VP_GAP, t: 0, w: W - VP_GAP - w, h: H } : null); } // building: the plan and the 3D view beside it, nothing else
   const xw = Math.round((W - VP_GAP) * VP.split.x), rw = W - VP_GAP - xw, th = Math.round((H - VP_GAP) * VP.split.y);
   return [{ l: 0, t: 0, w: xw, h: H }, { l: xw + VP_GAP, t: 0, w: rw, h: th }, { l: xw + VP_GAP, t: th + VP_GAP, w: rw, h: H - VP_GAP - th }]; }
 function vpPlace(el, r) { Object.assign(el.style, { left: r.l + 'px', top: r.t + 'px', width: r.w + 'px', height: r.h + 'px', right: 'auto', bottom: 'auto' }); }
@@ -3335,11 +3336,11 @@ function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document
   if (!multi()) { fr.forEach(f => f.hidden = true); sp.forEach(e => e.hidden = true); [ww, vf, ...pw].forEach(vpUnplace); pw.forEach(e => e.hidden = true); app.classList.remove('vpcam'); VP.panes.forEach(q => q.el = null); showGrid = true; ww.hidden = mode === 'mon'; vf.hidden = mode !== 'mon'; return; }
   const R = vpRects(); let k = 0; pw.forEach(e => e.hidden = true);
   sp.forEach(e => e.hidden = VP.max !== null);
-  if (VP.max === null) { const [a0, a1] = [R[0], R[1]]; vpPlace(sp[0], { l: a0.w - 2, t: 0, w: 8, h: a0.h }); vpPlace(sp[1], { l: a1.l, t: a1.h - 2, w: a1.w, h: 8 });
+  if (VP.max === null) { const a0 = PLAN.on ? R.find(r => r && !r.l) : R[0], a1 = R[1]; vpPlace(sp[0], { l: a0.w - 2, t: 0, w: 8, h: a0.h }); sp[1].hidden = PLAN.on; if (!PLAN.on) vpPlace(sp[1], { l: a1.l, t: a1.h - 2, w: a1.w, h: 8 });
     sp[0].setAttribute('aria-valuenow', Math.round(VP.split.x * 100)); sp[1].setAttribute('aria-valuenow', Math.round(VP.split.y * 100)); }
   VP.panes.forEach((q, i) => { const f = fr[i], r = R[i]; f.hidden = !r; f.classList.toggle('act', i === VP.hot); f.dataset.view = q.view;
     f.querySelectorAll('[data-vview]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vview === q.view));
-    const o = f.querySelector('.vpopt'); if (o.dataset.view !== q.view) { o.dataset.view = q.view; o.innerHTML = q.view === 'cam' ? '<button data-vshow aria-haspopup="menu" aria-expanded="false" aria-pressed="false" title="화면에 겹쳐 볼 선 고르기"><span data-pro>표시</span><span data-simple>구도선</span></button><button data-vrig title="카메라 장비 바꾸기 (장비 패널)"></button>' : '<button data-vgrid aria-pressed="true" title="바닥 그리드 보이기">그리드</button>'; syncRigTag(); syncShowBtns(); }
+    const o = f.querySelector('.vpopt'); if (o.dataset.view !== q.view) { o.dataset.view = q.view; o.innerHTML = q.view === 'cam' ? '<button data-vshow aria-haspopup="menu" aria-expanded="false" aria-pressed="false" title="화면에 겹쳐 볼 선 고르기"><span data-pro>표시</span><span data-simple>구도선</span></button><button data-vrig title="카메라 장비 바꾸기 (장비 패널)"></button>' : (q.view === 'top' ? planShown('fov') + planShown('beam') : '') + '<button data-vgrid aria-pressed="true" title="바닥 그리드 보이기">그리드</button>'; syncRigTag(); syncShowBtns(); }
     const g = o.querySelector('[data-vgrid]'); if (g) g.setAttribute('aria-pressed', q.grid);
     const el = q.view === 'cam' ? vf : i === VP.act ? ww : pw[k++]; q.el = el;
     if (r) vpPlace(f, r);
@@ -3356,12 +3357,12 @@ function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document
   app.classList.toggle('vpcam', vpCamPane() >= 0 && !!R[vpCamPane()]);
   if (vpPending && !ww.hidden) { vpPending = false; requestAnimationFrame(vpLoadActive); }
   $('#pip').hidden = mode === 'mon' || app.classList.contains('vpcam'); placeKf(); }
-function applyVp() { const app = $('#app'); if (!app) return; const m3 = vp3(), changed = app.classList.contains('vpm') !== m3 || app.classList.contains('vp3') !== m3 || app.classList.contains('vp2');
+function applyVp() { const app = $('#app'); if (!app) return; if (PLAN.on && vp3()) VP.act = VP.hot = VP.panes.findIndex(q => q.view === 'top'); const m3 = vp3(), changed = app.classList.contains('vpm') !== m3 || app.classList.contains('vp3') !== m3 || app.classList.contains('vp2');
   if (changed) { app.classList.remove('vp2'); app.classList.toggle('vp3', m3); app.classList.toggle('vpm', m3); VP.max = null;
     document.querySelectorAll('#vpLay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vp === vpLay));
     if (m3) { const want = VP.panes[VP.act].view; showGrid = VP.panes[VP.act].grid; if (mode !== want) { if (mode === '3d') view3d = { ...viewer }; vpModeBits(want); if (want === 'top') requestAnimationFrame(() => { wsz = null; topViewer(); }); } $('#worldwrap').hidden = false; }
     $('#vf').hidden = mode !== 'mon' && !m3; $('#pip').hidden = mode === 'mon' || m3; }
-  vpLayout();
+  vpLayout(); if (changed && PLAN.on) planLay();
   if (changed || m3) { wsz = null; vsz = null; requestAnimationFrame(() => { wsz = null; vsz = null; renderAll(); }); } }
 // the global view mode of the interactive canvas, without the one-view switch's tweens (the pane brings its own viewpoint)
 function vpModeBits(m) { mode = m; $('#stage').dataset.mode = m; document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
@@ -3387,7 +3388,7 @@ function vpSetView(i, view) { if (!multi()) return; const q = VP.panes[i]; if (!
   if (VP.panes[VP.act].view === 'cam') VP.act = Math.max(0, VP.panes.findIndex(x => x.view !== 'cam'));
   vpSave(); vpLoadActive(); vsz = null; renderAll(); }
 // maximize a pane or put it back; a 3D/top pane becomes the active one so it can be worked in while it fills the stage
-function vpMax(i) { if (!multi() || !VP.panes[i]) return; const back = VP.max === i; VP.max = back ? null : i; VP.hot = i;
+function vpMax(i) { if (!multi() || !VP.panes[i] || (PLAN.on && VP.panes[i].view !== 'top')) return; const back = VP.max === i; VP.max = back ? null : i; VP.hot = i;
   if (!back && VP.panes[i].view !== 'cam' && i !== VP.act) { vpStash(); VP.act = i; vpLoadActive(); } else vpLayout();
   wsz = null; vsz = null; requestAnimationFrame(() => { wsz = null; vsz = null; renderAll(); }); }
 function setVp(l) { vpLay = l; try { localStorage.setItem('previo.vp', l); } catch (e) {} if (!vpRoom() && l !== '1') toast('화면 여러 개는 넓은 화면(컴퓨터)에서만 돼요'); VP.max = null; applyVp();
@@ -3408,12 +3409,12 @@ let viewCov = 0; // px of the 3D view under the open sheet, eased toward the mea
 const spanOf = (W, H) => Math.max(W, (phone.matches ? Math.min(H, W * 1.3) : H) * 0.8) / 2, halfMin = (W, H, fov) => Math.min(W, H) / 2 / spanOf(W, H) * Math.tan(fov * DEG); // halfMin: metres from the middle to the nearer edge, for each metre of distance
 function viewerBasis(W, H) {
   const el = viewer.el * DEG, az = viewer.az * DEG, T = { x: viewer.tx, y: viewer.ty, z: viewer.tz };
-  const P = { x: T.x + viewer.dist * Math.cos(el) * Math.sin(az), y: T.y + viewer.dist * Math.sin(el), z: T.z + viewer.dist * Math.cos(el) * Math.cos(az) };
+  const far = planFar(), D = viewer.dist * far, P = { x: T.x + D * Math.cos(el) * Math.sin(az), y: T.y + D * Math.sin(el), z: T.z + D * Math.cos(el) * Math.cos(az) };
   const la = lookAngles(P, T), B = basis(P, la.pan, la.tilt, 0), tanH = Math.tan((viewer.fov || 30) * DEG);
   // cy: the middle of the part of the picture that can be seen. On a phone an open sheet covers the bottom of it, so what is being worked on stays above the sheet
   // The plan seen from above is drawn smaller to stay in sight whole, clear of the row of buttons at the top as well
-  const cov = worldCv ? 0 : clamp(viewCov, 0, H * 0.7), cy = (H - cov) / 2, plan = cov && mode === 'top' ? clamp((H - cov - 44) / Math.min(W, H - 44), 0.3, 1) : 1, fp = spanOf(W, H) / tanH * plan;
-  return Object.assign(B, { tanH, fp, W, H, cy, proj: q => ({ x: W / 2 + q.x / q.z * fp, y: cy - q.y / q.z * fp }) });
+  const cov = worldCv || planTop() ? 0 : clamp(viewCov, 0, H * 0.7), cy = (H - cov) / 2, plan = cov && mode === 'top' ? clamp((H - cov - 44) / Math.min(W, H - 44), 0.3, 1) : 1, fp = spanOf(W, H) / tanH * plan * far;
+  return Object.assign(B, { tanH, fp, W, H, cy, far, proj: q => ({ x: W / 2 + q.x / q.z * fp, y: cy - q.y / q.z * fp }) });
 }
 function sizeWorld() {
   const cv = worldCv || $('#world'), st = cv.parentElement, dpr = devicePixelRatio || 1, W = Math.max(50, st.clientWidth), H = Math.max(50, st.clientHeight);
@@ -3443,7 +3444,7 @@ function vpDefaultView(view, sz) { return view === '3d' ? view3d ? { ...view3d }
 // the panes that are not active, each from its own saved viewpoint, by borrowing the globals drawWorld uses for one draw
 // what the open panel adds to the pictures: the lamps' cones, the sun and its way over the day, the focus planes, the lengths of the walls. When that changes they are drawn again
 let marksDrawn = '';
-const paneMarks = () => [paneOn('light'), paneOn('light', 'sky'), focusOpen(), buildSeen()].join(), marksCheck = () => { if (worldV && view === 'edit' && $('#startScreen').hidden && paneMarks() !== marksDrawn) renderWorld(); };
+const paneMarks = () => [paneOn('light'), paneOn('light', 'sky'), focusOpen(), buildSeen(), PLAN.on && PLAN.mark].join(), marksCheck = () => { if (worldV && view === 'edit' && $('#startScreen').hidden && paneMarks() !== marksDrawn) renderWorld(); };
 function vpSceneKey() { try { return JSON.stringify([state.sel, cur(), state.set, kf, paneMarks(), play || seq ? performance.now() : 0]); } catch (e) { return String(Math.random()); } }
 function drawPassive(force) { if (!vp3()) return; const sk = vpSceneKey();
   VP.panes.forEach((q, i) => { if (i === VP.act || q.view === 'cam' || !q.el || q.el.hidden) return; const cv = q.el.querySelector('canvas'); if (!cv || !cv.parentElement.clientWidth) return;
@@ -3463,6 +3464,7 @@ function drawWorld() {
   const { W, H, dpr } = wsz, ctx = (worldCv || $('#world')).getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const s = cur(), o = optics(s), V = viewerBasis(W, H), SB = shotBasis(s), LC = lightCtx(s), names = []; worldV = V; // names: where the people's names stand in the picture
+  if (flat()) return planDraw(ctx, W, H, V, s, SB, LC); // from above: a plan on paper
   const opts = {
     gridC: { x: viewer.tx, z: viewer.tz }, gridR: clamp(viewer.dist * 2, 10, 60), world: true, LC, heat: showHeat ? LC : null,
     extra: push => { push(rigFaces(s)); push(camFaces(s)); },
@@ -3491,7 +3493,7 @@ function drawWorld() {
         if (x + w < W - 4 && x > Math.min(a.x, b.x) - 1 && x < Math.max(a.x, b.x) + 1) ctx.fillText(t, x, yAt(x)); }
       ctx.globalAlpha = 1;
       drawLights(ctx, toC, scr, s, LC);
-      if (placing) drawPlaceGrid(ctx, toC, scr, placing.o, !!placing.why, placing.lines);
+      if (placing && !PLAN.wait) drawPlaceGrid(ctx, toC, scr, placing.o, !!placing.why, placing.lines);
       else if (wDrag && wDrag.t === 'objmove' && wDrag.ghost) drawPlaceGrid(ctx, toC, scr, wDrag.ghost, !!wDrag.why, wDrag.lines);
       if (showHeat) drawHeatLegend(ctx);
       if (axisOf().show) drawAxis(ctx, toC, scr, s);
@@ -3516,7 +3518,7 @@ let showHeat = false, showLensGrid = false, selObj = null, craneOn = false, camS
 const paneOn = (p, t) => pane === p && view === 'edit' && (!t || (inspX ? inspSecShown(p, t) : paneTabSel[p] === t));
 const SEL = '#FFFFFF', SEL_BACK = 'rgba(0,0,0,.5)';
 // a white line with a dark edge under it, so it reads on a bright floor as well as in the dark
-function selStroke(ctx, draw, w = 1.5) { ctx.save(); ctx.lineJoin = 'round'; ctx.strokeStyle = SEL_BACK; ctx.lineWidth = w + 2; ctx.beginPath(); draw(); ctx.stroke(); ctx.strokeStyle = SEL; ctx.lineWidth = w; ctx.beginPath(); draw(); ctx.stroke(); ctx.restore(); }
+function selStroke(ctx, draw, w = 1.5) { ctx.save(); ctx.lineJoin = 'round'; if (flat()) { ctx.strokeStyle = PLAN_HOT; ctx.lineWidth = w; ctx.beginPath(); draw(); ctx.stroke(); ctx.restore(); return; } ctx.strokeStyle = SEL_BACK; ctx.lineWidth = w + 2; ctx.beginPath(); draw(); ctx.stroke(); ctx.strokeStyle = SEL; ctx.lineWidth = w; ctx.beginPath(); draw(); ctx.stroke(); ctx.restore(); }
 // a round grab point
 function selKnob(ctx, p, r = 6) { ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fillStyle = SEL; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = SEL_BACK; ctx.stroke(); }
 let showGrid = true; let gridInfo = null, gizmoSpot = null;
@@ -3605,13 +3607,13 @@ function drawAxis(ctx, toC, scr, s) {
   if (on(ax.a) && on(ax.b)) { const A = s[ax.a], B = s[ax.b], dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz);
     if (L > 0.05) { const u = { x: dx / L, z: dz / L }, n = { x: -u.z, z: u.x }, M = { x: (A.x + B.x) / 2, z: (A.z + B.z) / 2 }, R = Math.max(4.5, L * 2.5), bad = chk.state === 'cross';
       if (chk.want) { const pts = []; for (let i = 0; i <= 28; i++) { const t = i / 28 * Math.PI; pts.push(P({ x: M.x + u.x * R * Math.cos(t) + n.x * chk.want * R * Math.sin(t), z: M.z + u.z * R * Math.cos(t) + n.z * chk.want * R * Math.sin(t) })); }
-        if (pts.every(Boolean)) { ctx.fillStyle = bad ? C.warn : SEL; ctx.globalAlpha = bad ? 0.16 : mode === 'top' ? 0.09 : 0.05; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; } }
-      ctx.strokeStyle = bad ? C.warn : 'rgba(255,255,255,.75)'; ctx.lineWidth = bad ? 2 : 1.25; ctx.setLineDash([8, 6]); ctx.beginPath();
+        if (pts.every(Boolean)) { ctx.fillStyle = bad ? C.warn : flat() ? PLAN_INK : SEL; ctx.globalAlpha = bad ? 0.16 : flat() ? 0 : 0.05; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; } }
+      ctx.strokeStyle = bad ? C.warn : flat() ? '#8A8A8A' : 'rgba(255,255,255,.75)'; ctx.lineWidth = bad ? 2 : flat() ? 1 : 1.25; ctx.setLineDash([8, 6]); ctx.beginPath();
       for (let t = -R; t < L + R; t += 0.25) { const p1 = P({ x: A.x + u.x * t, z: A.z + u.z * t }), p2 = P({ x: A.x + u.x * (t + 0.25), z: A.z + u.z * (t + 0.25) }); if (p1 && p2) { ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); } }
       ctx.stroke(); ctx.setLineDash([]);
       const cw = ctx.canvas.clientWidth, ch = ctx.canvas.clientHeight - viewCov, keep = [scr(toC({ x: s.cam.x, y: s.cam.y, z: s.cam.z })), ...subjKeys(s).map(k => P(s[k], headY(s, s[k]))), ...subjKeys(s).map(k => P(s[k], 0.4))].filter(Boolean); let lp = null, far = 0;
       for (let t = -R; t <= L + R; t += 0.25) { const p = P({ x: A.x + u.x * t, z: A.z + u.z * t }); if (!p || p.x < 48 || p.x > cw - 48 || p.y < 72 || p.y > ch - 28) continue; const d = Math.min(160, ...keep.map(k => Math.hypot(k.x - p.x, k.y - p.y))) - Math.abs(t - L - 1.5) * 4; if (d > far) { far = d; lp = p; } }
-      if (lp && far > 40 && !focusOpen()) { ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = bad ? C.warn : SEL;
+      if (lp && far > 40 && !focusOpen()) { ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = bad ? C.warn : flat() ? PLAN_INK : SEL;
         ctx.fillText(`180° ${ax.a}–${ax.b}${bad ? ' · 넘었어요' : ''}`, lp.x, lp.y - 4); } } }
   // eyelines: where each person looks, from eye height, 1.2 m out
   subjKeys(s).forEach(k => { const sb = s[k], y = headY(s, sb), f = sb.face * DEG, h = P({ x: sb.x + Math.sin(f) * 0.22, z: sb.z + Math.cos(f) * 0.22 }, y), e = P({ x: sb.x + Math.sin(f) * 1.3, z: sb.z + Math.cos(f) * 1.3 }, y);
@@ -3630,13 +3632,13 @@ function drawPaths(ctx, toC, scr) {
     const a = ps[ps.length - 1], b = ps[ps.length - 2]; if (a && b) { const t = Math.atan2(a.y - b.y, a.x - b.x); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x - 9 * Math.cos(t - 0.45), a.y - 9 * Math.sin(t - 0.45)); ctx.lineTo(a.x - 9 * Math.cos(t + 0.45), a.y - 9 * Math.sin(t + 0.45)); ctx.closePath(); ctx.fill(); }
     return ps; };
   const back = kf === 'end' && !play, tag = (ps, col) => { const p = ps[back ? 0 : ps.length - 1], txt = back ? '시작' : '끝'; if (!p) return; ctx.font = '600 12px "Pretendard Variable", sans-serif'; const w = ctx.measureText(txt).width + 10; ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(p.x - w / 2, p.y - 9, w, 18, 4); ctx.fill(); ctx.fillStyle = '#0D0E0F'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, p.x, p.y + 0.5); }; // the other end is where the camera or the person stands now
-  const cp = line(d.cams, C.accent, [], 2.2); if (cp) tag(cp, SEL);
+  const cp = line(d.cams, flat() ? '#6B7A1E' : C.accent, [], 2.2); if (cp) tag(cp, SEL);
   for (const k of Object.keys(d.acts)) { const ap = line(d.acts[k], CAST_COL[k], [5, 4], 2); if (ap) tag(ap, CAST_COL[k]); }
 }
 // actor marks: a tape T on the floor where each person starts (and ends, when they walk) — toes on the bar, as the crew lays them. Top view.
 function drawMarks(ctx, toC, scr) { if (mode !== 'top') return;
   const marks = canon(() => { const s = cur(), out = []; for (const k of subjKeys(s)) { out.push({ k, p: s[k], n: 1 }); const e = s.end && s.end.actors && s.end.actors[k];
-    if (e && Math.hypot(e.x - s[k].x, e.z - s[k].z) > 0.05) out.push({ k, p: e, n: 2 }); } return out; });
+    if (e && Math.hypot(e.x - s[k].x, e.z - s[k].z) > 0.05) out.push({ k, p: e, n: 2 }); else out.pop(); /* they stay where they stand */ } return out; });
   const P = (x, z) => { const q = toC({ x, y: 0.015, z }); return q.z > 0.05 ? scr(q) : null; };
   ctx.save(); ctx.lineCap = 'round';
   for (const m of marks) { const f = m.p.face * DEG, fx = Math.sin(f), fz = Math.cos(f), rx = Math.cos(f), rz = -Math.sin(f), cx = m.p.x + fx * 0.2, cz = m.p.z + fz * 0.2;
@@ -3651,7 +3653,7 @@ function drawTape(ctx, toC, scr) { if (mode !== 'top' || !tape.on || !tape.a || 
   const t = `${fmt(L, 2)}m`, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; ctx.font = '700 12.5px "Pretendard Variable", sans-serif'; const w = ctx.measureText(t).width;
   ctx.fillStyle = 'rgba(10,12,16,.85)'; ctx.fillRect(mx - w / 2 - 6, my - 20, w + 12, 18); ctx.fillStyle = '#F2B22E'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, mx, my - 11); ctx.restore(); }
 $('#tapeBtn').onclick = () => { tape.on = !tape.on; tape.a = tape.b = null; $('#tapeBtn').setAttribute('aria-pressed', tape.on); renderWorld(); if (tape.on) toast('바닥에서 두 점 사이를 끌어 거리를 재요'); };
-buildInit();
+buildInit(); planInit();
 function drawCrane(ctx, toC, scr, s, r, g, k) {
   const cr = s.crane, P = g.pivot, a0 = cr.swing * DEG, rh = g.L * Math.cos(g.phi), mx = ARM_MAX[r.kind];
   const curves = [
@@ -3695,7 +3697,7 @@ function drawHandles(ctx, toC, scr, s, SB) {
     worldHandles.push({ t: 'subj', k: key, x: bp.x, y: bp.y, hit: p => Math.hypot(p.x - bp.x, (p.y - bp.y) * 0.5) < rr ? 50 : 99, near: p => Math.hypot(p.x - bp.x, (p.y - bp.y) * 0.5) / rr });
     // which way they face: a ring at the feet and a knob to turn them, for the chosen person (for everyone on the plan)
     const sel = selObj && selObj.kind === 'subj' && selObj.k === key; if (!sel && mode !== 'top') return;
-    if (sel) { const ring = []; for (let i = 0; i <= 28; i++) { const t = i / 28 * Math.PI * 2, q = toC({ x: sb.x + Math.cos(t) * 0.42, y: fy + 0.01, z: sb.z + Math.sin(t) * 0.42 }); if (q.z < 0.1) return; ring.push(scr(q)); } selStroke(ctx, () => ring.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); }
+    if (flat() && !sel) return; if (sel) { const ring = []; for (let i = 0; i <= 28; i++) { const t = i / 28 * Math.PI * 2, q = toC({ x: sb.x + Math.cos(t) * 0.42, y: fy + 0.01, z: sb.z + Math.sin(t) * 0.42 }); if (q.z < 0.1) return; ring.push(scr(q)); } selStroke(ctx, () => ring.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); }
     const th = sb.face * DEG, fq = toC({ x: sb.x + Math.sin(th) * 0.8, y: fy + 0.01, z: sb.z + Math.cos(th) * 0.8 }), gq = toC({ x: sb.x + Math.sin(th) * 0.42, y: fy + 0.01, z: sb.z + Math.cos(th) * 0.42 }); // from the ring, not through the body
     if (fq.z > 0.1 && gq.z > 0.1) { const a = scr(gq), b = scr(fq);
       selStroke(ctx, () => { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); }, 1); selKnob(ctx, b, sel ? 6 : 4.5);
@@ -3721,7 +3723,7 @@ function drawHandles(ctx, toC, scr, s, SB) {
   // its mark (or grab handle) is `core`; round it the drawn body can be pressed as well, as large as it looks (up to 60 px)
   const core = (free && camSel ? 24 : 16) * k, bodyR = Math.max(core, Math.min(60, 0.22 * ppm)), cd = p => Math.hypot(p.x - o0.x, p.y - o0.y);
   worldHandles.push({ t: 'cam', free, core, dist: cd, hit: p => cd(p) < core ? 2 : cd(p) < bodyR ? 45 : 99, near: p => cd(p) / bodyR });
-  if (!camSel) { ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.globalAlpha = .9; ctx.beginPath(); ctx.arc(o0.x, o0.y, 11, 0, Math.PI * 2); ctx.stroke();
+  if (!camSel) { if (flat()) return; ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.globalAlpha = .9; ctx.beginPath(); ctx.arc(o0.x, o0.y, 11, 0, Math.PI * 2); ctx.stroke();
     ctx.globalAlpha = 1; ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(o0.x, o0.y, 3.5, 0, Math.PI * 2); ctx.fill(); return; }
   const axes = free ? [] : [{ id: 'x', v: SB.rh, lab: 'X 트럭' }, { id: 'y', v: UP, lab: 'Y 붐' }, { id: 'z', v: SB.fh, lab: 'Z 달리' }].filter(a => !top || a.id !== 'y');
   const rings = [
@@ -3767,13 +3769,13 @@ function drawFocusPlanes(ctx, toC, scr, s, SB) { const o = optics(s), g = { x: S
     ctx.setLineDash([]); if (lab) { ctx.font = '600 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; // its name on a plate under the lower end of the line
       const tw = ctx.measureText(lab).width, e = A.y > B.y ? A : B, y = clamp(e.y + 18, topRow() + 14, ctx.canvas.clientHeight - viewCov - 16), c = compassAt(), x0 = sunSeen().compass && Math.abs(y - c.y) < c.r + 9 ? c.x + c.r + 8 : 10, pip = $('#pip'),
         x1 = !worldCv && pip.offsetWidth && y < pip.offsetTop + pip.offsetHeight + 12 && y > pip.offsetTop - 12 ? pip.offsetLeft - 12 : ctx.canvas.clientWidth - 10, x = clamp(e.x - tw / 2, x0, Math.max(x0, x1 - tw)); // beside the compass and the small picture
-      ctx.fillStyle = C.sheet; ctx.globalAlpha = .85; ctx.fillRect(x - 5, y - 9, tw + 10, 18); ctx.globalAlpha = 1; ctx.fillStyle = col; ctx.fillText(lab, x, y); } ctx.restore(); };
+      ctx.fillStyle = C.sheet; ctx.globalAlpha = .85; ctx.fillRect(x - 5, y - 9, tw + 10, 18); ctx.globalAlpha = 1; ctx.fillStyle = flat() ? '#fff' : col; ctx.fillText(lab, x, y); } ctx.restore(); }, faint = flat() ? '#8E8B84' : 'rgba(255,255,255,.65)';
   const fd = o.fd >= 999 ? Infinity : o.fd;
   // the band between near and far, faint, so the plane and the depth of field read as different things
   if (isFinite(o.near) && o.near < 60) { const far = Math.min(isFinite(o.far) ? o.far : 60, 60), pts = [[o.near, -1], [o.near, 1], [far, 1], [far, -1]].map(([d, sg]) => { const h = d / cosT; return toC(add(add(g, SB.fh, h), SB.rh, sg * h * o.tanH)); });
-    if (pts.every(q => q.z > 0.1)) { const Q = pts.map(scr); ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.beginPath(); Q.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath(); ctx.fill(); ctx.restore(); } }
-  seg(o.near, 'rgba(255,255,255,.65)', 1.5, [5, 4]); if (isFinite(o.far)) seg(o.far, 'rgba(255,255,255,.65)', 1.5, [5, 4]);
-  if (isFinite(fd)) seg(fd, '#fff', 2, [], `초점 ${fmtM(fd)} · 심도 ${fmtM(o.near)}–${isFinite(o.far) ? fmtM(o.far) : '∞'}`); }
+    if (pts.every(q => q.z > 0.1)) { const Q = pts.map(scr); ctx.save(); ctx.fillStyle = flat() ? 'rgba(27,28,30,.06)' : 'rgba(255,255,255,.06)'; ctx.beginPath(); Q.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.closePath(); ctx.fill(); ctx.restore(); } }
+  seg(o.near, faint, 1.5, [5, 4]); if (isFinite(o.far)) seg(o.far, faint, 1.5, [5, 4]);
+  if (isFinite(fd)) seg(fd, flat() ? PLAN_INK : '#fff', 2, [], `초점 ${fmtM(fd)} · 심도 ${fmtM(o.near)}–${isFinite(o.far) ? fmtM(o.far) : '∞'}`); }
 function wLocal(e) { const r = $('#world').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 function groundHit(p, V) {
   const d = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.cy) / V.fp);
@@ -3782,7 +3784,6 @@ function groundHit(p, V) {
 function planeHit(p, V, y) { const d = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.cy) / V.fp);
   if (Math.abs(d.y) < 1e-4) return null; const t = (y - V.P.y) / d.y; return t > 0 && t < 400 ? add(V.P, d, t) : null; }
 function projW(V, w) { const d = sub3(w, V.P), z = dot(d, V.f); return { x: V.W / 2 + dot(d, V.r) / z * V.fp, y: V.cy - dot(d, V.u) / z * V.fp }; }
-function cancelPlaceDrag() { if (wDrag && wDrag.t === 'place') wDrag = null; }
 function craneToggle(on = !craneOn) {
   const s = cur(); if (on && !craneTake(s)) { toast('지미집이나 크레인을 쓰는 샷에서만 움직일 수 있어요'); return; }
   craneOn = on; if (on) { selObj = null; if (small() && pane) openPane(null); } changed(true); syncBars(); // a phone: the sheet makes room for the crane and its buttons
@@ -3869,12 +3870,12 @@ $('#poseBody').addEventListener('input', e => { const el = e.target.closest('inp
   poseSet(o, posePart, +el.dataset.jk, Math.round(+el.value)); el.nextElementSibling.textContent = `${Math.round(+el.value)}°`; changed(false); });
 $('#poseBody').addEventListener('change', e => { if (e.target.closest('input[data-jk]')) changed(true); });
 function syncBars() { manySync(); autoInspect(); syncCrane(); syncPalette(); syncInspTarget(); syncCtools();
-  const pb = $('#placeBar'), ob = $('#objBar'), cb = $('#camBar'), mk = mvSubj(); pb.hidden = !placing || build.tool === 'open'; if (build.on) selObj = null; cb.hidden = !!placing || build.on || craneOn || mode === 'mon' || !!mk || (small() && isPro() && !camSel);
+  const pb = $('#placeBar'), ob = $('#objBar'), cb = $('#camBar'), mk = mvSubj(); pb.hidden = !placing || build.tool === 'open' || planTop(); planSync(); if (build.on) selObj = null; cb.hidden = !!placing || build.on || craneOn || mode === 'mon' || !!mk || (small() && isPro() && !camSel);
   // 간편 on a phone: a chosen person shows one bar; the poses and the joystick open from it (자세 / 움직이기), one at a time
   const lite = document.documentElement.classList.contains('lite') || (small() && isPro()), sid = selObj && selObj.id; if (sid !== liteSel) { liteSel = sid; litePose = liteWalk = liteExpr = false; }
   const lite1 = document.documentElement.classList.contains('lite'); // 간편 phone: 자세 and 표정 are two buttons, each with its own row
   $('#movePad').hidden = !(mode === 'mon' || (mk && (!lite || liteWalk))) || view !== 'edit'; $('#movePad').classList.toggle('subj', !!mk); $('#movePad').classList.toggle('asked', !!mk && liteWalk);
-  $('#app').classList.toggle('inhand', !!placing); if (placing) { $('#placeName').textContent = handName(); const st = $('#placeStat'); const onW = landOf(placing.o.type) === 'wall'; st.textContent = placing.why || (coarse.matches ? (onW ? '벽을 누르세요' : '놓을 자리를 누르세요') : onW ? '벽을 클릭하세요' : '놓을 자리를 클릭 · R 돌리기'); st.className = 'pstat ' + (placing.why ? 'bad' : 'ok');
+  $('#app').classList.toggle('inhand', !!placing); if (placing) { $('#placeName').textContent = handName(); const st = $('#placeStat'); st.textContent = placing.why || ''; st.hidden = !placing.why; st.className = 'pstat ' + (placing.why ? 'bad' : 'ok');
     $('#pOk').disabled = !!placing.why; $('#pRotL').disabled = $('#pRotR').disabled = landOf(placing.o.type) === 'wall'; }
   const o = !placing && selObj && findObj(selObj.id), sun = selObj && selObj.id === 'SUN'; ob.hidden = !o || mode === 'mon' || (sun && !state.set.sun.on); 
   ob.toggleAttribute('data-sun', !!sun);
@@ -3923,12 +3924,12 @@ function sunSeen() { const sn = state.set.sun, cl = document.documentElement.cla
 function drawSunAndCompass(ctx, toC, scr) {
   const sn = state.set.sun, north = sn.north || 0, T = { x: viewer.tx, y: 0, z: viewer.tz }, { sel, on, day, compass } = sunSeen(), q0 = toC(T), q1 = toC(add(T, dirFrom(north, 0)));
   if (compass && q0.z > 0.05 && q1.z > 0.05) { const a = scr(q0), b = scr(q1), ang = Math.atan2(b.y - a.y, b.x - a.x), { x: cx, y: cy } = compassAt();
-    ctx.save(); ctx.translate(cx, cy); ctx.fillStyle = 'rgba(17,21,27,.55)'; ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill(); ctx.rotate(ang + Math.PI / 2);
-    ctx.fillStyle = '#E5483A'; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill();
-    ctx.rotate(-(ang + Math.PI / 2)); ctx.fillStyle = '#fff'; ctx.font = '700 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.save(); ctx.translate(cx, cy); if (!flat()) { ctx.fillStyle = 'rgba(17,21,27,.55)'; ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill(); } ctx.rotate(ang + Math.PI / 2);
+    ctx.fillStyle = '#E5483A'; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill(); ctx.fillStyle = flat() ? '#C9C9C9' : '#fff'; ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(5, 0); ctx.lineTo(-5, 0); ctx.fill();
+    ctx.rotate(-(ang + Math.PI / 2)); ctx.fillStyle = flat() ? PLAN_INK : '#fff'; ctx.font = '700 12px "Pretendard Variable", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('N', Math.cos(ang) * 27 , Math.sin(ang) * 27); ctx.restore(); }
   if (!sn.on || !on) return;
-  const V = worldV, { T: C, R } = sunRing(V), at = (d, k = 1) => { const q = toC(add(C, d, R * k)); return q.z < 0.2 ? null : scr(q); }, se = sunDirAt(sn, sn.hour), up = se.el > 0, ps = at(se), mid = at({ x: 0, y: 0, z: 0 }), r = 9 * pad(), warm = 'rgba(255,214,130,.95)', dark = 'rgba(12,14,18,.45)';
+  const V = worldV, { T: C, R } = sunRing(V), at = (d, k = 1) => { const q = toC(add(C, d, R * k)); return q.z < 0.2 ? null : scr(q); }, se = sunDirAt(sn, sn.hour), up = se.el > 0, ps = at(se), mid = at({ x: 0, y: 0, z: 0 }), r = 9 * pad(), warm = 'rgba(255,214,130,.95)', dark = flat() ? 'rgba(90,70,20,.55)' : 'rgba(12,14,18,.45)';
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '600 12px "Pretendard Variable", sans-serif';
   const path = (n, f) => { ctx.beginPath(); let pen = false; for (let k = 0; k <= n; k++) { const p = at(f(k / n)); if (p) { if (pen) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); } pen = !!p; } }, two = (w, c) => { ctx.lineWidth = w + 2.5; ctx.strokeStyle = dark; ctx.stroke(); ctx.lineWidth = w; ctx.strokeStyle = c; ctx.stroke(); },
     word = (t, p, c) => { ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(12,14,18,.7)'; ctx.strokeText(t, p.x, p.y); ctx.fillStyle = c; ctx.fillText(t, p.x, p.y); };
@@ -3969,11 +3970,12 @@ function dollyFrom(s, cam0, px) {
 wcv.addEventListener('contextmenu', e => e.preventDefault());
 wcv.addEventListener('pointerdown', e => {
   capture(wcv, e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], t = twoState(a, b); if (placing) cancelPlaceDrag(); wDrag = { t: 'two', d0: t.d, c0: t.c, a0: a, b0: b, v0: { ...viewer }, V: worldV, cam0: { ...cur().cam }, lock: null }; return; }
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], t = twoState(a, b); if (wDrag) dragOff(wDrag); if (planTop()) cancelAnimationFrame(tw); wDrag = { t: 'two', d0: t.d, c0: t.c, a0: a, b0: b, v0: { ...viewer }, V: planTop() ? viewerBasis(wsz.W, wsz.H) : worldV, cam0: { ...cur().cam }, lock: null }; return; }
   if (ptrs.size > 2) return;
+  if (planTop() && e.button > 0) { const base = { x: e.clientX, y: e.clientY }; cancelAnimationFrame(tw); wDrag = { t: 'pan', side: 1, base, down: base, v0: { ...viewer }, V: viewerBasis(wsz.W, wsz.H) }; wcv.classList.add('grabbing'); return; } // building: the right or the middle button slides the plan, whatever is in hand
   if (tape.on && mode === 'top') { const g = groundHit(wLocal(e), worldV); if (g) { tape.a = g; tape.b = g; wDrag = { t: 'tape' }; renderWorld(); return; } }
   const more = many.on || (e.shiftKey && chosen().length > 0); // pieces are being chosen together: a press looks for pieces, not for the knobs over them
-  { const p = wLocal(e), k = !placing && !more && e.button === 0 && worldHandles.filter(h => h.t === 'pull' && h.hit(p) < 98).sort((a, b) => a.near(p) - b.near(p))[0]; if (k) { const base = { x: e.clientX, y: e.clientY }; wDrag = { ...startPull(k, p, worldV, base), down: base }; wcv.classList.add('grabbing'); return; } } // a knob comes before everything under it
+  { const p = wLocal(e), k = !placing && !more && e.button === 0 && worldHandles.filter(h => h.t === 'pull' && h.hit(p) < 98).sort((a, b) => a.near(p) - b.near(p))[0]; if (k) { const base = { x: e.clientX, y: e.clientY }; wDrag = { ...startPull(k, p, worldV, base), down: base, p }; wcv.classList.add('grabbing'); return; } } // a knob comes before everything under it
   if (build.on && e.button === 0 && !e.shiftKey) { const p = wLocal(e); build.hover = drawType() ? buildSnap(buildAt(p, worldV)) : null; wDrag = { t: 'build', p, base: { x: e.clientX, y: e.clientY }, down: { x: e.clientX, y: e.clientY }, v0: { ...viewer }, V: worldV }; renderWorld(); return; }
   if (placing && e.button !== 2 && !e.shiftKey) { placeRay(rayAt(wLocal(e), worldV)); wDrag = { t: 'place', down: { x: e.clientX, y: e.clientY }, V: worldV }; return; }
   const p = wLocal(e), s = cur();
@@ -3987,8 +3989,9 @@ wcv.addEventListener('pointerdown', e => {
     if (best && (best.near || best.t === 'sun')) { if (c && c.dist(p) < c.core) { best = c; bd = 2; } else if (giz) { best = giz.h; bd = giz.d; } } }
   // top view: tapping another shot's numbered camera jumps to that shot (unless a handle of this shot is right there)
   if (mode === 'top' && (!best || bd > 12)) { const h = setupHits.find(q => Math.hypot(q.x - p.x, q.y - p.y) < 14 * pad()); if (h) { select(state.shots.findIndex(x => x.id === h.id)); return; } }
-  const V = worldV, base = { x: e.clientX, y: e.clientY };
-  if (best && best.t === 'axis') { const sa = { x: best.tp.x - best.o0.x, y: best.tp.y - best.o0.y }, len = Math.hypot(sa.x, sa.y);
+  const V = worldV, base = { x: e.clientX, y: e.clientY }, held = planTop() && !more && best && best.t === 'obj' && best.sel ? planHeld(best.id, p, base) : null;
+  if (held) wDrag = held;
+  else if (best && best.t === 'axis') { const sa = { x: best.tp.x - best.o0.x, y: best.tp.y - best.o0.y }, len = Math.hypot(sa.x, sa.y);
     if (len < 6) return; wDrag = { t: 'axis', id: best.id, v: best.v, base, unit: { x: sa.x / len, y: sa.y / len }, ppm: len / best.Lm, cam0: { ...s.cam } }; }
   else if (best && best.t === 'ring') { let bi = 0, bdd = 1e9; best.pts.forEach((q, i) => { if (q) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bdd) { bdd = d; bi = i; } } });
     const th = best.pts[bi].th, a = projW(V, best.pt(th)), b = projW(V, best.pt(th + 0.02)), tg = { x: (b.x - a.x) / 0.02, y: (b.y - a.y) / 0.02 };
@@ -4007,10 +4010,10 @@ wcv.addEventListener('pointerdown', e => {
   else if (best && best.t === 'face') wDrag = { t: 'face', k: best.k, V };
   else if (best && best.t === 'joint') { const sb = s[best.k], th = sb.face * DEG, a = projW(V, best.w), b = projW(V, { x: best.w.x + Math.cos(th) * 0.1, y: best.w.y, z: best.w.z - Math.sin(th) * 0.1 });
     posePart = best.part; poseSig = ''; wDrag = { t: 'joint', k: best.k, part: best.part, j: best.j, w0: best.w, base, V, side: Math.sign(b.x - a.x) || 1, v0: poseVals(sb, best.part) }; syncPose(); }
-  else if (best && best.t === 'obj' && !best.sel) wDrag = { t: mode === 'top' ? 'pan' : 'orbit', tap: best.id, base, v0: { ...viewer }, V }; // a tap chooses the piece; a drag that starts on it turns the view
+  else if (best && best.t === 'obj' && !best.sel && !(planTop() && !more && planLoose(best.id))) wDrag = { t: mode === 'top' ? 'pan' : 'orbit', tap: best.id, base, v0: { ...viewer }, V }; // a tap chooses the piece; a drag that starts on it turns the view
   else if (best && best.t === 'light') { const o = findObj(best.id), g = groundHit(p, V); selObj = { id: best.id, kind: 'light' }; syncSet();
     wDrag = { t: 'lightmove', id: best.id, V, off: g ? { x: o.x - g.x, z: o.z - g.z } : { x: 0, z: 0 } }; }
-  else if (best && best.t === 'obj') { const o = party(findPiece(best.id)).lead, q = projW(V, gripOf(o)); wDrag = { t: 'objmove', id: o.id, hit: best.id, V, off: { x: p.x - q.x, y: p.y - q.y } }; } // the spot that was pressed stays under the pointer; of several one leads
+  else if (best && best.t === 'obj') { const o = party(findPiece(best.id)).lead, q = projW(V, gripOf(o)); wDrag = { t: 'objmove', id: o.id, hit: best.id, tap: best.sel ? null : best.id, V, off: { x: p.x - q.x, y: p.y - q.y } }; } // the spot that was pressed stays under the pointer; of several one leads
   else if (best && best.t === 'manyrot') wDrag = { t: 'manyrot', turn: turning(), V };
   else if (best && best.t === 'objrot') wDrag = { t: 'objrot', id: best.id, V };
   else if (best && best.t === 'sun') { selObj = { id: 'SUN', kind: 'light' }; syncSet(); wDrag = { t: 'sun', base, V, off: { x: best.off.x - p.x, y: best.off.y - p.y } }; }
@@ -4024,9 +4027,9 @@ wcv.addEventListener('pointermove', e => {
   if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (wDrag.t === 'tape') { const g = groundHit(wLocal(e), worldV); if (g) { tape.b = g; renderWorld(); } return; }
   const s = cur(), p = wLocal(e);
-  if (wDrag.t === 'two') { if (ptrs.size < 2) return; const [a, b] = [...ptrs.values()], V = wDrag.V, g = twoLock(wDrag, a, b, twoMode === 'pan');
+  if (wDrag.t === 'two') { if (ptrs.size < 2) return; const [a, b] = [...ptrs.values()], V = wDrag.V; if (planTop()) return planPinch(wDrag, a, b); const g = twoLock(wDrag, a, b, twoMode === 'pan');
     if (g.lock === 'pinch') { viewer.dist = clamp(wDrag.v0.dist * wDrag.d0 / Math.max(10, g.d), 1.2, 160); renderWorld(); }
-    else if (g.lock === 'pan') { const k = viewer.dist / V.fp; viewer.tx = wDrag.v0.tx - V.rh.x * g.dc.x * k + V.fh.x * g.dc.y * k; viewer.tz = wDrag.v0.tz - V.rh.z * g.dc.x * k + V.fh.z * g.dc.y * k; renderWorld(); }
+    else if (g.lock === 'pan') { const k = viewer.dist * V.far / V.fp; viewer.tx = wDrag.v0.tx - V.rh.x * g.dc.x * k + V.fh.x * g.dc.y * k; viewer.tz = wDrag.v0.tz - V.rh.z * g.dc.x * k + V.fh.z * g.dc.y * k; renderWorld(); }
     else if (g.lock === 'dolly') { const s = cur(); if (dollyFrom(s, wDrag.cam0, -g.dc.y) && !wDrag.stopped) { wDrag.stopped = true; toast('피사체 앞 30cm에서 멈췄어요'); } wDrag.moved = true; changed(false); }
     return; }
   if (wDrag.down && Math.hypot(e.clientX - wDrag.down.x, e.clientY - wDrag.down.y) > 5) wDrag.moved = true;
@@ -4034,13 +4037,13 @@ wcv.addEventListener('pointermove', e => {
   if (!wDrag.moved) return;
   if (wDrag.t === 'sun') { const h = sunHourAt(wDrag.V, { x: p.x + wDrag.off.x, y: p.y + wDrag.off.y }, state.set.sun); if (h !== null) { state.set.sun.hour = +h.toFixed(3); changed(false); } return; } // along its way
   const dx = wDrag.base ? e.clientX - wDrag.base.x : 0, dy = wDrag.base ? e.clientY - wDrag.base.y : 0;
-  if (wDrag.t === 'build') { wDrag.t = mode === 'top' ? 'pan' : 'orbit'; build.hover = null; }
+  if (wDrag.t === 'build') { if (planTop() && drawType()) return planDrag(wDrag, p); wDrag.t = mode === 'top' ? 'pan' : 'orbit'; build.hover = null; }
   if (wDrag.t === 'pull') { dragPull(wDrag, p); changed(false); return; }
   if (wDrag.t === 'arm' || wDrag.t === 'camtap') wDrag.t = 'orbit'; // dragging the arm turns the view; a tap takes the crane in hand
   if (wDrag.t === 'cring') { const dth = (dx * wDrag.tg.x + dy * wDrag.tg.y) / wDrag.tl2 / DEG; craneMove(s, { [wDrag.id]: wDrag.cr0[wDrag.id] + dth }); changed(false); return; }
   if (wDrag.t === 'clen') { craneMove(s, { len: wDrag.cr0.len + (dx * wDrag.unit.x + dy * wDrag.unit.y) / wDrag.ppm }); changed(false); return; }
   if (wDrag.t === 'orbit') { viewer.az = wDrag.v0.az - dx * 0.4; viewer.el = clamp(wDrag.v0.el + dy * 0.3, -8, 89); renderWorld(); return; }
-  if (wDrag.t === 'pan') { const V = wDrag.V, k = viewer.dist / V.fp; viewer.tx = wDrag.v0.tx - V.rh.x * dx * k + V.fh.x * dy * k; viewer.tz = wDrag.v0.tz - V.rh.z * dx * k + V.fh.z * dy * k; renderWorld(); return; }
+  if (wDrag.t === 'pan') { const V = wDrag.V, k = viewer.dist * V.far / V.fp; viewer.tx = wDrag.v0.tx - V.rh.x * dx * k + V.fh.x * dy * k; viewer.tz = wDrag.v0.tz - V.rh.z * dx * k + V.fh.z * dy * k; renderWorld(); return; }
   if (wDrag.t === 'camfree') { const h = planeHit(p, wDrag.V, wDrag.y); if (h) { if (!camSel) { camSel = true; selObj = null; } s.cam.x = +(h.x + wDrag.off.x).toFixed(3); s.cam.z = +(h.z + wDrag.off.z).toFixed(3);
     if (wDrag.keepAim) { const k = wDrag.keepAim, la = lookAngles(s.cam, k); if (Math.hypot(k.x - s.cam.x, k.z - s.cam.z) > 0.3) { s.cam.pan = +wrap180(la.pan + k.off).toFixed(2); s.cam.tilt = +clamp(la.tilt, -90, 90).toFixed(2); } } } }
   if (wDrag.t === 'axis') { const m = (dx * wDrag.unit.x + dy * wDrag.unit.y) / wDrag.ppm, c0 = wDrag.cam0;
@@ -4050,7 +4053,7 @@ wcv.addEventListener('pointermove', e => {
     else if (wDrag.id === 'tilt') { let v = clamp(wDrag.cam0.tilt + dth, -90, 90); if (Math.abs(v) < 1.5) v = 0; s.cam.tilt = +v.toFixed(2); }
     else { let v = clamp(wDrag.cam0.roll + dth, -45, 45); if (Math.abs(v) < 1.5) v = 0; s.cam.roll = +v.toFixed(1); } }
   if (wDrag.t === 'lightmove') { const g = groundHit(p, wDrag.V), o = findObj(wDrag.id); if (g && o) { o.x = +(g.x + wDrag.off.x).toFixed(2); o.z = +(g.z + wDrag.off.z).toFixed(2); } }
-  if (wDrag.t === 'objmove') dragPiece(wDrag, p);
+  if (wDrag.t === 'objmove') { if (wDrag.tap) { chooseAll([wDrag.tap], false); wDrag.tap = null; syncSet(); syncBars(); } dragPiece(wDrag, p); }
   if (wDrag.t === 'manyrot') { const T = wDrag.turn, g = planeHit(p, wDrag.V, 0); if (g) turnTo(T, Math.round((Math.atan2(g.x - T.mid.x, g.z - T.mid.z) / DEG - T.yaw) / 15) * 15); }
   if (wDrag.t === 'objrot') { const o = findPiece(wDrag.id), g = o && planeHit(p, wDrag.V, yOf(o)); if (g) { const y0 = o.yaw || 0, a = Math.atan2(g.x - o.x, g.z - o.z) / DEG, n = Math.round(((Math.round(a / 15) * 15) + 360) % 360); if (n !== y0) { turnPiece(o, n - y0); if (placeCheck(o, o.id)) turnPiece(o, y0 - n); } } }
   if (wDrag.t === 'subj') { const g = landAt(rayAt({ x: p.x - wDrag.off.x, y: p.y - wDrag.off.y }, wDrag.V), false, () => false), sb = s[wDrag.k]; if (g && !heldOver(s, wDrag.k, wDrag.held, g)) { sb.x = +g.x.toFixed(2); sb.z = +g.z.toFixed(2); delete sb.seat; const y = floorAt(sb.x, sb.z, g.y); if (y > 0.012) sb.y = +y.toFixed(3); else delete sb.y; } }
@@ -4070,7 +4073,8 @@ function jointDrag(s, d, p, e) { const sb = s[d.k]; if (!sb) return; const part 
 function followPane(p) { if (!pane) return; if (p === 'light' && selObj) lightPage = selObj.id;
   if (pane !== p) { if (small() && pane === 'set' && paneTabSel.set === 'props') paneTab('set', setFrom || 'room'); const t = { person: 'cast', light: 'placed', set: 'props' }[p]; openPane(p); if (t) paneTab(p, t); } if (p === 'light') syncSet(); }
 wcv.addEventListener('pointerup', endW); wcv.addEventListener('pointercancel', endW);
-wcv.addEventListener('wheel', e => { e.preventDefault(); viewer.dist = clamp(viewer.dist * Math.exp(e.deltaY * 0.0012), 1.2, 160); renderWorld(); }, { passive: false });
+wcv.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); }); // no scrolling by itself on Windows
+wcv.addEventListener('wheel', e => { e.preventDefault(); if (flat()) return planWheel(e); viewer.dist = clamp(viewer.dist * Math.exp(e.deltaY * 0.0012), 1.2, 160); renderWorld(); }, { passive: false });
 function framePts(s, withLights) {
   const pts = [{ x: s.cam.x, y: s.cam.y, z: s.cam.z }]; subjKeys(s).forEach(k => pts.push({ x: s[k].x, y: 1, z: s[k].z }));
   if (withLights) shotLights(s).forEach(l => { if (Math.hypot(l.x - s.A.x, l.z - s.A.z) < 12) pts.push({ x: l.x, y: l.y, z: l.z }); });
@@ -4119,6 +4123,7 @@ function camFollow() { const c = cur().cam, i = multi() ? VP.panes.findIndex(q =
 function planBox() { const s = cur(), rm = roomInfo(), T = [], S = [], put = (L, x, z, r) => L.push([x - r, z - r], [x + r, z + r]), span = L => [0, 1].map(i => [Math.min(...L.map(p => p[i])), Math.max(...L.map(p => p[i]))]), wide = L => Math.max(...span(L).map(([a, b]) => b - a));
   put(T, s.cam.x, s.cam.z, 0.6); subjKeys(s).forEach(k => put(T, s[k].x, s[k].z, 0.6)); shotLights(s).forEach(l => { if (Math.hypot(l.x - s.A.x, l.z - s.A.z) < 12) put(T, l.x, l.z, 0.6); });
   if (rm) S.push([rm.x0 - ROOM_T, rm.z0 - ROOM_T], [rm.x1 + ROOM_T, rm.z1 + ROOM_T]); else for (const o of state.set.props) if (PROPS[o.type].wall && Math.hypot(o.x - s.A.x, o.z - s.A.z) < 9) { const b = boxOf(o), a = Math.max(b.w, b.d) / 2; put(S, o.x, o.z, a); }
+  if (PLAN.on) { const [[a, b], [c, d]] = span([...S, ...T]); put(T, (a + b) / 2, (c + d) / 2, 3.4); } // room to draw in
   const set = S.length && wide([...S, ...T]) < 16, [[x0, x1], [z0, z1]] = span(set ? [...S, ...T] : T); return { x0, x1, z0, z1, pad: set ? 0 : 0.8, h: set ? (rm ? rm.h : 2.7) : 0 }; } // h: the tops of the walls come nearer to the eye and lean outwards
 function planView(sz, was) { const { W, H } = sz, f = was || planBox(), { x0, x1, z0, z1, pad, h } = f, fov = 18, fp = spanOf(W, H) / Math.tan(fov * DEG);
   const need = t => h + fp * Math.max(((x1 - x0) / 2 + pad) / (W / 2 - 8), ((z1 - z0) / 2 + pad) / ((H - t) / 2 - 8)); let t = multi() ? 0 : 44; const pip = phone.matches && !$('#pip').hidden && $('#pip').getBoundingClientRect(), pb = pip ? pip.bottom - $('#world').getBoundingClientRect().top + 8 : 0; if (pb > t && pb < H / 2 && need(pb) < need(t) * 1.1) t = pb;
@@ -4138,6 +4143,7 @@ function topShow(...L) { L = L.filter(o => o && Number.isFinite(o.x)); if (!L.le
 // a new shot or project: passive panes drop their saved viewpoints and frame it again on their next draw
 function vpForget() { VP.panes.forEach((q, i) => { if (i !== VP.act) q.v = {}; }); }
 function setMode(m) {
+  if (PLAN.on && m !== 'top') planEnd();
   if (multi()) { const i = VP.panes.findIndex(q => q.view === (m === 'mon' ? 'cam' : m)); if (i < 0) return; if (m === 'mon') { VP.hot = i; vpLayout(); } else vpActivate(i); return; } // three views are fixed: the key picks the pane
   if (m === mode) return; if (mode === '3d') view3d = { ...viewer }; mode = m;
   document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
@@ -4398,7 +4404,7 @@ function syncHud() {
     ((ev => Math.abs(ev) > 2.5 ? `<button class="chipi glass bad act" data-autoexp="1">노출 ${ev > 0 ? '+' : ''}${fmt(ev, 1)}스톱</button>` : '')(faceLight(s).ev)) + '</span>';
   $('#aimB').disabled = !s.B.on;
   // the first time the camera goes out through a wall: why the wall is not in the picture (then the monitor's 「벽 뗌」 says so)
-  const wild = wildAny(s); if (wild && syncHud.wild === false && !syncHud.told) { syncHud.told = true; toast('카메라와 인물 사이를 가리는 벽을 떼고 보여요'); } syncHud.wild = wild;
+  const wild = wildAny(s); if (wild && syncHud.wild === false && !syncHud.told && !PLAN.on) { syncHud.told = true; toast('카메라와 인물 사이를 가리는 벽을 떼고 보여요'); } syncHud.wild = wild;
 }
 let vDrag = null;
 vcv.addEventListener('pointerdown', e => { const s = cur(); capture(vcv, e.pointerId); vptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -5330,7 +5336,7 @@ function boardEndInset(ctx, W, H, s, dpr = devicePixelRatio || 1) { const w = Ma
   ctx.font = '600 12px "Pretendard Variable", Pretendard, sans-serif'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(16,17,19,.82)'; ctx.fillRect(x, y, 28, 18); ctx.fillStyle = '#fff'; ctx.fillText('끝', x + 8, y + 9.5);
   ctx.restore(); }
 function updateBoardIfOpen() { if (view === 'board') buildBoard(); }
-function setView(v, quiet) { if (play) stopPlay(); if (v === 'board') kfReset(); view = v; $('.app').classList.toggle('boarding', v === 'board'); if (v === 'board') { openPane(null); craneOn = false; } $('#boardBtn').setAttribute('aria-pressed', v === 'board'); $('#editBtn').setAttribute('aria-pressed', v === 'edit'); $('#boardView').hidden = v !== 'board';
+function setView(v, quiet) { if (play) stopPlay(); if (v === 'board') kfReset(); view = v; $('.app').classList.toggle('boarding', v === 'board'); if (v === 'board') { openPane(null); craneOn = false; } $('#boardBtn').setAttribute('aria-pressed', v === 'board'); $('#editBtn').setAttribute('aria-pressed', v === 'edit'); if (PLAN.on && v === 'edit') planDesk(); $('#boardView').hidden = v !== 'board';
   if (v === 'board') buildBoard(); else { vsz = null; wsz = null; if (!quiet) renderAll(); } }
 $('#boardBtn').onclick = () => setView('board'); $('#editBtn').onclick = () => setView('edit');
 // open a shot from the storyboard in the 3D edit view (in three views the 3D pane becomes the active one)
@@ -5619,7 +5625,7 @@ function drawSetups(ctx, toC, scr) {
       return { cam: { x: s.cam.x, y: 0.02, z: s.cam.z }, a: { x: s.cam.x + Math.sin(p - h) * L, y: 0.02, z: s.cam.z + Math.cos(p - h) * L }, b: { x: s.cam.x + Math.sin(p + h) * L, y: 0.02, z: s.cam.z + Math.cos(p + h) * L }, n: rank(s.id), g: of[s.id], on: s.id === cid, id: s.id }; }); });
   const P = p => { const q = toC(p); return q.z > 0.05 ? scr(q) : null; };
   data.filter(d => !d.on).forEach(d => { const c = P(d.cam), a = P(d.a), b = P(d.b); if (!c || !a || !b) return; const col = SETUP_COL[d.g % SETUP_COL.length]; setupHits.push({ x: c.x, y: c.y, id: d.id });
-    ctx.globalAlpha = d.on ? 0.3 : 0.12; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = d.on ? 0.3 : 0.12; ctx.fillStyle = col; ctx.beginPath(); if (PLAN.show.fov) { ctx.moveTo(c.x, c.y); ctx.lineTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.closePath(); } ctx.fill();
     ctx.globalAlpha = d.on ? 1 : 0.55; ctx.strokeStyle = col; ctx.lineWidth = d.on ? 2 : 1.2; ctx.stroke();
     ctx.globalAlpha = 1; ctx.fillStyle = d.on ? col : 'rgba(17,21,27,.85)'; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(c.x, c.y, d.on ? 11 : 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.font = `700 ${d.on ? 11.5 : 10}px "Pretendard Variable", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(d.n, c.x, c.y + 0.5); });
@@ -5945,7 +5951,7 @@ function inspRender() { const on = inspOn(); $('#app').classList.toggle('inspx',
   const want = openList(inspOpenK[v]); if (!inspFocus && want.length && !want.some(k => ok.includes(k))) inspOpenK[v] = ok.slice(0, 1);
   const open = inspFocus ? [inspFocus] : openList(inspOpenK[v]); ok.forEach(k => inspFold(k, open.includes(k), false));
   $('#drawerTitle').textContent = inspTitle(); syncInspTarget(); }
-function inspTitle() { const v = inspFocus ? 'focus' : inspBase(), sn = `S${String(state.sel + 1).padStart(2, '0')}`; return v !== 'focus' ? (['cam', 'rig', 'shot'].includes(v) ? `${PANES[v]} · ${sn}` : PANES[v]) : inspFocusSel ? inspTargetName() : (document.querySelector(`.psh[data-sec="${inspFocus}"]`) || {}).textContent || ''; }
+function inspTitle() { if (PLAN.on && !selObj) return planTitle(); const v = inspFocus ? 'focus' : inspBase(), sn = `S${String(state.sel + 1).padStart(2, '0')}`; return v !== 'focus' ? (['cam', 'rig', 'shot'].includes(v) ? `${PANES[v]} · ${sn}` : PANES[v]) : inspFocusSel ? inspTargetName() : (document.querySelector(`.psh[data-sec="${inspFocus}"]`) || {}).textContent || ''; }
 // a section asked for by name (palette, commander, tutorial): opened and scrolled to inside its view, or shown alone when it is in no view
 function inspShow(p, t) { if (inspQuiet || !inspOn()) return; const key = `${p}:${secOf(p, t)}`;
   if (!pane) return; const base = INSP_PANE[pane] || [];
@@ -5978,7 +5984,7 @@ function sheetStage(st) { const app = $('#app'); if (!st) return app.dataset.she
   g.addEventListener('touchend', e => e.preventDefault(), { passive: false });
   g.addEventListener('click', e => { if (e.detail === 0) { const ss = sheetSteps(); sheetStage(ss[(ss.indexOf(sheetStage()) + 1) % ss.length]); } }); } // Enter / Space
 function placeDrawer() { $('#drawer').style.bottom = ''; $('#app').classList.toggle('docked', !!pane && phone.matches); }
-function openPane(p) { pickSheet(false); if (p === 'rig') { openPane('cam'); paneTab('cam', 'rig'); return; } // 장비 is a tab of the camera now (old callers and the R key still ask for it by name)
+function openPane(p) { if (PLAN.on && p && p !== 'set') planEnd(); pickSheet(false); if (p === 'rig') { openPane('cam'); paneTab('cam', 'rig'); return; } // 장비 is a tab of the camera now (old callers and the R key still ask for it by name)
   const mini = false; if (p === 'person' && selObj && selObj.kind === 'subj') poseK = castK = selObj.k; if (p === 'person') poseSig = ''; if (p && !pane && small()) { let st = 'peek'; if (!phone.matches) try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } const was = pane; pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && phone.matches); $('#app').classList.toggle('paneon', !!p && !mini); 
   document.querySelectorAll('.pane').forEach(x => x.hidden = x.dataset.pane !== p); if (p && p !== was) sheetTop();
   if (p === 'person') syncPose();
@@ -5991,7 +5997,7 @@ function openPane(p) { pickSheet(false); if (p === 'rig') { openPane('cam'); pan
   if (mode === 'mon') { vsz = null; drawMonitor(); w2Soon(); } else if (state && state.shots && state.shots.length && $('#startScreen').hidden) renderWorld(); thumbStep(); }
 $('#rail').addEventListener('click', e => { const b = e.target.closest('button[data-pane]'); if (b) openPane(pane === b.dataset.pane ? null : b.dataset.pane); });
 $('#drawerClose').onclick = () => openPane(null);
-phone.addEventListener('change', () => { if (pane) openPane(pane); placeDrawer(); buildStrip(); }); // crossing the phone width swaps the quick bar and the phone panel
+phone.addEventListener('change', () => { if (pane) openPane(pane); placeDrawer(); buildStrip(); if (PLAN.on) { wsz = null; planDesk(); planLay(); renderAll(); } }); // crossing the phone width swaps the quick bar and the phone panel
 let raf = 0, cardT = 0;
 var evAim = new Map(), dimmed = false; // how bright each shot's face is meant to be (stops from normal); measured when the shot is first shown, after a dimmer and after an undo
 function changed(commit, all) {
@@ -6015,7 +6021,7 @@ document.addEventListener('keydown', e => {
   if (placing && !inField) { if (e.key === 'Escape') { cancelPlace(); return; } if (e.key === 'r' || e.key === 'R') { rotPlace(e.shiftKey ? -90 : 90); return; } if (e.key === 'Enter' && !keyOn(e, '#placeBar')) { e.preventDefault(); confirmPlace(); return; } }
   if ((e.metaKey || e.ctrlKey) && !inField && $('#startScreen').hidden) {
     if (e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; } if (e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; } }
-  if (e.key === 'Escape' && pane) { openPane(null); return; }
+  if (e.key === 'Escape' && pane && !e.defaultPrevented) { openPane(null); return; } // it closed something that lay over the panel
   if (inField) return;
 });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', reTheme);
@@ -6234,7 +6240,7 @@ document.querySelectorAll('.vpframe').forEach((f, i) => { const h = f.querySelec
   h.addEventListener('dblclick', e => { if (!e.target.closest('button')) vpMax(i); }); });
 // a double-click on an empty spot of the interactive canvas (a press that only turned or slid the view) maximizes its pane
 let vpEmptyDown = false; wcv.addEventListener('pointerdown', () => { vpEmptyDown = !!wDrag && (wDrag.t === 'orbit' || wDrag.t === 'pan'); });
-wcv.addEventListener('dblclick', () => { if (multi() && vpEmptyDown) vpMax(VP.act); });
+wcv.addEventListener('dblclick', () => { if (multi() && vpEmptyDown && !PLAN.on) vpMax(VP.act); });
 // splitters between the panes: drag (or arrow keys) within 0.3–0.8 across and 0.2–0.8 down, kept on the device
 document.querySelectorAll('.vpsplit').forEach(sp => { const ax = sp.dataset.axis; let on = false, raf = 0;
   const set = v => { VP.split[ax] = +(ax === 'x' ? vpClamp(v, 0.3, 0.8, 0.45) : vpClamp(v, 0.2, 0.8, 0.5)).toFixed(3); if (!raf) raf = requestAnimationFrame(() => { raf = 0; vpLayout(); wsz = null; vsz = null; renderAll(); }); };
@@ -6719,7 +6725,7 @@ function histCommit() { if (holdHist) { holdHist = 2; return; } /* a held −/+ 
 function histRestore(snap) { showState(JSON.parse(snap)); save(); lastSnap = snapOf(); syncUndo(); }
 // another state of the same work in place of this one (id: the shot to stay on, where it is still there)
 function showState(st, id) { const sel = state.sel; evAim.clear(); if (play) stopPlay(); kf = 'start'; kfId = null; state = st; normalizeState(); const i = id ? state.shots.findIndex(s => s.id === id) : -1; state.sel = i >= 0 ? i : clamp(sel, 0, state.shots.length - 1);
-  selObj = null; placing = null; while (build.pts.length > 1 && !findPiece(build.pts[build.pts.length - 1].id)) build.pts.pop(); if (gl) gl.keys = {}; cellCache = { key: '', cells: null }; buildTicks(); buildStrip(); renderAll(); updateBoardIfOpen(); }
+  selObj = null; placing = null; { const i = build.pts.findIndex((q, n) => n && !findPiece(q.id)); if (i > 0) build.pts.length = i; } if (build.id && !findPiece(build.id)) build.id = null; if (gl) gl.keys = {}; cellCache = { key: '', cells: null }; buildTicks(); buildStrip(); renderAll(); updateBoardIfOpen(); if (PLAN.on) PLAN.what ? planHold(PLAN.what) : planSync(); } // the wall an open line stands on may be gone, and what was in hand is taken in hand again
 function undo() { if (build.on && build.pts.length === 1) { build.pts = []; build.hover = null; syncBuild(); renderWorld(); return; } histCommit(); if (!undoS.length) return toast('되돌릴 작업이 없어요'); redoS.push(lastSnap); histRestore(undoS.pop()); toast('되돌렸어요'); }
 function redo() { if (!redoS.length) return; undoS.push(lastSnap); histRestore(redoS.pop()); toast('다시 했어요'); }
 function syncUndo() { $('#undoBtn').disabled = !undoS.length; $('#redoBtn').disabled = !redoS.length; }
