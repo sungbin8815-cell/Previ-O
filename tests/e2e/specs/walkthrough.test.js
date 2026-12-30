@@ -36,6 +36,15 @@ test('a cup filmed close is an insert: the size, the focus, the papers and both 
   assert.notEqual(r.person.size, 'INS'); assert.equal(r.back.size, r.person.size); near(r.back.fd, r.person.fd, 0.01, 'the focus is on the person again'); assert.deepEqual(errs, []);
 });
 
+test('a cup on a table is what the shot is of and what the lens is on, off the middle too, with a plant in the corner behind it', { timeout: 120_000 }, async () => {
+  const { p, errs } = await begin(true); await place(p, 'cafe');
+  const r = await p.evaluate(() => { const s = cur(), t = state.set.props.filter(q => TABLES.has(q.type)).sort((a, b) => Math.hypot(a.x - s.A.x, a.z - s.A.z) - Math.hypot(b.x - s.A.x, b.z - s.A.z))[0], top = yOf(t) + propDims(t).h, out = [];
+    state.set.props.push({ id: 'cup1', type: 'takeout', x: t.x + 0.05, z: t.z, yaw: 150, y: +top.toFixed(3), of: t.id }); const o = findPiece('cup1'), m = { x: o.x, y: top + propDims(o).h / 2, z: o.z }, pl = state.set.props.find(q => q.type === 'plant'); s.f = 65; s.N = 2.8;
+    for (const D of [0.9, 1.1, 1.4]) for (const ox of [-0.33, 0, 0.33]) for (const oy of [-0.3, 0, 0.3]) { const a = -22 * DEG; s.cam = { x: m.x - Math.sin(a) * D, y: m.y + 0.3 * D, z: m.z - Math.cos(a) * D, pan: 0, tilt: 0, roll: 0 }; const la = lookAngles(s.cam, m), q = imageArea(); s.cam.pan = la.pan - Math.atan(ox * q.iw / 2 / s.f) / DEG; s.cam.tilt = la.tilt - Math.atan(oy * q.ih / 2 / s.f) / DEG;
+      const it = insertOf(s), B = shotBasis(s), e = optics(s); out.push({ D, ox, oy, of: it && it.o.type, size: autoSize(s, e), z: dot(sub3(m, B.P), B.f), near: e.near, far: e.far }); } return { out, plant: !!pl }; });
+  assert.ok(r.plant, 'the plant is there'); for (const q of r.out) { const at = `${q.D} m, ${q.ox}, ${q.oy}`; assert.equal(q.of, 'takeout', at); assert.equal(q.size, 'INS', at); assert.ok(q.near < q.z + 0.06 && q.far > q.z - 0.06, `${at}: focused ${q.near}–${q.far}, the cup at ${q.z}`); } assert.deepEqual(errs, []);
+});
+
 test('under a sky without sun the prompts say so too, and never speak of sunshine', { timeout: 120_000 }, async () => {
   const { p, errs } = await begin(true); await place(p, 'cafe');
   const r = await p.evaluate(() => { const s = cur(), o = {}; for (const env of ['shade', 'overcast', 'magic']) { state.set.env = env; state.set.sun.on = false; o[env] = { paper: todLabel(), ko: [promptImage(s, 0, 'ko'), promptVideo(s, 0, 'ko')].join('\n'), en: [promptImage(s, 0, 'en'), promptVideo(s, 0, 'en')].join('\n') }; }

@@ -717,7 +717,7 @@ const INSERT = { mid: 0.6, least: 0.1, high: 3, close: 1.2 }, NOT_THING = new Se
 const boxAt = b => ({ cx: b.x, cy: b.y + b.h / 2, cz: b.z, hx: b.w / 2, hy: b.h / 2, hz: b.d / 2, yaw: b.yaw });
 function insertOf(s) {
   if (s.ins !== undefined) return s.ins; if (KIT().fish) return null; // ins: a moment of a moving shot is what the nearer of its two ends is (shotAt)
-  const B = shotBasis(s), P = B.P, area = imageArea(), tH = area.iw / 2 / s.f, tV = area.ih / 2 / s.f, hand = s.focus === 'M' ? optics(s) : null, L = []; let soft = false;
+  const B = shotBasis(s), P = B.P, area = imageArea(), tH = area.iw / 2 / s.f, tV = area.ih / 2 / s.f, hand = s.focus === 'M' ? optics(s) : null, L = [], share = (a, b) => Math.max(0, Math.min(b, 1) - Math.max(a, -1)) / Math.max(1e-6, b - a); let soft = false;
   const at = q => { const d = sub3(q, P), z = dot(d, B.f), n = Math.max(1e-6, Math.abs(z)); return { x: dot(d, B.r) / n / tH, y: dot(d, B.u) / n / tV, z }; };
   for (const k of subjKeys(s)) { const q = at(headAt(s, k)); if (q.z < 0.05 || Math.abs(q.x) > 1 || Math.abs(q.y) > 1) continue; if (!hand || (q.z > hand.near && q.z < hand.far)) return null; soft = true; }
   for (const o of state.set.props) { const c = PROPS[o.type]; if (!c || c.free || c.wall || c.flat || NOT_THING.has(o.type)) continue;
@@ -729,8 +729,11 @@ function insertOf(s) {
     const tall = x.hy > Math.max(x.hx, x.hz), wide = !tall && x.hx >= x.hz; let mid = 9, m = null, z = 0;
     for (let i = -4; i <= 4; i++) { const t = i / 4.5, w = fromBox(x, { x: wide ? t * x.hx : 0, y: tall ? t * x.hy : TABLES.has(o.type) ? x.hy : 0, z: tall || wide ? 0 : t * x.hz }), e = at(w), r = Math.hypot(e.x, e.y); if (e.z > 0.05 && r < mid) { mid = r; m = w; z = e.z; } }
     if (mid > INSERT.mid && WHEELS.has(o.type) && x0 < -INSERT.mid && x1 > INSERT.mid && y0 < -INSERT.mid && y1 > INSERT.mid) { const t = segBox(x, P, fromBox(x, { x: 0, y: 0, z: 0 })), c = at(fromBox(x, { x: 0, y: 0, z: 0 })); if (c.z > 0.1 && t) { mid = INSERT.mid; z = c.z * t; m = add(P, B.f, z); } } // a car fills the picture: a detail of it
-    if (soft ? mid < 0.95 && z + b.d / 2 > hand.near && z - b.d / 2 < hand.far : mid <= INSERT.mid) L.push({ o, b, m, z, mid }); } // before a soft face the focus says which one it is, wherever it lies
-  if (!L.length) return null; const it = L.sort((a, b) => a.mid - b.mid || a.z - b.z)[0], q = L.find(e => e !== it && standsOn(e.b, it.b, e.o, it.o)) || it, high = 2 * q.z * tV; // a table with a cup on it near the middle: the cup
+    if (soft ? mid < 0.95 && z + b.d / 2 > hand.near && z - b.d / 2 < hand.far : mid <= INSERT.mid) L.push({ o, b, m, z, mid, cut: 1 - share(x0, x1) * share(y0, y1) }); } // before a soft face the focus says which one it is, wherever it lies
+  if (!L.length) return null;
+  // of several: the one nearest the middle, but whole rather than cut by the edge of the picture, before what lies behind it, and in the focus set by hand (a cup on a table and the plant in the corner behind it: the cup)
+  const near = Math.min(...L.map(e => e.z)), rank = e => e.mid + 0.35 * e.cut + Math.min(0.6, 0.3 * Math.log2(e.z / near)) + (hand && (e.z + e.b.d / 2 < hand.near || e.z - e.b.d / 2 > hand.far) ? 0.5 : 0);
+  const it = L.sort((a, b) => rank(a) - rank(b))[0], q = L.find(e => e !== it && standsOn(e.b, it.b, e.o, it.o)) || it, high = 2 * q.z * tV; // a table with a cup on it near the middle: the cup
   if (high > INSERT.high) return null;
   const l = Math.hypot(q.m.x - P.x, q.m.z - P.z) || 1e-6, ux = (q.m.x - P.x) / l, uz = (q.m.z - P.z) / l, A = headAt(s, afKey(s)), hit = (w, e) => pieceBoxes(w).some(b => { const t = segBox(b, P, e); return t !== null && t < 0.98; });
   if (subjKeys(s).some(k => { const dx = s[k].x - P.x, dz = s[k].z - P.z, t = dx * ux + dz * uz, y = P.y + (q.m.y - P.y) * t / l; return t > 0.1 && t < l - 0.1 && Math.hypot(dx - ux * t, dz - uz * t) < 0.2 && y > footY(s[k]) && y < skeleton(k, s[k]).top; })) return null; // a body stands before it
@@ -2976,7 +2979,7 @@ function shotOverlay(ctx, W, H, s, V, opt) {
     if (q.z > 0.15) { const c = scr(q), r = clamp((it ? Math.min(it.b.h, Math.max(it.b.w, it.b.d)) * 0.6 : sk.headR * 1.6) * V.fp / q.z, 10, H * 0.35), L = r * 0.45;
       ctx.save(); ctx.strokeStyle = o.tooClose ? C.warn : C.accent; ctx.lineWidth = 1.5; ctx.beginPath();
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = c.x + sx * r, y = c.y + sy * r; ctx.moveTo(x, y - sy * L); ctx.lineTo(x, y); ctx.lineTo(x - sx * L, y); }
-      ctx.stroke(); if (!isPro()) { ctx.restore(); } else { ctx.font = '600 12px "Archivo Narrow", "Pretendard Variable", sans-serif'; ctx.fillStyle = ctx.strokeStyle; ctx.textAlign = 'left'; const below = c.y + r + 16 < H - 26; ctx.textBaseline = below ? 'top' : 'bottom'; ctx.fillText(`AF ${it ? thingName(it) : k}`, c.x - r, below ? c.y + r + 3 : Math.max(28, c.y - r - 3)); ctx.restore(); } } } // under the box, clear of the top readout; above it only near the bottom
+      ctx.stroke(); ctx.restore(); } } // the frame alone, without words: what it is on stands in the readout
   if (opt.lensGrid) { const tH = o.tanH * 1.1, tV = o.tanV * 1.1, pr = q => V.proj ? V.proj(q) : { x: W / 2 + q.x * V.fp, y: H / 2 - q.y * V.fp };
     ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.beginPath();
     const line = fn => { for (let i = 0; i <= 32; i++) { const [a, b] = fn(i / 16 - 1), p = pr({ x: a, y: b, z: 1 }); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); } };
