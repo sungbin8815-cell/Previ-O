@@ -3403,7 +3403,7 @@ if (window.visualViewport) { visualViewport.addEventListener('resize', fitApp); 
 // iOS pinch on the page and double-tap zoom would shift the whole app; the 3D view handles its own pinch
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
 // two fingers anywhere (a key held + a drag on the picture) must never turn into a page zoom: that would cancel the drag
-document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
 let viewCov = 0; // px of the 3D view under the open sheet, eased toward the measured value (syncSheetCover)
 // half the width that the lens of the 3D view spans, in px. On an upright phone the height counts up to 1.3 × the width: full screen shows more above and below, it does not come closer and cut the sides
 const spanOf = (W, H) => Math.max(W, (phone.matches ? Math.min(H, W * 1.3) : H) * 0.8) / 2, halfMin = (W, H, fov) => Math.min(W, H) / 2 / spanOf(W, H) * Math.tan(fov * DEG); // halfMin: metres from the middle to the nearer edge, for each metre of distance
