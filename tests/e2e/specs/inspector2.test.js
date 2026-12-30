@@ -16,7 +16,7 @@ test('each tool on the index has its own sections, no 샷 | 씬 tabs', { timeout
   assert.equal(await p.evaluate(() => [...document.querySelectorAll('#drawer .ptabs')].some(e => e.getBoundingClientRect().height > 0)), false, 'no tabs inside tabs');
   assert.deepEqual(await secs(p), ['샷 크기 · 앵글', '촬영', '장비']);
   await p.screenshot({ path: path.join(OUT, 'insp2-shot.png') });
-  await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['무빙']);
+  await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(300); assert.deepEqual([await secs(p), await p.evaluate(() => moveOn)], [['샷 크기 · 앵글', '촬영', '장비'], true], 'no panel of its own'); await p.evaluate(() => moveMode(false));
   await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['놓은 조명', '조명 추가', '시간 · 날씨']);
   await p.click('#rail [data-pane="set"]'); await p.waitForTimeout(300); const set = await secs(p);
   for (const n of ['공간', '짓기', '소품', '놓은 소품']) assert.ok(set.includes(n), set.join());

@@ -5,7 +5,7 @@ const { open } = require('../lib/harness');
 const { blank } = require('../lib/start');
 const start = async (opts = { viewport: { width: 1280, height: 860 } }, pro = true) => { const r = await open(opts); after(() => r.b.close()); await blank(r.p, pro);
   await r.p.evaluate(() => { startSt.off = true; startRender(); glDraw = () => {}; // the numbers are looked at here, not the pictures
-    window.t_ = { pick: m => document.querySelector(`#moves [data-move="${m}"]`).click(), change: f => { f(cur()); changed(true, true); }, wait: () => new Promise(r => setTimeout(r, 60)),
+    window.t_ = { pick: m => pickMove(m), change: f => { f(cur()); changed(true, true); }, wait: () => new Promise(r => setTimeout(r, 60)),
       // what of the end is not what the move itself gives for the start as it is now
       odd: () => { const s = cur(), w = autoEnd({ ...s }, s.move) || endFrom(s), e = s.end, out = []; if (!e) return ['no end']; for (const q of ['x', 'y', 'z', 'pan', 'tilt', 'roll']) if (Math.abs(wrap180((w.cam[q] || 0) - (e.cam[q] || 0))) > 0.01) out.push(q); if (Math.abs(w.f - e.f) > 0.05) out.push('f'); if (w.afT !== e.afT) out.push('focus');
         for (const k of Object.keys(w.actors)) for (const q of ['x', 'y', 'z', 'face', 'seat', 'pose']) if ((w.actors[k][q] || 0) !== (e.actors[k][q] || 0) && !(Math.abs((w.actors[k][q] || 0) - (e.actors[k][q] || 0)) < 0.005)) out.push(k + '.' + q); return out; },
@@ -36,7 +36,7 @@ test('what was set by hand at the end stays where it was put', { timeout: 180_00
     // the two metres a steadicam's person walks by itself are not carried into the next move
     newProject('무빙', 'blank'); renderAll(); T.pick('steadi'); await T.wait(); o.walk = Math.hypot(T.end().a[0] - cur().A.x, T.end().a[1] - cur().A.z); T.pick('dollyin'); await T.wait(); o.then = T.odd(); T.pick('steadi'); await T.wait(); T.pick('static'); await T.wait(); o.none = cur().end;
     // turned round only: the place goes along, the turn stays
-    document.querySelector('#kfAdd').click(); await T.wait(); T.change(s => { s.A.face = 90; }); await T.wait(); setKf('start'); renderAll(); await T.wait(); T.change(s => { s.A.x += 1; s.A.face = 10; }); await T.wait(); o.turned = [T.end().a, [cur().A.x, cur().A.z]]; return o; });
+    moveMode(true); await T.wait(); T.change(s => { s.A.face = 90; }); await T.wait(); setKf('start'); renderAll(); await T.wait(); T.change(s => { s.A.x += 1; s.A.face = 10; }); await T.wait(); o.turned = [T.end().a, [cur().A.x, cur().A.z]]; return o; });
   near(r.after.x, r.set.x, 1e-6); near(r.after.z, r.set.z, 1e-6); assert.deepEqual(r.after.a, r.set.a); assert.equal(r.after.y, 1.1, 'no boom was asked for'); assert.equal(r.after.f, 85, 'nor a zoom'); assert.deepEqual([r.over.x, r.over.z, r.over.a], [r.set.x, r.set.z, r.set.a]);
   assert.deepEqual(r.track, [r.set.a, []]); assert.deepEqual(r.still, [r.set.a, []]); near(r.walk, 2, 0.01); assert.deepEqual(r.then, []); assert.equal(r.none, null); assert.deepEqual([r.turned[0][0], r.turned[0][1]], r.turned[1]); assert.equal(r.turned[0][2], 90); assert.deepEqual(errs, []);
 });

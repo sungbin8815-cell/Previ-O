@@ -179,7 +179,6 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:44px;min-hei
 .drawer .ax-host:has(+ .castpick) button{height:36px;min-height:36px;min-width:44px;padding:0 10px;border:0;border-radius:0;box-shadow:none;background:transparent;color:var(--ink2);font-size:15px;font-weight:500}
 .drawer .ax-host:has(+ .castpick) button[aria-pressed="true"]{color:var(--on);font-weight:600;background:linear-gradient(var(--on),var(--on)) 50% 100%/calc(100% - 20px) 2px no-repeat}
 .drawer .ax-host:has(+ .castpick) button:not([aria-pressed]){margin-left:auto;border-radius:6px;background:var(--fill)}
-.drawer .ax-host:has(+ #kfAdd) button{width:auto!important;align-self:flex-start;justify-self:start}
 /* ---- touch: 44 px everywhere a finger lands ---- */
 @media (any-pointer:coarse){
   :is(.drawer,.dock) :is(.ax-chips button,.astryx-segmented-control-item){height:44px;min-height:44px;padding-top:10px}

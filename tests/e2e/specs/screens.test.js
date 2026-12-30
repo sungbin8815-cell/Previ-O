@@ -21,7 +21,7 @@ test('휴대폰 프로: 값 판 바로 아래에 그 값의 다이얼이 온전�
 
 test('간편의 렌즈 다이얼은 이름 붙은 여섯 눈금, 휴대폰 아래 탭의 무빙은 한 번에 열린다', { timeout: 180_000 }, async () => {
   const { p, errs } = await go(IPHONE, false); assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#rail .ax-host button')].filter(b => b.getClientRects().length).map(b => [b.getBoundingClientRect().left, b.innerText.trim()]).sort((x, y) => x[0] - y[0]).map(x => x[1])), ['카메라', '무빙', '인물', '장소', '빛']);
-  await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(400); assert.deepEqual(await p.evaluate(() => [pane, !document.querySelector('.pane[data-pane="shot"] .ptab[data-tab="move"]').hidden]), ['shot', true]);
+  await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(400); assert.deepEqual(await p.evaluate(() => [pane, moveOn, $('#mvBar').offsetHeight > 0]), [null, true, true]);
   await p.click('#rail [data-pane="cam"]'); await p.waitForFunction(() => { const d = document.querySelector('.pane[data-pane="cam"]'); return d && /초광각/.test(d.innerText); }, null, { timeout: 10_000 });
   const t = await p.evaluate(() => document.querySelector('.pane[data-pane="cam"]').innerText); for (const n of ['초광각', '광각', '표준', '눈과 비슷', '인물']) assert.ok(t.includes(n), n); assert.deepEqual(errs, []);
 });

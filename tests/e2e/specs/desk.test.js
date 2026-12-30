@@ -11,9 +11,9 @@ test('컴퓨터: 세트 · 인물 · 촬영 · 무빙은 그 일에 쓰는 화�
   assert.deepEqual(await go(p, 'cast'), { at: 'cast', pane: 'person', see: '3d,top', side: '' });
   assert.deepEqual(await go(p, 'shoot'), { at: 'shoot', pane: 'cam', see: 'cam,top', side: '' });
   await p.click('#deskTabs [data-dk="light"]'); assert.deepEqual(await now(p), { at: 'shoot', pane: 'light', see: 'cam,top', side: '' }, 'the lamps are one press away, over the same two views');
-  assert.deepEqual(await go(p, 'move'), { at: 'move', pane: 'shot', see: 'cam,top', side: '' }); assert.ok(await p.evaluate(() => !!$('#tl').offsetParent && !$('#strip').offsetParent), 'moving has the timeline');
+  assert.deepEqual(await go(p, 'move'), { at: 'move', pane: 'cam', see: 'cam,top', side: '' }); assert.ok(await p.evaluate(() => !!$('#tl').offsetParent && !$('#strip').offsetParent), 'moving has the timeline');
   assert.deepEqual(await go(p, 'set'), { at: 'set', pane: 'set', see: '3d,top', side: '' }); await p.evaluate(() => $('#planDone').click()); await p.waitForTimeout(400);
-  assert.deepEqual(await now(p), { at: 'move', pane: 'shot', see: 'cam,top', side: '' }, '완료 leads back to where one was');
+  assert.deepEqual(await now(p), { at: 'move', pane: 'cam', see: 'cam,top', side: '' }, '완료 leads back to where one was');
   await go(p, 'shoot'); assert.equal((await now(p)).pane, 'light', 'the tab is remembered');
   await p.evaluate(() => setView('board')); await p.evaluate(() => setView('edit')); assert.equal((await now(p)).pane, 'light', 'the panel is there after the board');
   await p.evaluate(() => openPane(null)); assert.equal((await now(p)).pane, 'light', 'and does not go away');
@@ -39,7 +39,7 @@ test('좁은 컴퓨터 화면에서도 위의 막대에 제목과 단추가 다 
 test('휴대폰: 탭마다 그 일에 맞는 보기가 열리고, 바꾼 보기는 그 탭이 기억한다', { timeout: 180_000 }, async () => {
   const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, true);
   const tab = async k => { await p.evaluate(k => $(`#rail [data-pane="${k}"]`).click(), k); await p.waitForTimeout(400); return p.evaluate(() => [pane, mode]); };
-  assert.deepEqual(await tab('cam'), ['cam', 'mon']); assert.deepEqual(await tab('light'), ['light', 'top']); assert.ok(await p.evaluate(() => !!$('#pip').offsetParent), 'the picture stands on the plan while the lamps are set'); assert.deepEqual(await tab('person'), ['person', '3d']); assert.deepEqual(await tab('shot'), ['shot', 'mon']);
+  assert.deepEqual(await tab('cam'), ['cam', 'mon']); assert.deepEqual(await tab('light'), ['light', 'top']); assert.ok(await p.evaluate(() => !!$('#pip').offsetParent), 'the picture stands on the plan while the lamps are set'); assert.deepEqual(await tab('person'), ['person', '3d']); assert.deepEqual(await tab('shot'), [null, 'mon']); assert.equal(await p.evaluate(() => moveOn), true);
   await tab('light'); await p.evaluate(() => $('#modeSeg [data-mode="3d"]').click()); await tab('cam'); assert.deepEqual(await tab('light'), ['light', '3d']); assert.deepEqual(errs, []);
 });
 

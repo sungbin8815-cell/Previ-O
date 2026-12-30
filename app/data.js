@@ -880,6 +880,8 @@ const LIGHT_KO = { bulb: '전구', china: '종이 등', balloon: '풍선 조명'
 const lightLabel = l => isPro() || GRIPS[l.fx] ? fixName(l.fx).replace(/ \(.*\)/, '') : simpleOf(l) ? simpleOf(l).name : LIGHT_KO[fixKind(l.fx)] || '조명'; // 간편 모드: by what it does, or by what it is
 const kfShot = () => kf === 'end' && state.shots.find(x => x.id === kfId);
 const MOVING = { dollyin: 1, dollyout: 1, track: 1, arc: 1, crane: 1, craned: 1, zoom: 1, zoomout: 1, rack: 1, pan: 1, tilt: 1, whip: 1, steadi: 1 };
+// 무빙 is no panel: its button opens the bar over the picture, the start and the end are set there, and the move takes its name from the two (moveKind)
+var moveOn = false;
 const kfShown = s => !!s.end && (!!MOVING[s.move] || (kf === 'end' && kfId === s.id) || canon(() => endDiffers(state.shots.find(x => x.id === s.id) || s)));
 const ease = (s, t) => s.ease === 'linear' ? t : t * t * (3 - 2 * t);
 const hasEnd = s => !!s.end;
@@ -1292,14 +1294,14 @@ const CAM_PART = { lens: 'lens', focus: 'focus', expo: 'iris', fmt: 'fmt' };
 const camPartOf = v => CAM_PART[v] ? v : 'expo', secOf = (p, t) => p === 'cam' && CAM_PART[t] ? 'shoot' : t;
 let camCv = 'lens', camCvLast = 'lens';
 const paneTabSel = { cam: 'lens' }; // the camera opens on the lens (its first tab, 샷 크기, is 프로 only)
-const INSP_SHOT = ['cam:shoot', 'cam:dist', 'cam:rig', 'person:pose', 'shot:move'];
+const INSP_SHOT = ['cam:shoot', 'cam:dist', 'cam:rig', 'person:pose'];
 const INSP_SCENE = ['light:sky', 'set:room', 'person:cast', 'light:placed', 'set:props'];
 // several sections can be open together; each view remembers which (a list, an old single key still reads)
 const openList = x => Array.isArray(x) ? x : x ? [x] : [];
 const inspOpenSet = (v, key, on = true) => { const l = openList(inspOpenK[v]).filter(k => k !== key); if (on && key) l.push(key); inspOpenK[v] = l; try { localStorage.setItem('previo.inspopen3', JSON.stringify(inspOpenK)); } catch (e) {} };
 // computers: the panel shows the sections of the tool picked on the right index (which stays on screen to switch at once);
 // each section lives in one place, the same on a phone and a computer (no windows of their own)
-const INSP_PANE = { cam: ['cam:dist', 'cam:shoot', 'cam:rig'], light: ['light:placed', 'light:add', 'light:sky'], set: ['set:room', 'set:build', 'set:add', 'set:props'], person: ['person:cast', 'person:pose'], shot: ['shot:move'] };
+const INSP_PANE = { cam: ['cam:dist', 'cam:shoot', 'cam:rig'], light: ['light:placed', 'light:add', 'light:sky'], set: ['set:room', 'set:build', 'set:add', 'set:props'], person: ['person:cast', 'person:pose'] };
 const inspBase = () => pane || 'cam', inspList = () => inspFocus ? [inspFocus] : (INSP_PANE[pane] || []);
 const inspTabBtn = (p, t) => document.querySelector(`.pane[data-pane="${p}"] .ptabs button[data-tab="${t}"]`);
 const inspOk = (p, t) => { const rb = $(`#rail button[data-pane="${p}"]`); if (rb && rb.hasAttribute('data-pro') && !isPro()) return false; if (t === '*') return true; const b = inspTabBtn(p, t); return !!b && !(b.hasAttribute('data-pro') && !isPro()); };

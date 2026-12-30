@@ -328,7 +328,7 @@ test('a set raised or built: the plan stays a plan and shows it whole, the 3D vi
 
 test('the guide and the start / end bar never lie on each other, on a computer and on a tablet held sideways; seven room sizes stand in one row under a finger', { timeout: 240_000 }, async () => {
   for (const [D, W] of [[{ viewport: { width: 1440, height: 900 } }, ['3', '1']], [{ viewport: { width: 1180, height: 720 } }, ['3']], [{ device: 'iPad Mini landscape' }, ['1']]]) { const { b, p, errs } = await open(D); after(() => b.close()); await blank(p); await p.waitForFunction(() => !$('#startList').hidden, null, { timeout: 8000 });
-    for (const w of W) { await p.evaluate(v => { if (vpRoom()) setVp(v); openPane('shot'); if (cur().move === 'static') $('#moves [data-move="dollyin"]').click(); }, w);
+    for (const w of W) { await p.evaluate(v => { if (vpRoom()) setVp(v); if (cur().move === 'static') pickMove('dollyin'); }, w);
       for (const m of ['3d', 'top', 'mon']) { await p.evaluate(m => { setMode(m); renderAll(); }, m); await p.waitForTimeout(500);
         const r = await p.evaluate(() => { const a = $('#startList').getBoundingClientRect(), c = $('#kfBar .toolbar').getBoundingClientRect(), s = $('#stage').getBoundingClientRect(); return { a: [a.left, a.top, a.right, a.bottom].map(Math.round), c: [c.left, c.top, c.right, c.bottom].map(Math.round), in: c.left >= s.left - 1 && c.right <= s.right + 1 && c.bottom <= s.bottom + 1 }; });
         const say = JSON.stringify([D, w, m, r]); assert.ok(r.a[2] > r.a[0] && r.c[2] > r.c[0], say); assert.ok(r.in && (r.c[0] >= r.a[2] || r.c[2] <= r.a[0] || r.c[1] >= r.a[3] || r.c[3] <= r.a[1]), say); } }

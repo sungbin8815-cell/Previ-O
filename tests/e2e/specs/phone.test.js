@@ -111,7 +111,7 @@ test('portrait: the five panels are in the bottom bar and each opens in one pres
 test('a sheet starts at its top, and its tabs stay in sight while it is scrolled', { timeout: 180_000 }, async () => {
   const { p } = await phoneStart(PORT); await p.evaluate(() => newProject('s', 'set:cafe')); await p.waitForTimeout(2500);
   const at = () => p.evaluate(() => { const db = $('#drawer .db'), bar = document.querySelector('.pane:not([hidden]) .ax-host:has(+ .ptabs) > .astryx-segmented-control'), r = bar && bar.getBoundingClientRect(), hit = r && document.elementFromPoint(r.left + 24, r.top + 20); return { y: db.scrollTop, room: db.scrollHeight - db.clientHeight, top: r && Math.round(r.top - db.getBoundingClientRect().top), hit: !!hit && bar.contains(hit) }; });
-  for (const [pn, t] of [['cam', 'shoot'], ['light', 'sky'], ['set', 'add'], ['set', 'room'], ['person', 'pose'], ['shot', 'move']]) {
+  for (const [pn, t] of [['cam', 'shoot'], ['light', 'sky'], ['set', 'add'], ['set', 'room'], ['person', 'pose']]) {
     await p.evaluate(([a, b]) => { openPane(a); paneTab(a, b); }, [pn, t]); await p.waitForTimeout(400); const a = await at(); assert.deepEqual([a.y, a.top, a.hit], [0, 0, true], `${pn}:${t} ` + JSON.stringify(a));
     await p.evaluate(() => { $('#drawer .db').scrollTop = 120; }); await p.waitForTimeout(150); const c = await at(); assert.ok(c.y > 0 || !a.room, `${pn}:${t} scrolls`); assert.deepEqual([c.top, c.hit], [0, true], `${pn}:${t} scrolled ` + JSON.stringify(c)); }
   // what a sheet holds is there in the first frame it is seen: nothing jumps down when its tabs and rows arrive

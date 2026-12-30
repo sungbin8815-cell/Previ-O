@@ -1538,7 +1538,7 @@ function endFollow(s) { const e = s.end, T = endTied.get(s); if (!e) return; if 
 const lensesOf = s => [s.f, s.end && (s.end.f || s.f)];
 function fitLenses(was, k) { state.shots.forEach((s, i) => { const [f, g] = was[i] || lensesOf(s), T = endTied.get(s), fit = v => roundF(kitF(v * k)); s.f = fit(f); s.N = Math.max(s.N, maxT(KIT(), s.f)); if (s.end && g && (s === kfShot() || !(T && T.f))) s.end.f = fit(g); }); }
 // looked at whenever the panels are drawn, so that it is known before the next change. Not while the end is being edited or the move is played: then the shot's own fields hold something else
-function endsSeen() { if (play) return; const c = cur(), k = kfShot(); for (const s of state.shots) if (s.end && s !== k) { const T = endTied.get(s); if (!T || (s === c && T.sig !== JSON.stringify(s.end))) endTied.set(s, endTies(s)); } }
+function endsSeen() { if (play) return; kindsSeen(); const c = cur(), k = kfShot(); for (const s of state.shots) if (s.end && s !== k) { const T = endTied.get(s); if (!T || (s === c && T.sig !== JSON.stringify(s.end))) endTied.set(s, endTies(s)); } }
 // the shot at time t (0 → 1 already eased): camera along a line (round the subject for an arc), angles the short way round, focal length
 // geometric, focus target switching halfway, people walking (or running, when fast) between their marks
 function shotAt(s, t) {
@@ -1577,6 +1577,21 @@ function moveName(s, lang = 'ko') { const m = MOVES.find(x => x.k === s.move) ||
   if (s.move === 'tilt') return (ko ? m.ko : m.en) + ud(d.tilt, 0.5);
   if (s.move === 'track' || s.move === 'arc') return ko ? (side(d.rt, 0.05) ? side(d.rt, 0.05) + ' ' : '') + m.ko : m.en + side(d.rt, 0.05);
   return ko ? m.ko : m.en; }
+// which of the moves lies between the start and the end: travel first (up or sideways, whichever is more), then the lens, the turn, the focus. A turn round
+// somebody who stays where they are, at the same distance and with the camera kept on them, is an arc
+function moveKind(s) { const e = s.end; if (!e) return 'static'; const c = s.cam, d = e.cam, B = shotBasis(s), dx = d.x - c.x, dz = d.z - c.z, way = Math.hypot(dx, dz), up = d.y - c.y, pan = wrap180(d.pan - c.pan), tilt = d.tilt - c.tilt;
+  if (way > 0.1 || Math.abs(up) > 0.1) { if (Math.abs(up) > way) return up > 0 ? 'crane' : 'craned';
+    const k = afKey(s), P = s[k], Q = P && { ...P, ...(e.actors || {})[k] }; if (P && Math.hypot(Q.x - P.x, Q.z - P.z) < 0.3) { const at = v => Math.atan2(P.x - v.x, P.z - v.z) / DEG, r0 = Math.hypot(P.x - c.x, P.z - c.z), r1 = Math.hypot(P.x - d.x, P.z - d.z), turn = wrap180(at(d) - at(c));
+      if (Math.abs(turn) >= 12 && Math.abs(r1 - r0) < r0 * 0.2 && Math.abs(wrap180(turn - pan)) < 10) return 'arc'; }
+    const fw = dx * B.fh.x + dz * B.fh.z, rt = dx * B.rh.x + dz * B.rh.z; return Math.abs(rt) > Math.abs(fw) ? 'track' : fw > 0 ? 'dollyin' : 'dollyout'; }
+  const z = Math.log((e.f || s.f) / s.f); if (Math.abs(z) > 0.05) return z > 0 ? 'zoom' : 'zoomout';
+  if (Math.max(Math.abs(pan), Math.abs(tilt)) > 1) return Math.abs(tilt) > Math.abs(pan) ? 'tilt' : Math.abs(pan) >= 60 && Math.abs(pan) / Math.max(1, s.dur || 3) >= 25 ? 'whip' : 'pan';
+  return e.afT !== s.afT ? 'rack' : 'static'; }
+// the name changes when what lies between the two changes, so that a move picked by name, or read from a file, keeps its own until then. How the camera is
+// carried (핸드헬드, 스테디캠) cannot be read from two places: that stays as it was picked
+const kindSeen = new WeakMap(), CARRIED = { hand: 1, steadi: 1 };
+function nameMove() { if (play) return; canon(() => { const s = cur(), k = moveKind(s), w = kindSeen.get(s); if (w !== undefined && w !== k && !CARRIED[s.move]) s.move = k; kindSeen.set(s, k); }); }
+const kindsSeen = () => { if (!play) canon(() => state.shots.forEach(s => { if (!kindSeen.has(s)) kindSeen.set(s, moveKind(s)); })); };
 // does the shot really move? a moving preset, an end that differs from the start (blocking), or the end being edited right now.
 // Shots migrated from before keyframes carry an end equal to their start: they count as static.
 function endDiffers(s) { const e = s.end; if (!e) return false; const c = s.cam, d = e.cam;
@@ -1609,7 +1624,7 @@ function frameEvents(s) { const out = [], keys = subjKeys(s); let prev = null;
   return out; }
 // play the shot through its length: camera and people on one timeline; the HUD shows the size change and who leaves the frame
 function playShot() { if (PLAN.on) planEnd(true);
-  if (play) return stopPlay(); kfReset(); const i = state.sel, orig = cur(); if (!orig.end) return toast('움직임이 없는 샷이에요. 먼저 무빙을 고르세요');
+  if (play) return stopPlay(); kfReset(); const i = state.sel, orig = cur(); if (!orig.end) return toast('움직임이 없는 샷이에요');
   const dur = Math.max(1, orig.dur || 3) * 1000, sz0 = autoSize(shotAt(orig, 0), optics(shotAt(orig, 0))), sz1 = autoSize(shotAt(orig, 1), optics(shotAt(orig, 1)));
   play = { i, orig, view: orig, t0: performance.now(), dur, ev: frameEvents(orig), sizes: sz0 && sz1 && sz0 !== sz1 ? `${sz0} → ${sz1}` : sz0 || '' };
   const step = now => { if (!play) return; if (state.shots[i] !== play.view) return stopPlay(); const t = clamp((now - play.t0) / dur, 0, 1);
@@ -3930,7 +3945,7 @@ function sunHourAt(V, m, sn) { const { T, R } = sunRing(V); let best = null, bd 
   for (let h = Math.max(4, sn.hour - 2); h <= Math.min(21, sn.hour + 2); h += 0.05) { const w = add(T, sunDirAt(sn, h), R); if (dot(sub3(w, V.P), V.f) < 0.2) continue; const q = projW(V, w), d = Math.hypot(q.x - m.x, q.y - m.y); if (d < bd) { bd = d; best = h; } } return best; }
 // where the compass stands: on a computer under the view switch, its N clear of it. On a phone in the lower left corner of what is seen, above the buttons of the
 // thing in hand: over the ground, where it hides nobody's face
-function compassAt() { if (!phone.matches || worldCv) return { x: 34, y: 90, r: 33 }; const bar = pane ? 0 : Math.max(0, ...['#objBar', '#placeBar', '#craneBar'].map(q => $(q).offsetHeight)); return { x: 34, y: Math.min(worldV.cy * 2, bar ? worldV.H - bar - 8 : 1e9) - 36, r: 33 }; }
+function compassAt() { if (!phone.matches || worldCv) return { x: 34, y: moveOn && !worldCv ? 142 : 90, r: 33 }; const bar = pane ? 0 : Math.max(0, ...['#objBar', '#placeBar', '#craneBar'].map(q => $(q).offsetHeight)); return { x: 34, y: Math.min(worldV.cy * 2, bar ? worldV.H - bar - 8 : 1e9) - 36, r: 33 }; }
 if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (worldV && phone.matches && sunSeen().compass) renderWorld(); }); ['#objBar', '#placeBar', '#craneBar'].forEach(q => ro.observe($(q))); } // their buttons are drawn a moment after they open
 // what there is of the sun to see: on = the light is what is being worked on, day = its way over the day. The compass steps back for that ring (it has its own directions) and for a lesson's plate
 function sunSeen() { const sn = state.set.sun, cl = document.documentElement.classList, sel = !!selObj && selObj.id === 'SUN', on = pane === 'light' || sel, day = sn.on && (sel || paneOn('light', 'sky')); return { sel, on, day, compass: !(day || cl.contains('simple') && !on || cl.contains('tut') && !sn.on) }; }
@@ -4266,8 +4281,8 @@ $('#moveModeBtn').onclick = () => setCamMove(camMove === 'free' ? 'axis' : 'free
 // [시작] [끝] picks which keyframe every control edits; ▶ plays the shot through its length; a shot without an end offers to make one
 function syncKfBar() {
   const bar = $('#kfBar'); if (!bar) return; const s = canon(() => cur()), has = !!s.end;
-  const show = has && kfShown(s); bar.hidden = view !== 'edit' || !show; // only a shot that moves (camera or people) has a start and an end to switch between
-  $('#kfAdd').hidden = show; $('#kfSeg').hidden = $('#playBtn').hidden = false;
+  const show = moveOn || (has && kfShown(s)); bar.hidden = view !== 'edit' || !show; syncMoveBar(s); // only a shot that moves (camera or people) has a start and an end to switch between
+  $('#kfSeg').hidden = $('#playBtn').hidden = false;
   document.querySelectorAll('#kfSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.kf === kf));
   $('#playBtn').innerHTML = play ? '<svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>' : '<svg class="i" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>';
   const hud = $('#kfHud');
@@ -4278,7 +4293,7 @@ function syncKfBar() {
 }
 // on a computer the guide's line stands in the same corner of the picture: where the two would meet the bar goes under it. On a phone the guide
 // takes the row of the view switch and the bar has the next one: the readouts and the picture of the monitor then stand under it
-const kfLow = () => { const b = $('#kfBar'); return phone.matches && b && !b.hidden && b.offsetTop > 40 ? 44 : 0; };
+const kfLow = () => { const b = $('#kfBar'); return phone.matches && b && !b.hidden && b.offsetTop > 40 ? (moveOn ? b.offsetHeight : 44) : 0; };
 function placeKf() { const b = $('#kfBar'), g = $('#startList'); if (!b) return; if (b.style.marginTop) b.style.marginTop = '';
   if (mode === 'mon' && vsz && vsz.kf !== undefined && vsz.kf !== kfLow()) { vsz = null; requestAnimationFrame(() => { if (!vsz) drawMonitor(); }); }
   if (b.hidden || !g || g.hidden || phone.matches) return;
@@ -4286,7 +4301,15 @@ function placeKf() { const b = $('#kfBar'), g = $('#startList'); if (!b) return;
 $('#kfSeg').addEventListener('click', e => { const b = e.target.closest('[data-kf]'); if (!b) return; setKf(b.dataset.kf); selObj = selObj && selObj.kind === 'subj' ? selObj : null; renderAll(); if (mode !== 'mon') renderWorld();
   if (b.dataset.kf === 'end') toast('지금 옮기면 끝 위치가 바뀌어요'); });
 $('#playBtn').onclick = () => playShot();
-$('#kfAdd').onclick = () => { const s = cur(); if (!s.end) s.end = autoEnd(s, s.move) || endFrom(s); setKf('end'); changed(true, true); toast('끝 위치를 만들었어요'); };
+// the button of 무빙: the start is the picture as it stands, so it goes straight to the end, which is set by moving anything. Pressed again it puts the bar away; an end where nothing moved is none
+function moveMode(on = !moveOn) { if (view !== 'edit') setView('edit'); if (PLAN.on) planEnd(); if (placing) cancelPlace(); if (seq) stopSeq(); else if (play) stopPlay(); if (build.on) buildToggle(false); if (tape.on) $('#tapeBtn').click();
+  moveOn = on; $('#app').classList.toggle('moving', on); $('#topShot').setAttribute('aria-pressed', on);
+  if (on) { if (pane && small()) openPane(null); if (!canon(() => kfShown(cur()))) setKf('end'); } else { kfReset(); const s = cur(); if (s.end && !MOVING[s.move] && !endDiffers(s)) s.end = null; }
+  railMove(); vsz = null; wsz = null; changed(false, true); }
+const railMove = () => $('#rail [data-pane="shot"]').setAttribute('aria-pressed', moveOn);
+function syncMoveBar(s) { const b = $('#mvBar'); b.hidden = !moveOn; if (!moveOn) return; if ($('#mvKind').value !== s.move) $('#mvKind').value = s.move; $('#mvEase').setAttribute('aria-pressed', (s.ease || 'ease') === 'ease'); $('#mvDel').disabled = !s.end; }
+$('#mvEase').onclick = () => { canon(() => { const s = cur(); s.ease = (s.ease || 'ease') === 'ease' ? 'linear' : 'ease'; }); changed(true); };
+$('#mvDel').onclick = () => { kfReset(); const s = cur(); s.end = null; s.move = 'static'; changed(true, true); toast('무빙을 삭제했어요', { action: undo, label: '실행 취소' }); };
 /* ---------- monitor ---------- */
 // upright phone, from the top: the view switch, one line of readouts, the picture, and the control band (pad · guide buttons · height). With a
 // sheet open the band is gone, and the picture goes up only as far as the sheet makes it
@@ -5099,30 +5122,25 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
   const rows = fl.map(cp.at), mx = Math.max(...rows.map(r => r.d), 0.01);
   putHTML($('#cmpViz'), rows.map(r => `<div class="br${Math.abs(r.f - s.f) < 0.01 ? ' on' : ''}"><span>${fmt(r.f, r.f < 20 ? 1 : 0)}mm</span><i style="width:${clamp(r.d / mx * 100, 1, 100)}%"></i><span>${fmtM(r.d)}</span></div>`).join(''));
   syncCast(); syncProduction();
-  document.querySelectorAll('[data-move]').forEach(b => b.setAttribute('aria-pressed', b.dataset.move === s.move)); $('#moveDoes').textContent = MOVE_DOES[s.move] || '';
   document.querySelectorAll('[data-aspect]').forEach(b => b.setAttribute('aria-pressed', b.dataset.aspect === state.aspect));
   $('#durOut').textContent = s.dur + '초'; $('#durOut').classList.toggle('chg', s.dur !== 3); $('#durRs').hidden = s.dur === 3;
   for (const [id, end, w] of [['#durM', s.dur <= 1, '최소'], ['#durP', s.dur >= 120, '최대']]) { const b = $(id); b.setAttribute('aria-disabled', end); b.setAttribute('aria-label', `샷 길이 1초 ${id === '#durM' ? '줄이기' : '늘리기'}${end ? ', ' + w : ''}`); }
-  { const c = canon(() => cur()); document.querySelectorAll('#easeSeg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.ease === (c.ease || 'ease')); b.disabled = !c.end; });
-    const mv = kfShown(c); $('#easeRow').hidden = $('#kfSum').hidden = !mv; $('#kfSum').textContent = mv ? canon(() => kfSummary(cur())) : ''; } // speed and the start→end summary only for a shot that moves
   if (act !== $('#title')) $('#title').value = state.title;
   syncSensorSel();
   syncExposure(); syncCamVals(); syncSet();
 }
 
 /* ---------- moves / fields ---------- */
-// the 15 moves in five groups by what moves: the chips and their wiring stay as they were, only drawn under a heading each
+// the 15 moves in five groups by what moves
 const MOVE_GRPS = [['고정·회전', ['static', 'pan', 'tilt', 'whip']], ['이동', ['dollyin', 'dollyout', 'track', 'arc']], ['높이', ['crane', 'craned']], ['렌즈', ['zoom', 'zoomout', 'rack']], ['손', ['steadi', 'hand']]];
-const MOVE_DOES = { static: '카메라 고정', pan: '제자리 좌우 회전', tilt: '제자리 상하 회전', whip: '빠른 좌우 회전', dollyin: '인물 쪽으로 전진', dollyout: '뒤로 후진', track: '옆으로 평행 이동', arc: '인물 둘레 회전', crane: '위로 상승', craned: '아래로 하강',
-  zoom: '렌즈로 확대', zoomout: '렌즈로 축소', rack: '초점 이동', steadi: '걷는 인물 추적', hand: '손 떨림' };
-$('#moves').dataset.radio = '[data-move]'; $('#moves').setAttribute('aria-label', '무빙');
-$('#moves').innerHTML = MOVE_GRPS.map(([t, ks], i) => `<div class="mvgrp" role="group" aria-labelledby="mvg${i}"><span class="mvhd" id="mvg${i}">${t}</span>${ks.map(k => MOVES.find(m => m.k === k)).map(m => `<button class="chip" data-move="${m.k}"><b>${m.en}</b><small>${m.ko}</small></button>`).join('')}</div>`).join('');
-// picking a move gives the shot that move's default end (people keep their blocking); static / handheld keep only the blocking
-$('#moves').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; kfReset(); const s = cur(), m = b.dataset.move, T = s.end && endTies(s), keep = T && Object.fromEntries(Object.entries(s.end.actors || {}).filter(([k]) => T.who[k] && T.who[k].hand));
-  s.move = m; const auto = autoEnd(s, m);
-  if (auto) { if (keep) for (const k of Object.keys(keep)) if (!(m === 'steadi' && k === afKey(s))) auto.actors[k] = keep[k]; s.end = auto; }
-  else if (s.end) { const e = endFrom(s); s.end = Object.keys(keep).length ? { ...e, actors: { ...e.actors, ...keep } } : null; }
-  changed(true, true); if (auto) toast(`${MOVES.find(x => x.k === m).ko}`); });
+for (const q of ['#mvKind', '#tlMove']) { $(q).innerHTML = MOVE_GRPS.map(([t, ks]) => `<optgroup label="${t}">${ks.map(k => `<option value="${k}">${MOVES.find(m => m.k === k).ko}</option>`).join('')}</optgroup>`).join(''); $(q).addEventListener('change', e => pickMove(e.target.value)); }
+// picking a move gives the shot that move's default end (people keep their blocking); static / handheld keep only the blocking.
+// An end that was set by hand stays when only the way of getting there is picked: carried (핸드헬드, 스테디캠), or round somebody instead of straight on
+function pickMove(m) { const at = kf; kfReset(); const s = cur(), T = s.end && endTies(s), keep = T && Object.fromEntries(Object.entries(s.end.actors || {}).filter(([k]) => T.who[k] && T.who[k].hand)), was = moveKind(s), own = T && was !== 'static' && !['pos', 'y', 'pan', 'tilt', 'f', 'afT'].every(p => T[p]);
+  s.move = m; let auto = null; if (!(own && (CARRIED[m] || (['arc', 'track'].includes(m) && ['arc', 'track'].includes(was))))) { auto = autoEnd(s, m);
+    if (auto) { if (keep) for (const k of Object.keys(keep)) if (!(m === 'steadi' && k === afKey(s))) auto.actors[k] = keep[k]; s.end = auto; }
+    else if (s.end) { const e = endFrom(s); s.end = Object.keys(keep).length ? { ...e, actors: { ...e.actors, ...keep } } : null; } }
+  kindSeen.set(s, moveKind(s)); changed(true, true); if (moveOn && at === 'end' && s.end) { setKf('end'); renderAll(); if (mode !== 'mon') renderWorld(); } }
 $('#aspectSeg').innerHTML = ASPECTS.map(a => `<button data-aspect="${a.k}">${a.k}</button>`).join('');
 $('#aspectSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.aspect = b.dataset.aspect; vsz = null; changed(true, true); });
 /* ---------- casting ---------- */
@@ -5191,7 +5209,6 @@ var holdHist = 0;
   let held = null; document.addEventListener('click', e => { const t = e.target.closest('button'); if (held && e.isTrusted && t && (t === held.b || (held.sel && t.matches(held.sel)))) { e.stopImmediatePropagation(); e.preventDefault(); held = null; } }, true); }
 
 
-$('#easeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; canon(() => { cur().ease = b.dataset.ease; }); changed(true); });
 // one line about what changes from start to end: camera travel, lens, height, focus target, who walks how far
 function kfSummary(s) { const e = s.end; if (!e) return ''; const d = Math.hypot(e.cam.x - s.cam.x, e.cam.z - s.cam.z), parts = [], rack = rackOf(s);
   if (d > 0.05) parts.push(`카메라 ${fmt(d, 1)}m 이동`); if (Math.abs(e.cam.y - s.cam.y) > 0.05) parts.push(`높이 ${fmt(s.cam.y, 2)}→${fmt(e.cam.y, 2)}m`);
@@ -5924,7 +5941,7 @@ let pane = null;
 const deskQ = matchMedia('(min-width: 1000px) and (min-height: 560px)'), inspOn = () => deskQ.matches && !phone.matches;
 let inspFocus = null, inspFocusSel = false, inspCol = new Set(); try { inspCol = new Set(JSON.parse(localStorage.getItem('previo.inspcol') || '[]')); } catch (e) {}
 // sections open and close one by one; opening one leaves the others as they are. Each view remembers what is open.
-let inspOpenK = { cam: ['cam:dist', 'cam:shoot'], light: ['light:placed', 'light:add'], set: ['set:room'], person: ['person:cast', 'person:pose'], shot: ['shot:move'] }; try { inspOpenK = { ...inspOpenK, ...JSON.parse(localStorage.getItem('previo.inspopen3') || '{}') }; } catch (e) {}
+let inspOpenK = { cam: ['cam:dist', 'cam:shoot'], light: ['light:placed', 'light:add'], set: ['set:room'], person: ['person:cast', 'person:pose'] }; try { inspOpenK = { ...inspOpenK, ...JSON.parse(localStorage.getItem('previo.inspopen3') || '{}') }; } catch (e) {}
 inspOpenK.cam = [...new Set(openList(inspOpenK.cam).map(k => 'cam:' + secOf('cam', k.slice(4))))]; // remembered before 렌즈 · 초점 · 노출 · 카메라 became one
 // a folding header at the top of every section (and of the rig panel, which has no tabs)
 document.querySelectorAll('.pane[data-pane]').forEach(sec => { const p = sec.dataset.pane, tabs = [...sec.querySelectorAll('.ptabs button[data-tab]')];
@@ -5992,18 +6009,18 @@ function sheetStage(st) { const app = $('#app'); if (!st) return app.dataset.she
   g.addEventListener('touchend', e => e.preventDefault(), { passive: false });
   g.addEventListener('click', e => { if (e.detail === 0) { const ss = sheetSteps(); sheetStage(ss[(ss.indexOf(sheetStage()) + 1) % ss.length]); } }); } // Enter / Space
 function placeDrawer() { $('#drawer').style.bottom = ''; $('#app').classList.toggle('docked', !!pane && phone.matches); }
-function openPane(p) { if (PLAN.on && p && p !== 'set') planEnd(); if (!p && deskTwo() && view === 'edit') p = deskPane(); pickSheet(false); if (p === 'rig') { openPane('cam'); paneTab('cam', 'rig'); return; } // 장비 is a tab of the camera now (old callers and the R key still ask for it by name)
+function openPane(p) { if (p === 'shot') return moveMode(); if (PLAN.on && p && p !== 'set') planEnd(); if (!p && deskTwo() && view === 'edit') p = deskPane(); pickSheet(false); if (p === 'rig') { openPane('cam'); paneTab('cam', 'rig'); return; } // 장비 is a tab of the camera now (old callers and the R key still ask for it by name)
   const mini = false; if (p === 'person' && selObj && selObj.kind === 'subj') poseK = castK = selObj.k; if (p === 'person') poseSig = ''; if (p && !pane && small()) { let st = 'peek'; if (!phone.matches) try { st = sessionStorage.getItem('previo.sheet') || 'peek'; } catch (e) {} sheetStage(st); } const was = pane; pane = p; $('#drawer').hidden = !p || mini; $('#app').classList.toggle('docked', !!p && !mini && phone.matches); $('#app').classList.toggle('paneon', !!p && !mini); 
   document.querySelectorAll('.pane').forEach(x => x.hidden = x.dataset.pane !== p); if (p && p !== was) sheetTop();
   if (p === 'person') syncPose();
-  document.querySelectorAll('#rail button[data-pane]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === p)); $('#topShot').setAttribute('aria-pressed', p === 'shot');
+  document.querySelectorAll('#rail button[data-pane]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === p)); railMove();
   if (p) { $('#drawerTitle').textContent = PANES[p]; $('#drawerIcon').innerHTML = $(`#rail button[data-pane="${p}"] svg`).outerHTML; placeDrawer(); }
   // asking for a panel (C / L / T / H, a tab, the palette) beats the picked thing's view; autoInspect re-applies the picked view after this
   if (!p || (inspFocus && !inspFocus.startsWith(p + ':'))) { inspFocus = null; inspFocusSel = false; } inspRender();
   if (p && inspX && !inspFocus) { const first = inspList().find(k => k.startsWith(p + ':')), h = first && document.querySelector(`.psh[data-sec="${first}"]`); if (h) requestAnimationFrame(() => { inspScrollTo(h); }); }
   try { if (state && state.shots && state.shots.length) syncShotPick(); } catch (e) {} buildCheck(); deskSync();
   if (mode === 'mon') { vsz = null; drawMonitor(); w2Soon(); } else if (state && state.shots && state.shots.length && $('#startScreen').hidden) renderWorld(); thumbStep(); }
-$('#rail').addEventListener('click', e => { const b = e.target.closest('button[data-pane]'); if (b) { openPane(pane === b.dataset.pane ? null : b.dataset.pane); phoneView(pane); } });
+$('#rail').addEventListener('click', e => { const b = e.target.closest('button[data-pane]'); if (b) { openPane(pane === b.dataset.pane ? null : b.dataset.pane); phoneView(pane || (moveOn && b.dataset.pane === 'shot' ? 'shot' : null)); } });
 $('#drawerClose').onclick = () => openPane(null);
 phone.addEventListener('change', () => { if (pane) openPane(pane); placeDrawer(); buildStrip(); if (PLAN.on) { wsz = null; planDesk(); planLay(); renderAll(); } }); // crossing the phone width swaps the quick bar and the phone panel
 let raf = 0, cardT = 0;
@@ -6013,7 +6030,7 @@ function changed(commit, all) {
   // 간편 모드 never asks about exposure: every change is metered so that the face stays as bright as it was. Only a light's own dimmer is left alone: turning it down is meant to be seen
   if (commit && !isPro() && !play) { const s = cur(); if (dimmed) evAim.set(s.id, faceLight(s).ev - darkAim(s)); else fitExposure(s, aimOf(s)); }
   if (commit) dimmed = false;
-  { const k = kfShot(); for (const s of commit ? state.shots : [cur()]) if (s !== k) endFollow(s); }
+  { const k = kfShot(); for (const s of commit ? state.shots : [cur()]) if (s !== k) endFollow(s); } nameMove();
   save(); if (commit) histCommit();
   if (all) { buildStrip(); renderAll(); updateBoardIfOpen(); return; }
   cancelAnimationFrame(raf);
@@ -6075,7 +6092,7 @@ function palTools() {
     { id: 'build', group: 'measure', name: '짓기 (벽 · 문 · 바닥 · 블록)', short: '짓기', icon: svgOf('#buildBtn'), run: press('#buildBtn'), active: () => build.on },
     { id: 'tape', group: 'measure', name: '줄자 (탑 화면)', short: '줄자', icon: svgOf('#tapeBtn'), run: press('#tapeBtn'), on: () => mode === 'top', why: '탑 화면에서 쓸 수 있어요', active: () => !!(tape && tape.on) },
     { id: 'axis', group: 'measure', name: '가상선', icon: ic('<path d="M2.5 16h3.4M10.1 16h3.8M18.1 16h3.4M3.5 11.5a8.7 8.7 0 0 1 17 0"/><circle cx="8" cy="16" r="2.1"/><circle cx="16" cy="16" r="2.1"/>'), run: () => planShow('axis'), active: () => axisOf().show },
-    { id: 'path', group: 'measure', name: '인물 동선', short: '동선', icon: ic('<path d="M4 18c3-6 5 2 8-4s5-4 8-8"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="6" r="1.5"/>'), run: press('#kfAdd') },
+    { id: 'path', group: 'measure', name: '무빙 (카메라 · 인물 동선)', short: '무빙', icon: ic('<path d="M4 18c3-6 5 2 8-4s5-4 8-8"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="6" r="1.5"/>'), run: () => moveMode(true), active: () => moveOn },
   ];
 }
 function toolBtn(t) { return `<button class="ptool" type="button" data-tool="${t.id}" title="${t.name}${t.key ? ` (${t.key})` : ''}" aria-pressed="false"><span class="pic">${t.icon}</span><span class="plabel">${t.short || t.name}</span></button>`; }
@@ -6214,8 +6231,6 @@ addEventListener('keydown', e => { const k = e.key;
 function syncTlHead() { const h = $('#tlHead'); if (!h || !state || !state.shots || !state.shots.length) return; const s = cur();
   $('#tlNo').textContent = `S${String(state.sel + 1).padStart(2, '0')}`; if ($('#tlMove').value !== s.move) $('#tlMove').value = s.move;
   $('#tlDur').textContent = `${s.dur}초`; if (document.activeElement !== $('#tlNote')) $('#tlNote').value = s.note || ''; }
-$('#tlMove').innerHTML = MOVES.map(m => `<option value="${m.k}">${m.ko}</option>`).join('');
-$('#tlMove').addEventListener('change', e => { const b = document.querySelector(`#moves [data-move="${e.target.value}"]`); if (b) b.click(); });
 $('#tlDurM').onclick = () => $('#durM').click(); $('#tlDurP').onclick = () => $('#durP').click();
 $('#tlNote').addEventListener('input', e => { cur().note = e.target.value; save(); });
 // timeline height: drag the top edge (96–360 px), kept on the device
@@ -6305,7 +6320,7 @@ function lessons() { const pro = isPro(), three = multi(), pad = !matchMedia('(h
     prop: { t: '소품 놓기', p: () => !placing ? '목록에서 의자나 탁자를 하나 골라요.' : pad ? '놓을 자리를 누르고 「놓기」를 눌러요.' : '놓을 자리를 클릭해요. R을 누르면 돌아가요.', el: () => placing ? '#placeBar' : tutLead('set', 'add', '#propAdd')(), test: q => state.set.props.length > q.props },
     tod: { t: '시간 바꾸기', p: '시간대를 바꿔요. 창밖의 빛이 달라져요.', el: tutLead('light', 'sky', '#todSeg'), test: q => todOf() !== q.tod },
     shot: { t: '다음 컷', p: `「${liteOn() ? '＋ 다음 컷' : '＋ 샷'}」을 눌러요. 지금 구도에서 이어져요.`, el: '#addBtn', go: tut3d, test: q => state.shots.length > q.shots },
-    dolly: { t: '움직임 고르기', p: '「달리 인」을 골라요. 카메라가 인물에게 다가가요.', el: tutLead('shot', 'move', '#moves [data-move="dollyin"]'), test: () => cur().move === 'dollyin' },
+    dolly: { t: '무빙', p: '「무빙」을 눌러요. 시작은 지금 구도예요.', el: () => moveOn ? null : railOf('shot'), test: () => moveOn },
     play: { t: '재생', p: '재생을 눌러 움직임을 봐요.', el: '#playBtn', go: tutClear, test: () => !!play || tutHits.has('playBtn') },
     board: { t: '스토리보드', p: '스토리보드를 열어요. 만든 컷이 한 장에 모여요.', el: () => !liteOn() ? '#topBoard,#boardBtn' : $('#appMenu').hidden ? '#appMenuBtn' : '#appBoard', go: tutClear, test: () => view === 'board' },
     out: { t: '내보내기', p: '「내보내기」를 눌러요. 인쇄, 링크, 표로 보낼 수 있어요.', el: '#exportBtn', test: () => !$('#xMenu').hidden, hold: 1600 } };
@@ -7351,7 +7366,7 @@ function syncNav() { $('#navBoard').setAttribute('aria-pressed', view === 'board
 { const op0 = openPane; openPane = function (p) { const r = op0.apply(this, arguments); syncNav(); return r; }; }
 $('#navBoard').onclick = () => setView(view === 'board' ? 'edit' : 'board');
  syncPhTop(); phone.addEventListener('change', syncPhTop);
-$('#topShot').onclick = () => { if (view === 'board') setView('edit'); openPane(pane === 'shot' ? null : 'shot'); };
+$('#topShot').onclick = () => { if (view === 'board') setView('edit'); moveMode(); };
 $('#topBoard').onclick = () => $('#navBoard').click();
 // a tool tab pressed while the storyboard is showing goes back to the set first
 $('#rail').addEventListener('click', e => { if (view === 'board' && e.target.closest('button[data-pane]')) setView('edit'); }, true);
@@ -8000,7 +8015,7 @@ document.addEventListener('keydown', e => { const t = e.target; if (t && /INPUT|
   h.addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; e.preventDefault(); const w = setW(dr.getBoundingClientRect().width + (e.key === 'ArrowLeft' ? 24 : -24)); try { localStorage.setItem(KEY, w); } catch (er) {} }); }
 syncNav(); syncSaveState();
 // a lesson asked for from anywhere opens the tutorial scene first, then starts there
-{ const sl0 = startLesson; startLesson = function (id, at) { if (PLAN.on) planEnd(); if (DESK.at !== 'all') setDesk('all'); if (isTutScene()) return sl0.call(this, id, at);
+{ const sl0 = startLesson; startLesson = function (id, at) { if (PLAN.on) planEnd(); if (moveOn) moveMode(false); if (DESK.at !== 'all') setDesk('all'); if (isTutScene()) return sl0.call(this, id, at);
     const r = projects().find(p => p.title === TUT_SET.name);
     (r ? openProject(r.id) : Promise.resolve(false)).then(ok => { if (!ok) { newFromPreset(TUT_SET, TUT_SET.name); state.meta.tut = true; save(); } setTimeout(() => sl0.call(this, id, at), 450); }); }; }
 // leaving the tutorial scene puts a running mission away (it picks up from the lesson list next time)

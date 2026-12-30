@@ -26,12 +26,11 @@ test('length stops at 1 second (간편)', { timeout: 180_000 }, async () => {
   assert.equal(await p.evaluate(() => cur().dur), 1);
 });
 
-test('프로: move, length and memo live in the 샷 tab, not under the timeline', { timeout: 180_000 }, async () => {
+test('프로: move and length live in the bar of 무빙, not under the timeline', { timeout: 180_000 }, async () => {
   const { p, errs } = await setup(true);
   assert.equal(await p.evaluate(() => getComputedStyle($('#tlHead')).display), 'none');
-  await p.evaluate(() => openPane('shot')); await p.waitForTimeout(400);
-  await p.evaluate(() => { const b = $('#durP'); if (!b.offsetParent) { const h = b.closest('[data-tab]') && document.querySelector(`.psh[data-sec="shot:${b.closest('[data-tab]').dataset.tab}"]`); if (h) h.click(); } }); await p.waitForTimeout(300);
-  assert.ok(await p.evaluate(() => !!$('#durP').offsetParent && !!$('#moves').offsetParent), 'length and move in the 샷 tab');
+  await p.evaluate(() => moveMode(true)); await p.waitForTimeout(400);
+  assert.ok(await p.evaluate(() => !!$('#durP').offsetParent && !!$('#mvKind').offsetParent), 'length and move in the bar');
   await p.click('#durP'); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => cur().dur), 4);
   assert.deepEqual(errs, []);
 });

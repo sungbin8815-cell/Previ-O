@@ -104,7 +104,7 @@ test('휴대폰 간편 모드: 위쪽 줄과 샷 줄이 짧아지고, 숨긴 기
   await p.getByRole('button', { name: '편집', exact: true }).click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => view), 'edit');
   await p.getByRole('button', { name: '앱 메뉴' }).click(); await p.getByRole('menuitem', { name: '더 보기' }).click(); await p.getByRole('menuitem', { name: '전체 화면', exact: true }).click(); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => $('#app').classList.contains('fullscr')), true);
   await p.getByRole('button', { name: '전체 화면 끝내기' }).click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => $('#app').classList.contains('fullscr')), false);
-  await p.getByRole('button', { name: '무빙', exact: true }).click(); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => pane), 'shot', 'the moves have a tab of their own'); await p.evaluate(() => openPane(null)); await p.waitForTimeout(300);
+  await p.getByRole('button', { name: '무빙', exact: true }).click(); await p.waitForTimeout(300); assert.deepEqual(await p.evaluate(() => [pane, moveOn, kf]), [null, true, 'end'], 'no panel: the bar, at the end'); await p.evaluate(() => moveMode(false)); await p.waitForTimeout(300);
   await p.getByRole('button', { name: '샷 메뉴' }).click(); await p.mouse.click(200, 300); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => $('#shotMenu').hidden), true, 'a tap elsewhere closes it');
   assert.deepEqual(errs, []);
@@ -139,7 +139,7 @@ test('휴대폰 간편 모드: 큰 버튼, 렌즈 먼저, 메뉴 하나(☰)와 
   await p.evaluate(() => openPane('cam')); await p.waitForFunction(() => document.querySelector('.pane[data-pane=cam] .ax-ring')); await p.waitForTimeout(400);
   const dial = await p.evaluate(() => { const r = $('.pane[data-pane=cam] .ax-ring').getBoundingClientRect(); return { h: r.height, clear: r.top > 0 && r.bottom <= $('#rail').getBoundingClientRect().top, first: r.top < [...document.querySelectorAll('.pane[data-pane=cam] .shotpick')].find(e => e.offsetParent).getBoundingClientRect().top, one: !document.querySelector('#fPresets') || !$('#fPresets').offsetParent }; });
   assert.ok(dial.h >= 44 && dial.clear && dial.first && dial.one, 'one lens dial, first in the sheet, clear of the tabs: ' + JSON.stringify(dial));
-  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.pane[data-pane=cam] .aim [data-press]')].filter(x => x.previousElementSibling.querySelector('button').getBoundingClientRect().width).map(x => x.textContent.trim())), ['A 보기', 'B 보기', '수평', '끌어서'], 'only what turns or moves the camera');
+  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('.pane[data-pane=cam] .aim [data-press]')].filter(x => (x.previousElementSibling?.querySelector('button') || x).getBoundingClientRect().width).map(x => x.textContent.trim())), ['A 보기', 'B 보기', '수평', '끌어서'], 'only what turns or moves the camera');
   await p.evaluate(() => $('#drawerClose').click()); await p.evaluate(() => $('#modeSeg [data-mode=mon]').click()); await p.waitForTimeout(700);
   assert.deepEqual(await p.evaluate(() => [$('#monInfo'), $('#hudB')].map(e => !!e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden')), [false, false], 'no technical line over the picture');
   assert.match(await p.evaluate(() => $('#hudTop').innerText.replace(/\s+/g, ' ')), /^풀 샷 35mm 표준 아이 레벨 높이 ?1\.55m 3초$/); assert.deepEqual(await p.evaluate(() => $('#movePad').innerText.split(/\s+/).filter(Boolean)), ['이동', '높이'], 'a round pad and a height lever, named');
