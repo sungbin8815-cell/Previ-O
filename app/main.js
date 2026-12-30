@@ -901,6 +901,8 @@ function shotPickHtml(pro) { const sizes = SIZE_ORDER; // every size in both mod
     ${pro ? row('앵글', '', SHOT_ANGLES.filter(([k]) => !rare.includes(k)).map(ang).join('') + '<button type="button" class="spmore" data-smore aria-expanded="false" title="다른 앵글" aria-label="다른 앵글: 버즈아이 · 웜즈아이 · 더치">⋯</button>') + row('', '', SHOT_ANGLES.filter(([k]) => rare.includes(k)).map(ang).join('') + dutch, 'sprare')
       : row('앵글', '[data-sangle]', SHOT_ANGLES.map(ang).join('') + dutch)}
     <div class="sppair" role="group" aria-label="두 사람"><span class="spname" aria-hidden="true">두 사람</span><div class="btns3"><button type="button" class="btn sm" data-pair="two" aria-pressed="false">투샷</button><button type="button" class="btn sm" data-pair="0" aria-pressed="false">A 너머 B</button><button type="button" class="btn sm" data-pair="1" aria-pressed="false">B 너머 A</button></div></div>
+    <div class="sppair aim" role="group" aria-label="바라보기"><span class="spname" aria-hidden="true">바라보기</span><div class="btns3"><button type="button" class="btn sm" data-aim="#aimA">A 보기</button><button type="button" class="btn sm" data-aim="#aimB">B 보기</button><button type="button" class="btn sm" data-aim="#levelBtn">수평</button></div></div>
+    ${pro ? '' : '<div class="sppair aim" role="group" aria-label="카메라 옮기기"><span class="spname" aria-hidden="true">카메라 옮기기</span><div class="btns3"><button type="button" class="btn sm" data-aim="#moveModeBtn" aria-pressed="true">끌어서</button></div></div>'}
     ${photo}</div>`; }
 function syncShotPick() { const s = cur(); if (!s) return; let sz = null, an = null; try { sz = autoSize(s, optics(s)); an = autoAngle(s); } catch (e) {}
   syncQuick(s, sz, an);
@@ -3402,10 +3404,13 @@ function setVp(l) { if (DESK.at !== 'all') setDesk('all'); vpLay = l; try { loca
   document.querySelectorAll('#vpLay button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vp === vpLay)); }
 const wide = matchMedia('(min-width: 1024px) and (min-height: 640px)'); // tablets and computers: docked inspector, timeline
 // the app is exactly as tall as what is visible: follows the on-screen keyboard and browser bars, and never lets the page itself scroll
-function fitApp() { const vv = window.visualViewport, h = Math.round(vv ? vv.height : innerHeight); document.documentElement.style.setProperty('--app-h', h + 'px');
+// an iPhone app from the home screen covers the whole glass, but iOS can go on giving the height it had with the keyboard or the status bar: with nobody typing it is the screen's
+const typing = () => { const e = document.activeElement; return !!e && e.matches('input:not([type=range],[type=checkbox],[type=file]),textarea,[contenteditable]'); };
+function appHeight(vv, inner, scr, home, w, typed) { const h = Math.round(vv || inner); if (typed) return h; const full = home && Math.min(scr.width, scr.height) < 500 && Math.abs(Math.min(scr.width, scr.height) - Math.min(w, inner)) < 2 ? (w < inner ? Math.max(scr.width, scr.height) : Math.min(scr.width, scr.height)) : 0; return Math.max(h, Math.round(inner), full); }
+function fitApp() { const vv = window.visualViewport, h = appHeight(vv && vv.height, innerHeight, screen, navigator.standalone === true, innerWidth, typing()); document.documentElement.style.setProperty('--app-h', h + 'px');
   // a phone keyboard is up (it takes more than 120 px of the window) while a search box has the focus: the picker folds its head
   const app = $('#app'); if (app) app.classList.toggle('kb', app.classList.contains('picking') && innerHeight - h > 120 && !!document.activeElement && document.activeElement.matches('.pkq')); if (scrollX || scrollY) scrollTo(0, 0); }
-fitApp(); addEventListener('resize', fitApp); addEventListener('orientationchange', () => setTimeout(fitApp, 250));
+fitApp(); addEventListener('resize', fitApp); addEventListener('orientationchange', () => setTimeout(fitApp, 250)); addEventListener('pageshow', () => setTimeout(fitApp, 60)); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(fitApp, 60); }); document.addEventListener('focusin', () => setTimeout(fitApp, 60)); document.addEventListener('focusout', () => setTimeout(fitApp, 320));
 if (window.visualViewport) { visualViewport.addEventListener('resize', fitApp); visualViewport.addEventListener('scroll', () => { if (scrollY) scrollTo(0, 0); }); }
 // iOS pinch on the page and double-tap zoom would shift the whole app; the 3D view handles its own pinch
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
@@ -3811,7 +3816,7 @@ function syncSheetCover() { const app = $('#app'), d = $('#drawer'), st = $('#st
   app.style.setProperty('--sheetcov', Math.round(cov) + 'px'); coverTo(cov || (phone.matches ? $('#craneBar').offsetHeight || $('#placeBar').offsetHeight : 0)); } // the small sheets of the crane and of a piece in hand count as well
 let covRaf = 0, covEnd = 0;
 function coverTo(c) { if (Math.abs(c - covEnd) < 1) return; covEnd = c; cancelAnimationFrame(covRaf); const a = viewCov, t0 = performance.now(), ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 240;
-  const step = t => { const k = ms ? Math.min(1, (t - t0) / ms) : 1; viewCov = a + (c - a) * (1 - Math.pow(1 - k, 3)); if (worldV) drawWorld(); if (k < 1) covRaf = requestAnimationFrame(step); }; covRaf = requestAnimationFrame(step); }
+  const step = t => { const k = ms ? Math.min(1, (t - t0) / ms) : 1; viewCov = a + (c - a) * (1 - Math.pow(1 - k, 3)); $('#viewBtns').style.bottom = Math.round(viewCov) + 'px'; if (worldV) drawWorld(); if (k < 1) covRaf = requestAnimationFrame(step); }; covRaf = requestAnimationFrame(step); }
 if (window.ResizeObserver) { const ro = new ResizeObserver(syncSheetCover); ['#drawer', '#stage', '#craneBar', '#placeBar'].forEach(q => $(q) && ro.observe($(q))); }
 new MutationObserver(syncSheetCover).observe($('#drawer'), { attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
 new MutationObserver(syncSheetCover).observe($('#app'), { attributes: true, attributeFilter: ['class'] });
@@ -3877,7 +3882,7 @@ $('#poseBody').addEventListener('click', e => { const b = e.target.closest('butt
 $('#poseBody').addEventListener('input', e => { const el = e.target.closest('input[data-jk]'); if (!el) return; const { o } = poseWho();
   poseSet(o, posePart, +el.dataset.jk, Math.round(+el.value)); el.nextElementSibling.textContent = `${Math.round(+el.value)}°`; changed(false); });
 $('#poseBody').addEventListener('change', e => { if (e.target.closest('input[data-jk]')) changed(true); });
-function syncBars() { manySync(); autoInspect(); syncCrane(); syncPalette(); syncInspTarget(); syncCtools();
+function syncBars() { manySync(); autoInspect(); syncCrane(); syncPalette(); syncInspTarget(); requestAnimationFrame(syncViewBtns);
   const pb = $('#placeBar'), ob = $('#objBar'), cb = $('#camBar'), mk = mvSubj(); pb.hidden = !placing || build.tool === 'open' || planTop(); planSync(); if (build.on) selObj = null; cb.hidden = !!placing || build.on || craneOn || mode === 'mon' || !!mk || (small() && isPro() && !camSel);
   // 간편 on a phone: a chosen person shows one bar; the poses and the joystick open from it (자세 / 움직이기), one at a time
   const lite = document.documentElement.classList.contains('lite') || (small() && isPro()), sid = selObj && selObj.id; if (sid !== liteSel) { liteSel = sid; litePose = liteWalk = liteExpr = false; }
@@ -6318,7 +6323,7 @@ function lessons() { const pro = isPro(), three = multi(), pad = !matchMedia('(h
   return [
     { id: 'p1', t: '카메라 움직이기', steps: [S.mon, S.near, S.lift, S.look,
       { t: '3D에서 끌기', p: '3D에서 카메라를 끌어 옮겨요. 높이는 그대로예요.', at: 'cam', go: () => { tut3d(); if (camMove !== 'free') setCamMove('free'); camSel = true; renderWorld(); }, test: q => camFar(q) > 0.2 },
-      { t: '인물 겨누기', p: `「A 보기」를 눌러요. 카메라가 인물 쪽으로 돌아요.${pad ? '' : ' (U)'}`, el: () => tutSeen('#palette [data-tool="aimA"]') || tutSeen('#aimA') || (pane === 'cam' ? '.ctools [data-proxy="#aimA"]' : railOf('cam')), go: tut3d, test: () => tutHits.has('aimA') },
+      { t: '인물 겨누기', p: `「A 보기」를 눌러요. 카메라가 인물 쪽으로 돌아요.${pad ? '' : ' (U)'}`, el: () => tutSeen('#palette [data-tool="aimA"]') || tutSeen('#aimA') || tutLead('cam', isPro() ? 'dist' : 'shoot', '.sppair.aim [data-aim="#aimA"]')(), go: tut3d, test: () => tutHits.has('aimA') },
       ...(vcamOK() ? [{ t: '가상캠', p: () => vcam.on ? '폰을 들고 좌우로 돌려 봐요.' : '「가상캠」을 켜요. 폰이 카메라가 돼요.', el: '#gVcam', go: tutMon, vcam: true, test: q => vcam.on && Math.abs(cur().cam.pan - q.cam.pan) > 3 }] : [])] },
     { id: 'p2', t: '렌즈와 노출', steps: [
       { t: '광각 렌즈', p: '초점거리를 24mm 근처로 내려요.', el: lens, go: tutMon, test: () => lensEq() <= 28 },
@@ -7494,8 +7499,12 @@ $('#quickBar').addEventListener('click', e => { const b = e.target.closest('butt
 $('#drawer').addEventListener('click', e => { if (e.target.closest('[data-smore]')) { spMore = !spMore; syncShotPick(); } });
 $('#drawer').addEventListener('click', e => { if (e.target.closest('[data-sphoto]')) $('#photoIn').click(); else if (e.target.closest('[data-sref]')) refShow($('#refOverlay').hidden); });
 // the camera sheet's tool row presses the camera tools themselves (phone)
-$('#drawer').addEventListener('click', e => { const b = e.target.closest('.ctools [data-proxy]'); if (!b) return; const t = $(b.dataset.proxy); if (t) t.click(); syncCtools(); });
-function syncCtools() { document.querySelectorAll('.ctools [data-proxy]').forEach(b => { const t = $(b.dataset.proxy); b.disabled = !!(t && t.disabled); b.hidden = !t || t.hidden || (b.disabled && b.dataset.proxy === '#aimB' && document.documentElement.classList.contains('lite')); const pr = t && t.getAttribute('aria-pressed'); if (pr) b.setAttribute('aria-pressed', pr); else b.removeAttribute('aria-pressed'); }); }
+// 바라보기 in the camera sheet of a phone, and what belongs to the view itself in its corner. They press the same buttons as the bar of a chosen camera
+$('#drawer').addEventListener('click', e => { const b = e.target.closest('[data-aim]'); if (!b) return; $(b.dataset.aim).click(); syncViewBtns(); });
+$('#vFit').onclick = () => $('#fitBtn').click(); $('#vTape').onclick = () => { if (tape.on) $('#tapeBtn').click(); syncViewBtns(); };
+$('#bTape').onclick = () => { openPane(null); if (mode !== 'top') setMode('top'); if (!tape.on) $('#tapeBtn').click(); syncViewBtns(); };
+function syncViewBtns() { document.querySelectorAll('[data-aim]').forEach(b => { const t = $(b.dataset.aim), pr = t.getAttribute('aria-pressed'); b.disabled = t.disabled; if (pr) b.setAttribute('aria-pressed', pr); });
+  $('#viewBtns').hidden = !small() || mode === 'mon' || !['#placeBar', '#objBar', '#camBar', '#craneBar'].every(q => $(q).hidden); $('#vTape').hidden = !tape.on; }
 /* ---------- 현장 카메라 (phones, pro): the phone's camera seen through the chosen camera + lens frame, with the real sun ----------
    The frame is the chosen camera's image area at the project's aspect; the phone picture is scaled so both share one angle scale
    (pixels per unit of tan), so what lies inside the frame is what that camera and lens would see from here. Wider than the phone:
