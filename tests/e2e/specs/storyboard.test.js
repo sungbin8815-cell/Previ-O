@@ -95,11 +95,11 @@ test('+ 샷 adds a row', { timeout: 180_000 }, async () => {
   assert.equal(await p.evaluate(() => view), 'board');
 });
 
-test('board edits show in the shot panel', { timeout: 180_000 }, async () => {
+test('board edits show in the timeline', { timeout: 180_000 }, async () => {
   const { p } = await board(2);
   await p.click('#board .brow[data-i="0"] textarea[data-bf="note"]'); await p.keyboard.type('역광으로');
   await p.click('#board .brow[data-i="0"] .bno'); await p.waitForTimeout(500);
-  assert.deepEqual(await p.evaluate(() => [$('#fNote').value, $('#tlNote').value]), ['역광으로', '역광으로']);
+  assert.deepEqual(await p.evaluate(() => $('#tlNote').value), '역광으로');
 });
 
 test('upright phones get no turn hint, on the storyboard or the editor', { timeout: 180_000 }, async () => {

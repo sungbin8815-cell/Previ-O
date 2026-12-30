@@ -317,7 +317,8 @@ const COLOR_NAMES = [['#1f2a44', 'navy', '네이비'], ['#2b4c7e', 'dark blue', 
   ['#e3d5b8', 'beige', '베이지'], ['#f2ead3', 'cream', '크림색'], ['#f5f5f2', 'white', '흰색'], ['#c8c8c8', 'light grey', '연회색'], ['#808080', 'grey', '회색'],
   ['#3a3a3c', 'charcoal', '차콜'], ['#141414', 'black', '검정'], ['#3b2a20', 'dark brown', '짙은 갈색'], ['#6e3b6e', 'plum', '자두색'], ['#b9a7d9', 'lavender', '라벤더'], ['#6c3fa0', 'purple', '보라색']];
 const srgb8 = v => { v = Math.max(0, Math.min(1, v)); return 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055); };
-const axisOf = () => { const ax = state.axis || {}; return { a: ax.a || 'A', b: ax.b || 'B', master: ax.master, show: ax.show !== false }; };
+// the two people of the 180° line: the saved pair, or where one of them is not in the reference shot the two who are
+const axisOf = () => { const ax = state.axis || {}, S = state.shots || [], m = S.find(x => x.id === ax.master) || S[0], on = k => k === 'A' || !!(m[k] && m[k].on); let a = ax.a || 'A', b = ax.b || 'B'; if (m && m.A && !(on(a) && on(b))) { const P = pairOf(m); if (P) [a, b] = P; } return { a, b, master: ax.master, show: ax.show !== false }; };
 /* ---------- setups: shots whose cameras look within 45° of each other (vs the group's first shot) share a setup and its lighting ---------- */
 const SETUP_DEG = 45;
 const AX = { x: '#E5484D', y: '#2FA36B', z: '#3E7BFA', pan: '#E8A317', tilt: '#13A8B8', roll: '#A65FE0' };
@@ -1284,21 +1285,21 @@ const descOn = () => { try { return localStorage.getItem('previo.lensdesc') === 
 const descSet = v => { try { localStorage.setItem('previo.lensdesc', v ? '1' : '0'); } catch (e) {} };
 const setSel = (sel, v) => { sel.value = v; sel.dispatchEvent(new Event('change')); };
 /* ---------- tool drawer: beside the stage on wide screens, a bottom sheet over it on phones ---------- */
-const PANES = { cam: '카메라', rig: '카메라 장비', light: '조명', set: '세트', person: '인물', shot: '샷' };
+const PANES = { cam: '카메라', rig: '카메라 장비', light: '조명', set: '세트', person: '인물', shot: '무빙' };
 // panes are split into tabs so each fits the screen without scrolling; each pane remembers its tab
 // 렌즈 · 초점 · 노출 · 카메라 share one tab, 촬영: callers still ask for them by name, and the value they open is camCv
 const CAM_PART = { lens: 'lens', focus: 'focus', expo: 'iris', fmt: 'fmt' };
 const camPartOf = v => CAM_PART[v] ? v : 'expo', secOf = (p, t) => p === 'cam' && CAM_PART[t] ? 'shoot' : t;
 let camCv = 'lens', camCvLast = 'lens';
 const paneTabSel = { cam: 'lens' }; // the camera opens on the lens (its first tab, 샷 크기, is 프로 only)
-const INSP_SHOT = ['cam:shoot', 'cam:dist', 'cam:rig', 'person:pose', 'shot:move', 'shot:axis', 'shot:memo', 'shot:order', 'shot:tech'];
+const INSP_SHOT = ['cam:shoot', 'cam:dist', 'cam:rig', 'person:pose', 'shot:move'];
 const INSP_SCENE = ['light:sky', 'set:room', 'person:cast', 'light:placed', 'set:props'];
 // several sections can be open together; each view remembers which (a list, an old single key still reads)
 const openList = x => Array.isArray(x) ? x : x ? [x] : [];
 const inspOpenSet = (v, key, on = true) => { const l = openList(inspOpenK[v]).filter(k => k !== key); if (on && key) l.push(key); inspOpenK[v] = l; try { localStorage.setItem('previo.inspopen3', JSON.stringify(inspOpenK)); } catch (e) {} };
 // computers: the panel shows the sections of the tool picked on the right index (which stays on screen to switch at once);
 // each section lives in one place, the same on a phone and a computer (no windows of their own)
-const INSP_PANE = { cam: ['cam:dist', 'cam:shoot', 'cam:rig'], light: ['light:placed', 'light:add', 'light:sky'], set: ['set:room', 'set:build', 'set:add', 'set:props'], person: ['person:cast', 'person:pose'], shot: ['shot:move', 'shot:axis', 'shot:memo', 'shot:order', 'shot:tech'] };
+const INSP_PANE = { cam: ['cam:dist', 'cam:shoot', 'cam:rig'], light: ['light:placed', 'light:add', 'light:sky'], set: ['set:room', 'set:build', 'set:add', 'set:props'], person: ['person:cast', 'person:pose'], shot: ['shot:move'] };
 const inspBase = () => pane || 'cam', inspList = () => inspFocus ? [inspFocus] : (INSP_PANE[pane] || []);
 const inspTabBtn = (p, t) => document.querySelector(`.pane[data-pane="${p}"] .ptabs button[data-tab="${t}"]`);
 const inspOk = (p, t) => { const rb = $(`#rail button[data-pane="${p}"]`); if (rb && rb.hasAttribute('data-pro') && !isPro()) return false; if (t === '*') return true; const b = inspTabBtn(p, t); return !!b && !(b.hasAttribute('data-pro') && !isPro()); };
@@ -1325,7 +1326,7 @@ const CMD_SYN = [[/가상선/, '180도 180° 180 이매지너리 라인 액션�
   [/인물/, '배우 사람 캐릭터 등장인물 연기자 강아지 키 나이'], [/동작/, '자세 포즈 표정 앉기 서기 관절'], [/메모/, '대사 지문 노트 액션'], [/재생/, '애니매틱 플레이 영상 동영상 미리보기'], [/줄자/, '측정 거리 재기 길이'], [/함께 고르기/, '여러 개 여러개 다중 선택 그룹 묶기 묶음 한꺼번에 같이'], [/^복제/, '복사 붙여넣기 반복 배열 줄지어 같은 간격'],
   [/영상 MP4/, '동영상 비디오 애니매틱 mp4 내보내기 렌더 무비'], [/배치도/, '카메라 위치 평면도 오버헤드 동선 셋업 지도'], [/세트 도면/, '평면도 치수 미술 목공 합판'], [/홈으로/, '처음 화면 프로젝트 목록 문의 새 프로젝트'], [/최신 버전/, '업데이트 새로고침']];
 const CMD_GROUPS = [['tool', '도구'], ['view', '보기'], ['shot', '샷'], ['export', '내보내기'], ['settings', '설정'], ['prop', '소품 놓기'], ['fx', '조명 놓기']];
-const PANE_NAME = { cam: '카메라', rig: '장비', light: '조명', set: '세트', person: '인물', shot: '샷' };
+const PANE_NAME = { cam: '카메라', rig: '장비', light: '조명', set: '세트', person: '인물', shot: '무빙' };
 const cmdOk = () => $('#startScreen').hidden && $('#keyHelp').hidden && !fp && !seq && !placing;
 const vcamOK = () => coarse.matches && !!window.DeviceOrientationEvent;
 const syncUiMode = () => { $('#uiModeBtn').textContent = isPro() ? '간편 모드로 바꾸기' : '프로 모드로 바꾸기'; };

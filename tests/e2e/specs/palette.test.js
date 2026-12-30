@@ -26,8 +26,8 @@ test('a palette tool runs the same action', { timeout: 180_000 }, async () => {
   await p.click('#palette [data-group="rotate"] .phead'); await p.waitForTimeout(200);
   await p.click('#palette [data-group="rotate"] [data-tool="level"]'); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => cur().cam.roll), 0);
-  await p.click('#palette [data-group="measure"] [data-tool="axis"]'); await p.waitForTimeout(300);
-  assert.deepEqual(await p.evaluate(() => [pane, !!$('#axShow').closest('.ptab').getBoundingClientRect().height]), ['shot', true], 'the 180° line opens in 샷');
+  const line = await p.evaluate(() => axisOf().show); await p.click('#palette [data-group="measure"] [data-tool="axis"]'); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => axisOf().show), !line, 'the 180° line is one press');
   assert.deepEqual(errs, []);
 });
 

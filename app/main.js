@@ -3347,7 +3347,7 @@ function vpLayout() { const app = $('#app'), st = $('#stage'), fr = [...document
     sp[0].setAttribute('aria-valuenow', Math.round((deskTwo() ? deskX() : VP.split.x) * 100)); sp[1].setAttribute('aria-valuenow', Math.round(VP.split.y * 100)); }
   VP.panes.forEach((q, i) => { const f = fr[i], r = R[i]; f.hidden = !r; f.classList.toggle('act', i === VP.hot); f.dataset.view = q.view;
     f.querySelectorAll('[data-vview]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vview === q.view));
-    const o = f.querySelector('.vpopt'); if (o.dataset.view !== q.view) { o.dataset.view = q.view; o.innerHTML = q.view === 'cam' ? '<button data-vshow aria-haspopup="menu" aria-expanded="false" aria-pressed="false" title="화면에 겹쳐 볼 선 고르기"><span data-pro>표시</span><span data-simple>구도선</span></button><button data-vrig title="카메라 장비 바꾸기 (장비 패널)"></button>' : (q.view === 'top' ? planShown('fov') + planShown('beam') : '') + '<button data-vgrid aria-pressed="true" title="바닥 그리드 보이기">그리드</button>'; syncRigTag(); syncShowBtns(); }
+    const o = f.querySelector('.vpopt'); if (o.dataset.view !== q.view) { o.dataset.view = q.view; o.innerHTML = q.view === 'cam' ? '<button data-vshow aria-haspopup="menu" aria-expanded="false" aria-pressed="false" title="화면에 겹쳐 볼 선 고르기"><span data-pro>표시</span><span data-simple>구도선</span></button><button data-vrig title="카메라 장비 바꾸기 (장비 패널)"></button>' : (q.view === 'top' ? planShown('fov') + planShown('beam') : '') + planShown('axis') + '<button data-vgrid aria-pressed="true" title="바닥 그리드 보이기">그리드</button>'; syncRigTag(); syncShowBtns(); }
     const g = o.querySelector('[data-vgrid]'); if (g) g.setAttribute('aria-pressed', q.grid);
     const el = q.view === 'cam' ? vf : i === VP.act ? ww : pw[k++]; q.el = el;
     if (r) vpPlace(f, r);
@@ -5096,12 +5096,10 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
   syncCast(); syncProduction();
   document.querySelectorAll('[data-move]').forEach(b => b.setAttribute('aria-pressed', b.dataset.move === s.move)); $('#moveDoes').textContent = MOVE_DOES[s.move] || '';
   document.querySelectorAll('[data-aspect]').forEach(b => b.setAttribute('aria-pressed', b.dataset.aspect === state.aspect));
-  for (const [id, k] of [['#fAction', 'action'], ['#fDialogue', 'dialogue'], ['#fNote', 'note']]) if (act !== $(id)) $(id).value = s[k];
   $('#durOut').textContent = s.dur + '초'; $('#durOut').classList.toggle('chg', s.dur !== 3); $('#durRs').hidden = s.dur === 3;
   for (const [id, end, w] of [['#durM', s.dur <= 1, '최소'], ['#durP', s.dur >= 120, '최대']]) { const b = $(id); b.setAttribute('aria-disabled', end); b.setAttribute('aria-label', `샷 길이 1초 ${id === '#durM' ? '줄이기' : '늘리기'}${end ? ', ' + w : ''}`); }
   { const c = canon(() => cur()); document.querySelectorAll('#easeSeg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.ease === (c.ease || 'ease')); b.disabled = !c.end; });
     const mv = kfShown(c); $('#easeRow').hidden = $('#kfSum').hidden = !mv; $('#kfSum').textContent = mv ? canon(() => kfSummary(cur())) : ''; } // speed and the start→end summary only for a shot that moves
-  syncAxis(s); syncOrder(); syncTech();
   if (act !== $('#title')) $('#title').value = state.title;
   syncSensorSel();
   syncExposure(); syncCamVals(); syncSet();
@@ -5168,7 +5166,6 @@ $('#castList').addEventListener('click', e => { const b = e.target.closest('butt
   if (d.hrs) { delete c.height; changed(true, true); toast(`키를 기본값 ${castHeight(k)}cm로 되돌렸어요`, { action: undo, label: '실행 취소', name: '키 되돌리기 취소' }); return; }
   if (d.outfit) c.outfit = +d.outfit; if (d.pose) takePose(k, s[k], d.pose);
   changed(true, true); });
-[['#fAction', 'action'], ['#fDialogue', 'dialogue'], ['#fNote', 'note']].forEach(([id, k]) => $(id).addEventListener('input', e => { cur()[k] = e.target.value; save(); updateBoardIfOpen(); }));
 $('#title').addEventListener('input', e => { state.title = e.target.value; save(); });
 $('#durM').onclick = () => { const s = cur(); if (s.dur <= 1) return; s.dur = Math.max(1, s.dur - 1); changed(true); };
 $('#durP').onclick = () => { const s = cur(); if (s.dur >= 120) return; s.dur = Math.min(120, s.dur + 1); changed(true); };
@@ -5189,22 +5186,6 @@ var holdHist = 0;
   let held = null; document.addEventListener('click', e => { const t = e.target.closest('button'); if (held && e.isTrusted && t && (t === held.b || (held.sel && t.matches(held.sel)))) { e.stopImmediatePropagation(); e.preventDefault(); held = null; } }, true); }
 
 
-/* ---------- 180° line panel ---------- */
-function syncAxis(s = cur()) {
-  const ax = axisOf(), keys = castKeys().filter(k => k === 'A' || state.shots.some(x => x[k] && x[k].on)), pairs = [];
-  keys.forEach((a, i) => keys.slice(i + 1).forEach(b => pairs.push([a, b])));
-  $('#axPair').innerHTML = pairs.slice(0, 6).map(([a, b]) => `<button data-a="${a}" data-b="${b}" aria-pressed="${ax.a === a && ax.b === b}">${a}–${b}</button>`).join('') || '<span class="mini">인물이 둘 이상 필요해요</span>';
-  const solo = !pairs.length; $('#axEmpty').hidden = !solo; $('#axPair').closest('.ptab').classList.toggle('solo', solo); $('#axPair').closest('.ptab').classList.toggle('axoff', !ax.show && !isPro());
-  $('#axMaster').innerHTML = state.shots.slice(0, 12).map((x, i) => `<button data-id="${x.id}" aria-pressed="${(ax.master || state.shots[0].id) === x.id}">S${String(i + 1).padStart(2, '0')}</button>`).join('');
-  const c = axisCheck(s), msg = { ok: '기준 샷과 같은 쪽이에요', cross: '가상선을 넘었어요 · 좌우가 뒤바뀌어 보여요', intent: '일부러 넘긴 샷이에요', online: '카메라가 가상선 위에 있어요', none: '이 샷은 판단하지 않아요' }[c.state];
-  $('#axStat').textContent = c.master && c.state === 'ok' ? '이 샷이 기준이에요 · 다른 샷도 이쪽에서 찍어요' : msg; $('#axStat').className = 'axstat ' + c.state;
-  $('#axCross').checked = !!s.cross; $('#axCross').disabled = c.state !== 'cross' && c.state !== 'intent'; $('#axShow').checked = ax.show;
-}
-$('#axAdd').addEventListener('click', () => { const s = cur(); if (castKeys().includes('B') && !(s.B && s.B.on)) toggleSub('B'); else addCast(); });
-$('#axPair').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.axis = { ...axisOf(), a: b.dataset.a, b: b.dataset.b }; changed(true, true); buildStrip(); } });
-$('#axMaster').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.axis = { ...axisOf(), master: b.dataset.id }; changed(true, true); buildStrip(); } });
-$('#axCross').addEventListener('change', e => { cur().cross = e.target.checked; changed(true, true); });
-$('#axShow').addEventListener('change', e => { state.axis = { ...axisOf(), show: e.target.checked }; changed(true, true); buildStrip(); });
 $('#easeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; canon(() => { cur().ease = b.dataset.ease; }); changed(true); });
 // one line about what changes from start to end: camera travel, lens, height, focus target, who walks how far
 function kfSummary(s) { const e = s.end; if (!e) return ''; const d = Math.hypot(e.cam.x - s.cam.x, e.cam.z - s.cam.z), parts = [], rack = rackOf(s);
@@ -5313,20 +5294,31 @@ function boardRow(s, i) { const sp = specList(s), n = `S${String(i + 1).padStart
 // the kind of prompt the board shows: every row says it, so choosing the other one is seen (nothing is rebuilt)
 function boardPrompts() { document.querySelectorAll('#bKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (aiKind === 'vid' ? 'vid' : 'img')));
   document.querySelectorAll('#board .brow').forEach(r => { const i = boardIdx(r); if (i < 0) return; r.querySelector('.bptext').textContent = boardPrompt(i); r.querySelector('.bprompt > summary > span').textContent = boardKind(); r.querySelector('.bcopy').setAttribute('aria-label', `S${String(i + 1).padStart(2, '0')} ${boardKind()} 복사`); }); }
-function buildBoard() {
+/* 스토리보드 has what is about the shots together: the cards, the shooting order beside the camera plan, and every shot's numbers. The panel beside the views keeps only how the camera moves */
+let boardAt = 'shots';
+const boardNow = () => { const b = $(`#bTabs [data-bt="${boardAt}"]`); return b && !(b.hasAttribute('data-pro') && !isPro()) ? boardAt : 'shots'; };
+function boardTab(t) { boardAt = t; if (view !== 'board') return setView('board'); buildBoard(); $('#boardView').scrollTop = 0; }
+$('#bTabs').onclick = e => { const b = e.target.closest('[data-bt]'); if (b) boardTab(b.dataset.bt); };
+function boardMap() { const cv = $('#bMap'), W = cv.clientWidth; if (!W) return; const b = mapBounds(mapLights()), H = Math.round(clamp((W - 24) * (b.z1 - b.z0) / (b.x1 - b.x0) + 40, 260, Math.max(320, Math.min(720, innerHeight - 180)))), k = Math.min(3, devicePixelRatio || 1);
+  cv.width = W * k; cv.height = H * k; cv.style.height = H + 'px'; const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0); canon(() => drawSetupMap(c, W, H)); }
+function syncTech() { $('#techList').innerHTML = canon(() => state.shots.map((s, i) => `<article class="btrow"><h3><b>S${String(i + 1).padStart(2, '0')}</b>${autoSize(s, optics(s)) || '-'} · ${moveName(s)}</h3><canvas data-i="${i}"></canvas><table class="techtbl">${techTable(s)}</table></article>`).join('')); boardWatch($('#techList')); }
+function boardWatch(box) { if (boardIO) boardIO.disconnect(); const asp = aspectV(), cvs = [...box.querySelectorAll('canvas')]; cvs.forEach(cv => { cv.style.aspectRatio = String(asp); cv.style.height = 'auto'; });
+  if (window.IntersectionObserver) { boardIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { boardIO.unobserve(e.target); boardDraw(e.target); } }), { root: $('#boardView'), rootMargin: '400px 0px' }); cvs.forEach(cv => boardIO.observe(cv)); }
+  else cvs.forEach(cv => boardDraw(cv)); }
+function buildBoard() { const at = boardNow(), plan = at === 'order';
+  document.querySelectorAll('#bTabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.bt === at));
+  $('#board').hidden = $('#bKind').hidden = at !== 'shots'; $('#bSplit').hidden = !plan; $('#bOrder').hidden = at !== 'order'; $('#bTech').hidden = at !== 'tech';
   const a = document.activeElement, keep = a && a.closest && a.closest('#board textarea[data-bf]') ? { id: a.closest('.brow').dataset.id, f: a.dataset.bf, s: a.selectionStart, e: a.selectionEnd } : null;
   const ids = new Set(state.shots.map(x => x.id)); [...boardPics.keys()].forEach(k => { if (!ids.has(k)) boardPics.delete(k); });
-  const asp = aspectV(); boardW = $('#board').clientWidth; $('#boardTitle').textContent = state.title || '제목 없는 씬'; $('#boardMeta').textContent = isPro() ? $('#sceneMeta').dataset.full : `${state.shots.length}컷 · 총 ${mmss(state.shots.reduce((a, s) => a + s.dur, 0))}`;
+  const asp = aspectV(); boardW = $('#boardView').clientWidth; $('#boardTitle').textContent = state.title || '제목 없는 씬'; $('#boardMeta').textContent = isPro() ? $('#sceneMeta').dataset.full : `${state.shots.length}컷 · 총 ${mmss(state.shots.reduce((a, s) => a + s.dur, 0))}`;
+  if (at === 'order') syncOrder(); if (plan) boardMap(); if (at === 'tech') syncTech(); if (at !== 'shots') return;
   document.querySelectorAll('#bKind button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === (aiKind === 'vid' ? 'vid' : 'img')));
   $('#board').style.setProperty('--pc', asp < 0.8 ? 5 : asp < 1.5 ? 4 : 3); // frames in a row on paper: two rows fit an A4 page
   $('#board').innerHTML = state.shots.map((s, i) => boardRow(s, i)).join('') + '<button class="btn bnew" id="bAdd" type="button">' + (liteOn() ? '＋ 다음 컷' : '＋ 샷 추가') + '</button>';
   $('#board').querySelectorAll('textarea[data-bf]').forEach(boardFit);
   // pictures are drawn as their rows come into view (a long board opens at once) and reused while the shot and set are unchanged
-  if (boardIO) boardIO.disconnect();
-  const cvs = [...$('#board').querySelectorAll('canvas')]; cvs.forEach(cv => { cv.style.aspectRatio = String(asp); cv.style.height = 'auto'; });
   if (keep) { const t = $(`#board .brow[data-id="${CSS.escape(keep.id)}"] textarea[data-bf="${keep.f}"]`); if (t) { t.focus(); try { t.setSelectionRange(keep.s, keep.e); } catch (er) {} } }
-  if (window.IntersectionObserver) { boardIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { boardIO.unobserve(e.target); boardDraw(e.target); } }), { root: $('#boardView'), rootMargin: '400px 0px' }); cvs.forEach(cv => boardIO.observe(cv)); }
-  else cvs.forEach(cv => boardDraw(cv));
+  boardWatch($('#board'));
 }
  let boardIO = null;
 function boardDraw(cv) { if (!cv.isConnected || cv.dataset.drawn) return; const s = state.shots[+cv.dataset.i]; if (!s) return;
@@ -5336,7 +5328,7 @@ function boardDraw(cv) { if (!cv.isConnected || cv.dataset.drawn) return; const 
   if (hit && hit.key === key) { ctx.drawImage(hit.cv, 0, 0); return; }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); renderShot(ctx, W, H, s, { blur: state.blur, lit: state.lit !== false, slot: 'board' }); if (s.end) boardEndInset(ctx, W, H, s);
   const keep = document.createElement('canvas'); keep.width = cv.width; keep.height = cv.height; keep.getContext('2d').drawImage(cv, 0, 0); boardPics.set(s.id, { key, cv: keep }); }
-addEventListener('beforeprint', () => { if (/print-/.test(document.body.className)) return; if (view !== 'board') { $('#boardView').hidden = false; buildBoard(); } boardDrawAll(); }); // the browser's own print menu gives the storyboard from any screen
+addEventListener('beforeprint', () => { if (/print-/.test(document.body.className)) return; if (view !== 'board' || boardNow() !== 'shots') { boardAt = 'shots'; $('#boardView').hidden = false; buildBoard(); } boardDrawAll(); }); // the browser's own print menu gives the storyboard from any screen
 addEventListener('afterprint', () => { $('#boardView').hidden = view !== 'board'; });
 // a frame for paper: about 1,100 dots wide whatever the screen, as a picture (browsers print a canvas unevenly)
 function paperPic(s, W = 420, k = 2.6) { const H = Math.round(W / aspectV()), cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k); const c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, 0, 0);
@@ -5387,7 +5379,7 @@ document.addEventListener('pointerdown', e => { if (!$('#appMenu').hidden && !e.
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#appMenu').hidden) { e.stopPropagation(); appMenu(false); $('#appMenuBtn').focus(); } }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#xMenu').hidden) { e.stopPropagation(); xMenu(false); $('#exportBtn').focus(); } }, true); // Esc closes the export menu before the panel
 $('#csvBtn').onclick = () => saveCsv();
-$('#printBtn').onclick = async () => { if (view !== 'board') setView('board'); openPane(null); await draftReady(); const pics = [...document.querySelectorAll('#board .bpic')];
+$('#printBtn').onclick = async () => { if (view !== 'board' || boardNow() !== 'shots') boardTab('shots'); openPane(null); await draftReady(); const pics = [...document.querySelectorAll('#board .bpic')];
   for (const b of pics) { const im = b.querySelector('img') || b.appendChild(new Image()); im.alt = ''; im.src = paperPic(state.shots[boardIdx(b.closest('.brow'))]); await im.decode().catch(() => {}); } // one at a time, so a long board does not freeze the screen
   setTimeout(() => window.print(), 100); };
 
@@ -5660,7 +5652,7 @@ function orderKeep() { document.querySelectorAll('#orderList .orow').forEach((el
 // the same without dragging: ↑ and ↓ on the handle
 $('#orderList').addEventListener('keydown', e => { const r = e.target.closest('.ogrip') && e.target.closest('.orow'), up = e.key === 'ArrowUp'; if (!r || !up && e.key !== 'ArrowDown') return; e.preventDefault(); e.stopPropagation();
   const to = up ? r.previousElementSibling : r.nextElementSibling; if (!to) return; const id = r.dataset.id; if (up) to.before(r); else to.after(r); orderKeep(); const g = $(`#orderList .orow[data-id="${CSS.escape(id)}"] .ogrip`); if (g) g.focus(); });
-$('#orderList').addEventListener('click', e => { const r = e.target.closest('.orow'); if (r && !e.target.closest('.ogrip')) select(state.shots.findIndex(s => s.id === r.dataset.id)); });
+$('#orderList').addEventListener('click', e => { const r = e.target.closest('.orow'); if (r && !e.target.closest('.ogrip')) { select(state.shots.findIndex(s => s.id === r.dataset.id)); syncOrder(); } });
 $('#orderAuto').onclick = () => { suggestOrder(); changed(true, true); toast('방향이 같은 샷끼리 묶어 촬영 순서를 정했어요'); };
 $('#orderMap').onclick = () => exportSetupMap(); $('#mapBtn').onclick = () => { xMenu(false); exportSetupMap(); };
 
@@ -5685,7 +5677,7 @@ function drawSetupMap(ctx, W, H) {
   for (let i = Math.ceil(cx - W / 2 / k); X(i) < W; i++) line([X(i), 0], [X(i), H - 26]); for (let i = Math.ceil(cz - H / k); Y(i) > 0; i++) if (Y(i) < H - 26) line([0, Y(i)], [W, Y(i)]);
   planSet(ctx, { X, Y, k, dark: DARK, pic: planPic(k * 3) });
   const s0 = sh.find(s => s.id === ax.master) || sh[0];
-  if (s0 && s0[ax.a] && s0[ax.b] && (ax.b === 'A' || s0[ax.b].on)) { const A = s0[ax.a], B = s0[ax.b], L = Math.hypot(B.x - A.x, B.z - A.z) || 1, u = { x: (B.x - A.x) / L, z: (B.z - A.z) / L };
+  if (ax.show && s0 && s0[ax.a] && s0[ax.b] && (ax.b === 'A' || s0[ax.b].on)) { const A = s0[ax.a], B = s0[ax.b], L = Math.hypot(B.x - A.x, B.z - A.z) || 1, u = { x: (B.x - A.x) / L, z: (B.z - A.z) / L };
     ctx.strokeStyle = '#C98A00'; ctx.lineWidth = 1.2; ctx.setLineDash([7, 4]); line([X(A.x - u.x * 4), Y(A.z - u.z * 4)], [X(B.x + u.x * 4), Y(B.z + u.z * 4)]); ctx.setLineDash([]); label(`180° ${ax.a}–${ax.b}`, X(B.x + u.x * 3), Y(B.z + u.z * 3), 4, `600 11px ${N}`, '#8A5F00'); }
   const col = s => SETUP_COL[of[s.id] % SETUP_COL.length];
   sh.forEach(s => { const o = optics(s), sb = s[afKey(s)], L = clamp(Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z) * 1.1, 1, 7), p = s.cam.pan * DEG, h = o.hf / 2; // what each camera sees
@@ -5714,7 +5706,6 @@ async function exportSetupMap() { kfReset(); if (play) stopPlay(); await draftRe
     ${n.size ? `<p class="mlights"><b>조명 · 그립</b>${[...n].map(([t, c]) => `${esc(t)}${c > 1 ? ` ×${c}` : ''}`).join(' · ')}</p>` : ''}`;
   printDoc('print-map'); }
 
-function syncTech() { const t = $('#techTbl'); if (t) t.innerHTML = canon(() => techTable(cur())); }
 async function exportTech() { kfReset(); if (play) stopPlay(); await draftReady();
   $('#techPrint').innerHTML = docHead('테크비즈 시트', '<br>거리와 높이는 미터, 높이는 바닥에서 렌즈 중심까지') + state.shots.map((s, i) => `<section><h2><b>S${String(i + 1).padStart(2, '0')}</b>${autoSize(s, optics(s)) || '-'} · ${moveName(s)}${s.action ? ` · ${esc(s.action)}` : ''}</h2><img alt="" src="${paperPic(s, 420, 2)}"><table>${techTable(s)}</table></section>`).join('');
   printDoc('print-tech'); }
@@ -5964,7 +5955,7 @@ function inspRender() { const on = inspOn(); $('#app').classList.toggle('inspx',
   const want = openList(inspOpenK[v]); if (!inspFocus && want.length && !want.some(k => ok.includes(k))) inspOpenK[v] = ok.slice(0, 1);
   const open = inspFocus ? [inspFocus] : openList(inspOpenK[v]); ok.forEach(k => inspFold(k, open.includes(k), false));
   $('#drawerTitle').textContent = inspTitle(); syncInspTarget(); }
-function inspTitle() { if (PLAN.on && !selObj) return planTitle(); const v = inspFocus ? 'focus' : inspBase(), sn = `S${String(state.sel + 1).padStart(2, '0')}`; if (deskTwo() && DESK.at === 'move' && v === 'shot') return `무빙 · ${sn}`; return v !== 'focus' ? (['cam', 'rig', 'shot'].includes(v) ? `${PANES[v]} · ${sn}` : PANES[v]) : inspFocusSel ? inspTargetName() : (document.querySelector(`.psh[data-sec="${inspFocus}"]`) || {}).textContent || ''; }
+function inspTitle() { if (PLAN.on && !selObj) return planTitle(); const v = inspFocus ? 'focus' : inspBase(), sn = `S${String(state.sel + 1).padStart(2, '0')}`; return v !== 'focus' ? (['cam', 'rig', 'shot'].includes(v) ? `${PANES[v]} · ${sn}` : PANES[v]) : inspFocusSel ? inspTargetName() : (document.querySelector(`.psh[data-sec="${inspFocus}"]`) || {}).textContent || ''; }
 // a section asked for by name (palette, commander, tutorial): opened and scrolled to inside its view, or shown alone when it is in no view
 function inspShow(p, t) { if (inspQuiet || !inspOn()) return; const key = `${p}:${secOf(p, t)}`;
   if (!pane) return; const base = INSP_PANE[pane] || [];
@@ -6079,7 +6070,7 @@ function palTools() {
     { id: 'edit', group: 'object', name: '편집', icon: svgOf('#oEdit'), run: press('#oEdit'), on: () => objSel() && !$('#oEdit').hidden, why: '물체를 먼저 고르세요' },
     { id: 'build', group: 'measure', name: '짓기 (벽 · 문 · 바닥 · 블록)', short: '짓기', icon: svgOf('#buildBtn'), run: press('#buildBtn'), active: () => build.on },
     { id: 'tape', group: 'measure', name: '줄자 (탑 화면)', short: '줄자', icon: svgOf('#tapeBtn'), run: press('#tapeBtn'), on: () => mode === 'top', why: '탑 화면에서 쓸 수 있어요', active: () => !!(tape && tape.on) },
-    { id: 'axis', group: 'measure', name: '가상선', icon: ic('<path d="M2.5 16h3.4M10.1 16h3.8M18.1 16h3.4M3.5 11.5a8.7 8.7 0 0 1 17 0"/><circle cx="8" cy="16" r="2.1"/><circle cx="16" cy="16" r="2.1"/>'), run: () => { openPane('shot'); paneTab('shot', 'axis'); }, active: () => pane === 'shot' && (inspOn() ? inspSecShown('shot', 'axis') : paneTabSel.shot === 'axis') },
+    { id: 'axis', group: 'measure', name: '가상선', icon: ic('<path d="M2.5 16h3.4M10.1 16h3.8M18.1 16h3.4M3.5 11.5a8.7 8.7 0 0 1 17 0"/><circle cx="8" cy="16" r="2.1"/><circle cx="16" cy="16" r="2.1"/>'), run: () => planShow('axis'), active: () => axisOf().show },
     { id: 'path', group: 'measure', name: '인물 동선', short: '동선', icon: ic('<path d="M4 18c3-6 5 2 8-4s5-4 8-8"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="6" r="1.5"/>'), run: press('#kfAdd') },
   ];
 }
@@ -6142,7 +6133,8 @@ function cmdItems(wide) { const out = [], add = it => { try { if (!it.on || it.o
   add({ id: 'view:top', group: 'view', name: '탑 보기', key: '3', words: '시점 위 평면 배치도', on: () => edit && mode !== 'top', run: toEdit(() => deskSee('top')) });
   add({ id: 'view:max', group: 'view', name: VP.max === null ? '지금 칸 크게' : '칸 크게 보기 끝내기', words: '최대화 칸 크게', on: () => multi(), run: () => vpMax(VP.max === null ? VP.hot : VP.max) });
   add({ id: 'view:edit', group: 'view', name: '편집 화면', words: '3D 편집', on: () => view !== 'edit', run: click('#editBtn') });
-  add({ id: 'view:board', group: 'view', name: '스토리보드', words: '보드 콘티', on: () => view !== 'board', run: click('#boardBtn') });
+  add({ id: 'view:board', group: 'view', name: '스토리보드', words: '보드 콘티 메모 액션 대사', on: () => view !== 'board', run: click('#boardBtn') });
+  if (pro) for (const [k, n, w] of [['order', '촬영 순서', '셋업 배치도'], ['tech', '테크비즈', '수치 표']]) add({ id: 'board:' + k, group: 'view', name: `스토리보드 › ${n}`, words: w, run: () => boardTab(k) });
   add({ id: 'view:full', group: 'view', name: $('#app').classList.contains('fullscr') ? '전체 화면 끝내기' : '전체 화면', key: 'Shift+F', words: '뷰포트 크게', on: () => view === 'edit', run: click('#fsBtn') });
   // shot actions
   add({ id: 'shot:add', group: 'shot', name: '샷 추가', key: 'N', words: '새 샷 컷', on: () => cmdUsable($('#addBtn'), document.body), run: click('#addBtn') });
@@ -6221,9 +6213,7 @@ function syncTlHead() { const h = $('#tlHead'); if (!h || !state || !state.shots
 $('#tlMove').innerHTML = MOVES.map(m => `<option value="${m.k}">${m.ko}</option>`).join('');
 $('#tlMove').addEventListener('change', e => { const b = document.querySelector(`#moves [data-move="${e.target.value}"]`); if (b) b.click(); });
 $('#tlDurM').onclick = () => $('#durM').click(); $('#tlDurP').onclick = () => $('#durP').click();
-$('#tlNote').addEventListener('input', e => { const f = $('#fNote'); f.value = e.target.value; f.dispatchEvent(new Event('input', { bubbles: true })); });
-$('#fNote').addEventListener('input', e => { const t = $('#tlNote'); if (t && document.activeElement !== t) t.value = e.target.value; });
-$('#tlNote').addEventListener('change', () => $('#fNote').dispatchEvent(new Event('change', { bubbles: true })));
+$('#tlNote').addEventListener('input', e => { cur().note = e.target.value; save(); });
 // timeline height: drag the top edge (96–360 px), kept on the device
 { const app = $('#app'), clampH = h => Math.max(96, Math.min(360, Math.round(innerHeight * .45), Math.round(h)));
   try { const v = +localStorage.getItem('previo.tlh'); if (v) app.style.setProperty('--tlh', clampH(v) + 'px'); } catch (e) {}
@@ -6265,7 +6255,7 @@ document.querySelectorAll('.vpsplit').forEach(sp => { const ax = sp.dataset.axis
 deskInit(); addEventListener('resize', applyVp); applyVp();
 // the stage also changes size without a window resize (timeline height, inspector, palette width): lay the panes out again
 if (window.ResizeObserver) { let vpRo = 0; new ResizeObserver(() => { if (!multi() || vpRo) return; vpRo = requestAnimationFrame(() => { vpRo = 0; vpLayout(); wsz = null; vsz = null; renderAll(); }); }).observe($('#stage')); }
-let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { vsz = null; wsz = null; renderAll(); if (view === 'board' && $('#board').clientWidth !== boardW) buildBoard(); }, 60); }).observe($('#stage'));
+let rz; new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(() => { vsz = null; wsz = null; renderAll(); if (view === 'board' && $('#boardView').clientWidth !== boardW) buildBoard(); }, 60); }).observe($('#stage'));
 
 /* ---------- tutorial: short chapters, each a row of small missions ----------
    One line says what to do, a ring stands on the thing to use, and the next mission comes by itself once this one is done. 간편 has four
@@ -6437,7 +6427,7 @@ $('#seqBtn').onclick = () => playSeq(); $('#animStop').onclick = () => stopSeq()
 // switching mode: the class shows / hides what each mode has, open tabs fall back to ones the mode shows
 function setUiMode(m, quiet) { uiMode = m; try { localStorage.setItem('framecontis.uimode', m); } catch (e) {} document.documentElement.classList.toggle('simple', m === 'simple');
   if (m === 'simple') { if (showFC) $('#gFC').click(); if (pane === 'cam' && paneTabSel.cam === 'rig') paneTab('cam'); }
-  inspQuiet = true; document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane)); inspQuiet = false; if (inspX && pane) inspRender(); if (palReady) buildPalette(); syncUiMode(); vsz = null; renderAll(); if (typeof mcSync === 'function') mcSync(); syncLite();
+  inspQuiet = true; document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane)); inspQuiet = false; if (inspX && pane) inspRender(); if (palReady) buildPalette(); syncUiMode(); vsz = null; renderAll(); if (typeof mcSync === 'function') mcSync(); syncLite(); updateBoardIfOpen();
   if (!quiet) toast(m === 'simple' ? '간편 모드: 앵글 · 위치 · 세트에 집중해요' : '프로 모드: 렌즈 키트 · 노출 · 조명 장비까지 모두 보여요'); }
 $('#uiModeBtn').onclick = () => { xMenu(false); setUiMode(isPro() ? 'simple' : 'pro'); };
 syncUiMode();

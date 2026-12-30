@@ -34,11 +34,6 @@ test('휴대폰: ☰ 맨 위의 기능 검색으로 비슷한 말을 찾아 바�
   const first = q => p.evaluate(q => cmdSearch(q).map(x => x.name), q);
   assert.match((await first('180도')).join(), /가상선/); assert.match((await first('LUT')).join(), /현장 카메라/); assert.match((await first('사진')).join(), /사진으로 구도/); assert.match((await first('엑셀')).join(), /CSV/);
   await p.locator('#cmdInput').fill('180도'); assert.ok(await p.evaluate(() => document.querySelector('.cmdrow').getBoundingClientRect().height >= 44));
-  await p.locator('.cmdrow', { hasText: '가상선' }).first().click(); await p.waitForTimeout(400);
-  assert.equal(await p.evaluate(() => $('#cmdk').hidden && $('#axPair').closest('.ptab').getClientRects().length > 0), true); assert.deepEqual(errs, []); });
+  const line = await p.evaluate(() => axisOf().show); await p.locator('.cmdrow', { hasText: '가상선' }).first().click(); await p.waitForTimeout(400);
+  assert.deepEqual(await p.evaluate(() => [$('#cmdk').hidden, axisOf().show]), [true, !line]); assert.deepEqual(errs, []); });
 
-test('가상선 빈 화면: 단추 한 번으로 두 번째 인물이 들어온다', T, async () => {
-  const { b, p, errs } = await open({}); after(() => b.close()); await blank(p, true);
-  await p.evaluate(() => { state.shots.forEach(s => castKeys().forEach(k => { if (k !== 'A' && s[k]) s[k].on = false; })); changed(true, true); openPane('shot'); paneTab('shot', 'axis'); syncAxis(); });
-  assert.deepEqual(await p.evaluate(() => [$('#axEmpty').hidden, $('#axPair').getClientRects().length, $('#axShow').getClientRects().length > 0]), [false, 0, true]); await p.getByRole('button', { name: '＋ 인물 추가' }).click(); await p.waitForTimeout(400);
-  assert.deepEqual(await p.evaluate(() => [$('#axEmpty').hidden, $('#axPair button').textContent]), [true, 'A–B']); assert.deepEqual(errs, []); });
