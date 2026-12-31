@@ -157,7 +157,7 @@ test('a full backup brings back every project and photo, and only safe pictures'
   await p.evaluate(async () => { for (const r of projects()) await store.del(r.id); await galTx('readwrite', s => s.clear()); }); assert.equal(await p.evaluate(() => projects().length), 0);
   await p.setInputFiles('#fileIn', { name: 'b.previo', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(o)) }); await p.waitForTimeout(1500);
   assert.equal(await p.evaluate(() => projects().length), 2, 'the two good projects come back, the bad id does not');
-  assert.equal(await p.evaluate(() => gal.list.length), 1);
+  assert.equal(await p.evaluate(async () => (await galTx('readonly', s => s.getAllKeys())).length), 1);
   assert.equal(await p.evaluate(() => projects().some(r => r.thumb && !r.thumb.startsWith('data:image/'))), false);
   await p.evaluate(() => showStart()); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => window.__bad), undefined);
   await p.setInputFiles('#fileIn', { name: 'b.previo', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(o)) }); await p.waitForTimeout(1500);

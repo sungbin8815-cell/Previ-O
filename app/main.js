@@ -4383,10 +4383,10 @@ function drawMonitor() {
   const fName = (F_PRESETS.find(([f]) => Math.abs(f - o.eq) < 1.5) || [0, ''])[1];
   putHTML($('#hudTop'), isPro() ? mf('FPS', fpsNow().toFixed(3)) + mf('SHUTTER', fmt(s.shutter ?? 180, 1)) + mf('IRIS', stopTxt(s.N)) + mf(isoInfo().ei ? 'EI' : 'ISO', s.iso ?? 800)
     + mf('ND', ((s.nd || 0) * 0.3).toFixed(1)) + mf('WB', `${s.wb || 5600} K`)
-      + (o.tooClose ? `<span class="mf warn"><b>초점 불가 · 최소 ${fmtM(o.mod)}</b></span>` : axisOf().show && axisCheck(s).state === 'cross' ? '<span class="mf warn"><b>가상선을 넘었어요</b></span>' : '') + `<span class="mcam">S${n}</span>`
+      + (o.tooClose ? `<span class="mf warn"><b>초점 불가 · 최소 ${fmtM(o.mod)}</b></span>` : axisOf().show && axisCheck(s).state === 'cross' ? '<span class="mf warn"><b>가상선을 넘었어요</b></span>' : wildAny(s) ? '<span class="mf"><b><i>벽 뗌</i></b></span>' : '') + `<span class="mcam">S${n}</span>`
     : o.tooClose ? `<span class="mf warn"><b>너무 가까워서 초점이 안 맞아요</b></span><span class="mf warn"><i>최소</i><b>${fmtM(o.mod)}</b></span>`
     : axisOf().show && axisCheck(s).state === 'cross' ? '<span class="mf warn"><b>가상선을 넘었어요</b></span>'
-    : [sz ? SIZES[sz].ko : '—', `${fmt(s.f, s.f < 20 ? 1 : 0)}mm${fName ? `<em> ${fName}</em>` : ''}`, an.ko, `<i>높이</i>${fmt(s.cam.y, 2)}m`, s.dur + '초'].map(v => `<span class="mf"><b>${v}</b></span>`).join(''));
+    : [sz ? SIZES[sz].ko : '—', `${fmt(s.f, s.f < 20 ? 1 : 0)}mm${fName ? `<em> ${fName}</em>` : ''}`, an.ko, `<i>높이</i>${fmt(s.cam.y, 2)}m`, s.dur + '초', ...(wildAny(s) ? ['<i>벽 뗌</i>'] : [])].map(v => `<span class="mf"><b>${v}</b></span>`).join(''));
   if (axisOf().show) drawEyelines(ctx, vsz.W, vsz.H, s, o);
   drawSurround(s, o); placeVfTools(); placeLegend(); placeHud();
 }
