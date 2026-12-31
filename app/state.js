@@ -72,6 +72,7 @@ let saveT = 0;
 function save() {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
+    if (holdOn) return save(); // a save draws the project's picture, which would stall the steps of a held key
     saveT = 0;
     canon(saveProject);
   }, 250);

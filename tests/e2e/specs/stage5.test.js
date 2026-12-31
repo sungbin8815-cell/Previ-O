@@ -30,6 +30,10 @@ test('call sheet: minutes step, repeat while held, are typed, go back with ↺ a
   await p.locator('.toast button').click(); assert.equal(await p.evaluate(() => state.call.per), 120);
   const q = await p.evaluate(() => { const r = $('#cPerM').getBoundingClientRect(); return [r.left + 20, r.top + 20]; });
   await p.mouse.move(...q); await p.mouse.down(); await p.waitForTimeout(900); await p.mouse.up(); const v = await p.evaluate(() => state.call.per); assert.ok(v <= 117 && v >= 105, 'held: ' + v);
+  // a save draws the project's picture and would stall the steps: it waits until the key is let go, and then it is made
+  await p.waitForFunction(() => !saveT); await p.evaluate(() => { window.saves = []; const f = saveProject; saveProject = function () { saves.push(holdOn); return f.apply(this, arguments); }; save(); });
+  await p.mouse.down(); await p.waitForTimeout(900); assert.deepEqual(await p.evaluate(() => [saves, holdOn]), [[], true]);
+  await p.mouse.up(); await p.waitForFunction(() => saves.length); assert.deepEqual(await p.evaluate(() => [saves[0], holdOn, saveT]), [false, false, 0]);
   assert.deepEqual(errs, []); await b.close(); });
 
 test('focus practice: the lens list is C5 and the wheel is a slider with the shared keys', T, async () => {

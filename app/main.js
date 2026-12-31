@@ -2453,6 +2453,7 @@ $('#durRs').onclick = () => {
     if (!rep) return;
     clearTimeout(rep.t);
     rep = null;
+    holdOn = false;
     if (holdHist === 2) {
       holdHist = 0;
       histCommit();
@@ -2474,6 +2475,7 @@ $('#durRs').onclick = () => {
       if (!b || e.button > 0 || b.classList.contains('c2rs')) return;
       stop();
       const r = (rep = { b, sel: selOf(b), x: e.clientX, y: e.clientY, t0: performance.now(), n: 0 });
+      holdOn = true;
       const tick = () => {
         if (rep !== r) return;
         if (!r.b.isConnected) r.b = r.sel && document.querySelector(r.sel);

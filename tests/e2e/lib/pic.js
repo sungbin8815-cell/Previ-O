@@ -1,6 +1,8 @@
 // Looks into the pictures of the app: window.T in the page renders a shot small and reads its pixels.
 exports.pic = p => p.evaluate(() => { window.T = {
   wait: ms => new Promise(r => setTimeout(r, ms)),
+  // the sky and the ground of a scene are fetched the first time it is drawn, and the former ones stay until then: wait for them, however slow the machine
+  async scenery() { for (const end = performance.now() + 60000; ;) { T.shot(); if (envA && ![...Object.values(envA.sky), ...Object.values(envA.ground)].some(P => P.busy)) return; if (performance.now() > end) throw new Error('the scenery did not arrive'); await T.wait(50); } },
   shot(s, W = 320, H = 180) { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); renderShot(x, W, H, s || cur(), { labels: false, lit: true, slot: 'thumb' }); return x.getImageData(0, 0, W, H); },
   // always at its full size: two redraws close together are taken for a movement, which a slow machine draws coarser
   world(W = 320, H = 200) { clearTimeout(PACE.rest); Object.assign(PACE, { k: 1, gaps: [], last: -1e9, end: -1e9, rough: false }); renderWorld(); flushWorld(); const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(document.querySelector('#world'), 0, 0, W, H); return x.getImageData(0, 0, W, H); },

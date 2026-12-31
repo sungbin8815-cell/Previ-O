@@ -1,4 +1,4 @@
-const CACHE = 'frameconti-safe29'; // bumped: the app carries its own libraries and fonts
+const CACHE = 'frameconti-safe30'; // bumped: the app carries its own libraries and fonts
 // models, surfaces and their pictures, by version: they stay when only the app changes. The number goes with PROP_V and ENV_V in the app
 const MODELS = 'previo-models-5';
 const CORE = ['./', './index.html', './app/app.css', './app/home.css', './app/data.js', './app/props.js', './app/set.js', './app/build.js', './app/plan.js', './app/desk.js', './app/sky.js',

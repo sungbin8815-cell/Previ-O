@@ -318,7 +318,8 @@ function syncCast() {
 }
 // −/+ keys repeat while held: after 400 ms every 100 ms, after 1.5 s every 50 ms; a slide of more than 10 px (a scroll) or letting go stops it.
 // The click that ends a held press is swallowed, so a hold never adds one step more than it showed.
-var holdHist = 0;
+var holdHist = 0,
+  holdOn = false; // a −/+ key is down: saving waits for it (save)
 
 // one line about what changes from start to end: camera travel, lens, height, focus target, who walks how far
 function kfSummary(s) {
