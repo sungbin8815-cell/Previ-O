@@ -4120,7 +4120,7 @@ function jointDrag(s, d, p, e) { const sb = s[d.k]; if (!sb) return; const part 
   // a hand or a foot follows the pointer on the plane through where it was, facing the view
   const V = d.V, ray = add(add(V.f, V.r, (p.x - V.W / 2) / V.fp), V.u, -(p.y - V.cy) / V.fp), den = dot(ray, V.f); if (Math.abs(den) < 1e-6) return;
   const t = dot(sub3(d.w0, V.P), V.f) / den; if (!(t > 0)) return; const w = add(V.P, ray, t), th = sb.face * DEG, fw = { x: Math.sin(th), z: Math.cos(th) }, rg = { x: Math.cos(th), z: -Math.sin(th) };
-  const ex = w.x - sb.x, ez = w.z - sb.z, T = [ex * rg.x + ez * rg.z, w.yY(sb), ex * fw.x + ez * fw.z], sk = skelOf(d.k, sb);
+  const ex = w.x - sb.x, ez = w.z - sb.z, T = [ex * rg.x + ez * rg.z, w.y - footY(sb), ex * fw.x + ez * fw.z], sk = skelOf(d.k, sb);
   const v = rigReach(sk.J, sb.pose || 'stand', sb.rig || {}, part[0], part[1], T); v.forEach((x, i) => put(i, x)); }
 // a tap on a person, a light or a piece of furniture turns an open panel to it (the closed panel stays closed; a drag only moves). The set's sheet of a phone is left at the tab the piece was picked from
 function followPane(p) { if (!pane) return; if (p === 'light' && selObj) lightPage = selObj.id;
