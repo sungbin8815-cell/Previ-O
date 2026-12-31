@@ -3005,7 +3005,9 @@ function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R; keepPrograms(R.info.p
   if (!$('#startScreen').hidden && kind !== 'shotthumb') { R.setRenderTarget(null); askPrograms(true); return warmLater(); }
   const rt = glRT(kind, rw, rh);
   R.setRenderTarget(rt); askPrograms(); R.render(gl.scene, gl.cam);
-  if (gl.cw < ow || gl.ch < oh) { gl.cw = Math.max(gl.cw, ow); gl.ch = Math.max(gl.ch, oh); R.setSize(gl.cw, gl.ch, false); }
+  // the canvas is copied whole each time, so it is kept as large as the pictures of late need, not as the largest ever drawn
+  const N = gl.need || (gl.need = { w: 0, h: 0, n: 0 }); N.w = Math.max(N.w, ow); N.h = Math.max(N.h, oh); const less = ++N.n > 30 && N.w * N.h < gl.cw * gl.ch * 0.7;
+  if (gl.cw < ow || gl.ch < oh || less) { gl.cw = less ? N.w : Math.max(gl.cw, ow); gl.ch = less ? N.h : Math.max(gl.ch, oh); R.setSize(gl.cw, gl.ch, false); } if (N.n > 30) gl.need = null;
   R.setRenderTarget(null); R.setViewport(0, 0, ow, oh);
   const U = gl.post.uniforms; U.tCol.value = rt.texture; U.tDep.value = rt.depthTexture; U.size.value.set(rt.width, rt.height); u = { ...GRADE0, ...u }; for (const k in u) { if (U[k].value && U[k].value.set) U[k].value.set(...u[k]); else U[k].value = u[k]; }
   const live = !QUAL.fine && /^(world|shot(mon|pip|sur))/.test(kind); U.film.value = gl.dof && !u.fc ? 1 : 0; if (U.film.value) glFilm(kind, rt, ow, oh, live);
@@ -3022,14 +3024,14 @@ const domeL = e => e.dome ?? e.sky / Math.PI;
 // a shot through the lens (monitor, corner monitor, cards, board)
 function glShot(ctx, W, H, s, opt) {
   const o = optics(s), V = monitorView(s, W, H), L = glSync(s, false), X = L.X, ex = 0.18 * X.nd / X.Lmg, dpr = ctx.getTransform().a || 1;
-  const ow = Math.round(W * dpr), oh = Math.round(H * dpr), hw = o.iw / 2, hh = o.ih / 2;
+  const hw = o.iw / 2, hh = o.ih / 2;
   let tx = o.tanH, ty = o.tanV;
   if (Math.abs(o.k) > 1e-4) { const cov = (x, y) => { const r = Math.hypot(x, y), t = Math.tan(o.inv(r)); return [x / r * t, y / r * t]; }, c1 = cov(hw, hh); tx = Math.max(c1[0], cov(hw, 1e-6)[0]) * 1.01; ty = Math.max(c1[1], cov(1e-6, hh)[1]) * 1.01; }
   const rm = roomInfo(), off = wildWalls(s.cam, rm);
   if ($('#startScreen').hidden || opt.slot === 'thumb') footSet(L, s[afKey(s)] || s.A); probeSet(L, s); showCuts(off, wildFree(s), false); ceilingShown(!!rm && s.cam.y < rm.h); stageOut(null);
   gl.parts.heat.visible = false; gl.parts.ghost.visible = false; gl.parts.grid.visible = false; gl.work.intensity = 0; emitScale(8, ex);
   skySet(L, s.cam, L.envCol, domeL(L.env));
-  const live = opt.slot === 'mon' || opt.slot === 'pip' || opt.slot === 'sur', sc = opt.slot === 'sur' ? (PACE.rough ? 0.35 : QUAL.hi ? 1 : 0.6) : live ? paceK(QUAL.hi ? Math.min(1.6, Math.max(1, 1.5 / dpr)) : Math.min(1, 2 / dpr), dpr) : Math.min(1.6, Math.max(1, 1.5 / dpr)), near = 0.05, far = 300;
+  const live = opt.slot === 'mon' || opt.slot === 'pip' || opt.slot === 'sur', sc0 = opt.slot === 'sur' ? (PACE.rough ? 0.35 : QUAL.hi ? 1 : 0.6) : live ? paceK(QUAL.hi ? Math.min(1.6, Math.max(1, 1.5 / dpr)) : Math.min(1, 2 / dpr), dpr) : Math.min(1.6, Math.max(1, 1.5 / dpr)), q = live ? outK(sc0) : 1, sc = sc0 / q, ow = Math.round(W * dpr * q), oh = Math.round(H * dpr * q), near = 0.05, far = 300;
   glCamera(V, tx, ty, near, far);
   const kt = KIT(), sq = state.squeeze || 1, rc = o.k < 0 ? Math.min(3, Math.sqrt(-1 / (3 * o.k)) * 0.97) : 3;
   glDraw('shot' + (opt.slot || '') + (live && PACE.rough ? '~' : ''), Math.round(ow * sc * tx / o.tanH), Math.round(oh * sc * ty / o.tanV), ow, oh, {
@@ -3056,7 +3058,7 @@ function stageOut(rm, L, ex) {
   const k = Math.max(domeL(L.env), 0.03 / ex), c = L.env.sky ? L.envCol : [0.5, 0.6, 0.8]; U.win.children.forEach(m => m.material.color.setRGB(...c.map(v => v * k))); }
 // the 3D set view: same lights and exposure as the shot, plus a dim work light so unlit corners stay readable
 function glWorld(ctx, W, H, s, V) {
-  const L = glSync(s, true), X = L.X, ex = 0.18 * X.nd / X.Lmg, dpr = ctx.getTransform().a || 1, ow = Math.round(W * dpr), oh = Math.round(H * dpr), rm = roomInfo();
+  const L = glSync(s, true), X = L.X, ex = 0.18 * X.nd / X.Lmg, dpr = ctx.getTransform().a || 1, rm = roomInfo();
   if ($('#startScreen').hidden) footSet(L, { x: viewer.tx, z: viewer.tz }); probeSet(L, s); cutView(V); gl.mats.cut.color.setScalar(0.09 / ex); ceilingShown(false);
   gl.work.intensity = 0.05 * Math.PI / (0.4 * ex); emitScale(8, ex);
   skySet(L, V.P, L.env.sky ? L.envCol : [0.5, 0.6, 0.8], Math.max(domeL(L.env), 0.03 / ex)); stageOut(rm, L, ex); if (rm || (L.ins && L.ins.shut)) skyGL(L, 0.01 * Math.PI / (0.4 * ex));
@@ -3071,7 +3073,7 @@ function glWorld(ctx, W, H, s, V) {
   gl.parts.heat.visible = showHeat;
   gridInfo = glGrid(V, ex, PLAN.on || !!rm || !!(L.ins && L.ins.shut));
   ghostGL(); gl.mats.ghostBad.color.setRGB(0.9 / ex, 0.2 / ex, 0.15 / ex);
-  const near = 0.05, far = 400, tx = W / 2 / V.fp, ty = H / 2 / V.fp, sc = paceK(QUAL.hi ? Math.min(1.5, Math.max(1, 1.5 / dpr)) : Math.min(1, 2 / dpr), dpr);
+  const near = 0.05, far = 400, tx = W / 2 / V.fp, ty = H / 2 / V.fp, sc0 = paceK(QUAL.hi ? Math.min(1.5, Math.max(1, 1.5 / dpr)) : Math.min(1, 2 / dpr), dpr), q = outK(sc0), sc = sc0 / q, ow = Math.round(W * dpr * q), oh = Math.round(H * dpr * q);
   glCamera(V, tx, ty, near, far, (H / 2 - V.cy) / V.fp);
   glDraw(PACE.rough ? 'world~' : 'world', Math.round(ow * sc), Math.round(oh * sc), ow, oh, { renTan: [tx, ty], area: [2 * tx, 2 * ty], v: 1, tD: 1, k: 0, rc: 3, distort: 0, expo: ex, fc: 0, noise: 0, nearZ: near, farZ: far, blur: 0, fmm: 50, Nst: 2, smm: 1000, pxmm: 1, maxR: 0, vig: 0.28, circR: 1e4, sq: 1, circOn: 0 });
   ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H); paceEnd();
@@ -3508,13 +3510,14 @@ function sizeWorld() {
 let worldRaf = 0;
 // On a device that cannot keep up, the picture is drawn a little coarser (and the camera's gear without a shadow) while it moves, and whole again the moment it rests.
 // What counts is the time from one redraw to the next, the middle one of the last five, so a finger that stops for a moment does not count; under 42 ms nothing changes at all.
-const PACE = { k: 1, steps: [1, 0.7, 0.5], gaps: [], last: -1e9, end: -1e9, who: '', up: 0, rough: false, rest: 0, coarse: {} }; // coarse: which pictures were last drawn coarse
+// A phone draws coarser from the second picture of every movement on (its dots are too small to miss them), and coarser still over 24 ms.
+const PACE = { k: 1, steps: [1, 0.65, 0.5], gaps: [], last: -1e9, end: -1e9, who: '', up: 0, rough: false, rest: 0, coarse: {} }; // coarse: which pictures were last drawn coarse
 function paceTick(who, t = performance.now()) {
-  const d = t - PACE.last, on = d < 400 || t - PACE.end < 250, g = PACE.gaps, i = PACE.steps.indexOf(PACE.k); // on: this redraw follows another one
+  const ph = small() ? 1 : 0; if (PACE.steps.indexOf(PACE.k) < ph) PACE.k = PACE.steps[ph]; const d = t - PACE.last, on = d < 400 || t - PACE.end < 250, g = PACE.gaps, i = PACE.steps.indexOf(PACE.k); // on: this redraw follows another one
   if (who === 'mon' && PACE.who === 'world' && on) return; // both drawn in one go: one redraw
   PACE.last = t; PACE.who = who; clearTimeout(PACE.rest);
-  if (!on) { g.length = 0; if (i > 0 && t > PACE.up) { PACE.k = PACE.steps[i - 1]; PACE.up = t + 15000; } } // a new movement; now and then one step finer is tried again
-  else { g.push(d); if (g.length > 5) g.shift(); if (g.length > 2 && i < 2 && [...g].sort((a, b) => a - b)[g.length >> 1] > 42) { PACE.k = PACE.steps[i + 1]; PACE.up = t + 15000; g.length = 0; } }
+  if (!on) { g.length = 0; if (i > ph && t > PACE.up) { PACE.k = PACE.steps[i - 1]; PACE.up = t + 15000; } } // a new movement; now and then one step finer is tried again
+  else { g.push(d); if (g.length > 5) g.shift(); if (g.length > 2 && i < 2 && [...g].sort((a, b) => a - b)[g.length >> 1] > (ph ? 24 : 42)) { PACE.k = PACE.steps[i + 1]; PACE.up = t + 15000; g.length = 0; } }
   PACE.rough = PACE.k < 1 && on && $('#fp').hidden; // focus practice is judged by eye: always whole
 }
 function paceEnd() { PACE.end = performance.now(); clearTimeout(PACE.rest); if (PACE.rough) PACE.rest = setTimeout(paceRest, 160); }
@@ -3525,6 +3528,7 @@ const QUAL = { hi: true, fine: false, t: 0 };
 function qualSet(hi, keep) { QUAL.hi = hi; Object.assign(SKY, SKY_AT[hi ? 'hi' : 'lo']); skyF = null; clearTimeout(QUAL.t); if (keep) try { localStorage.setItem('previo.quality', hi ? 'hi' : 'lo'); } catch (e) {}
   if (!gl) return; const n = hi ? 2048 : 1024, M = gl.sunN.shadow; if (M.mapSize.x !== n) { M.mapSize.set(n, n); if (M.map) { M.map.dispose(); M.map = null; } } gl.keys = {}; gl.shK = ''; if (keep) renderAll(); }
 function qualRest() { clearTimeout(QUAL.t); if (!QUAL.hi || QUAL.fine || !gl) return; QUAL.t = setTimeout(() => { if (view !== 'edit' || wDrag || play || seq || PACE.rough || document.hidden || !$('#startScreen').hidden) return; QUAL.fine = true; try { drawMonitor(); } finally { QUAL.fine = false; } }, 450); }
+const outK = sc => QUAL.hi && !PACE.rough ? 1 : Math.min(1, sc); // the lens's steps draw no more dots than the scene had: the page enlarges the picture
 const paceK = (sc, dpr) => PACE.rough ? Math.max(sc * PACE.k, Math.min(sc, 1 / dpr)) : sc; // never under one point of the screen's own measure
 function renderWorld() { if (!worldV) return drawWorld(); if (!worldRaf) worldRaf = requestAnimationFrame(() => { worldRaf = 0; drawWorld(); w2Soon(); }); }
 function w2Soon() { if (!vp3() || w2T) return; w2T = setTimeout(() => { w2T = 0; drawPassive(); }, 100); }
