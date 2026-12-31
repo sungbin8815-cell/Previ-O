@@ -1427,12 +1427,15 @@ function lightCtx(s) {
   // the room's daylight factor on the whole: DF = T·Aw·θ / (A·(1 − ρ̄²))
   let DF = 0, Eday = 0; if (rm && nWin) { DF = 0.8 * wins.reduce((m, w) => m + 2 * w.half * (w.y1 - w.y0) * w.see, 0) * 65 / (Atot * (1 - rho * rho)); Eday = env0.sky * DF / 100; }
   const sunDir = env.sun ? dirFrom(env0.az, env0.el) : null, sunCol = wbf(env0.sunK || env0.K, WB);
+  const lean = skyLean({ env, sunDir });
   // under a ceiling: the sky, the sun and the lamps' bounce by the map in sky.js. Eind: the soft light on level ground where the person in focus stands
   const F = skyField(), sunBack = F && sunDir ? skySun(F, sunDir) : null, ind = F && skyLamps(F, every), sf = s[afKey(s)] || s.A, ins = F && skyIns(F, { x: sf.x, y: footY(sf) + 1.2, z: sf.z });
-  if (ins && ins.R) { const q = env.sky * skyEE(F, ins.i * 4, 0, 1, 0), e = [0, 1, 2].map(i => q * envCol[i] + (sunBack ? env.sun * sunCol[i] * skyEE(sunBack, ins.i * 4, 0, 1, 0) : 0) + (ind ? ind.reduce((m, v, k) => m + v[i] * F.w[k][ins.i], 0) : 0)); Eind = lumRgb(e); if (Eind > 0) indCol = e.map(v => v / Eind); }
+  const kIn = skyWindows({ lean }, F), envIn = envCol.map((v, i) => v * kIn[i]);
+  if (ins && ins.R) { const q = env.sky * skyEE(F, ins.i * 4, 0, 1, 0), e = [0, 1, 2].map(i => q * envIn[i] + (sunBack ? env.sun * sunCol[i] * skyEE(sunBack, ins.i * 4, 0, 1, 0) : 0) + (ind ? ind.reduce((m, v, k) => m + v[i] * F.w[k][ins.i], 0) : 0)); Eind = lumRgb(e); if (Eind > 0) indCol = e.map(v => v / Eind); }
   // what a mirror in there shows on the whole (lux per channel): the light of the room, or of the covered space the person stands in
-  const refl = ins && ins.R ? [0, 1, 2].map(i => ins.R.sky * env.sky * envCol[i] + (sunBack ? sunBack.rooms[ins.R.id] * env.sun * sunCol[i] : 0) + (ind ? ind.reduce((m, v, k) => m + v[i] * F.w[k][ins.i], 0) : 0)) : null;
-  return { F, ind, ins, refl, sunBack, pane: sunBack ? sunBack.pane : 1, lights: lights.concat(lamps.filter(x => x.flux >= LAMP_FAINT).slice(0, lampMost())), grips, boxes, rm, env, envCol, sunCol, sunDir, Eind, indCol, rho, Atot, nWin, DF, Eday, X: expo(s), fc: false };
+  const mir = F && ((ins && ins.R && ins) || skyIns(F, { x: s.cam.x, y: s.cam.y, z: s.cam.z })), inside = mir && mir.R; // or the camera, when nobody stands in one
+  const refl = inside ? [0, 1, 2].map(i => inside.sky * env.sky * envIn[i] + (sunBack ? sunBack.rooms[inside.id] * env.sun * sunCol[i] : 0) + (ind ? ind.reduce((m, v, k) => m + v[i] * F.w[k][mir.i], 0) : 0)) : null;
+  return { F, ind, ins, inside, refl, lean, envIn, sunBack, pane: sunBack ? sunBack.pane : 1, lights: lights.concat(lamps.filter(x => x.flux >= LAMP_FAINT).slice(0, lampMost())), grips, boxes, rm, env, envCol, sunCol, sunDir, Eind, indCol, rho, Atot, nWin, DF, Eday, X: expo(s), fc: false };
 }
 function blocked(boxes, a, b, ex) { for (const bx of boxes) { if (bx.id === ex) continue; const t = segBox(bx, a, b); if (t !== null && t > 0.0005 && t < 0.999) return true; } return false; }
 // irradiance (lux per colour channel, white-balanced) at P with surface normal n: inverse-square + Lambert cosine + shadows
@@ -1451,7 +1454,7 @@ function irr(L, P, n, ex, skipL) {
   const ev = L.env, q = skyAt(L, P, n);
   if (ev.sun && L.sunDir) { const c = dot(n, L.sunDir); if (c > 0 && !blocked(L.boxes, Po, add(P, L.sunDir, 80), ex)) { const E = ev.sun * c * (q && L.F.top[q.i] > P.y ? L.pane : 1); for (let i = 0; i < 3; i++) out[i] += E * L.sunCol[i]; } }
   const cab = cabAt(P, n); // in a covered set of one's own; in a car
-  if (ev.sky) { const E = ev.sky * cab * (q ? q.k : 0.6 + 0.4 * n.y); for (let i = 0; i < 3; i++) out[i] += E * L.envCol[i]; }
+  if (ev.sky) { const under = q && L.F.top[q.i] > P.y, k = under ? null : skyFree(L, n), E = ev.sky * cab * (q ? q.k : 1), f = q ? 0.6 + 0.4 * n.y : 1; for (let i = 0; i < 3; i++) out[i] += under ? E * L.envIn[i] : E * L.envCol[i] * k[i] / f; }
   if (ev.sun && L.sunDir) { const E = ev.sun * cab * (q ? q.sun : SKY.ground * L.sunDir.y * (0.5 - 0.5 * n.y)); for (let i = 0; i < 3; i++) out[i] += E * L.sunCol[i]; } // what the sunlit ground, floor and walls hand back
   if (q && L.ind) L.ind.forEach((e, k) => { const w = L.F.w[k][q.i] * cab; for (let i = 0; i < 3; i++) out[i] += e[i] * w; });
   return out;
@@ -2681,7 +2684,7 @@ function initGL() {
     const skyM = domeMat(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false })); skyM.userData.shared = true;
     const sky = new THREE.Mesh(sg, skyM); sky.frustumCulled = false; sky.renderOrder = -1; parts.env.add(sky);
     const post = new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: POST_FS, depthTest: false, depthWrite: false,
-      uniforms: Object.fromEntries(['tCol', 'tDep', 'tTile', 'tSoft', 'tOwn', 'tFore', 'renTan', 'area', 'size', 'res', 'grid', 'v', 'tD', 'k', 'rc', 'distort', 'expo', 'fc', 'nearZ', 'farZ', 'blur', 'fmm', 'Nst', 'smm', 'pxmm', 'maxR', 'vig', 'circR', 'sq', 'circOn', 'looks', 'tBloom', 'film', 'noise'].map(k => [k, { value: ['renTan', 'area', 'size', 'res', 'grid'].includes(k) ? new THREE.Vector2() : k[0] === 't' && k !== 'tD' ? null : 0 }])) });
+      uniforms: Object.fromEntries(['tCol', 'tDep', 'tTile', 'tSoft', 'tOwn', 'tFore', 'renTan', 'area', 'size', 'res', 'grid', 'v', 'tD', 'k', 'rc', 'distort', 'expo', 'fc', 'nearZ', 'farZ', 'blur', 'fmm', 'Nst', 'smm', 'pxmm', 'maxR', 'vig', 'circR', 'sq', 'circOn', 'looks', 'tBloom', 'film', 'noise', ...Object.keys(GRADE0)].map(k => [k, { value: Array.isArray(GRADE0[k]) ? new THREE.Vector3() : ['renTan', 'area', 'size', 'res', 'grid'].includes(k) ? new THREE.Vector2() : k[0] === 't' && k !== 'tD' ? null : 0 }])) });
     const dof = hdr && R.capabilities.isWebGL2 ? [0, 1, 2, 3, 4, 5].map(PASS => new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: DOF_FS, defines: { PASS }, depthTest: false, depthWrite: false, uniforms: post.uniforms })) : null; // the blur of the lens, step by step (needs pictures brighter than white)
     const film = dof && Object.fromEntries([['live', 12, 2], ['still', 40, 3]].map(([k, TAPS, WIDE]) => [k, [0, 1, 2].map(STEP => new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: FILM_FS, defines: { STEP, TAPS, WIDE }, depthTest: false, depthWrite: false, uniforms: { ...post.uniforms, tNook: { value: null }, nook: { value: new THREE.Vector2(1, 1) } } }))]));
     const postScene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post); quad.frustumCulled = false; postScene.add(quad); postScene.userData.quad = quad;
@@ -2921,6 +2924,7 @@ function glSync(s, world) {
   for (const r of gl.set.pcs.values()) if (r.lit || r.flames) { const o = findPiece(r.id); if (o) lampTint(o, r, s.wb || 5600); }
   L.lights.forEach((li, i) => { if (gl.lights[i]) { gl.lights[i].color.setRGB(...li.col); if (li.prop) gl.lights[i].intensity = li.I0; } if (gl.glows[i]) gl.glows[i].material.color.setRGB(...li.col.map(c => c * gl.glows[i].userData.k)); });
   cabSet(); const ev = L.env, map = skyGL(L, 0), inn = !map && (!!L.rm || (!!L.ins && !!L.ins.R)), sk = inn ? 0 : ev.sky; gl.hemi.color.setRGB(...L.envCol.map(c => c * sk)); const back = L.sunDir ? ev.sun * SKY.ground * L.sunDir.y : 0; gl.hemi.groundColor.setRGB(...L.envCol.map((c, i) => c * sk * 0.2 + (inn ? 0 : L.sunCol[i] * back)));
+  SKY_U.openOn.value = !map && !inn && L.lean ? 1 : 0; SKY_U.openSky.value.set(...L.envCol.map(c => c * ev.sky));
   OUT_U.outOn.value = inn ? 1 : 0; for (const [k, v] of [['outHi', 1], ['outLo', 0.2]]) (OUT_U[k].value = OUT_U[k].value || new THREE.Color()).setRGB(...L.envCol.map((c, i) => c * ev.sky * v + (k === 'outLo' ? L.sunCol[i] * back : 0)));
   gl.amb.color.setRGB(...L.indCol.map(c => inn ? c * L.Eind : 0));
   gl.mats.paper.color.setRGB(...L.envCol.map((c, i) => (c * ev.sky * 0.5 * 0.4 + (L.refl ? L.refl[i] : 0) * 0.7) / Math.PI)); // paper in a window: the sky through it, and the room's own light on it
@@ -2998,14 +3002,16 @@ function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R; keepPrograms(R.info.p
   R.setRenderTarget(rt); askPrograms(); R.render(gl.scene, gl.cam);
   if (gl.cw < ow || gl.ch < oh) { gl.cw = Math.max(gl.cw, ow); gl.ch = Math.max(gl.ch, oh); R.setSize(gl.cw, gl.ch, false); }
   R.setRenderTarget(null); R.setViewport(0, 0, ow, oh);
-  const U = gl.post.uniforms; U.tCol.value = rt.texture; U.tDep.value = rt.depthTexture; U.size.value.set(rt.width, rt.height); for (const k in u) { if (U[k].value && U[k].value.set) U[k].value.set(...u[k]); else U[k].value = u[k]; }
+  const U = gl.post.uniforms; U.tCol.value = rt.texture; U.tDep.value = rt.depthTexture; U.size.value.set(rt.width, rt.height); u = { ...GRADE0, ...u }; for (const k in u) { if (U[k].value && U[k].value.set) U[k].value.set(...u[k]); else U[k].value = u[k]; }
   const live = /^(world|shot(mon|pip))/.test(kind); U.film.value = gl.dof && !u.fc ? 1 : 0; if (U.film.value) glFilm(kind, rt, ow, oh, live);
   if (u.blur && gl.dof) { const live = /^shot(mon|pip)/.exec(kind); return glBlur(live ? live[1] : 'still', ow, oh, !live ? 48 : PACE.rough ? 8 : 12); }
   R.render(gl.postScene, gl.postCam);
 }
 // the sky over the scene: its picture, the sun in it, and what shiny things mirror of it
-function skySet(L, P, c, lum) { const on = !!(L.sunDir && L.env.sun > 0), m = gl.sky.material; envSky(L); domeSun(on ? L.sunDir : null, on ? L.sunCol.map(v => Math.max(0, v) * L.env.sun) : [0, 0, 0]);
-  gl.sky.position.set(P.x, 0, P.z); const k = m.map ? m.userData.k : 1; m.color.setRGB(...c.map(v => v * lum * k)); try { propEnvSet(L); } catch (e) { console.warn('mirror', e); } }
+function probeSet(L, s) { gl.probe = null; if (L.refl) { domeSet(L, s.cam, L.envCol, domeL(L.env)); try { gl.probe = roomProbe(L, s); } catch (e) { console.warn('probe', e); } } }
+function domeSet(L, P, c, lum) { const on = !!(L.sunDir && L.env.sun > 0), m = gl.sky.material; envSky(L); domeSun(on ? L.sunDir : null, on ? L.sunCol.map(v => Math.max(0, v) * L.env.sun) : [0, 0, 0]);
+  gl.sky.position.set(P.x, 0, P.z); const k = m.map ? m.userData.k : 1; m.color.setRGB(...c.map(v => v * lum * k)); }
+function skySet(L, P, c, lum) { domeSet(L, P, c, lum); try { propEnvSet(L); } catch (e) { console.warn('mirror', e); } }
 // how bright the sky itself looks (cd/m²)
 const domeL = e => e.dome ?? e.sky / Math.PI;
 // a shot through the lens (monitor, corner monitor, cards, board)
@@ -3015,7 +3021,7 @@ function glShot(ctx, W, H, s, opt) {
   let tx = o.tanH, ty = o.tanV;
   if (Math.abs(o.k) > 1e-4) { const cov = (x, y) => { const r = Math.hypot(x, y), t = Math.tan(o.inv(r)); return [x / r * t, y / r * t]; }, c1 = cov(hw, hh); tx = Math.max(c1[0], cov(hw, 1e-6)[0]) * 1.01; ty = Math.max(c1[1], cov(1e-6, hh)[1]) * 1.01; }
   const rm = roomInfo(), off = wildWalls(s.cam, rm);
-  showCuts(off, wildFree(s), false); ceilingShown(!!rm && s.cam.y < rm.h); stageOut(null);
+  probeSet(L, s); showCuts(off, wildFree(s), false); ceilingShown(!!rm && s.cam.y < rm.h); stageOut(null);
   gl.parts.heat.visible = false; gl.parts.ghost.visible = false; gl.parts.grid.visible = false; gl.work.intensity = 0; emitScale(8, ex);
   skySet(L, s.cam, L.envCol, domeL(L.env));
   const live = opt.slot === 'mon' || opt.slot === 'pip', sc = live ? paceK(Math.min(1.6, Math.max(1, 1.5 / dpr)), dpr) : Math.min(1.6, Math.max(1, 1.5 / dpr)), near = 0.05, far = 300;
@@ -3024,7 +3030,7 @@ function glShot(ctx, W, H, s, opt) {
   glDraw('shot' + (opt.slot || '') + (live && PACE.rough ? '~' : ''), Math.round(ow * sc * tx / o.tanH), Math.round(oh * sc * ty / o.tanV), ow, oh, {
     renTan: [tx, ty], area: [o.iw, o.ih], v: o.v, tD: Math.hypot(o.iw, o.ih) / 2 / o.v, k: o.k, rc, distort: Math.abs(o.k) > 1e-4 ? 1 : 0, expo: ex, fc: opt.fc ? 1 : 0, noise: 0.005 * Math.sqrt(clamp(s.iso || 800, 50, 8000) / 800),
     nearZ: near, farZ: far, blur: opt.blur ? 1 : 0, fmm: o.f, Nst: o.N, smm: o.smm, pxmm: oh / o.ih, maxR: oh / 5, vig: 0, circR: (kt.circle || 1e4) / 2, sq,
-    circOn: kt.circle && Math.hypot(o.iw / sq, o.ih) > kt.circle ? 1 : 0 });
+    circOn: kt.circle && Math.hypot(o.iw / sq, o.ih) > kt.circle ? 1 : 0, ...gradeU() });
   ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H); if (live) paceEnd();
   return V;
 }
@@ -3046,7 +3052,7 @@ function stageOut(rm, L, ex) {
 // the 3D set view: same lights and exposure as the shot, plus a dim work light so unlit corners stay readable
 function glWorld(ctx, W, H, s, V) {
   const L = glSync(s, true), X = L.X, ex = 0.18 * X.nd / X.Lmg, dpr = ctx.getTransform().a || 1, ow = Math.round(W * dpr), oh = Math.round(H * dpr), rm = roomInfo();
-  cutView(V); gl.mats.cut.color.setScalar(0.09 / ex); ceilingShown(false);
+  probeSet(L, s); cutView(V); gl.mats.cut.color.setScalar(0.09 / ex); ceilingShown(false);
   gl.work.intensity = 0.05 * Math.PI / (0.4 * ex); emitScale(8, ex);
   skySet(L, V.P, L.env.sky ? L.envCol : [0.5, 0.6, 0.8], Math.max(domeL(L.env), 0.03 / ex)); stageOut(rm, L, ex); if (rm || (L.ins && L.ins.shut)) skyGL(L, 0.01 * Math.PI / (0.4 * ex));
   // floor illuminance heat map
@@ -3101,7 +3107,7 @@ let gltfLib = null;
 /* ---------- scenery made in Blender (assets/blender/build_sky.py, build_ground.py, build_scenery.py, build_facade.py): sky domes,
    ground and floor textures, trees / pines / peaks / hills, building facades. Loaded once, after the app is up; until they arrive —
    or if they cannot load, or with ?env=0 — the original procedural set is drawn exactly as before. ---------- */
-const ENV_ON = !/[?&]env=0\b/.test(location.search), ENV_V = '?v=4';
+const ENV_ON = !/[?&]env=0\b/.test(location.search), ENV_V = '?v=5';
 let envA = null; // { sky: {name: {tex, scale, el}}, ground: {name: {map, nrm, m}}, scen: {name: [{geo, mat, leaf}]}, facade: [{map, rm}] }
 function envLoad() {
   if (!ENV_ON || envA || envLoad.busy || !gl) return; envLoad.busy = true;
@@ -3298,21 +3304,26 @@ function propGL(o, g, rec = {}) {
 // what shiny things mirror: out of doors the sky as it stands over the scene (its sun is left to the sunlight), inside a plain room, lighter above; the last few are kept
 const MIRROR = [];
 function mirrorOf(L) {
-  const m = gl.sky.material, key = L.refl ? 'room' : envA && m.map ? [m.map.uuid, Math.round(m.map.offset.x * 24), Math.round(DOME_U.domeEl.value.x * 15)].join() : ''; if (!key) return null;
+  const m = gl.sky.material, key = envA && m.map ? [m.map.uuid, Math.round(m.map.offset.x * 24), Math.round(DOME_U.domeEl.value.x * 15)].join() : 'none';
   const at = MIRROR.findIndex(q => q[0] === key); if (at >= 0) return MIRROR[at][1].texture;
-  const S = new THREE.Scene(), g = new THREE.Group(); g.scale.x = -1; S.add(g); let room = null;
-  if (L.refl) { const geo = new THREE.SphereGeometry(20, 32, 24), P = geo.attributes.position, c = [], lamp = norm({ x: 0.35, y: 0.85, z: 0.4 });
-    for (let i = 0; i < P.count; i++) { const d = norm({ x: P.getX(i), y: P.getY(i), z: P.getZ(i) }), v = (d.y < 0 ? 0.95 + 0.4 * d.y : 0.95 + 0.25 * d.y) + 3 * Math.exp(-Math.pow(Math.acos(clamp(dot(d, lamp), -1, 1)) / DEG / 16, 2)); c.push(v, v, v); }
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); room = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); g.add(room); }
-  else g.add(new THREE.Mesh(gl.sky.geometry, m));
+  const S = new THREE.Scene(), g = new THREE.Group(), plain = key === 'none' && new THREE.Mesh(new THREE.SphereGeometry(20, 16, 12), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); g.scale.x = -1; S.add(g); g.add(plain || new THREE.Mesh(gl.sky.geometry, m));
   const c0 = m.color.clone(), s0 = DOME_U.domeCol.value.clone(), G = new THREE.PMREMGenerator(gl.R); let T; m.color.setRGB(1, 1, 1); DOME_U.domeCol.value.setRGB(0, 0, 0);
-  try { T = G.fromScene(S, 0, 1, 600); } finally { m.color.copy(c0); DOME_U.domeCol.value.copy(s0); G.dispose(); if (room) { room.geometry.dispose(); room.material.dispose(); } }
+  try { T = G.fromScene(S, 0, 1, 600); } finally { m.color.copy(c0); DOME_U.domeCol.value.copy(s0); G.dispose(); if (plain) { plain.geometry.dispose(); plain.material.dispose(); } }
   MIRROR.unshift([key, T]); while (MIRROR.length > 3) MIRROR.pop()[1].dispose(); return T.texture; }
+// Indoors: the room itself, looked at from its middle all round, with its windows, lamps and sunlit patches as bright as they are (cd/m²). Looked at anew when the set or its light changes, not while something is dragged; people and gear are left out
+const PROBES = [];
+function roomProbe(L, s) { const F = L.F, R = L.inside; if (!L.refl || !F || !R) return null;
+  if (!R.box) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < F.lab.length; i++) if (F.lab[i] === R.id) { const x = i % F.nx, z = (i - x) / F.nx; a = Math.min(a, x); c = Math.max(c, x); b = Math.min(b, z); d = Math.max(d, z); } R.box = [F.x0 + a * F.a, F.z0 + b * F.a, F.x0 + (c + 1) * F.a, F.z0 + (d + 1) * F.a]; }
+  const f3 = v => v.map(q => +q.toPrecision(3)).join(), key = [F.v, R.id, gl.keys.stat, gl.keys.fix, thumbN, f3(L.envCol), L.env.sky, L.env.sun, L.sunDir ? f3([L.sunDir.x, L.sunDir.y, L.sunDir.z]) : '', L.lights.map(l => f3([...l.col, l.I0])).join('|'), envA && gl.sky.material.map ? gl.sky.material.map.uuid : ''].join(';');
+  const at = PROBES.findIndex(q => q.key === key); if (at >= 0) return PROBES[at]; if (PACE.rough && PROBES[0]) return PROBES[0];
+  const y0 = F.base, y1 = F.base + R.h, P = { x: R.x, y: y0 + Math.min(1.35, R.h * 0.55), z: R.z }, hide = ['cam', 'figs', 'heat', 'ghost', 'grid'].map(k => gl.parts[k]).filter(Boolean), was = hide.map(g => g.visible), w0 = gl.work.intensity, rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }), cam = new THREE.CubeCamera(0.12, 300, rt), G = new THREE.PMREMGenerator(gl.R), sh = gl.R.shadowMap.needsUpdate;
+  hide.forEach(g => { g.visible = false; }); gl.work.intensity = 0; showCuts([], {}, false); ceilingShown(true); stageOut(null); SKY_U.envK.value = 0; let T;
+  try { cam.position.set(-P.x, P.y, P.z); cam.updateMatrixWorld(); gl.R.shadowMap.needsUpdate = true; cam.update(gl.R, gl.scene); T = G.fromCubemap(rt.texture); } finally { hide.forEach((g, i) => { g.visible = was[i]; }); gl.work.intensity = w0; gl.R.shadowMap.needsUpdate = sh || true; rt.dispose(); G.dispose(); }
+  const b = R.box, e = { key, T, A: [-b[2], y0, b[1]], B: [-b[0], y1, b[3]], P: [-P.x, P.y, P.z] }; PROBES.unshift(e); while (PROBES.length > 3) PROBES.pop().T.dispose(); return e; }
 function propEnvSet(L) {
-  const pm = mirrorOf(L), avg = c => (c[0] + c[1] + c[2]) / 3, I = L.refl ? avg(L.refl) / Math.PI : avg(L.envCol) * L.env.sky / Math.PI * (gl.sky.material.userData.k || 1);
-  { const m = gl.mats.glass; if (m.envMap !== pm) { m.envMap = pm; m.needsUpdate = true; } m.envMapIntensity = pm ? 2 * I : 0; } // both faces of the pane mirror
-  propMetal.forEach(m => { if (m.envMap !== pm) { m.envMap = pm; m.needsUpdate = true; } m.envMapIntensity = pm ? I : 0;
-    if (m.userData.met0 === undefined) m.userData.met0 = m.metalness; m.metalness = pm ? m.userData.met0 : Math.min(0.5, m.userData.met0); }); }
+  const U = SKY_U, pr = gl.probe, avg = c => (c[0] + c[1] + c[2]) / 3, pm = pr ? pr.T.texture : mirrorOf(L); U.envK.value = pr ? 1 : avg(L.refl || L.envCol.map(v => v * L.env.sky)) / Math.PI * (L.refl || !gl.sky.material.map ? 1 : gl.sky.material.userData.k || 1);
+  U.roomA.value.set(...(pr ? pr.A : [1, 1, 1])); U.roomB.value.set(...(pr ? pr.B : [0, 0, 0])); if (pr) U.roomP.value.set(...pr.P); U.roomK.value = L.refl ? avg(L.envIn) * L.env.sky / Math.max(1e-6, avg(L.refl)) : 1;
+  gl.scene.environment = pm; const m = gl.mats.glass; if (m.envMap !== pm) { if (!m.envMap) m.needsUpdate = true; m.envMap = pm; } m.envMapIntensity = 2; } // both faces of the pane mirror
 /* ---------- camera gear and light housings / stands modelled in Blender (assets/blender/build_gear.py, build_fixtures.py): camera body, lens, matte box, rods, follow focus, fluid
    head, tripod spider and legs, dolly and its column, remote head, telescopic crane base, drone. The rigs change shape with every shot,
    so rigFaces / camFaces stay the authority on where each part goes: while the 3-D view builds the rig, they hand each part's frame to
@@ -5160,6 +5171,7 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
   const rows = fl.map(cp.at), mx = Math.max(...rows.map(r => r.d), 0.01);
   putHTML($('#cmpViz'), rows.map(r => `<div class="br${Math.abs(r.f - s.f) < 0.01 ? ' on' : ''}"><span>${fmt(r.f, r.f < 20 ? 1 : 0)}mm</span><i style="width:${clamp(r.d / mx * 100, 1, 100)}%"></i><span>${fmtM(r.d)}</span></div>`).join(''));
   syncCast(); syncProduction();
+  { const { L, v } = lookNow(), r = $('#lookAmt'), t = Math.round(v * 100); document.querySelectorAll('#lookSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === L.k)); if (+r.value !== t) r.value = t; $('#lookOut').textContent = t + '%'; r.disabled = L.k === 'std'; }
   document.querySelectorAll('[data-aspect]').forEach(b => b.setAttribute('aria-pressed', b.dataset.aspect === state.aspect));
   $('#durOut').textContent = s.dur + '초'; $('#durOut').classList.toggle('chg', s.dur !== 3); $('#durRs').hidden = s.dur === 3;
   for (const [id, end, w] of [['#durM', s.dur <= 1, '최소'], ['#durP', s.dur >= 120, '최대']]) { const b = $(id); b.setAttribute('aria-disabled', end); b.setAttribute('aria-label', `샷 길이 1초 ${id === '#durM' ? '줄이기' : '늘리기'}${end ? ', ' + w : ''}`); }
@@ -5169,6 +5181,9 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
 }
 
 /* ---------- moves / fields ---------- */
+$('#lookSeg').innerHTML = LOOKS.map(l => `<button data-look="${l.k}">${l.name}</button>`).join('');
+$('#lookSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.look = { k: b.dataset.look, v: lookNow().v }; changed(true, true); });
+{ const r = $('#lookAmt'), set = done => { state.look = { k: lookNow().L.k, v: r.value / 100 }; changed(done, done); }; r.addEventListener('input', () => set(false)); r.addEventListener('change', () => set(true)); }
 $('#aspectSeg').innerHTML = ASPECTS.map(a => `<button data-aspect="${a.k}">${a.k}</button>`).join('');
 $('#aspectSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.aspect = b.dataset.aspect; vsz = null; changed(true, true); });
 /* ---------- casting ---------- */
@@ -5576,7 +5591,7 @@ function promptParts(s, lang = 'en') {
   const tilt = Math.abs(s.cam.tilt) < 4 ? (ko ? '수평' : 'level') : s.cam.tilt < 0 ? (ko ? `${Math.round(-s.cam.tilt)}° 아래로` : `tilted down ${Math.round(-s.cam.tilt)}°`) : (ko ? `${Math.round(s.cam.tilt)}° 위로` : `tilted up ${Math.round(s.cam.tilt)}°`);
   const mv = { ...(MOVES.find(m => m.k === s.move) || MOVES[0]), ko: moveName(s) };
   const size = it ? (ko ? `${SIZES.INS.ko}, ${thing}${it.close ? ' 클로즈업' : ''}` : it.close ? `${EN_SIZE.INS}, close-up of ${thing}` : `${EN_SIZE.INS} of ${thing}`) : ko ? (SIZES[sz] ? SIZES[sz].ko : '샷') : EN_SIZE[sz] || 'shot';
-  return { ko, o, sz, size, thing, an, eq: Math.round(o.eq), dofK, dof: DOF_TXT[lang][dofK], asp, ana, tilt, people, place, time, t, props, lights, contrast, WB, ...movePrompt(s, mv), focusK: it && (s.focus === 'M' || (s.afT || 'auto') === 'auto') ? thingThe(it, ko) : s.focus !== 'M' || (depth > o.near && depth < o.far) ? fk : ko ? `${fmtM(o.fd)} 앞 (${fk}는 흐림)` : `a point ${fmt(o.fd, 2)} m from the lens (${fk} is soft)` };
+  return { ko, o, sz, size, thing, an, eq: Math.round(o.eq), dofK, dof: DOF_TXT[lang][dofK], asp, ana, tilt, people, place, time, t, props, lights, contrast, WB, look: lookNow().v > 0.2 && lookNow().L.k !== 'film' && lookNow().L.en ? (ko ? lookNow().L.name : lookNow().L.en) : '', ...movePrompt(s, mv), focusK: it && (s.focus === 'M' || (s.afT || 'auto') === 'auto') ? thingThe(it, ko) : s.focus !== 'M' || (depth > o.near && depth < o.far) ? fk : ko ? `${fmtM(o.fd)} 앞 (${fk}는 흐림)` : `a point ${fmt(o.fd, 2)} m from the lens (${fk} is soft)` };
 }
 // the move with the way it is carried; a camera that only stands is then simply handheld, not locked off
 function movePrompt(s, mv) { const c = CARRY[s.rig], m = EN_MOVE[s.move] || EN_MOVE.static; if (!c) return { mv, move: m }; const still = s.move === 'static', t = still ? c[0].replace(/^/, 'camera ') : `${m[0].replace('locked-off camera with a ', '')}, ${c[0]}`;
@@ -5605,7 +5620,7 @@ function promptImage(s, i, lang = aiLang) {
     `카메라: ${p.size}, ${p.an.ko}${p.an.dutch ? ', 더치 앵글' : ''}, ${p.eq}mm 렌즈${p.ana ? ' (아나모픽, 타원 보케, 가로 플레어)' : ''} ${stopTxt(s.N)}, 카메라 높이 ${fmt(s.cam.y, 2)}m, ${p.tilt}, 초점 ${p.focusK}, ${p.dof}.`,
     `인물: ${inF.map(x => x.line).join('; ') || '화면에 사람 없음'}.${outF.length ? ` 화면 밖(안 보임): ${outF.map(x => x.k).join(', ')}.` : ''}`,
     p.props.length ? `화면 속 소품: ${p.props.join(', ')}.` : '',
-    `조명: ${p.lights.join('; ') || '환경광만'}. 전체적으로 ${p.contrast}, 화이트밸런스 ${p.WB}K.`, ...noteLines(s, true),
+    `조명: ${p.lights.join('; ') || '환경광만'}. 전체적으로 ${p.contrast}, 화이트밸런스 ${p.WB}K.${p.look ? ` 색보정: ${p.look}.` : ''}`, ...noteLines(s, true),
     `글자·워터마크·콘티 표시 없음.`]
   : [`[S${n}] Cinematic still frame, framed as on a full-frame cinema camera. Aspect ratio ${p.asp}.`,
     `If a storyboard frame is attached: keep its exact composition, camera angle, framing, character positions and light directions, and draw the simple 3D figures and set as finished characters and a finished location.`,
@@ -5613,7 +5628,7 @@ function promptImage(s, i, lang = aiLang) {
     `Camera: ${p.size}, ${EN_ANGLE[p.an.k]}${p.an.dutch ? ', dutch tilt' : ''}, ${p.eq}mm lens${p.ana ? ' (anamorphic, oval bokeh, horizontal flares)' : ''} at ${stopTxt(s.N)}, camera ${fmt(s.cam.y, 2)} m high, ${p.tilt}, focus on ${p.focusK}, ${p.dof}.`,
     `People: ${inF.map(x => x.line).join('; ') || 'nobody in frame'}.${outF.length ? ` Off-screen (not visible): ${outF.map(x => x.k).join(', ')}.` : ''}`,
     p.props.length ? `In frame: ${p.props.join(', ')}.` : '',
-    `Lighting: ${p.lights.join('; ') || 'ambient only'}. Overall ${p.contrast}, white balance ${p.WB}K.`, ...noteLines(s, false),
+    `Lighting: ${p.lights.join('; ') || 'ambient only'}. Overall ${p.contrast}, white balance ${p.WB}K.${p.look ? ` ${p.look}.` : ''}`, ...noteLines(s, false),
     `No text, no watermark, no storyboard marks.`];
   const text = out.filter(Boolean).join('\n'); promptCheck(s, i, p, text); return text;
 }
@@ -5621,12 +5636,12 @@ function promptVideo(s, i, lang = aiLang) {
   const p = promptParts(s, lang), n = String(i + 1).padStart(2, '0'), who = p.people.filter(x => !x.out).map(x => x.line.replace(/^\w+( \([^)]*\))?: /, '')).join('; ');
   const out = p.ko ? [`[S${n}] 카메라 무브 프리셋: ${p.move[1]} (${p.mv.ko}) · 길이 ${s.dur || 3}초 · ${p.asp}`,
     `${p.mv.ko}. ${p.size}, ${p.an.ko}, ${p.eq}mm 렌즈, ${p.dof}.`, `${who || (p.thing ? '화면에 사람 없음' : '빈 장면')}.`,
-    pathWords(s, true), `${p.place}, ${p.time}.${p.props.length ? ' 화면 속: ' + p.props.join(', ') + '.' : ''}`, `조명: ${p.lights.slice(0, 3).join('; ') || '환경광'}; ${p.contrast}.`, ...noteLines(s, true),
+    pathWords(s, true), `${p.place}, ${p.time}.${p.props.length ? ' 화면 속: ' + p.props.join(', ') + '.' : ''}`, `조명: ${p.lights.slice(0, 3).join('; ') || '환경광'}; ${p.contrast}.${p.look ? ` 색보정: ${p.look}.` : ''}`, ...noteLines(s, true),
     `시네마틱, 자연스러운 움직임, 24fps, 얼굴과 옷이 샷마다 같게. 글자 없음.`]
   : [`[S${n}] Camera motion preset: ${p.move[1]} · duration ${s.dur || 3}s · ${p.asp}`,
     `${p.move[0][0].toUpperCase() + p.move[0].slice(1)}. ${p.size.replace(/ \(.*\)/, '').replace(/^./, c => c.toUpperCase())}${p.thing ? ',' : ''} at ${EN_ANGLE[p.an.k]}, ${p.eq}mm lens, ${p.dof}.`,
     `${who || (p.thing ? 'Nobody in frame' : 'The empty scene')}.`, pathWords(s, false), `${p.place}, ${p.time}.${p.props.length ? ' ' + p.props.join(', ') + ' in frame.' : ''}`,
-    `Lighting: ${p.lights.slice(0, 3).join('; ') || 'ambient'}; ${p.contrast}.`, ...noteLines(s, false),
+    `Lighting: ${p.lights.slice(0, 3).join('; ') || 'ambient'}; ${p.contrast}.${p.look ? ` ${p.look}.` : ''}`, ...noteLines(s, false),
     `Cinematic, natural motion, 24fps, consistent faces and clothing. No text.`];
   const text = out.filter(Boolean).join('\n'); promptCheck(s, i, p, text); return text;
 }
@@ -6611,6 +6626,7 @@ function fixShape(o, ref) { if (!plainObj(o) || !plainObj(ref)) return;
     else if (typeof r === 'string' || typeof r === 'boolean') { if (typeof v !== typeof r) o[k] = r; } } }
 function fixProject() { const st = state;
   fixShape(st, { title: '', aspect: '16:9', kit: 'free', fps: 24, squeeze: 1, sel: 0, schema: SCHEMA, breathing: true, blur: true, meta: { sceneNo: '', location: '', ie: 'INT', dn: 'DAY' }, axis: { a: 'A', b: 'B', show: true } });
+  if (st.look !== undefined && !(plainObj(st.look) && LOOKS.some(l => l.k === st.look.k))) delete st.look;
   st.aspect = okOf(st.aspect, v => ASPECTS.some(a => a.k === v), '16:9');
   st.kit = KIT_SAME[st.kit] || st.kit;
   for (const k of ['sceneNo', 'location']) if (typeof st.meta[k] !== 'string') st.meta[k] = '';

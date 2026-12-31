@@ -6,6 +6,17 @@
 
 const SKY = { dirs: 160, pass: 4, glass: 0.58, sun: 0.72, ground: 0.2, open: [0.6, 0, 0.4, 0], margin: 2.5, tex: 256, cells: 640, regions: 3 };
 // glass: what a pane lets through of the sky's light, with its frame and the dust on it · sun: the same for the sun's rays, whose frame throws a shadow of its own (0.8 × 0.9) · ground: what the ground outside hands back · open: the light under a free sky, E(n) = 0.6 + 0.4 n.y of what falls on level ground
+/* How a sky lights what does not lie level, from the same photographs that are shown (their full range, the sun's disc left out): [height of the sun, share of the level's light on an upright face, taken all round, how much more of it toward the sun (and less away from it)],
+   red, green and blue. An overcast sky, and one without a photograph of its own, is even: .5 all round. E(n) = .1 − .1 n.y (the ground's own) + m + n.y / 2 + (.5 − m) n.y² + d (n · sun) */
+const SKY_LEAN = { clear: [[1, [1.06, 0.83, 0.67], [0.60, 0.32, 0.20]], [6, [1.21, 0.99, 0.74], [0.95, 0.55, 0.21]], [18, [1.00, 0.89, 0.73], [0.84, 0.65, 0.42]], [50, [0.69, 0.65, 0.60], [0.34, 0.30, 0.25]]],
+  partly: [[8, [0.68, 0.62, 0.56], [0.37, 0.24, 0.12]], [48, [0.49, 0.49, 0.49], [0.19, 0.20, 0.20]]], dusk: [-4, [0.86, 0.65, 0.56], [0.55, 0.26, 0.16]], duskc: [-4, [0.60, 0.53, 0.46], [0.31, 0.22, 0.12]] };
+function skyLean(L) { const v = L.env, s = L.sunDir || (v.az === undefined ? null : dirFrom(v.az, 0)), up = L.sunDir && v.sun > 0, el = up ? Math.asin(clamp(L.sunDir.y, -1, 1)) / DEG : v.el, dusk = !up && s && el > -8 && v.wx !== 'overcast'; if (!s || !(v.sky > 0) || !(up || dusk)) return null;
+  const T = dusk ? [v.wx === 'partly' ? SKY_LEAN.duskc : SKY_LEAN.dusk] : v.wx === 'partly' ? SKY_LEAN.partly : SKY_LEAN.clear, j = T.findIndex(q => q[0] > el), a = T[j < 0 ? T.length - 1 : Math.max(0, j - 1)], b = T[j < 0 ? T.length - 1 : j], t = a === b ? 0 : (el - a[0]) / (b[0] - a[0]), h = Math.hypot(s.x, s.z) || 1;
+  const O = { m: [0, 1, 2].map(i => a[1][i] + (b[1][i] - a[1][i]) * t), d: [0, 1, 2].map(i => a[2][i] + (b[2][i] - a[2][i]) * t), x: s.x / h, z: s.z / h }; return O; }
+// light of the free sky on a face, per channel, in parts of what falls on level ground
+function skyFree(L, n) { const O = L.lean; if (!O) { const v = 0.6 + 0.4 * n.y; return [v, v, v]; } const k = n.x * O.x + n.z * O.z; return O.m.map((m, i) => Math.max(0.02, 0.1 - 0.1 * n.y + m + 0.5 * n.y + (0.5 - m) * n.y * n.y + O.d[i] * k)); }
+// what the windows let in of it against an even sky: by the way each of them looks
+function skyWindows(L, F) { if (!L.lean || !F) return [1, 1, 1]; let A = 0; const t = [0, 0, 0]; for (const h of F.holes) { if (!h.inn || !(h.see > 0)) continue; const a = h.q.w * h.q.h * h.see, E = skyFree(L, { x: -h.inn * h.f.x, y: 0, z: -h.inn * h.f.z }); A += a; for (let i = 0; i < 3; i++) t[i] += a * E[i]; } return A > 0 ? t.map(v => v / A / 0.6) : [1, 1, 1]; }
 let skyF = null, skyBusy = false, skyT = 0; // the last map · someone is dragging · a redraw that waits for them to let go
 const skyCover = p => p.type === 'ceil' || p.type === 'roof', skySolid = p => !!(PROPS[p.type].free || PROPS[p.type].wall || WALLED[p.type]);
 
@@ -139,8 +150,9 @@ function skyAt(L, P, n) { const F = L.F; if (!F) return null; const i = skyIdx(F
 /* ---------- the same map for the 3D picture ---------- */
 // every lit material reads it: added once to the engine's own shader, switched on by skyOn. A material with changes of its own calls skyShade first
 const CABS = 4; // cars whose inside is reckoned at once
-const SKY_U = { cabN: { value: 0 }, cabA: { value: null }, cabB: { value: null }, skyOn: { value: 0 }, skyDark: { value: 0 }, skyMap: { value: null }, skyBox: { value: null }, skyA: { value: 0.05 }, skyIn: { value: null }, skyOut: { value: null }, skyLit: { value: null }, sunIn: { value: null }, sunOut: { value: null }, sunBox: { value: null }, sunPane: { value: 1 } };
-const SKY_GLSL = `uniform float cabN, cabK; uniform vec4 cabA[ ${CABS} ], cabB[ ${CABS} ]; uniform float skyOn, skyA, skyDark; uniform sampler2D skyMap; uniform vec4 skyBox; uniform vec3 skyIn, skyOut, skyLit[ 3 ], sunIn, sunOut, sunBox; uniform float sunPane; float skyMir = 1.;
+const SKY_U = { cabN: { value: 0 }, cabA: { value: null }, cabB: { value: null }, skyOn: { value: 0 }, skyDark: { value: 0 }, skyMap: { value: null }, skyBox: { value: null }, skyA: { value: 0.05 }, skyIn: { value: null }, skyOut: { value: null }, skyLit: { value: null }, sunIn: { value: null }, sunOut: { value: null }, sunBox: { value: null }, sunPane: { value: 1 }, leanM: { value: null }, leanD: { value: null }, leanS: { value: null }, openSky: { value: null }, openOn: { value: 0 }, envK: { value: 0 }, roomA: { value: null }, roomB: { value: null }, roomP: { value: null }, roomK: { value: 1 } };
+const SKY_GLSL = `uniform float cabN, cabK; uniform vec4 cabA[ ${CABS} ], cabB[ ${CABS} ]; uniform float skyOn, skyA, skyDark; uniform sampler2D skyMap; uniform vec4 skyBox; uniform vec3 skyIn, skyOut, skyLit[ 3 ], sunIn, sunOut, sunBox; uniform float sunPane, openOn, envK, roomK; uniform vec3 leanM, leanD, openSky, roomA, roomB, roomP; uniform vec2 leanS; float skyMir = 1.;
+vec3 skyFree( vec3 n ) { return max( vec3( .02 ), .1 - .1 * n.y + leanM + .5 * n.y + ( .5 - leanM ) * n.y * n.y + leanD * dot( n.xz, leanS ) ); } // the sky as it was photographed: brighter and warmer toward the sun
 float skyFace( vec4 c, vec3 n ) { float li = max( 0., c.x + dot( c.yzw, n ) ), b = length( c.yzw ), r = c.x > 1e-6 ? min( 1., b / ( 2. * c.x ) ) : 0.; if ( r <= .5 ) return li;
   float q = dot( c.yzw, n ) / b, s = max( .05, 2. * sqrt( r * ( 1. - r ) ) ); return mix( li, 2. * b * ( q >= s ? q : q <= - s ? 0. : ( q + s ) * ( q + s ) / ( 4. * s ) ), 2. * r - 1. ); }
 float skyTwo( vec2 l, float k, vec3 n ) { return skyFace( texture2D( skyMap, vec2( l.x, ( k + l.y ) / 5. ) ), n ) + skyFace( texture2D( skyMap, vec2( l.x, ( k + 1. + l.y ) / 5. ) ), n ); }
@@ -151,10 +163,11 @@ float sunThru( vec3 vp, vec3 gn ) { if ( sunPane > .999 ) return 1.; vec3 p = ( 
   if ( sunBox.x > 0. ) return max( abs( p.x ), abs( p.z ) ) < sunBox.x && p.y < sunBox.y ? sunPane : 1.;
   if ( skyOn < .5 ) return 1.; vec2 tx = skyA * skyBox.zw; float h = skySq( ( p.xz - skyBox.xy ) * skyBox.zw + n.xz * tx * 2. ).a; return h > 0. && p.y < h ? sunPane : 1.; }`; // the square a point of the plan lies in
 const skyMain = land => `#if defined( RE_IndirectDiffuse )
+  if ( openOn > .5 && skyOn < .5 ) { vec3 sn = ( vec4( geometryNormal, 0. ) * viewMatrix ).xyz; sn.x = - sn.x; irradiance += openSky * ( skyFree( sn ) - .6 - .4 * sn.y ); }
   if ( skyOn > .5 ) { vec3 sp = ( vec4( - vViewPosition, 0. ) * viewMatrix ).xyz + cameraPosition, sn = ( vec4( geometryNormal, 0. ) * viewMatrix ).xyz; sp.x = - sp.x; sn.x = - sn.x;
-    vec2 q = ( sp.xz + sn.xz * skyA - skyBox.xy ) * skyBox.zw, tx = skyA * skyBox.zw; vec3 e0 = skyOut * ( .6 + .4 * sn.y ) + sunOut * ( .5 - .5 * sn.y ), e = e0; bool under = false;
+    vec2 q = ( sp.xz + sn.xz * skyA - skyBox.xy ) * skyBox.zw, tx = skyA * skyBox.zw; vec3 e0 = skyOut * skyFree( sn ) + sunOut * ( .5 - .5 * sn.y ), e = e0; bool under = false;
     if ( q.x > 0. && q.y > 0. && q.x < 1. && q.y < 1. ) { vec2 s = ( floor( q / tx ) + .5 ) * tx; vec4 w = skySq( q );
-      float ht = abs( w.a ); under = ht > 0. && sp.y + .08 * max( sn.y, 0. ) < ht; if ( ht <= 0. || under ) { vec2 l = w.a < 0. ? s : clamp( q, tx * .5, 1. - tx * .5 ); e = ( ht > 0. ? skyIn : skyOut ) * skyTwo( l, 0., sn ) + ( ht > 0. || skyDark < .5 ? sunIn * skyTwo( l, 2., sn ) : vec3( 0. ) ) + skyLit[ 0 ] * w.r + skyLit[ 1 ] * w.g + skyLit[ 2 ] * w.b; } }
+      float ht = abs( w.a ); under = ht > 0. && sp.y + .08 * max( sn.y, 0. ) < ht; if ( ht <= 0. || under ) { vec2 l = w.a < 0. ? s : clamp( q, tx * .5, 1. - tx * .5 ); e = ( ht > 0. ? skyIn : skyOut * skyFree( sn ) / ( .6 + .4 * sn.y ) ) * skyTwo( l, 0., sn ) + ( ht > 0. || skyDark < .5 ? sunIn * skyTwo( l, 2., sn ) : vec3( 0. ) ) + skyLit[ 0 ] * w.r + skyLit[ 1 ] * w.g + skyLit[ 2 ] * w.b; } }
     skyMir = dot( under ? e : skyOut, vec3( 1. ) ) / max( 1e-9, dot( skyIn, vec3( 1. ) ) ); // what is mirrored here is as bright as the light that gets here
     if ( skyDark > .5 && under ) { ${land ? 'vec2 r = tx * 1.6; under = skySq( q + vec2( r.x, 0. ) ).a != 0. && skySq( q - vec2( r.x, 0. ) ).a != 0. && skySq( q + vec2( 0., r.y ) ).a != 0. && skySq( q - vec2( 0., r.y ) ).a != 0.;' : 'under = skySq( q + sn.xz * tx * 2. ).a != 0.;'} if ( ! under ) e = e0; } // the outer faces and ends of the walls
     irradiance = e; if ( skyDark > .5 && ! under ) { ${land ? 'discard;' : 'reflectedLight.directDiffuse *= 0.; reflectedLight.directSpecular *= 0.;'} }
@@ -178,6 +191,10 @@ const cabMain = `
     for ( int i = 0; i < ${CABS}; i ++ ) { if ( float( i ) > cabN - .5 ) break; vec3 d = cp - cabA[ i ].xyz; vec2 r = cabB[ i ].xy; vec3 q = vec3( d.x * r.x - d.z * r.y, d.y, d.x * r.y + d.z * r.x ) / vec3( cabB[ i ].z, cabA[ i ].w, cabB[ i ].w );
       if ( abs( q.x ) < ${CAB[0]} && q.y > ${CAB[1]} && q.y < ${CAB[2]} && q.z > ${CAB[3]} && q.z < ${CAB[4]} ) irradiance *= pow( ( .25 + .06 * cn.y - .14 * cn.y * cn.y ) / ( .6 + .4 * cn.y ), cabK ); } }
 #endif`;
+// what is mirrored in a room was seen from its middle: each place looks for it where its own ray meets the walls
+const roomRay = () => `bool inRoom() { vec3 p = ( vec4( - vViewPosition, 0. ) * viewMatrix ).xyz + cameraPosition; return all( greaterThan( p, roomA - .2 ) ) && all( lessThan( p, roomB + .2 ) ); }
+vec3 roomRay( vec3 r ) { if ( roomA.x >= roomB.x || ! inRoom() ) return r; vec3 p = clamp( ( vec4( - vViewPosition, 0. ) * viewMatrix ).xyz + cameraPosition, roomA + .01, roomB - .01 ), t = max( ( roomA - p ) / r, ( roomB - p ) / r ); return p + r * min( t.x, min( t.y, t.z ) ) - roomP; }
+` + THREE.ShaderChunk.envmap_physical_pars_fragment.replace('textureCubeUV( envMap, reflectVec, roughness )', 'textureCubeUV( envMap, normalize( roomRay( reflectVec ) ), roughness )');
 function skyInstall() { const P = THREE.MeshStandardMaterial.prototype; if (P.skyShade) return; P.skyShade = true; for (const k of ['cabA', 'cabB']) SKY_U[k].value = Array.from({ length: CABS }, () => new THREE.Vector4()); P.onBeforeCompile = function (sh) { skyShade(sh, this); };
   // every name here is a shader of its own, made while the picture waits: only what changes its text belongs in it
   P.customProgramCacheKey = function () { return (this.userData.tint ? 'tint ' : '') + (this.userData.gloss && this.transparent ? clearGlass(this) ? 'clear ' : 'gloss ' : '') + (this.userData.out ? this.userData.land ? 'sky land ' : 'sky out ' : 'sky ') + (Object.prototype.hasOwnProperty.call(this, 'onBeforeCompile') ? this.onBeforeCompile.toString() : ''); }; }
@@ -185,7 +202,8 @@ function skyInstall() { const P = THREE.MeshStandardMaterial.prototype; if (P.sk
 const clearGlass = m => !!m.transparent && m.metalness < 0.3 && !m.map && !m.vertexColors && Math.max(m.color.r, m.color.g, m.color.b) - Math.min(m.color.r, m.color.g, m.color.b) < 0.1;
 // gloss: paint, glass, glaze: they mirror the surroundings; on clear glass the mirrored light lies over what is behind, whole
 function skyShade(sh, m) { const out = !!(m && m.userData.out), gloss = !!(m && m.userData.gloss); Object.assign(sh.uniforms, SKY_U, out ? OUT_U : {}, { cabK: { value: { out: 0, in: 0.5 }[m && m.userData.car] ?? 1 } }); /* cabK: how much of the shade in a car a thing takes: all of it, its own seats half, its body none */ sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + SKY_GLSL + (out ? '\nuniform vec3 outHi, outLo; uniform float outOn;' : ''))
-  .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )\n  radiance *= skyMir; iblIrradiance *= skyMir;\n#endif')
+  .replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )\n  float mk = roomA.x < roomB.x ? ( inRoom() ? 1. : skyMir * roomK ) : skyMir; radiance *= mk * envK; iblIrradiance *= 0.;\n#endif')
+  .replace('#include <envmap_physical_pars_fragment>', roomRay())
   .replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.indirectDiffuse += diffuse * cosineWeightedIrradiance;', '')) // what mirrors its surroundings still gets their soft light once: from the sky map or the hemisphere, like everything else
   .replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n' + skyMain(!!(m && m.userData.land)) + cabMain + (out ? '\n#if defined( RE_IndirectDiffuse ) && ( NUM_HEMI_LIGHTS > 0 )\n  if (outOn > .5) irradiance = mix(outLo, outHi, .5 * dot(geometryNormal, hemisphereLights[0].direction) + .5);\n#endif' : ''));
   const q = m && m.userData.tint; if (q) { Object.assign(sh.uniforms, { tintC: { value: new THREE.Vector3(...q.c) }, tintM: { value: new THREE.Vector4(...q.m) }, tintG: { value: new THREE.Vector2(q.g, q.key) } }); // another colour (props.js)
@@ -199,9 +217,10 @@ function skyTexture(F, S) { const T = F.T, sv = S ? S.key : ''; if (T && T.v ===
   const t = old ? T.t : new THREE.DataTexture(d, F.nx, F.nz * 5, THREE.RGBAFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true; F.T = { v: F.v, wv: F.wv, sv, d, t }; return t; }
 // hand the map to the shaders for this shot. stage: in the 3D view of a closed set what lies outside it stays as dim as an unlit stage, and the ground shows under its covers only
 function skyGL(L, stage) { const U = SKY_U, F = L.F, on = !!F && gl.R.capabilities.isWebGL2; U.skyOn.value = on ? 1 : 0; U.skyDark.value = on && stage ? 1 : 0; if (!U.skyBox.value) { U.skyBox.value = new THREE.Vector4(0, 0, 1, 1); for (const k of ['skyIn', 'skyOut']) U[k].value = new THREE.Color(0, 0, 0); U.skyLit.value = [0, 1, 2].map(() => new THREE.Color(0, 0, 0)); for (const k of ['sunIn', 'sunOut']) U[k].value = new THREE.Color(0, 0, 0); U.sunBox.value = new THREE.Vector3(); }
+  if (!U.leanM.value) { for (const k of ['leanM', 'leanD', 'openSky', 'roomA', 'roomB', 'roomP']) U[k].value = new THREE.Vector3(); U.leanS.value = new THREE.Vector2(); } { const O = stage ? null : L.lean; U.leanM.value.set(...(O ? O.m : [0.5, 0.5, 0.5])); U.leanD.value.set(...(O ? O.d : [0, 0, 0])); U.leanS.value.set(O ? O.x : 0, O ? O.z : 0); }
   U.sunPane.value = L.pane || 1; if (L.rm && !on) U.sunBox.value.set(L.rm.side / 2 + 0.05, L.rm.h, 0); else U.sunBox.value.set(0, 0, 0); if (!on) return false;
   const tex = skyTexture(F, L.sunBack), sc = L.sunDir ? L.sunCol.map(v => v * L.env.sun) : [0, 0, 0]; U.sunIn.value.setRGB(...sc); U.sunOut.value.setRGB(...(stage ? [0, 0, 0] : sc.map(v => v * SKY.ground * (L.sunDir ? L.sunDir.y : 0)))); if (gl.skyT && gl.skyT !== tex) gl.skyT.dispose(); gl.skyT = tex; U.skyMap.value = tex; U.skyA.value = F.a; U.skyBox.value.set(F.x0, F.z0, 1 / (F.nx * F.a), 1 / (F.nz * F.a));
-  const c = L.envCol.map(v => v * L.env.sky); U.skyIn.value.setRGB(...c); U.skyOut.value.setRGB(...(stage ? [stage, stage, stage] : c)); U.skyLit.value.forEach((v, i) => v.setRGB(...((L.ind && L.ind[i]) || [0, 0, 0]))); return true; }
+  const c = L.envCol.map(v => v * L.env.sky); U.skyIn.value.setRGB(...L.envIn.map(v => v * L.env.sky)); U.skyOut.value.setRGB(...(stage ? [stage, stage, stage] : c)); U.skyLit.value.forEach((v, i) => v.setRGB(...((L.ind && L.ind[i]) || [0, 0, 0]))); return true; }
 /* ---------- the sky that is seen: a photograph of the whole sky for the sun's height and the weather (env/sky_*.jpg, docs/data-sources.md) ----------
    The pictures keep the brights round the sun folded into eight bits: x = t / (1.03 − max t). Their heights are stretched so that the photographed sun stands
    at the scene's; the sun itself (0.53° across) is added here, with the light its glare spreads in the lens, falling as 1/θ² (θ in degrees). */
@@ -211,6 +230,7 @@ const DOME_GLSL = `
   vec2 dq = vMapUv; float de = dq.y * 2. - 1.;
   if (de > 0.) { de = de < domeEl.x ? de * domeEl.y / domeEl.x : domeEl.y + (de - domeEl.x) * (1. - domeEl.y) / (1. - domeEl.x); dq.y = .5 + .5 * de; }
   else dq.y = .5 + .5 * min(.002, de + .08); // the ground ends some way off: down to there the haze of the horizon goes on
+  de = dq.y * 2. - 1.; dq.y = de < 0. ? (1. - sqrt(- de)) / 9. : (1. + 8. * de) / 9.; // the picture holds the sky in eight ninths of its height, what is under the horizon in the rest
   vec3 dt = texture2D(map, dq).rgb; diffuseColor.rgb *= dt / (1.03 - max(dt.r, max(dt.g, dt.b)));
 #endif
   if (domeCol.g > 0.) { float da = degrees(2. * asin(min(1., .5 * length(normalize(vDome) - domeSd)))); diffuseColor.rgb += domeCol * ((1. - smoothstep(.24, .3, da)) * 14000. + .8 / (da * da + .09)); }
