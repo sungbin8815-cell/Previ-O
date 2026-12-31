@@ -12,16 +12,23 @@
   <section class="card" id="pick"><div><b id="pname">지도에서 답사할 자리를 누르세요</b><small id="pinfo"></small></div>
     <div class="row"><button class="main" id="go" disabled>여기서 답사</button><a class="btn" id="road" target="_blank" rel="noopener" hidden>카카오 거리뷰</a></div></section>
 </main>
-<main id="view"><div class="bar" id="b1"></div><div class="bar" id="b2"></div>
-  <div class="head"><div class="top"><button id="back">지도</button><span class="seg"><button data-m="walk">걷기</button><button data-m="fly">드론</button></span><span class="seg"><button id="man" aria-pressed="false">사람</button><button id="guess" aria-pressed="false">높이 근거</button></span><button id="shot">사진 저장</button></div>
-  <div id="info" class="read"></div>
-  <div id="legend" hidden><i style="--c:#7fb6c9"></i>높이나 층수가 지도에 있음 <i style="--c:#e0904a"></i>크기로 짐작 <i style="--c:#C9DD4F"></i>직접 고침</div>
-  <section class="card" id="bcard" hidden><div><b id="bn"></b><small id="bh"></small></div>
-    <div class="row"><button id="fm" aria-label="한 층 낮게">－</button><output id="fl"></output><button id="fp" aria-label="한 층 높게">＋</button><button id="fr">처음대로</button><button id="fx">닫기</button></div></section></div>
-  <div id="pad"><button data-k="KeyW" aria-label="앞으로">▲</button><button data-k="KeyA" aria-label="왼쪽으로">◀</button><button data-k="KeyS" aria-label="뒤로">▼</button><button data-k="KeyD" aria-label="오른쪽으로">▶</button></div>
-  <div id="ud"><button data-k="KeyE">위로</button><button data-k="KeyQ">아래로</button></div>
-  <div class="low"><div class="row"><span class="seg" id="lens" role="group" aria-label="렌즈"></span><button id="rt" aria-label="화면비"></button><button id="wx" aria-label="날씨"></button></div>
-    <div class="row sun"><input type="date" id="day" aria-label="촬영 날짜"><output id="clk"></output><input type="range" id="tm" min="240" max="1260" step="5" aria-label="시각"><small id="sunt"></small></div></div>
+<main id="view" data-mode="fly">
+  <div class="top"><button id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>지도</button><span class="tabs" role="group" aria-label="모드"><button data-m="fly">드론</button><button data-m="shot">촬영</button></span><button id="sky" aria-expanded="false" aria-controls="skyp"><span id="wxn"></span> <b class="num" id="clk"></b></button></div>
+  <section id="skyp" hidden aria-label="시각과 날씨"><div class="dial" id="time"></div><input type="hidden" id="tm" value="870">
+    <div class="wrow"><span id="wx" role="group" aria-label="날씨"></span><input type="date" id="day" aria-label="촬영 날짜"></div></section>
+  <div id="vals"><div id="info"><div><small>높이</small><b class="num" id="vh"></b></div><div><small>방향</small><b id="vd"></b></div><div><small>해</small><b class="num" id="vs"></b></div></div>
+    <div id="sets"><button class="num" id="rt" aria-label="화면비"></button><button id="man" aria-pressed="false">사람</button></div></div>
+  <div id="frame" aria-hidden="true"></div>
+  <div id="legend" hidden><i style="--c:#7fb6c9"></i>지도에 있음<i style="--c:#e0904a"></i>크기로 짐작<i style="--c:#C9DD4F"></i>직접 고침<button id="goff">끄기</button></div>
+  <div class="dial" id="lens"></div>
+  <div id="stick" aria-hidden="true"><canvas></canvas><i></i><span>W</span><span>A</span><span>S</span><span>D</span></div>
+  <div id="pad" role="group" aria-label="카메라 이동"><button data-k="KeyW" aria-label="앞으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><em>W</em></button><button data-k="KeyA" aria-label="왼쪽으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><em>A</em></button><button data-k="KeyD" aria-label="오른쪽으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><em>D</em></button><button data-k="KeyS" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><em>S</em></button></div>
+  <div id="snap"><button id="shot" aria-label="사진 저장"><i></i></button><button id="ground">땅으로</button></div>
+  <button id="fast" aria-pressed="false">빠르게</button>
+  <div id="ud" role="group" aria-label="높이"><canvas aria-hidden="true"></canvas><button data-k="KeyE" aria-label="위로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><em>E</em></button><span aria-hidden="true">높이</span><button data-k="KeyQ" aria-label="아래로"><em>Q</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+  <section id="bcard" hidden aria-label="건물"><div class="b1"><div><b id="bn"></b><small id="bh"></small></div><button id="fx" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="b2"><button id="fm" aria-label="한 층 낮게">－</button><output class="num" id="fl"></output><button id="fp" aria-label="한 층 높게">＋</button><button id="fr">처음대로</button><button id="guess" aria-pressed="false">근거 색 보기</button></div></section>
+  <div id="high" class="lim"></div><div id="edge" class="lim"></div><div id="lims" role="status" class="sr"></div><div id="safe"></div>
 </main>
 <div id="msg" role="status"></div>
 <div id="cr">지도 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · 높이 Mapzen, USGS SRTM</div>
