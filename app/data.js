@@ -926,7 +926,7 @@ precision highp float;
 #else
 #define look(s, u) texture2D(s, u)
 #endif
-uniform sampler2D tCol, tDep, tTile, tSoft, tOwn, tFore; uniform vec2 renTan, area, size, res, grid; uniform float v, tD, k, rc, distort, expo, fc, nearZ, farZ, blur, fmm, Nst, smm, pxmm, maxR, vig, circR, sq, circOn, looks;
+uniform sampler2D tCol, tDep, tTile, tSoft, tOwn, tFore, tBloom; uniform vec2 renTan, area, size, res, grid; uniform float v, tD, k, rc, distort, expo, fc, nearZ, farZ, blur, fmm, Nst, smm, pxmm, maxR, vig, circR, sq, circOn, looks, film, seed;
 varying vec2 vUv;
 float gN(float p){ return p <= rc ? p * (1. + k * p * p) : rc * (1. + k * rc * rc) + (p - rc) * max(.05, 1. + 3. * k * rc * rc); }
 float sl(float p){ return p <= rc ? 1. + 3. * k * p * p : max(.05, 1. + 3. * k * rc * rc); }
@@ -942,8 +942,17 @@ float enc(float c){ c = clamp(c, 0., 1.); return c <= .0031308 ? c * 12.92 : 1.0
 vec3 fcol(float y){ float st = log2(max(1e-7, y) / .18);
   if (st < -6.) return vec3(.42,.17,.57); if (st < -4.5) return vec3(.18,.37,.82); if (st > 5.3) return vec3(.9,.22,.21); if (st > 4.5) return vec3(.95,.83,.23);
   if (st > .7 && st < 1.5) return vec3(.93,.47,.72); if (abs(st) < .35) return vec3(.25,.68,.35); float g = enc(tn1(y)); return vec3(g); }
-vec4 finish(vec3 c, vec2 X){ c *= expo; vec3 o;
-  if (fc > .5) o = fcol(dot(c, vec3(.2126, .7152, .0722))); else o = vec3(enc(tn1(c.r)), enc(tn1(c.g)), enc(tn1(c.b)));
+// the look of film: bright colours turn pale before they clip (AgX), a little more contrast and colour, cool shadows and warm lights. 18% grey lands where the plain curve puts it
+vec3 filmic(vec3 c){
+  c = mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104) * c; c = clamp((log2(max(c, 1e-10)) + 12.47393) / 16.5, 0., 1.);
+  vec3 a = c * c, b = a * a; c = pow(max(15.5 * b * a - 40.14 * b * c + 31.96 * b - 6.868 * a * c + .4298 * a + .1191 * c - .00232, 0.), vec3(1.22));
+  float l = dot(c, vec3(.2126, .7152, .0722)); c = (l + (c - l) * 1.28) * mix(vec3(.965, .995, 1.05), vec3(1.035, 1., .955), smoothstep(.05, .75, l));
+  return clamp(mat3(1.19687900512017,-.0528968517574562,-.0529716355144438,-.0980208811401368,1.15190312990417,-.0980434501171241,-.0990297440797205,-.0989611768448433,1.15107367264116) * c, 0., 1.); }
+float grit(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+vec4 finish(vec3 c, vec2 X){ vec3 o;
+  if (film > .5) { vec2 u = toUv(X); vec3 b = vec3(0.); for (int i = 1; i < 7; i++) b += textureLod(tBloom, u, float(i)).rgb; // light spills a little round what is very bright
+    o = filmic(mix(c, b / 6., .07) * expo * 1.05) + (grit(gl_FragCoord.xy + seed) + grit(gl_FragCoord.yx + 71.7 + seed) - 1.) * .014; }
+  else { c *= expo; if (fc > .5) o = fcol(dot(c, vec3(.2126, .7152, .0722))); else o = vec3(enc(tn1(c.r)), enc(tn1(c.g)), enc(tn1(c.b))); }
   if (circOn > .5) { float e = length(vec2(X.x / sq, X.y)) / circR; o *= 1. - smoothstep(.9, 1.06, e); }
   vec2 q = X / area; o *= 1. - vig * dot(q, q) * 1.6;
   return vec4(o, 1.); }`;
@@ -959,6 +968,23 @@ void main(){
       c = acc / ws; } }
   gl_FragColor = finish(c, X);
 }`;
+// Before the lens: 0 how much of the light round it a corner loses to what stands close by, seen from the depth of the picture · 1 that, smoothed along each surface, laid over the colours · 2 the bright picture alone at half its size, for the glow
+const FILM_FS = POST_LIB + `
+uniform sampler2D tNook; uniform vec2 nook;
+vec3 at3(vec2 u){ return vec3((u * 2. - 1.) * renTan, 1.) * linZ(look(tDep, u).x); }
+#if STEP == 0
+void main(){ vec2 u = vUv, e = 1. / size; vec3 P = at3(u); if (P.z > 40.) { gl_FragColor = vec4(1.); return; }
+  vec3 r = at3(u + vec2(e.x, 0.)) - P, l = P - at3(u - vec2(e.x, 0.)), t = at3(u + vec2(0., e.y)) - P, b = P - at3(u - vec2(0., e.y)), N = normalize(cross(abs(t.z) < abs(b.z) ? t : b, abs(r.z) < abs(l.z) ? r : l));
+  vec3 T = normalize(cross(N, abs(N.y) < .9 ? vec3(0., 1., 0.) : vec3(1., 0., 0.))), B = cross(N, T); float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))), o = 0.;
+  for (int i = 0; i < TAPS; i++) { float f = (float(i) + .5) / float(TAPS), a = (float(i) * .618034 + n) * 6.2831853, z = sqrt(1. - fract(float(i) * .754878 + n)), s = sqrt(1. - z * z), R = mix(.015, .55, f * f); vec3 S = P + (T * cos(a) * s + B * sin(a) * s + N * z) * R + N * .004;
+    vec2 q = S.xy / S.z / renTan * .5 + .5; if (off(q)) continue; float d = S.z - linZ(look(tDep, q).x); o += step(.003 + P.z * .001, d) * smoothstep(1., .3, d / (R + .25)); }
+  gl_FragColor = vec4(1. - o / float(TAPS)); }
+#elif STEP == 1
+void main(){ float z = linZ(look(tDep, vUv).x), s = 0., w = 0.; for (int j = -WIDE; j <= WIDE; j++) for (int i = -WIDE; i <= WIDE; i++) { vec2 q = vUv + vec2(float(i), float(j)) / nook; float g = max(0., 1. - abs(linZ(look(tDep, q).x) - z) / (.02 * z)) + 1e-4; s += look(tNook, q).r * g; w += g; }
+  gl_FragColor = vec4(look(tCol, vUv).rgb * pow(vec3(clamp(s / w * 1.12, 0., 1.)), vec3(1.25, 1.35, 1.45)), 1.); }
+#else
+void main(){ gl_FragColor = vec4(min(look(tCol, vUv).rgb, 60. / max(expo, 1e-6)), 1.); }
+#endif`;
 // The blur of a lens. A point at depth d makes a disc of radius cocAt(d) on the sensor, and a place in the picture shows the mean of the discs that cover it, what is nearer before what is farther. In steps (PASS):
 // 0 how far the blur of what stands before the focus reaches, tile by tile · 1 that, told to every tile it reaches · 2 the blurred things beyond the focus alone, in coarser and coarser pictures · 3 each place's own surface with what is behind it · 4 what is blurred before the focus, laid over all · 5 the whole
 // Each place takes `looks` samples, the 8 × 8 places round it others in between, and step 5 takes their mean: as smooth as 64 times as many. A sample is one drawn dot, colour and depth alike, so no bright edge leaks into the blur behind it;

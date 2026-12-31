@@ -2684,10 +2684,11 @@ function initGL() {
     const skyM = domeMat(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false })); skyM.userData.shared = true;
     const sky = new THREE.Mesh(sg, skyM); sky.frustumCulled = false; sky.renderOrder = -1; parts.env.add(sky);
     const post = new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: POST_FS, depthTest: false, depthWrite: false,
-      uniforms: Object.fromEntries(['tCol', 'tDep', 'tTile', 'tSoft', 'tOwn', 'tFore', 'renTan', 'area', 'size', 'res', 'grid', 'v', 'tD', 'k', 'rc', 'distort', 'expo', 'fc', 'nearZ', 'farZ', 'blur', 'fmm', 'Nst', 'smm', 'pxmm', 'maxR', 'vig', 'circR', 'sq', 'circOn', 'looks'].map(k => [k, { value: ['renTan', 'area', 'size', 'res', 'grid'].includes(k) ? new THREE.Vector2() : k[0] === 't' && k !== 'tD' ? null : 0 }])) });
+      uniforms: Object.fromEntries(['tCol', 'tDep', 'tTile', 'tSoft', 'tOwn', 'tFore', 'renTan', 'area', 'size', 'res', 'grid', 'v', 'tD', 'k', 'rc', 'distort', 'expo', 'fc', 'nearZ', 'farZ', 'blur', 'fmm', 'Nst', 'smm', 'pxmm', 'maxR', 'vig', 'circR', 'sq', 'circOn', 'looks', 'tBloom', 'film', 'seed'].map(k => [k, { value: ['renTan', 'area', 'size', 'res', 'grid'].includes(k) ? new THREE.Vector2() : k[0] === 't' && k !== 'tD' ? null : 0 }])) });
     const dof = hdr && R.capabilities.isWebGL2 ? [0, 1, 2, 3, 4, 5].map(PASS => new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: DOF_FS, defines: { PASS }, depthTest: false, depthWrite: false, uniforms: post.uniforms })) : null; // the blur of the lens, step by step (needs pictures brighter than white)
+    const film = dof && Object.fromEntries([['live', 12, 2], ['still', 40, 3]].map(([k, TAPS, WIDE]) => [k, [0, 1, 2].map(STEP => new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: FILM_FS, defines: { STEP, TAPS, WIDE }, depthTest: false, depthWrite: false, uniforms: { ...post.uniforms, tNook: { value: null }, nook: { value: new THREE.Vector2(1, 1) } } }))]));
     const postScene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post); quad.frustumCulled = false; postScene.add(quad); postScene.userData.quad = quad;
-    return { R, canvas, scene, root, parts, cam, mats, geo, charMats: {}, taper: {}, ground, glow, hemi, work, amb, sun, sunN, sky, post, dof, postScene, postCam: new THREE.Camera(), keys: {}, rts: {}, walls: [], ceiling: null, lights: [], glows: [], glowMats: [], cw: 0, ch: 0 };
+    return { R, canvas, scene, root, parts, cam, mats, geo, charMats: {}, taper: {}, ground, glow, hemi, work, amb, sun, sunN, sky, post, dof, film, postScene, postCam: new THREE.Camera(), keys: {}, rts: {}, walls: [], ceiling: null, lights: [], glows: [], glowMats: [], cw: 0, ch: 0 };
   } catch (e) { console.warn('WebGL unavailable, using the canvas renderer', e); return null; }
 }
 // a picture of one white dot: a plain thing that carries it is drawn by the shader of its patterned neighbours. One shader less is one wait less before the first picture
@@ -2812,7 +2813,7 @@ function shadowTilt() { const C = THREE.ShaderChunk, k = 'shadowmap_pars_fragmen
   const turn = 'float turn = 6.2831853 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ); vec2 ray = vec2( cos( turn ), sin( turn ) );', next = 'ray = mat2( - 0.737368878, 0.675490294, - 0.675490294, - 0.737368878 ) * ray;'; // on by the golden angle from tap to tap
   C[k] = t.slice(0, i) + `const vec2 TAPS[ 17 ] = vec2[ 17 ]( vec2( - 1.0, - 1.0 ), vec2( 0.0, - 1.0 ), vec2( 1.0, - 1.0 ), vec2( - 0.5, - 0.5 ), vec2( 0.0, - 0.5 ), vec2( 0.5, - 0.5 ), vec2( - 1.0, 0.0 ), vec2( - 0.5, 0.0 ), vec2( 0.0 ), vec2( 0.5, 0.0 ), vec2( 1.0, 0.0 ), vec2( - 0.5, 0.5 ), vec2( 0.0, 0.5 ), vec2( 0.5, 0.5 ), vec2( - 1.0, 1.0 ), vec2( 0.0, 1.0 ), vec2( 1.0, 1.0 ) );
 	float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
-		shadowCoord.xyz /= shadowCoord.w; vec3 sdx = dFdx( shadowCoord.xyz ), sdy = dFdy( shadowCoord.xyz ); float sdt = sdx.x * sdy.y - sdx.y * sdy.x, most = 0.09 / ( shadowCoord.w * shadowCoord.w );
+		shadowCoord.xyz /= shadowCoord.w; vec3 sdx = dFdx( shadowCoord.xyz ), sdy = dFdy( shadowCoord.xyz ); float sdt = sdx.x * sdy.y - sdx.y * sdy.x, most = shadowCoord.w == 1.0 ? 0.0045 : 0.09 / ( shadowCoord.w * shadowCoord.w ); // the sun (w = 1): 40 cm at most, or faces that run along its rays are lit through walls
 		vec2 tilt = abs( sdt ) > 1e-16 ? vec2( sdy.y * sdx.z - sdx.y * sdy.z, sdx.x * sdy.z - sdy.x * sdx.z ) / sdt : vec2( 0.0 ), size = shadowRadius / shadowMapSize; shadowCoord.z += shadowBias - min( 0.5 * dot( abs( tilt ), 1.0 / shadowMapSize ), most );
 		if ( shadowCoord.x < 0.0 || shadowCoord.x > 1.0 || shadowCoord.y < 0.0 || shadowCoord.y > 1.0 || shadowCoord.z > 1.0 ) return 1.0;
 		bool disc = shadowRadius > 1.5; int n = disc ? 20 : 17; float sum = 0.0; ${turn}
@@ -2985,7 +2986,12 @@ function warmUp() { const S = $('#startScreen'), q = gl && gl.warm; clearTimeout
     const seen = up.map(x => x.visible), cull = o.frustumCulled, sh = R.shadowMap.needsUpdate; if (own) gl.scene.add(o); up.forEach(x => { x.visible = true; }); gl.scene.traverse(x => { if (x.isLight) x.layers.enable(9); }); o.layers.enable(9); o.frustumCulled = false; gl.cam.layers.set(9); R.shadowMap.needsUpdate = false;
     try { tiny(); } finally { gl.cam.layers.set(0); o.layers.disable(9); o.frustumCulled = cull; R.shadowMap.needsUpdate = sh; up.forEach((x, i) => { x.visible = seen[i]; }); if (own) gl.scene.remove(o); } return; }
   if (wait) return later(80); q.list.clear(); const all = gl.built + askedFor; if (q.whole !== all) { q.whole = all; tiny(); } }
-function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R; keepPrograms(R.info.programs); if (!R.properties.get(gl.post).currentProgram) { const Q = gl.postScene.userData.quad; [...(gl.dof || []), gl.post].forEach((m, i) => { Q.material = m; R.setRenderTarget(gl.dof && i < 5 ? glRT('warm', 8, 8) : null); R.compile(gl.postScene, gl.postCam); }); } // all asked for at once, each for where it draws
+// the look of film (FILM_FS), in three steps before the lens. A picture that moves takes the shade of its corners at half size, from fewer looks
+function glFilm(kind, rt, ow, oh, live) { const R = gl.R, U = gl.post.uniforms, Q = gl.postScene.userData.quad, w = rt.width, h = rt.height, k = live ? 2 : 1;
+  const M = gl.film[live ? 'live' : 'still'], nook = glStep('nook' + kind, Math.ceil(w / k), Math.ceil(h / k), true), col = glStep('film' + kind, w, h), glow = glStep('glow' + kind, w >> 1, h >> 1, true, true), step = (i, to) => { Q.material = M[i]; R.setRenderTarget(to); R.render(gl.postScene, gl.postCam); };
+  try { U.tBloom.value = null; step(0, nook); M[1].uniforms.tNook.value = nook.texture; M[1].uniforms.nook.value.set(nook.width, nook.height); step(1, col); U.tCol.value = col.texture; step(2, glow); U.tBloom.value = glow.texture; } finally { Q.material = gl.post; R.setRenderTarget(null); R.setViewport(0, 0, ow, oh); }
+  if (!live) { nook.dispose(); delete gl.rts['nook' + kind]; } }
+function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R; keepPrograms(R.info.programs); if (!R.properties.get(gl.post).currentProgram) { const Q = gl.postScene.userData.quad; [...(gl.dof || []), gl.post, ...(gl.film ? gl.film.live : [])].forEach((m, i) => { Q.material = m; R.setRenderTarget(gl.dof && i !== 5 && i !== 6 ? glRT('warm', 8, 8) : null); R.compile(gl.postScene, gl.postCam); }); } // all asked for at once, each for where it draws
   // the start screens lie over everything and are finished pictures themselves: what is behind them is got ready, not drawn (a project's card is)
   if (!$('#startScreen').hidden && kind !== 'shotthumb') { R.setRenderTarget(null); askPrograms(true); return warmLater(); }
   const rt = glRT(kind, rw, rh);
@@ -2993,6 +2999,7 @@ function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R; keepPrograms(R.info.p
   if (gl.cw < ow || gl.ch < oh) { gl.cw = Math.max(gl.cw, ow); gl.ch = Math.max(gl.ch, oh); R.setSize(gl.cw, gl.ch, false); }
   R.setRenderTarget(null); R.setViewport(0, 0, ow, oh);
   const U = gl.post.uniforms; U.tCol.value = rt.texture; U.tDep.value = rt.depthTexture; U.size.value.set(rt.width, rt.height); for (const k in u) { if (U[k].value && U[k].value.set) U[k].value.set(...u[k]); else U[k].value = u[k]; }
+  const live = /^(world|shot(mon|pip))/.test(kind); U.film.value = gl.dof && !u.fc ? 1 : 0; if (U.film.value) glFilm(kind, rt, ow, oh, live);
   if (u.blur && gl.dof) { const live = /^shot(mon|pip)/.exec(kind); return glBlur(live ? live[1] : 'still', ow, oh, !live ? 48 : PACE.rough ? 8 : 12); }
   R.render(gl.postScene, gl.postCam);
 }
@@ -3188,12 +3195,15 @@ function propTexLoad() {
   const t = (f, srgb, tile) => new Promise((res, rej) => TL.load('props/' + f + '.jpg' + PROP_V, x => { x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(1 / tile, 1 / tile);
     if ('colorSpace' in x) x.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; else x.encoding = srgb ? THREE.sRGBEncoding : THREE.LinearEncoding;
     x.anisotropy = Math.min(8, gl.R.capabilities.getMaxAnisotropy()); x._keep = true; res(x); }, undefined, rej));
+  const Q = { boucle: [0.35], linen: [0.27], poplin: [0.28], oak: [1.83, 1], walnut: [1, 1] };
   return propTexP = Promise.all([t('tex_wood', true, 1), t('tex_wood_n', false, 1), t('tex_fabric', true, 0.1), t('tex_fabric_n', false, 0.1), t('tex_brush_n', false, 0.5)])
-    .then(([w, wn, f, fn, bn]) => ({ w, wn, f, fn, bn })); }
+    .then(async ([w, wn, f, fn, bn]) => { const q = {}; await Promise.all(Object.entries(Q).map(async ([k, [tile, r]]) => { const [d, n, g] = await Promise.all([t('q_' + k, true, tile), t('q_' + k + '_n', false, tile), r ? t('q_' + k + '_r', false, tile) : null]); q[k] = { d, n, g }; })); return { w, wn, f, fn, bn, q }; }); }
 // materials by role (the Blender material name's prefix): wood and fabric get their grain / weave, metals a brushed finish and the sky's reflection
 function propMat(m, T) {
   if (m.userData.prop) return m; m.userData.prop = m.userData.shared = true; const role = m.map ? '' : (m.name || '').split('_')[0];
-  if (role === 'wood') { m.map = T.w; m.normalMap = T.wn; m.normalScale = new THREE.Vector2(0.5, 0.5); m.color.multiplyScalar(1.22); }
+  const own = T.q[(m.name || '').split('@')[1]];
+  if (own) { m.map = own.d; m.normalMap = own.n; m.normalScale = new THREE.Vector2(...(role === 'wood' ? [0.6, 0.6] : [2.2, 2.2])); if (own.g) { m.roughnessMap = own.g; m.roughness = 1; } if (role === 'wood') m.color.setScalar(1.45); else m.color.multiplyScalar(1.6); }
+  else if (role === 'wood') { m.map = T.w; m.normalMap = T.wn; m.normalScale = new THREE.Vector2(0.5, 0.5); m.color.multiplyScalar(1.22); }
   else if (role === 'fab') { m.map = T.f; m.normalMap = T.fn; m.normalScale = new THREE.Vector2(0.9, 0.9); m.color.multiplyScalar(1.12); }
   else if (role === 'metal') { m.normalMap = T.bn; m.normalScale = new THREE.Vector2(0.25, 0.25); }
   if (m.metalness < 0.6 && m.roughness <= 0.3 && !m.roughnessMap) m.userData.gloss = true; if (m.metalness >= 0.6 || m.userData.gloss) propMetal.add(m);
