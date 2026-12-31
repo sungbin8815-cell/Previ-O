@@ -68,6 +68,8 @@ Poly Haven(https://polyhaven.com)의 사진 질감은 CC0라 출처 표시 의�
 
 하늘 사진은 모두 Poly Haven의 CC0 HDR 사진(4K)이다(`env/sky_*.jpg`). 해를 지우고 밝기를 앱의 단위에 맞춰 다시 담았다. 방향마다 다른 하늘 밝기와 색(`app/sky.js`의 `SKY_LEAN`)은 같은 HDR 사진에서 쟀다. 방 안에 드는 빛은 Blender Cycles로 같은 방을 계산해 견주었다: 하늘빛과 햇빛을 더한 조도가 36곳 평균 −0.1스톱, 흩어짐 0.2스톱이다.
 
+배경과 소품의 나무·덤불·울타리(`env/scenery.glb`)는 Poly Haven의 CC0 사진을 잘라 새로 짠 잎가지를 입는다: 넓은잎 ← searsia_lucida, 바늘잎과 나무껍질 ← fir_tree_01. 잎의 밝기는 예전 그림의 평균에 맞췄다.
+
 | 파일 | 원본 | 만든 사람 |
 |---|---|---|
 | `sky_e1`, `sky_e6`, `sky_e18` | syferfontein_1d·6d·18d_clear_puresky | Greg Zaal, Jarod Guest |

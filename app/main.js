@@ -3283,7 +3283,7 @@ function greenGL(o, g) {
     const R = W * 1.28, B = [[0, 0.8, 0, 0.78, 0.17]]; for (let i = 0; i < 6; i++) { const t = i / 6 * Math.PI * 2 + rnd() * 0.5, q = 0.42 + rnd() * 0.12; B.push([Math.cos(t) * q, 0.62 + rnd() * 0.17, Math.sin(t) * q, 0.5 + rnd() * 0.12, 0.115 + rnd() * 0.03]); }
     B.forEach(([x, y, z, r, h], b) => { const n = b ? 34 : 62; for (let i = 0; i < n; i++) { const e = 1 - (i + 0.5) / n * 1.8, w = Math.sqrt(Math.max(0, 1 - e * e)), t = i * 2.39996 + b, q = 0.72 + rnd() * 0.24, N = norm({ x: Math.cos(t) * w + x * 0.7, y: e * 0.8 + 0.3, z: Math.sin(t) * w + z * 0.7 }), py = y + e * h * q;
       Q.push(leafCard(fp3(F, (x + Math.cos(t) * w * r * q) * R, py * H, (z + Math.sin(t) * w * r * q) * R), fv3(F, N.x, N.y, N.z), 0.3 * R + 0.12, rnd, 0.42 + 0.55 * clamp((py - 0.5) / 0.42, 0, 1), 0.75)); }
-      mSphere(solid, fp3(F, x * R, y * H, z * R), Math.min(r * R, h * H) * 0.62, dk, 6); }); }
+      mSphere(solid, fp3(F, x * R, y * H, z * R), Math.min(r * R, h * H) * 0.46, dk, 6); }); }
   else if (o.type === 'bush') { const n = 120, z = Math.min(W, D, H) * 0.82; for (let i = 0; i < n; i++) { const y = 1 - (i + 0.5) / n * 1.55, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996, q = 0.74 + rnd() * 0.16, N = norm({ x: Math.cos(a) * r, y: y + 0.25, z: Math.sin(a) * r });
       Q.push(leafCard(fp3(F, Math.cos(a) * r * W * q, H * (0.43 + y * 0.43 * q / 0.82), Math.sin(a) * r * D * q), fv3(F, N.x, N.y, N.z), z, rnd, 0.55 + 0.5 * clamp((y + 0.6) / 1.4, 0, 1))); }
     mLoft(solid, F, [[0, 0.3], [0.12, 0.55], [0.35, 0.66], [0.6, 0.6], [0.78, 0.36], [0.86, 0.02]].map(([y, r]) => ringY(y * H, W * r, D * r, 0, 0, 2, 16)), dk); }
