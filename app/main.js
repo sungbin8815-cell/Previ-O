@@ -537,9 +537,13 @@ function lensInfo(k) { if (k.id === 'free') return { facts: ['초점거리 자�
   return { facts: fs }; }
 const LENS_BRANDS = [...new Set(KITS.map(lensBrandOf))].sort((a, b) => (a === '일반' ? -1 : b === '일반' ? 1 : a === '기타' ? 1 : b === '기타' ? -1 : a.localeCompare(b)));
 function kitMOD(k, f) { if (k.id === 'free') return 0; const d = LENS_DATA[k.id]; if (d && d.mod[f]) return d.mod[f]; if (KIT_MODZ[k.id]) return KIT_MODZ[k.id]; const m = KIT_MAG[k.id] ?? 0.1; return Math.max(0.15, f * (2 + m + 1 / m) / 1000); }
+// how the picture's size changes with the focus: 'unit', a plain lens moved as a whole, is what 자유 입력 stands for; a real lens does only what has been measured of it ('none': it was seen not to), and is left alone where nothing is known
+const breathOf = k => (LENS_DATA[k.id] || {}).breath || (k.id === 'free' ? 'unit' : '');
+// what an iris does to the blur in this shot (irisShape)
+function irisU(s, o) { const k = KIT(), q = irisSet(), own = irisOf(k, s.f), n = BLADES.includes(q.n) ? q.n : own ? own.n : 0; return { ...irisShape(n, fNum(maxT(k, s.f)) / o.N, own && q.n === undefined && own.straight), edge: [0, 0.55, 1][q.e] || 0 }; }
 // what the app knows about one lens, and how sure it is
 function lensSpec(k, f) { const d = LENS_DATA[k.id], cat = !!(d && d.mod[f]);
-  return { f, mod: kitMOD(k, f) || 0.3, front: d && d.front && (d.front[f] ?? d.front.z), throw: d && d.throw || DEF_THROW, throwKnown: !!(d && d.throw), modKnown: cat || !!KIT_MODZ[k.id], breath: d && d.breath || 'unit', src: cat ? d.src : KIT_MODZ[k.id] ? KIT_MODZ_SRC[k.id] || '제조사 공칭 최소 초점거리' : '추정치 (같은 계열의 전형적인 최대 배율로 계산)' }; }
+  return { f, mod: kitMOD(k, f) || 0.3, front: d && d.front && (d.front[f] ?? d.front.z), throw: d && d.throw || DEF_THROW, throwKnown: !!(d && d.throw), modKnown: cat || !!KIT_MODZ[k.id], breath: breathOf(k) || 'none', src: cat ? d.src : KIT_MODZ[k.id] ? KIT_MODZ_SRC[k.id] || '제조사 공칭 최소 초점거리' : '추정치 (같은 계열의 전형적인 최대 배율로 계산)' }; }
 // snap a focal length to what the kit can actually do
 function kitF(f, k = KIT()) {
   if (k.type === 'prime') return k.f.reduce((b, x) => Math.abs(Math.log(x / f)) < Math.abs(Math.log(b / f)) ? x : b, k.f[0]);
@@ -587,7 +591,7 @@ function optics(s) {
   const S = SENSOR(), area = imageArea(), f = s.f, N = fNum(s.N);
   // the lens can't focus nearer than its minimum focus distance (measured from the sensor plane)
   const mod = kitMOD(KIT(), f), fdm = focusDist(s), smm = Math.max(fdm * 1000, mod * 1000, f * 1.05), tooClose = fdm < mod - 0.005;
-  const v = state.breathing && (LENS_DATA[KIT().id] || {}).breath !== 'none' ? f * smm / (smm - f) : f; // thin lens: 1/f = 1/s + 1/v (Master Primes don't breathe)
+  const v = state.breathing && breathOf(KIT()) === 'unit' ? f * smm / (smm - f) : f; // thin lens: 1/f = 1/s + 1/v
   const tanH = area.iw / 2 / v, tanV = area.ih / 2 / v;
   const diag = Math.hypot(S.w, S.h), coc = diag / 1500, crop = FF_DIAG / diag;
   const Hy = f * f / (N * coc) + f;
@@ -923,6 +927,7 @@ function syncGear() { const set = (k, t, bad) => { const b = $(`#gearBar [data-g
 function gearHome(on) { { const box = $('#gearFmt'), sub = $('.csub[data-tab="fmt"]'), rows = [$('#aspectSeg').closest('.lh'), $('#fpsSeg').closest('.lh'), document.querySelector(':is(.csub[data-tab="fmt"],#gearFmt) .engopen')], host = rows[2].previousElementSibling, eng = host && host.matches('.ax-host') ? [host, rows[2]] : [rows[2]]; // 프로: the picture shape and the frame rate are the camera's settings
     if (on && isPro()) box.append(rows[0], rows[1], ...eng); else { $('#keepSlot').before(rows[0], rows[1]); sub.append(...eng); } }
   { const m = $('#expMeter').closest('.meter'); if (on && isPro()) { $('#camVals').after(m); m.hidden = false; } else document.querySelector('.csub[data-tab="expo"] > details.fold').before(m); } // 프로 on a computer: the meter and 자동 노출 always stand under the values
+  { const r = ['#bladeSeg', '#edgeSeg'].map(q => $(q).closest('.lh')); if (on && isPro()) $('#gearLens').append(...r); else $('#aspectSeg').closest('.lh').before(...r); }
   const box = k => $(`#gearModal [data-g="${k}"]`); if (!on) gearBox(null);
   if (on) { box('cam').append($('#camPanel')); box('lens').append($('#lensPanel')); box('rig').append($('#rigStat'), $('#rigList')); }
   else { $('#camPick').after($('#camPanel')); $('#lensPick').after($('#lensPanel')); $('.ptab[data-tab="rig"]').append($('#rigStat'), $('#rigList')); } }
@@ -1394,7 +1399,8 @@ function skyOnly(set, tod) { const sn = set.sun || (set.sun = { on: false, month
 function daylight(set, tod) { if (set.room) return skyOnly(set, tod); if (tod) setTod(set, tod); return set; }
 function setTod(set, tod) { const sn = set.sun || (set.sun = { on: true, month: 10, hour: 12, north: 0, wx: 'clear' });
   if (tod === 'night' || tod === 'studio') { sn.on = false; set.env = tod === 'night' ? 'night' : 'studio'; }
-  else { sn.on = true; sn.hour = +clamp(todHour(tod, sn.month), 4, 21).toFixed(3); } }
+  delete set.hdri;
+  if (tod !== 'night' && tod !== 'studio') { sn.on = true; sn.hour = +clamp(todHour(tod, sn.month), 4, 21).toFixed(3); } }
 function lightCtx(s) {
   const set = state.set, rm = roomInfo(), WB = s.wb || 5600, env0 = envNow();
   const grips = shotLights(s).filter(isGrip), cuts = grips.filter(g => GRIPS[g.fx].kind !== 'flag').map(g => ({ b: gripBox(g), G: GRIPS[g.fx] })), solid = grips.filter(g => GRIPS[g.fx].kind === 'flag').map(gripBox);
@@ -1422,11 +1428,11 @@ function lightCtx(s) {
   if (rm) { const Aw = 4 * rm.side * rm.h, Af = rm.area; Atot = Aw + 2 * Af; rho = (Aw / 4 * [0, 1, 2, 3].reduce((m, i) => m + rhoOf(roomFin(rm, i)), 0) + Af * rhoOf(roomFloor(rm)) + Af * 0.8) / Atot; }
   // daylight in a room comes only through its windows. 
   // sun: a ray test where walls, window frames and the ceiling block it, so a sunlit patch falls through each opening.
-  const wins = rm ? roomWindows(rm) : [], nWin = wins.length, envCol = wbf(env0.K, WB);
+  const wins = rm ? roomWindows(rm) : [], nWin = wins.length, envCol = hdriCol(env0, wbf(env0.K, WB));
   const env = rm && !nWin ? { ...env0, sky: 0, sun: 0 } : env0;
   // the room's daylight factor on the whole: DF = T·Aw·θ / (A·(1 − ρ̄²))
   let DF = 0, Eday = 0; if (rm && nWin) { DF = 0.8 * wins.reduce((m, w) => m + 2 * w.half * (w.y1 - w.y0) * w.see, 0) * 65 / (Atot * (1 - rho * rho)); Eday = env0.sky * DF / 100; }
-  const sunDir = env.sun ? dirFrom(env0.az, env0.el) : null, sunCol = wbf(env0.sunK || env0.K, WB);
+  const sunDir = env.sun ? dirFrom(env0.az, env0.el) : null, sunCol = hdriCol(env0, wbf(env0.sunK || env0.K, WB), true);
   const lean = skyLean({ env, sunDir });
   // under a ceiling: the sky, the sun and the lamps' bounce by the map in sky.js. Eind: the soft light on level ground where the person in focus stands
   const F = skyField(), sunBack = F && sunDir ? skySun(F, sunDir) : null, sf = s[afKey(s)] || s.A, ins = F && skyIns(F, { x: sf.x, y: footY(sf) + 1.2, z: sf.z });
@@ -1435,7 +1441,7 @@ function lightCtx(s) {
   // what a mirror in there shows on the whole (lux per channel): the light of the room, or of the covered space the person stands in
   const mir = F && ((ins && ins.R && ins) || skyIns(F, { x: s.cam.x, y: s.cam.y, z: s.cam.z })), inside = mir && mir.R; // or the camera, when nobody stands in one
   const refl = inside ? skyMean({ F, ind }, inside, skyE3) : null;
-  return { F, ind, ins, inside, refl, lean, envIn, sunBack, pane: sunBack ? sunBack.pane : 1, lights: lights.concat(lamps.filter(x => x.flux >= LAMP_FAINT).slice(0, lampMost())), grips, boxes, rm, env, envCol, sunCol, sunDir, Eind, indCol, rho, Atot, nWin, DF, Eday, X: expo(s), fc: false };
+  return { WB, F, ind, ins, inside, refl, lean, envIn, sunBack, pane: sunBack ? sunBack.pane : 1, lights: lights.concat(lamps.filter(x => x.flux >= LAMP_FAINT).slice(0, lampMost())), grips, boxes, rm, env, envCol, sunCol, sunDir, Eind, indCol, rho, Atot, nWin, DF, Eday, X: expo(s), fc: false };
 }
 function blocked(boxes, a, b, ex) { for (const bx of boxes) { if (bx.id === ex) continue; const t = segBox(bx, a, b); if (t !== null && t > 0.0005 && t < 0.999) return true; } return false; }
 // irradiance (lux per colour channel, white-balanced) at P with surface normal n: inverse-square + Lambert cosine + shadows
@@ -2674,7 +2680,7 @@ function initGL() {
     const hemi = new THREE.HemisphereLight(0, 0, 1), work = new THREE.HemisphereLight(0xffffff, 0x888888, 0), amb = new THREE.AmbientLight(0, 1), sun = new THREE.DirectionalLight(0, 0);
     sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 90 }); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.03;
     // a second, finer map of the sun's shadows round the people (lampShade): it gives no light of its own
-    const sunN = new THREE.DirectionalLight(0, 0); sunN.castShadow = true; { const n = small() ? 1024 : 2048; sunN.shadow.mapSize.set(n, n); } Object.assign(sunN.shadow.camera, { near: 1, far: 90 }); sunN.shadow.bias = -0.00012; sunN.shadow.normalBias = 0.006;
+    const sunN = new THREE.DirectionalLight(0, 0); sunN.castShadow = true; { const n = QUAL.hi ? 2048 : 1024; sunN.shadow.mapSize.set(n, n); } Object.assign(sunN.shadow.camera, { near: 1, far: 90 }); sunN.shadow.bias = -0.00012; sunN.shadow.normalBias = 0.006;
     parts.env.add(hemi, work, amb, sun, sun.target, sunN, sunN.target);
     // sky dome: brighter at the horizon, deeper overhead; scaled to the environment's sky luminance at render time
     const sg = new THREE.SphereGeometry(250, 32, 16), sp = sg.attributes.position, scol = [];
@@ -2684,7 +2690,7 @@ function initGL() {
     const skyM = domeMat(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false })); skyM.userData.shared = true;
     const sky = new THREE.Mesh(sg, skyM); sky.frustumCulled = false; sky.renderOrder = -1; parts.env.add(sky);
     const post = new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: POST_FS, depthTest: false, depthWrite: false,
-      uniforms: Object.fromEntries(['tCol', 'tDep', 'tTile', 'tSoft', 'tOwn', 'tFore', 'renTan', 'area', 'size', 'res', 'grid', 'v', 'tD', 'k', 'rc', 'distort', 'expo', 'fc', 'nearZ', 'farZ', 'blur', 'fmm', 'Nst', 'smm', 'pxmm', 'maxR', 'vig', 'circR', 'sq', 'circOn', 'looks', 'tBloom', 'film', 'noise', ...Object.keys(GRADE0)].map(k => [k, { value: Array.isArray(GRADE0[k]) ? new THREE.Vector3() : ['renTan', 'area', 'size', 'res', 'grid'].includes(k) ? new THREE.Vector2() : k[0] === 't' && k !== 'tD' ? null : 0 }])) });
+      uniforms: Object.fromEntries(['tCol', 'tDep', 'tTile', 'tSoft', 'tOwn', 'tFore', 'renTan', 'area', 'size', 'res', 'grid', 'v', 'tD', 'k', 'rc', 'distort', 'expo', 'fc', 'nearZ', 'farZ', 'blur', 'fmm', 'Nst', 'smm', 'pxmm', 'maxR', 'vig', 'circR', 'sq', 'circOn', 'looks', 'tBloom', 'film', 'noise', ...Object.keys(GRADE0)].map(k => [k, { value: Array.isArray(GRADE0[k]) ? new THREE[GRADE0[k].length > 3 ? 'Vector4' : 'Vector3']() : ['renTan', 'area', 'size', 'res', 'grid'].includes(k) ? new THREE.Vector2() : k[0] === 't' && k !== 'tD' ? null : 0 }])) });
     const dof = hdr && R.capabilities.isWebGL2 ? [0, 1, 2, 3, 4, 5].map(PASS => new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: DOF_FS, defines: { PASS }, depthTest: false, depthWrite: false, uniforms: post.uniforms })) : null; // the blur of the lens, step by step (needs pictures brighter than white)
     const film = dof && Object.fromEntries([['live', 12, 2], ['still', 40, 3]].map(([k, TAPS, WIDE]) => [k, [0, 1, 2].map(STEP => new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: FILM_FS, defines: { STEP, TAPS, WIDE }, depthTest: false, depthWrite: false, uniforms: { ...post.uniforms, tNook: { value: null }, nook: { value: new THREE.Vector2(1, 1) } } }))]));
     const postScene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post); quad.frustumCulled = false; postScene.add(quad); postScene.userData.quad = quad;
@@ -2886,15 +2892,15 @@ function glBuildFixtures(L) {
   // what throws shadows: the strongest lamps, one that shines all round among them if there is any (more when there is room), six maps in all, three on a phone; fewer where many patterns are projected,
   // since one shader reads sixteen pictures at most: the sun's two maps, up to seven of the material and its sky, one for each lamp and one more for its pattern
   const spots = L.lights.filter(li => !li.omni).sort((a, b) => goboOn(b) - goboOn(a) || b.I0 - a.I0), bulbs = L.lights.filter(li => li.omni).sort((a, b) => b.I0 - a.I0), most = small() ? 3 : clamp(mapRoom() - spots.filter(goboOn).length, 3, 6);
-  const round = bulbs.slice(0, small() ? (spots.length ? 1 : 2) : clamp(most - spots.length, 1, 3)).filter((li, i) => li.I0 > 0 || i < most - spots.length), casters = new Set([...round, ...spots.slice(0, most - round.length)].map(li => li.l.id));
+  const round = bulbs.slice(0, !QUAL.hi ? (spots.length ? 1 : 2) : clamp(most - spots.length, 1, 3)).filter((li, i) => li.I0 > 0 || i < most - spots.length), casters = new Set([...round, ...spots.slice(0, most - round.length)].map(li => li.l.id));
   L.lights.forEach(li => {
     if (li.prop) {} /* its model stands there already */ else if (typeof gearWith === 'function') gearWith(() => fixtureFaces(li), g, false); else glMeshes(fixtureFaces(li), false).forEach(m => g.add(m));
     const P = li.P, size = li.size, near = li.near; let lt;
     if (li.omni) { lt = new THREE.PointLight(0xffffff, li.I0, 0, 2);
-      if (casters.has(li.l.id)) { lt.castShadow = true; const ms = small() ? 256 : 512; lt.shadow.mapSize.set(ms, ms); lt.shadow.radius = clamp(size * 0.021 * ms, 1, 12); lt.shadow.bias = -0.0002; lt.shadow.normalBias = 0.015;
+      if (casters.has(li.l.id)) { lt.castShadow = true; const ms = QUAL.hi ? 512 : 256; lt.shadow.mapSize.set(ms, ms); lt.shadow.radius = clamp(size * 0.021 * ms, 1, 12); lt.shadow.bias = -0.0002; lt.shadow.normalBias = 0.015;
         lt.shadow.camera.near = near || Math.max(0.32, size / 2 + 0.12); lt.shadow.camera.far = 45; } } // its own shade, bulb and holder stand nearer than that and are left out
     else { lt = new THREE.SpotLight(0xffffff, li.I0, 0, li.fld, clamp(1 - li.a / li.fld, 0, 1), 2); lt.target.position.set(P.x + li.D.x, P.y + li.D.y, P.z + li.D.z); g.add(lt.target);
-      if (casters.has(li.l.id)) { lt.castShadow = true; const wide = li.fld > 1.1, ms = (small() ? 512 : 1024) * (wide ? 2 : 1), px = 2 * Math.tan(li.fld) / ms; /* one point of the map, 1 m from the lamp */ lt.shadow.mapSize.set(ms, ms); /* as soft as the source is large: about 4 cm to each side for every metre of a 90 cm source, whatever the cone and the map */ lt.shadow.radius = clamp(size * 0.042 * ms / (2 * Math.tan(li.fld)), 1, 12); lt.shadow.bias = -0.0002 * Math.min(1, (near || 0.15) / 0.15); lt.shadow.normalBias = clamp(5 * px, 0.015, 0.035); lt.shadow.camera.near = near || 0.15; lt.shadow.camera.far = 45;
+      if (casters.has(li.l.id)) { lt.castShadow = true; const wide = li.fld > 1.1, ms = (QUAL.hi ? 1024 : 512) * (wide ? 2 : 1), px = 2 * Math.tan(li.fld) / ms; /* one point of the map, 1 m from the lamp */ lt.shadow.mapSize.set(ms, ms); /* as soft as the source is large: about 4 cm to each side for every metre of a 90 cm source, whatever the cone and the map */ lt.shadow.radius = clamp(size * 0.042 * ms / (2 * Math.tan(li.fld)), 1, 12); lt.shadow.bias = -0.0002 * Math.min(1, (near || 0.15) / 0.15); lt.shadow.normalBias = clamp(5 * px, 0.015, 0.035); lt.shadow.camera.near = near || 0.15; lt.shadow.camera.far = 45;
         if (goboOn(li)) { lt.map = goboTex(li.l.gobo || 'win'); lt.shadow.radius = 1.5; } } }
     lt.position.set(P.x, P.y, P.z); g.add(lt); gl.lights.push(lt); if (li.prop) { gl.glows.push(null); return; }
     const n = gl.glows.length, sp = new THREE.Sprite(gl.glowMats[n] || (gl.glowMats[n] = Object.assign(new THREE.SpriteMaterial({ map: gl.glow, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }), { userData: { shared: true } }))); // kept: thrown away with the lamps, its shader would be made again each time
@@ -2909,7 +2915,7 @@ function glBuildFixtures(L) {
 const noLit = (k, v) => k === 'lit' || k === 'K' ? undefined : v;
 function glSync(s, world) {
   const L = lightCtx(s), set = state.set;
-  const k1 = JSON.stringify([set.room, set.props, placing && [PLAN.wait, placing.src, (placing.riders || []).length, WALLED[placing.o.type] && placing.o], set.bg], noLit); if (gl.keys.stat !== k1) { gl.keys.stat = k1; gl.built = (gl.built || 0) + 1; glBuildStatic(); }
+  const k1 = JSON.stringify([set.room, set.props, placing && [PLAN.wait, placing.src, (placing.riders || []).length, WALLED[placing.o.type] && placing.o], set.bg, hdK()], noLit); if (gl.keys.stat !== k1) { gl.keys.stat = k1; gl.built = (gl.built || 0) + 1; glBuildStatic(); }
   const k2 = JSON.stringify([shotLights(s), set.room, set.props.map(p => [p.x, p.z, p.y, p.sh]), L.lights.map(li => [li.D.x.toFixed(3), li.D.y.toFixed(3), li.D.z.toFixed(3), ...(li.prop ? [li.l.id, li.P.x.toFixed(3), li.P.y.toFixed(3), li.P.z.toFixed(3)] : [])]), phone.matches]);
   if (gl.keys.fix !== k2) { gl.keys.fix = k2; gl.built++; glBuildFixtures(L); }
   // figures are rebuilt only when who they are or how they stand changes; where they stand and face is set on the group each time
@@ -3003,13 +3009,13 @@ function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R; keepPrograms(R.info.p
   if (gl.cw < ow || gl.ch < oh) { gl.cw = Math.max(gl.cw, ow); gl.ch = Math.max(gl.ch, oh); R.setSize(gl.cw, gl.ch, false); }
   R.setRenderTarget(null); R.setViewport(0, 0, ow, oh);
   const U = gl.post.uniforms; U.tCol.value = rt.texture; U.tDep.value = rt.depthTexture; U.size.value.set(rt.width, rt.height); u = { ...GRADE0, ...u }; for (const k in u) { if (U[k].value && U[k].value.set) U[k].value.set(...u[k]); else U[k].value = u[k]; }
-  const live = /^(world|shot(mon|pip))/.test(kind); U.film.value = gl.dof && !u.fc ? 1 : 0; if (U.film.value) glFilm(kind, rt, ow, oh, live);
-  if (u.blur && gl.dof) { const live = /^shot(mon|pip)/.exec(kind); return glBlur(live ? live[1] : 'still', ow, oh, !live ? 48 : PACE.rough ? 8 : 12); }
+  const live = !QUAL.fine && /^(world|shot(mon|pip|sur))/.test(kind); U.film.value = gl.dof && !u.fc ? 1 : 0; if (U.film.value) glFilm(kind, rt, ow, oh, live);
+  if (u.blur && gl.dof) { const live = /^shot(mon|pip)/.exec(kind); return glBlur(live ? live[1] : 'still', ow, oh, !live || QUAL.fine ? 48 : PACE.rough ? (QUAL.hi ? 8 : 6) : QUAL.hi ? 12 : 8); }
   R.render(gl.postScene, gl.postCam);
 }
 // the sky over the scene: its picture, the sun in it, and what shiny things mirror of it
 function probeSet(L, s) { gl.probe = null; if (L.refl) { domeSet(L, s.cam, L.envCol, domeL(L.env)); try { gl.probe = roomProbe(L, s); } catch (e) { console.warn('probe', e); } } }
-function domeSet(L, P, c, lum) { const on = !!(L.sunDir && L.env.sun > 0), m = gl.sky.material; envSky(L); domeSun(on ? L.sunDir : null, on ? L.sunCol.map(v => Math.max(0, v) * L.env.sun) : [0, 0, 0]);
+function domeSet(L, P, c, lum) { hdriDome(L, P); if (L.env.hd) c = wbf(L.env.K, L.WB); const on = !!(L.sunDir && L.env.sun > 0), m = gl.sky.material; envSky(L); domeSun(on ? L.sunDir : null, on ? L.sunCol.map(v => Math.max(0, v) * L.env.sun) : [0, 0, 0]);
   gl.sky.position.set(P.x, 0, P.z); const k = m.map ? m.userData.k : 1; m.color.setRGB(...c.map(v => v * lum * k)); }
 function skySet(L, P, c, lum) { domeSet(L, P, c, lum); try { propEnvSet(L); } catch (e) { console.warn('mirror', e); } }
 // how bright the sky itself looks (cd/m²)
@@ -3024,14 +3030,14 @@ function glShot(ctx, W, H, s, opt) {
   if ($('#startScreen').hidden || opt.slot === 'thumb') footSet(L, s[afKey(s)] || s.A); probeSet(L, s); showCuts(off, wildFree(s), false); ceilingShown(!!rm && s.cam.y < rm.h); stageOut(null);
   gl.parts.heat.visible = false; gl.parts.ghost.visible = false; gl.parts.grid.visible = false; gl.work.intensity = 0; emitScale(8, ex);
   skySet(L, s.cam, L.envCol, domeL(L.env));
-  const live = opt.slot === 'mon' || opt.slot === 'pip', sc = live ? paceK(Math.min(1.6, Math.max(1, 1.5 / dpr)), dpr) : Math.min(1.6, Math.max(1, 1.5 / dpr)), near = 0.05, far = 300;
+  const live = opt.slot === 'mon' || opt.slot === 'pip' || opt.slot === 'sur', sc = opt.slot === 'sur' ? (PACE.rough ? 0.35 : QUAL.hi ? 1 : 0.6) : live ? paceK(QUAL.hi ? Math.min(1.6, Math.max(1, 1.5 / dpr)) : Math.min(1, 2 / dpr), dpr) : Math.min(1.6, Math.max(1, 1.5 / dpr)), near = 0.05, far = 300;
   glCamera(V, tx, ty, near, far);
   const kt = KIT(), sq = state.squeeze || 1, rc = o.k < 0 ? Math.min(3, Math.sqrt(-1 / (3 * o.k)) * 0.97) : 3;
   glDraw('shot' + (opt.slot || '') + (live && PACE.rough ? '~' : ''), Math.round(ow * sc * tx / o.tanH), Math.round(oh * sc * ty / o.tanV), ow, oh, {
     renTan: [tx, ty], area: [o.iw, o.ih], v: o.v, tD: Math.hypot(o.iw, o.ih) / 2 / o.v, k: o.k, rc, distort: Math.abs(o.k) > 1e-4 ? 1 : 0, expo: ex, fc: opt.fc ? 1 : 0, noise: 0.005 * Math.sqrt(clamp(s.iso || 800, 50, 8000) / 800),
     nearZ: near, farZ: far, blur: opt.blur ? 1 : 0, fmm: o.f, Nst: o.N, smm: o.smm, pxmm: oh / o.ih, maxR: oh / 5, vig: 0, circR: (kt.circle || 1e4) / 2, sq,
-    circOn: kt.circle && Math.hypot(o.iw / sq, o.ih) > kt.circle ? 1 : 0, ...gradeU() });
-  ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H); if (live) paceEnd();
+    circOn: kt.circle && Math.hypot(o.iw / sq, o.ih) > kt.circle ? 1 : 0, ...gradeU(), ...irisU(s, o) });
+  ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H); if (live && opt.slot !== 'sur') paceEnd();
   return V;
 }
 // In the 3D view a room, or a closed set of one's own, stands in a dark stage: no sky and no street round it, only a dark floor and a lit panel behind each window, the way a set is built.
@@ -3066,7 +3072,7 @@ function glWorld(ctx, W, H, s, V) {
   gl.parts.heat.visible = showHeat;
   gridInfo = glGrid(V, ex, PLAN.on || !!rm || !!(L.ins && L.ins.shut));
   ghostGL(); gl.mats.ghostBad.color.setRGB(0.9 / ex, 0.2 / ex, 0.15 / ex);
-  const near = 0.05, far = 400, tx = W / 2 / V.fp, ty = H / 2 / V.fp, sc = paceK(Math.min(1.5, Math.max(1, 1.5 / dpr)), dpr);
+  const near = 0.05, far = 400, tx = W / 2 / V.fp, ty = H / 2 / V.fp, sc = paceK(QUAL.hi ? Math.min(1.5, Math.max(1, 1.5 / dpr)) : Math.min(1, 2 / dpr), dpr);
   glCamera(V, tx, ty, near, far, (H / 2 - V.cy) / V.fp);
   glDraw(PACE.rough ? 'world~' : 'world', Math.round(ow * sc), Math.round(oh * sc), ow, oh, { renTan: [tx, ty], area: [2 * tx, 2 * ty], v: 1, tD: 1, k: 0, rc: 3, distort: 0, expo: ex, fc: 0, noise: 0, nearZ: near, farZ: far, blur: 0, fmm: 50, Nst: 2, smm: 1000, pxmm: 1, maxR: 0, vig: 0.28, circR: 1e4, sq: 1, circOn: 0 });
   ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H); paceEnd();
@@ -3141,7 +3147,8 @@ function envNeed(P) { if (!P || P.ready) return P || null; if (!P.busy && !(P.t 
   P.get().then(() => { P.ready = true; renderLate(P.m); }).catch(() => { P.t = Date.now(); }).finally(() => { P.busy = false; }); } return null; }
 const envGround = k => envA ? envNeed(envA.ground[k]) : null;
 // sky: the picture for the sun's height and the weather, turned and stretched so that its sun stands where the app's is
-function envSky(L) { const v = L.env, up = L.sunDir && v.sun > 0, el = up ? Math.asin(clamp(L.sunDir.y, -1, 1)) / DEG : v.el; let k;
+function envSky(L) { if (L.env.hd) { const P = gl.sky && hdriPic(L.env.hd), m = gl.sky.material; if (!P) return; if (m.map !== P.tex) { m.map = P.tex; m.vertexColors = false; m.needsUpdate = true; } m.userData.k = L.env.hd.k; return; }
+  const v = L.env, up = L.sunDir && v.sun > 0, el = up ? Math.asin(clamp(L.sunDir.y, -1, 1)) / DEG : v.el; let k;
   if (up) k = ENV_SKY[v.wx === 'partly' ? 'partly' : 'clear'].filter(q => q[1] <= el).pop()[0];
   else { const tw = el === undefined ? v.sky > 20 : el > -8; // twilight: by the sun's height, or by its brightness for the fixed skies that have no sun
     k = v.sky >= 1000 || tw && v.wx === 'overcast' ? 'overcast' : tw ? v.wx === 'partly' ? 'e-4c' : 'e-4' : 'night'; }
@@ -3316,17 +3323,17 @@ function propGL(o, g, rec = {}) {
 const pmrem = () => gl.pmrem || (gl.pmrem = new THREE.PMREMGenerator(gl.R)); // one for good: its shaders are not made anew every time the light changes
 const MIRROR = [];
 function mirrorOf(L) {
-  const m = gl.sky.material, key = envA && m.map ? [m.map.uuid, Math.round(m.map.offset.x * 24), Math.round(DOME_U.domeEl.value.x * 15)].join() : 'none';
+  const m = gl.sky.material, hd = DOME_U.domeHd.value.x > 0.5, key = hd && m.map ? [m.map.uuid, Math.round(DOME_U.domeTurn.value * 48)].join() : envA && m.map ? [m.map.uuid, Math.round(m.map.offset.x * 24), Math.round(DOME_U.domeEl.value.x * 15)].join() : 'none';
   const at = MIRROR.findIndex(q => q[0] === key); if (at >= 0) return MIRROR[at][1].texture;
   const S = new THREE.Scene(), g = new THREE.Group(), plain = key === 'none' && new THREE.Mesh(new THREE.SphereGeometry(20, 16, 12), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); g.scale.x = -1; S.add(g); g.add(plain || new THREE.Mesh(gl.sky.geometry, m));
-  const c0 = m.color.clone(), s0 = DOME_U.domeCol.value.clone(), G = pmrem(); let T; m.color.setRGB(1, 1, 1); DOME_U.domeCol.value.setRGB(0, 0, 0);
-  try { T = G.fromScene(S, 0, 1, 600); } finally { m.color.copy(c0); DOME_U.domeCol.value.copy(s0); if (plain) { plain.geometry.dispose(); plain.material.dispose(); } }
+  const c0 = m.color.clone(), s0 = DOME_U.domeCol.value.clone(), G = pmrem(), o0 = DOME_U.domeC.value.clone(); let T; DOME_U.domeC.value.set(0, hd ? -DOME_U.domeHd.value.z : 0, 0); m.color.setRGB(1, 1, 1); DOME_U.domeCol.value.setRGB(0, 0, 0);
+  try { T = G.fromScene(S, 0, 1, 600); } finally { m.color.copy(c0); DOME_U.domeCol.value.copy(s0); DOME_U.domeC.value.copy(o0); if (plain) { plain.geometry.dispose(); plain.material.dispose(); } }
   MIRROR.unshift([key, T]); while (MIRROR.length > 3) MIRROR.pop()[1].dispose(); return T.texture; }
 // Indoors: the room itself, looked at from its middle all round, with its windows, lamps and sunlit patches as bright as they are (cd/m²). Looked at anew when the set or its light changes, not while something is dragged; people and gear are left out
 const PROBES = [];
 function roomProbe(L, s) { const F = L.F, R = L.inside; if (!L.refl || !F || !R) return null;
   if (!R.box) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < F.lab.length; i++) if (F.lab[i] === R.id) { const x = i % F.nx, z = (i - x) / F.nx; a = Math.min(a, x); c = Math.max(c, x); b = Math.min(b, z); d = Math.max(d, z); } R.box = [F.x0 + a * F.a, F.z0 + b * F.a, F.x0 + (c + 1) * F.a, F.z0 + (d + 1) * F.a]; }
-  const f3 = v => v.map(q => +q.toPrecision(3)).join(), key = [F.v, R.id, gl.keys.stat, gl.keys.fix, thumbN, f3(L.envCol), L.env.sky, L.env.sun, L.sunDir ? f3([L.sunDir.x, L.sunDir.y, L.sunDir.z]) : '', L.lights.map(l => f3([...l.col, l.I0])).join('|'), envA && gl.sky.material.map ? gl.sky.material.map.uuid : ''].join(';');
+  const f3 = v => v.map(q => +q.toPrecision(3)).join(), key = [F.v, R.id, gl.keys.stat, gl.keys.fix, thumbN, f3(L.envCol), L.env.sky, L.env.sun, L.sunDir ? f3([L.sunDir.x, L.sunDir.y, L.sunDir.z]) : '', L.lights.map(l => f3([...l.col, l.I0])).join('|'), gl.sky.material.map ? gl.sky.material.map.uuid + DOME_U.domeTurn.value : ''].join(';');
   const at = PROBES.findIndex(q => q.key === key); if (at >= 0) return PROBES[at]; if (PACE.rough && PROBES[0]) return PROBES[0];
   const y0 = F.base, y1 = F.base + R.h, P = { x: R.x, y: y0 + Math.min(1.35, R.h * 0.55), z: R.z }, hide = ['cam', 'figs', 'heat', 'ghost', 'grid'].map(k => gl.parts[k]).filter(Boolean), was = hide.map(g => g.visible), w0 = gl.work.intensity, rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }), cam = new THREE.CubeCamera(0.12, 300, rt), G = pmrem(), sh = gl.R.shadowMap.needsUpdate;
   hide.forEach(g => { g.visible = false; }); gl.work.intensity = 0; showCuts([], {}, false); ceilingShown(true); stageOut(null); SKY_U.envK.value = 0; let T;
@@ -3514,6 +3521,12 @@ function paceTick(who, t = performance.now()) {
 }
 function paceEnd() { PACE.end = performance.now(); clearTimeout(PACE.rest); if (PACE.rough) PACE.rest = setTimeout(paceRest, 160); }
 function paceRest() { const c = PACE.coarse; PACE.rough = false; PACE.last = PACE.end = -1e9; if (view !== 'edit') return; if (c.world) flushWorld(); drawPassive(); if (c.mon) drawMonitor(); if (c.pip && !$('#pip').hidden) drawPip(); } // only what was drawn coarse is drawn again
+// 실시간 / 고품질. 실시간 (what a phone starts with): fewer points, fewer looks through the lens, smaller shadow maps, a coarser map of the light that comes back from walls.
+// 고품질: all of that whole, and once nothing has moved for a moment the camera view is drawn again as finely as the pictures that leave the app
+const QUAL = { hi: true, fine: false, t: 0 };
+function qualSet(hi, keep) { QUAL.hi = hi; Object.assign(SKY, SKY_AT[hi ? 'hi' : 'lo']); skyF = null; clearTimeout(QUAL.t); if (keep) try { localStorage.setItem('previo.quality', hi ? 'hi' : 'lo'); } catch (e) {}
+  if (!gl) return; const n = hi ? 2048 : 1024, M = gl.sunN.shadow; if (M.mapSize.x !== n) { M.mapSize.set(n, n); if (M.map) { M.map.dispose(); M.map = null; } } gl.keys = {}; gl.shK = ''; if (keep) renderAll(); }
+function qualRest() { clearTimeout(QUAL.t); if (!QUAL.hi || QUAL.fine || !gl) return; QUAL.t = setTimeout(() => { if (view !== 'edit' || wDrag || play || seq || PACE.rough || document.hidden || !$('#startScreen').hidden) return; QUAL.fine = true; try { drawMonitor(); } finally { QUAL.fine = false; } }, 450); }
 const paceK = (sc, dpr) => PACE.rough ? Math.max(sc * PACE.k, Math.min(sc, 1 / dpr)) : sc; // never under one point of the screen's own measure
 function renderWorld() { if (!worldV) return drawWorld(); if (!worldRaf) worldRaf = requestAnimationFrame(() => { worldRaf = 0; drawWorld(); w2Soon(); }); }
 function w2Soon() { if (!vp3() || w2T) return; w2T = setTimeout(() => { w2T = 0; drawPassive(); }, 100); }
@@ -4421,7 +4434,7 @@ function drawMonitor() {
     : axisOf().show && axisCheck(s).state === 'cross' ? '<span class="mf warn"><b>가상선을 넘었어요</b></span>'
     : [sz ? SIZES[sz].ko : '—', `${fmt(s.f, s.f < 20 ? 1 : 0)}mm${fName ? `<em> ${fName}</em>` : ''}`, an.ko, `<i>높이</i>${fmt(s.cam.y, 2)}m`, s.dur + '초', ...(wildAny(s) ? ['<i>벽 뗌</i>'] : [])].map(v => `<span class="mf"><b>${v}</b></span>`).join(''));
   if (axisOf().show) drawEyelines(ctx, vsz.W, vsz.H, s, o);
-  drawSurround(s, o); placeVfTools(); placeLegend(); placeHud();
+  if (!QUAL.fine) drawSurround(s, o); placeVfTools(); placeLegend(); placeHud(); qualRest();
 }
 // like a camera monitor, the lines run across the whole monitor, not just the picture: each stretches from the stage edge (or whatever
 // floats at its height — the view switch, the keys, the guide buttons) on one side to the same on the other. A status line still too
@@ -4517,6 +4530,7 @@ function syncGuide() { if (!GUIDES.some(g => g[0] === showThirds)) showThirds = 
   $('#guideMenu').innerHTML = GUIDES.map(([k, n]) => `<button role="menuitemradio" data-guide="${k}" aria-checked="${k === showThirds}">${n}</button>`).join('')
     + `<button data-gflip="1" ${showThirds === 'spiral' || showThirds === 'tri' ? '' : 'disabled'}>↻ 방향 돌리기</button>`
     + (isPro() ? `<button role="menuitemcheckbox" data-gfc aria-checked="${fc}">폴스컬러 노출 표시</button><button role="menuitemcheckbox" data-glens aria-checked="${showLensGrid}">렌즈 왜곡 격자</button>` : '')
+    + (gl ? `<div class="gm-row str" role="group" aria-label="화질">${[[0, '실시간'], [1, '고품질']].map(([v, n]) => `<button data-gqual="${v}" aria-pressed="${!!v === QUAL.hi}">${n}</button>`).join('')}</div>` : '')
     + `<div class="gm-row" role="group" aria-label="가이드 색">${GUIDE_COLS.map(([c, n]) => `<button data-gcol="${c}" aria-label="${n}" aria-pressed="${c === guideCol}" style="--c:${c}"></button>`).join('')}</div>`
     + `<div class="gm-row str" role="group" aria-label="선명도">${GUIDE_STR.map(([, , n], i) => `<button data-gstr="${i}" aria-pressed="${i === guideStr}">${n}</button>`).join('')}</div>`;
   try { localStorage.setItem('framecontis.guide', showThirds); localStorage.setItem('framecontis.guideflip', guideFlip); localStorage.setItem('framecontis.guidecol', guideCol); localStorage.setItem('framecontis.guidestr', guideStr); } catch (e) {} }
@@ -4530,10 +4544,11 @@ function guideMenu(open, from) { const m = $('#guideMenu'); m.hidden = !open; do
   const op = (m.offsetParent || $('#vf')).getBoundingClientRect(), mh = m.offsetHeight;
   const top = head ? st.top + 6 : Math.max(st.top + 6, Math.min(b.top, st.bottom - mh - 6)); m.style.top = Math.round(Math.max(op.top + 6, Math.min(top, op.bottom - mh - 6)) - op.top) + 'px';
   if (head || b.left - st.left > st.width / 2) { m.style.left = ''; m.style.right = Math.max(6, Math.round(op.right - (head ? b.right : b.left - 8))) + 'px'; } // from the title bar: just under it
-  else { m.style.right = ''; m.style.left = Math.round(b.right + 8 - op.left) + 'px'; } }
+  else { m.style.right = ''; m.style.left = Math.round(Math.max(6, Math.min(b.right + 8 - op.left, op.width - m.offsetWidth - 6))) + 'px'; } } // never past the edge of a narrow screen
 $('#gThirds').onclick = e => { e.stopPropagation(); guideMenu($('#guideMenu').hidden, e.currentTarget); };
 $('#gShow').onclick = e => { e.stopPropagation(); guideMenu($('#guideMenu').hidden, e.currentTarget); };
 $('#guideMenu').addEventListener('click', e => { e.stopPropagation(); const g = e.target.closest('[data-guide]'), f = e.target.closest('[data-gflip]');
+  const ql = e.target.closest('[data-gqual]'); if (ql) qualSet(ql.dataset.gqual === '1', true);
   const c = e.target.closest('[data-gcol]'), w = e.target.closest('[data-gstr]'); if (c) guideCol = c.dataset.gcol; if (w) guideStr = +w.dataset.gstr;
   if (g) { showThirds = g.dataset.guide; guideMenu(false); } if (f) guideFlip = (guideFlip + 1) % 4; if (e.target.closest('[data-gfc]')) { $('#gFC').click(); guideMenu(false); } if (e.target.closest('[data-glens]')) { showLensGrid = !showLensGrid; vsz = null; guideMenu(false); } syncGuide(); drawMonitor(); });
 document.addEventListener('click', () => { if (!$('#guideMenu').hidden) guideMenu(false); });
@@ -4713,6 +4728,14 @@ $('#seasonSeg').innerHTML = SEASONS.map(([, n, m]) => `<button data-m="${m}">${n
 $('#todSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setTod(state.set, b.dataset.tod); todDone(true); });
 $('#wxSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.set.sun.wx = b.dataset.wx; todDone(); });
 $('#seasonSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const t = todOf(); state.set.sun.month = +b.dataset.m; if (t !== 'night' && t !== 'studio') setTod(state.set, t); todDone(); });
+// HDRI: a place all round. Its light takes the place of the hour's; an hour, the sun or a backdrop chosen afterwards takes it away again
+function hdriSet(k) { if (!k) { if (hdriOf()) skyOnly(state.set, 'afternoon'); delete state.set.hdri; } else { const was = state.set.hdri; setTod(state.set, 'studio'); state.set.hdri = { k, rot: 0, ev: was ? was.ev : 0 }; if (selObj && selObj.id === 'SUN') selObj = null; } todDone(true); }
+$('#hdriGrid').addEventListener('click', e => { const x = e.target.closest('[data-hddel]'), b = e.target.closest('[data-hd]'); if (x) { const id = x.dataset.hddel; if (state.set.hdri && state.set.hdri.k === id) hdriSet(null); hdriDrop(id).catch(() => {}).then(() => renderAll()); return; } if (!b) return; if (b.dataset.hd === 'file') $('#hdriFile').click(); else hdriSet(b.dataset.hd); });
+$('#hdriFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; toast('HDR 파일을 읽고 있어요'); await new Promise(r => setTimeout(r, 60)); try { hdriSet(await hdriAdd(f)); toast('HDR을 넣었어요'); } catch (err) { console.warn('hdri', err); toast('읽을 수 없는 파일이에요 · .hdr 파일만 돼요'); } });
+for (const [id, k] of [['#hdriRot', 'rot'], ['#hdriEv', 'ev']]) { const r = $(id), put = done => { if (!state.set.hdri) return; state.set.hdri = { ...state.set.hdri, [k]: +r.value }; changed(done, done); }; r.addEventListener('input', () => put(false)); r.addEventListener('change', () => put(true)); }
+function syncHdri() { const q = hdriOf(), on = q ? q.id : '', tile = (k, name, pic, own) => `<span><button type="button" data-hd="${k}"${k === 'file' ? '' : ` aria-pressed="${k === on}"`}><i${pic ? ` style="background-image:url(${pic})"` : ''} aria-hidden="true"></i><b>${escL(name)}</b></button>${own ? `<button type="button" class="hddel" data-hddel="${k}" aria-label="${escL(name)} 지우기">×</button>` : ''}</span>`;
+  putHTML($('#hdriGrid'), tile('', '없음') + Object.entries(HDRIS).map(([k, h]) => tile(k, h.name, `env/t/hdri_${k}.jpg${ENV_V}`)).join('') + [...hdriMine].map(([k, h]) => tile(k, h.name, h.url, true)).join('') + tile('file', 'HDR 파일')); document.querySelectorAll('.hdri [data-hd].lh').forEach(x => { x.hidden = !q; });
+  if (q) for (const [id, v, t] of [['#hdriRot', q.rot, q.rot + '°'], ['#hdriEv', q.ev, (q.ev > 0 ? '+' : '') + fmt(q.ev, 1)]]) { const r = $(id); if (+r.value !== v) r.value = v; $(id + 'Out').textContent = t; } }
 // long catalogues (rigs, fixtures, furniture) show one group at a time behind a row of group buttons, so they fit without scrolling.
 // The chosen group is kept on the container, so a re-render keeps it.
 function groupTabs(box, prefer) {
@@ -4851,7 +4874,7 @@ $('#fxAdd').addEventListener('click', e => {
   const b = e.target.closest('button[data-fx]'); if (!b) return;
   fxBox.input.blur(); pickSheet(false); fxPut(b.dataset.fx); });
 function fxPut(id) {
-  if (id === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요'); return; }
+  if (id === 'SUN') { delete state.set.hdri; state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요'); return; }
   if (GRIPS[id]) return addGrip(id);
   const s = cur(), k = afKey(s), sb = s[k];
   // start as a 45° key from the camera's left, 2.5 m off the subject
@@ -4861,7 +4884,7 @@ function fxPut(id) {
 $('#fxSimple').innerHTML = `<div class="sechd" id="fxSimpleHd">조명 추가</div><div class="addgrid simple thumbs picrow" role="group" aria-labelledby="fxSimpleHd">${SIMPLE_LIGHTS.map(x => `<button data-lrole="${x.k}" aria-label="${x.name}: ${x.desc}">${x.fx ? `<i class="pthumb" data-lpic="${x.fx}" data-lmod="${x.mod || ''}" aria-hidden="true"></i>` : '<i class="pthumb sunpic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.4M12 18.600v2.400M3 12h2.400M18.600 12H21M5.600 5.600l1.700 1.700M16.700 16.700l1.700 1.700M5.600 18.400l1.700-1.700M16.700 7.300l1.700-1.700"/></svg></i>'}<b>${x.name}</b></button>`).join('')}</div>`;
 paintPics($('#fxSimple'));
 $('#fxSimple').addEventListener('click', e => { const b = e.target.closest('[data-lrole]'); if (!b) return; const x = SIMPLE_LIGHTS.find(v => v.k === b.dataset.lrole);
-  if (x.k === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요'); return; }
+  if (x.k === 'SUN') { delete state.set.hdri; state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요'); return; }
   const s = cur(), k = afKey(s), sb = s[k], a = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z) + x.ang * DEG, fx = FIX(x.fx);
   const l = { id: 'L' + Date.now().toString(36), fx: fx.id, role: x.k, mod: x.mod || modsFor(fx)[0], x: +(sb.x + Math.sin(a) * x.dist).toFixed(2), y: x.y, z: +(sb.z + Math.cos(a) * x.dist).toFixed(2), track: null, dim: x.dim, pan: 0, tilt: -20 }; if (!x.free) aimLight(l, s, k);
   if (x.free) { const la = lookAngles(l, { x: sb.x, y: 1.2, z: sb.z }); l.pan = +la.pan.toFixed(1); l.tilt = +la.tilt.toFixed(1); if (x.k === 'bg') { l.pan = +wrap180(l.pan + 180).toFixed(1); l.tilt = 0; } }
@@ -4913,7 +4936,7 @@ function roomLamp(ev0) { const s = state.shots, rm = roomInfo(); if (!rm || !s.s
 $('#roomSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const had = !!state.set.room, ev0 = state.shots.map(s => faceLight(s).ev), n = roomResize(+b.dataset.py), lit = !had && state.set.room && roomLamp(ev0);
   if (had !== !!state.set.room) state.shots.forEach((s, i) => { if (Math.abs(faceLight(s).ev - ev0[i]) > 1) { fitExposure(s); } });
   changed(true, true); frameViewer(true); if (lit) toast('방 안이 어두워서 천장등을 달고 노출을 맞췄어요', { label: '되돌리기', action: undo }); else if (n) toast('방이 작아져 카메라와 인물도 안으로 옮겼어요', { label: '되돌리기', action: undo }); });
-$('#bgSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.set.bg = b.dataset.bg; changed(true, true); } });
+$('#bgSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { if (hdriOf()) skyOnly(state.set, 'afternoon'); state.set.bg = b.dataset.bg; changed(true, true); } });
 $('#ceilSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && state.set.room) { state.set.room.h = +b.dataset.h; hangAll(); changed(true, true); } });
 surfWire($('#finSeg'), (attr, key) => { const R = state.set.room; if (!R) return; if (attr === 'fin') { R.fin = key; delete R.fins; } else if (attr === 'trim') { R.trim = key; delete R.trims; if (!key) delete R.tmat; } else if (attr === 'tmat' && !key) delete R.tmat; else R[attr] = key; });
 // the catalogue shows each piece as a little 3D picture, like a building game's catalogue: drawn once, from its own model, when first seen
@@ -5061,10 +5084,11 @@ function syncSet() { $('#app').classList.toggle('layers', layersOn());
   const rigBtn = r => { const e = rigEval(r, s); return `<button data-rig="${r.id}" class="${e.ok ? 'ok' : 'no'}" aria-pressed="${!auto && s.rig === r.id}" title="${esc(r.name)}${e.ok ? '' : ' · ' + esc(e.why.join(' · '))}"><i class="pthumb" data-rpic="${r.id}" aria-hidden="true"></i><b>${r.name.replace('텔레스코픽 크레인 ', '텔레크레인 ').replace(/ \(.*\)$/, '')}</b><small>${fmt(e.rg.min, 2)}–${fmt(e.rg.max, r.kind === 'drone' || r.kind === 'cable' ? 0 : 2)}m</small></button>`; };
   if (putHTML($('#rigList'), RIG_GROUPS.map(([t, ids]) => `<div class="cat">${t}</div><div class="riglist thumbs">${ids.map(id => rigBtn(RIG(id))).join('')}</div>`).join(''))) { paintPics($('#rigList')); groupTabs($('#rigList'), (RIG_GROUPS.find(([, ids]) => ids.includes(ev.r.id)) || [])[0]); }
   // lights
-  { const t = todOf(set), sn = set.sun; document.querySelectorAll('#todSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tod === t));
+  syncHdri();
+  { const t = hdriOf(set) ? '' : todOf(set), sn = set.sun; document.querySelectorAll('#todSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tod === t));
     document.querySelectorAll('#wxSeg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.wx === (sn.wx || 'clear')); b.disabled = !sn.on; });
     document.querySelectorAll('#seasonSeg button').forEach(b => b.setAttribute('aria-pressed', SEASONS.find(x => x[2] === +b.dataset.m)[2] === SEASONS.reduce((m, x) => Math.abs(x[2] - sn.month) < Math.abs(m - sn.month) ? x[2] : m, 99)));
-    $('#todSum').textContent = sn.on ? `해 ${hhmm(sn.hour)} · 고도 ${fmt(sunPos(sn.month, sn.hour).el, 0)}°` : { night: '야간 · 자연광 없음', studio: '스튜디오 · 자연광 없음' }[t] || '하늘빛만 · 햇빛 꺼짐'; }
+    $('#todSum').textContent = hdriOf(set) ? todLabel(set) : sn.on ? `해 ${hhmm(sn.hour)} · 고도 ${fmt(sunPos(sn.month, sn.hour).el, 0)}°` : { night: '야간 · 자연광 없음', studio: '스튜디오 · 자연광 없음' }[t] || '하늘빛만 · 햇빛 꺼짐'; }
   const L = lightCtx(s);
   const sn = set.sun, se = sn.on ? sunEnv(sn) : null;
   syncMix(L, sn, se);
@@ -5183,6 +5207,7 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
   const rows = fl.map(cp.at), mx = Math.max(...rows.map(r => r.d), 0.01);
   putHTML($('#cmpViz'), rows.map(r => `<div class="br${Math.abs(r.f - s.f) < 0.01 ? ' on' : ''}"><span>${fmt(r.f, r.f < 20 ? 1 : 0)}mm</span><i style="width:${clamp(r.d / mx * 100, 1, 100)}%"></i><span>${fmtM(r.d)}</span></div>`).join(''));
   syncCast(); syncProduction();
+  syncIris();
   { const { L, v } = lookNow(), r = $('#lookAmt'), t = Math.round(v * 100); document.querySelectorAll('#lookSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === L.k)); if (+r.value !== t) r.value = t; $('#lookOut').textContent = t + '%'; r.disabled = L.k === 'std'; }
   document.querySelectorAll('[data-aspect]').forEach(b => b.setAttribute('aria-pressed', b.dataset.aspect === state.aspect));
   $('#durOut').textContent = s.dur + '초'; $('#durOut').classList.toggle('chg', s.dur !== 3); $('#durRs').hidden = s.dur === 3;
@@ -5196,6 +5221,10 @@ function syncPanels() { try { syncShotPick(); } catch (e) {} try { syncPose(); }
 $('#lookSeg').innerHTML = LOOKS.map(l => `<button data-look="${l.k}">${l.name}</button>`).join('');
 $('#lookSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.look = { k: b.dataset.look, v: lookNow().v }; changed(true, true); });
 { const r = $('#lookAmt'), set = done => { state.look = { k: lookNow().L.k, v: r.value / 100 }; changed(done, done); }; r.addEventListener('input', () => set(false)); r.addEventListener('change', () => set(true)); }
+$('#bladeSeg').innerHTML = '<button data-blade="auto">자동</button>' + BLADES.map(n => `<button data-blade="${n}">${n || '원형'}</button>`).join(''); $('#edgeSeg').innerHTML = ['끔', '약하게', '강하게'].map((t, i) => `<button data-edge="${i}">${t}</button>`).join('');
+{ const put = o => { const q = { ...irisSet(), ...o }; for (const k in q) if (q[k] === undefined || (k === 'e' && !q.e)) delete q[k]; if (Object.keys(q).length) state.iris = q; else delete state.iris; changed(true, true); };
+  $('#bladeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) put({ n: b.dataset.blade === 'auto' ? undefined : +b.dataset.blade }); }); $('#edgeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) put({ e: +b.dataset.edge }); }); }
+function syncIris() { const q = irisSet(), own = irisOf(KIT(), cur().f), auto = $('#bladeSeg [data-blade="auto"]'), t = own ? `자동 · ${own.n}` : '자동'; if (auto.textContent !== t) auto.textContent = t; document.querySelectorAll('#bladeSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.blade === String(q.n ?? 'auto'))); document.querySelectorAll('#edgeSeg button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.edge === (q.e || 0))); }
 $('#aspectSeg').innerHTML = ASPECTS.map(a => `<button data-aspect="${a.k}">${a.k}</button>`).join('');
 $('#aspectSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.aspect = b.dataset.aspect; vsz = null; changed(true, true); });
 /* ---------- casting ---------- */
@@ -5569,8 +5598,8 @@ function promptParts(s, lang = 'en') {
     return { k, out, look: lookWords(k, ko), line: `${k}${nm ? ` (${nm})` : ''}: ${lookWords(k, ko)}, ${pose}${c.who !== 'dog' && EXPRS[sb.expr] ? ', ' + (ko ? EXPR_KO : EXPR_EN)[sb.expr] : ''}, ${facing}, ${out ? (ko ? '화면 밖' : 'outside the frame') : third(q.x)}${it ? (ko ? ', 초점 밖이라 흐리게 보임' : ', soft and out of focus') : ''}` }; });
   // the place, and the time of day — only from the time-of-day field and the weather
   const q = placeOf(L), t = todOf(), daylight = t !== 'night' && t !== 'studio';
-  const place = ko ? (q ? `실내: 약 ${Math.round(q.area)}㎡ ${q.own ? '세트' : '방'}, ${finWord(q.fin, true)} 벽${trimWord(q, true)}, 천장 ${q.h}m${q.n ? `, 창 ${q.n}개` : ''}` : `야외${backdropOn() ? ': ' + BG_KO[bgOf()] : ''}`)
-    : (q ? `Interior: a room of about ${Math.round(q.area)} m² with ${finWord(q.fin)} walls${trimWord(q)} and a ${q.h} m ceiling${q.n ? `, ${q.n} window${q.n > 1 ? 's' : ''}` : ''}` : `Exterior${backdropOn() ? ': ' + BG_EN[bgOf()] : ': an open outdoor location'}`);
+  const place = ko ? (q ? `실내: 약 ${Math.round(q.area)}㎡ ${q.own ? '세트' : '방'}, ${finWord(q.fin, true)} 벽${trimWord(q, true)}, 천장 ${q.h}m${q.n ? `, 창 ${q.n}개` : ''}` : hdriOf() ? `장소: ${hdriOf().ko}` : `야외${backdropOn() ? ': ' + BG_KO[bgOf()] : ''}`)
+    : (q ? `Interior: a room of about ${Math.round(q.area)} m² with ${finWord(q.fin)} walls${trimWord(q)} and a ${q.h} m ceiling${q.n ? `, ${q.n} window${q.n > 1 ? 's' : ''}` : ''}` : hdriOf() ? `Location: ${hdriOf().en}` : `Exterior${backdropOn() ? ': ' + BG_EN[bgOf()] : ': an open outdoor location'}`);
   const time = timeWords(ko);
   const props = [...new Set(state.set.props.filter(p => { if (it && p === it.o) return false; const d = propDims(p), q = scr({ x: p.x, y: yOf(p) + d.h / 2, z: p.z }); return q && Math.abs(q.x) < 1.1 && Math.abs(q.y) < 1.2 && q.z < 25; }).map(p => propWord(p, ko)).filter(Boolean))];
   // lights, from the placed fixtures and the sun the time of day sets: role, fixture, direction, quality, colour
@@ -6241,6 +6270,7 @@ function cmdItems(wide) { const out = [], add = it => { try { if (!it.on || it.o
     // reset asks to be pressed twice (inside ☰) and copy can fall back to a text box (inside 내보내기): their menu opens first
     const run = id === 'resetBtn' ? () => { appMenu(true); menuMore($('#appMore'), true); b.click(); b.focus(); } : id === 'copyBtn' ? () => { xMenu(true); b.click(); setTimeout(() => { if ($('#copyFallback').hidden) xMenu(false); }, 400); } : () => b.click();
     add({ id: 'btn:' + id, group: g, name, key: k, run }); });
+  if (gl) add({ id: 'set:quality', group: 'settings', name: QUAL.hi ? '화질: 실시간으로 바꾸기' : '화질: 고품질로 바꾸기', words: '화질 품질 속도 느림 렉 버벅 실시간 고품질 그래픽', run: () => qualSet(!QUAL.hi, true) });
   menu($('#xMenu'), 'export'); menu($('#appMenu'), 'settings');
   add({ id: 'set:title', group: 'settings', name: '프로젝트 이름 바꾸기', words: '제목', on: () => !!$('#title').offsetParent, run: () => { $('#title').focus(); $('#title').select(); } });
   add({ id: 'btn:uiModeBtn', group: 'settings', name: pro ? '간편 모드로 바꾸기' : '프로 모드로 바꾸기', words: '간편 프로 모드', run: click('#uiModeBtn') });
@@ -6639,6 +6669,7 @@ function fixShape(o, ref) { if (!plainObj(o) || !plainObj(ref)) return;
 function fixProject() { const st = state;
   fixShape(st, { title: '', aspect: '16:9', kit: 'free', fps: 24, squeeze: 1, sel: 0, schema: SCHEMA, breathing: true, blur: true, meta: { sceneNo: '', location: '', ie: 'INT', dn: 'DAY' }, axis: { a: 'A', b: 'B', show: true } });
   if (st.look !== undefined && !(plainObj(st.look) && LOOKS.some(l => l.k === st.look.k))) delete st.look;
+  if (st.iris !== undefined) { const q = plainObj(st.iris) ? st.iris : {}, o = {}; if (BLADES.includes(q.n)) o.n = q.n; if (q.e === 1 || q.e === 2) o.e = q.e; if (Object.keys(o).length) st.iris = o; else delete st.iris; }
   st.aspect = okOf(st.aspect, v => ASPECTS.some(a => a.k === v), '16:9');
   st.kit = KIT_SAME[st.kit] || st.kit;
   for (const k of ['sceneNo', 'location']) if (typeof st.meta[k] !== 'string') st.meta[k] = '';
@@ -6651,6 +6682,7 @@ function fixProject() { const st = state;
   if (!Array.isArray(set.props)) set.props = []; set.props = set.props.filter(p => plainObj(p) && PROPS[p.type]); const had = new Set(); set.props.forEach(p => { fixShape(p, { x: 0, z: 0, rot: 0 }); fixPiece(p); if (had.has(p.id)) p.id = pieceId(); had.add(p.id); });
   if (set.lights !== undefined && !Array.isArray(set.lights)) delete set.lights;
   if (set.room !== null && set.room !== undefined) { const r = set.room; set.room = plainObj(r) && +r.py > 0 ? fixRoom({ ...r, py: +r.py, h: +r.h > 0 ? +r.h : 2.7 }) : null; }
+  if (set.hdri !== undefined) { const h = set.hdri; if (plainObj(h) && typeof h.k === 'string' && /^\w{1,24}$/.test(h.k)) set.hdri = { k: h.k, rot: clamp(+h.rot || 0, -180, 180), ev: clamp(+h.ev || 0, -4, 4) }; else delete set.hdri; }
   set.sun.wx = okOf(set.sun.wx, v => WEATHER[v], 'clear');
   // the people
   if (!plainObj(st.cast)) st.cast = JSON.parse(JSON.stringify(CAST0));
@@ -6992,7 +7024,9 @@ $('#updBtn').onclick = () => { xMenu(false);
   toast('최신 버전을 확인하는 중…'); swReg.update().then(() => { if (!swReg.installing && !swReg.waiting) toast(appVer ? `지금이 최신 버전이에요 · ${appVer}` : '지금이 최신 버전이에요'); }).catch(() => toast('인터넷 연결을 확인해 주세요')); };
 readColors();
 // three.js is an ES module, so it lands after this script has run: start on the canvas renderer and switch when it arrives
+{ let q = ''; try { q = localStorage.getItem('previo.quality') || ''; } catch (e) {} qualSet(q ? q === 'hi' : !small()); }
 gl = initGL();
+hdriMineLoad().then(() => { if (!hdriMine.size) return; syncHdri(); if (state.set.hdri) renderAll(); }).catch(() => {});
 if (!gl) addEventListener('three-ready', () => { gl = initGL(); if (!gl) return; wsz = null; vsz = null; buildStrip(); renderAll(); }, { once: true });
 if (!state.cast) state.cast = JSON.parse(JSON.stringify(CAST0));
 if (!state.shots.length) { state.shots = firstShots(); daylight(state.set, 'golden'); } // behind the start screen stands the scene a new project opens with, its sky and all: it is ready when it is asked for
@@ -7043,8 +7077,8 @@ function fpClose() { if (!fp) return; fpStop(); fpChal = null; const k = fp.keep
 function fpPick(id) { const lv = fpLevel(id); if (!lv) return; fpStop(); fp.lv = lv; const g = fpScene(lv); fp.lens = g.L; fp.v = lv.speed ? g.v : fpPace(g.v, FP_DIFF[fpDiff].pace || 1); fp.tanH = optics(cur()).tanH;
   setMode('mon'); vsz = null; $('#fp').classList.remove('list'); $('#fpList').hidden = true; $('#fpRes').hidden = true; $('#fpGo').hidden = !!fpChal;
   if (lv.speed) fpSync(fp.lens.throw * RND(0, 1)); else fpSync(fp.ring); fpPose(0, true); fpDraw(true); fpLensLine(); }
-function fpLensLine() { const L = fp.lens, k = KIT(), b = (LENS_DATA[k.id] || {}).breath === 'none';
-  $('#fpLens').innerHTML = `<b>${fp.lv.t}</b> · ${fp.v.info}<br><b>${k.name.replace(/ \(.*\)/, '')} ${L.f}mm ${stopTxt(cur().N)}</b> · ${SENSOR().name}<br>최소 초점 ${L.mod.toFixed(2)}m · 포커스 링 ${Math.round(L.throw)}° · ${L.input === 'fbw' ? '전자식 링' : '기계식 링'} · ${b ? '브리딩 없음' : '브리딩 있음'}`; }
+function fpLensLine() { const L = fp.lens, k = KIT(), b = breathOf(k);
+  $('#fpLens').innerHTML = `<b>${fp.lv.t}</b> · ${fp.v.info}<br><b>${k.name.replace(/ \(.*\)/, '')} ${L.f}mm ${stopTxt(cur().N)}</b> · ${SENSOR().name}<br>최소 초점 ${L.mod.toFixed(2)}m · 포커스 링 ${Math.round(L.throw)}° · ${L.input === 'fbw' ? '전자식 링' : '기계식 링'} · ${b === 'unit' ? '브리딩 있음' : b ? '브리딩 없음' : '브리딩 자료 없음'}`; }
 // the operator pans to keep the subject in frame: both people when they fit the lens, otherwise whoever must be sharp
 function fpPose(t, snap) { const s = cur(), p = fp.v.at(t), w = fp.tanH * 0.55, fit = q => ({ x: clamp(q.x, -w * q.z, w * q.z), z: q.z }); // sideways spread kept inside the frame for this lens
   p.A = fit(p.A); if (p.B) p.B = fit(p.B); Object.assign(s.A, { x: p.A.x, z: p.A.z }); if (p.B) Object.assign(s.B, { on: true, x: p.B.x, z: p.B.z });

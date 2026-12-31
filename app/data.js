@@ -96,6 +96,16 @@ const LENS_DATA = {
   sigma: { mod: { 20: 0.276, 28: 0.30, 50: 0.40, 65: 0.65, 85: 0.85 }, throw: 180, src: 'Sigma Cine FF High Speed listings (from the sensor); 180° focus rotation' },
   s4: { mod: { 14: 0.23, 18: 0.23, 21: 0.23, 25: 0.23, 50: 0.51, 100: 0.91 }, src: 'Cooke S4/i rental tables (No Drama, Keslow)' },
 };
+// how many leaves a lens's iris has, where its maker, a dealer's sheet or a review of the line says so (docs/data-sources.md); a lens that is not here is drawn round. { n, straight: 1 } straight leaves. By focal length where only one lens of a line is known
+const LENS_IRIS = { sig: { n: 11 }, supreme: { n: 16 }, cp3: { n: 14 }, sigma: { n: 9 }, sumire: { n: 11 }, cne: { n: 11 }, s4: { n: 8, straight: 1 }, premista: { n: 13 }, prem1945: { n: 13 }, prem80: { n: 13 }, gm: { f: { 50: 11 } }, rfl: { f: { 50: 10 } } };
+const irisOf = (k, f) => { const q = LENS_IRIS[k.id]; return !q ? null : q.f ? (q.f[f] ? { n: q.f[f] } : null) : q; };
+// state.iris: { n: leaves chosen by hand (0: round), e: how much the front of the lens cuts off towards the corners, 0 to 2 }; left out: as the lens is known
+const BLADES = [0, 5, 6, 7, 8, 9, 11], irisSet = () => state.iris || {};
+/* The opening at this stop. The leaves are taken as arcs that make a circle when the lens is wide open, as rounded leaves are made to: closed further, the opening is what n discs of
+   that size, moved in towards the middle, have in common, and it nears a straight-sided figure by itself. Its area is that of the round opening of the same f-number, so exposure and depth of field stay.
+   → { iris: [leaves, how far the discs have moved in, their radius, turn], rim: the wide-open radius }, in parts of the round opening's radius. Wide open the leaves are out of the way: round */
+function irisShape(n, open, straight) { open = Math.min(1, open); const rim = 1 / open; if (!n || open > 0.985) return { iris: [0, 0, 1, 0], rim }; const R = straight ? 40 : rim, at = (a, p) => { const d = R - a, s = d * Math.sin(p); return -d * Math.cos(p) + Math.sqrt(Math.max(0, R * R - s * s)); };
+  let lo = 0.4, hi = 1; for (let i = 0; i < 40; i++) { const a = (lo + hi) / 2; let A = 0; for (let j = 0; j < 32; j++) A += at(a, (j + 0.5) / 32 * Math.PI / n) ** 2 / 32; if (A < 1) lo = a; else hi = a; } return { iris: [n, R - lo, R, Math.PI / 2], rim }; }
 const KIT_MODZ_SRC = {}; // where a zoom's close focus came from, when not the maker's own figure
 // a lens set's maker, for the brand list: rehousers and the houses' own lines keep their own name; makers with a single set share 기타
 const LENS_BRANDS_RE = [[/^(자유|피시아이)/, '일반'], [/Panavision|Panatar|Primo/, 'Panavision'], [/^ARRI/, 'ARRI'], [/ZEISS|Zeiss/, 'ZEISS'], [/Cooke/, 'Cooke'],
@@ -673,7 +683,7 @@ const bmatOf = o => surfOf(o.mat) || BMATS[MAT0[o.type]] || SURFS[MAT0[o.type]] 
 const BD_TREE = 11, BD_BLDG = 26;
 const BGS = { street: '거리', city: '도심', forest: '숲', mountain: '산', sea: '바다', field: '들판', none: '없음' };
 const BD_FAR = { street: BD_BLDG, city: 24, forest: 12, mountain: 95, sea: Infinity, field: 70 };
-const bgOf = () => BGS[state.set.bg] ? state.set.bg : 'street';
+const bgOf = () => hdriOf() ? 'none' : BGS[state.set.bg] ? state.set.bg : 'street';
 const bdCaches = {};
 const backdropOn = () => !roomInfo() && bgOf() !== 'none';
 const inRoom = (p, rm) => rm && p.x > rm.x0 && p.x < rm.x1 && p.z > rm.z0 && p.z < rm.z1 && p.y < rm.h + 0.01;
@@ -854,14 +864,14 @@ const TOD_EN = { dawn: 'dawn, first light just before sunrise', morning: 'mornin
 // new rooms start without the sun: its hard light blew out everything outside the set. The sky stays, soft, by the time of day.
 const SKY_ONLY = { shade: 1, overcast: 1, magic: 1 };
 // the line every output shares (monitor, board, shot list): e.g. "골든아워 · 10월 · 맑음"
-const todLabel = (set = state.set) => { if (set.sun && !set.sun.on && SKY_ONLY[set.env]) return ENVS[set.env].name + ' · 해 없음'; const t = todOf(set); return t === 'night' || t === 'studio' ? TODS[t] : `${TODS[t]} · ${set.sun.month}월 · ${WEATHER[set.sun.wx || 'clear']}`; };
+const todLabel = (set = state.set) => { const hd = hdriOf(set); if (hd) return `HDRI · ${hd.name}`; if (set.sun && !set.sun.on && SKY_ONLY[set.env]) return ENVS[set.env].name + ' · 해 없음'; const t = todOf(set); return t === 'night' || t === 'studio' ? TODS[t] : `${TODS[t]} · ${set.sun.month}월 · ${WEATHER[set.sun.wx || 'clear']}`; };
 // the same light in the words of a prompt. A set lit by the sky alone is told by that sky, never by the sunshine of the hour; under a closed sky no sun is spoken of either
 const SKY_WORDS = { shade: ['낮, 그늘의 부드러운 하늘빛, 직사광 없음', 'daytime in open shade, soft skylight, no direct sun'], overcast: ['흐린 낮, 고르고 부드러운 빛, 직사광 없음', 'overcast daytime, soft even light, no direct sun'],
   magic: ['매직아워, 부드러운 노을빛 하늘, 직사광 없음', 'magic hour, soft glowing sky, no direct sun'] };
 const TOD_GREY = { dawn: 'dawn', morning: 'morning', noon: 'midday', afternoon: 'afternoon', golden: 'early evening just before sunset', blue: 'blue hour just after sunset' };
-const timeWords = (ko, set = state.set) => { if (set.sun && !set.sun.on && SKY_ONLY[set.env]) return SKY_WORDS[set.env][ko ? 0 : 1]; const t = todOf(set), wx = (set.sun && set.sun.wx) || 'clear', day = t !== 'night' && t !== 'studio';
+const timeWords = (ko, set = state.set) => { const hd = hdriOf(set); if (hd) return ko ? '그곳의 실제 빛' : 'the natural light of the place'; if (set.sun && !set.sun.on && SKY_ONLY[set.env]) return SKY_WORDS[set.env][ko ? 0 : 1]; const t = todOf(set), wx = (set.sun && set.sun.wx) || 'clear', day = t !== 'night' && t !== 'studio';
   if (ko) return day ? `${TODS[t]}, ${WEATHER[wx]}${wx === 'overcast' ? ', 직사광 없음' : ''}` : TODS[t]; return !day ? TOD_EN[t] : wx === 'overcast' ? `${TOD_GREY[t]}, overcast sky, no direct sun` : `${TOD_EN[t]}, ${wx === 'partly' ? 'scattered clouds' : 'clear sky'}`; };
-const envNow = () => state.set.sun && state.set.sun.on ? sunEnv(state.set.sun) : (ENVS[state.set.env] || ENVS.studio);
+const envNow = () => hdriEnv() || (state.set.sun && state.set.sun.on ? sunEnv(state.set.sun) : (ENVS[state.set.env] || ENVS.studio));
 // lights belong to the shot, like the camera: each shot keeps its own rig of fixtures (a new shot starts from the current one's)
 const shotLights = (s = cur()) => s.lights || (s.lights = []);
 const lux = E => 0.2126 * E[0] + 0.7152 * E[1] + 0.0722 * E[2];
@@ -929,7 +939,7 @@ const LOOKS = [
   { k: 'bleach', name: '블리치 바이패스', con: 1.5, sat: 0.42, hal: 0, en: 'bleach bypass look, high contrast, muted colours' },
   { k: 'mono', name: '흑백', con: 1.2, sat: 0, hal: 0.015, en: 'black and white film' }];
 const lookNow = () => { const L = state.look; return { L: LOOKS.find(x => x.k === (L && L.k)) || LOOKS[1], v: L && L.v >= 0 && L.v <= 1 ? +L.v : 1 }; }; // a project without one is graded as film
-const GRADE0 = { gCon: 1, gSat: 1, gHal: 0, gS: [1, 1, 1], gO: [0, 0, 0], gP: [1, 1, 1] };
+const GRADE0 = { edge: 0, rim: 1, iris: [0, 0, 1, 0], gCon: 1, gSat: 1, gHal: 0, gS: [1, 1, 1], gO: [0, 0, 0], gP: [1, 1, 1] };
 function gradeU() { const { L, v } = lookNow(), m = (a, b) => a + ((b ?? a) - a) * v, m3 = (a, b) => [0, 1, 2].map(i => m(a, b && b[i])); return { gCon: m(1, L.con), gSat: m(1, L.sat), gHal: m(0, L.hal), gS: m3(1, L.s), gO: m3(0, L.o), gP: m3(1, L.p) }; }
 const POST_VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
 const POST_LIB = `
@@ -940,7 +950,7 @@ precision highp float;
 #define look(s, u) texture2D(s, u)
 #endif
 uniform vec3 gS, gO, gP; uniform float gCon, gSat, gHal;
-uniform sampler2D tCol, tDep, tTile, tSoft, tOwn, tFore, tBloom; uniform vec2 renTan, area, size, res, grid; uniform float v, tD, k, rc, distort, expo, fc, nearZ, farZ, blur, fmm, Nst, smm, pxmm, maxR, vig, circR, sq, circOn, looks, film, noise;
+uniform sampler2D tCol, tDep, tTile, tSoft, tOwn, tFore, tBloom; uniform vec2 renTan, area, size, res, grid; uniform float v, tD, k, rc, distort, expo, fc, nearZ, farZ, blur, fmm, Nst, smm, pxmm, maxR, vig, circR, sq, circOn, looks, film, noise, edge, rim; uniform vec4 iris;
 varying vec2 vUv;
 float gN(float p){ return p <= rc ? p * (1. + k * p * p) : rc * (1. + k * rc * rc) + (p - rc) * max(.05, 1. + 3. * k * rc * rc); }
 float sl(float p){ return p <= rc ? 1. + 3. * k * p * p : max(.05, 1. + 3. * k * rc * rc); }
@@ -1015,11 +1025,16 @@ float order2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
 vec2 turn(float R){ vec2 q = gl_FragCoord.xy; float b = (order2(q * .25) * .25 + order2(q * .5)) * .25 + order2(q), k = smoothstep(2., 5., R); return vec2(ROUND * b * k, mix(.5, fract(b * 39.5541753 + .5), k)); } // neighbours look as differently as they can (an ordered 8 × 8 square); a small disc is seen whole from every place, and needs no such mean after it
 float even(float R){ return clamp((R - 2.) * .12, 0., 1.); }
 float many(float R){ return min(looks, ceil(8. + R * R * 2.)); } // a small disc needs few samples
+// how far the opening reaches in one direction (LENS_IRIS, irisShape), 1 where it is round; what is nearer than the focus shows it upside down
+float leaf(float a){ if (iris.x < 1.) return 1.; float w = ROUND / iris.x, p = mod(a + iris.w, w) - .5 * w, s = iris.y * sin(p); return sqrt(max(0., iris.z * iris.z - s * s)) - iris.y * cos(p); }
+float leafMost(){ return iris.x < 1. ? 1. : leaf(-iris.w); }
+// towards the corners the front rim of the lens, as wide as the lens is when fully open, stands in the way from one side
+bool cutOff(vec2 e, float side){ return edge > 0. && length(e + side * edge * rim * ((vUv - .5) * area / (.5 * length(area)))) > rim; }
 vec2 disc(float i, float n, vec2 t){ float a = t.x + i * 2.3999632; return vec2(cos(a), sin(a)) * sqrt((i + t.y) / n); }
 vec4 mean(sampler2D m, float w){ if (w <= 0.) return look(m, gl_FragCoord.xy / res); vec4 s = vec4(0.); for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) s += look(m, (gl_FragCoord.xy - .5 + (vec2(float(i), float(j)) * 2. - 3.) * w) / res); return s / 16.; }
 #if PASS == 0
 void main(){ float m = 0.; vec2 s = res / grid, o = (gl_FragCoord.xy - .5) * s, a = atPx(o), x = atPx(o + vec2(s.x, 0.)) - a, y = atPx(o + vec2(0., s.y)) - a;
-  for (int j = 0; j < 12; j++) for (int i = 0; i < 12; i++) { float d = dep(a + x * (float(i) + .5) / 12. + y * (float(j) + .5) / 12.); if (d < smm) m = max(m, cocAt(d)); } gl_FragColor = vec4(m / maxR); }
+  for (int j = 0; j < 12; j++) for (int i = 0; i < 12; i++) { float d = dep(a + x * (float(i) + .5) / 12. + y * (float(j) + .5) / 12.); if (d < smm) m = max(m, cocAt(d)); } gl_FragColor = vec4(m * leafMost() / maxR); }
 #elif PASS == 1
 void main(){ float m = 0.; for (int j = -8; j <= 8; j++) for (int i = -8; i <= 8; i++) { vec2 o = vec2(float(i), float(j)), q = (gl_FragCoord.xy + o) / grid; if (off(q)) continue; float r = look(tTile, q).r; if (r * maxR >= length(max(abs(o) - 1., 0.) * res / grid)) m = max(m, r); } gl_FragColor = vec4(m); }
 #elif PASS == 2
@@ -1028,20 +1043,22 @@ void main(){ vec4 s = vec4(0.); bool whole = true; for (int j = -1; j <= 1; j++)
 #elif PASS == 3
 void main(){ vec2 uv = atPx(gl_FragCoord.xy); gl_FragColor = vec4(0.); if (off(uv)) return; uv = dot1(uv); float dC = dep(uv), R0 = cocAt(dC); if (R0 < .5) return;
   bool fore = dC < smm, wide = !fore && R0 > 5.; float lod = max(0., log2(R0 * .2 / sqrt(looks))); vec2 t = turn(R0), sc = vec2(1. / sq, 1.) / (pxmm * v * renTan * 2.); vec3 A = look(tCol, uv).rgb * 1e-4, F = vec3(0.), H = vec3(0.); float n = 1e-4, f = 0., h = 0., all = 1., N = many(R0), near = 1e9;
-  for (int i = 0; i < 64; i++) { if (float(i) >= N) break; vec2 e = disc(float(i), N, t), su = uv + e * R0 * sc; if (off(su)) continue; su = dot1(su); all += 1.;
+  for (int i = 0; i < 64; i++) { if (float(i) >= N) break; float L = leaf(t.x + float(i) * 2.3999632 + (fore ? ROUND * .5 : 0.)), aw = L * L; vec2 e = disc(float(i), N, t) * L, su = uv + e * R0 * sc; if (cutOff(e, fore ? -1. : 1.) || off(su)) continue; su = dot1(su); all += aw;
     float dS = dep(su), RS = cocAt(dS); bool foreS = dS < smm && RS > .7, own = dS > dC * .97; if (foreS && !fore) continue; vec4 q = wide ? textureLod(tSoft, su, lod) : vec4(-1.); vec3 c = q.rgb; if (q.a < 0.) c = look(tCol, su).rgb; else { RS = q.a / (dot(c, LUM) + 1e-3) * maxR; own = RS > R0 * .97; }
-    if (own) { A += c; n += 1.; if (fore && !foreS) { float q = dot(e, e) * R0 * R0, w = 1. / (1. + q * q); H += c * w; h += w; near = min(near, q); } }
-    else if (!foreS && RS > .7) { float w = clamp(RS - length(e) * R0 + 1., 0., 1.) * min(R0 * R0 / (RS * RS), N); F += c * w; f += w; } }
-  A /= n; if (fore) gl_FragColor = h > 0. ? vec4(H / h, 1.) * clamp(16. / (1. + near * near), 1e-4, 1.) : vec4(A, 1.) * 4e-5; else gl_FragColor = vec4(f > 0. ? mix(A, F / f, min(1., f / all)) : A, 1.); } // behind a blurred thing before the focus: what is seen closest beside it
+    if (own) { A += c * aw; n += aw; if (fore && !foreS) { float q = dot(e, e) * R0 * R0, w = 1. / (1. + q * q); H += c * w; h += w; near = min(near, q); } }
+    else if (!foreS && RS > .7) { float w = clamp(RS * L - length(e) * R0 + 1., 0., 1.) * min(R0 * R0 / (RS * RS), N) * aw; F += c * w; f += w; } }
+  A /= n; if (fore) gl_FragColor = h > 0. ? vec4(H / h, 1.) * clamp(16. / (1. + near * near), 1e-4, 1.) : vec4(A, 1.) * 4e-5; else gl_FragColor = vec4(f > 0. ? mix(A, F / f, min(1., f / all)) : A, 1.); gl_FragColor = min(gl_FragColor, 6e4); } // behind a blurred thing before the focus: what is seen closest beside it
 #elif PASS == 4
 void main(){ gl_FragColor = vec4(0.); float R = look(tTile, gl_FragCoord.xy / res).r * maxR; if (R < .7) return; vec2 uv = atPx(gl_FragCoord.xy), t = turn(R), sc = vec2(1. / sq, 1.) / (pxmm * v * renTan * 2.); vec4 F = vec4(0.); float all = 0., N = min(looks, ceil(12. + R * R * 3.));
   for (int i = 0; i < 64; i++) { if (float(i) >= N) break; vec2 e = disc(float(i), N, t), su = uv + e * R * sc; if (off(su)) continue; su = dot1(su); all += 1.;
-    float dS = dep(su), RS = cocAt(dS); if (dS < smm && RS > .5) F += vec4(look(tCol, su).rgb, 1.) * smoothstep(.5, 1.2, RS) * clamp(RS - length(e) * R + 1., 0., 1.) * min(R * R / (RS * RS), N); }
-  gl_FragColor = F / max(all, 1.); }
+    float dS = dep(su), RS = cocAt(dS); if (dS < smm && RS > .5 && !cutOff(e * R / RS, -1.)) F += vec4(look(tCol, su).rgb, 1.) * smoothstep(.5, 1.2, RS) * clamp(RS * leaf(t.x + float(i) * 2.3999632 + ROUND * .5) - length(e) * R + 1., 0., 1.) * min(R * R / (RS * RS), N); }
+  gl_FragColor = min(F / max(all, 1.), 6e4); }
 #else
-void main(){ vec2 X = (gl_FragCoord.xy / res - .5) * area, uv = toUv(X); if (off(uv)) { gl_FragColor = vec4(0., 0., 0., 1.); return; }
+// light bends at the edge of the opening: even what is in focus is drawn as a small disc (Airy), 2.44 λ N wide to its first dark ring, N the f-number as the sensor sees it. Its core as a bell of the same width; apart from the blur of what is out of focus, which soon hides it
+vec3 crisp(vec2 q, float s){ if (s < .3) return look(tCol, q).rgb; vec3 c = vec3(0.); float w = 0.; for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) { vec2 o = vec2(float(i), float(j)); float k = exp(-dot(o, o) / (2. * s * s)); c += look(tCol, q + o / size).rgb * k; w += k; } return c / w; }
+void main(){ vec2 X = (gl_FragCoord.xy / res - .5) * area, uv = toUv(X); float airy = .179 * 2.44 * 550e-6 * Nst * v / fmm * pxmm * size.y / res.y; if (off(uv)) { gl_FragColor = vec4(0., 0., 0., 1.); return; }
   vec2 g = uv * size - .5, b = floor(g), m = g - b; vec3 c = vec3(0.); float s = 0., R0 = 0.;
-  for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) { vec2 o = vec2(float(i), float(j)), q = (b + o + .5) / size, w = mix(1. - m, m, o); float r = cocAt(dep(q)), z = w.x * w.y * (1. - smoothstep(.5, 1.2, r)); c += look(tCol, q).rgb * z; s += z; R0 = max(R0, r); }
+  for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) { vec2 o = vec2(float(i), float(j)), q = (b + o + .5) / size, w = mix(1. - m, m, o); float r = cocAt(dep(q)), z = w.x * w.y * (1. - smoothstep(.5, 1.2, r)); if (z > 0.) c += crisp(q, airy) * z; s += z; R0 = max(R0, r); }
   if (s < .999) { vec4 B = mean(tOwn, even(R0)); c += (1. - s) * (B.a > 1e-5 ? B.rgb / B.a : look(tCol, uv).rgb); }
   float R = look(tTile, gl_FragCoord.xy / res).r * maxR; if (R >= .7) { vec4 F = mean(tFore, even(R)); if (F.a > 1.) F /= F.a; c = c * (1. - F.a) + F.rgb; }
   gl_FragColor = finish(max(c, 0.), X); }

@@ -80,6 +80,28 @@ Poly Haven(https://polyhaven.com)의 사진 질감은 CC0라 출처 표시 의�
 | `sky_e-4c` | belfast_sunset_puresky | Greg Zaal, Dimitrios Savva, Jarod Guest |
 | `sky_night` | kloppenheim_07_puresky(옅은 구름만 도시 불빛 색으로) | Greg Zaal, Jarod Guest |
 
+## HDRI 장소(`env/hdri_*.jpg`)와 HDR 파일
+
+모두 Poly Haven의 CC0 HDR 사진(4K)이다. 밝기를 앱의 단위에 맞춰 접어 담았고(`app/hdri.js`), 면마다 받는 빛(`HDRI_M`)은 같은 HDR에서 쟀다. 원본과 견준 오차는 열여섯 방향 평균 0.09~0.41스톱이다(해나 가로등이 센 `road`, `alley`가 크다).
+
+| 이름 | 원본 | 찍은 이 | 색온도 |
+|---|---|---|---|
+| studio | studio_small_09 | Sergej Majboroda | 2750K |
+| flat | lebombo | Greg Zaal | 4200K |
+| cafe | comfy_cafe | Sergej Majboroda | 2850K |
+| ware | empty_warehouse_01 | Sergej Majboroda | 5900K |
+| metro | metro_noord | Greg Zaal | 3400K |
+| road | wide_street_01 | Sergej Majboroda | 5500K |
+| wood | mossy_forest | Greg Zaal | 자료 없음, 추정 |
+| dusk | venice_sunset | Greg Zaal | 5400K |
+| alley | cobblestone_street_night | Greg Zaal, Jenelle van Heerden | 2200K |
+
+사진에는 절대 밝기가 없다. 장소마다 넣은 조도(룩스, `HDRIS`의 `lux`)는 그런 곳의 전형적인 값을 정한 것이고, 화면에서 밝기(±4스톱)로 맞춘다. 실내에서 오는 부드러운 빛은 방향에 따라 다르게 들지만, 또렷한 그림자는 사진에서 찾아낸 해나 센 등 하나만 만든다.
+
+## 조리개 날과 보케
+
+날 수(`app/data.js`의 `LENS_IRIS`)는 찾은 렌즈에만 적었다: Sigma FF High Speed 9(sigma-global.com), Canon Sumire·CN-E 11(canon.co.uk), ZEISS Supreme 16(Lensrentals), CP.3 14(B&H), Cooke S4/i 8(PetaPixel, Newsshooter), ARRI Signature Prime 11(ProVideo Coalition), Fujinon Premista 13(fujifilm.com), Sony FE 50mm F1.2 GM 11, Canon RF 50mm F1.2 L 10(canon.co.uk). 나머지는 원형으로 그리고, 쓰는 이가 날 수를 고를 수 있다. 날이 휜 정도는 열린 만큼 원에 가까워지는 근사다. 가장자리 보케(고양이 눈)는 렌즈별 자료가 없어 기본으로 끄고, 켜면 세기를 고르는 연출 값이다. 회절은 에어리 원반(지름 2.44λN)을 초점 맞은 곳에만 따로 넣는다. 브리딩은 자료가 있는 렌즈만 적용한다.
+
 ## 소품 모형(`props/`)
 
 아래 모형은 Poly Haven의 스캔·제작 모형(CC0)을 휴대폰에 맞게 줄여 옮겼다. `이름 ← 원본` 순서다. 크기는 원본의 실제 치수를 따랐다.

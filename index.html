@@ -225,6 +225,8 @@
             <button type="button" class="pickbtn" id="lensPick" aria-expanded="false" aria-controls="lensPanel"><span><b></b><small></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10l4 4 4-4"/></svg></button>
             <div class="pickpanel" id="lensPanel" role="group" aria-label="렌즈 고르기" hidden></div>
             <div hidden data-ax-skip><select id="lensBrand" aria-label="렌즈 브랜드"></select><select id="kitSel" aria-label="렌즈 키트"></select></div></div>
+          <div class="lh" data-pro><span class="mini">조리개 날</span><div class="seg" id="bladeSeg" role="group" aria-label="조리개 날"></div></div>
+          <div class="lh" data-pro><span class="mini">가장자리 보케</span><div class="seg" id="edgeSeg" role="group" aria-label="가장자리 보케"></div></div>
           <div class="lh"><span class="mini">화면비</span><div class="seg" id="aspectSeg" role="group" aria-label="화면비"></div></div>
           <div class="lh" data-pro><span class="mini">프레임레이트</span><div class="seg" id="fpsSeg"></div></div>
           <div id="keepSlot" data-simple></div>
@@ -251,6 +253,10 @@
           <div class="lh"><span class="mini">날씨</span><div class="seg kr" id="wxSeg"></div></div>
           <div class="lh"><span class="mini">계절</span><div class="seg kr" id="seasonSeg"></div></div>
           <p class="sum" id="todSum"></p>
+          <div class="hdri"><span class="mini">HDRI</span><div class="hdgrid" id="hdriGrid" role="group" aria-label="HDRI"></div>
+            <div class="lh lookrow" data-hd><span class="mini">회전</span><input type="range" id="hdriRot" min="-180" max="180" step="1" aria-label="HDRI 회전"><output id="hdriRotOut"></output></div>
+            <div class="lh lookrow" data-hd><span class="mini">밝기</span><input type="range" id="hdriEv" min="-4" max="4" step="0.1" aria-label="HDRI 밝기"><output id="hdriEvOut"></output></div>
+            <input type="file" id="hdriFile" accept=".hdr" hidden></div>
         </div>
       </section>
 
@@ -343,7 +349,7 @@
 <div id="callSheet" class="pdoc" aria-hidden="true"></div>
 <div class="modal" id="gearModal" hidden role="dialog" aria-modal="true" aria-labelledby="gearT"><div class="msheet gearsheet">
   <div class="gearhead"><h3 id="gearT"></h3><button type="button" id="gearClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="gearin" data-g="cam" hidden><div class="gearset dock" id="gearFmt"></div></div><div class="gearin" data-g="lens" hidden></div><div class="gearin" data-g="rig" hidden></div></div></div>
+  <div class="gearin" data-g="cam" hidden><div class="gearset dock" id="gearFmt"></div></div><div class="gearin" data-g="lens" hidden><div class="gearset dock" id="gearLens"></div></div><div class="gearin" data-g="rig" hidden></div></div></div>
 <div class="modal" id="callModal" hidden role="dialog" aria-labelledby="callT"><div class="msheet aisheet callsheet">
   <div class="aihead"><h2 id="callT">콜시트</h2><button class="xbtn" id="callClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="cform">
@@ -514,6 +520,7 @@
 <script src="app/plan.js"></script>
 <script src="app/desk.js"></script>
 <script src="app/sky.js"></script>
+<script src="app/hdri.js"></script>
 <script src="app/main.js"></script>
 <script src="app/video.js"></script>
 
