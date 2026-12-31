@@ -80,3 +80,17 @@ Poly Haven(https://polyhaven.com)의 사진 질감은 CC0라 출처 표시 의�
 나머지는 직접 만든 모형이다. 실물의 흔한 치수로 만들었고 특정 상표나 제품을 본뜨지 않았다. 승용차도 상표 없는 가상의 차다. 간판, 현수막, 포스터의 글자는 SIL OFL 글꼴(Black Han Sans, Do Hyeon, Gowun Batang, Hi Melody, Jua, Nanum Brush Script, Noto Sans KR, Pacifico)로 그린 그림이고, 글꼴 파일은 들어 있지 않다.
 
 전등 소품의 밝기(광속)와 색온도는 종류마다 흔한 값으로 잡았다. 간판과 화면은 그림의 평균 밝기와 색으로 둘레를 비춘다.
+
+## 답사 지도(`dapsa/`)
+
+| 쓴 것 | 출처 | 조건 |
+|---|---|---|
+| 건물, 길, 다리, 물, 풀밭, 나무, 장소 이름 (`dapsa/tiles/`) | OpenStreetMap, 한국 전체 파일(2026-07-03 기준, Geofabrik 원본). 받은 곳은 Hugging Face `NoeFlandre/osm-geofabrik-raw-pbf-extracts` | ODbL. 화면과 저장한 사진에 「© OpenStreetMap contributors」를 늘 적는다 |
+| 땅 높이 | Terrain Tiles(Mapzen, USGS SRTM 등), terrarium z14 | 화면에 출처를 적는다 |
+| 외벽과 바닥 재질 (`dapsa/look/`) | Poly Haven 1k 그림: `factory_brick`, `white_stucco_02`, `rectangular_facade_tiles`, `painted_plaster_wall`, `concrete_tile_facade`, `concrete_wall_008`, `asphalt_04`, `concrete_pavers`, `leafy_grass`. 창문, 난간, 가게 앞면은 `dapsa/tools/make_look.py`가 그 위에 그렸다 | CC0 |
+
+실제와 다를 수 있는 값:
+
+- 건물 높이: 지도에 적힌 높이, 층수로 계산한 높이, 크기로 짐작한 높이 세 가지다. 성수동 시험 구역은 3,175채 중 676채(21%)만 앞의 두 가지다. 화면의 「높이 근거」 색으로 구분한다.
+- 고가 철길 높이 9m, 다리 한 층 6m는 어림이다.
+- 외벽 종류, 창문, 1층 가게, 옥상 색은 쓰임과 크기로 고른 그림이고 실제 건물의 모습이 아니다.
