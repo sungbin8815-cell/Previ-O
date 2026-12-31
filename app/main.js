@@ -2740,8 +2740,8 @@ function solidBall({ P, R, m }) { const nv = clamp(Math.round(7 + R * 18), 8, 18
 function* solidWalk(faces) { const done = new Map(); for (const fc of faces) { if (!fc.s) { yield fc; continue; } if (!done.has(fc.s)) { const S = solidFaces(fc.s); done.set(fc.s, !!S); if (S) yield* S; } if (!done.get(fc.s)) yield fc; } }
 // the grain and weave the modelled furniture uses, for the code-made pieces: fetched once, the set is drawn again when they are here
 function texMats() { if (texMats.on || !gl || !PROPS_ON) return; texMats.on = true;
-  propTexLoad().then(T => { const M = (map, nrm, k, o) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, map, normalMap: nrm, metalness: 0, ...o }); m.color.setScalar(k); m.normalScale = new THREE.Vector2(0.6, 0.6); m.userData.shared = true; return m; };
-    for (const two of [0, 1]) { const o = two ? { side: THREE.DoubleSide } : {}, t = two ? '2' : ''; gl.mats['wood' + t] = M(T.w, T.wn, 1.22, { roughness: 0.62, ...o }); gl.mats['fab' + t] = M(T.f, T.fn, 1.12, { roughness: 0.95, ...o }); }
+  propTexLoad().then(async T => { const [w, f] = await Promise.all([surfLoad(T, 'walnut'), surfLoad(T, 'canvas')]), M = (map, nrm, k, o) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, map, normalMap: nrm, metalness: 0, ...o }); m.color.setScalar(k); m.normalScale = new THREE.Vector2(0.6, 0.6); m.userData.shared = true; return m; };
+    for (const two of [0, 1]) { const o = two ? { side: THREE.DoubleSide } : {}, t = two ? '2' : ''; gl.mats['wood' + t] = M(w.d, w.n, 1 / 0.42, { roughness: 0.62, ...o }); gl.mats['fab' + t] = M(f.d, f.n, 1 / 0.42, { roughness: 0.95, ...o }); }
     propDirty(); }).catch(() => { texMats.on = false; }); }
 function glMeshes(faces, cast) {
   const B = {};
@@ -2813,12 +2813,12 @@ function shadowTilt() { const C = THREE.ShaderChunk, k = 'shadowmap_pars_fragmen
   const turn = 'float turn = 6.2831853 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ); vec2 ray = vec2( cos( turn ), sin( turn ) );', next = 'ray = mat2( - 0.737368878, 0.675490294, - 0.675490294, - 0.737368878 ) * ray;'; // on by the golden angle from tap to tap
   C[k] = t.slice(0, i) + `const vec2 TAPS[ 17 ] = vec2[ 17 ]( vec2( - 1.0, - 1.0 ), vec2( 0.0, - 1.0 ), vec2( 1.0, - 1.0 ), vec2( - 0.5, - 0.5 ), vec2( 0.0, - 0.5 ), vec2( 0.5, - 0.5 ), vec2( - 1.0, 0.0 ), vec2( - 0.5, 0.0 ), vec2( 0.0 ), vec2( 0.5, 0.0 ), vec2( 1.0, 0.0 ), vec2( - 0.5, 0.5 ), vec2( 0.0, 0.5 ), vec2( 0.5, 0.5 ), vec2( - 1.0, 1.0 ), vec2( 0.0, 1.0 ), vec2( 1.0, 1.0 ) );
 	float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, float shadowRadius, vec4 shadowCoord ) {
-		shadowCoord.xyz /= shadowCoord.w; vec3 sdx = dFdx( shadowCoord.xyz ), sdy = dFdy( shadowCoord.xyz ); float sdt = sdx.x * sdy.y - sdx.y * sdy.x, most = shadowCoord.w == 1.0 ? 0.0045 : 0.09 / ( shadowCoord.w * shadowCoord.w ); // the sun (w = 1): 40 cm at most, or faces that run along its rays are lit through walls
-		vec2 tilt = abs( sdt ) > 1e-16 ? vec2( sdy.y * sdx.z - sdx.y * sdy.z, sdx.x * sdy.z - sdy.x * sdx.z ) / sdt : vec2( 0.0 ), size = shadowRadius / shadowMapSize; shadowCoord.z += shadowBias - min( 0.5 * dot( abs( tilt ), 1.0 / shadowMapSize ), most );
+		shadowCoord.xyz /= shadowCoord.w; bool sunny = abs( shadowCoord.w - 1.0 ) < 1e-4; /* never quite 1 between the corners */ vec3 sdx = dFdx( shadowCoord.xyz ), sdy = dFdy( shadowCoord.xyz ); float sdt = sdx.x * sdy.y - sdx.y * sdy.x, most = sunny ? 0.0017 : 0.09 / ( shadowCoord.w * shadowCoord.w ), lean; // the sun (w = 1): 15 cm at most in all, or faces that run along its rays are lit through the walls they stand at
+		vec2 tilt = abs( sdt ) > 1e-16 ? vec2( sdy.y * sdx.z - sdx.y * sdy.z, sdx.x * sdy.z - sdy.x * sdx.z ) / sdt : vec2( 0.0 ), size = shadowRadius / shadowMapSize; shadowCoord.z += shadowBias; lean = min( 0.5 * dot( abs( tilt ), 1.0 / shadowMapSize ), most );
 		if ( shadowCoord.x < 0.0 || shadowCoord.x > 1.0 || shadowCoord.y < 0.0 || shadowCoord.y > 1.0 || shadowCoord.z > 1.0 ) return 1.0;
 		bool disc = shadowRadius > 1.5; int n = disc ? 20 : 17; float sum = 0.0; ${turn}
 		for ( int i = 0; i < n; i ++ ) { vec2 o = ( disc ? ray * sqrt( ( float( i ) + 0.5 ) / 20.0 ) : TAPS[ i ] ) * size; ${next}
-			sum += step( shadowCoord.z + max( min( dot( o, tilt ), 0.0 ), - most ), unpackRGBAToDepth( textureLod( shadowMap, shadowCoord.xy + o, 0.0 ) ) ); } // tiltAt: the surface's own depth there
+			sum += step( shadowCoord.z + ( sunny ? max( min( dot( o, tilt ), 0.0 ) - lean, - most ) : max( min( dot( o, tilt ), 0.0 ), - most ) - lean ), unpackRGBAToDepth( textureLod( shadowMap, shadowCoord.xy + o, 0.0 ) ) ); } // tiltAt: the surface's own depth there
 		return sum / float( n ); }
 	` + t.slice(a, b) + `float getPointShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, float shadowRadius, vec4 shadowCoord, float shadowCameraNear, float shadowCameraFar ) {
 		vec3 way = shadowCoord.xyz, bd3D = normalize( way ), pn = cross( dFdx( way ), dFdy( way ) ), pu = normalize( cross( bd3D, abs( bd3D.y ) > 0.9 ? vec3( 1.0, 0.0, 0.0 ) : vec3( 0.0, 1.0, 0.0 ) ) ), pv = cross( bd3D, pu );
@@ -2967,8 +2967,8 @@ function glShadow(world, L) {
 // New materials, or another number of lamps: all the shader programs this picture needs are asked for at once, so that the device can make them side by side.
 // Drawing by itself asks for one, waits until it is made, and only then asks for the next.
 let askedFor = '';
-// what nearly every ready-made set has: wood and cloth, papered and tiled walls, window panes. Behind the start screens they are asked for too, and the first place chosen opens sooner
-function commonStuff() { if (!gl.common) { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); gl.common = [new THREE.MeshStandardMaterial({ map: t, normalMap: t, vertexColors: true }), new THREE.MeshStandardMaterial({ map: t, normalMap: t }), gl.mats.glass].map(m => new THREE.Mesh(g, m)); }
+// what nearly every ready-made set has: wood and cloth, painted and bare metal (propMat), papered and tiled walls, window panes. Behind the start screens they are asked for too, and the first place chosen opens sooner
+function commonStuff() { if (!gl.common) { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); gl.common = [new THREE.MeshStandardMaterial({ map: t, normalMap: t, vertexColors: true }), new THREE.MeshStandardMaterial({ map: t, normalMap: t }), ...[{ map: t, normalMap: t }, { roughnessMap: t }, { roughnessMap: t, normalMap: t }, { map: t, normalMap: t, roughnessMap: t }, { map: t, normalMap: t, side: THREE.DoubleSide }, { roughnessMap: t, side: THREE.DoubleSide }, { map: t, normalMap: t, roughnessMap: t, side: THREE.DoubleSide }, { normalMap: t, roughnessMap: t, side: THREE.DoubleSide }, { side: THREE.DoubleSide }].map(o => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, ...o }); m.defines.BAKED = ''; return m; }), gl.mats.glass].map(m => new THREE.Mesh(g, m)); }
   return gl.common.filter(o => o.material !== gl.mats.glass || o.material.envMap); } // glass once there is a sky for it to mirror
 // a shader outlives the last thing that used it: the ground laid anew, another wallpaper tried and put back, a step undone do not wait for it a second time. Past a hundred the oldest unused ones go
 function keepPrograms(P) { for (const q of P) if (!q.kept) { q.kept = true; q.usedTimes++; } for (let i = 0; P.length > 100 && i < P.length;) if (P[i].usedTimes === 1) P.splice(i, 1)[0].destroy(); else i++; }
@@ -2995,7 +2995,7 @@ function glFilm(kind, rt, ow, oh, live) { const R = gl.R, U = gl.post.uniforms, 
   const M = gl.film[live ? 'live' : 'still'], nook = glStep('nook' + kind, Math.ceil(w / k), Math.ceil(h / k), true), col = glStep('film' + kind, w, h), glow = glStep('glow' + kind, w >> 1, h >> 1, true, true), step = (i, to) => { Q.material = M[i]; R.setRenderTarget(to); R.render(gl.postScene, gl.postCam); };
   try { U.tBloom.value = null; step(0, nook); M[1].uniforms.tNook.value = nook.texture; M[1].uniforms.nook.value.set(nook.width, nook.height); step(1, col); U.tCol.value = col.texture; step(2, glow); U.tBloom.value = glow.texture; } finally { Q.material = gl.post; R.setRenderTarget(null); R.setViewport(0, 0, ow, oh); }
   if (!live) { nook.dispose(); delete gl.rts['nook' + kind]; } }
-function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R; keepPrograms(R.info.programs); if (!R.properties.get(gl.post).currentProgram) { const Q = gl.postScene.userData.quad; [...(gl.dof || []), gl.post, ...(gl.film ? gl.film.live : [])].forEach((m, i) => { Q.material = m; R.setRenderTarget(gl.dof && i !== 5 && i !== 6 ? glRT('warm', 8, 8) : null); R.compile(gl.postScene, gl.postCam); }); } // all asked for at once, each for where it draws
+function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R; keepPrograms(R.info.programs); if (!R.properties.get(gl.post).currentProgram) { const Q = gl.postScene.userData.quad; [...(gl.dof || []), gl.post, ...(gl.film ? [...gl.film.live, ...gl.film.still] : []), ...(gl.dof ? footMats() : [])].forEach((m, i) => { Q.material = m; R.setRenderTarget(gl.dof && i !== 5 && i !== 6 ? glRT('warm', 8, 8) : null); R.compile(gl.postScene, gl.postCam); }); } // all asked for at once, each for where it draws
   // the start screens lie over everything and are finished pictures themselves: what is behind them is got ready, not drawn (a project's card is)
   if (!$('#startScreen').hidden && kind !== 'shotthumb') { R.setRenderTarget(null); askPrograms(true); return warmLater(); }
   const rt = glRT(kind, rw, rh);
@@ -3021,7 +3021,7 @@ function glShot(ctx, W, H, s, opt) {
   let tx = o.tanH, ty = o.tanV;
   if (Math.abs(o.k) > 1e-4) { const cov = (x, y) => { const r = Math.hypot(x, y), t = Math.tan(o.inv(r)); return [x / r * t, y / r * t]; }, c1 = cov(hw, hh); tx = Math.max(c1[0], cov(hw, 1e-6)[0]) * 1.01; ty = Math.max(c1[1], cov(1e-6, hh)[1]) * 1.01; }
   const rm = roomInfo(), off = wildWalls(s.cam, rm);
-  probeSet(L, s); showCuts(off, wildFree(s), false); ceilingShown(!!rm && s.cam.y < rm.h); stageOut(null);
+  if ($('#startScreen').hidden || opt.slot === 'thumb') footSet(L, s[afKey(s)] || s.A); probeSet(L, s); showCuts(off, wildFree(s), false); ceilingShown(!!rm && s.cam.y < rm.h); stageOut(null);
   gl.parts.heat.visible = false; gl.parts.ghost.visible = false; gl.parts.grid.visible = false; gl.work.intensity = 0; emitScale(8, ex);
   skySet(L, s.cam, L.envCol, domeL(L.env));
   const live = opt.slot === 'mon' || opt.slot === 'pip', sc = live ? paceK(Math.min(1.6, Math.max(1, 1.5 / dpr)), dpr) : Math.min(1.6, Math.max(1, 1.5 / dpr)), near = 0.05, far = 300;
@@ -3052,7 +3052,7 @@ function stageOut(rm, L, ex) {
 // the 3D set view: same lights and exposure as the shot, plus a dim work light so unlit corners stay readable
 function glWorld(ctx, W, H, s, V) {
   const L = glSync(s, true), X = L.X, ex = 0.18 * X.nd / X.Lmg, dpr = ctx.getTransform().a || 1, ow = Math.round(W * dpr), oh = Math.round(H * dpr), rm = roomInfo();
-  probeSet(L, s); cutView(V); gl.mats.cut.color.setScalar(0.09 / ex); ceilingShown(false);
+  if ($('#startScreen').hidden) footSet(L, { x: viewer.tx, z: viewer.tz }); probeSet(L, s); cutView(V); gl.mats.cut.color.setScalar(0.09 / ex); ceilingShown(false);
   gl.work.intensity = 0.05 * Math.PI / (0.4 * ex); emitScale(8, ex);
   skySet(L, V.P, L.env.sky ? L.envCol : [0.5, 0.6, 0.8], Math.max(domeL(L.env), 0.03 / ex)); stageOut(rm, L, ex); if (rm || (L.ins && L.ins.shut)) skyGL(L, 0.01 * Math.PI / (0.4 * ex));
   // floor illuminance heat map
@@ -3194,7 +3194,7 @@ function glassTex(k) { const F = envA.facade[k]; if (F.lit) return F.lit; const 
    with bevelled edges, stuffed cushions and contact shading baked into the vertex colours. Each piece's file is fetched the first time a
    scene uses it; until it arrives — or if it cannot load, or with ?props=0 — the piece is drawn from its face list exactly as before.
    The catalogue thumbnails, the 2-D views and the lighting maths keep using the face lists and bounding boxes. ---------- */
-const PROPS_ON = !/[?&]props=0\b/.test(location.search), PROP_V = '?v=4';
+const PROPS_ON = !/[?&]props=0\b/.test(location.search), PROP_V = '?v=5';
  let propTexP = null; // shared detail textures; the models' UVs are in metres, so each texture repeats once per its own tile size
 function propTexLoad() {
   if (propTexP) return propTexP; const TL = new THREE.TextureLoader();
@@ -3202,17 +3202,27 @@ function propTexLoad() {
     if ('colorSpace' in x) x.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; else x.encoding = srgb ? THREE.sRGBEncoding : THREE.LinearEncoding;
     x.anisotropy = Math.min(8, gl.R.capabilities.getMaxAnisotropy()); x._keep = true; res(x); }, undefined, rej));
   const Q = { boucle: [0.35], linen: [0.27], poplin: [0.28], oak: [1.83, 1], walnut: [1, 1] };
-  return propTexP = Promise.all([t('tex_wood', true, 1), t('tex_wood_n', false, 1), t('tex_fabric', true, 0.1), t('tex_fabric_n', false, 0.1), t('tex_brush_n', false, 0.5)])
-    .then(async ([w, wn, f, fn, bn]) => { const q = {}; await Promise.all(Object.entries(Q).map(async ([k, [tile, r]]) => { const [d, n, g] = await Promise.all([t('q_' + k, true, tile), t('q_' + k + '_n', false, tile), r ? t('q_' + k + '_r', false, tile) : null]); q[k] = { d, n, g }; })); return { w, wn, f, fn, bn, q }; }); }
+  return propTexP = t('tex_brush_n', false, 0.5)
+    .then(async bn => { const q = {}; await Promise.all(Object.entries(Q).map(async ([k, [tile, r]]) => { const [d, n, g] = await Promise.all([t('q_' + k, true, tile), t('q_' + k + '_n', false, tile), r ? t('q_' + k + '_r', false, tile) : null]); q[k] = { d, n, g }; })); return { bn, q, s: {}, t }; }); }
+// what each material of the models is made of, by the first words of its name: photographs of real surfaces (props/s_*.jpg) that hold only how light and dark they are round their own mean, .42, so that every piece keeps the colour it has. [name, picture, how deep its relief shows]
+const SURF_OF = [[/^wood_(white|case)/, ''], [/^wood_(oak|cafe|night|dresser|bench|desk|tvstand)/, 'oak', 0.5], [/^wood_ply/, 'ply', 0.4], [/^wood_(pine|sleeper|trunk)/, 'pine', 0.7], [/^wood_(counter|shelf|chair)/, 'cherry', 0.35], [/^wood/, 'walnut', 0.4],
+  [/^(fab_vinyl|leather|leath_)/, 'leather', 0.9], [/^fab_(rug|rugband)/, 'rug', 1.4], [/^fab_(towel|bedding|ibul)/, 'terry', 1.2], [/^fab_(bang|gold|seat|red)/, 'velvet', 0.9], [/^fab_(felt|green|bean|white)/, 'fleece', 1], [/^fab/, 'canvas', 1.1], [/^(plast|paint|metal|chrome|rubber|ball_|gold_|bauble)/, 'wear', 0]];
+const SURF_TILE = { oak: 1.83, walnut: 1, cherry: 1, ply: 0.5, pine: 0.74, leather: 0.3, terry: 0.365, velvet: 0.28, fleece: 0.27, canvas: 0.274, rug: 0.333, wear: 0.6 };
+const surfFor = m => { if (m.map || /@/.test(m.name || '')) return null; const r = SURF_OF.find(q => q[0].test(m.name || '')); return r && r[1] ? r : null; };
+const surfNeed = (T, files) => { const need = new Set(); files.forEach(glb => glb.scene.traverse(o => { const q = o.isMesh && surfFor(o.material); if (q) need.add(q[1]); })); return Promise.all([...need].map(k => surfLoad(T, k))); };
+function surfLoad(T, k) { return T.s[k] || (T.s[k] = Promise.all([T.t('s_' + k, k !== 'wear', SURF_TILE[k]), k === 'wear' ? null : T.t('s_' + k + '_n', false, SURF_TILE[k])]).then(([d, n]) => { if (k === 'oak') for (const x of [d, n]) x.rotation = Math.PI / 2; return (T.s[k].got = { d, n }); }).catch(e => { delete T.s[k]; throw e; })); }
 // materials by role (the Blender material name's prefix): wood and fabric get their grain / weave, metals a brushed finish and the sky's reflection
-function propMat(m, T) {
+function propMat(m, T, baked) { // baked: its corners' shade is in its points' colours; that takes from the soft light only, not from a lamp's or the sun's (skyShade)
+  if (baked && !m.userData.prop) m.defines = { ...m.defines, BAKED: '' };
   if (m.userData.prop) return m; m.userData.prop = m.userData.shared = true; const role = m.map ? '' : (m.name || '').split('_')[0];
+  if (/^(leaf|bark)_/.test(m.name || '')) { m.metalnessMap = null; m.metalness = 0; }
   const own = T.q[(m.name || '').split('@')[1]];
   if (own) { m.map = own.d; m.normalMap = own.n; m.normalScale = new THREE.Vector2(...(role === 'wood' ? [0.6, 0.6] : [2.2, 2.2])); if (own.g) { m.roughnessMap = own.g; m.roughness = 1; } if (role === 'wood') m.color.setScalar(1.45); else m.color.multiplyScalar(1.6); }
-  else if (role === 'wood') { m.map = T.w; m.normalMap = T.wn; m.normalScale = new THREE.Vector2(0.5, 0.5); m.color.multiplyScalar(1.22); }
-  else if (role === 'fab') { m.map = T.f; m.normalMap = T.fn; m.normalScale = new THREE.Vector2(0.9, 0.9); m.color.multiplyScalar(1.12); }
-  else if (role === 'metal') { m.normalMap = T.bn; m.normalScale = new THREE.Vector2(0.25, 0.25); }
   if (m.metalness < 0.6 && m.roughness <= 0.3 && !m.roughnessMap) m.userData.gloss = true; if (m.metalness >= 0.6 || m.userData.gloss) propMetal.add(m);
+  const q = own ? null : surfFor(m), got = q && T.s[q[1]] && T.s[q[1]].got;
+  if (got && q[1] === 'wear') { if (!m.transparent) { m.roughnessMap = got.d; m.roughness = Math.min(1, m.roughness / 0.8); } } // handled things are not equally smooth all over
+  else if (got) { m.map = got.d; m.normalMap = got.n; m.normalScale = new THREE.Vector2(q[2], q[2]); m.color.multiplyScalar(1 / 0.42); }
+  if (/^metal_(steel|alu|galv|handle|plate|fridge)/.test(m.name || '')) { m.normalMap = T.bn; m.normalScale = new THREE.Vector2(0.25, 0.25); }
   if (m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0) m.toneMapped = true;
   m.needsUpdate = true; return m; }
 function propDirty() { renderLate(true); }
@@ -3231,9 +3241,10 @@ function propLoad(type) {
   Promise.all([gltfLoadLib(), propTexLoad()]).then(async ([L, T]) => {
     // a police car or a taxi is the car in another colour (PROPS.base, paint) with parts of its own
     const d = PROPS[type], parts = [], files = await Promise.all([type, ...(d.base ? [d.base] : [])].map(f => new L.GLTFLoader().loadAsync('props/' + f + '.glb' + PROP_V)));
+    await surfNeed(T, files);
     files.forEach((glb, i) => { glb.scene.updateMatrixWorld(true);
       glb.scene.traverse(o => { if (!o.isMesh) return; const g = geoRGB(geoPlain(o.geometry.clone())); g.applyMatrix4(o.matrixWorld); if (PH_PROPS.includes(i ? d.base : type)) geoFlip(g); g.userData.shared = true; if (i && /^paint/.test(o.material.name)) o.material.color.setRGB(...d.paint); if (type === 'car' || d.base === 'car') { o.material.userData.car = /^(fab_|plast_(in|dash)$)/.test(o.material.name || '') ? 'in' : 'out'; o.material.shadowSide = THREE.DoubleSide; } // its sheet metal is one skin thick
-        propMat(o.material, T); parts.push({ geo: g, mat: o.material, emit: /^emit|^glass_(head|lamp)/.test(o.material.name || '') || o.material.transparent && o.material.opacity < 0.5 }); }); }); // what shines and clear glass throw no shadow
+        propMat(o.material, T, !PH_PROPS.includes(i ? d.base : type)); parts.push({ geo: g, mat: o.material, emit: /^emit|^glass_(head|lamp)/.test(o.material.name || '') || o.material.transparent && o.material.opacity < 0.5 }); }); }); // what shines and clear glass throw no shadow
     if (!parts.length) throw new Error('empty'); propSrc[type] = { state: 'ready', parts }; modelCame(type); propDirty();
   }).catch(e => { console.warn('set piece', type, e); const n = (propSrc[type].n || 0) + 1; propSrc[type] = { state: 'error', n, t: Date.now() }; });
 }
@@ -3302,13 +3313,14 @@ function propGL(o, g, rec = {}) {
   else if (q && q.flame) rec.flames = flameGL(fp3(F, (PH_PROPS.includes(o.type) ? -1 : 1) * q.at[0] * sx, q.at[1] * sh, q.at[2] * sd), q.flame[0] * sh, q.flame[1] * sh, g, q.flame[1] < 0.2);
   return true; }
 // what shiny things mirror: out of doors the sky as it stands over the scene (its sun is left to the sunlight), inside a plain room, lighter above; the last few are kept
+const pmrem = () => gl.pmrem || (gl.pmrem = new THREE.PMREMGenerator(gl.R)); // one for good: its shaders are not made anew every time the light changes
 const MIRROR = [];
 function mirrorOf(L) {
   const m = gl.sky.material, key = envA && m.map ? [m.map.uuid, Math.round(m.map.offset.x * 24), Math.round(DOME_U.domeEl.value.x * 15)].join() : 'none';
   const at = MIRROR.findIndex(q => q[0] === key); if (at >= 0) return MIRROR[at][1].texture;
   const S = new THREE.Scene(), g = new THREE.Group(), plain = key === 'none' && new THREE.Mesh(new THREE.SphereGeometry(20, 16, 12), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); g.scale.x = -1; S.add(g); g.add(plain || new THREE.Mesh(gl.sky.geometry, m));
-  const c0 = m.color.clone(), s0 = DOME_U.domeCol.value.clone(), G = new THREE.PMREMGenerator(gl.R); let T; m.color.setRGB(1, 1, 1); DOME_U.domeCol.value.setRGB(0, 0, 0);
-  try { T = G.fromScene(S, 0, 1, 600); } finally { m.color.copy(c0); DOME_U.domeCol.value.copy(s0); G.dispose(); if (plain) { plain.geometry.dispose(); plain.material.dispose(); } }
+  const c0 = m.color.clone(), s0 = DOME_U.domeCol.value.clone(), G = pmrem(); let T; m.color.setRGB(1, 1, 1); DOME_U.domeCol.value.setRGB(0, 0, 0);
+  try { T = G.fromScene(S, 0, 1, 600); } finally { m.color.copy(c0); DOME_U.domeCol.value.copy(s0); if (plain) { plain.geometry.dispose(); plain.material.dispose(); } }
   MIRROR.unshift([key, T]); while (MIRROR.length > 3) MIRROR.pop()[1].dispose(); return T.texture; }
 // Indoors: the room itself, looked at from its middle all round, with its windows, lamps and sunlit patches as bright as they are (cd/m²). Looked at anew when the set or its light changes, not while something is dragged; people and gear are left out
 const PROBES = [];
@@ -3316,9 +3328,9 @@ function roomProbe(L, s) { const F = L.F, R = L.inside; if (!L.refl || !F || !R)
   if (!R.box) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < F.lab.length; i++) if (F.lab[i] === R.id) { const x = i % F.nx, z = (i - x) / F.nx; a = Math.min(a, x); c = Math.max(c, x); b = Math.min(b, z); d = Math.max(d, z); } R.box = [F.x0 + a * F.a, F.z0 + b * F.a, F.x0 + (c + 1) * F.a, F.z0 + (d + 1) * F.a]; }
   const f3 = v => v.map(q => +q.toPrecision(3)).join(), key = [F.v, R.id, gl.keys.stat, gl.keys.fix, thumbN, f3(L.envCol), L.env.sky, L.env.sun, L.sunDir ? f3([L.sunDir.x, L.sunDir.y, L.sunDir.z]) : '', L.lights.map(l => f3([...l.col, l.I0])).join('|'), envA && gl.sky.material.map ? gl.sky.material.map.uuid : ''].join(';');
   const at = PROBES.findIndex(q => q.key === key); if (at >= 0) return PROBES[at]; if (PACE.rough && PROBES[0]) return PROBES[0];
-  const y0 = F.base, y1 = F.base + R.h, P = { x: R.x, y: y0 + Math.min(1.35, R.h * 0.55), z: R.z }, hide = ['cam', 'figs', 'heat', 'ghost', 'grid'].map(k => gl.parts[k]).filter(Boolean), was = hide.map(g => g.visible), w0 = gl.work.intensity, rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }), cam = new THREE.CubeCamera(0.12, 300, rt), G = new THREE.PMREMGenerator(gl.R), sh = gl.R.shadowMap.needsUpdate;
+  const y0 = F.base, y1 = F.base + R.h, P = { x: R.x, y: y0 + Math.min(1.35, R.h * 0.55), z: R.z }, hide = ['cam', 'figs', 'heat', 'ghost', 'grid'].map(k => gl.parts[k]).filter(Boolean), was = hide.map(g => g.visible), w0 = gl.work.intensity, rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }), cam = new THREE.CubeCamera(0.12, 300, rt), G = pmrem(), sh = gl.R.shadowMap.needsUpdate;
   hide.forEach(g => { g.visible = false; }); gl.work.intensity = 0; showCuts([], {}, false); ceilingShown(true); stageOut(null); SKY_U.envK.value = 0; let T;
-  try { cam.position.set(-P.x, P.y, P.z); cam.updateMatrixWorld(); gl.R.shadowMap.needsUpdate = true; cam.update(gl.R, gl.scene); T = G.fromCubemap(rt.texture); } finally { hide.forEach((g, i) => { g.visible = was[i]; }); gl.work.intensity = w0; gl.R.shadowMap.needsUpdate = sh || true; rt.dispose(); G.dispose(); }
+  try { cam.position.set(-P.x, P.y, P.z); cam.updateMatrixWorld(); gl.R.shadowMap.needsUpdate = true; cam.update(gl.R, gl.scene); T = G.fromCubemap(rt.texture); } finally { hide.forEach((g, i) => { g.visible = was[i]; }); gl.work.intensity = w0; gl.R.shadowMap.needsUpdate = sh || true; rt.dispose(); }
   const b = R.box, e = { key, T, A: [-b[2], y0, b[1]], B: [-b[0], y1, b[3]], P: [-P.x, P.y, P.z] }; PROBES.unshift(e); while (PROBES.length > 3) PROBES.pop().T.dispose(); return e; }
 function propEnvSet(L) {
   const U = SKY_U, pr = gl.probe, avg = c => (c[0] + c[1] + c[2]) / 3, pm = pr ? pr.T.texture : mirrorOf(L); U.envK.value = pr ? 1 : avg(L.refl || L.envCol.map(v => v * L.env.sky)) / Math.PI * (L.refl || !gl.sky.material.map ? 1 : gl.sky.material.userData.k || 1);
@@ -3335,10 +3347,10 @@ function gearLoad() {
   if (gearA || gearBusy || !gl || !PROPS_ON) return; gearBusy = true;
   Promise.all([gltfLoadLib(), propTexLoad()]).then(async ([L, T]) => {
     const parts = {}; let lost = null;
-    for (const f of ['gear', 'fixtures']) { let glb; try { glb = await new L.GLTFLoader().loadAsync('props/' + f + '.glb' + PROP_V); } catch (e) { lost = e; continue; } glb.scene.updateMatrixWorld(true); // one missing file does not take the other along
+    for (const f of ['gear', 'fixtures']) { let glb; try { glb = await new L.GLTFLoader().loadAsync('props/' + f + '.glb' + PROP_V); await surfNeed(T, [glb]); } catch (e) { lost = e; continue; } glb.scene.updateMatrixWorld(true); // one missing file does not take the other along
       glb.scene.traverse(o => { if (!o.isMesh) return; let top = o; while (top.parent && top.parent !== glb.scene) top = top.parent;
         const m = top.name.match(/^([gf])_(\w+)/); if (!m) return; const k = m[1] === 'g' ? m[2] : 'f_' + m[2]; const g = geoRGB(o.geometry.clone()); g.applyMatrix4(o.matrixWorld); g.userData.shared = true;
-        propMat(o.material, T); (parts[k] = parts[k] || []).push({ geo: g, mat: o.material, emit: /^emit|^glass_lens/.test(o.material.name || '') }); }); }
+        propMat(o.material, T, true); (parts[k] = parts[k] || []).push({ geo: g, mat: o.material, emit: /^emit|^glass_lens/.test(o.material.name || '') }); }); }
     if (!Object.keys(parts).length) throw lost;
     gearA = parts; if (gl) { gl.keys.cam = null; gl.keys.fix = null; } renderAll();
   }).catch(e => console.warn('camera gear', e)).finally(() => { gearBusy = false; });
