@@ -11,7 +11,7 @@ const DESK = { viewport: { width: 1440, height: 900 } }, PHONE = { device: 'iPho
 
 test('camera: 알렉사 finds the ALEXA bodies; ↓ and Enter pick one and close the list', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(DESK, true);
-  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.evaluate(() => $('#gearBar').offsetWidth ? $('#gearBar [data-gear="cam"]').click() : $('#camPick').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.evaluate(() => $('#gearBar').offsetWidth ? gearK !== 'cam' && gearBox('cam') : $('#camPick').click()); await p.waitForTimeout(300);
   // a desk browser puts the keys in the search box; the box is a combobox over a listbox
   const q = p.locator('#camPanel .pkq');
   assert.equal(await p.evaluate(() => document.activeElement.matches('#camPanel .pkq')), true);
@@ -30,7 +30,7 @@ test('camera: 알렉사 finds the ALEXA bodies; ↓ and Enter pick one and close
 
 test('lens: master finds Master primes; Esc clears the text first, then closes', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(DESK, true);
-  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.evaluate(() => $('#gearBar').offsetWidth ? $('#gearBar [data-gear="lens"]').click() : $('#lensPick').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.evaluate(() => $('#gearBar').offsetWidth ? gearK !== 'lens' && gearBox('lens') : $('#lensPick').click()); await p.waitForTimeout(300);
   await p.keyboard.type('master'); await p.waitForTimeout(500);
   const names = await p.evaluate(() => [...document.querySelectorAll('#lensPanel .pki')].map(e => e.textContent));
   assert.ok(names.length > 0 && names.every(n => /master/i.test(n)), names.join(' / '));
@@ -43,7 +43,7 @@ test('lens: master finds Master primes; Esc clears the text first, then closes',
 
 test('brand chips run in one straight row that slides sideways; every brand is there', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(DESK, true);
-  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.evaluate(() => $('#gearBar').offsetWidth ? $('#gearBar [data-gear="lens"]').click() : $('#lensPick').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.evaluate(() => $('#gearBar').offsetWidth ? gearK !== 'lens' && gearBox('lens') : $('#lensPick').click()); await p.waitForTimeout(300);
   const r = await p.evaluate(() => { const c = $('#lensPanel .pkchips'), b = [...c.querySelectorAll('button')];
     return { rows: new Set(b.map(x => x.offsetTop)).size, n: b.length, hidden: b.filter(x => x.hidden).length, more: !!$('#lensPanel .pkmore'), slides: c.scrollWidth > c.clientWidth, tog: !!$('#lensPanel .pkrow > .pktog') }; });
   assert.deepEqual(r, { rows: 1, n: r.n, hidden: 0, more: false, slides: true, tog: true }); assert.ok(r.n > 20);
@@ -113,7 +113,7 @@ test('more other names: 600x → the 600 W COB, 아퓨처 → every COB, m18 →
 test('single-choice chips are one radio group: one Tab stop, arrows move and pick', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(DESK, true);
   // the picker's brand chips
-  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.evaluate(() => $('#gearBar').offsetWidth ? $('#gearBar [data-gear="lens"]').click() : $('#lensPick').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.evaluate(() => $('#gearBar').offsetWidth ? gearK !== 'lens' && gearBox('lens') : $('#lensPick').click()); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => $('#lensPanel .pkchips').getAttribute('role')), 'radiogroup');
   assert.equal(await p.evaluate(() => [...document.querySelectorAll('#lensPanel .pkb')].filter(b => b.tabIndex === 0).length), 1);
   // the Astryx chips (a catalogue's group tabs) are radios as well

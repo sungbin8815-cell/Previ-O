@@ -19,7 +19,6 @@ test('shortcut, slider, kit, board and add shot through Astryx', { timeout: 180_
   // undo through the Astryx button
   await p.getByRole('button', { name: '실행 취소' }).click(); await p.waitForTimeout(400); out.undo = await p.evaluate(() => cur().f);
   // lens kit: the camera tab's lens picker (brand, then set) — its select stays underneath, hidden
-  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'fmt'); }); await p.waitForTimeout(400);
   await p.click('#gearBar [data-gear="lens"]'); await p.click('#lensPanel .pkb[data-b="ARRI"]'); await p.click('#lensPanel .pki[data-id="sig"]'); await p.waitForTimeout(500);
   out.kit = await p.evaluate(() => $('#kitSel').value);
   await p.evaluate(() => { openPane('cam'); paneTab('cam', 'lens'); }); await p.waitForTimeout(300);

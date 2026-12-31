@@ -203,6 +203,11 @@ test('카메라 · 렌즈 · 장비 stand in the top bar with what is chosen, an
     assert.deepEqual(r, [k, true, true, true]); await p.keyboard.press('Escape'); await p.waitForTimeout(100); assert.deepEqual(await p.evaluate(() => [$('#gearModal').hidden, document.activeElement.dataset.gear]), [true, k]); }
   await btn('rig').click(); await p.locator('#rigList [data-rig].ok:visible').first().click(); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => $('#gearModal').hidden && shotRig(cur()).r.name), await btn('rig').locator('b').textContent(), 'the choice closes the box and is named above');
+  await p.evaluate(() => { openPane('cam'); camValue('lens'); }); await p.waitForTimeout(300); const ae = p.locator('.ax-host[data-for="autoExpBtn"] button'); assert.equal(await ae.isVisible(), true, '자동 노출 stands under the values whatever is picked');
+  await p.evaluate(() => { cur().N = 22; changed(true, true); }); await p.waitForTimeout(200); await ae.click(); await p.waitForTimeout(300); assert.ok(await p.evaluate(() => Math.abs(faceLight(cur()).ev)) < 0.4);
+  // the picture shape and the frame rate are set in the camera's box, not in the panel
+  await btn('cam').click(); await p.waitForTimeout(300); await p.locator('#gearFmt .ax-host[data-for="aspectSeg"] button', { hasText: '4:3' }).click(); await p.locator('#gearFmt .ax-host[data-for="fpsSeg"] button', { hasText: /^3030$/ }).click(); await p.waitForTimeout(200);
+  assert.deepEqual(await p.evaluate(() => [state.aspect, state.fps, gearK, $('#drawer').contains($('#aspectSeg'))]), ['4:3', 30, 'cam', false]); await p.keyboard.press('Escape');
   await btn('cam').click(); await p.mouse.click(8, 500); assert.equal(await p.evaluate(() => $('#gearModal').hidden), true, 'a press beside the box closes it');
   assert.deepEqual(errs, []);
 });

@@ -4017,6 +4017,7 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:44px;min-hei
 .drawer .ldel{margin-top:16px}
 /* calculators and other side doors: a quiet link line */
 :is(.drawer,.dock) .ax-host:has(+ .engopen) .ax-button > button:not([aria-pressed],.ax-switch){width:100%;height:44px;min-height:44px;justify-content:flex-start;padding:0;border:0!important;background:transparent!important;color:var(--ink2);font-size:14px;font-weight:500}
+.gearset .ax-host.ax-button :is(div,button){justify-self:start;width:max-content!important} .gearset .ax-host.ax-button button{height:36px!important;min-height:36px!important;margin:6px 0 0 84px;padding:0 14px!important;border:0;border-radius:6px;background:var(--fill)!important}
 .drawer .ax-host:has(+ .engopen) button::after,.dock .ax-host:has(+ .engopen) button::after{content:"›";margin-left:6px;color:var(--ink2)}
 @media (hover:hover){ .drawer .ax-host:has(+ .engopen) button:hover{color:var(--ink)} }
 /* "← 목록": a text button */

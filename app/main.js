@@ -920,7 +920,10 @@ var gearK = null; const GEAR = { cam: '카메라', lens: '렌즈', rig: '장비'
 function syncGear() { const set = (k, t, bad) => { const b = $(`#gearBar [data-gear="${k}"]`), n = b.querySelector('b'); if (n.textContent !== t) { n.textContent = t; b.title = `${GEAR[k]} · ${t}`; } b.classList.toggle('bad', !!bad); };
   set('cam', SENSOR().name.replace(/\s*\(.*\)$/, '')); set('lens', KIT().id === 'free' ? '자유 렌즈' : KIT().name);
   const s = cur(); if (s) { const ev = shotRig(s); set('rig', ev.r.name + (!s.rig || s.rig === 'auto' ? ' · 자동' : ''), !ev.ok); } }
-function gearHome(on) { const box = k => $(`#gearModal [data-g="${k}"]`); if (!on) gearBox(null);
+function gearHome(on) { { const box = $('#gearFmt'), sub = $('.csub[data-tab="fmt"]'), rows = [$('#aspectSeg').closest('.lh'), $('#fpsSeg').closest('.lh'), document.querySelector(':is(.csub[data-tab="fmt"],#gearFmt) .engopen')], host = rows[2].previousElementSibling, eng = host && host.matches('.ax-host') ? [host, rows[2]] : [rows[2]]; // 프로: the picture shape and the frame rate are the camera's settings
+    if (on && isPro()) box.append(rows[0], rows[1], ...eng); else { $('#keepSlot').before(rows[0], rows[1]); sub.append(...eng); } }
+  { const m = $('#expMeter').closest('.meter'); if (on && isPro()) { $('#camVals').after(m); m.hidden = false; } else document.querySelector('.csub[data-tab="expo"] > details.fold').before(m); } // 프로 on a computer: the meter and 자동 노출 always stand under the values
+  const box = k => $(`#gearModal [data-g="${k}"]`); if (!on) gearBox(null);
   if (on) { box('cam').append($('#camPanel')); box('lens').append($('#lensPanel')); box('rig').append($('#rigStat'), $('#rigList')); }
   else { $('#camPick').after($('#camPanel')); $('#lensPick').after($('#lensPanel')); $('.ptab[data-tab="rig"]').append($('#rigStat'), $('#rigList')); } }
 function gearBox(k) { const m = $('#gearModal'), was = gearK; if (k === was) { if (!k) return; k = null; } gearK = null; if (was && gearPk[was]) gearPk[was].close(); // its own close calls back here with nothing open
@@ -5928,7 +5931,7 @@ function renderAll() { boardGen++; syncTlHead(); if (refURL) refPlace(); if (kf 
 
 // another sheet or tab starts at its top (the computer's inspector scrolls by its own rules)
 function sheetTop() { const db = $('#drawer .db'); if (db && !inspX) db.scrollTop = 0; }
-function paneTab(p, t) { if (p === 'cam' && t === 'rig' && inspX) { if (isPro() && gearK !== 'rig') gearBox('rig'); return; } pickSheet(false);
+function paneTab(p, t) { if (p === 'cam' && inspX && (t === 'rig' || t === 'fmt' && isPro())) { const k = t === 'rig' ? 'rig' : 'cam'; if (isPro() && gearK !== k) gearBox(k); return; } pickSheet(false);
   const sec = document.querySelector(`.pane[data-pane="${p}"]`); if (!sec || !sec.querySelector('.ptabs')) return;
   const ok = b => b && !(b.hasAttribute('data-pro') && !isPro()), first = [...sec.querySelectorAll('.ptabs button')].find(ok);
   t = t || paneTabSel[p]; if (!ok(sec.querySelector(`.ptabs button[data-tab="${secOf(p, t)}"]`))) t = first.dataset.tab;
@@ -5939,9 +5942,9 @@ function paneTab(p, t) { if (p === 'cam' && t === 'rig' && inspX) { if (isPro() 
   if (inspReady) { if (pane) inspShow(p, t); if (pane === p && was !== t) sheetTop(); buildCheck(); marksCheck(); }
 }
 // 촬영: which value has the control (간편 shows the lens and the picture shape together, with no board)
-function camPart() { const pro = isPro(), fixed = pro && !!inspX; if (fixed && camCv === 'fmt') camCv = camCvLast; const part = camPartOf(camCv); if (camCv !== 'fmt') camCvLast = camCv; // computers: the picture shape and the frame rate always stand below the values
+function camPart() { const pro = isPro(), fixed = pro && !!inspX; if (fixed && camCv === 'fmt') camCv = camCvLast; const part = camPartOf(camCv); if (camCv !== 'fmt') camCvLast = camCv; // computers: the picture shape and the frame rate are in the camera's box
   { const row = $('#keepRow'), at = pro ? document.querySelector('.csub[data-tab="lens"] details.fold') : $('#keepSlot'); if (row.parentElement !== at) pro ? at.querySelector('summary').after(row) : at.append(row); } // 간편 keeps this row in the open, at the end
-  document.querySelectorAll('.csub').forEach(x => x.hidden = pro ? x.dataset.tab !== part && !(fixed && x.dataset.tab === 'fmt') : !['lens', 'fmt'].includes(x.dataset.tab));
+  document.querySelectorAll('.csub').forEach(x => x.hidden = pro ? x.dataset.tab !== part : !['lens', 'fmt'].includes(x.dataset.tab));
   document.querySelectorAll('.csub [data-v]').forEach(x => x.hidden = part === 'expo' && !x.dataset.v.split(' ').includes(camCv));
   $('#camVals').hidden = part === 'fmt'; document.querySelectorAll('#camVals [data-cv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cv === camCv));
   $('#camSetup').setAttribute('aria-expanded', part === 'fmt'); $('#camSetup em').textContent = part === 'fmt' ? '접기' : '바꾸기'; }
@@ -5958,7 +5961,7 @@ document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane));
 let pane = null;
 $('#gearBar').addEventListener('click', e => { const b = e.target.closest('[data-gear]'); if (b) gearBox(b.dataset.gear); });
 $('#gearClose').onclick = () => gearBox(null);
-$('#gearModal').addEventListener('click', e => { if (e.target === e.currentTarget) gearBox(null); else if (e.target.closest('#rigCrane')) setTimeout(() => gearBox(null)); });
+$('#gearModal').addEventListener('click', e => { if (e.target === e.currentTarget) gearBox(null); else if (e.target.closest('#rigCrane, .engopen')) setTimeout(() => gearBox(null)); });
 $('#gearModal').addEventListener('keydown', e => { e.stopPropagation(); // the app's keys wait; the lists of cameras and lenses take Esc themselves (it empties their search first)
   if (e.key === 'Escape') { e.preventDefault(); return gearBox(null); }
   if (e.key !== 'Tab') return; const all = [...e.currentTarget.querySelectorAll('button, input, [tabindex="0"]')].filter(x => x.offsetWidth && !x.disabled && x.tabIndex >= 0), a = all[0], z = all[all.length - 1];
@@ -5981,7 +5984,7 @@ function inspScrollTo(h) { const db = $('#drawer .db'), host = h && h.parentElem
   const go = () => { db.scrollTop += host.getBoundingClientRect().top - db.getBoundingClientRect().top; }; go(); if (scrollX || scrollY) scrollTo(0, 0); // the section itself is measured: its head sticks
   const mine = ['wheel', 'pointerdown', 'keydown'], ro = new ResizeObserver(go), off = () => { ro.disconnect(); clearTimeout(t); db.style.overflowAnchor = ''; mine.forEach(k => db.removeEventListener(k, off, true)); inspHold = null; }, t = setTimeout(off, 1800);
   document.querySelectorAll('#drawer .psh').forEach(x => ro.observe(x.parentElement)); mine.forEach(k => db.addEventListener(k, off, { capture: true, passive: true })); db.style.overflowAnchor = 'none'; inspHold = off; }
-function inspSecShown(p, t) { const box = secOf(p, t); if (box !== t && t !== 'fmt' && camPartOf(camCv) !== t) return false;
+function inspSecShown(p, t) { const box = secOf(p, t); if (box !== t && camPartOf(camCv) !== t) return false;
   const h = document.querySelector(`.psh[data-sec="${p}:${box}"]`), host = h && h.parentElement; return !!host && host.classList.contains('insp-on') && !host.classList.contains('pcollapsed') && host.getBoundingClientRect().height > 0; }
 function inspFold(key, open, keep = true) { const h = document.querySelector(`.psh[data-sec="${key}"]`); if (!h) return; const host = h.parentElement, c = open === undefined ? !host.classList.contains('pcollapsed') : !open;
   host.classList.toggle('pcollapsed', c); h.setAttribute('aria-expanded', !c); if (!keep) return; if (c) inspCol.add(key); else inspCol.delete(key); try { localStorage.setItem('previo.inspcol', JSON.stringify([...inspCol])); } catch (e) {} }
@@ -5989,7 +5992,7 @@ var inspWas = '', inspX = false, inspQuiet = false; // var: syncInspTarget can r
 // the folds inside the fixed panels stand open too (their heads are hidden by the style sheet)
 function inspFixed(on) { gearHome(on); { const c = $('#cmpViz').closest('.cmpfold'); $(`.ptab[data-tab="${on ? 'shoot' : 'dist'}"]`).append(c); } // the long list of distances stands last, so that the size and the values share one screen
   document.querySelectorAll([...INSP_FIXED].map(p => `.pane[data-pane="${p}"] details:not(.lcal)`).join()).forEach(d => { d.open = on; }); camPart(); poseSig = ''; if (pane === 'person') syncPose(); }
-function inspRender() { const on = inspOn(); if (on !== inspFixed.on) { inspFixed.on = on; if (on) inspX = true; inspFixed(on); } $('#app').classList.toggle('inspx', on); $('#app').classList.toggle('layers', layersOn());
+function inspRender() { const on = inspOn(), fk = on ? isPro() ? 2 : 1 : 0; if (fk !== inspFixed.on) { inspFixed.on = fk; if (on) inspX = true; inspFixed(on); } $('#app').classList.toggle('inspx', on); $('#app').classList.toggle('layers', layersOn());
   if (!on && inspX) { inspX = false; camPart(); document.querySelectorAll('.pane[data-pane]').forEach(x => { x.hidden = x.dataset.pane !== pane; if (x.querySelector('.ptabs')) paneTab(x.dataset.pane, paneTabSel[x.dataset.pane]); }); } // back to the tabbed sheet
   if (!on || !pane) return; inspX = true; const list = inspList(), v = inspFocus ? 'focus' : inspBase();
   document.querySelectorAll('#drawer .pane[data-pane]').forEach(sec => { const p = sec.dataset.pane, mine = list.filter(x => x.startsWith(p + ':') && inspOk(p, x.split(':')[1]));

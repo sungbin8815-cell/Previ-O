@@ -21,7 +21,7 @@ import { lensTheme } from './themes/lens/lens.js';
 // ---- which controls are upgraded -------------------------------------------------------------------------------------
 // Left alone on purpose: things the app drives with pointer down / up or drag (move pad, crane keys, joystick, dials,
 // rulers, shot cards), the start screen and full-screen tools, and anything inside a dialog the app builds on the fly.
-const SKIP = '.movepad, #craneBar, #joy, .ax-c1-x, .ruler, .ticks, .card, .shots .cards, #home, .hm-top, .fp-top, .modal, .mc-panel, #lookModal, .ax-host, [data-ax-skip]';
+const SKIP = '.movepad, #craneBar, #joy, .ax-c1-x, .ruler, .ticks, .card, .shots .cards, #home, .hm-top, .fp-top, .modal:not(#gearModal), .mc-panel, #lookModal, .ax-host, [data-ax-skip]';
 const SPECS = [
   { kind: 'seg', sel: '.bar .vtoggle, .shots .vtoggle, #modeSeg, .drawer .seg, .dock .seg' },
   { kind: 'tabs', sel: '.drawer .ptabs, .drawer .dtabs' },

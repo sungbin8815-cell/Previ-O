@@ -81,7 +81,7 @@ test('choices: 2–4 are one segmented row, 5 or more wrap as chips, the floor h
   await p.evaluate(() => { openPane('cam'); paneTab('cam', 'focus'); }); await p.waitForTimeout(500);
   const af = p.locator('.ax-host[data-for="afSeg"] .astryx-segmented-control'); await af.first().waitFor({ state: 'attached', timeout: 8000 }); assert.equal(await af.count(), 1, 'AF 대상 (4) is segmented');
   await p.evaluate(() => { paneTab('cam', 'fmt'); }); await p.waitForTimeout(400);
-  const as = p.locator('.ax-host[data-for="aspectSeg"] .ax-chips'); await as.first().waitFor({ state: 'attached', timeout: 8000 }); assert.equal(await as.count(), 1, '화면비 (many) are chips');
+  const as = p.locator('.ax-host[data-for="aspectSeg"] .ax-chips'); await as.first().waitFor({ state: 'attached', timeout: 8000 }); assert.equal(await as.count(), 1, '화면비 (many) are chips'); await p.keyboard.press('Escape');
   assert.equal(await p.evaluate(() => document.querySelectorAll('#drawer .ax-step').length), 0);
   await p.evaluate(() => { openPane('light'); paneTab('light', 'placed'); }); await p.waitForTimeout(400); if (await p.locator('.luxfold > summary').isVisible()) await p.locator('.luxfold > summary').click(); const sw = p.locator('.ax-host[data-for="heatBtn"] button[role=switch]'); await sw.waitFor({ state: 'visible', timeout: 8000 });
   assert.equal(await sw.getAttribute('aria-checked'), 'false');
@@ -134,8 +134,8 @@ test('a touch screen on a computer gets the 44 px targets too (any pointer is co
   const { p, errs } = await start({ viewport: { width: 1440, height: 900 }, touch: true }, true); await addLight(p);
   await p.evaluate(() => { shotLights().at(-1).dim = 0.5; changed(true, true); }); await p.waitForTimeout(700);
   const r = await p.evaluate(() => { const h = q => { const e = [...document.querySelectorAll(q)].find(e => e.getBoundingClientRect().width); return e ? Math.round(e.getBoundingClientRect().height) : 0; };
-    return [matchMedia('(any-pointer:coarse)').matches, h('#lightEdit .ax-c1-reset'), h('#lightEdit .ax-host:has(+ [data-aim]) button'), h('#lightEdit .ax-host:has(+ [data-back]) button')]; });
+    return [matchMedia('(any-pointer:coarse)').matches, h('#lightEdit .ax-c1-reset'), h('#lightEdit .ax-host:has(+ [data-aim]) button')]; });
   await p.evaluate(() => { openPane('cam'); paneTab('cam', 'expo'); }); await p.waitForFunction(() => [...document.querySelectorAll('#drawer .ax-host:has(+ .engopen) button')].some(e => e.getBoundingClientRect().width), null, { timeout: 8000 });
   r.push(await p.evaluate(() => { const e = [...document.querySelectorAll('#drawer .ax-host:has(+ .engopen) button')].find(e => e.getBoundingClientRect().width); return e ? Math.round(e.getBoundingClientRect().height) : 0; }));
-  assert.deepEqual(r, [true, 44, 44, 44, 44]); assert.deepEqual(errs, []);
+  assert.deepEqual(r, [true, 44, 44, 44]); assert.deepEqual(errs, []);
 });

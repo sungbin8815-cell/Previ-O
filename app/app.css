@@ -115,6 +115,7 @@ html.simple .vfbox .hud.t.tight{height:22px;align-items:center;gap:6px} html.sim
 /* the fixed panels: section heads are titles, nothing folds; the camera and the lens are chosen in the top bar */
 .app.inspx .psh:disabled{cursor:default;opacity:1;color:var(--ink);background:var(--sheet);box-shadow:none} .app.inspx .psh:disabled::after{display:none}
 .app.inspx .pane:is([data-pane="cam"],[data-pane="light"],[data-pane="person"]) details:not(.lcal) > summary,.app.inspx .csub[data-tab="fmt"] > :is(.pick,#sensorSum),.app.inspx .camsetup{display:none!important}
+.gearset{position:static;display:grid;gap:4px;flex:none;width:auto;max-width:none;margin:0 0 12px;padding:0 0 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none} .gearset > .ax-host{justify-self:start}
 .jsw{margin-top:8px} .app.inspx .cmpfold{margin-top:12px} .app.inspx .cmpfold .mini{white-space:nowrap}
 #gearModal[data-k="rig"] .gearsheet{height:auto} .gearin > #rigList .riglist.thumbs{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
 /* layers (main.js): one line for each thing in the set, its settings under the line that is open */

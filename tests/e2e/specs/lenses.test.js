@@ -36,7 +36,7 @@ test('렌즈: rental-house sets sit under their brand; browsing keeps the lens u
 
 test('카메라 탭: one camera button and one lens button, each opening brands then models', { timeout: 180_000 }, async () => {
   const { b, p, errs } = await open({ viewport: { width: 1280, height: 860 } }); after(() => b.close()); await blank(p, true);
-  await p.evaluate(() => { $('#coach') && ($('#coach').hidden = true); openPane('cam'); paneTab('cam', 'fmt'); }); await p.waitForTimeout(600);
+  await p.evaluate(() => { $('#coach') && ($('#coach').hidden = true); openPane('cam'); }); await p.waitForTimeout(600);
   // the old two lists are not shown; the camera and lens buttons in the top bar are
   assert.deepEqual(await p.evaluate(() => ['#camBrand', '#sensorSel', '#lensBrand', '#kitSel'].map(s => $(s).getClientRects().length)), [0, 0, 0, 0]);
   // camera: brand, then model
