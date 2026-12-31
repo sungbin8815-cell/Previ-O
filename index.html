@@ -43,7 +43,7 @@
   </header>
   <div class="xmenu glass appmenu" id="appMenu" role="menu" aria-label="앱 메뉴" hidden>
     <button id="appHome" role="menuitem">홈으로</button><button id="appBoard" role="menuitem" class="liteonly">스토리보드</button><button id="appSearch" role="menuitem">기능 검색</button>
-    <hr data-pro><button id="appScout" role="menuitem" data-pro>현장 카메라</button><button role="menuitem" data-engtab="cam" data-pro>촬영 계산기</button><button id="fpMenuBtn" role="menuitem" class="litenot">포커스 연습</button>
+    <hr data-pro><button role="menuitem" data-engtab="cam" data-pro>촬영 계산기</button><button id="fpMenuBtn" role="menuitem" class="litenot">포커스 연습</button>
     <hr><button id="tourBtn" role="menuitem">튜토리얼</button><button id="uiModeBtn" role="menuitem"></button>
     <hr><button id="appMore" class="more" role="menuitem" data-simple aria-expanded="false" aria-controls="appMoreBox">더 보기</button>
     <div class="morebox" id="appMoreBox" role="group" aria-label="더 보기"><button id="appFull" role="menuitem">전체 화면</button><button id="impFileBtn" role="menuitem">파일 가져오기</button><button id="keysBtn" role="menuitem">단축키</button><button id="updBtn" role="menuitem">최신 버전 확인</button><button id="infoBtn" role="menuitem">앱 정보</button><button id="resetBtn" role="menuitem" class="danger">처음부터 새로 시작</button></div>
@@ -230,7 +230,6 @@
           <div class="lh" data-pro><span class="mini">프레임레이트</span><div class="seg" id="fpsSeg"></div></div>
           <div id="keepSlot" data-simple></div>
           <button class="btn sm ghost engopen" data-engtab="cam" data-pro>카메라 비교 · 화각 계산기</button>
-          <button class="btn sm ghost" id="scoutOpen" type="button" data-pro>현장 카메라 열기 (폰 카메라로 구도 보기)</button>
         </div>
         </div>
         <div class="ptab" data-tab="rig">
@@ -323,81 +322,6 @@
 
 <div class="rothint" id="rotHint" role="note" aria-labelledby="rotT"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="6" width="18" height="32" rx="3"/><path d="M8 30a16 16 0 0 0 14 12M40 18A16 16 0 0 0 26 6"/><path d="M22 42l-3-3M22 42l-3 3M26 6l3-3M26 6l3 3"/></svg>
   <span class="rottxt"><b id="rotT">휴대폰을 세로로 돌려 주세요</b></span></div>
-<div class="scout" id="scout" hidden role="dialog" aria-modal="true" aria-label="현장 카메라" data-ax-skip>
-  <aside class="sc-side" id="scSide">
-    <nav class="sc-menu" id="scMenu" aria-label="현장 카메라 도구">
-      <button type="button" class="sc-mi" id="scClose"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span>닫기</span></button>
-      <button type="button" class="sc-mi" data-tool="sun"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><span>해 · 날씨</span><i></i></button>
-      <button type="button" class="sc-mi" data-tool="guide"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg><span>가이드</span><i></i></button>
-      <button type="button" class="sc-mi" data-tool="fc"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="4.5" height="14" rx="1"/><rect x="9.75" y="5" width="4.5" height="14" rx="1"/><rect x="16.5" y="5" width="4.5" height="14" rx="1"/></svg><span>폴스컬러</span><i></i></button>
-      <button type="button" class="sc-mi" data-tool="look"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="5"/><circle cx="15" cy="9" r="5"/><circle cx="12" cy="15" r="5"/></svg><span>룩</span><i></i></button>
-      <button type="button" class="sc-mi" data-tool="phone"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="10" cy="6.5" r="1.6"/></svg><span>폰 렌즈</span></button>
-      <button type="button" class="sc-mi" id="scHide" aria-label="도구 줄 숨기기"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/><path d="M19 5v14"/></svg><span>숨기기</span></button>
-    </nav>
-    <section class="sc-tool" data-tool="sun" hidden aria-label="해와 날씨">
-      <header><button type="button" class="sc-back" data-back aria-label="도구 목록으로">‹</button><b>해</b><button type="button" class="sc-tg" data-on="sun" aria-pressed="true">표시</button></header>
-      <div class="sc-chips"><input type="date" id="scDate" aria-label="날짜"><span class="sc-acc" id="scAcc" hidden></span></div>
-      <p class="sc-wx" id="scWx" aria-live="polite"></p>
-      <div class="sc-track" id="scTrack" role="slider" tabindex="0" aria-label="시각" aria-valuemin="0" aria-valuemax="24" aria-valuenow="12"><canvas id="scTrackCv" aria-hidden="true"></canvas>
-        <span class="sc-chip sc-tchip" id="scTime">12:00</span><button type="button" class="sc-chip sc-nowchip" id="scNow">지금</button></div>
-      <p class="sc-day" id="scDay"></p>
-      <button type="button" class="sc-b" id="scUseSun">이 해를 세트에</button>
-    </section>
-    <section class="sc-tool" data-tool="guide" hidden aria-label="가이드">
-      <header><button type="button" class="sc-back" data-back aria-label="도구 목록으로">‹</button><b>가이드</b></header>
-      <div class="sc-list"><button type="button" data-g="thirds" aria-pressed="false">3분할</button><button type="button" data-g="grid" aria-pressed="false">4×4 격자</button><button type="button" data-g="center" aria-pressed="false">가운데 십자</button>
-        <button type="button" data-g="diag" aria-pressed="false">대각선</button><button type="button" data-g="safe" aria-pressed="false">세이프 영역 (90 · 80%)</button><button type="button" data-g="level" aria-pressed="false">수평계</button><button type="button" data-g="lenses" aria-pressed="false">렌즈 비교</button></div>
-    </section>
-    <section class="sc-tool" data-tool="fc" hidden aria-label="폴스컬러">
-      <header><button type="button" class="sc-back" data-back aria-label="도구 목록으로">‹</button><b>폴스컬러</b><button type="button" class="sc-tg" data-on="fc" aria-pressed="false">켜기</button></header>
-      <ul class="sc-legend" id="scLegend"></ul>
-    </section>
-    <section class="sc-tool" data-tool="look" hidden aria-label="룩">
-      <header><button type="button" class="sc-back" data-back aria-label="도구 목록으로">‹</button><b>룩</b></header>
-      <div class="sc-list" id="scLooks" role="radiogroup" aria-label="룩 고르기"></div>
-      <div class="xrow sc-mix"><span class="mini">세기</span><input type="range" id="scLookMix" min="0" max="100" step="5" value="100" data-def="100" aria-label="룩 세기"><output id="scLookMixOut">100%</output></div>
-      <label class="sc-b sc-file">.cube 파일 가져오기<input type="file" id="scLookFile" accept=".cube,.CUBE" hidden></label>
-    </section>
-    <section class="sc-tool" data-tool="phone" hidden aria-label="폰 렌즈">
-      <header><button type="button" class="sc-back" data-back aria-label="도구 목록으로">‹</button><b>폰 렌즈</b></header>
-      <div class="sc-list" id="scDevs" role="radiogroup" aria-label="폰 카메라"></div>
-      <div class="xrow sc-mix"><span class="mini">35mm 환산</span><input type="range" id="scEq" min="10" max="130" step="0.5" value="26" data-def="26" aria-label="폰 렌즈의 35mm 환산"><output id="scEqOut">26mm</output></div>
-      <button type="button" class="sc-b" id="scSunFix">해를 가운데 두고 나침반 맞추기</button>
-    </section>
-  </aside>
-  <div class="sc-view" id="scView"><video id="scVid" playsinline muted autoplay></video><canvas id="scGL" aria-hidden="true"></canvas><canvas id="scCv" aria-hidden="true"></canvas>
-    <p class="sc-msg" id="scMsg" hidden></p><p class="sc-sun" id="scSun" aria-live="polite"></p><span class="sc-rec" id="scRec" hidden>● 0:00</span></div>
-  <button type="button" class="sc-sideopen" id="scSideOpen" aria-label="도구 줄 열기">›</button>
-  <div class="sc-lens">
-    <button type="button" class="sc-rig" id="scRigBtn" aria-expanded="false" aria-controls="scRig"><b id="scRig1"></b><small id="scRig2"></small></button>
-    <div class="sc-zoom"><button type="button" class="sc-round" id="scFm" aria-label="더 넓게"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <output class="sc-f" id="scF" tabindex="0" role="slider" aria-label="초점거리 (좌우로 끌기, 눌러서 직접 입력)">35mm</output>
-      <button type="button" class="sc-round" id="scFp" aria-label="더 좁게"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
-  </div>
-  <footer class="sc-bar">
-    <div class="sc-modes" role="radiogroup" aria-label="찍기 방식"><button type="button" role="radio" data-m="photo" aria-checked="true" aria-label="사진"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-      <button type="button" role="radio" data-m="video" aria-checked="false" aria-label="동영상"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="12.5" height="10" rx="1.5"/><path d="M15.5 10.5L21 7.5v9l-5.5-3"/></svg></button></div>
-    <button type="button" class="sc-shutter" id="scShot" aria-label="사진 찍기"><i></i></button>
-    <div class="sc-bargrp">
-      <button type="button" class="sc-round sc-galbtn" id="scGalBtn" aria-label="갤러리" aria-expanded="false" aria-controls="scGal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 16l5-5 4 4 3-3 5 5"/></svg><img id="scGalTh" alt="" hidden></button>
-      <label class="sc-round sc-nat" id="scNat" aria-label="폰 카메라 앱으로 사진 찍기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><circle cx="12" cy="9" r="2.6"/><path d="M10 17.5h4"/></svg><input type="file" id="scNatIn" accept="image/*" capture="environment" hidden></label>
-    </div>
-  </footer>
-  <div class="sc-rigpop" id="scRig" hidden role="group" aria-label="카메라 · 렌즈 · 화면비">
-    <div class="sc-rtabs" role="tablist"><button type="button" role="tab" data-rt="cam" aria-selected="true"><small>카메라</small><b id="scRtCam"></b></button><button type="button" role="tab" data-rt="lens" aria-selected="false"><small>렌즈</small><b id="scRtLens"></b></button><button type="button" role="tab" data-rt="asp" aria-selected="false"><small>화면비</small><b id="scRtAsp"></b></button></div>
-    <div class="sc-rbody" id="scRBody" role="tabpanel"><div class="pickpanel embed" id="scCamPk" hidden></div><div class="pickpanel embed" id="scLensPk" hidden></div><div class="sc-rasp" id="scAspPk" hidden></div></div>
-    <div class="sc-rsel" hidden><select id="scCam"></select><select id="scMode"></select><select id="scKit"></select><select id="scAsp"></select></div>
-    <div class="sc-rfoot"><p class="sc-note" id="scRigInfo"></p><button type="button" class="sc-b" id="scUseCam">지금 샷에 쓰기</button></div>
-  </div>
-  <section class="sc-gal" id="scGal" hidden aria-label="갤러리">
-    <header><button type="button" class="sc-back" id="scGalBack" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b id="scGalT">갤러리</b><span id="scGalN"></span></header>
-    <div class="sc-galgrid" id="scGalGrid"></div>
-    <div class="sc-galone" id="scGalOne" hidden><img id="scGalImg" alt="정보 바를 붙인 사진">
-      <footer><button type="button" class="sc-b" id="scGalDel">삭제</button><button type="button" class="sc-b sc-bp" id="scGalSave">내려받기</button></footer></div>
-  </section>
-  <div class="sc-turn" id="scTurn"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="gh" x="8" y="6" width="18" height="35" rx="2.5"/><rect x="8" y="23" width="35" height="18" rx="2.5"/><path d="M31 8.5a14 14 0 0 1 8.5 9.5M35.3 16.2l4.2 1.9 2-4.2"/></svg>
-    <b>가로로 돌려 주세요</b><button type="button" class="sc-b" id="scTurnX">닫기</button></div>
-</div>
 <div class="fp" id="fp" hidden role="dialog" aria-label="포커스 연습">
   <header class="fp-top"><h2>포커스 연습</h2><button class="btn sm ghost" id="fpLevels">단계</button><div class="fp-tl"><span id="fpWho"></span><div class="fp-prog"><i id="fpBar"></i></div></div><span class="fp-time" id="fpTime"></span><button class="btn sm ghost" id="fpExit" aria-label="포커스 연습 끝내기">나가기</button></header>
   <div class="fp-main">
@@ -478,7 +402,6 @@
     <nav class="hm-links" aria-label="배우기와 연습">
       <button class="hm-row" id="mcTut">튜토리얼</button>
       <button class="hm-row" id="mcFocus">포커스 연습</button>
-      <button class="hm-row" id="msScout" data-pro>현장 카메라</button>
       <button class="hm-row" id="mcHelp">조작 방법</button>
     </nav>
   </main>
@@ -512,7 +435,6 @@
   <h3>내 자료</h3>
   <p>프로젝트와 사진, 영상은 이 기기에만 저장돼요. 브라우저 기록을 지우면 함께 지워지니, 중요한 프로젝트는 파일로 저장해 두세요.</p>
   <p>공유 링크에는 프로젝트가 그대로 들어 있어요. 링크가 있는 사람은 누구나 볼 수 있어요.</p>
-  <p data-pro>현장 카메라는 날씨를 받을 때만 약 1km 단위로 줄인 위치를 Open-Meteo에 보내요.</p>
   <h3>값의 출처</h3>
   <p>카메라, 렌즈, 조명 값은 제조사가 공개한 자료를 따랐어요. 자료가 없는 기구는 출력으로 계산했어요. 제품 이름과 상표는 각 회사의 것이고, PREVIO는 그 회사들과 관계가 없어요.</p>
   <h3>함께 쓴 것</h3>

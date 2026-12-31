@@ -103,14 +103,14 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:44px;min-hei
 
 /* ---- C1: the value row. Name, ↺ and value on top (the value at the right edge, dotted underline: it opens typing), then the bar ---- */
 .ax-c1-x{display:contents}
-:is(.drawer,.sc-tool) :is(.lh,.xrow):has(> input[type=range]):not([hidden]),.dock :is(.lh,.xrow):has(> input[type=range]):not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) 24px auto!important;
+.drawer :is(.lh,.xrow):has(> input[type=range]):not([hidden]),.dock :is(.lh,.xrow):has(> input[type=range]):not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr) 24px auto!important;
   grid-template-areas:"name rs val" "bar bar bar"!important;grid-template-rows:24px 44px!important;column-gap:4px!important;row-gap:0!important;align-items:center;padding:4px 0!important;min-height:0}
-:is(.drawer,.sc-tool) :is(.lh,.xrow):has(> input[type=range]) > :is(label,.mini),.dock .lh:has(> input[type=range]) > .mini{grid-area:name;min-width:0;width:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 13px var(--f-body)!important;color:var(--ink2)!important}
-:is(.drawer,.sc-tool) :is(.lh,.xrow):has(> input[type=range]) > output,.dock .lh:has(> input[type=range]) > output,.drawer .csub[data-tab="lens"] #fOut{grid-area:val;justify-self:end;min-width:6ch;text-align:right;
+.drawer :is(.lh,.xrow):has(> input[type=range]) > :is(label,.mini),.dock .lh:has(> input[type=range]) > .mini{grid-area:name;min-width:0;width:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 13px var(--f-body)!important;color:var(--ink2)!important}
+.drawer :is(.lh,.xrow):has(> input[type=range]) > output,.dock .lh:has(> input[type=range]) > output,.drawer .csub[data-tab="lens"] #fOut{grid-area:val;justify-self:end;min-width:6ch;text-align:right;
   font:600 16px var(--f-num)!important;font-variant-numeric:tabular-nums;letter-spacing:.01em;color:var(--ink)!important;cursor:text;
   text-decoration:underline dotted 1px var(--line-strong);text-underline-offset:4px;border-radius:2px}
-:is(.drawer,.sc-tool) :is(.lh,.xrow):has(> input[type=range]) > output.ax-chg,.dock .lh:has(> input[type=range]) > output.ax-chg{color:var(--on)!important}
-:is(.drawer,.sc-tool) :is(.lh,.xrow):has(> input[type=range]) > .numedit,.dock .lh:has(> input[type=range]) > .numedit{grid-area:val;justify-self:end}
+.drawer :is(.lh,.xrow):has(> input[type=range]) > output.ax-chg,.dock .lh:has(> input[type=range]) > output.ax-chg{color:var(--on)!important}
+.drawer :is(.lh,.xrow):has(> input[type=range]) > .numedit,.dock .lh:has(> input[type=range]) > .numedit{grid-area:val;justify-self:end}
 .ax-c1-rs{grid-area:rs;display:flex;align-items:center;justify-content:center;width:24px;height:24px}
 .ax-c1-reset{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--ink2);cursor:pointer;transition:opacity 150ms,visibility 150ms}
 .ax-c1-reset[hidden]{display:grid!important;visibility:hidden;opacity:0;transition:opacity 120ms,visibility 120ms}
@@ -130,7 +130,7 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:44px;min-hei
 .ax-c1-rail{position:absolute;inset:0}
 .ax-c1-thumb{position:absolute;top:22px;width:4px;height:20px;margin:-10px 0 0 -2px;border-radius:1px;background:var(--on);box-shadow:0 0 0 3px var(--sheet);cursor:grab;transition:transform 120ms cubic-bezier(.23,1,.32,1)}
 .ax-c1-thumb::after{content:"";position:absolute;inset:-12px -20px}
-.ax-c1-thumb:focus-visible,.ax-ring:focus-visible,.ax-c1-reset:focus-visible,.ax-switch:focus-visible,:is(.drawer,.sc-tool,.cform) output[role=button]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ax-c1-thumb:focus-visible,.ax-ring:focus-visible,.ax-c1-reset:focus-visible,.ax-switch:focus-visible,:is(.drawer,.cform) output[role=button]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .ax-c1-thumb:focus{outline:none} .ax-c1-thumb:focus-visible{outline:2px solid var(--ink)}
 .ax-c1-bar.dragging .ax-c1-thumb{transform:scaleY(1.2);cursor:grabbing}
 .ax-c1-thumb[aria-disabled="true"]{opacity:.4}
@@ -189,14 +189,14 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:44px;min-hei
   .drawer .ptab .ax-button > button:not([aria-pressed]):not(.astryx-button-primary),.drawer .edit .ax-button > button:not([aria-pressed]),.drawer .ax-button > button[aria-pressed]{height:44px;min-height:44px}
   .drawer .ldel .ax-host button{width:100%;justify-content:center}
   .drawer .ax-host:has(+ .back) button,.drawer .ax-host:has(+ [data-back]) button{min-height:44px}
-  :is(.drawer,.sc-tool) :is(.lh,.xrow):has(> input[type=range]):not([hidden]),.dock :is(.lh,.xrow):has(> input[type=range]):not([hidden]){grid-template-columns:minmax(0,1fr) 44px auto!important;grid-template-rows:44px 44px!important}
+  .drawer :is(.lh,.xrow):has(> input[type=range]):not([hidden]),.dock :is(.lh,.xrow):has(> input[type=range]):not([hidden]){grid-template-columns:minmax(0,1fr) 44px auto!important;grid-template-rows:44px 44px!important}
   .app .drawer .pane .csub[data-tab="lens"]{grid-template-columns:minmax(0,1fr) 44px auto}
   .ax-c1-rs,.ax-c1-reset{width:44px;height:44px}
   .ax-c1-bar{--kr:10px}
   .drawer .ax-host:has(+ .castpick) button{height:44px;min-height:44px}
   .app.inspx .drawer .ax-host:has(+ .gtabs) .ax-chips button{height:44px;min-height:44px} .app.inspx .drawer .ax-host:has(+ .gtabs):not(.gwrap.all *) .ax-chips button{min-width:44px}
   .ax-c1-thumb{height:24px;margin-top:-12px}
-  :is(.drawer,.sc-tool,.cform) output[role=button]{min-height:44px;display:inline-flex;align-items:center;justify-content:flex-end}
+  :is(.drawer,.cform) output[role=button]{min-height:44px;display:inline-flex;align-items:center;justify-content:flex-end}
 }
 @media (prefers-reduced-motion:reduce){
   .ax-c1-thumb,.ax-c1-reset,.ax-c1-reset[hidden],.ax-switch-k,.ax-switch-k::after,:is(.drawer,.dock) :is(.ax-chips button,.astryx-segmented-control-item),.drawer .ax-button > button{transition:none!important}

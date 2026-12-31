@@ -38,5 +38,5 @@ async function exportVideo() { if (vid.on) return; kfReset(); if (play) stopPlay
   catch (e) { console.warn(e); vidClose(); toast('영상을 만들지 못했어요 · 최신 크롬이나 사파리에서 다시 해 보세요', { ms: 5000 }); } finally { vid.on = null; } }
 function vidClose() { if (vid.on) vid.on.stop = true; $('#vidModal').hidden = true; const v = $('#vidPlay'); v.pause(); v.removeAttribute('src'); v.load(); if (vid.url) URL.revokeObjectURL(vid.url); vid.url = ''; vid.blob = null; }
 $('#vidBtn').onclick = () => { xMenu(false); exportVideo(); }; $('#vidStop').onclick = $('#vidClose').onclick = vidClose;
-$('#vidSave').onclick = () => { if (vid.blob) scSaveFile(vid.blob, fileName().replace(/\.previo$/, '') + ' 영상.mp4'); };
+$('#vidSave').onclick = () => { if (vid.blob) saveBlob(vid.blob, fileName().replace(/\.previo$/, '') + ' 영상.mp4'); };
 document.addEventListener('keydown', e => { if ($('#vidModal').hidden) return; if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); vidClose(); } else if (!e.target.closest('#vidModal')) { e.preventDefault(); e.stopImmediatePropagation(); } else e.stopPropagation(); }, true);

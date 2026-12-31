@@ -5221,7 +5221,7 @@ var holdHist = 0;
 { let rep = null; const stop = () => { if (!rep) return; clearTimeout(rep.t); rep = null; if (holdHist === 2) { holdHist = 0; histCommit(); updateCurrentCard(); } holdHist = 0; };
   // the panel may rebuild its row on each step (the actor card does): find the same button again by what it is
   const selOf = b => b.id ? '#' + b.id : b.dataset.hd && b.closest('.castcard') ? `.castcard[data-k="${b.closest('.castcard').dataset.k}"] [data-hd="${b.dataset.hd}"]` : null;
-  document.addEventListener('pointerdown', e => { const b = e.target.closest('.dur button, .hstep button, #tlDurM, #tlDurP, #crIn, #crOut, #scFm, #scFp'); if (!b || e.button > 0 || b.classList.contains('c2rs')) return; stop();
+  document.addEventListener('pointerdown', e => { const b = e.target.closest('.dur button, .hstep button, #tlDurM, #tlDurP, #crIn, #crOut'); if (!b || e.button > 0 || b.classList.contains('c2rs')) return; stop();
     const r = rep = { b, sel: selOf(b), x: e.clientX, y: e.clientY, t0: performance.now(), n: 0 };
     const tick = () => { if (rep !== r) return; if (!r.b.isConnected) r.b = r.sel && document.querySelector(r.sel); if (!r.b || r.b.disabled || r.b.getAttribute('aria-disabled') === 'true') return stop();
       holdHist = holdHist || 1; r.n++; r.b.click(); r.t = setTimeout(tick, performance.now() - r.t0 > 1500 ? 50 : 100); };
@@ -5418,7 +5418,7 @@ document.addEventListener('pointerdown', e => { if (!$('#xMenu').hidden && !e.ta
 function appMenu(open = $('#appMenu').hidden) { $('#appMenu').hidden = !open; $('#appMenuBtn').setAttribute('aria-expanded', open); if (open) { xMenu(false); menuMore($('#appMore'), false); const r = $('#appMenuBtn').getBoundingClientRect(); Object.assign($('#appMenu').style, { left: Math.max(8, Math.round(r.left)) + 'px', right: 'auto' }); } }
 $('#appMenuBtn').onclick = () => appMenu();
 $('#appMenu').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.id === 'appMore') menuMore(b); else if (b && b.id !== 'resetBtn') setTimeout(() => appMenu(false), 0); });
-$('#appHome').onclick = () => $('#homeBtn').click(); $('#appScout').onclick = () => { appMenu(false); $('#scoutOpen').click(); };
+$('#appHome').onclick = () => $('#homeBtn').click();
 document.addEventListener('pointerdown', e => { if (!$('#appMenu').hidden && !e.target.closest('#appMenu,#appMenuBtn')) appMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#appMenu').hidden) { e.stopPropagation(); appMenu(false); $('#appMenuBtn').focus(); } }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#xMenu').hidden) { e.stopPropagation(); xMenu(false); $('#exportBtn').focus(); } }, true); // Esc closes the export menu before the panel
@@ -6813,7 +6813,7 @@ async function restoreBackup(o) { let n = 0, m = 0;
   let have = new Set(); try { have = new Set(((await galTx('readonly', s => s.getAllKeys())) || [])); } catch (e) {}
   for (const r of o.photos || []) { if (!r || !/^[\w-]{1,64}$/.test(String(r.id || '')) || have.has(String(r.id)) || !okPic(r.data)) continue;
     try { const blob = await (await fetch(r.data)).blob(); await galTx('readwrite', s => s.put({ id: String(r.id), t: +r.t || Date.now(), blob, thumb: okPic(r.thumb) ? r.thumb : r.data, meta: r.meta && typeof r.meta === 'object' ? r.meta : {} })); m++; } catch (e) {} }
-  await galLoad(); if (!$('#startScreen').hidden) showStart(); toast(`백업에서 프로젝트 ${n}개 · 사진 ${m}장을 가져왔어요`, { ms: 4000 }); }
+  if (!$('#startScreen').hidden) showStart(); toast(`백업에서 프로젝트 ${n}개 · 사진 ${m}장을 가져왔어요`, { ms: 4000 }); }
 async function importFile(f) { let p; let text; try { text = await f.text(); const o = JSON.parse(text); if (o && o.format === 'previo-backup') return restoreBackup(o); } catch (e) {}
   try { p = readProjectFile(text); } catch (e) { toast('PREVIO(프레임콘티) 프로젝트 파일이 아니에요'); return; }
   state = p; normalizeState(); projId = newId(); sharedView = false; await saveProject(); hideStart(); afterLoad(); setHash('#/p/' + projId); toast(`"${state.title}" 가져왔어요`); }
@@ -7426,7 +7426,6 @@ function c2Of(o) { if (!o) return null;
   if (o.id === 'mvTurnOut') return { name: '아크 각도', unit: '°', min: 15, max: 720, get: () => Math.round(Math.abs(canon(() => arcTurn(cur())))), set: v => setTurn((canon(() => arcTurn(cur())) < 0 ? -1 : 1) * v) };
   if (o.id === 'durOut') return { name: '샷 길이', unit: '초', min: 1, max: 120, get: () => cur().dur, set: v => { cur().dur = v; changed(true); } };
   if (CALL_C2[o.id]) { const c = CALL_C2[o.id], el = $('#' + c.id); return { name: c.name, unit: '분', min: +el.min, max: +el.max, get: () => +el.value, set: v => callSet(c.id, v) }; }
-  if (o.id === 'scF') { const fl = scFocals(); return { name: '초점거리', unit: 'mm', dec: 1, min: fl[0], max: fl[fl.length - 1], get: () => sc.f, set: v => { scSetF(v); if (Math.abs(sc.f - v) > 0.5) toast(`이 렌즈에서 가장 가까운 ${scFmtF(sc.f)}로 맞췄어요`); } }; }
   const card = o.closest('.hstep') && o.closest('.castcard'); if (!card) return null; const k = card.dataset.k;
   return { name: '키', unit: 'cm', min: 90, max: 220, get: () => castHeight(k), set: v => { (state.cast[k] = state.cast[k] || { ...CAST0[k] }).height = v; changed(true, true); } }; }
 function c2Edit(o) { const c = c2Of(o); if (!c || o.style.display === 'none') return; const inp = document.createElement('input');
@@ -7437,12 +7436,12 @@ function c2Edit(o) { const c = c2Of(o); if (!c || o.style.display === 'none') re
     const back = o.isConnected ? o : null; if (back) back.focus(); };
   inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') { e.preventDefault(); end(false); } });
   inp.addEventListener('blur', () => end(true)); }
-// the panels, the moving bar, the scout's tools and the call sheet's form
-const VAL_ROOTS = '#drawer, #kfBar, .sc-tool, .cform';
+// the panels, the moving bar and the call sheet's form
+const VAL_ROOTS = '#drawer, #kfBar, .cform';
 document.querySelectorAll(VAL_ROOTS).forEach(root => root.addEventListener('click', e => { const o = e.target.closest('output'); if (o && numRange(o)) numEdit(o); else if (o && c2Of(o)) c2Edit(o); }));
 // the same values are reached by keyboard: a value that can be typed is a focusable button-like output (Enter or Space opens the field).
 // The panels redraw their rows often, so the marks are put back after every change in the drawer (once per frame).
-{ let q = 0; const mark = () => { q = 0; document.querySelectorAll('#drawer output, #kfBar .dur output, .sc-tool output, .cform output').forEach(o => { // a shown minus is the true minus sign (U+2212), as in −45°
+{ let q = 0; const mark = () => { q = 0; document.querySelectorAll('#drawer output, #kfBar .dur output, .cform output').forEach(o => { // a shown minus is the true minus sign (U+2212), as in −45°
       if (/^-\d/.test(o.textContent)) o.textContent = '\u2212' + o.textContent.slice(1); const ok = !!numRange(o), c2 = !ok && c2Of(o);
       if (c2) { if (o.tabIndex !== 0) { o.tabIndex = 0; o.setAttribute('role', 'button'); } const n = `${c2.name} ${(o.textContent || '').trim()}, 눌러서 직접 입력`; if (o.getAttribute('aria-label') !== n) o.setAttribute('aria-label', n); return; }
       if (ok && o.tabIndex !== 0) { o.tabIndex = 0; o.setAttribute('role', 'button'); }
@@ -7545,478 +7544,10 @@ $('#vFit').onclick = () => $('#fitBtn').click(); $('#vTape').onclick = () => { i
 $('#bTape').onclick = () => { openPane(null); if (mode !== 'top') setMode('top'); if (!tape.on) $('#tapeBtn').click(); syncViewBtns(); };
 function syncViewBtns() { document.querySelectorAll('[data-press]').forEach(b => { const t = $(b.dataset.press), pr = t.getAttribute('aria-pressed'); b.disabled = t.disabled; if (pr) b.setAttribute('aria-pressed', pr); });
   $('#viewBtns').hidden = !small() || mode === 'mon' || !['#placeBar', '#objBar', '#camBar', '#craneBar'].every(q => $(q).hidden); $('#vTape').hidden = !tape.on; }
-/* ---------- 현장 카메라 (phones, pro): the phone's camera seen through the chosen camera + lens frame, with the real sun ----------
-   The frame is the chosen camera's image area at the project's aspect; the phone picture is scaled so both share one angle scale
-   (pixels per unit of tan), so what lies inside the frame is what that camera and lens would see from here. Wider than the phone:
-   the picture ends inside the frame. The sun comes from the place (GPS) and the chosen date and time; with a compass it is drawn
-   where it stands in the sky, with its path over the day. */
-// the sun for any place and moment (low-precision solar ephemeris, about ±0.1°), azimuth clockwise from north, height with refraction
-function sunAt(lat, lon, t) { const d = t / 864e5 - 10957.5, r = DEG;
-  const g = (357.529 + 0.98560028 * d) * r, q = 280.459 + 0.98564736 * d, L = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * r, e = (23.439 - 3.6e-7 * d) * r;
-  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
-  const H = ((18.697374558 + 24.06570982441908 * d) * 15 + lon) * r - ra, phi = lat * r;
-  let el = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H)) / r;
-  const az = (Math.atan2(-Math.sin(H) * Math.cos(dec), Math.sin(dec) * Math.cos(phi) - Math.cos(dec) * Math.sin(phi) * Math.cos(H)) / r + 360) % 360;
-  if (el > -2) el += 1.02 / Math.tan((el + 10.3 / (el + 5.11)) * r) / 60; // the air lifts it a little near the horizon
-  return { az, el }; }
-// a day's sun: rise and set (top edge on the horizon), and for each height the times it passes going up and coming down
-// (golden hour: 4° below to 6° above; blue hour: 6° to 4° below)
-function sunDay(lat, lon, t0) { const ev = { rise: null, set: null, up: {}, down: {} }, at = m => sunAt(lat, lon, t0 + m * 6e4).el; let p = at(0);
-  for (let m = 2; m <= 1440; m += 2) { const e = at(m);
-    for (const a of [-6, -4, -0.27, 6]) if ((p < a) !== (e < a)) { const t = (m - 2 + 2 * (a - p) / (e - p)) / 60; (e > p ? ev.up : ev.down)[a] = t; if (a === -0.27) ev[e > p ? 'rise' : 'set'] = t; }
-    p = e; }
-  return ev; }
-try { const o = JSON.parse(localStorage.getItem('previo.scout') || '{}'); sc.eqs = o.eqs || {}; sc.off = +o.off || 0; Object.assign(sc.opt, o.opt || {}); } catch (e) {}
-function scFocals() { const k = scK(), S = scS(), crop = FF_DIAG / Math.hypot(S.w, S.h);
-  if (k.type === 'prime' && k.f && k.f.length) return k.f.slice();
-  if (k.type === 'zoom') return [k.range[0], ...PRIMES.filter(f => f > k.range[0] && f < k.range[1]), k.range[1]];
-  return PRIMES.filter(f => f * crop >= 11 && f * crop <= 450); }
-// a focal length the chosen lens can give: a zoom anywhere in its range, a set of primes only its own
-function scSetF(f) { const k = scK(), fl = scFocals(); if (!isFinite(f)) return;
-  sc.f = k.type === 'zoom' || !(k.f && k.f.length) ? +clamp(f, fl[0], fl[fl.length - 1]).toFixed(f < 20 ? 1 : 0) : scNear(fl, f); sc.L = null; }
-// device → earth rotation (W3C: Z-X'-Y'' from alpha, beta, gamma); columns are the phone's axes in east-north-up
-function oriMatrix(a, b, g) { a *= DEG; b *= DEG; g *= DEG; const cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b), cG = Math.cos(g), sG = Math.sin(g);
-  return [cA * cG - sA * sB * sG, -sA * cB, cA * sG + sA * sB * cG, sA * cG + cA * sB * sG, cA * cB, sA * sG - cA * sB * cG, -cB * sG, sB, cB * cG]; }
-function scOri(e) { if (e.beta == null) return; let a = e.alpha || 0, abs = e.type === 'deviceorientationabsolute' || e.absolute === true;
-  // iPhone: alpha starts anywhere; the compass heading says where north is (kept as a slowly followed offset)
-  if (e.webkitCompassHeading != null && e.webkitCompassHeading >= 0) { const o = wrap180(360 - e.webkitCompassHeading - a); sc.iosOff = sc.iosOff == null ? o : sc.iosOff + wrap180(o - sc.iosOff) * 0.05; a += sc.iosOff; abs = true; sc.acc = e.webkitCompassAccuracy; }
-  sc.abs = abs; const M = oriMatrix(a - sc.off, e.beta, e.gamma || 0);
-  if (!sc.R) sc.R = M; else for (let i = 0; i < 9; i++) sc.R[i] += (M[i] - sc.R[i]) * 0.3; // a little smoothing against sensor jitter
-  sc.oriT = performance.now(); }
-// a direction in the sky (bearing, height) to view coordinates; z > 0 = in front of the camera
-function scProj(az, el) { const R = sc.R, L = sc.L; if (!R || !L) return null; const ca = Math.cos(el * DEG), E = Math.sin(az * DEG) * ca, N = Math.cos(az * DEG) * ca, U = Math.sin(el * DEG);
-  const [x, y] = scScr(R[0] * E + R[3] * N + R[6] * U, R[1] * E + R[4] * N + R[7] * U), z = -(R[2] * E + R[5] * N + R[8] * U), zz = Math.max(z, 1e-3);
-  const h = Math.hypot(x, y), r = h < 1e-9 ? 0 : L.lens.rAt(h / zz / L.z) * L.mm / h; return { x: L.cx + x * r, y: L.cy - y * r, z, dx: x, dy: y }; }
-/* the chosen camera and lens, as the picture it would record: the same angle of view and the same distortion model as the monitor
-   (rectilinear with the kit's barrel or pincushion, or an equidistant fisheye). Perspective comes from where the phone stands. */
-function scLens(f = sc.f) { const S = scS(), k = scK(), sq = k.sq || 1, ia = imageArea(S, sq, sc.asp), v = f, fish = !!k.fish, crop = FF_DIAG / Math.hypot(S.w, S.h);
-  const kk = fish ? 0 : clamp(autoK(v * crop) * (KIT_DIST[k.id] ?? 1) - (sq > 1 ? 0.01 : 0), -0.25, 0.1), tD = Math.hypot(ia.iw, ia.ih) / 2 / v, cv = lensCurve(kk);
-  // tan of the angle off-axis of the ray that lands r mm from the centre of the frame, and back
-  const tanAt = r => { if (fish) return Math.tan(Math.min(r / v, 1.45)); const t = r / v / tD; let q = t; for (let i = 0; i < 8; i++) { q -= (cv.gN(q) - t) / cv.slope(q); if (q < 0) q = 0; } return q * tD; };
-  const rAt = T => fish ? v * Math.atan(T) : v * tD * cv.gN(T / tD);
-  // how far the phone must see, across and up: the edges, and the corners (barrel distortion reaches further there)
-  const hw = ia.iw / 2, hh = ia.ih / 2, d = Math.hypot(hw, hh), Td = tanAt(d);
-  return { ia, v, tD, k: kk, rc: cv.rc, fish, tanAt, rAt, nx: Math.max(tanAt(hw), Td * hw / d), ny: Math.max(tanAt(hh), Td * hh / d) }; }
-function scLayout() { const v = $('#scView'), W = v.clientWidth, H = v.clientHeight; if (!W || !H) return;
-  // the frame is as large as the room between the tools and the shutter allows; it moves up when that keeps it clear of the lens plate
-  const side = $('#scSide'), railW = $('#scout').classList.contains('sideoff') ? 0 : 60 + (parseFloat(getComputedStyle(side).paddingLeft) || 0), room = W - railW - $('.sc-bar').offsetWidth;
-  const asp = sc.asp; let fw = room, fh = fw / asp; if (fh > H) { fh = H; fw = fh * asp; }
-  const cx = railW + room / 2, cy = Math.min(H / 2, Math.max(fh / 2, H - 48 - fh / 2));
-  const S = scS(), k = scK(), Ln = scLens(), mm = fw / Ln.ia.iw; // screen px per mm on the sensor
-  const vid = $('#scVid'), vw = vid.videoWidth || 4, vh = vid.videoHeight || 3, [tH, tV] = scPhoneTan(scEq(), vw, vh);
-  // wider than the phone can see: the phone's whole picture fills the frame instead of leaving black
-  const z = Math.max(1, Ln.nx / tH, Ln.ny / tV), dw = 2 * Ln.v * tH / z * mm, dh = dw * vh / vw, gc = $('#scGL'), dpr = devicePixelRatio || 1;
-  for (const el of [vid, gc]) { el.style.left = cx + 'px'; el.style.top = cy + 'px'; } vid.style.width = dw + 'px'; vid.style.height = dh + 'px'; gc.style.width = fw + 'px'; gc.style.height = fh + 'px';
-  const gw = Math.round(Math.min(fw * dpr, 2560)), gh = Math.round(gw * fh / fw); if (gc.width !== gw || gc.height !== gh) { gc.width = gw; gc.height = gh; }
-  const hfT = 2 * Math.atan(Ln.nx);
-  sc.L = { W, H, fw, fh, mm, cx, cy, x0: railW, x1: railW + room, dw, dh, hfT, tH, tV, z, lens: Ln, nx: Ln.nx, ny: Ln.ny, wide: z > 1.01 };
-  $('#scF').textContent = scFmtF(sc.f); const fl = scFocals(); for (const [k, v] of [['valuetext', scFmtF(sc.f)], ['valuenow', sc.f], ['valuemin', fl[0]], ['valuemax', fl[fl.length - 1]]]) $('#scF').setAttribute('aria-' + k, v);
-  $('#scFm').disabled = sc.f <= fl[0]; $('#scFp').disabled = sc.f >= fl[fl.length - 1];
-  $('#scRig1').textContent = `${S.name} · ${sc.aspK}`;
-  $('#scRig2').textContent = `${k.name}${k.type === 'zoom' ? `  |  ${k.range[0]}–${k.range[1]}mm` : ''}`;
-  $('#scRigInfo').textContent = `${S.mode} · 화각 ${Math.round(hfT / DEG)}° · 환산 ${Math.round(sc.f * FF_DIAG / Math.hypot(S.w, S.h))}mm`; if (!$('#scRig').hidden) scRigList();
-  scAuto(Ln.nx, Ln.ny); }
-
-function glInit() { const cv = $('#scGL'); let gl = null;
-  if (!cv.dataset.lossWatch) { cv.dataset.lossWatch = '1';
-    cv.addEventListener('webglcontextlost', e => { e.preventDefault(); sc.gl = null; $('#scout').classList.remove('gl'); });
-    cv.addEventListener('webglcontextrestored', () => { sc.gl = glInit(); $('#scout').classList.toggle('gl', !!sc.gl); if (sc.gl) glLut((sc.looks || []).find(l => l.id === sc.opt.look) || null); }); } try { gl = cv.getContext('webgl', { preserveDrawingBuffer: true, alpha: false, antialias: false }); } catch (e) {} if (!gl) return null;
-  const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
-  const vs = sh(gl.VERTEX_SHADER, SC_VS), fs = sh(gl.FRAGMENT_SHADER, SC_FS); if (!vs || !fs) return null;
-  const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; gl.useProgram(pr);
-  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const ap = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
-  const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
-  gl.activeTexture(gl.TEXTURE1); const lt = tex(); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
-  gl.activeTexture(gl.TEXTURE0); const vt = tex();
-  const u = n => gl.getUniformLocation(pr, n); gl.uniform1i(u('v'), 0); gl.uniform1i(u('lut'), 1);
-  return { gl, vt, lt, n: 0, u: { n: u('n'), mixL: u('mixL'), fc: u('fc'), ar: u('ar'), lp: u('lp'), fi: u('fi'), tp: u('tp') } }; }
-// the lens for the shader; tH, tV: what the picture in the texture spans (tan of half its angle), already widened by z when it falls short
-function glLens(tH, tV) { const G = sc.gl, L = sc.L, n = L.lens, gl = G.gl; gl.uniform2f(G.u.ar, n.ia.iw / 2, n.ia.ih / 2); gl.uniform4f(G.u.lp, n.v, n.tD, n.k, n.rc); gl.uniform1f(G.u.fi, n.fish ? 1 : 0); gl.uniform2f(G.u.tp, tH, tV); }
-// a 65-point LUT is 4225 texels wide, past many phones' 4096 limit: it is resampled to 33 points (trilinear) to fit
-function lutFit(o, max) { const n = o.n; if (n * n <= max) return o; const m = 33, d = new Uint8Array(m * m * m * 4), src = o.data, at = (r, g, b, k) => src[(g * n * n + b * n + r) * 4 + k];
-  for (let b = 0; b < m; b++) for (let g = 0; g < m; g++) for (let r = 0; r < m; r++) { const P = [r, g, b].map(i => i * (n - 1) / (m - 1)), I = P.map(Math.floor).map(i => Math.min(i, n - 2)), F = P.map((x, j) => x - I[j]);
-    for (let k = 0; k < 3; k++) { let v = 0; for (let c = 0; c < 8; c++) { const dr = c & 1, dg = (c >> 1) & 1, db = (c >> 2) & 1;
-        v += at(I[0] + dr, I[1] + dg, I[2] + db, k) * (dr ? F[0] : 1 - F[0]) * (dg ? F[1] : 1 - F[1]) * (db ? F[2] : 1 - F[2]); }
-      d[(g * m * m + b * m + r) * 4 + k] = Math.round(v); }
-    d[(g * m * m + b * m + r) * 4 + 3] = 255; }
-  return { n: m, data: d }; }
-function glLut(o) { const G = sc.gl; if (!G) return; const gl = G.gl; if (o) o = lutFit(o, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.lt);
-  if (o) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, o.n * o.n, o.n, 0, gl.RGBA, gl.UNSIGNED_BYTE, o.data); G.n = o ? o.n : 0; gl.activeTexture(gl.TEXTURE0); }
-// one picture: the new video frame goes up once, then is drawn (fc = false colour on or off)
-function glFrame(fc, upload) { const G = sc.gl, v = $('#scVid'); if (!G || v.readyState < 2 || !v.videoWidth) return false; const gl = G.gl, cv = $('#scGL');
-  if (upload) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.vt); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); } catch (e) { return false; } }
-  if (!sc.L) return false; glLens(sc.L.tH * sc.L.z, sc.L.tV * sc.L.z);
-  gl.viewport(0, 0, cv.width, cv.height); gl.uniform1f(G.u.n, G.n || 2); gl.uniform1f(G.u.mixL, G.n ? sc.opt.mix : 0); gl.uniform1f(G.u.fc, fc ? 1 : 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return true; }
-// the frame as that camera records it (the look on, false colour off), into a 2D canvas of w × h
-function scGrab(c, w, h) { const L = sc.L, k = w / L.fw; c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
-  if (sc.gl) { glFrame(false, false); c.drawImage($('#scGL'), 0, 0, w, h); if (sc.opt.fc) glFrame(true, false); }
-  else c.drawImage($('#scVid'), (L.fw - L.dw) / 2 * k, (L.fh - L.dh) / 2 * k, L.dw * k, L.dh * k); }
-// the GL picture at a size of its own (a photo), copied out before the canvas goes back to the screen's size
-function scGLAt(w, h, tH, tV) { const G = sc.gl, gl = G.gl, g = $('#scGL'), ow = g.width, oh = g.height, mx = gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0], f = Math.min(1, mx / w, mx / h);
-  g.width = Math.round(w * f); g.height = Math.round(h * f); let o = null;
-  try { glLens(tH, tV); gl.viewport(0, 0, g.width, g.height); gl.uniform1f(G.u.n, G.n || 2); gl.uniform1f(G.u.mixL, G.n ? sc.opt.mix : 0); gl.uniform1f(G.u.fc, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    o = document.createElement('canvas'); o.width = g.width; o.height = g.height; o.getContext('2d').drawImage(g, 0, 0); } catch (e) { o = null; }
-  g.width = ow; g.height = oh; return o; }
-
-function scDraw() { if (!sc.on) return; sc.raf = requestAnimationFrame(scDraw); if (!sc.L) scLayout(); const L = sc.L, cv = $('#scCv'); if (!L) return;
-  { const v = $('#scVid'); if (v.srcObject && v.paused && !sc.playTry) { sc.playTry = true; v.play().then(() => { sc.playTry = false; }, () => { sc.playTry = false; sc.needTap = true; }); } }
-  if (sc.gl) glFrame(sc.opt.fc, true);
-  if (sc.rec && sc.rec.c) scGrab(sc.rec.ctx, sc.rec.c.width, sc.rec.c.height);
-  const dpr = devicePixelRatio || 1; if (cv.width !== Math.round(L.W * dpr) || cv.height !== Math.round(L.H * dpr)) { cv.width = Math.round(L.W * dpr); cv.height = Math.round(L.H * dpr); }
-  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, L.W, L.H);
-  const fx = L.cx - L.fw / 2, fy = L.cy - L.fh / 2, acc = C.accent || '#CDEB45';
-  c.fillStyle = 'rgba(0,0,0,.6)'; c.beginPath(); c.rect(0, 0, L.W, L.H); c.rect(fx, fy, L.fw, L.fh); c.fill('evenodd');
-  c.strokeStyle = acc; c.lineWidth = 1.5; c.strokeRect(fx, fy, L.fw, L.fh);
-  // guides, inside the frame
-  const g = sc.opt.g, line = (x1, y1, x2, y2) => { c.moveTo(x1, y1); c.lineTo(x2, y2); };
-  c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 1; c.beginPath();
-  if (g.thirds) for (const i of [1, 2]) { line(fx + L.fw * i / 3, fy, fx + L.fw * i / 3, fy + L.fh); line(fx, fy + L.fh * i / 3, fx + L.fw, fy + L.fh * i / 3); }
-  if (g.grid) for (const i of [1, 2, 3]) { line(fx + L.fw * i / 4, fy, fx + L.fw * i / 4, fy + L.fh); line(fx, fy + L.fh * i / 4, fx + L.fw, fy + L.fh * i / 4); }
-  if (g.diag) { line(fx, fy, fx + L.fw, fy + L.fh); line(fx + L.fw, fy, fx, fy + L.fh); }
-  if (g.center) { line(L.cx - 14, L.cy, L.cx + 14, L.cy); line(L.cx, L.cy - 14, L.cx, L.cy + 14); }
-  c.stroke();
-  // other focal lengths of the set as frames of their own, two wider and two narrower; a tap on the number switches to it
-  sc.marks = [];
-  if (g.lenses) { const fl = scFocals(), i0 = fl.findIndex(x => x >= sc.f - 0.01), near = [...fl.slice(Math.max(0, i0 - 2), i0), ...fl.slice(i0 + (Math.abs(fl[i0] - sc.f) < 0.01 ? 1 : 0), i0 + 3)];
-    c.setLineDash([6, 4]); c.lineWidth = 1.5; c.font = '600 13px "Archivo Narrow", "Pretendard Variable", sans-serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
-    for (const f of near) { const n = scLens(f), hw = L.lens.rAt(n.tanAt(n.ia.iw / 2) / L.z) * L.mm, hh = L.lens.rAt(n.tanAt(n.ia.ih / 2) / L.z) * L.mm;
-      if (hw > L.W / 2 + 4 && hh > L.H / 2 + 4) continue; const x = L.cx - hw, y = L.cy - hh;
-      c.lineWidth = 3.5; c.strokeStyle = 'rgba(0,0,0,.55)'; c.strokeRect(x, y, hw * 2, hh * 2); c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.strokeRect(x, y, hw * 2, hh * 2);
-      const lx = clamp(x + 6, L.x0 + 6, L.x1 - 54), ly = clamp(y + 14, 14, L.H - 14), t = scFmtF(f), tw = c.measureText(t).width + 12;
-      c.setLineDash([]); c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(lx - 2, ly - 10, tw, 20); c.fillStyle = '#fff'; c.fillText(t, lx + 4, ly); c.setLineDash([6, 4]);
-      sc.marks.push({ x: lx - 2, y: ly - 10, w: tw, h: 20, f }); }
-    c.setLineDash([]); c.textBaseline = 'alphabetic'; }
-  if (g.safe) { c.setLineDash([5, 4]); c.beginPath(); for (const s of [0.9, 0.8]) c.rect(L.cx - L.fw * s / 2, L.cy - L.fh * s / 2, L.fw * s, L.fh * s); c.stroke(); c.setLineDash([]); }
-  const live = sc.R && performance.now() - sc.oriT < 2000, roll = live ? scRoll() : null;
-  if (g.level && roll != null) { const t = -roll * DEG, r = L.fw * 0.18, ok = Math.abs(roll) < 0.5; c.strokeStyle = ok ? C.ok : '#fff'; c.lineWidth = 2; c.beginPath();
-    line(L.cx - Math.cos(t) * r, L.cy - Math.sin(t) * r, L.cx + Math.cos(t) * r, L.cy + Math.sin(t) * r); c.stroke();
-    c.fillStyle = ok ? C.ok : '#fff'; c.font = '600 13px "Archivo Narrow", "Pretendard Variable", sans-serif'; c.textAlign = 'center'; c.fillText(`${fmt(roll, 1)}°`, L.cx, L.cy - 10); }
-  const s = sunAt(sc.lat, sc.lon, scTime()), lk = scLook(), wx = scWxAt(), cloudy = wx && (wx.c >= 85 || wx.w >= 45);
-  sc.sunXY = null;
-  if (sc.opt.sun && live && sc.abs) {
-    // the horizon with the compass points, then the day's path with the hours, then the sun at the chosen time
-    c.setLineDash([4, 4]); c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1; c.beginPath(); let on = false;
-    for (let a = -100; a <= 100; a += 2) { const q = scProj(lk.yaw + a, 0); if (!q || q.z <= 0.05) { on = false; continue; } on ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); on = true; } c.stroke(); c.setLineDash([]);
-    c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '600 14px "Pretendard Variable", sans-serif'; c.textAlign = 'center';
-    for (let a = 0; a < 360; a += 45) { const q = scProj(a, 0); if (q && q.z > 0.1 && q.x > 0 && q.x < L.W) c.fillText(['북', '북동', '동', '남동', '남', '남서', '서', '북서'][a / 45], q.x, q.y - 8); }
-    if (sc.day) { c.lineWidth = 2; let prev = null; const marks = [];
-      for (let m = 0; m <= 1440; m += 6) { const p = sunAt(sc.lat, sc.lon, sc.t0 + m * 6e4), q = p.el < -8 ? null : scProj(p.az, p.el);
-        if (q && q.z > 0.05 && prev) { c.strokeStyle = p.el < -4 ? '#5b7cfa' : p.el < 6 ? '#F5A524' : '#FFD34D'; c.beginPath(); c.moveTo(prev.x, prev.y); c.lineTo(q.x, q.y); c.stroke(); }
-        prev = q && q.z > 0.05 ? q : null; if (prev && m % 60 === 0) marks.push([q, m / 60]); }
-      c.font = '600 12px "Archivo Narrow", "Pretendard Variable", sans-serif'; c.fillStyle = '#fff'; for (const [q, h] of marks) { c.beginPath(); c.arc(q.x, q.y, 3, 0, 7); c.fill(); c.fillText(`${h}시`, q.x + 18, q.y + 4); } }
-    const q = scProj(s.az, s.el);
-    if (q && q.z > 0.05 && q.x > L.x0 - 4 && q.x < L.x1 + 4 && q.y > -20 && q.y < L.H + 20) { sc.sunXY = { x: q.x, y: q.y };
-      c.beginPath(); c.arc(q.x, q.y, 16, 0, 7); c.fillStyle = s.el < 0 ? 'rgba(91,124,250,.35)' : cloudy ? 'rgba(200,200,200,.35)' : 'rgba(255,211,77,.9)'; c.fill(); c.lineWidth = 3; c.strokeStyle = s.el < 0 ? '#5b7cfa' : '#fff'; c.stroke();
-      c.fillStyle = '#fff'; c.font = '600 13px "Archivo Narrow", "Pretendard Variable", sans-serif'; c.fillText(hhmm(sc.hour), q.x, q.y - 22); }
-    else if (q) { // off screen: an arrow at the edge, the way to turn
-      const ang = Math.atan2(-q.dy, q.dx), ca = Math.cos(ang), sa = Math.sin(ang), r = Math.min((L.fw / 2 - 30) / Math.max(Math.abs(ca), 1e-3), (L.fh / 2 - 30) / Math.max(Math.abs(sa), 1e-3)), ex = L.cx + ca * r, ey = L.cy + sa * r;
-      c.save(); c.translate(ex, ey); c.rotate(ang); c.fillStyle = '#F5A524'; c.beginPath(); c.moveTo(16, 0); c.lineTo(-6, -10); c.lineTo(-6, 10); c.fill(); c.restore();
-      c.beginPath(); c.arc(ex - Math.cos(ang) * 24, ey - Math.sin(ang) * 24, 12, 0, 7); c.fillStyle = 'rgba(245,165,36,.9)'; c.fill(); } }
-  const txt = (live && sc.abs ? `보는 방향 ${compass(lk.yaw)} ${Math.round(lk.yaw)}° · ` : '') + `해 ${hhmm(sc.hour)} 높이 ${Math.round(s.el)}° ${compass(s.az)} ${Math.round(s.az)}°`
-    + (cloudy && s.el > 0 ? ' · 구름에 가려 그림자가 약해요' : '') + (sc.opt.sun && !(live && sc.abs) ? ' · 나침반이 없어 하늘에 그리지 못해요' : '') + (L.wide ? ' · 폰 최대 화각' : '');
-  if ($('#scSun').textContent !== txt) $('#scSun').textContent = txt;
-  if (sc.rec) { const t = Math.floor((performance.now() - sc.rec.t) / 1000), tt = `● ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; if ($('#scRec').textContent !== tt) $('#scRec').textContent = tt; }
-  const a = $('#scAcc'); a.hidden = sc.acc == null; if (sc.acc != null) a.textContent = `나침반 ±${Math.round(sc.acc)}°`; }
-
-function scDrawTrack() { const el = $('#scTrack'), cv = $('#scTrackCv'), W = el.clientWidth, H = el.clientHeight; if (!W || !H) return; const dpr = devicePixelRatio || 1;
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); const x0 = 14, y = scTrackY;
-  for (let m = 0; m < 1440; m += 10) { const e = sunAt(sc.lat, sc.lon, sc.t0 + (m + 5) * 6e4).el; c.fillStyle = e < -6 ? '#2a2e36' : e < -4 ? '#3b5bd6' : e < 6 ? '#F5A524' : '#e6e6e6'; c.fillRect(x0 - 3, y(m / 60), 6, y((m + 10) / 60) - y(m / 60) + 0.6); }
-  const w = sc.wx && !sc.wx.none ? sc.wx : null; if (w) for (let h = 0; h < 24; h++) { c.fillStyle = `rgba(160,175,195,${(w.c[h] || 0) / 100})`; c.fillRect(x0 + 6, y(h), 5, y(h + 1) - y(h) - 0.6); }
-  c.fillStyle = C.muted; c.font = '500 12px "Archivo Narrow", "Pretendard Variable", sans-serif'; c.textAlign = 'left'; for (let h = 0; h <= 24; h += 3) c.fillText(String(h), x0 + 14, y(h) + 3.5);
-  const d = sc.day; if (d) for (const t of [d.rise, d.set]) if (t != null) { c.fillStyle = '#F5A524'; c.beginPath(); c.arc(x0, y(t), 5, 0, 7); c.fill(); }
-  $('#scTime').style.top = y(sc.hour) + 'px'; $('#scTime').textContent = hhmm(sc.hour);
-  const nh = (Date.now() - sc.t0) / 36e5, nb = $('#scNow'); nb.style.top = (nh >= 0 && nh <= 24 ? y(nh) : y(sc.hour) + 30) + 'px'; nb.classList.toggle('off', !(nh >= 0 && nh <= 24)); }
-function scSetHour(h) { sc.hour = clamp(h, 0, 24); const t = $('#scTrack'); t.setAttribute('aria-valuenow', sc.hour.toFixed(2)); t.setAttribute('aria-valuetext', hhmm(sc.hour)); scWxTxt(); scDrawTrack(); }
-function scDayTxt() { const d = sc.day = sunDay(sc.lat, sc.lon, sc.t0), h = x => x == null ? '—' : hhmm(x);
-  const span = (x, y) => x != null && y != null ? `${h(x)}–${h(y)}` : null, both = (m, e) => [m, e].filter(Boolean).join(', ');
-  const gold = both(span(d.up[-4], d.up[6]), span(d.down[6], d.down[-4])), blue = both(span(d.up[-6], d.up[-4]), span(d.down[-4], d.down[-6]));
-  $('#scDay').textContent = d.rise == null && d.set == null ? (sunAt(sc.lat, sc.lon, sc.t0 + 432e5).el > 0 ? '해가 지지 않는 날이에요' : '해가 뜨지 않는 날이에요')
-    : `일출 ${h(d.rise)} · 일몰 ${h(d.set)}` + (gold ? ` · 골든아워 ${gold}` : '') + (blue ? ` · 블루아워 ${blue}` : ''); }
-function scSetDate(t) { const d = new Date(t); sc.t0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); $('#scDate').value = scDateVal(sc.t0); scDayTxt(); scWeather(); scDrawTrack(); }
-function scNow() { const n = Date.now(); scSetDate(n); scSetHour((n - sc.t0) / 36e5); }
-
-function scWxTxt(m) { const x = scWxAt(); $('#scWx').textContent = m || (sc.wx && sc.wx.none) || (x ? `${hhmm(Math.floor(sc.hour))} ${WMO(x.w)} · ${Math.round(x.t)}° · 구름 ${x.c}%${x.p != null ? ` · 비 올 확률 ${x.p}%` : ''}` : '날씨 불러오는 중…'); }
-async function scWeather() { const d = scDateVal(sc.t0), la = sc.lat.toFixed(2), lo = sc.lon.toFixed(2), key = `${la},${lo},${d}`; if (sc.wxKey === key) return; sc.wxKey = key; sc.wx = null; scWxTxt();
-  const days = Math.round((sc.t0 - new Date(new Date().toDateString()).getTime()) / 864e5);
-  if (days > 15 || days < -90) { sc.wx = { none: days > 15 ? '날씨 예보는 16일 뒤까지만 있어요' : '석 달보다 지난 날씨는 없어요' }; scWxTxt(); return; }
-  try { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
-    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=temperature_2m,cloud_cover,precipitation_probability,weather_code&timezone=auto&start_date=${d}&end_date=${d}`, { signal: ctl.signal });
-    clearTimeout(tm); const j = await r.json(), h = j && j.hourly; if (sc.wxKey !== key) return; if (!h || !Array.isArray(h.cloud_cover)) throw 0;
-    sc.wx = { t: h.temperature_2m.map(Number), c: h.cloud_cover.map(Number), p: (h.precipitation_probability || []).map(Number), w: h.weather_code.map(Number) }; }
-  catch (e) { if (sc.wxKey === key) { sc.wx = { none: '날씨를 불러오지 못했어요 (인터넷 연결을 확인해 주세요)' }; sc.wxKey = ''; } }
-  scWxTxt(); scDrawTrack(); }
-
-function parseCube(txt) { let n = 0; const v = [];
-  for (const line of String(txt).split(/\r?\n/)) { const s = line.trim(); if (!s || s[0] === '#') continue; const w = s.split(/\s+/);
-    if (w[0] === 'LUT_3D_SIZE') n = +w[1]; else if (w[0] === 'LUT_1D_SIZE') throw new Error('1D'); else if (/^[-+.\d]/.test(w[0]) && w.length >= 3) v.push(+w[0], +w[1], +w[2]); }
-  if (!(n >= 2 && n <= 65) || v.length !== n * n * n * 3 || v.some(x => !isFinite(x))) throw new Error('bad');
-  const d = new Uint8Array(n * n * n * 4);
-  for (let i = 0; i < n * n * n; i++) { const r = i % n, g = Math.floor(i / n) % n, b = Math.floor(i / (n * n)), o = (g * n * n + b * n + r) * 4;
-    for (let k = 0; k < 3; k++) d[o + k] = Math.round(clamp(v[i * 3 + k], 0, 1) * 255); d[o + 3] = 255; }
-  return { n, data: d }; }
-async function scLooks() { try { sc.looks = (await lookTx('readonly', s => s.getAll())) || []; } catch (e) { sc.looks = []; }
-  if (sc.opt.look && !sc.looks.some(l => l.id === sc.opt.look)) sc.opt.look = null; scLookList(); glLut(sc.looks.find(l => l.id === sc.opt.look) || null); scMenuDots(); }
-function scLookList() { const cur = sc.opt.look, item = (id, name) => `<div class="sc-look"><button type="button" role="radio" data-look="${esc(id)}" aria-checked="${cur === id || (!cur && !id)}">${esc(name)}</button>${id ? `<button type="button" class="sc-del" data-lookdel="${esc(id)}" aria-label="${esc(name)} 지우기">✕</button>` : ''}</div>`;
-  $('#scLooks').innerHTML = item('', '없음') + sc.looks.map(l => item(l.id, l.name)).join('') + (sc.looks.length ? '' : '<p class="sc-note">가져온 룩 없음</p>');
-  $('#scLookMix').disabled = !cur; $('#scLookMix').value = Math.round(sc.opt.mix * 100); $('#scLookMixOut').textContent = Math.round(sc.opt.mix * 100) + '%'; }
-$('#scLooks').addEventListener('click', async e => { const d = e.target.closest('[data-lookdel]'), b = e.target.closest('[data-look]');
-  if (d) { await lookTx('readwrite', s => s.delete(d.dataset.lookdel)).catch(() => {}); if (sc.opt.look === d.dataset.lookdel) sc.opt.look = null; scKeep(); return scLooks(); }
-  if (b) { sc.opt.look = b.dataset.look || null; scKeep(); scLookList(); glLut(sc.looks.find(l => l.id === sc.opt.look) || null); scMenuDots(); } });
-$('#scLookFile').onchange = async e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
-  if (f.size > 20e6) return toast('룩 파일이 너무 커요 (20MB까지)');
-  if (!sc.gl) return toast('이 폰에서는 룩을 화면에 입힐 수 없어요 (WebGL 없음)');
-  try { const o = parseCube(await f.text()), id = 'look' + Date.now(); await lookTx('readwrite', s => s.put({ id, name: f.name.replace(/\.cube$/i, '').slice(0, 60), n: o.n, data: o.data }));
-    sc.opt.look = id; scKeep(); await scLooks(); toast('룩을 가져왔어요'); }
-  catch (x) { toast(x && x.message === '1D' ? '1D LUT은 못 써요. 3D LUT(.cube)을 골라 주세요' : '읽을 수 없는 .cube 파일이에요'); } };
-$('#scLookMix').oninput = e => { sc.opt.mix = +e.target.value / 100; $('#scLookMixOut').textContent = Math.round(sc.opt.mix * 100) + '%'; scKeep(); };
-
-$('#scHide').onclick = () => { scSideShow(false); $('#scSideOpen').focus(); };
-$('#scSideOpen').onclick = () => { scSideShow(true); $('#scHide').focus(); };
-
-/* the side: the tool list, or one tool's panel */
-function scMenuDots() { const on = { sun: sc.opt.sun, guide: Object.values(sc.opt.g).some(Boolean), fc: sc.opt.fc, look: !!sc.opt.look };
-  document.querySelectorAll('#scMenu [data-tool]').forEach(b => b.classList.toggle('on', !!on[b.dataset.tool]));
-  document.querySelectorAll('#scout [data-on]').forEach(b => b.setAttribute('aria-pressed', !!sc.opt[b.dataset.on]));
-  document.querySelectorAll('#scout [data-g]').forEach(b => b.setAttribute('aria-pressed', !!sc.opt.g[b.dataset.g])); }
-function scTool(t) { sc.tool = t; $('#scMenu').hidden = !!t; $('#scSide').classList.toggle('tool', !!t); $('#scout').classList.toggle('panel', !!t); document.querySelectorAll('#scSide .sc-tool').forEach(s => { s.hidden = s.dataset.tool !== t; });
-  if (t === 'sun') requestAnimationFrame(scDrawTrack); if (t === 'phone') scDevList(); const f = t ? $(`#scSide .sc-tool[data-tool="${t}"] .sc-back`) : $(`#scMenu [data-tool]`); if (f) f.focus(); }
-$('#scSide').addEventListener('click', e => { const m = e.target.closest('#scMenu [data-tool]'); if (m) return scTool(m.dataset.tool);
-  if (e.target.closest('[data-back]')) { const t = sc.tool; scTool(null); const b = $(`#scMenu [data-tool="${t}"]`); if (b) b.focus(); return; }
-  const o = e.target.closest('[data-on]'); if (o) { sc.opt[o.dataset.on] = !sc.opt[o.dataset.on]; if (o.dataset.on === 'fc' && !sc.gl) { sc.opt.fc = false; toast('이 폰에서는 폴스컬러를 쓸 수 없어요 (WebGL 없음)'); } scKeep(); return scMenuDots(); }
-  const g = e.target.closest('[data-g]'); if (g) { sc.opt.g[g.dataset.g] = !sc.opt.g[g.dataset.g]; scKeep(); scMenuDots(); } });
-$('#scLegend').innerHTML = SC_FC.map(([c, r, n]) => `<li><i style="background:${c}"></i>${r}${n ? ` · ${n}` : ''}</li>`).join('') + '<li><i style="background:#888"></i>그 밖: 흑백</li>';
-
-/* the phone's cameras (iPhone lists its wide, ultra-wide and telephoto separately) */
-async function scDevList() { try { const all = await navigator.mediaDevices.enumerateDevices(); sc.devs = all.filter(d => d.kind === 'videoinput' && !/front|전면|facetime|user/i.test(d.label)); } catch (e) { sc.devs = []; }
-  const man = sc.opt.lens === 'manual';
-  $('#scDevs').innerHTML = sc.devs.length ? `<button type="button" role="radio" data-dev="auto" aria-checked="${!man}">자동</button>` + sc.devs.map((d, i) => `<button type="button" role="radio" data-dev="${esc(d.deviceId)}" aria-checked="${man && d.deviceId === sc.dev}">${esc(d.label || `카메라 ${i + 1}`)}</button>`).join('') : '<p class="sc-note">카메라 목록을 볼 수 없어요.</p>';
-  $('#scEq').dataset.def = devEq((sc.devs.find(d => d.deviceId === sc.dev) || {}).label); $('#scEq').value = scEq(); $('#scEqOut').textContent = scFmtF(scEq()); }
-$('#scDevs').addEventListener('click', e => { const b = e.target.closest('[data-dev]'); if (!b) return;
-  if (b.dataset.dev === 'auto') { sc.opt.lens = 'auto'; scKeep(); sc.L = null; scDevList(); return; }
-  sc.opt.lens = 'manual'; scKeep(); (b.dataset.dev !== sc.dev ? scStart(b.dataset.dev) : Promise.resolve()).then(scDevList); });
-function scAuto(nx, ny) { if (sc.opt.lens === 'manual' || sc.rec || sc.switching || !sc.on) return;
-  const c = sc.devs.filter(d => d.label && !scVirt(d.label)).map(d => ({ id: d.deviceId, t: 34.62 / 2 / (sc.eqs[d.deviceId] || devEq(d.label)) })); if (c.length < 2) return;
-  const ok = c.filter(x => x.t >= nx * 0.995 && x.t * 0.75 >= ny * 0.995), pick = ok.length ? ok.reduce((a, b) => b.t < a.t ? b : a) : c.reduce((a, b) => b.t > a.t ? b : a);
-  if (pick.id === sc.dev) return; sc.switching = true; scStart(pick.id).finally(() => { sc.switching = false; sc.L = null; }); }
-$('#scEq').oninput = e => { sc.eqs[sc.dev || 'main'] = +e.target.value; $('#scEqOut').textContent = scFmtF(+e.target.value); scKeep(); sc.L = null; };
-// the compass is often a few degrees off (and points at magnetic north): aiming the frame centre at the real sun and tapping fixes it
-$('#scSunFix').onclick = () => { const lk = scLook(); if (!lk || !sc.abs) return toast('나침반 신호가 없어요');
-  const s = sunAt(sc.lat, sc.lon, Date.now()); if (s.el < -1) return toast('해가 떠 있을 때 할 수 있어요');
-  const d = wrap180(lk.yaw - s.az); sc.off = wrap180(sc.off - d); scKeep(); sc.R = null; scNow(); toast(`나침반을 ${Math.round(d)}° 맞췄어요`); };
-
-/* camera · codec · lens · aspect */
-function scRigFill() { const S = scS(), same = x => x.b === S.b && x.name === S.name, seen = new Set();
-  $('#scCam').innerHTML = CAM_BRANDS.map(b => `<optgroup label="${esc(b)}">${SENSORS.filter(x => x.b === b && !seen.has(b + '|' + x.name) && seen.add(b + '|' + x.name)).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup>`).join('');
-  $('#scCam').value = (SENSORS.find(same) || S).id;
-  $('#scMode').innerHTML = SENSORS.filter(same).map(x => { const r = SENSOR_RES[x.id]; return `<option value="${esc(x.id)}">${esc(x.mode)}${r ? ` · ${r[0]}×${r[1]}` : ''}</option>`; }).join(''); $('#scMode').value = S.id;
-  $('#scKit').innerHTML = LENS_BRANDS.map(b => `<optgroup label="${esc(b)}">${KITS.filter(k => lensBrandOf(k) === b).map(k => `<option value="${esc(k.id)}">${esc(k.name)}</option>`).join('')}</optgroup>`).join(''); $('#scKit').value = sc.kit;
-  $('#scAsp').innerHTML = ASPECTS.map(a => `<option value="${a.k}">${a.k}</option>`).join('') + `<option value="native">센서 그대로 (${fmt(S.w / S.h, 2)}:1)</option>`; $('#scAsp').value = sc.aspK === `${fmt(S.w / S.h, 2)}:1` ? 'native' : sc.aspK;
-  scRigList(); }
-// the camera and the lens are found in the same C5 list as in the drawer; the list stays open, so another one can be tried on the picture
-const scSet = (id, v) => { const el = $(id); el.value = v; el.dispatchEvent(new Event('change')); };
-const scPk = { cam: picker(null, $('#scCamPk'), { ...PK_CAM, hint: '카메라 찾기', own: true, embed: true, cur: () => sc.cam, pick: (b, id) => { const S = SENSORS.find(x => x.id === id); scSet('#scCam', SENSORS.find(x => x.b === S.b && x.name === S.name).id); scSet('#scMode', id); } }),
-  lens: picker(null, $('#scLensPk'), { ...PK_LENS, hint: '렌즈 찾기', own: true, embed: true, cur: () => sc.kit, pick: (b, id) => scSet('#scKit', id) }) };
-function scRigList() { const S = scS(), k = scK(), t = scRig.tab, nat = `${fmt(S.w / S.h, 2)}:1`, key = [t, sc.cam, sc.kit, sc.aspK].join('|');
-  $('#scRtCam').textContent = S.name; $('#scRtLens').textContent = `${k.name.replace(/ \(.*\)$/, '')} ${scFmtF(sc.f)}`; $('#scRtAsp').textContent = sc.aspK;
-  if (key === scRig.key) return; const turned = !scRig.key || scRig.key.split('|')[0] !== t; scRig.key = key; // drawn again only when the tab or the choice changes: what is being typed stays
-  document.querySelectorAll('#scRig [data-rt]').forEach(x => x.setAttribute('aria-selected', x.dataset.rt === t));
-  $('#scCamPk').hidden = t !== 'cam'; $('#scLensPk').hidden = t !== 'lens'; $('#scAspPk').hidden = t !== 'asp';
-  if (scPk[t]) return turned ? scPk[t].open() : scPk[t].redraw();
-  const btn = (v, label, on) => `<button type="button" data-ra="${esc(v)}" aria-pressed="${!!on}">${esc(label)}</button>`;
-  $('#scAspPk').innerHTML = ASPECTS.map(a => btn(a.k, a.k, a.k === sc.aspK)).join('') + btn('native', `센서 ${nat}`, sc.aspK === nat); }
-$('#scRig').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.rt) scRig.tab = d.rt; else if (d.ra) { const p = d.ra; scSet('#scAsp', p); scRigList(); const n = $(`#scAspPk [data-ra="${p}"]`); if (n) n.focus({ preventScroll: true }); return; } else return; scRigList(); });
-// a phone keyboard lifts the list above itself
-if (window.visualViewport) visualViewport.addEventListener('resize', () => { const k = innerHeight - visualViewport.height; $('#scRig').style.bottom = k > 80 ? k + 'px' : ''; });
-$('#scRigBtn').onclick = () => { const p = $('#scRig'), open = p.hidden; p.hidden = !open; $('#scRigBtn').setAttribute('aria-expanded', open); if (open) { scRig.key = null; scRigFill(); const t = $(`#scRig [data-rt="${scRig.tab}"]`); if (t) t.focus(); } };
-$('#scCam').onchange = e => { sc.cam = e.target.value; scRigFill(); sc.L = null; };
-$('#scMode').onchange = e => { sc.cam = e.target.value; scRigFill(); sc.L = null; };
-$('#scKit').onchange = e => { sc.kit = e.target.value; scSetF(sc.f); if (!$('#scRig').hidden) scRigList(); };
-$('#scAsp').onchange = e => { const S = scS(), v = e.target.value, a = ASPECTS.find(x => x.k === v); sc.asp = a ? a.v : S.w / S.h; sc.aspK = a ? a.k : `${fmt(S.w / S.h, 2)}:1`; sc.L = null; };
-$('#scUseCam').onclick = () => { const S = scS(), k = scK(), a = ASPECTS.find(x => x.k === sc.aspK);
-  setSel($('#camBrand'), S.b); setSel($('#sensorSel'), S.id); setSel($('#lensBrand'), lensBrandOf(k)); setSel($('#kitSel'), k.id); setF(sc.f); if (a) { state.aspect = a.k; vsz = null; }
-  changed(true, true); toast(`이 샷: ${S.name} ${S.mode} · ${k.name} ${scFmtF(sc.f)}${a ? ` · ${a.k}` : ''}`); };
-$('#scUseSun').onclick = () => { const d = new Date(sc.t0), sn = state.set.sun, lk = scLook(), x = scWxAt();
-  sn.on = true; sn.month = d.getMonth() + 1; sn.hour = Math.round(sc.hour * 4) / 4; if (x) sn.wx = x.c < 30 ? 'clear' : x.c < 75 ? 'partly' : 'overcast';
-  // the way the phone faces becomes the way this shot's camera faces, so the sun falls on the set from the real side
-  const turned = !!(lk && sc.abs && performance.now() - sc.oriT < 2000); if (turned) sn.north = Math.round(((cur().cam.pan - lk.yaw) % 360 + 360) % 360);
-  changed(true); toast(`세트의 해: ${sn.month}월 ${hhmm(sn.hour)}${x ? ` · ${WEATHER[sn.wx]}` : ''}${turned ? ' · 방향도 폰이 향한 쪽으로' : ''}${Math.abs(sc.lat - LAT) > 3 ? ' (세트의 해는 서울 위도로 계산해요)' : ''}`); };
-
-$('#scFm').onclick = () => scStep(-1); $('#scFp').onclick = () => scStep(1);
-// the same keys as every slider: arrows one lens, Shift 1 mm (where the lens can give it), PageUp / PageDown three lenses, Home / End; Enter types
-$('#scF').addEventListener('keydown', e => { const k = e.key, fl = scFocals(), d = k === 'ArrowLeft' || k === 'ArrowDown' ? -1 : k === 'ArrowRight' || k === 'ArrowUp' ? 1 : 0;
-  if (d) { if (e.shiftKey && (scK().type === 'zoom' || !(scK().f && scK().f.length))) scSetF(sc.f + d); else scStep(d); } else if (k === 'PageUp') scStep(3); else if (k === 'PageDown') scStep(-3);
-  else if (k === 'Home') scSetF(fl[0]); else if (k === 'End') scSetF(fl[fl.length - 1]); else if (k === 'Enter' || k === ' ') c2Edit(e.currentTarget); else return; e.preventDefault(); });
-{ let d0 = null; const f = $('#scF');
-  f.addEventListener('pointerdown', e => { d0 = { x: e.clientX, f: sc.f, moved: false }; f.setPointerCapture(e.pointerId); });
-  // the scale is dragged, as on the lens ring of the main screen: the finger going right lowers the number; a press without a drag opens typing
-  f.addEventListener('pointermove', e => { if (!d0 || (!d0.moved && Math.abs(e.clientX - d0.x) <= 4)) return; d0.moved = true; scSetF(d0.f * Math.pow(2, (d0.x - e.clientX) / 90)); });
-  f.addEventListener('pointerup', () => { const t = d0 && !d0.moved; d0 = null; if (t) f.addEventListener('click', () => c2Edit(f), { once: true }); }); f.addEventListener('pointercancel', () => { d0 = null; }); }
-{ const v = $('#scView'), P = sc.ptr; let pin = null; const dist = () => { const [a, b] = [...P.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-  v.addEventListener('pointerdown', e => { P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (P.size === 2) pin = { d: dist(), f: sc.f }; });
-  v.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pin && P.size === 2) scSetF(pin.f * dist() / pin.d); });
-  const up = e => { P.delete(e.pointerId); if (P.size < 2) pin = null; }; v.addEventListener('pointerup', up); v.addEventListener('pointercancel', up); }
-
-/* the time line */
-{ const t = $('#scTrack'), at = e => { const r = t.getBoundingClientRect(); return clamp((e.clientY - r.top - 12) / (r.height - 24) * 24, 0, 24); }; let drag = false;
-  t.addEventListener('pointerdown', e => { if (e.target.closest('#scNow')) return; drag = true; t.setPointerCapture(e.pointerId); scSetHour(Math.round(at(e) * 12) / 12); });
-  t.addEventListener('pointermove', e => { if (drag) scSetHour(Math.round(at(e) * 12) / 12); });
-  t.addEventListener('pointerup', () => { drag = false; }); t.addEventListener('pointercancel', () => { drag = false; });
-  t.addEventListener('keydown', e => { const s = e.shiftKey ? 1 / 60 : 1 / 12, d = { ArrowUp: s, ArrowRight: s, ArrowDown: -s, ArrowLeft: -s, PageUp: 1, PageDown: -1, Home: -24, End: 24 }[e.key]; if (d != null) { e.preventDefault(); scSetHour(sc.hour + d); } }); }
-$('#scNow').onclick = scNow;
-$('#scDate').onchange = e => { const [y, m, d] = (e.target.value || '').split('-').map(Number); if (y && m && d) scSetDate(new Date(y, m - 1, d).getTime()); };
-
-/* capture: a photo of the frame, or a video of it (with sound when the microphone is allowed) */
-function scSaveFile(b, name) { sc.lastBlob = b; const file = new File([b], name, { type: b.type });
+// a file to the share sheet of a phone, else as a download
+function saveBlob(b, name) { const file = new File([b], name, { type: b.type });
   const dl = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); };
   if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(x => { if (!x || x.name !== 'AbortError') dl(); }); else dl(); }
-function scPhoto() { const L = sc.L, v = $('#scVid'); if (!L || !v.videoWidth) return toast('카메라 화면이 아직 없어요');
-  const w = scOutW(4096), h = Math.round(w * L.fh / L.fw / 2) * 2, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d');
-  const o = sc.gl && glFrame(false, true) ? scGLAt(w, h, L.tH * L.z, L.tV * L.z) : null; if (o) { c.drawImage(o, 0, 0, w, h); } else scGrab(c, w, h);
-  const fl = $('#scView'); fl.animate && fl.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 180 });
-  scToShot(cv, w, h); galAdd(cv); }
-// the picture also goes on the shot that is open, as its location photo, with what took it and where
-function scToShot(src, w, h) { if (!projId || !state || !state.shots) return; const s = cur(), i = state.shots.indexOf(s); if (!s) return;
-  const k = Math.min(1, 960 / w), t = document.createElement('canvas'); t.width = Math.round(w * k); t.height = Math.round(h * k); t.getContext('2d').drawImage(src, 0, 0, w, h, 0, 0, t.width, t.height);
-  const lk = scLook(); s.ref = { img: t.toDataURL('image/jpeg', 0.8), t: Date.now(), cam: scS().name, lens: `${scK().name} ${scFmtF(sc.f)}`, asp: sc.aspK, ...(sc.geo ? { lat: +sc.lat.toFixed(5), lon: +sc.lon.toFixed(5) } : {}), ...(lk && sc.abs ? { dir: Math.round(lk.yaw) } : {}) };
-  changed(true); toast(`S${String(i + 1).padStart(2, '0')}에 저장`); }
-// what took the picture, kept with it: camera, format, frame, lens and its angles of view, tilt and heading, place
-function scMeta() { const S = scS(), k = scK(), Ln = scLens(), lk = scLook(), f = sc.f, deg = x => +(2 * Math.atan(x / 2 / f) / DEG).toFixed(1);
-  const fl = k.type === 'zoom' ? k.range : k.f && k.f.length > 1 ? [Math.min(...k.f), Math.max(...k.f)] : null;
-  return { cam: S.name, mode: S.mode, asp: sc.aspK, lens: k.id === 'free' ? '' : k.name, range: fl ? `${fl[0]} - ${fl[1]}mm` : '', f: scFmtF(f),
-    h: deg(Ln.ia.iw), v: deg(Ln.ia.ih), d: deg(Math.hypot(Ln.ia.iw, Ln.ia.ih)), ...(lk ? { tilt: Math.round(lk.pitch) } : {}), ...(lk && sc.abs ? { dir: Math.round(lk.yaw) } : {}),
-    ...(sc.geo ? { lat: +sc.lat.toFixed(5), lon: +sc.lon.toFixed(5) } : {}) }; }
-function galAdd(cv) { const meta = scMeta(), t = Date.now(), k = Math.min(1, 320 / cv.width), th = document.createElement('canvas'); th.width = Math.round(cv.width * k); th.height = Math.round(cv.height * k);
-  th.getContext('2d').drawImage(cv, 0, 0, th.width, th.height); const thumb = th.toDataURL('image/jpeg', 0.7);
-  cv.toBlob(async b => { if (!b) return; sc.lastBlob = b; const r = { id: 'p' + t, t, blob: b, thumb, meta };
-    try { await galTx('readwrite', s => s.put(r)); } catch (e) { return toast('갤러리에 저장하지 못했어요'); }
-    keepData(); gal.list.unshift(r); galThumb(); if (!$('#scGal').hidden) galGrid(); toast('갤러리에 저장'); }, 'image/jpeg', 0.92); }
-async function galLoad() { try { gal.list = ((await galTx('readonly', s => s.getAll())) || []).sort((a, b) => b.t - a.t); } catch (e) { gal.list = []; } galThumb(); }
-function galThumb() { const im = $('#scGalTh'), r = gal.list[0]; im.hidden = !r; if (r) im.src = r.thumb; }
-function galGrid() { $('#scGalN').textContent = gal.list.length ? `${gal.list.length}장` : '';
-  $('#scGalGrid').innerHTML = gal.list.length ? gal.list.map(r => `<button type="button" data-gid="${r.id}" aria-label="${new Date(r.t).toLocaleString('ko-KR')} 사진"><img src="${r.thumb}" alt=""></button>`).join('') : '<p>찍은 사진 없음</p>'; }
-function galOpen(on) { const p = $('#scGal'); p.hidden = !on; $('#scGalBtn').setAttribute('aria-expanded', on); if (on) { galShow(null); galGrid(); $('#scGalBack').focus(); } else $('#scGalBtn').focus(); }
-async function galShow(r) { gal.cur = r; $('#scGalOne').hidden = !r; $('#scGalGrid').hidden = !!r; $('#scGalT').textContent = r ? new Date(r.t).toLocaleString('ko-KR') : '갤러리';
-  const im = $('#scGalImg'); if (im.src.startsWith('blob:')) URL.revokeObjectURL(im.src); im.removeAttribute('src');
-  if (r) { im.src = r.thumb; // the small picture stands in until the full one with its bar is drawn
-     const b = await galExport(r); if (gal.cur === r) im.src = URL.createObjectURL(b); } }
-/* the downloaded picture: the photo over a white bar — app and time | camera, format, frame / lens, range, angles of view | focal length | tilt, heading, compass */
-async function galExport(r) { const im = await createImageBitmap(r.blob), w = im.width, h = im.height, m = r.meta, u = w / 2000, bh = Math.round(170 * u);
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = h + bh; const c = cv.getContext('2d'); c.drawImage(im, 0, 0); if (im.close) im.close();
-  c.fillStyle = '#fff'; c.fillRect(0, h, w, bh); c.textBaseline = 'alphabetic';
-  const F = (wt, px, fam) => `${wt} ${Math.round(px * u)}px ${fam === 'n' ? '"Pretendard Variable",sans-serif' : '"Pretendard Variable",sans-serif'}`;
-  const d = new Date(r.t), when = d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' at ' + d.toLocaleTimeString('en-US');
-  const l1 = [m.cam, m.mode, m.asp].filter(Boolean).join('  |  '), l2 = [m.lens, m.range, `H: ${m.h}°  V: ${m.v}°  D: ${m.d}°`].filter(Boolean).join('  |  ');
-  const y1 = h + 86 * u, y2 = h + 128 * u, pad = 34 * u, hasT = m.tilt != null, hasD = m.dir != null, R = 56 * u;
-  // right to left: compass, heading, tilt, focal length, then the camera block (shrunk if it would run into the name)
-  let x = w - pad; const cx = x - R; if (hasD) x -= 2 * R + 40 * u;
-  const col = (top, bot) => { c.font = F(600, 26); const tw = Math.max(c.measureText(top).width, (c.font = F(400, 26), c.measureText(bot).width)); const mx = x - tw / 2;
-    c.textAlign = 'center'; c.fillStyle = '#111'; c.font = F(600, 26); c.fillText(top, mx, y1 - 10 * u); c.font = F(400, 26); c.fillText(bot, mx, y2 - 6 * u); x -= tw + 60 * u; };
-  if (hasD) { const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], cy = h + bh / 2;
-    c.lineWidth = 3 * u; c.strokeStyle = '#9a9a9a'; c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.stroke();
-    // the needle: red to north as seen from the way the camera faces (up = the camera's heading)
-    const a = -m.dir * Math.PI / 180, nx = Math.sin(a), ny = -Math.cos(a), px = -ny, py = nx, L = R * 0.72, Wd = R * 0.13;
-    c.fillStyle = '#d32f2f'; c.beginPath(); c.moveTo(cx + nx * L, cy + ny * L); c.lineTo(cx + px * Wd, cy + py * Wd); c.lineTo(cx - px * Wd, cy - py * Wd); c.fill();
-    c.fillStyle = '#9a9a9a'; c.beginPath(); c.moveTo(cx - nx * L, cy - ny * L); c.lineTo(cx + px * Wd, cy + py * Wd); c.lineTo(cx - px * Wd, cy - py * Wd); c.fill();
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(cx, cy, 4 * u, 0, Math.PI * 2); c.fill();
-    x -= 20 * u; col(dirs[Math.round(((m.dir % 360) + 360) % 360 / 45) % 8], `${m.dir}°`); }
-  if (hasT) col('TILT', `${m.tilt}°`);
-  c.textAlign = 'right'; c.fillStyle = '#111'; c.font = F(700, 82, 'n'); c.fillText(m.f, x + 10 * u, h + 113 * u); x -= c.measureText(m.f).width + 40 * u;
-  c.font = F(700, 38); const nameW = c.measureText('PREVIO').width; c.font = F(400, 24); const left = pad + Math.max(nameW, c.measureText(when).width) + 48 * u;
-  c.font = F(500, 38); const w1 = c.measureText(l1).width; c.font = F(400, 26); const w2 = c.measureText(l2).width, k = Math.min(1, (x - left) / Math.max(w1, w2, 1));
-  c.font = F(500, 38 * k); c.fillText(l1, x, y1 - 4 * u); c.fillStyle = '#333'; c.font = F(400, 26 * k); c.fillText(l2, x, y2);
-  c.textAlign = 'left'; c.fillStyle = '#111'; c.font = F(700, 38); c.fillText('PREVIO', pad, y1 - 4 * u); c.fillStyle = '#333'; c.font = F(400, 24); c.fillText(when, pad, y2);
-  if (m.lat != null) { c.fillStyle = '#888'; c.font = F(400, 18, 'n'); c.fillText(`${m.lat.toFixed(4)}, ${m.lon.toFixed(4)}`, pad, y2 + 30 * u); }
-  return new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.92)); }
-$('#scGalBtn').onclick = () => galOpen($('#scGal').hidden);
-$('#scGalBack').onclick = () => gal.cur ? galShow(null) : galOpen(false);
-$('#scGalGrid').addEventListener('click', e => { const b = e.target.closest('[data-gid]'); if (b) galShow(gal.list.find(r => r.id === b.dataset.gid)); });
-$('#scGalSave').onclick = async () => { const r = gal.cur; if (!r) return; const b = await galExport(r), d = new Date(r.t);
-  scSaveFile(b, `previo-${scDateVal(r.t)}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}.jpg`); };
-$('#scGalDel').onclick = async () => { const r = gal.cur; if (!r) return; const btn = $('#scGalDel');
-  if (!btn.dataset.sure) { btn.dataset.sure = 1; btn.textContent = '한 번 더 누르면 삭제'; setTimeout(() => { delete btn.dataset.sure; btn.textContent = '삭제'; }, 3000); return; }
-  delete btn.dataset.sure; btn.textContent = '삭제'; try { await galTx('readwrite', s => s.delete(r.id)); } catch (e) {}
-  gal.list = gal.list.filter(x => x !== r); galThumb(); galShow(null); galGrid(); }
-/* a photo from the phone's own camera app (full sensor quality, its own processing): cut to this frame through the same lens model.
-   Which of its lenses took it comes from the photo's EXIF (35mm-equivalent focal length), else the main lens. */
-function exifEq(b) { try { const d = new DataView(b); if (d.getUint16(0) !== 0xFFD8) return 0; let o = 2;
-  while (o + 10 < d.byteLength) { const m = d.getUint16(o), n = d.getUint16(o + 2);
-    if (m === 0xFFE1 && d.getUint32(o + 4) === 0x45786966) { const t = o + 10, le = d.getUint16(t) === 0x4949, u16 = x => d.getUint16(x, le), u32 = x => d.getUint32(x, le);
-      const tag = (p, want) => { const c = u16(t + p); for (let i = 0; i < c; i++) { const e = t + p + 2 + i * 12; if (u16(e) === want) return e; } return 0; };
-      const ex = tag(u32(t + 4), 0x8769); if (!ex) return 0; const e = tag(u32(ex + 8), 0xA405); return e ? u16(e + 8) : 0; }
-    if ((m & 0xFF00) !== 0xFF00 || m === 0xFFDA) break; o += 2 + n; } } catch (e) {} return 0; }
-async function scNative(file) { const L = sc.L; if (!L) return;
-  let img; try { img = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { try { img = await createImageBitmap(file); } catch (x) { return toast('사진을 읽을 수 없어요'); } }
-  let eq = 0; try { eq = exifEq(await file.slice(0, 262144).arrayBuffer()); } catch (e) {}
-  const iw = img.width, ih = img.height, [tH, tV] = scPhoneTan(eq || sc.eqs.main || sc.eqs[(sc.devs[0] || {}).deviceId] || 26, iw, ih), z = Math.max(1, L.nx / tH, L.ny / tV);
-  const w = Math.round(Math.min(iw * L.nx / (tH * z), 6000) / 2) * 2, h = Math.round(w * L.fh / L.fw / 2) * 2;
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const c = cv.getContext('2d'); c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
-  let o = null; const G = sc.gl;
-  if (G) { const gl = G.gl; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.vt); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); o = scGLAt(w, h, tH * z, tV * z); } catch (e) {} }
-  if (o) c.drawImage(o, 0, 0, w, h);
-  else { const cw = iw * L.nx / (tH * z), s = w / cw; c.drawImage(img, (w - iw * s) / 2, (h - ih * s) / 2, iw * s, ih * s); }
-  if (img.close) img.close();
-  scToShot(cv, w, h); galAdd(cv); if (z > 1.01) toast('사진 화각이 좁아요 · 0.5×로 찍어 주세요'); }
-$('#scView').addEventListener('pointerdown', () => { if (sc.needTap) { sc.needTap = false; $('#scVid').play().catch(() => {}); } });
-$('#scView').addEventListener('click', e => { if (!sc.marks || !sc.marks.length) return; const r = $('#scView').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  const m = sc.marks.find(q => x >= q.x - 8 && x <= q.x + q.w + 8 && y >= q.y - 8 && y <= q.y + q.h + 8); if (m) { scSetF(m.f); scLayout(); } });
-$('#scNatIn').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) scNative(f); };
-async function scRecStart() { if (sc.recBusy || sc.rec) return; const L = sc.L, v = $('#scVid'); if (!L || !v.videoWidth) return toast('카메라 화면이 아직 없어요');
-  if (!window.MediaRecorder) return toast('이 브라우저는 동영상을 찍을 수 없어요');
-  const w = scOutW(1920), h = Math.round(w * L.fh / L.fw / 2) * 2, c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d'); scGrab(ctx, w, h);
-  const st = c.captureStream(30); let mic = null;
-  sc.recBusy = true; try { mic = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) {} finally { sc.recBusy = false; }
-  if (!sc.on || sc.rec) { if (mic) mic.getTracks().forEach(t => t.stop()); st.getTracks().forEach(t => t.stop()); return; }
-  if (mic) mic.getAudioTracks().forEach(t => st.addTrack(t));
-  const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
-  let mr; try { mr = new MediaRecorder(st, mime ? { mimeType: mime, videoBitsPerSecond: 12e6 } : undefined); } catch (e) { if (mic) mic.getTracks().forEach(t => t.stop()); st.getTracks().forEach(t => t.stop()); return toast('동영상을 찍을 수 없어요'); }
-  const parts = []; mr.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
-  mr.onstop = () => { if (mic) mic.getTracks().forEach(t => t.stop()); st.getTracks().forEach(t => t.stop()); const type = mr.mimeType || mime || 'video/webm', b = new Blob(parts, { type });
-    if (b.size) scSaveFile(b, scName(/mp4/.test(type) ? 'mp4' : 'webm')); };
-  sc.rec = { mr, c, ctx, t: performance.now() }; mr.start(1000); $('#scRec').hidden = false; $('#scShot').classList.add('rec'); $('#scShot').setAttribute('aria-label', '녹화 멈추기'); }
-function scRecStop() { const r = sc.rec; if (!r) return; sc.rec = null; try { r.mr.stop(); } catch (e) {} $('#scRec').hidden = true; $('#scShot').classList.remove('rec'); $('#scShot').setAttribute('aria-label', sc.mode === 'video' ? '녹화 시작' : '사진 찍기'); }
-$('#scShot').onclick = () => { if (sc.mode === 'photo') return scPhoto(); sc.rec ? scRecStop() : scRecStart(); };
-$('#scout .sc-modes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b || sc.rec) return; sc.mode = b.dataset.m;
-  document.querySelectorAll('#scout .sc-modes [data-m]').forEach(x => x.setAttribute('aria-checked', x === b)); $('#scShot').classList.toggle('video', sc.mode === 'video');
-  $('#scShot').setAttribute('aria-label', sc.mode === 'video' ? '녹화 시작' : '사진 찍기'); });
-
-/* open / close */
-async function scStart(id) { const msg = m => { $('#scMsg').hidden = !m; $('#scMsg').textContent = m || ''; };
-  if (sc.stream) sc.stream.getTracks().forEach(t => t.stop()); sc.stream = null;
-  const gen = sc.camGen = (sc.camGen || 0) + 1;
-  try { if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw 0;
-    const st = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, width: { ideal: 1920 } } : { facingMode: { ideal: 'environment' }, aspectRatio: { ideal: 4 / 3 }, width: { ideal: 1920 } }, audio: false });
-    if (!sc.on || gen !== sc.camGen) { st.getTracks().forEach(t => t.stop()); return; }
-    sc.stream = st; const tr = st.getVideoTracks()[0], s = tr && tr.getSettings ? tr.getSettings() : {}; sc.dev = s.deviceId || id || '';
-    const v = $('#scVid'); v.srcObject = st; v.onloadedmetadata = () => { sc.L = null; }; await v.play().catch(() => {}); msg(''); }
-  catch (e) { if (gen !== sc.camGen) return; msg('카메라를 켤 수 없어요. 브라우저 설정에서 카메라를 허용해 주세요. 해와 날씨는 그대로 볼 수 있어요.'); } }
-async function scOpen() {
-  // iPhone asks for the motion sensors on a tap
-  try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch (e) {}
-  sc.cam = SENSOR().id; sc.kit = KIT().id; sc.f = cur().f; sc.aspK = state.aspect; sc.asp = aspectV(); sc.R = null; sc.L = null; sc.iosOff = null; sc.acc = null;
-  document.documentElement.classList.add('scouting'); $('#scout').hidden = false; sc.on = true;
-  if (!sc.gl) sc.gl = glInit(); $('#scout').classList.toggle('gl', !!sc.gl);
-  scTool(null); scMenuDots(); scLooks(); galLoad(); $('#scGal').hidden = true; scNow(); addEventListener(scOriEv(), scOri); $('#scout').classList.toggle('sideoff', sc.opt.side === false);
-  try { const d = document; if (d.documentElement.requestFullscreen && !d.fullscreenElement && matchMedia('(pointer:coarse)').matches && !navigator.webdriver) { sc.fs = true; d.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => { sc.fs = false; }); } } catch (e) {}
-  try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); } catch (e) {}
-  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => { if (!sc.on) return; sc.lat = p.coords.latitude; sc.lon = p.coords.longitude; sc.geo = true; scDayTxt(); scWeather().catch(() => {}); scDrawTrack(); },
-    () => { if (sc.on) toast('위치를 못 받아 서울 기준으로 계산해요'); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 600000 });
-  scDraw(); await scStart(); await scDevList(); sc.L = null; }
-function scClose() { if (!sc.on) return; scRecStop(); sc.on = false; cancelAnimationFrame(sc.raf); removeEventListener(scOriEv(), scOri);
-  if (sc.stream) sc.stream.getTracks().forEach(t => t.stop()); sc.stream = null; $('#scVid').srcObject = null; $('#scout').hidden = true; $('#scRig').hidden = true; $('#scRigBtn').setAttribute('aria-expanded', 'false');
-  document.documentElement.classList.remove('scouting');
-  try { if (sc.fs && document.fullscreenElement && !$('#app').classList.contains('fullscr')) document.exitFullscreen().catch(() => {}); } catch (e) {} sc.fs = false;
-  try { if (screen.orientation && screen.orientation.lock && matchMedia('(display-mode: standalone)').matches) screen.orientation.lock('portrait').catch(() => {}); } catch (e) {}
-  const n = sc.from && sc.from.isConnected ? sc.from : $('#appMenuBtn'); if (n) n.focus(); }
-$('#scClose').onclick = scClose; $('#scTurnX').onclick = scClose;
-document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !sc.on || (e.target.matches && e.target.matches('.numedit'))) return; e.stopImmediatePropagation();
-  if (!$('#scGal').hidden) { if (gal.cur) galShow(null); else galOpen(false); return; }
-  if (!$('#scRig').hidden) { $('#scRig').hidden = true; $('#scRigBtn').setAttribute('aria-expanded', 'false'); $('#scRigBtn').focus(); } else if (sc.tool) scTool(null); else scClose(); }, true);
-addEventListener('resize', () => { sc.L = null; if (sc.on && sc.tool === 'sun') requestAnimationFrame(scDrawTrack); });
-$('#msScout').onclick = () => { sc.from = document.activeElement; scOpen(); };
-$('#scoutOpen').onclick = () => { stopPlay(); kfReset(); sc.from = $('#scoutOpen'); scOpen(); }; // the scout from inside the editor too, not only from home
 // full-screen viewport: the chrome steps aside; on devices that allow it the browser goes full screen too
 let fullPane = null; // the panel that stood beside the views comes back with them
 function setFull(on) { $('#app').classList.toggle('fullscr', on); $('#fsBtn').setAttribute('aria-pressed', on); $('#fsBtn').setAttribute('aria-label', on ? '전체 화면 끝내기' : '뷰포트 전체 화면');

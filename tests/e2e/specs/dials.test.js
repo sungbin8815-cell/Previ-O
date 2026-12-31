@@ -29,7 +29,7 @@ test('brightness bar: drag right is brighter, a tap on the track jumps there, th
   let t = await (await th()).boundingBox(); const y = t.y + t.height / 2;
   await p.mouse.move(t.x + t.width / 2, y); await p.mouse.down(); await p.mouse.move(t.x + t.width / 2 + 60, y, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(300);
   log.push((await dim()) > 50);
-  const bb = await (await bar()).boundingBox(); await p.mouse.click(bb.x + 14, bb.y + 22); await p.waitForTimeout(300); log.push((await dim()) <= 10);
+  const bb = await (await bar()).boundingBox(); await p.mouse.click(bb.x + bb.width * 0.05, bb.y + bb.height / 2); await p.waitForTimeout(300); log.push((await dim()) <= 10);
   await (await th()).focus(); const d0 = await dim(); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(200); log.push((await dim()) > d0);
   await p.keyboard.press('End'); await p.waitForTimeout(200); log.push(await dim());
   assert.deepEqual(log, [true, true, true, 100]); assert.deepEqual(errs, []);

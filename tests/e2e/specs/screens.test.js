@@ -32,8 +32,8 @@ test('간편의 조명 판: 밝기를 내리면 그림이 어두워지고 노출
   assert.ok(r.d < -1, JSON.stringify(r)); assert.equal(r.same, true); assert.deepEqual(errs, []);
 });
 
-test('놓인 가구를 고르면 목록 대신 그 가구의 칸이 서고 「목록」으로 돌아온다', { timeout: 180_000 }, async () => {
-  for (const o of [IPHONE, PC]) { const { p, errs } = await go(o, true, 'set:cafe'); await p.evaluate(() => { openPane('set'); selObj = { id: state.set.props[0].id, kind: 'prop' }; paneTab('set', 'furni'); syncBars(); syncSet(); }); await p.waitForTimeout(700);
+test('휴대폰: 놓인 가구를 고르면 목록 대신 그 가구의 칸이 서고 「목록」으로 돌아온다', { timeout: 180_000 }, async () => {
+  for (const o of [IPHONE]) { const { p, errs } = await go(o, true, 'set:cafe'); await p.evaluate(() => { openPane('set'); selObj = { id: state.set.props[0].id, kind: 'prop' }; paneTab('set', 'furni'); syncBars(); syncSet(); }); await p.waitForTimeout(700);
     const see = () => p.evaluate(() => ({ edit: !!document.querySelector('.pane[data-pane="set"] .ptab.editing .edit h4 [data-back]'), sel: !!selObj })); assert.deepEqual(await see(), { edit: true, sel: true });
     await p.evaluate(() => document.querySelector('.pane[data-pane="set"] .ptab.editing .edit h4 [data-back]').click()); await p.waitForTimeout(400); assert.deepEqual(await see(), { edit: false, sel: false }); assert.deepEqual(errs, []); }
 });
@@ -182,13 +182,6 @@ test('튜토리얼: 조명이 켜진 장면에서 시작하고, 고리는 보이
     for (let i = 0; i < n - 1; i++) { const r = await p.evaluate(() => { const q = e => { if (!e || e.hidden || !e.getClientRects().length) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }; const ring = q($('#startDot')) || q($('#tourRing')), co = q($('#coach')); return { step: $('#coachN').textContent.trim(), ring, hit: ring && co && ring[0] < co[2] - 6 && co[0] < ring[2] - 6 && ring[1] < co[3] - 6 && co[1] < ring[3] - 6, inside: !ring || (ring[2] > 0 && ring[0] < innerWidth && ring[3] > 0 && ring[1] < innerHeight) }; });
       assert.ok(!r.hit, `${r.step}: the plate lies over what it points at`); assert.ok(r.inside, r.step); await p.click('#coachSkip'); await p.waitForTimeout(900); if (await p.evaluate(() => $('#coach').hidden)) break; }
     await p.evaluate(() => { if (!$('#coach').hidden) $('#coachEnd').click(); }); await p.waitForTimeout(300); if (o === PC) { const s = await p.evaluate(() => state.shots.length); await p.keyboard.press('n'); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => state.shots.length), s + 1, 'N adds a shot'); } assert.deepEqual(errs, []); }
-});
-
-test('현장 카메라: 촬영 틀은 도구 줄과 셔터 줄 사이에 있다', { timeout: 180_000 }, async () => {
-  const { p } = await go(IPHONE, true); await p.evaluate(async () => { const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 960; const c = cv.getContext('2d'); setInterval(() => { c.fillStyle = '#777'; c.fillRect(0, 0, 1280, 960); }, 60); navigator.mediaDevices.getUserMedia = async () => cv.captureStream(15); navigator.geolocation.getCurrentPosition = ok => ok({ coords: { latitude: 37.57, longitude: 126.98, accuracy: 12 } }); document.querySelector('#appScout').click(); }); await p.waitForTimeout(900);
-  for (const [w, h] of [[844, 390], [667, 375], [1024, 768]]) { await p.setViewportSize({ width: w, height: h }); await p.evaluate(() => { sc.ang = 90; sc.L = null; scLayout(); }); await p.waitForTimeout(500);
-    const r = await p.evaluate(() => { const q = e => e.getBoundingClientRect(), L = sc.L, side = q($('#scSide')), bar = q($('.sc-bar')), v = q($('#scView')); return { l: v.left + L.cx - L.fw / 2 - side.right, r: bar.left - (v.left + L.cx + L.fw / 2), t: L.cy - L.fh / 2, b: v.height - (L.cy + L.fh / 2) }; });
-    assert.ok(r.l >= -2 && r.r >= -2 && r.t >= -2 && r.b >= -2, `${w}×${h} ${JSON.stringify(r)}`); }
 });
 
 test('가장 좁은 휴대폰에서도 위 막대의 버튼이 화면 안에 있고, 짓기의 완료 버튼은 잘리지 않는다', { timeout: 180_000 }, async () => {

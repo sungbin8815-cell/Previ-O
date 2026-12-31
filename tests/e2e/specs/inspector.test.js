@@ -12,10 +12,10 @@ test('picking switches the inspector and names the target', { timeout: 180_000 }
   await p.waitForTimeout(600);
   await p.evaluate(() => { selObj = null; camSel = false; syncBars(); openPane('cam'); }); await p.waitForTimeout(200);
   await p.evaluate(() => { selObj = { id: shotLights()[0].id, kind: 'light' }; syncBars(); }); await p.waitForTimeout(300);
-  const lit = await p.evaluate(() => { const el = document.getElementById('drawerTitle'), r = el.getBoundingClientRect(); return { pane, name: el.textContent.trim(), want: lightLabel(findObj(selObj.id)), w: r.width, h: r.height }; });
-  assert.equal(lit.pane, 'light'); assert.equal(lit.name, lit.want); assert.ok(lit.w > 40 && lit.h >= 12, 'target name is visible');
-  await p.evaluate(() => { selObj = { id: 'SUN', kind: 'light' }; syncBars(); }); await p.waitForTimeout(200);
-  assert.equal(await p.evaluate(() => document.getElementById('drawerTitle').textContent.trim()), '햇빛');
+  const lit = await p.evaluate(() => { const el = document.querySelector('#lightList .lopen .mixname b'), r = el.getBoundingClientRect(); return { pane, title: document.getElementById('drawerTitle').textContent.trim(), name: el.textContent.trim(), want: lightLabel(findObj(selObj.id)), w: r.width, h: r.height }; });
+  assert.deepEqual([lit.pane, lit.title], ['light', '조명']); /* its line is the open one */ assert.equal(lit.name, lit.want); assert.ok(lit.w > 40 && lit.h >= 12, 'target name is visible');
+  await p.evaluate(() => { selObj = { id: 'SUN', kind: 'light' }; syncSet(); syncBars(); }); await p.waitForTimeout(200);
+  assert.equal(await p.evaluate(() => document.querySelector('#lightList .lopen .mixname b').textContent.trim()), '햇빛');
   await p.evaluate(() => { selObj = null; camSel = false; syncBars(); }); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => document.getElementById('drawerTitle').textContent.trim()), '조명'); // nothing picked: the tool's own panel stays
   assert.deepEqual(errs, []);

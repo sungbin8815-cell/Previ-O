@@ -110,7 +110,7 @@ test('7. the set: room size, background and a piece of furniture', { timeout: 24
   await p.click('#roomSeg [data-py="0"]'); await p.waitForTimeout(400); await p.click('#bgSeg [data-bg="forest"]'); await p.waitForTimeout(400);
   assert.equal(await p.evaluate(() => state.set.bg), 'forest');
   const n0 = await p.evaluate(() => state.set.props.length);
-  await p.click('#drawer .psh[data-sec="set:add"]'); await p.waitForTimeout(400);
+  if (await p.getAttribute('#drawer .psh[data-sec="set:add"]', 'aria-expanded') === 'false') await p.click('#drawer .psh[data-sec="set:add"]'); await p.waitForTimeout(400);
   const kind = await p.evaluate(() => [...document.querySelectorAll('#propAdd button[data-prop]')].find(b => b.offsetParent).dataset.prop);
   await p.click(`#propAdd button[data-prop="${kind}"]`); await p.waitForTimeout(500);
   assert.ok(await p.evaluate(() => !!placing), 'placing starts'); await p.keyboard.press('Enter'); await p.waitForTimeout(600); // Enter sets it down where it is shown

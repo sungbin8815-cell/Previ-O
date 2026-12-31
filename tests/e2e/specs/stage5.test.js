@@ -1,56 +1,8 @@
-// stage 5 of the redesign: the tools with a screen of their own (scout, calculator, focus practice, call sheet) use the same controls
+// stage 5 of the redesign: the tools with a screen of their own (calculator, focus practice, call sheet) use the same controls
 const test = require('node:test'), assert = require('node:assert/strict');
 const { open } = require('../lib/harness'), { blank } = require('../lib/start');
 const T = { timeout: 180_000 };
 const small = (p, root) => p.evaluate(root => [...document.querySelectorAll(root + ' :is(button,input,select,[role=slider],output[role=button])')].filter(e => e.offsetParent && !e.classList.contains('ax-legacy') && !e.closest('[hidden]')).map(e => { const r = e.getBoundingClientRect(), a = getComputedStyle(e, '::after'), w = Math.max(r.width, a.position === 'absolute' ? parseFloat(a.width) || 0 : 0), h = Math.max(r.height, a.position === 'absolute' ? parseFloat(a.height) || 0 : 0); return [e.id || e.className || e.textContent, Math.round(w), Math.round(h)]; }).filter(x => x[1] < 43 || x[2] < 43), root);
-async function land() { const o = await open({ device: 'iPhone 13' }); await blank(o.p, true); await o.p.setViewportSize({ width: 844, height: 390 }); await o.p.evaluate(() => { scOpen(); }); await o.p.waitForTimeout(500); return o; }
-
-test('scout: the two sliders are C1 rows: type, keys, ↺ with 실행 취소; the save format stays 0–1', T, async () => {
-  const { b, p, errs } = await land();
-  await p.evaluate(() => scTool('phone')); await p.waitForTimeout(400);
-  assert.deepEqual(await small(p, '#scout .sc-tool[data-tool="phone"]'), []);
-  await p.click('#scEqOut'); await p.keyboard.type('48'); await p.keyboard.press('Enter');
-  assert.deepEqual(await p.evaluate(() => [scEq(), $('#scEqOut').textContent]), [48, '48mm']);
-  // Esc leaves the typing only: the tool stays open
-  await p.click('#scEqOut'); await p.keyboard.type('90'); await p.keyboard.press('Escape');
-  assert.deepEqual(await p.evaluate(() => [scEq(), sc.tool]), [48, 'phone']);
-  const s = p.locator('[data-c1="scEq"]'); await s.focus(); await p.keyboard.press('Shift+ArrowRight'); assert.equal(await p.evaluate(() => scEq()), 48.5);
-  await p.keyboard.press('Home'); assert.equal(await p.evaluate(() => scEq()), 10);
-  await p.locator('.sc-tool .ax-c1-reset:visible').click(); await p.waitForTimeout(100); assert.equal(await p.evaluate(() => scEq()), 26);
-  assert.match(await p.evaluate(() => $('#toast') ? $('#toast').textContent : document.querySelector('.toast').textContent), /26/);
-  await p.evaluate(() => { const l = $('#scLookMix'); l.disabled = false; l.value = 40; l.dispatchEvent(new Event('input', { bubbles: true })); });
-  assert.deepEqual(await p.evaluate(() => [sc.opt.mix, JSON.parse(localStorage.getItem('previo.scout')).opt.mix, $('#scLookMixOut').textContent]), [0.4, 0.4, '40%']);
-  assert.deepEqual(errs, []); await b.close(); });
-
-test('scout: focal length by keys, typing and a ring-like drag; the sun bar takes the shared keys', T, async () => {
-  const { b, p, errs } = await land();
-  assert.deepEqual(await small(p, '#scout .sc-bar'), []);
-  await p.evaluate(() => { sc.kit = 'free'; scSetF(35); }); await p.waitForTimeout(150);
-  await p.click('#scF'); await p.waitForTimeout(80); await p.keyboard.type('61'); await p.keyboard.press('Enter'); await p.waitForTimeout(100);
-  assert.equal(await p.evaluate(() => sc.f), 61);
-  await p.focus('#scF'); await p.keyboard.press('Shift+ArrowLeft'); assert.equal(await p.evaluate(() => sc.f), 60);
-  await p.keyboard.press('Home'); await p.waitForTimeout(100); assert.ok(await p.evaluate(() => sc.f === scFocals()[0] && $('#scF').getAttribute('aria-valuemin') === String(sc.f)));
-  await p.keyboard.press('PageUp'); assert.equal(await p.evaluate(() => sc.f === scFocals()[3]), true);
-  // the scale is dragged: finger right → a smaller number, no typing field after a drag
-  await p.evaluate(() => scSetF(50)); const q = await p.evaluate(() => { const r = $('#scF').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
-  await p.mouse.move(...q); await p.mouse.down(); await p.mouse.move(q[0] + 90, q[1], { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(100);
-  assert.deepEqual(await p.evaluate(() => [sc.f, !!$('.sc-bar .numedit')]), [25, false]);
-  await p.evaluate(() => { scTool('sun'); scSetHour(12); }); await p.focus('#scTrack'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('PageUp');
-  assert.ok(Math.abs(await p.evaluate(() => sc.hour) - 13.0833) < 0.01);
-  assert.deepEqual(errs, []); await b.close(); });
-
-test('scout: camera and lens are found in the C5 list; typing survives, Esc empties then closes', T, async () => {
-  const { b, p, errs } = await land();
-  await p.click('#scRigBtn'); await p.waitForTimeout(200);
-  await p.fill('#scCamPk .pkq', '알렉사'); await p.waitForTimeout(200);
-  assert.ok(await p.evaluate(() => [...document.querySelectorAll('#scCamPk .pki')].length > 0 && /ALEXA/.test($('#scCamPk .pki .pkt').textContent)));
-  await p.evaluate(() => scSetF(50)); await p.waitForTimeout(200); assert.equal(await p.inputValue('#scCamPk .pkq'), '알렉사');
-  const id = await p.evaluate(() => $('#scCamPk .pki').dataset.id); await p.click(`#scCamPk [data-id="${id}"]`); await p.waitForTimeout(150);
-  assert.deepEqual(await p.evaluate(() => [sc.cam, $('#scMode').value, $('#scRig').hidden]), [id, id, false]);
-  await p.focus('#scCamPk .pkq'); await p.keyboard.press('Escape'); assert.deepEqual(await p.evaluate(() => [$('#scCamPk .pkq').value, $('#scRig').hidden]), ['', false]);
-  assert.deepEqual(await small(p, '#scRig'), []);
-  await p.keyboard.press('Escape'); assert.equal(await p.evaluate(() => $('#scRig').hidden), true);
-  assert.deepEqual(errs, []); await b.close(); });
 
 test('calculator: camera, lens and light open the C5 list; the project does not change; Esc closes the list first', T, async () => {
   const { b, p, errs } = await open({ device: 'iPhone 13' }); await blank(p, true);

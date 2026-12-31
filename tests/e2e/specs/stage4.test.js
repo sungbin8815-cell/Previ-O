@@ -32,7 +32,7 @@ test('휴대폰: ☰ 맨 위의 기능 검색으로 비슷한 말을 찾아 바�
   await p.evaluate(() => appMenu(true)); await p.getByRole('menuitem', { name: '기능 검색' }).click();
   await p.waitForFunction(() => !$('#cmdk').hidden && document.activeElement.id === 'cmdInput');
   const first = q => p.evaluate(q => cmdSearch(q).map(x => x.name), q);
-  assert.match((await first('180도')).join(), /가상선/); assert.match((await first('LUT')).join(), /현장 카메라/); assert.match((await first('사진')).join(), /사진으로 구도/); assert.match((await first('엑셀')).join(), /CSV/);
+  assert.match((await first('180도')).join(), /가상선/); assert.match((await first('사진')).join(), /사진으로 구도/); assert.match((await first('엑셀')).join(), /CSV/);
   await p.locator('#cmdInput').fill('180도'); assert.ok(await p.evaluate(() => document.querySelector('.cmdrow').getBoundingClientRect().height >= 44));
   const line = await p.evaluate(() => axisOf().show); await p.locator('.cmdrow', { hasText: '가상선' }).first().click(); await p.waitForTimeout(400);
   assert.deepEqual(await p.evaluate(() => [$('#cmdk').hidden, axisOf().show]), [true, !line]); assert.deepEqual(errs, []); });
