@@ -88,7 +88,7 @@ const rho3 = S => {
     k = rhoOf(S) / Math.max(l, 1e-4);
   return l < 1e-4 ? [0.03, 0.03, 0.03] : S.rgb.map(v => clamp(v * k, 0.004, 0.95));
 };
-const SKY_AT = { hi: { dirs: SKY.dirs, cells: SKY.cells }, lo: { dirs: 96, cells: 360 } }; // 고품질 · 실시간 (main.js, QUAL)
+const SKY_AT = { hi: { dirs: SKY.dirs, cells: SKY.cells }, lo: { dirs: 96, cells: 360 } }; // 고품질 · 실시간 (view.js, QUAL)
 let skyF = null,
   skyBusy = false,
   skyT = 0; // the last map · someone is dragging · a redraw that waits for them to let go
