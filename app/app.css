@@ -1857,7 +1857,7 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 .guidemenu button:is([data-gfc],[data-glens]){grid-column:span 1;border-top:1px solid var(--line);border-radius:0;margin-top:4px} /* 폴스컬러 and 렌즈 격자 share one row */
 .guidemenu.wide{grid-template-columns:repeat(4,1fr);width:360px;padding:6px}
 .guidemenu.wide button{min-height:36px;padding:0 8px} .guidemenu.wide button:is([data-gfc],[data-glens]){grid-column:span 2}
-.guidemenu.wide .gm-row button{min-height:30px}
+.guidemenu.wide .gm-row button{min-height:30px} .guidemenu.wide .gm-row,.guidemenu.wide button[data-gflip]{grid-column:span 2} .guidemenu.wide .gm-row:last-child{grid-column:1/-1}
 
 /* ---------- 접근성 다듬기 (디자인 팀 2026-12-19): 라임 면 위 글자, 포커스 고리 한 벌, 누르는 영역 44px, 12px 하한, 토스트 층, 인쇄 잉크, 움직임 줄이기.
    Astryx 스타일(previo-ui.css) 뒤, 레이어 밖에 있어야 이긴다. ---------- */

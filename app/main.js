@@ -1462,7 +1462,7 @@ function irr(L, P, n, ex, skipL) {
   const cab = cabAt(P, n); // in a covered set of one's own; in a car
   if (ev.sky) { const under = q && L.F.top[q.i] > P.y, k = under ? null : skyFree(L, n), E = ev.sky * cab * (q ? q.k : 1), f = q ? 0.6 + 0.4 * n.y : 1; for (let i = 0; i < 3; i++) out[i] += under ? E * L.envIn[i] : E * L.envCol[i] * k[i] / f; }
   if (!q && ev.sun && L.sunDir) { const E = ev.sun * cab * SKY.ground * L.sunDir.y * (0.5 - 0.5 * n.y); for (let i = 0; i < 3; i++) out[i] += E * L.sunCol[i]; } // what the sunlit ground hands back
-  if (q && L.ind) { const e = skyIndE(L, q.i, n); for (let i = 0; i < 3; i++) out[i] += e[i] * cab; } // and what every surface of the set hands on, in its colour
+  if (q && L.ind) { const e = skyIndE(L, q.i, n, P.y); for (let i = 0; i < 3; i++) out[i] += e[i] * cab; } // and what every surface of the set hands on, in its colour
   return out;
 }
 // irradiance → pixel: luminance L = E·ρ/π, scaled so the metered luminance lands on 18 % grey
