@@ -46,7 +46,14 @@ Poly Haven(https://polyhaven.com)의 사진 질감은 CC0라 출처 표시 의�
 
 직접 그린 것(코드로 만든 무늬): `brass`, `carpetp`, `checker`, `damask`, `drapeblack`, `drapered`, `drapewhite`, `foam`, `hanji`, `marble`, `marbleb`, `mosaic`, `silk`, `steel`, `subway`, `tbar`, `terrazzo`, `texboard`, `tilegreen`, `tilesq`, `wpcloud`, `wpflower`, `wpgeo`, `wpleaf`, `wpstripe`. 젖은 도로(`wetroad`)는 앱의 아스팔트 사진에 물웅덩이를 그려 넣었다. `tieconc`의 줄눈과 구멍, `vinyl`의 무늬도 직접 그렸다.
 
-직접 만든 나무 가구의 결(`props/tex_wood.jpg`)도 Poly Haven의 사진이다: oak_veneer_05.
+직접 만든 가구와 소품의 재질(`props/s_*.jpg`)도 Poly Haven의 사진이다. 색은 빼고 밝고 어두운 결만 남겼다(평균 0.42). 색은 모형의 재질이 정한다. 어떤 재질에 어느 사진을 쓰는지는 `app/main.js`의 `SURF_OF`에 있다. `s_wear.jpg`(손때와 잔 흠집)는 계산으로 만들었다.
+
+| 이름 | 원본 |
+|---|---|
+| `s_oak`, `s_walnut`, `s_cherry` | oak_veneer_01, natural_walnut_veneer, cherry_veneer |
+| `s_ply`, `s_pine` | plywood, coated_pine |
+| `s_leather`, `s_terry`, `s_velvet` | leather_white, terry_cloth, velour_velvet |
+| `s_fleece`, `s_canvas`, `s_rug` | polar_fleece, hessian_380, curly_teddy_natural |
 
 ## 햇빛과 하늘
 
@@ -59,7 +66,9 @@ Poly Haven(https://polyhaven.com)의 사진 질감은 CC0라 출처 표시 의�
 - **바다**: 물결은 직접 계산해 그린다. 특정 바다의 자료가 아니다.
 - **색온도와 화이트밸런스**: 흑체 복사(플랑크 법칙)를 1931년 표준 관찰자 곡선의 근사식(Wyman·Sloan·Shirley)으로 바꾸고, Bradford 방식으로 화이트밸런스를 맞춘다.
 
-하늘 사진은 모두 Poly Haven의 CC0 사진이다(`env/sky_*.jpg`). 해를 지우고 밝기를 앱의 단위에 맞춰 다시 담았다.
+하늘 사진은 모두 Poly Haven의 CC0 HDR 사진(4K)이다(`env/sky_*.jpg`). 해를 지우고 밝기를 앱의 단위에 맞춰 다시 담았다. 방향마다 다른 하늘 밝기와 색(`app/sky.js`의 `SKY_LEAN`)은 같은 HDR 사진에서 쟀다. 방 안에 드는 빛은 Blender Cycles로 같은 방을 계산해 견주었다: 하늘빛과 햇빛을 더한 조도가 36곳 평균 −0.1스톱, 흩어짐 0.2스톱이다.
+
+배경과 소품의 나무·덤불·울타리(`env/scenery.glb`)는 Poly Haven의 CC0 사진을 잘라 새로 짠 잎가지를 입는다: 넓은잎 ← searsia_lucida, 바늘잎과 나무껍질 ← fir_tree_01. 잎의 밝기는 예전 그림의 평균에 맞췄다.
 
 | 파일 | 원본 | 만든 사람 |
 |---|---|---|
@@ -70,6 +79,10 @@ Poly Haven(https://polyhaven.com)의 사진 질감은 CC0라 출처 표시 의�
 | `sky_e-4` | rosendal_park_sunset_puresky | Dimitrios Savva, Jarod Guest |
 | `sky_e-4c` | belfast_sunset_puresky | Greg Zaal, Dimitrios Savva, Jarod Guest |
 | `sky_night` | kloppenheim_07_puresky(옅은 구름만 도시 불빛 색으로) | Greg Zaal, Jarod Guest |
+
+## 조리개 날과 보케
+
+날 수(`app/data.js`의 `LENS_IRIS`)는 찾은 렌즈에만 적었다: Sigma FF High Speed 9(sigma-global.com), Canon Sumire·CN-E 11(canon.co.uk), ZEISS Supreme 16(Lensrentals), CP.3 14(B&H), Cooke S4/i 8(PetaPixel, Newsshooter), ARRI Signature Prime 11(ProVideo Coalition), Fujinon Premista 13(fujifilm.com), Sony FE 50mm F1.2 GM 11, Canon RF 50mm F1.2 L 10(canon.co.uk). 나머지는 원형으로 그리고, 쓰는 이가 날 수를 고를 수 있다. 날이 휜 정도는 열린 만큼 원에 가까워지는 근사다. 가장자리 보케(고양이 눈)는 렌즈별 자료가 없어 기본으로 끄고, 켜면 세기를 고르는 연출 값이다. 회절은 에어리 원반(지름 2.44λN)을 초점 맞은 곳에만 따로 넣는다. 브리딩은 자료가 있는 렌즈만 적용한다.
 
 ## 소품 모형(`props/`)
 

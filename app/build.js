@@ -160,11 +160,12 @@ function stepBack(c) { const far = v => c || v.el < 34 || v.dist < 9 ? { ...v, .
 // its front looks towards a point
 const faceIn = (w, c) => { const a = (w.yaw || 0) * DEG; if ((c.x - w.x) * Math.sin(a) + (c.z - w.z) * Math.cos(a) < 0) w.yaw = (w.yaw + 180) % 360; return w; };
 // the ready-made room as walls, a floor and a ceiling of its own, each free to change. What hung on it or was set into it stays in place
-function roomToWalls() { const rm = roomInfo(), R = state.set.room; if (!rm) return; const H = +(rm.side / 2 + ROOM_T / 2).toFixed(3), L = state.set.props, W = +(rm.side + 2 * ROOM_T).toFixed(3), ids = {}, set = L.filter(p => (WALLED[p.type] && roomHole(p, rm) && !freeWallOf(p)) || (p.type === 'curtain' && !p.of)).map(p => [p, wallOfPiece(p, rm)]).filter(([, i]) => i >= 0);
+function roomShell(L) { const rm = roomInfo(), R = state.set.room, H = +(rm.side / 2 + ROOM_T / 2).toFixed(3), W = +(rm.side + 2 * ROOM_T).toFixed(3), ids = {}, set = L.filter(p => (WALLED[p.type] && roomHole(p, rm) && !freeWallOf(p)) || (p.type === 'curtain' && !p.of)).map(p => [p, wallOfPiece(p, rm)]).filter(([, i]) => i >= 0);
   [[0, H, 180], [0, -H, 0], [H, 0, 270], [-H, 0, 90]].forEach(([x, z, yaw], i) => { const w = { id: pieceId(), type: 'wall', x, z, yaw, sx: W, sd: ROOM_T, sh: rm.h, fin: (R.fins || {})[i] || rm.fin || 'white', trim: (R.trims || {})[i] ?? R.trim ?? 'a', ...(R.tmat ? { tmat: R.tmat } : {}) }; if (!w.trim) delete w.trim; ids['w' + i] = w.id; L.push(w); });
   L.push({ id: pieceId(), type: 'floor', x: 0, z: 0, yaw: 0, sx: W, sd: W, mat: R.floor || 'oak' }, { id: pieceId(), type: 'ceil', x: 0, z: 0, yaw: 0, sx: W, sd: W, sh: 0.1, y: rm.h, mat: 'white' }); for (const p of L) if (ids[p.of]) p.of = ids[p.of];
   for (const [p, i] of set) { p.of = ids['w' + i]; if (WALLED[p.type]) { const o = ROOM_OUT[i]; if (o[0]) p.x = o[0] * H; else p.z = o[1] * H; } } // windows and doors into the middle of their wall
-  state.set.room = null; changed(true, true); stepBack(); toast('방을 벽과 바닥, 천장으로 나눴어요', { action: undo, label: '실행 취소' }); }
+  return L; }
+function roomToWalls() { if (!roomInfo()) return; roomShell(state.set.props); state.set.room = null; changed(true, true); stepBack(); toast('방을 벽과 바닥, 천장으로 나눴어요', { action: undo, label: '실행 취소' }); }
 
 /* ---------- painting ---------- */
 // the surface under a ray: { o, s } a side of a piece, { wi } a wall of the room, { floor: 1 }. Walls that are cut away for the view are looked through
