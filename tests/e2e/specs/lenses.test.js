@@ -37,12 +37,10 @@ test('렌즈: rental-house sets sit under their brand; browsing keeps the lens u
 test('카메라 탭: one camera button and one lens button, each opening brands then models', { timeout: 180_000 }, async () => {
   const { b, p, errs } = await open({ viewport: { width: 1280, height: 860 } }); after(() => b.close()); await blank(p, true);
   await p.evaluate(() => { $('#coach') && ($('#coach').hidden = true); openPane('cam'); paneTab('cam', 'fmt'); }); await p.waitForTimeout(600);
-  // the old two lists are not shown; the camera and lens buttons are, the lens under the camera
+  // the old two lists are not shown; the camera and lens buttons in the top bar are
   assert.deepEqual(await p.evaluate(() => ['#camBrand', '#sensorSel', '#lensBrand', '#kitSel'].map(s => $(s).getClientRects().length)), [0, 0, 0, 0]);
-  const y = await p.evaluate(() => [$('#camPick').getBoundingClientRect().top, $('#lensPick').getBoundingClientRect().top]);
-  assert.ok(y[0] > 0 && y[1] > y[0], 'lens button sits under the camera button');
   // camera: brand, then model
-  await p.click('#camPick'); assert.equal(await p.isVisible('#camPanel'), true);
+  await p.click('#gearBar [data-gear="cam"]'); assert.equal(await p.isVisible('#camPanel'), true);
   await p.click('#camPanel .pkb[data-b="Sony"]');
   assert.ok((await p.locator('#camPanel .pkgrp').allTextContents()).includes('시네마 라인'));
   await p.hover('#camPanel .pki[data-id="fx6"]'); await p.waitForTimeout(200);
@@ -50,12 +48,12 @@ test('카메라 탭: one camera button and one lens button, each opening brands 
   await p.click('#camPanel [data-tog]'); assert.match(await p.textContent('#camPanel .pki[data-id="fx6"] .pkd'), /크롭/);
   await p.click('#camPanel [data-tog]');
   await p.click('#camPanel .pki[data-id="fx6"]');
-  assert.deepEqual(await p.evaluate(() => [SENSOR().id, $('#camPanel').hidden, $('#camPick b').textContent]), ['fx6', true, 'Sony FX6']);
+  assert.deepEqual(await p.evaluate(() => [SENSOR().id, $('#camPanel').hidden, $('#gearBar [data-gear="cam"] b').textContent]), ['fx6', true, 'Sony FX6']);
   // the panel goes back to the brands
-  await p.click('#camPick'); await p.click('#camPanel .pkb[data-b="RED"]'); await p.click('#camPanel [data-back]');
+  await p.click('#gearBar [data-gear="cam"]'); await p.click('#camPanel .pkb[data-b="RED"]'); await p.click('#camPanel [data-back]');
   assert.ok(await p.locator('#camPanel .pkb').count() > 20); await p.keyboard.press('Escape'); assert.equal(await p.evaluate(() => $('#camPanel').hidden), true);
   // lens: brand, then set
-  await p.click('#lensPick'); await p.click('#lensPanel .pkb[data-b="Cooke"]');
+  await p.click('#gearBar [data-gear="lens"]'); await p.click('#lensPanel .pkb[data-b="Cooke"]');
   const id = await p.evaluate(() => KITS.find(k => lensBrandOf(k) === 'Cooke' && k.type === 'prime' && !k.sq).id);
   // what each set is like: on a mouse it shows beside the panel, and a switch writes it into the list
   await p.hover(`#lensPanel .pki[data-id="${id}"]`); await p.waitForTimeout(200);

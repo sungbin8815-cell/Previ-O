@@ -31,6 +31,7 @@
       <input id="title" class="title-in" aria-label="씬 제목" value="">
       <div class="meta"><span class="savest" id="saveState" aria-live="polite"></span><span id="sceneMeta"></span></div>
     </div>
+    <div class="gearbar" id="gearBar" role="group" aria-label="카메라 · 렌즈 · 장비 고르기" data-pro data-ax-skip><button type="button" data-gear="cam" aria-haspopup="dialog" aria-expanded="false"><small>카메라</small><b></b></button><button type="button" data-gear="lens" aria-haspopup="dialog" aria-expanded="false"><small>렌즈</small><b></b></button><button type="button" data-gear="rig" aria-haspopup="dialog" aria-expanded="false"><small>장비</small><b></b></button></div>
     <div class="actions">
       <button class="btn icon phtop" id="topShot" type="button" aria-label="무빙" title="무빙" aria-pressed="false" hidden><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M3.5 9l2-5 15 1.5-1.2 3.5M8.5 4.5l-1.5 4.5M13.5 5l-1.5 4"/></svg></button>
       <button class="btn icon phtop" id="topBoard" data-lite="편집" type="button" aria-label="스토리보드" title="스토리보드" hidden><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="4" width="7.5" height="7" rx="1.5"/><rect x="13" y="4" width="7.5" height="7" rx="1.5"/><rect x="3.5" y="13" width="7.5" height="7" rx="1.5"/><rect x="13" y="13" width="7.5" height="7" rx="1.5"/></svg></button>
@@ -89,10 +90,8 @@
       <div class="vfbox" id="vfbox">
         <div class="hud t" id="hudTop"></div>
         <img class="refov" id="refOverlay" alt="" aria-hidden="true" hidden><canvas id="view" aria-label="카메라에 찍히는 화면. 드래그하면 팬과 틸트, 두 손가락 위아래나 휠은 달리, 더블클릭은 초점 대상 조준."></canvas>
-        <div class="hud b"><span class="rec" id="hudL"></span><span id="monInfo"></span><span id="hudB"></span></div>
         <div class="vf-tools"><button id="gShow" data-pro aria-pressed="false" aria-haspopup="menu" aria-expanded="false" title="표시: 프레임 가이드 · 폴스컬러"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>표시</button><button id="gThirds" aria-pressed="true" aria-haspopup="menu" aria-expanded="false" title="프레임 가이드"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg><span class="gl">3분할</span></button><button id="gVcam" aria-pressed="false" title="가상 카메라"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9a9 9 0 0 0 0 6M21 9a9 9 0 0 1 0 6"/></svg>가상캠</button><button id="gFC" data-pro aria-pressed="false" title="폴스컬러 (F)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="4.5" height="14" rx="1"/><rect x="9.75" y="5" width="4.5" height="14" rx="1"/><rect x="16.5" y="5" width="4.5" height="14" rx="1"/></svg>폴스</button></div>
       </div>
-      <div class="qbar" id="quickBar" role="toolbar" aria-label="샷 빠르게 잡기" data-ax-skip hidden></div>
     </div>
     <div class="animhud glass" id="animHud" role="timer" hidden><span class="rec" aria-hidden="true"></span><b id="animT"></b><button class="btn sm" id="animStop">■ 정지</button></div>
     <div class="guidemenu glass" id="guideMenu" role="menu" aria-label="프레임 가이드" hidden></div>
@@ -338,6 +337,9 @@
 <div id="techPrint" class="pdoc" aria-hidden="true"></div>
 <div id="setPrint" class="pdoc" aria-hidden="true"></div>
 <div id="callSheet" class="pdoc" aria-hidden="true"></div>
+<div class="modal" id="gearModal" hidden role="dialog" aria-modal="true" aria-labelledby="gearT"><div class="msheet gearsheet">
+  <div class="gearhead"><h3 id="gearT"></h3><button type="button" id="gearClose" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="gearin" data-g="cam" hidden></div><div class="gearin" data-g="lens" hidden></div><div class="gearin" data-g="rig" hidden></div></div></div>
 <div class="modal" id="callModal" hidden role="dialog" aria-labelledby="callT"><div class="msheet aisheet callsheet">
   <div class="aihead"><h2 id="callT">콜시트</h2><button class="xbtn" id="callClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="cform">

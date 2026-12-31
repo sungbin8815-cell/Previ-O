@@ -14,10 +14,10 @@ test('each tool on the index has its own sections, no 샷 | 씬 tabs', { timeout
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
   assert.equal(await shown(p, '#inspTabs'), false); assert.equal(await shown(p, '#dTabs'), false);
   assert.equal(await p.evaluate(() => [...document.querySelectorAll('#drawer .ptabs')].some(e => e.getBoundingClientRect().height > 0)), false, 'no tabs inside tabs');
-  assert.deepEqual(await secs(p), ['샷 크기 · 앵글', '촬영', '장비']);
+  assert.deepEqual(await secs(p), ['샷 크기 · 앵글', '촬영']);
   await p.screenshot({ path: path.join(OUT, 'insp2-shot.png') });
-  await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(300); assert.deepEqual([await secs(p), await p.evaluate(() => moveOn)], [['샷 크기 · 앵글', '촬영', '장비'], true], 'no panel of its own'); await p.evaluate(() => moveMode(false));
-  await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['놓은 조명', '조명 추가', '시간 · 날씨']);
+  await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(300); assert.deepEqual([await secs(p), await p.evaluate(() => moveOn)], [['샷 크기 · 앵글', '촬영'], true], 'no panel of its own'); await p.evaluate(() => moveMode(false));
+  await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['놓은 조명', '시간 · 날씨', '조명 추가']);
   await p.click('#rail [data-pane="set"]'); await p.waitForTimeout(300); const set = await secs(p);
   for (const n of ['공간', '짓기', '소품 추가', '놓은 소품']) assert.ok(set.includes(n), set.join());
   await p.click('#rail [data-pane="person"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['인물', '동작']);
@@ -63,35 +63,27 @@ test('picking switches to the picked thing and back', { timeout: 180_000 }, asyn
   await p.waitForTimeout(400);
   await p.evaluate(() => { selObj = null; camSel = false; syncBars(); }); await p.waitForTimeout(200);
   await p.evaluate(() => { selObj = { id: shotLights()[0].id, kind: 'light' }; syncBars(); }); await p.waitForTimeout(300);
-  assert.deepEqual([await secs(p), await shown(p, '#lightEdit'), await shown(p, '#lightList .lopen')], [['놓은 조명', '조명 추가', '시간 · 날씨'], true, true], 'the picked light is open in its place in the list');
+  assert.deepEqual([await secs(p), await shown(p, '#lightEdit'), await shown(p, '#lightList .lopen')], [['놓은 조명', '시간 · 날씨', '조명 추가'], true, true], 'the picked light is open in its place in the list');
   await p.click('#lightList .lopen .mixname'); await p.waitForTimeout(300); // pressed again it folds
-  assert.deepEqual(await secs(p), ['놓은 조명', '조명 추가', '시간 · 날씨'], 'back to the whole 조명 panel'); assert.equal(await p.evaluate(() => selObj), null);
+  assert.deepEqual(await secs(p), ['놓은 조명', '시간 · 날씨', '조명 추가'], 'back to the whole 조명 panel'); assert.equal(await p.evaluate(() => selObj), null);
 });
 
-test('sections open and close on their own, and what is open is remembered', { timeout: 180_000 }, async () => {
+test('카메라, 조명 and 인물 stand open and do not fold; 세트 folds and remembers', { timeout: 180_000 }, async () => {
   const { p } = await start(true);
-  await p.evaluate(() => openPane('cam')); await p.waitForTimeout(200);
-  const open = () => p.evaluate(() => [...document.querySelectorAll('#drawer .psh[aria-expanded="true"]')].filter(h => h.getBoundingClientRect().height > 0).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map(h => h.dataset.sec));
-  assert.deepEqual(await open(), ['cam:dist', 'cam:shoot'], 'shot size and the values start open, at the top');
-  await p.click('#drawer .psh[data-sec="cam:rig"]'); await p.waitForTimeout(200);
-  assert.deepEqual(await open(), ['cam:dist', 'cam:shoot', 'cam:rig'], 'opening 장비 keeps the others open');
-  await p.click('#drawer .psh[data-sec="cam:shoot"]'); await p.waitForTimeout(200);
-  assert.deepEqual(await open(), ['cam:dist', 'cam:rig'], 'pressing an open one closes only it');
-  await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
-  assert.deepEqual(await open(), ['cam:dist', 'cam:rig']);
-  // what was remembered under the old sections opens the one they became
-  await p.evaluate(() => localStorage.setItem('previo.inspopen4', JSON.stringify({ cam: ['cam:lens', 'cam:expo'] }))); await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
-  assert.deepEqual(await open(), ['cam:shoot']);
+  const heads = () => p.evaluate(() => [...document.querySelectorAll('#drawer .psh')].filter(h => h.getBoundingClientRect().height > 0).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map(h => [h.dataset.sec, h.getAttribute('aria-expanded'), h.disabled].join()));
+  for (const [k, want] of [['cam', ['cam:dist', 'cam:shoot']], ['light', ['light:placed', 'light:sky', 'light:add']], ['person', ['person:cast', 'person:pose']]]) { await p.evaluate(k => openPane(k), k); await p.waitForTimeout(250); assert.deepEqual(await heads(), want.map(x => x + ',true,true'));
+    assert.deepEqual(await p.evaluate(k => [...document.querySelectorAll(`.pane[data-pane="${k}"] details:not(.lcal)`)].filter(d => !d.open || d.querySelector(':scope > summary').getClientRects().length).length, k), 0, k + ': no folds inside'); }
+  await p.evaluate(() => openPane('set')); await p.waitForTimeout(250); const h = p.locator('#drawer .psh[data-sec="set:room"]'), was = await h.getAttribute('aria-expanded');
+  await h.click(); await p.waitForTimeout(250); const now = await h.getAttribute('aria-expanded'); assert.notEqual(now, was);
+  await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => openPane('set')); await p.waitForTimeout(300); assert.equal(await h.getAttribute('aria-expanded'), now);
 });
-
-// ---- review fixes ----
 test('switching the mode with the drawer open keeps the right sections and their controls', { timeout: 180_000 }, async () => {
   const { p } = await start(true);
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
   await p.evaluate(() => setUiMode('simple', true)); await p.waitForTimeout(500);
   let s = await secs(p); assert.deepEqual(s, ['렌즈 · 화면비']);
   await p.evaluate(() => setUiMode('pro', true)); await p.waitForTimeout(600);
-  s = await secs(p); assert.ok(s.includes('촬영') && s.includes('장비'), s.join());
+  s = await secs(p); assert.ok(s.includes('촬영') && s.includes('샷 크기 · 앵글'), s.join());
   assert.ok(await p.evaluate(() => document.querySelectorAll('.pane[data-pane="cam"] .csub[data-tab="expo"] .ax-host').length) > 0, 'exposure controls drawn');
 });
 
@@ -182,29 +174,17 @@ test('a tap on a light or a person turns the open panel to it; a new light far o
   assert.deepEqual(errs, []);
 });
 
-test('the quick shot row under the camera picture: who, size, lens, angle in one row, never on the picture', { timeout: 180_000 }, async () => {
-  const { p, errs } = await start(true);
-  await p.evaluate(() => { const s = cur(); s.B.on = true; s.B.x = 1; s.B.z = 0.5; changed(true, true); }); await p.waitForTimeout(800);
-  if (await p.evaluate(() => pane === 'cam')) { assert.equal(await p.evaluate(() => $('#quickBar').hidden), true, 'with the camera panel open its full picker is the one shown'); await p.evaluate(() => openPane(null)); await p.waitForTimeout(500); }
-  const box = () => p.evaluate(() => { const b = $('#quickBar').getBoundingClientRect(), v = $('#view').getBoundingClientRect(), f = $('#vf').getBoundingClientRect(); return { shown: !$('#quickBar').hidden && b.height > 0, h: b.height, below: b.top >= v.bottom - 1, inside: b.left >= f.left && b.right <= f.right && b.bottom <= f.bottom }; });
-  let b = await box(); assert.equal(b.shown, true); assert.ok(b.h < 40, 'one row: ' + b.h); assert.equal(b.below, true, 'under the picture'); assert.equal(b.inside, true);
-  await p.click('#quickBar [data-qaim="B"]'); await p.waitForTimeout(700); assert.equal(await p.evaluate(() => cur().afT), 'B', 'B is aimed at and in focus');
-  await p.click('#quickBar [data-qsize="CU"]'); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => { const s = cur(); return autoSize(s, optics(s)); }), 'CU');
-  await p.click('#quickBar [data-qangle="LOW"]'); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => autoAngle(cur()).k), 'LOW');
-  await p.click('#quickBar [data-qf="50"]'); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => cur().f), 50);
-  assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('#quickBar [aria-pressed="true"]')].map(x => x.textContent)).then(a => a.includes('B') && a.includes('로우')), true, 'the row shows the shot');
-  await p.click('#vpLay [data-vp="1"]'); await p.waitForTimeout(400); await p.evaluate(() => setMode('mon')); await p.waitForTimeout(800);
-  b = await box(); assert.equal(b.shown, true, 'one view: the monitor has it too'); assert.equal(b.below, true);
-  await p.evaluate(() => setMode('3d')); await p.waitForTimeout(500); assert.equal((await box()).shown, false, 'not over the 3D view');
-  assert.deepEqual(errs, []);
-});
-
-test('the quick shot row fits one line: 간편 has five sizes in words and no angles, 프로 the short names, and no angles without room for them', { timeout: 180_000 }, async () => {
-  for (const [w, three] of [[1280, false], [1440, true]]) { const { p, errs } = await start(false, { viewport: { width: w, height: 860 } }); await p.evaluate(() => { cur().B.on = true; changed(true, true); openPane('light'); }); await p.waitForTimeout(700);
-    const row = () => p.evaluate(() => { const g = [...document.querySelectorAll('#quickBar .qg')].filter(x => x.offsetWidth); return { groups: g.map(x => [...x.children].map(b => b.textContent).join(' ')), h: $('#quickBar').offsetHeight, out: g.flatMap(x => [...x.children]).some(b => { const r = b.getBoundingClientRect(), v = $('#vf').getBoundingClientRect(); return r.left < v.left || r.right > v.right; }) }; });
-    let r = await row(); assert.deepEqual(r.groups.slice(0, 2), ['A B', '와이드 풀 샷 니 샷 미디엄 클로즈업'], w + ' 간편'); assert.equal(r.groups.length, 3); assert.ok(r.h < 40 && !r.out, w + ' 간편: ' + JSON.stringify(r));
-    await p.click('#quickBar [data-qsize="CU"]'); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => autoSize(cur(), optics(cur()))), 'CU');
-    await p.evaluate(() => $('#uiModeBtn').click()); await p.waitForTimeout(900); r = await row(); assert.equal(r.groups[1], 'WS FS MLS MS MCU CU', w + ' 프로'); assert.equal(r.groups.length, three ? 4 : 3, w + ' 프로: ' + r.groups); assert.ok(r.h < 40 && !r.out, w + ' 프로: ' + JSON.stringify(r)); assert.deepEqual(errs, []); }
+test('nothing stands under the camera picture; a warning is in the status line above it', { timeout: 180_000 }, async () => {
+  for (const three of [true, false]) { const { p, errs } = await start(true);
+    await p.evaluate(() => { const s = cur(); s.B.on = true; s.B.x = 1; s.B.z = 0.5; changed(true, true); openPane(null); }); await p.waitForTimeout(500);
+    if (!three) { await p.click('#vpLay [data-vp="1"]'); await p.waitForTimeout(400); await p.evaluate(() => setMode('mon')); await p.waitForTimeout(800); }
+    const below = await p.evaluate(() => { const v = $('#view').getBoundingClientRect(), f = $('#vf').getBoundingClientRect(); return [...$('#vf').querySelectorAll('button, .hud, .mf, [role=toolbar]')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height && !e.closest('[hidden], .ax-legacy') && r.top >= v.bottom - 1 && r.bottom <= f.bottom + 1; }).map(e => e.id || e.className); });
+    assert.deepEqual(below, [], three ? 'three views' : 'one view');
+    const warn = () => p.evaluate(() => [...document.querySelectorAll('#hudTop .warn')].map(e => { const r = e.getBoundingClientRect(), h = $('#hudTop').getBoundingClientRect(); return [e.textContent, r.width > 0 && r.right <= h.right + 1]; }));
+    assert.deepEqual(await warn(), []);
+    await p.evaluate(() => { const s = cur(); s.focus = 'M'; s.fd = 0.1; state.kit = KITS.find(k => k.type !== 'zoom' && k.id !== 'free').id; s.cam.x = s.A.x; s.cam.z = s.A.z + 0.25; s.cam.y = 1.5; s.cam.tilt = 0; changed(true, true); }); await p.waitForTimeout(600);
+    const w = await warn(); assert.equal(w.length, 1); assert.match(w[0][0], /초점 불가/); assert.equal(w[0][1], true, 'the warning is not cut');
+    assert.deepEqual(errs, []); }
 });
 
 test('in three views the picked thing\'s bar sits on the tall 3D view, not on the short floor plan being worked in', { timeout: 180_000 }, async () => {
@@ -216,11 +196,14 @@ test('in three views the picked thing\'s bar sits on the tall 3D view, not on th
   assert.deepEqual(errs, []);
 });
 
-test('the camera view names the rig and opens 장비 in the camera panel', { timeout: 180_000 }, async () => {
-  const { p, errs } = await start(true);
-  const tag = '.vpframe .vpopt [data-vrig]'; await p.waitForTimeout(500);
-  assert.equal(await shown(p, tag), true); assert.match(await p.locator(tag).textContent(), /^장비 · /);
-  await p.click(tag); await p.waitForTimeout(400); assert.deepEqual(await p.evaluate(() => [pane, paneTabSel.cam]), ['cam', 'rig']);
+test('카메라 · 렌즈 · 장비 stand in the top bar with what is chosen, and open in the middle', { timeout: 180_000 }, async () => {
+  const { p, errs } = await start(true); await p.waitForTimeout(400); const btn = k => p.locator(`#gearBar [data-gear="${k}"]`);
+  for (const k of ['cam', 'lens', 'rig']) { assert.equal(await shown(p, `#gearBar [data-gear="${k}"]`), true); await btn(k).click(); await p.waitForTimeout(250);
+    const r = await p.evaluate(() => { const s = $('.gearsheet').getBoundingClientRect(); return [gearK, Math.abs(s.left + s.width / 2 - innerWidth / 2) < 2, Math.abs(s.top + s.height / 2 - innerHeight / 2) < 2, $('#gearModal').contains(document.activeElement)]; });
+    assert.deepEqual(r, [k, true, true, true]); await p.keyboard.press('Escape'); await p.waitForTimeout(100); assert.deepEqual(await p.evaluate(() => [$('#gearModal').hidden, document.activeElement.dataset.gear]), [true, k]); }
+  await btn('rig').click(); await p.locator('#rigList [data-rig].ok:visible').first().click(); await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => $('#gearModal').hidden && shotRig(cur()).r.name), await btn('rig').locator('b').textContent(), 'the choice closes the box and is named above');
+  await btn('cam').click(); await p.mouse.click(8, 500); assert.equal(await p.evaluate(() => $('#gearModal').hidden), true, 'a press beside the box closes it');
   assert.deepEqual(errs, []);
 });
 

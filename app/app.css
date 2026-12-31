@@ -53,12 +53,10 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-linecap:round;
 .vfbox canvas#view{box-shadow:0 0 0 1px rgba(255,255,255,.3)}
 .vfbox canvas{touch-action:none;cursor:crosshair;border-radius:var(--r-1);box-shadow:0 0 0 1px rgba(255,255,255,.06)}
 .hud{font:500 12px/16px var(--f-num);font-variant-numeric:tabular-nums;color:var(--vf-ink);display:flex;justify-content:space-between;gap:8px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;pointer-events:none}
-.hud.b{color:var(--vf-dim)}
 /* readouts outside the picture, the way a camera monitor shows them: the exposure status line above (FPS, shutter, iris, EI, ND, WB and the
-   shot), framing and focus below. sizeView keeps the room; placeHud steps them clear of the view switch and the keys. */
+   shot). Nothing stands below the picture. sizeView keeps the room; placeHud steps them clear of the view switch and the keys. */
 .vfbox .hud{position:absolute;left:2px;right:2px;z-index:1}
 .vfbox .hud.t{bottom:100%;margin-bottom:4px;height:22px;align-items:center;gap:16px}
-.vfbox .hud.b{top:100%;margin-top:4px;color:var(--vf-dim)}
 .vfbox .hud span{overflow:hidden;text-overflow:ellipsis}
 .hud .mf{display:inline-flex;align-items:baseline;gap:4px;flex:none}
 .hud .mf i{font:500 12px/16px var(--f-num);color:var(--vf-dim)} .hud .mf b i,.hud .mf b em{font:500 13px/20px var(--f-body);color:var(--vf-dim)} .hud .mf b i{margin-right:4px}
@@ -68,10 +66,6 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-linecap:round;
 /* not enough width: each name over its value; the plain values of 간편 only drop the lens's name */
 .vfbox .hud.t.tight{height:34px;gap:8px;align-items:flex-end} .hud.t.tight .mf{flex-direction:column;align-items:flex-start;gap:0} .hud.t.tight .mf i{line-height:14px}
 html.simple .vfbox .hud.t.tight{height:22px;align-items:center;gap:6px} html.simple .hud.t.tight .mf{flex-direction:row;align-items:baseline;gap:4px} html.simple .hud.t.tight .mf em{display:none}
-html.simple .vfbox .hud.b{display:none}
-.hud.b #hudB{flex:none}
-.hud .rec{display:inline-flex;align-items:center;gap:8px;overflow:hidden;text-overflow:ellipsis}
-.hud .warn{color:#F07A66}
 .vf-tools{position:absolute;right:8px;top:28px;display:flex;flex-direction:column;gap:8px;z-index:2}
 .vf-tools button{position:relative;width:46px;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(17,17,18,.66);color:var(--vf-dim);font-family:var(--f-body);font-size:var(--fs-1);font-weight:600;padding:4px 4px;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
 .vf-tools button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
@@ -113,6 +107,16 @@ html.simple .vfbox .hud.b{display:none}
 .drawer .cfree .chue{-webkit-appearance:none;appearance:none;width:100%;height:20px;margin:0;padding:0;background:none;cursor:pointer} .drawer .cfree .chue::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,red,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,red)} .drawer .cfree .chue::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,red,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,red)} .drawer .cfree .chue::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:20px;margin-top:-5px;border:1px solid #000;border-radius:2px;background:#fff;box-shadow:none} .drawer .cfree .chue::-moz-range-thumb{width:6px;height:18px;border:1px solid #000;border-radius:2px;background:#fff}
 .crgb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} .crgb label{display:flex;align-items:center;gap:6px;font:500 12px var(--f-body);color:var(--ink2)} .crgb input{flex:1;width:100%;appearance:textfield;-moz-appearance:textfield} .crgb input::-webkit-inner-spin-button{display:none}
 .app.inspx .bquick{flex-wrap:wrap} .app.inspx .bquick::before{content:"바로 세우기";flex:1 0 100%;padding:8px 8px 0;font:500 13px/18px var(--f-body);color:var(--ink2)}
+.gearbar{display:none} .gearsheet{display:flex;flex-direction:column;gap:12px;width:min(720px,100%);height:min(680px,100%);max-height:100%;padding:16px 20px 20px} .gearhead{display:flex;align-items:center;flex:none} .gearhead h3{flex:1;margin:0;font:600 17px/24px var(--f-body)} .gearhead button{display:grid;place-items:center;width:44px;height:44px;margin:-6px -10px -6px 0;padding:0;border:0;background:none;color:var(--ink2);cursor:pointer} .gearhead svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.gearin{flex:1;min-height:0;display:flex;flex-direction:column} .gearin[hidden]{display:none} .gearin > .pickpanel{flex:1;height:auto;min-height:0} .gearin[data-g="rig"]{gap:12px} .gearin > #rigList{flex:1;min-height:0;overflow-y:auto}
+.app.inspx .gearbar{display:flex;flex:0 1 auto;min-width:0;gap:4px} html.simple .app.inspx .gearbar,.app.inspx.boarding .gearbar{display:none}
+.gearbar button{display:flex;align-items:baseline;gap:8px;min-width:0;height:36px;padding:0 12px;border:0;border-radius:var(--r-2);background:var(--raise);color:var(--ink);line-height:36px;cursor:pointer} .gearbar button:hover,.gearbar button[aria-expanded="true"]{background:var(--fill)} .gearbar small{flex:none;font:500 12px/36px var(--f-body);color:var(--ink2)} .gearbar b{min-width:0;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 13px/36px var(--f-body)} .gearbar .bad b{color:var(--warn)}
+.app.inspx .gearbar button:focus-visible{outline:2px solid var(--ink);outline-offset:2px} @media (max-width:1359px){ .gearbar b{max-width:88px} } @media (max-width:1179px){ .gearbar b{display:none} .gearbar .bad small{color:var(--warn)} }
+/* the fixed panels: section heads are titles, nothing folds; the camera and the lens are chosen in the top bar */
+.app.inspx .psh:disabled{cursor:default;opacity:1;color:var(--ink);background:var(--sheet);box-shadow:none} .app.inspx .psh:disabled::after{display:none}
+.app.inspx .pane:is([data-pane="cam"],[data-pane="light"],[data-pane="person"]) details:not(.lcal) > summary,.app.inspx .csub[data-tab="fmt"] > :is(.pick,#sensorSum),.app.inspx .camsetup{display:none!important}
+.jsw{margin-top:8px} .app.inspx .cmpfold{margin-top:12px} .app.inspx .cmpfold .mini{white-space:nowrap}
+#gearModal[data-k="rig"] .gearsheet{height:auto} .gearin > #rigList .riglist.thumbs{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
 /* layers (main.js): one line for each thing in the set, its settings under the line that is open */
 .app.layers .drawer .ptab.insp-on:is([data-tab="props"],[data-tab="placed"]):not(.pcollapsed){gap:0;padding-top:0;flex:none} .app.layers .ptab:is([data-tab="props"],[data-tab="placed"]) > :is(.psh,#propEdit,#lightEdit),.app.layers .objlist > *{flex:none} .app.layers .drawer .ptab:is([data-tab="props"],[data-tab="placed"]):not(.pcollapsed) > .objlist{display:contents!important}
 .app.layers .ptab > .luxfold{order:9999;margin-top:12px} .app.layers .drawer .ptab .edit > h4{display:none}
@@ -566,7 +570,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
   .vfbox .vf-tools button svg{width:20px;height:20px}
   .vfbox .vf-tools button[aria-pressed="true"]{background:transparent;color:var(--on);box-shadow:none}
   .vfbox .hud.t{left:calc(50% - var(--hx,0px));right:auto;width:calc(100vw - 24px);transform:translateX(-50%)} /* the readouts use the whole width, however small the picture gets */
-  .vfbox .hud.b{left:12px;right:12px}
   .surround{filter:brightness(.2) saturate(.5)}
   .stage[data-mode="mon"] .movepad{left:16px;right:16px;bottom:12px;justify-content:space-between} .stage[data-mode="mon"] :is(.mp-pad,.mp-lift){background:rgba(58,60,65,.5)} /* on the dark round the picture */
 }
@@ -606,7 +609,6 @@ textarea#aiText{font-size:var(--fs-1)!important}
 .swk{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:38px;height:22px;margin:0;border:0;border-radius:11px;background:var(--fill-press);cursor:pointer;transition:background-color 150ms}
 .swk::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--ink2);transition:transform 150ms cubic-bezier(.23,1,.32,1)} .swk:checked{background:var(--on)} .swk:checked::after{transform:translateX(16px);background:#111}
 .swk:disabled{opacity:.4;cursor:default} .swrow:has(.swk:disabled) > span{color:var(--muted)} .swk:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.hudwarn{color:#fff;background:var(--warn);border-radius:var(--r-2);padding:0 4px;margin-left:8px}
 .ov-tc{top:56px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);justify-content:center}
 /* a moving shot: which end of the move is being edited, and its playback. The same words and white line as every other set of tabs */
 #kfBar .toolbar{align-items:center;flex-wrap:nowrap;gap:0;padding:0;border:0;border-radius:0;background:var(--plate);box-shadow:none}
@@ -1267,7 +1269,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .app.vpm .ov-tl,.app.vpm #stageInfo{display:none}
 .vpsplit{display:none} .app.vpm .vpsplit:not([hidden]){display:block;position:absolute;z-index:4;touch-action:none} .vpsplit[data-axis="x"]{cursor:col-resize} .vpsplit[data-axis="y"]{cursor:row-resize}
 .vpsplit:hover,.vpsplit.on,.vpsplit:focus-visible{background:var(--line-strong);outline:0}
-.vphead [data-vgrid],.vphead [data-vrig]{font-size:12px} .vphead [data-vrig]{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vphead [data-vgrid]{font-size:12px}
 .app.vpm .ov-bl{left:calc(var(--aw-l) + 12px);bottom:auto;top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translateY(-100%)}
 .app.vpm .ov-bc{left:calc(var(--aw-l) + var(--aw-w) / 2);bottom:auto;top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translate(-50%,-100%);max-width:calc(var(--aw-w) - 24px)}.app.vpm #objBar.ov-bc{left:calc(var(--ob-l) + var(--ob-w) / 2);top:calc(var(--ob-t) + var(--ob-h) - 12px);max-width:calc(var(--ob-w) - 24px)}#objBar .toolbar{max-width:100%;justify-content:center}
 .app.vpm .ov-tc{left:calc(var(--aw-l) + var(--aw-w) / 2);top:calc(var(--aw-t) + 12px);max-width:calc(var(--aw-w) - 24px)}
@@ -1508,7 +1510,6 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
 /* the monitor has its own readouts: 간편 does not say the shot size and the angle twice, and the pad that moves the camera stands above the quick row */
 @media (min-width:1000px) and (min-height:560px){
   html.simple .stage[data-mode="mon"] #stageInfo,.stage[data-mode="mon"]:has(.ov-start.beside:not([hidden])) #stageInfo{display:none}
-  .stage[data-mode="mon"] .movepad{margin-bottom:max(0px,var(--qb,0px) - 6px)} .app.vpm .stage[data-mode="mon"] .movepad{margin-top:min(0px,6px - var(--qb,0px))}
 }
 .xmenu,.toast,.guidemenu{background:var(--raise);color:var(--ink);border:0;border-radius:6px;box-shadow:var(--sh-float);backdrop-filter:none;-webkit-backdrop-filter:none}
 .btn{background:var(--fill);border:0;border-radius:6px;color:var(--ink)}
@@ -1557,16 +1558,6 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
 /* home: 새 프로젝트 and 불러오기 moved into 새로 시작; the bar keeps 포커스 연습 */
 
 }
-/* the shot in one row under the camera picture (who · size · lens · angle) */
-#quickBar{position:absolute;left:5px;right:5px;bottom:6px;z-index:4;display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;container-type:inline-size;pointer-events:none}
-@container (max-width:494px){ #quickBar .qg:nth-child(4){display:none} } /* one row: without room for the angles they are in the camera panel alone */
-@media (any-pointer:coarse){ @container (max-width:580px){ #quickBar .qg:nth-child(n+3){display:none} } } /* under a finger the words stand further apart: who and how close, still in one row */
-#quickBar[hidden]{display:none}
-#quickBar .qg{display:flex;gap:2px}
-#quickBar button{pointer-events:auto;min-width:24px;height:28px;padding:0 5px;border:0;background:transparent;color:var(--ink2);font:500 13px var(--f-num);font-variant-numeric:tabular-nums;cursor:pointer}
-#quickBar button:hover{color:var(--on)}
-#quickBar button[aria-pressed="true"]{color:var(--on);font-weight:600;background:linear-gradient(var(--on),var(--on)) 50% 100%/calc(100% - 10px) 2px no-repeat}
-
 /* call sheet and script-to-shots dialogs */
 .callsheet{overflow:hidden} @media (min-width:720px),(orientation:landscape) and (min-width:520px){ .callsheet{max-width:920px;max-height:760px} .questsheet{max-width:420px} .infosheet{max-width:480px} } /* upright on a phone the window fills the screen, like the others */
 .cform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;flex:none}
@@ -1928,7 +1919,6 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 
 /* 기존 라임·흰·1px 고리 덮기 */
 .jdot:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#quickBar button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .cmpfold>summary:focus-visible{outline-color:var(--ink)}
 
 /* outline을 끄던 곳의 짝 */
@@ -1938,7 +1928,7 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 @media (forced-colors:active){#cmdInput:focus-visible{outline:2px solid CanvasText;outline-offset:-2px}}
 
 /* 사진·3D 위: 흰 고리 양쪽을 검은 띠로 받친다 */
-.vf-tools button:focus-visible,#quickBar button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px rgba(0,0,0,.6)}
+.vf-tools button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px rgba(0,0,0,.6)}
 
 /* 6. [디자인 r3 (다)] 글 입력칸 포커스: 라임 → `--ink` */
 :is(.fld input,.cname,.kit select,select,textarea,.field textarea,.title-in,input[type=text],input[type=number],input[type=search]):focus{border-color:var(--line-strong);box-shadow:none;outline:2px solid var(--ink);outline-offset:-1px}
@@ -1953,9 +1943,6 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
   .shots .ax-host:is([data-for="seqBtn"],[data-for="addBtn"],[data-for="shotMore"]) .astryx-button{min-width:44px;min-height:44px}
 
   /* (b) 붙은 대상: 보이는 36 + 간격 8 + 누름 44 */
-  #quickBar,#quickBar .qg{gap:8px}
-  #quickBar button{min-width:36px;height:36px;position:relative}
-  #quickBar button::after{content:"";position:absolute;inset:-4px}
   /* panel chips and segmented rows are 44 px themselves (bridge.css, 단계 2) */
   .bside{gap:8px}
   .bmv{width:36px;height:36px;position:relative}
@@ -2042,7 +2029,7 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 
 /* 8. 12px 미만 글자를 var(--fs-1) */
 .fclegend,.fclegend b,.vf > .fclegend,.vf > .fclegend.compact em,.bref figcaption,
-.vphead [data-vgrid],.vphead [data-vrig],.vphead [data-vshow],.cmdbtn kbd,
+.vphead [data-vgrid],.vphead [data-vshow],.cmdbtn kbd,
 :is(.app.inspx,.app.docked) .drawer .lh.stoprow > .mini,:is(.app.inspx,.app.docked) .drawer .bigval .eq,
 .rail button,.rail .navx,#rail .ax-rail button,.ax-rail-b,.ax-ring-mark{font-size:var(--fs-1)}
 

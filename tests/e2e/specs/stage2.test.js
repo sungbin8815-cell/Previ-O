@@ -83,7 +83,7 @@ test('choices: 2–4 are one segmented row, 5 or more wrap as chips, the floor h
   await p.evaluate(() => { paneTab('cam', 'fmt'); }); await p.waitForTimeout(400);
   const as = p.locator('.ax-host[data-for="aspectSeg"] .ax-chips'); await as.first().waitFor({ state: 'attached', timeout: 8000 }); assert.equal(await as.count(), 1, '화면비 (many) are chips');
   assert.equal(await p.evaluate(() => document.querySelectorAll('#drawer .ax-step').length), 0);
-  await p.evaluate(() => { openPane('light'); paneTab('light', 'placed'); }); await p.waitForTimeout(400); await p.locator('.luxfold > summary').click(); const sw = p.locator('.ax-host[data-for="heatBtn"] button[role=switch]'); await sw.waitFor({ state: 'visible', timeout: 8000 });
+  await p.evaluate(() => { openPane('light'); paneTab('light', 'placed'); }); await p.waitForTimeout(400); if (await p.locator('.luxfold > summary').isVisible()) await p.locator('.luxfold > summary').click(); const sw = p.locator('.ax-host[data-for="heatBtn"] button[role=switch]'); await sw.waitFor({ state: 'visible', timeout: 8000 });
   assert.equal(await sw.getAttribute('aria-checked'), 'false');
   await sw.click(); await p.waitForTimeout(300);
   assert.deepEqual([await p.evaluate(() => showHeat), await sw.getAttribute('aria-checked')], [true, 'true']);
