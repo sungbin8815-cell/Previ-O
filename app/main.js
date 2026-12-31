@@ -1418,24 +1418,21 @@ function lightCtx(s) {
   });
   // the lamps, signs and screens among the pieces: the strongest light the scene like the fixtures do, all of them add to the bounce
   const ceil = rm ? [{ id: 'ceil', kind: 'ceil', cx: 0, cz: 0, cy: rm.h + 0.06, hx: rm.side / 2 + 0.12, hy: 0.06, hz: rm.side / 2 + 0.12, yaw: 0 }] : [], boxes = setBoxes().concat(figBoxes(s), ceil, solid), lamps = propLamps(s, rm, WB, boxes), every = lights.concat(lamps);
-  // interreflection inside a closed room (integrating-sphere estimate): E = Φ·ρ̄ / (A·(1 − ρ̄))
   let Eind = 0, indCol = [1, 1, 1], rho = 0, Atot = 0;
-  if (rm) { const Aw = 4 * rm.side * rm.h, Af = rm.area; Atot = Aw + 2 * Af; rho = (Aw / 4 * [0, 1, 2, 3].reduce((m, i) => m + rhoOf(roomFin(rm, i)), 0) + Af * rhoOf(roomFloor(rm)) + Af * 0.8) / Atot;
-    const inn = every.filter(x => x.inRoom), Phi = inn.reduce((m, x) => m + x.flux, 0); Eind = Phi * rho / (Atot * (1 - rho));
-    if (Phi > 0) indCol = [0, 1, 2].map(i => inn.reduce((m, x) => m + x.flux * x.col[i], 0) / Phi); }
-  // daylight in a room comes only through its windows. Sky: average daylight factor DF = T·Aw·θ / (A·(1 − ρ̄²)) (θ = 65°, T = 0.8) spread over the room;
+  if (rm) { const Aw = 4 * rm.side * rm.h, Af = rm.area; Atot = Aw + 2 * Af; rho = (Aw / 4 * [0, 1, 2, 3].reduce((m, i) => m + rhoOf(roomFin(rm, i)), 0) + Af * rhoOf(roomFloor(rm)) + Af * 0.8) / Atot; }
+  // daylight in a room comes only through its windows. 
   // sun: a ray test where walls, window frames and the ceiling block it, so a sunlit patch falls through each opening.
   const wins = rm ? roomWindows(rm) : [], nWin = wins.length, envCol = wbf(env0.K, WB);
   const env = rm && !nWin ? { ...env0, sky: 0, sun: 0 } : env0;
-  let DF = 0, Eday = 0;
-  if (rm && nWin) { DF = 0.8 * wins.reduce((m, w) => m + 2 * w.half * (w.y1 - w.y0) * w.see, 0) * 65 / (Atot * (1 - rho * rho)); Eday = env0.sky * DF / 100;
-    if (Eday > 0) { indCol = [0, 1, 2].map(i => (indCol[i] * Eind + envCol[i] * Eday) / (Eind + Eday)); Eind += Eday; } }
-  // a set drawn piece by piece with something over it: the sky and the lamps' bounce by the map in sky.js
-  const F = rm ? null : skyField(), ind = F && skyLamps(F, every), sf = s[afKey(s)] || s.A, ins = F && skyIns(F, { x: sf.x, y: footY(sf) + 1.2, z: sf.z });
-  if (ins && ins.R) { const q = env.sky * skyE(F.c, ins.i * 4, 0, 1, 0), e = [0, 1, 2].map(i => q * envCol[i] + (ind ? ind.reduce((m, v, k) => m + v[i] * F.w[k][ins.i], 0) : 0)); Eind = lumRgb(e); if (Eind > 0) indCol = e.map(v => v / Eind); }
+  // the room's daylight factor on the whole: DF = T·Aw·θ / (A·(1 − ρ̄²))
+  let DF = 0, Eday = 0; if (rm && nWin) { DF = 0.8 * wins.reduce((m, w) => m + 2 * w.half * (w.y1 - w.y0) * w.see, 0) * 65 / (Atot * (1 - rho * rho)); Eday = env0.sky * DF / 100; }
+  const sunDir = env.sun ? dirFrom(env0.az, env0.el) : null, sunCol = wbf(env0.sunK || env0.K, WB);
+  // under a ceiling: the sky, the sun and the lamps' bounce by the map in sky.js. Eind: the soft light on level ground where the person in focus stands
+  const F = skyField(), sunBack = F && sunDir ? skySun(F, sunDir) : null, ind = F && skyLamps(F, every), sf = s[afKey(s)] || s.A, ins = F && skyIns(F, { x: sf.x, y: footY(sf) + 1.2, z: sf.z });
+  if (ins && ins.R) { const q = env.sky * skyEE(F, ins.i * 4, 0, 1, 0), e = [0, 1, 2].map(i => q * envCol[i] + (sunBack ? env.sun * sunCol[i] * skyEE(sunBack, ins.i * 4, 0, 1, 0) : 0) + (ind ? ind.reduce((m, v, k) => m + v[i] * F.w[k][ins.i], 0) : 0)); Eind = lumRgb(e); if (Eind > 0) indCol = e.map(v => v / Eind); }
   // what a mirror in there shows on the whole (lux per channel): the light of the room, or of the covered space the person stands in
-  const refl = rm ? indCol.map(c => c * Eind) : ins && ins.R ? [0, 1, 2].map(i => ins.R.sky * env.sky * envCol[i] + (ind ? ind.reduce((m, v, k) => m + v[i] * F.w[k][ins.i], 0) : 0)) : null;
-  return { F, ind, ins, refl, lights: lights.concat(lamps.filter(x => x.flux >= LAMP_FAINT).slice(0, lampMost())), grips, boxes, rm, env, envCol, sunCol: wbf(env0.sunK || env0.K, WB), sunDir: env.sun ? dirFrom(env0.az, env0.el) : null, Eind, indCol, rho, Atot, nWin, DF, Eday, X: expo(s), fc: false };
+  const refl = ins && ins.R ? [0, 1, 2].map(i => ins.R.sky * env.sky * envCol[i] + (sunBack ? sunBack.rooms[ins.R.id] * env.sun * sunCol[i] : 0) + (ind ? ind.reduce((m, v, k) => m + v[i] * F.w[k][ins.i], 0) : 0)) : null;
+  return { F, ind, ins, refl, sunBack, pane: sunBack ? sunBack.pane : 1, lights: lights.concat(lamps.filter(x => x.flux >= LAMP_FAINT).slice(0, lampMost())), grips, boxes, rm, env, envCol, sunCol, sunDir, Eind, indCol, rho, Atot, nWin, DF, Eday, X: expo(s), fc: false };
 }
 function blocked(boxes, a, b, ex) { for (const bx of boxes) { if (bx.id === ex) continue; const t = segBox(bx, a, b); if (t !== null && t > 0.0005 && t < 0.999) return true; } return false; }
 // irradiance (lux per colour channel, white-balanced) at P with surface normal n: inverse-square + Lambert cosine + shadows
@@ -1451,12 +1448,12 @@ function irr(L, P, n, ex, skipL) {
     let vis = 0; for (const sp of li.samples) if (!blocked(li.boxes || L.boxes, Po, sp, ex)) vis++; if (!vis) continue;
     const E = li.I0 * fall * cosI / d2 * vis / li.samples.length; for (let i = 0; i < 3; i++) out[i] += E * li.col[i];
   }
-  const ev = L.env;
-  if (ev.sun && L.sunDir) { const c = dot(n, L.sunDir); if (c > 0 && !blocked(L.boxes, Po, add(P, L.sunDir, 80), ex)) for (let i = 0; i < 3; i++) out[i] += ev.sun * c * L.sunCol[i]; }
-  const q = skyAt(L, P, n), cab = cabAt(P, n); // in a covered set of one's own; in a car
-  if (ev.sky && !(L.rm && inRoom(P, L.rm))) { const E = ev.sky * cab * (q ? q.k : 0.6 + 0.4 * n.y); for (let i = 0; i < 3; i++) out[i] += E * L.envCol[i]; }
+  const ev = L.env, q = skyAt(L, P, n);
+  if (ev.sun && L.sunDir) { const c = dot(n, L.sunDir); if (c > 0 && !blocked(L.boxes, Po, add(P, L.sunDir, 80), ex)) { const E = ev.sun * c * (q && L.F.top[q.i] > P.y ? L.pane : 1); for (let i = 0; i < 3; i++) out[i] += E * L.sunCol[i]; } }
+  const cab = cabAt(P, n); // in a covered set of one's own; in a car
+  if (ev.sky) { const E = ev.sky * cab * (q ? q.k : 0.6 + 0.4 * n.y); for (let i = 0; i < 3; i++) out[i] += E * L.envCol[i]; }
+  if (ev.sun && L.sunDir) { const E = ev.sun * cab * (q ? q.sun : SKY.ground * L.sunDir.y * (0.5 - 0.5 * n.y)); for (let i = 0; i < 3; i++) out[i] += E * L.sunCol[i]; } // what the sunlit ground, floor and walls hand back
   if (q && L.ind) L.ind.forEach((e, k) => { const w = L.F.w[k][q.i] * cab; for (let i = 0; i < 3; i++) out[i] += e[i] * w; });
-  if (L.Eind && inRoom(P, L.rm)) for (let i = 0; i < 3; i++) out[i] += L.Eind * L.indCol[i] * cab;
   return out;
 }
 // irradiance → pixel: luminance L = E·ρ/π, scaled so the metered luminance lands on 18 % grey
@@ -2684,7 +2681,7 @@ function initGL() {
     const skyM = domeMat(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false })); skyM.userData.shared = true;
     const sky = new THREE.Mesh(sg, skyM); sky.frustumCulled = false; sky.renderOrder = -1; parts.env.add(sky);
     const post = new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: POST_FS, depthTest: false, depthWrite: false,
-      uniforms: Object.fromEntries(['tCol', 'tDep', 'tTile', 'tSoft', 'tOwn', 'tFore', 'renTan', 'area', 'size', 'res', 'grid', 'v', 'tD', 'k', 'rc', 'distort', 'expo', 'fc', 'nearZ', 'farZ', 'blur', 'fmm', 'Nst', 'smm', 'pxmm', 'maxR', 'vig', 'circR', 'sq', 'circOn', 'looks', 'tBloom', 'film', 'seed'].map(k => [k, { value: ['renTan', 'area', 'size', 'res', 'grid'].includes(k) ? new THREE.Vector2() : k[0] === 't' && k !== 'tD' ? null : 0 }])) });
+      uniforms: Object.fromEntries(['tCol', 'tDep', 'tTile', 'tSoft', 'tOwn', 'tFore', 'renTan', 'area', 'size', 'res', 'grid', 'v', 'tD', 'k', 'rc', 'distort', 'expo', 'fc', 'nearZ', 'farZ', 'blur', 'fmm', 'Nst', 'smm', 'pxmm', 'maxR', 'vig', 'circR', 'sq', 'circOn', 'looks', 'tBloom', 'film', 'noise'].map(k => [k, { value: ['renTan', 'area', 'size', 'res', 'grid'].includes(k) ? new THREE.Vector2() : k[0] === 't' && k !== 'tD' ? null : 0 }])) });
     const dof = hdr && R.capabilities.isWebGL2 ? [0, 1, 2, 3, 4, 5].map(PASS => new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: DOF_FS, defines: { PASS }, depthTest: false, depthWrite: false, uniforms: post.uniforms })) : null; // the blur of the lens, step by step (needs pictures brighter than white)
     const film = dof && Object.fromEntries([['live', 12, 2], ['still', 40, 3]].map(([k, TAPS, WIDE]) => [k, [0, 1, 2].map(STEP => new THREE.ShaderMaterial({ vertexShader: POST_VS, fragmentShader: FILM_FS, defines: { STEP, TAPS, WIDE }, depthTest: false, depthWrite: false, uniforms: { ...post.uniforms, tNook: { value: null }, nook: { value: new THREE.Vector2(1, 1) } } }))]));
     const postScene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post); quad.frustumCulled = false; postScene.add(quad); postScene.userData.quad = quad;
@@ -2864,6 +2861,9 @@ ${lamps('NUM_SPOT_LIGHT', 'SpotLight', 'spotLight', `
 		#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
 		vec3 sunFine = abs( vDirectionalShadowCoord[ 1 ].xyz - 0.5 ); if ( receiveShadow ) directLight.color *= max( sunFine.x, max( sunFine.y, sunFine.z ) ) < 0.485 ? ${sun(1)} : ${sun(0)};
 		#endif
+		#ifdef SUN_PANE
+		directLight.color *= sunThru( geometryPosition, geometryNormal );
+		#endif
 		${shine} }
 #endif
 #endif
@@ -2920,8 +2920,8 @@ function glSync(s, world) {
   // white balance of this shot on every source
   for (const r of gl.set.pcs.values()) if (r.lit || r.flames) { const o = findPiece(r.id); if (o) lampTint(o, r, s.wb || 5600); }
   L.lights.forEach((li, i) => { if (gl.lights[i]) { gl.lights[i].color.setRGB(...li.col); if (li.prop) gl.lights[i].intensity = li.I0; } if (gl.glows[i]) gl.glows[i].material.color.setRGB(...li.col.map(c => c * gl.glows[i].userData.k)); });
-  cabSet(); const ev = L.env, map = skyGL(L, 0), inn = !!L.rm || (!map && !!L.ins && !!L.ins.R), sk = inn ? 0 : ev.sky; gl.hemi.color.setRGB(...L.envCol.map(c => c * sk)); gl.hemi.groundColor.setRGB(...L.envCol.map(c => c * sk * 0.2));
-  OUT_U.outOn.value = inn ? 1 : 0; for (const [k, v] of [['outHi', 1], ['outLo', 0.2]]) (OUT_U[k].value = OUT_U[k].value || new THREE.Color()).setRGB(...L.envCol.map(c => c * ev.sky * v));
+  cabSet(); const ev = L.env, map = skyGL(L, 0), inn = !map && (!!L.rm || (!!L.ins && !!L.ins.R)), sk = inn ? 0 : ev.sky; gl.hemi.color.setRGB(...L.envCol.map(c => c * sk)); const back = L.sunDir ? ev.sun * SKY.ground * L.sunDir.y : 0; gl.hemi.groundColor.setRGB(...L.envCol.map((c, i) => c * sk * 0.2 + (inn ? 0 : L.sunCol[i] * back)));
+  OUT_U.outOn.value = inn ? 1 : 0; for (const [k, v] of [['outHi', 1], ['outLo', 0.2]]) (OUT_U[k].value = OUT_U[k].value || new THREE.Color()).setRGB(...L.envCol.map((c, i) => c * ev.sky * v + (k === 'outLo' ? L.sunCol[i] * back : 0)));
   gl.amb.color.setRGB(...L.indCol.map(c => inn ? c * L.Eind : 0));
   gl.mats.paper.color.setRGB(...L.envCol.map((c, i) => (c * ev.sky * 0.5 * 0.4 + (L.refl ? L.refl[i] : 0) * 0.7) / Math.PI)); // paper in a window: the sky through it, and the room's own light on it
   if (gl.litWin) { gl.litWin.visible = !L.sunDir && ev.sky > 0 && ev.sky < 60; const c = wbf(3200, s.wb || 5600).map(v => v * 14); gl.litWin.children.forEach(m => m.material.color.setRGB(...c)); } // rooms at about 14 cd/m² through the glass
@@ -3022,7 +3022,7 @@ function glShot(ctx, W, H, s, opt) {
   glCamera(V, tx, ty, near, far);
   const kt = KIT(), sq = state.squeeze || 1, rc = o.k < 0 ? Math.min(3, Math.sqrt(-1 / (3 * o.k)) * 0.97) : 3;
   glDraw('shot' + (opt.slot || '') + (live && PACE.rough ? '~' : ''), Math.round(ow * sc * tx / o.tanH), Math.round(oh * sc * ty / o.tanV), ow, oh, {
-    renTan: [tx, ty], area: [o.iw, o.ih], v: o.v, tD: Math.hypot(o.iw, o.ih) / 2 / o.v, k: o.k, rc, distort: Math.abs(o.k) > 1e-4 ? 1 : 0, expo: ex, fc: opt.fc ? 1 : 0,
+    renTan: [tx, ty], area: [o.iw, o.ih], v: o.v, tD: Math.hypot(o.iw, o.ih) / 2 / o.v, k: o.k, rc, distort: Math.abs(o.k) > 1e-4 ? 1 : 0, expo: ex, fc: opt.fc ? 1 : 0, noise: 0.005 * Math.sqrt(clamp(s.iso || 800, 50, 8000) / 800),
     nearZ: near, farZ: far, blur: opt.blur ? 1 : 0, fmm: o.f, Nst: o.N, smm: o.smm, pxmm: oh / o.ih, maxR: oh / 5, vig: 0, circR: (kt.circle || 1e4) / 2, sq,
     circOn: kt.circle && Math.hypot(o.iw / sq, o.ih) > kt.circle ? 1 : 0 });
   ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H); if (live) paceEnd();
@@ -3048,7 +3048,7 @@ function glWorld(ctx, W, H, s, V) {
   const L = glSync(s, true), X = L.X, ex = 0.18 * X.nd / X.Lmg, dpr = ctx.getTransform().a || 1, ow = Math.round(W * dpr), oh = Math.round(H * dpr), rm = roomInfo();
   cutView(V); gl.mats.cut.color.setScalar(0.09 / ex); ceilingShown(false);
   gl.work.intensity = 0.05 * Math.PI / (0.4 * ex); emitScale(8, ex);
-  skySet(L, V.P, L.env.sky ? L.envCol : [0.5, 0.6, 0.8], Math.max(domeL(L.env), 0.03 / ex)); stageOut(rm, L, ex); if (L.ins && L.ins.shut) skyGL(L, 0.01 * Math.PI / (0.4 * ex));
+  skySet(L, V.P, L.env.sky ? L.envCol : [0.5, 0.6, 0.8], Math.max(domeL(L.env), 0.03 / ex)); stageOut(rm, L, ex); if (rm || (L.ins && L.ins.shut)) skyGL(L, 0.01 * Math.PI / (0.4 * ex));
   // floor illuminance heat map
   if (showHeat) { const cells = floorCells(L, s), key = cellCache.key;
     if (gl.keys.heat !== key) { gl.keys.heat = key; clearGroup(gl.parts.heat); const p = [], c = [], col = new THREE.Color();
@@ -3062,7 +3062,7 @@ function glWorld(ctx, W, H, s, V) {
   ghostGL(); gl.mats.ghostBad.color.setRGB(0.9 / ex, 0.2 / ex, 0.15 / ex);
   const near = 0.05, far = 400, tx = W / 2 / V.fp, ty = H / 2 / V.fp, sc = paceK(Math.min(1.5, Math.max(1, 1.5 / dpr)), dpr);
   glCamera(V, tx, ty, near, far, (H / 2 - V.cy) / V.fp);
-  glDraw(PACE.rough ? 'world~' : 'world', Math.round(ow * sc), Math.round(oh * sc), ow, oh, { renTan: [tx, ty], area: [2 * tx, 2 * ty], v: 1, tD: 1, k: 0, rc: 3, distort: 0, expo: ex, fc: 0, nearZ: near, farZ: far, blur: 0, fmm: 50, Nst: 2, smm: 1000, pxmm: 1, maxR: 0, vig: 0.28, circR: 1e4, sq: 1, circOn: 0 });
+  glDraw(PACE.rough ? 'world~' : 'world', Math.round(ow * sc), Math.round(oh * sc), ow, oh, { renTan: [tx, ty], area: [2 * tx, 2 * ty], v: 1, tD: 1, k: 0, rc: 3, distort: 0, expo: ex, fc: 0, noise: 0, nearZ: near, farZ: far, blur: 0, fmm: 50, Nst: 2, smm: 1000, pxmm: 1, maxR: 0, vig: 0.28, circR: 1e4, sq: 1, circOn: 0 });
   ctx.drawImage(gl.canvas, 0, gl.ch - oh, ow, oh, 0, 0, W, H); paceEnd();
 }
 // guides drawn over a GL shot: subject tags, lens chart, thirds, camera move
