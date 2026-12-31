@@ -3125,9 +3125,9 @@ function envLoad() {
     const glb = await new L.GLTFLoader().loadAsync('env/scenery.glb' + ENV_V), scen = {};
     glb.scene.traverse(o => { if (!o.isMesh) return; let top = o; while (top.parent && top.parent !== glb.scene) top = top.parent;
       const key = (top.name.match(/^(tree|pine|peak|hill)_\d/) || [])[0]; if (!key) return; o.updateWorldMatrix(true, false);
-      const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g.userData.shared = true; const m = o.material, leaf = !!m.map; m.userData.shared = true;
+      const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); g.userData.shared = true; const m = o.material, leaf = m.name === 'leaf_cards'; m.userData.shared = true;
       if (leaf) { m.alphaTest = 0.28; m.transparent = false; m.depthWrite = true; /* the file calls the leaves see-through, and a house behind them was painted over the crown */ m.side = THREE.DoubleSide; m.map._keep = true; m.map.wrapS = m.map.wrapT = THREE.ClampToEdgeWrapping; /* else the stems at the foot of the picture show as crumbs along the top of every card */ }
-      else if (m.side === THREE.DoubleSide) { m.map = plainPic(); m.alphaTest = 0.28; } // trunks, like their leaves // low cut-off: far trees keep their leaves as the mipmaps thin the alpha
+      else if (m.side === THREE.DoubleSide) { if (m.map) m.map._keep = true; else m.map = plainPic(); m.alphaTest = 0.28; } // trunks, like their leaves // low cut-off: far trees keep their leaves as the mipmaps thin the alpha
       // scenery right in front of a viewpoint (the 3-D view orbiting through a tree line) is skipped instead of filling the screen
       m.onBeforeCompile = sh => { skyShade(sh, m); sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'void main() {\n  if (length(vViewPosition) < 2.5) discard;'); };
       if (g.attributes.color) m.vertexColors = true; m.roughness = 0.9; m.metalness = 0;
