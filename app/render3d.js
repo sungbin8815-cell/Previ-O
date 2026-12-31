@@ -1631,11 +1631,17 @@ function glDraw(kind, rw, rh, ow, oh, u) {
   R.setRenderTarget(rt);
   askPrograms();
   R.render(gl.scene, gl.cam);
-  if (gl.cw < ow || gl.ch < oh) {
-    gl.cw = Math.max(gl.cw, ow);
-    gl.ch = Math.max(gl.ch, oh);
+  // the canvas is copied whole each time, so it is kept as large as the pictures of late need, not as the largest ever drawn
+  const N = gl.need || (gl.need = { w: 0, h: 0, n: 0 });
+  N.w = Math.max(N.w, ow);
+  N.h = Math.max(N.h, oh);
+  const less = ++N.n > 30 && N.w * N.h < gl.cw * gl.ch * 0.7;
+  if (gl.cw < ow || gl.ch < oh || less) {
+    gl.cw = less ? N.w : Math.max(gl.cw, ow);
+    gl.ch = less ? N.h : Math.max(gl.ch, oh);
     R.setSize(gl.cw, gl.ch, false);
   }
+  if (N.n > 30) gl.need = null;
   R.setRenderTarget(null);
   R.setViewport(0, 0, ow, oh);
   const U = gl.post.uniforms;
@@ -1700,9 +1706,7 @@ function glShot(ctx, W, H, s, opt) {
     X = L.X,
     ex = (0.18 * X.nd) / X.Lmg,
     dpr = ctx.getTransform().a || 1;
-  const ow = Math.round(W * dpr),
-    oh = Math.round(H * dpr),
-    hw = o.iw / 2,
+  const hw = o.iw / 2,
     hh = o.ih / 2;
   let tx = o.tanH,
     ty = o.tanV;
@@ -1730,7 +1734,7 @@ function glShot(ctx, W, H, s, opt) {
   emitScale(8, ex);
   skySet(L, s.cam, L.envCol, domeL(L.env));
   const live = opt.slot === 'mon' || opt.slot === 'pip' || opt.slot === 'sur',
-    sc =
+    full =
       opt.slot === 'sur'
         ? PACE.rough
           ? 0.35
@@ -1740,6 +1744,10 @@ function glShot(ctx, W, H, s, opt) {
         : live
           ? paceK(QUAL.hi ? Math.min(1.6, Math.max(1, 1.5 / dpr)) : Math.min(1, 2 / dpr), dpr)
           : Math.min(1.6, Math.max(1, 1.5 / dpr)),
+    q = live ? outK(full) : 1,
+    sc = full / q,
+    ow = Math.round(W * dpr * q),
+    oh = Math.round(H * dpr * q),
     near = 0.05,
     far = 300;
   glCamera(V, tx, ty, near, far);
@@ -1877,8 +1885,6 @@ function glWorld(ctx, W, H, s, V) {
     X = L.X,
     ex = (0.18 * X.nd) / X.Lmg,
     dpr = ctx.getTransform().a || 1,
-    ow = Math.round(W * dpr),
-    oh = Math.round(H * dpr),
     rm = roomInfo();
   if ($('#startScreen').hidden) footSet(L, { x: viewer.tx, z: viewer.tz });
   probeSet(L, s);
@@ -1933,7 +1939,11 @@ function glWorld(ctx, W, H, s, V) {
     far = 400,
     tx = W / 2 / V.fp,
     ty = H / 2 / V.fp,
-    sc = paceK(QUAL.hi ? Math.min(1.5, Math.max(1, 1.5 / dpr)) : Math.min(1, 2 / dpr), dpr);
+    full = paceK(QUAL.hi ? Math.min(1.5, Math.max(1, 1.5 / dpr)) : Math.min(1, 2 / dpr), dpr),
+    q = outK(full),
+    sc = full / q,
+    ow = Math.round(W * dpr * q),
+    oh = Math.round(H * dpr * q);
   glCamera(V, tx, ty, near, far, (H / 2 - V.cy) / V.fp);
   glDraw(PACE.rough ? 'world~' : 'world', Math.round(ow * sc), Math.round(oh * sc), ow, oh, {
     renTan: [tx, ty],

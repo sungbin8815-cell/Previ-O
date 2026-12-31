@@ -453,9 +453,10 @@ function sizeWorld() {
 let worldRaf = 0;
 // On a device that cannot keep up, the picture is drawn a little coarser (and the camera's gear without a shadow) while it moves, and whole again the moment it rests.
 // What counts is the time from one redraw to the next, the middle one of the last five, so a finger that stops for a moment does not count; under 42 ms nothing changes at all.
+// A phone draws coarser from the second picture of every movement on (its dots are too small to miss them), and coarser still over 24 ms.
 const PACE = {
   k: 1,
-  steps: [1, 0.7, 0.5],
+  steps: [1, 0.65, 0.5],
   gaps: [],
   last: -1e9,
   end: -1e9,
@@ -466,6 +467,8 @@ const PACE = {
   coarse: {},
 }; // coarse: which pictures were last drawn coarse
 function paceTick(who, t = performance.now()) {
+  const ph = small() ? 1 : 0;
+  if (PACE.steps.indexOf(PACE.k) < ph) PACE.k = PACE.steps[ph];
   const d = t - PACE.last,
     on = d < 400 || t - PACE.end < 250,
     g = PACE.gaps,
@@ -476,7 +479,7 @@ function paceTick(who, t = performance.now()) {
   clearTimeout(PACE.rest);
   if (!on) {
     g.length = 0;
-    if (i > 0 && t > PACE.up) {
+    if (i > ph && t > PACE.up) {
       PACE.k = PACE.steps[i - 1];
       PACE.up = t + 15000;
     }
@@ -484,7 +487,7 @@ function paceTick(who, t = performance.now()) {
   else {
     g.push(d);
     if (g.length > 5) g.shift();
-    if (g.length > 2 && i < 2 && [...g].sort((a, b) => a - b)[g.length >> 1] > 42) {
+    if (g.length > 2 && i < 2 && [...g].sort((a, b) => a - b)[g.length >> 1] > (ph ? 24 : 42)) {
       PACE.k = PACE.steps[i + 1];
       PACE.up = t + 15000;
       g.length = 0;
@@ -546,6 +549,7 @@ function qualRest() {
     }
   }, 450);
 }
+const outK = sc => (QUAL.hi && !PACE.rough ? 1 : Math.min(1, sc)); // the lens's steps draw no more dots than the scene had: the page enlarges the picture
 const paceK = (sc, dpr) => (PACE.rough ? Math.max(sc * PACE.k, Math.min(sc, 1 / dpr)) : sc); // never under one point of the screen's own measure
 function renderWorld() {
   if (!worldV) return drawWorld();
