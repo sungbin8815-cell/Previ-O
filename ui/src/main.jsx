@@ -21,14 +21,14 @@ import { lensTheme } from './themes/lens/lens.js';
 // ---- which controls are upgraded -------------------------------------------------------------------------------------
 // Left alone on purpose: things the app drives with pointer down / up or drag (move pad, crane keys, joystick, dials,
 // rulers, shot cards), the start screen and full-screen tools, and anything inside a dialog the app builds on the fly.
-const SKIP = '.movepad, #craneBar, #joy, .ax-c1-x, .ruler, .ticks, .card, .shots .cards, #home, .hm-top, .fp-top, .modal, .mc-panel, #lookModal, .ax-host, [data-ax-skip]';
+const SKIP = '.movepad, #craneBar, #joy, .ax-c1-x, .ruler, .ticks, .card, .shots .cards, #home, .hm-top, .fp-top, .modal:not(#gearModal), .mc-panel, #lookModal, .ax-host, [data-ax-skip]';
 const SPECS = [
   { kind: 'seg', sel: '.bar .vtoggle, .shots .vtoggle, #modeSeg, .drawer .seg, .dock .seg' },
   { kind: 'tabs', sel: '.drawer .ptabs, .drawer .dtabs' },
   { kind: 'rail', sel: '#rail > button' },
   { kind: 'button', sel: '.bar .btn, .drawer .btn, .dock .btn, .shots .btn, #camBar .fab, #kfBar .fab, #placeBar .btn, #placeBar .fab, #objBar .fab, #buildBar .btn, #buildBar .fab' },
   { kind: 'select', sel: '.drawer select, .dock select' },
-  { kind: 'slider', sel: '.drawer input[type=range], .dock input[type=range], .sc-mix input[type=range]' },
+  { kind: 'slider', sel: '.drawer input[type=range], .dock input[type=range]' },
 ];
 
 const reg = new Map();   // legacy element -> { host, kind }
@@ -54,7 +54,7 @@ function scan() {
   let changed = false;
   for (const [el, r] of reg) if (!el.isConnected) { r.host.remove(); reg.delete(el); if (el.isConnected) { el.classList.remove('ax-legacy'); el.removeAttribute('aria-hidden'); el.removeAttribute('tabindex'); el.inert = false; } changed = true; }
   for (const { kind, sel } of SPECS) for (const el of document.querySelectorAll(sel)) {
-    if (reg.has(el) || (el.closest(SKIP) && !el.closest('.sc-mix'))) continue; // the scout is left alone but for its two sliders
+    if (reg.has(el) || el.closest(SKIP)) continue;
     if (kind === 'button' && el.closest('.seg, .vtoggle, .modeseg, .dtabs, .ptabs')) continue;
     adopt(el, kind); changed = true;
   }

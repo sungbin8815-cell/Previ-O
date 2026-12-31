@@ -172,14 +172,12 @@ test('layout change clears maximize', { timeout: 180_000 }, async () => {
   assert.ok(await rect(p, '.vpframe[data-vpi="0"]') && await rect(p, '.vpframe[data-vpi="2"]'));
 });
 
-test('grid option is per pane', { timeout: 180_000 }, async () => {
-  const { p } = await three();
-  const b = '.vpframe[data-vpi="1"] .vpopt button[data-vgrid]';
-  assert.equal(await p.getAttribute(b, 'aria-pressed'), 'true');
-  await p.click(b); await p.waitForTimeout(300);
-  assert.equal(await p.getAttribute(b, 'aria-pressed'), 'false');
-  assert.deepEqual(await p.evaluate(() => VP.panes.map(q => q.grid)), [true, false, true]);
-  assert.equal(await p.evaluate(() => document.querySelector('.vpframe[data-vpi="2"] .vpopt button[data-vgrid]')), null, 'the camera pane has no grid button');
+test('one grid switch, on the left, for every view; it is remembered', { timeout: 180_000 }, async () => {
+  const { p } = await three(); const b = '#palette [data-tool="grid"]', grid = () => p.evaluate(() => VP.panes.map(q => q.grid));
+  assert.equal(await p.getAttribute(b, 'aria-pressed'), 'true'); await p.click(b); await p.waitForTimeout(300);
+  assert.equal(await p.getAttribute(b, 'aria-pressed'), 'false'); assert.deepEqual(await grid(), [false, false, false]);
+  await p.evaluate(() => setVp('1')); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => showGrid), false, 'one view keeps it');
+  await p.reload(); await p.waitForTimeout(1500); assert.deepEqual(await grid(), [false, false, false]);
 });
 
 // ---- review fixes ----

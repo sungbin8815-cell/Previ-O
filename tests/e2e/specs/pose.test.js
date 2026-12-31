@@ -15,6 +15,7 @@ test('인물 → 동작: the tool picks a person, a part and turns its joints on
   assert.ok(await p.evaluate(() => $('#poseBody').getBoundingClientRect().height > 100), '동작 opens');
   await p.evaluate(() => document.querySelector('#poseBody [data-pk="B"]').click()); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => pane), 'person', 'picking a person keeps the panel');
+  assert.equal(await p.evaluate(() => document.querySelectorAll('#poseBody .jdot').length), 0, 'the joints are off until asked for'); await p.evaluate(() => $('[data-jsw]').click()); await p.waitForTimeout(200);
   // every part on the body map, then the left leg on its rings
   assert.equal(await p.evaluate(() => document.querySelectorAll('#poseBody .jdot').length), 6);
   await p.evaluate(() => document.querySelector('#poseBody .jdot[data-part="lR"]').click()); await p.waitForTimeout(200);
@@ -41,7 +42,7 @@ test('인물 → 동작: the tool picks a person, a part and turns its joints on
 
 test('인물 동작: dragging a hand dot in 3D pulls the hand to the pointer', { timeout: 180_000 }, async () => {
   const { p, errs } = await start({ viewport: { width: 1280, height: 860 } });
-  await setup(p); await p.evaluate(() => { selObj = { id: 'SUBJ_B', kind: 'subj', k: 'B' }; openPane('person'); paneTab('person', 'pose'); renderAll(); }); await p.waitForTimeout(500);
+  await setup(p); await p.evaluate(() => { selObj = { id: 'SUBJ_B', kind: 'subj', k: 'B' }; openPane('person'); paneTab('person', 'pose'); $('[data-jsw]').click(); renderAll(); }); await p.waitForTimeout(500);
   const h = await p.evaluate(() => { const x = worldHandles.find(q => q.t === 'joint' && q.k === 'B' && q.part === 'aR'); const r = $('#world').getBoundingClientRect(); return x && { x: x.p.x + r.left, y: x.p.y + r.top }; });
   assert.ok(h, 'the hand has a dot');
   await p.mouse.move(h.x, h.y); await p.mouse.down(); for (let i = 1; i <= 10; i++) await p.mouse.move(h.x + i * 3, h.y - i * 12); await p.mouse.up(); await p.waitForTimeout(400);

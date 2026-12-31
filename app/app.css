@@ -1,5 +1,5 @@
 /* PREVIO app styles, in the app cascade layer (order declared in index.html) */
-@layer app {
+@layer app{
 /* PREVIO design system. One full-height workspace: header, tool rail, stage (3D / monitor / top), a drawer that opens beside the stage
    (a bottom sheet on phones) and the shot strip. Surfaces: paper (app) < sheet (chrome) < raise (cards inside panels). */
 :root{--plate:rgba(16,17,19,.82);--paper:#0D0E0F;--sheet:#151618;--raise:#1C1D20;--soft:#18191B;--line:#2A2C30;--line2:#212225;--line-strong:#686B70;--ink:#ECEDEE;--ink2:#B6B8BC;--muted:#A3A6AB;--dim:#8B8E94;--silver:#AEB3BA;--accent:#C9DD4F;--accent-ink:#121309;--accent-soft:rgba(255,255,255,.09);--accent2:#7FB2C9;--on:#FFFFFF;--pencil:#CFD1D4;--tally:#FFFFFF;--ok:#9CCB5A;--caution:#E3B341;--rec:#E5483A;--warn:#E0745E;--danger-ink:#E5675C;--figA:#2F3A40;--figB:#40382E;--col:#2A2D30;--cam:#A9ACB1;--wall:#2B2C2E;--prop:#555046;--sky:#101113;--ground:#0B0C0D;--grid:rgba(201,221,79,.09);--shadow:rgba(0,0,0,.55);--vf:#050505;--vf-ink:#ECEDEE;--vf-dim:#8A8D92;--sh-1:none;--sh-2:0 0 0 1px var(--line);color-scheme:dark;--fs-1:12px;--fs-2:13px;--fs-3:15px;--fs-4:20px;--fs-field:16px;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;--hit:44px;--f-num:"Archivo Narrow","Pretendard Variable",ui-monospace,monospace;--f-display:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-logo:"Archivo","Pretendard Variable",sans-serif;--f-body:"Pretendard Variable","Pretendard",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;--f-mono:"Archivo Narrow","Pretendard Variable",ui-monospace,monospace;}
@@ -53,12 +53,10 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-linecap:round;
 .vfbox canvas#view{box-shadow:0 0 0 1px rgba(255,255,255,.3)}
 .vfbox canvas{touch-action:none;cursor:crosshair;border-radius:var(--r-1);box-shadow:0 0 0 1px rgba(255,255,255,.06)}
 .hud{font:500 12px/16px var(--f-num);font-variant-numeric:tabular-nums;color:var(--vf-ink);display:flex;justify-content:space-between;gap:8px;letter-spacing:.02em;white-space:nowrap;overflow:hidden;pointer-events:none}
-.hud.b{color:var(--vf-dim)}
 /* readouts outside the picture, the way a camera monitor shows them: the exposure status line above (FPS, shutter, iris, EI, ND, WB and the
-   shot), framing and focus below. sizeView keeps the room; placeHud steps them clear of the view switch and the keys. */
+   shot). Nothing stands below the picture. sizeView keeps the room; placeHud steps them clear of the view switch and the keys. */
 .vfbox .hud{position:absolute;left:2px;right:2px;z-index:1}
 .vfbox .hud.t{bottom:100%;margin-bottom:4px;height:22px;align-items:center;gap:16px}
-.vfbox .hud.b{top:100%;margin-top:4px;color:var(--vf-dim)}
 .vfbox .hud span{overflow:hidden;text-overflow:ellipsis}
 .hud .mf{display:inline-flex;align-items:baseline;gap:4px;flex:none}
 .hud .mf i{font:500 12px/16px var(--f-num);color:var(--vf-dim)} .hud .mf b i,.hud .mf b em{font:500 13px/20px var(--f-body);color:var(--vf-dim)} .hud .mf b i{margin-right:4px}
@@ -68,10 +66,6 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-linecap:round;
 /* not enough width: each name over its value; the plain values of 간편 only drop the lens's name */
 .vfbox .hud.t.tight{height:34px;gap:8px;align-items:flex-end} .hud.t.tight .mf{flex-direction:column;align-items:flex-start;gap:0} .hud.t.tight .mf i{line-height:14px}
 html.simple .vfbox .hud.t.tight{height:22px;align-items:center;gap:6px} html.simple .hud.t.tight .mf{flex-direction:row;align-items:baseline;gap:4px} html.simple .hud.t.tight .mf em{display:none}
-html.simple .vfbox .hud.b{display:none}
-.hud.b #hudB{flex:none}
-.hud .rec{display:inline-flex;align-items:center;gap:8px;overflow:hidden;text-overflow:ellipsis}
-.hud .warn{color:#F07A66}
 .vf-tools{position:absolute;right:8px;top:28px;display:flex;flex-direction:column;gap:8px;z-index:2}
 .vf-tools button{position:relative;width:46px;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(17,17,18,.66);color:var(--vf-dim);font-family:var(--f-body);font-size:var(--fs-1);font-weight:600;padding:4px 4px;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
 .vf-tools button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
@@ -104,18 +98,41 @@ html.simple .vfbox .hud.b{display:none}
 .plansum{display:grid;grid-template-columns:1fr auto;margin:0;font:500 var(--fs-2)/40px var(--f-body);font-variant-numeric:tabular-nums} .plansum :is(dt,dd){margin:0;border-bottom:1px solid var(--line)} .plansum dt{color:var(--ink2)} .plansum dd{color:var(--ink);text-align:right} .planacts{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .planline{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:flex-end;gap:4px;z-index:3;pointer-events:none} .planline span{flex:0 1 auto;margin-right:auto;min-width:0;padding:0 12px;border-radius:var(--r-1);background:var(--sheet);color:var(--ink);font:500 var(--fs-2)/44px var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .planline button{pointer-events:auto;flex:none;min-width:44px;min-height:44px;padding:0 14px;border:0;border-radius:var(--r-1);background:var(--sheet);color:var(--ink);font:600 var(--fs-2)/18px var(--f-body)} #planDone{background:var(--accent);color:var(--accent-ink);font-weight:600}
-/* 일마다 한 화면 (desk.js): the switch on top, and only what the work in hand needs */
-.deskbar{display:none;gap:2px} .deskbar button{min-height:36px;padding:0 14px;border:0;border-radius:var(--r-1);background:none;color:var(--ink2);font:500 var(--fs-2)/18px var(--f-body);white-space:nowrap} .deskbar button:hover{color:var(--on)} .deskbar button[aria-pressed="true"]{background:var(--on);color:var(--paper);font-weight:600} .deskbar button:last-child{margin-left:8px}
-@media (min-width:1000px) and (min-height:560px){ .deskbar{display:flex} .app:not([data-desk="all"]) .vplay,.app.boarding .deskbar{display:none} .app.deskon.deskon.deskon{--palw:0px;grid-template-columns:0 minmax(0,1fr) auto 0} }
-@media (min-width:1000px) and (max-width:1200px){ .deskbar button{padding:0 9px} .deskbar button:last-child{margin-left:0} .brand,.bar>.vsep{display:none} } /* the name of the project keeps its room */
-.app.deskon :is(.rail,.palette,#stripToggle,#snav,#tlResize,#tlHead,.sl,#drawerClose,.ax-host[data-for="scriptBtn"],.ax-host[data-for="drawerClose"]){display:none!important} .app.deskon:not([data-desk="move"]) :is(.tl,.ax-host[data-for="seqBtn"]),.app.deskon[data-desk="move"] :is(.strip,.ax-host[data-for="shotMore"]){display:none!important}
-.app.deskon .stools{margin-left:auto} 
-.app.desktab #objBar{display:none!important} .app.lamphand #world{cursor:grabbing} /* the panel beside it says and does the same */
-.desktabs{display:flex;align-items:stretch;gap:4px;height:100%} .desktabs[hidden]{display:none} .desktabs button{position:relative;padding:0 12px;border:0;background:none;color:var(--ink2);font:600 14px/20px var(--f-body)} .desktabs button[aria-pressed="true"]{color:var(--on)} .desktabs button[aria-pressed="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:2px;background:var(--on)} .app.desktab .dh .tt{visibility:hidden} .app.deskon .desktabs:not([hidden])+.tt h3{font:600 14px/20px var(--f-body);color:var(--on)}
+.app.lamphand #world{cursor:grabbing} .offbar,.pclone{display:none!important} .app.inspx .phlone{display:none!important} .app.inspx .pclone{display:inline-flex!important}
+.surf .shead{display:flex;align-items:center;gap:10px;width:calc(100% + 24px);min-height:44px;margin:0 -12px;padding:0 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left} .surf .shead:hover{background:var(--fill)} .shead .mini{flex:1 1 0;font:500 13px/18px var(--f-body);color:var(--ink2)} .shead .swp{flex:none;width:24px;height:24px;border-radius:var(--r-1)} .shead .swp[hidden]{display:none} .shead .swn{font:600 13px/18px var(--f-body)} .shead[aria-expanded="true"] .lchev{transform:rotate(90deg)}
+.surf.sfold:not(.sopen) > :not(.shead),.surf.sfold:not(.sopen) > .ax-host{display:none!important} :is(.surfbox,#finSeg):has(> .sfold){gap:0} .surf.sopen{padding-bottom:12px}
+.cfree .crow{display:flex;align-items:center;gap:8px;min-height:44px} .crow .mini{flex:1;font:500 13px var(--f-body);color:var(--ink2)} .cchip{flex:none;width:32px;height:28px;padding:0;border:1px solid var(--line-strong);border-radius:var(--r-1);cursor:pointer} .creset{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;background:none;color:var(--ink2);cursor:pointer} .creset[hidden]{display:none} .creset svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.cfree :is(.chex,.crgb input){height:28px;min-width:0;padding:0 8px;border:0;border-radius:var(--r-1);background:var(--sheet);color:var(--ink);font:600 13px var(--f-num);font-variant-numeric:tabular-nums} .cfree .chex{width:84px;text-transform:uppercase}
+.cpan{display:grid;gap:8px;padding-bottom:12px} .cpan[hidden]{display:none} .csv{position:relative;height:112px;border-radius:var(--r-1);touch-action:none;cursor:crosshair;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,transparent),hsl(var(--h) 100% 50%)} .csv i{position:absolute;width:12px;height:12px;margin:-6px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #000;pointer-events:none}
+.drawer .cfree .chue{-webkit-appearance:none;appearance:none;width:100%;height:20px;margin:0;padding:0;background:none;cursor:pointer} .drawer .cfree .chue::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,red,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,red)} .drawer .cfree .chue::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,red,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,red)} .drawer .cfree .chue::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:20px;margin-top:-5px;border:1px solid #000;border-radius:2px;background:#fff;box-shadow:none} .drawer .cfree .chue::-moz-range-thumb{width:6px;height:18px;border:1px solid #000;border-radius:2px;background:#fff}
+.crgb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} .crgb label{display:flex;align-items:center;gap:6px;font:500 12px var(--f-body);color:var(--ink2)} .crgb input{flex:1;width:100%;appearance:textfield;-moz-appearance:textfield} .crgb input::-webkit-inner-spin-button{display:none}
+.app.inspx .bquick{flex-wrap:wrap} .app.inspx .bquick::before{content:"바로 세우기";flex:1 0 100%;padding:8px 8px 0;font:500 13px/18px var(--f-body);color:var(--ink2)}
+.gearbar{display:none} .gearsheet{display:flex;flex-direction:column;gap:12px;width:min(720px,100%);height:min(680px,100%);max-height:100%;padding:16px 20px 20px} .gearhead{display:flex;align-items:center;flex:none} .gearhead h3{flex:1;margin:0;font:600 17px/24px var(--f-body)} .gearhead button{display:grid;place-items:center;width:44px;height:44px;margin:-6px -10px -6px 0;padding:0;border:0;background:none;color:var(--ink2);cursor:pointer} .gearhead svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.gearin{flex:1;min-height:0;display:flex;flex-direction:column} .gearin[hidden]{display:none} .gearin > .pickpanel{flex:1;height:auto;min-height:0} .gearin[data-g="rig"]{gap:12px} .gearin > #rigList{flex:1;min-height:0;overflow-y:auto}
+.app.inspx .gearbar{display:flex;flex:0 1 auto;min-width:0;gap:4px} html.simple .app.inspx .gearbar,.app.inspx.boarding .gearbar{display:none}
+.gearbar button{display:flex;align-items:baseline;gap:8px;min-width:0;height:36px;padding:0 12px;border:0;border-radius:var(--r-2);background:var(--raise);color:var(--ink);line-height:36px;cursor:pointer} .gearbar button:hover,.gearbar button[aria-expanded="true"]{background:var(--fill)} .gearbar small{flex:none;font:500 12px/36px var(--f-body);color:var(--ink2)} .gearbar b{min-width:0;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 13px/36px var(--f-body)} .gearbar .bad b{color:var(--warn)}
+.app.inspx .gearbar button:focus-visible{outline:2px solid var(--ink);outline-offset:2px} @media (max-width:1359px){ .gearbar b{max-width:88px} } @media (max-width:1179px){ .gearbar b{display:none} .gearbar .bad small{color:var(--warn)} }
+/* the fixed panels: section heads are titles, nothing folds; the camera and the lens are chosen in the top bar */
+.app.inspx .psh:disabled{cursor:default;opacity:1;color:var(--ink);background:var(--sheet);box-shadow:none} .app.inspx .psh:disabled::after{display:none}
+.app.inspx .pane:is([data-pane="cam"],[data-pane="light"],[data-pane="person"]) details:not(.lcal) > summary,.app.inspx .csub[data-tab="fmt"] > :is(.pick,#sensorSum),.app.inspx .camsetup{display:none!important}
+.gearset{position:static;display:grid;gap:4px;flex:none;width:auto;max-width:none;margin:0 0 12px;padding:0 0 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none} .gearset > .ax-host{justify-self:start}
+.jsw{margin-top:8px} .app.inspx .cmpfold{margin-top:12px} .app.inspx .cmpfold .mini{white-space:nowrap}
+#gearModal[data-k="rig"] .gearsheet{height:auto} .gearin > #rigList .riglist.thumbs{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+/* layers (main.js): one line for each thing in the set, its settings under the line that is open */
+.app.layers .drawer .ptab.insp-on:is([data-tab="props"],[data-tab="placed"]):not(.pcollapsed){gap:0;padding-top:0;flex:none} .app.layers .ptab:is([data-tab="props"],[data-tab="placed"]) > :is(.psh,#propEdit,#lightEdit),.app.layers .objlist > *{flex:none} .app.layers .drawer .ptab:is([data-tab="props"],[data-tab="placed"]):not(.pcollapsed) > .objlist{display:contents!important}
+.app.layers .ptab > .luxfold{order:9999;margin-top:12px} .app.layers .drawer .ptab .edit > h4{display:none}
+.app.layers .drawer .objlist .lrow{display:flex!important;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;width:calc(100% + 24px);min-height:44px;margin:0 -12px;padding:0 12px!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink);text-align:left}
+.app.layers .drawer .objlist .lrow:hover{background:var(--fill)!important} .app.layers .drawer .objlist .lrow .nm{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 14px/20px var(--f-body);color:var(--ink)}
+.app.layers .drawer .objlist .lrow .pthumb{display:grid!important;place-items:center;flex:none;width:44px!important;height:32px!important;border-radius:var(--r-1)} .app.layers .drawer .objlist .lrow .pthumb svg{width:18px;height:18px;fill:none;stroke:var(--ink2);stroke-width:1.5} .app.layers .drawer .objlist .lrow.lgroup .pthumb{background:none} .lrow small{font:500 12px var(--f-num);color:var(--muted)} .app.layers .drawer .objlist .lrow.sub{padding-left:28px!important}
+.lchev{flex:none;width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round} :is(.lrow[aria-expanded="true"],.lopen) .lchev,.app.layers .mixrow.lopen .mixname svg{transform:rotate(90deg)}
+.app.layers .drawer .objlist .lrow[aria-pressed="true"],.app.layers .mixrow.lopen{background:var(--fill)!important;box-shadow:inset 2px 0 0 var(--on)!important} .app.layers .drawer .objlist .lrow[aria-pressed="true"] .nm{font-weight:600;color:var(--on)}
+.app.layers .mixrow{width:calc(100% + 24px);margin:0 -12px;padding:0 12px;border-bottom:1px solid var(--line)} .app.layers .mixrow.lopen > :is(input,.ax-host:not(:has(.mixname)),output){display:none!important}
+.app.layers :is(#propEdit,#lightEdit):not(:empty){margin:0 -12px;padding:12px 12px 16px;background:var(--fill);border-bottom:1px solid var(--line)}
+@media (min-width:1000px) and (min-height:560px) and (pointer:fine){ .app.layers #objBar[data-side],#objBar :is(#oMove,#oEdit,#oMore,.ax-host:is([data-for="oMove"],[data-for="oEdit"],[data-for="oMore"])){display:none!important} } /* with a mouse the tools on the left and the open line on the right have it all; Shift+click takes more */
 /* building on a computer: everything that is not for building steps aside */
 .app.planfull :is(.rail,.palette,.shots){display:none} @media (min-width:1000px){ .app.planfull.planfull.planfull{--palw:0px;grid-template-columns:0 minmax(0,1fr) auto 0} }
 .planeye{position:absolute;left:12px;top:64px;display:flex;gap:4px;z-index:2} html.startlist .planeye{top:112px} .planfull .planeye{left:auto;right:12px;top:12px} .planeye button{min-height:44px;padding:0 12px;border:0;border-radius:var(--r-1);background:var(--sheet);color:var(--muted);font:500 var(--fs-2)/18px var(--f-body)} .planeye button{display:flex;align-items:center;gap:6px} .planeye svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round} .planeye button[aria-pressed="true"]{color:var(--on)} .planeye button[aria-pressed="true"] svg{color:var(--accent)} .vpopt [data-pshow] svg{display:none}
-.app.vpm .planeye{display:none}
+.app.vpm .planeye{display:none} @media (min-width:1000px) and (min-height:560px){ .app:not(.planfull) .planeye{display:none} } /* the column on the left has the switches */
 /* a phone shows the plan alone, as large as it can be: what is seen and 완료 on top, the tools along the bottom under the thumb. What a tool puts down comes up from them, and what is chosen has its own row over the paper */
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){ .app:has(.stage.planph) :is(.shots,.rail),.stage.planph :is(.ov-tr,.ov-fs){display:none} body:has(.stage.planph) .toast{margin-bottom:64px} .stage.planph #worldwrap{bottom:52px} html .stage.stage[data-mode="top"]::before,html .stage.stage[data-mode="top"] .ov-tl .astryx-segmented-control{background:var(--sheet)!important}
   :is(.planeye,html.startlist .planeye){z-index:6;left:132px;top:0;gap:0;background:var(--sheet)} .stage.planph .planeye{right:0} .planeye button{width:44px;padding:0;justify-content:center;border-radius:0;background:none} .planeye svg{width:22px;height:22px} .planeye span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} .stage[data-mode="top"] .ov-tr{left:220px} .planeye #planDone{width:auto;margin-left:auto;padding:0 20px}
@@ -498,7 +515,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
 
 /* print / PDF: the board only, two frames per row */
 /* while an object is being edited its tab shows only the editor */
-.ptab:has(.edit) .objlist{display:none}
+.app:not(.layers) .ptab:has(.edit) .objlist{display:none}
 .edit h4{display:flex;align-items:center;gap:8px}
 .edit .xrow{min-height:28px}
 #rigList .riglist button b,.ptab .addgrid button b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -554,7 +571,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
   .vfbox .vf-tools button svg{width:20px;height:20px}
   .vfbox .vf-tools button[aria-pressed="true"]{background:transparent;color:var(--on);box-shadow:none}
   .vfbox .hud.t{left:calc(50% - var(--hx,0px));right:auto;width:calc(100vw - 24px);transform:translateX(-50%)} /* the readouts use the whole width, however small the picture gets */
-  .vfbox .hud.b{left:12px;right:12px}
   .surround{filter:brightness(.2) saturate(.5)}
   .stage[data-mode="mon"] .movepad{left:16px;right:16px;bottom:12px;justify-content:space-between} .stage[data-mode="mon"] :is(.mp-pad,.mp-lift){background:rgba(58,60,65,.5)} /* on the dark round the picture */
 }
@@ -579,7 +595,7 @@ input[type=range].hue{background:linear-gradient(90deg,#f00,#ff0 17%,#0f0 33%,#0
   .glass,.bhead{background:var(--sheet)} .modal{background:rgba(5,7,10,.72)}
   .btn.primary,.modeseg button[aria-pressed="true"]{box-shadow:none} .card[aria-current="true"]{box-shadow:0 0 0 2px var(--on)}
 }
-.ptab.editing .objlist{display:none}
+.app:not(.layers) .ptab.editing .objlist{display:none}
 /* upright phones: the prompt sheet stacks — title and close on top, the two switches below, the tip above the buttons */
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .aihead{flex-wrap:wrap;row-gap:4px} .aihead h2{flex:1 1 calc(100% - 64px);order:0} .aihead .xbtn{order:1} .aihead .seg{order:2} .aihead .seg button{white-space:nowrap}
@@ -594,7 +610,6 @@ textarea#aiText{font-size:var(--fs-1)!important}
 .swk{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:38px;height:22px;margin:0;border:0;border-radius:11px;background:var(--fill-press);cursor:pointer;transition:background-color 150ms}
 .swk::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--ink2);transition:transform 150ms cubic-bezier(.23,1,.32,1)} .swk:checked{background:var(--on)} .swk:checked::after{transform:translateX(16px);background:#111}
 .swk:disabled{opacity:.4;cursor:default} .swrow:has(.swk:disabled) > span{color:var(--muted)} .swk:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.hudwarn{color:#fff;background:var(--warn);border-radius:var(--r-2);padding:0 4px;margin-left:8px}
 .ov-tc{top:56px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);justify-content:center}
 /* a moving shot: which end of the move is being edited, and its playback. The same words and white line as every other set of tabs */
 #kfBar .toolbar{align-items:center;flex-wrap:nowrap;gap:0;padding:0;border:0;border-radius:0;background:var(--plate);box-shadow:none}
@@ -1255,7 +1270,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .app.vpm .ov-tl,.app.vpm #stageInfo{display:none}
 .vpsplit{display:none} .app.vpm .vpsplit:not([hidden]){display:block;position:absolute;z-index:4;touch-action:none} .vpsplit[data-axis="x"]{cursor:col-resize} .vpsplit[data-axis="y"]{cursor:row-resize}
 .vpsplit:hover,.vpsplit.on,.vpsplit:focus-visible{background:var(--line-strong);outline:0}
-.vphead [data-vgrid],.vphead [data-vrig]{font-size:12px} .vphead [data-vrig]{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vphead [data-vgrid]{font-size:12px}
 .app.vpm .ov-bl{left:calc(var(--aw-l) + 12px);bottom:auto;top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translateY(-100%)}
 .app.vpm .ov-bc{left:calc(var(--aw-l) + var(--aw-w) / 2);bottom:auto;top:calc(var(--aw-t) + var(--aw-h) - 12px);transform:translate(-50%,-100%);max-width:calc(var(--aw-w) - 24px)}.app.vpm #objBar.ov-bc{left:calc(var(--ob-l) + var(--ob-w) / 2);top:calc(var(--ob-t) + var(--ob-h) - 12px);max-width:calc(var(--ob-w) - 24px)}#objBar .toolbar{max-width:100%;justify-content:center}
 .app.vpm .ov-tc{left:calc(var(--aw-l) + var(--aw-w) / 2);top:calc(var(--aw-t) + 12px);max-width:calc(var(--aw-w) - 24px)}
@@ -1273,11 +1288,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .app,.app.paneon{grid-template-columns:var(--palw,76px) minmax(0,1fr) auto auto;grid-template-areas:"bar bar bar bar" "palette stage drawer rail" "palette shots drawer rail"}
   .palette{grid-area:palette;display:flex;flex-direction:column;gap:0;padding:2px 4px 8px;background:var(--sheet);border-right:1px solid var(--line);overflow-y:auto;overflow-x:hidden;min-height:0}
   .ptool svg {width:18px;height:18px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .ptool:hover:not(:disabled):not([aria-disabled="true"]),.phead:hover {background:var(--raise)}
+  .ptool:hover:not(:disabled):not([aria-disabled="true"]){background:var(--raise)}
   .pgroup{display:flex;flex-direction:column;gap:1px;padding-top:4px}
-  .phead{border:0;background:transparent;text-align:left;font:600 12px/22px var(--f-body);color:var(--ink2);padding:0 4px;border-radius:6px;display:flex;align-items:center;gap:2px;white-space:nowrap}
-  .phead::after{content:"";margin-left:auto;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px)}
-  .phead[aria-expanded="false"]::after{transform:rotate(-45deg)}
+  .pgroup .phead{font:600 12px/22px var(--f-body);color:var(--muted);text-align:center;white-space:nowrap} .pgroup:not([hidden]) ~ .pgroup{margin-top:4px;border-top:1px solid var(--line)}
   .plist{display:flex;flex-direction:column;gap:1px}
   .ptool{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:42px;flex:none;padding:0 2px;border:0;border-radius:6px;background:transparent;color:var(--ink);font:500 12px/14px var(--f-body);text-align:center;white-space:nowrap}
   .ptool .pic{display:grid;place-items:center;flex:none;width:18px;height:18px}
@@ -1405,7 +1418,7 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
 .mixnone{margin:4px 0 0} html:not(.simple) .mixrow{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 40px} html:not(.simple) #lightList .sechd{display:none}
 /* a light's settings sit on the panel itself, not in a box inside it */
 :is(.app.inspx,.app.docked) .drawer .edit{background:transparent;border:0;box-shadow:none;padding:0;gap:6px}
-:is(.app.inspx,.app.docked) .drawer .ptab.editing > :is(.psh,.objlist,.pagehd,#fxSimple,.engopen,.luxfold,.ax-host:not(.edit .ax-host)){display:none!important}
+:is(.app.inspx:not(.layers),.app.docked) .drawer .ptab.editing > :is(.psh,.objlist,.pagehd,#fxSimple,.engopen,.luxfold,.ax-host:not(.edit .ax-host)){display:none!important}
 :is(.app.inspx,.app.docked) .drawer .edit h4{min-height:48px;margin:0;border:0;font:600 15px var(--f-body);color:var(--ink)} .app.inspx .drawer .edit h4 .ax-host button{margin-left:-10px;color:var(--ink2);font-weight:500}
 :is(.app.inspx,.app.docked) .drawer .edit .xrow{grid-template-columns:68px minmax(0,1fr) 52px;min-height:36px}
 :is(.app.inspx,.app.docked) .drawer .edit .xrow label{font-size:12px;color:var(--ink2)} :is(.app.inspx,.app.docked) .drawer .edit .xrow output{font:500 12px var(--f-num)}
@@ -1465,91 +1478,6 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
   .app.docked .drawer,.app.docked[data-sheet] .drawer{background:var(--sheet)}
   .app.docked .drawer .kit .astryx-selector{min-height:34px}
 }
-/* ---------- 현장 카메라 (phones, pro, held sideways): tools at the left, the picture, camera + lens + capture along the bottom ---------- */
-html.scouting .rothint{display:none!important}
-.scout{position:fixed;inset:0;z-index:95;--glass:rgba(14,14,16,.62);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);
-  background:#000;color:var(--ink);font:400 13px var(--f-body);-webkit-user-select:none;user-select:none}
-.scout[hidden]{display:none}
-.scout svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-.sc-side{position:absolute;z-index:3;left:0;top:0;bottom:0;width:calc(60px + var(--sl));padding:4px 0 calc(4px + var(--sb)) var(--sl);background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.sc-side.tool{width:calc(236px + var(--sl));background:rgba(14,14,16,.88)}
-.scout.sideoff .sc-side{display:none}
-.sc-sideopen{display:none;position:absolute;z-index:3;left:var(--sl);top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;border-radius:0 6px 6px 0;background:var(--glass);color:#fff;font:400 22px/1 var(--f-body)}
-.scout.sideoff .sc-sideopen{display:block}
-.sc-menu{display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto}
-.sc-mi{position:relative;flex:1 0 44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:var(--ink2);font:500 12px var(--f-body);letter-spacing:0;padding:0}
-.sc-mi svg{width:20px;height:20px} .sc-mi:hover{color:var(--ink)}
-.sc-mi i{position:absolute;left:0;top:10px;bottom:10px;width:2px;background:var(--on);display:none} .sc-mi.on i{display:block} .sc-mi.on{color:var(--ink)}
-.sc-tool{display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;padding:0 12px 8px;overflow-y:auto}
-.sc-tool[hidden]{display:none}
-.sc-tool header{display:flex;align-items:center;gap:8px;min-height:44px} .sc-tool header b{flex:1;font-size:15px;font-weight:600}
-.sc-back{min-width:44px;min-height:44px;margin-left:-14px;border:0;background:transparent;color:var(--ink);font:400 24px/1 var(--f-body)}
-.sc-tg{width:44px;font-size:0} .sc-tg,.sc-list button[aria-pressed]{position:relative;min-height:44px;border:0;background:none}
-:is(.sc-tg,.sc-list button[aria-pressed])::before{content:"";position:absolute;right:0;top:50%;width:38px;height:22px;margin-top:-11px;border-radius:11px;background:var(--fill-press);transition:background-color 150ms}
-:is(.sc-tg,.sc-list button[aria-pressed])::after{content:"";position:absolute;right:19px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--ink2);transition:transform 150ms cubic-bezier(.23,1,.32,1)}
-:is(.sc-tg,.sc-list button)[aria-pressed="true"]::before{background:var(--on)} :is(.sc-tg,.sc-list button)[aria-pressed="true"]::after{transform:translateX(16px);background:#111}
-.sc-chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.sc-chips input[type=date]{height:44px;max-width:100%;border:0;border-radius:6px;background:var(--fill);color:var(--ink);font:600 12px var(--f-num);padding:0 10px;color-scheme:dark}
-.sc-acc{font:600 12px var(--f-num);color:var(--ink2)}
-.sc-wx{margin:0;font:500 12px/1.4 var(--f-body);color:var(--ink)}
-.sc-track{position:relative;flex:1 0 120px;min-height:120px;touch-action:none;outline:none;border-radius:6px}
-.sc-track:focus-visible{box-shadow:0 0 0 2px var(--ink)}
-.sc-track canvas{position:absolute;inset:0;width:100%;height:100%}
-.sc-chip{position:absolute;left:48px;transform:translateY(-50%);height:26px;padding:0 8px;border-radius:4px;font:600 13px/26px var(--f-num);white-space:nowrap;border:0}
-.sc-tchip{background:var(--on);color:#111;pointer-events:none} .sc-nowchip{background:var(--fill);color:var(--ink);left:auto;right:0;min-width:44px;font-family:var(--f-body)}
-.sc-day{margin:0;font:500 12px/1.45 var(--f-num);color:var(--ink2)}
-.sc-b{min-height:44px;padding:0 14px;border:0;border-radius:6px;background:var(--fill-hover);color:var(--ink);font:600 14px var(--f-body);display:inline-flex;align-items:center;justify-content:center;text-align:center}
-.sc-b:disabled{opacity:.4}
-.sc-list{display:flex;flex-direction:column;gap:2px}
-.sc-list button{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:0 0 0 2px;border:0;border-radius:0;background:transparent;color:var(--ink);font:500 14px var(--f-body);text-align:left} .sc-list button[role=radio]{padding-left:12px}
-.sc-list button[aria-checked="true"]{color:var(--on);font-weight:600;box-shadow:inset 2px 0 0 var(--on)}
-.sc-list .sc-del{min-width:44px;justify-content:center;color:var(--ink2);flex:none}
-.sc-look{display:flex;align-items:center;gap:2px}.sc-look > button:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sc-note{margin:0;color:var(--ink2);font-size:12px;line-height:1.45}
-.sc-legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font:500 12px var(--f-num)}
-.sc-legend li{display:flex;align-items:center;gap:8px} .sc-legend i{width:14px;height:14px;border-radius:3px;flex:none}
-.sc-view{position:absolute;inset:0;overflow:hidden;background:#000;touch-action:none}
-.sc-view video,.sc-view #scGL{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);object-fit:fill}
-.scout:not(.gl) #scGL{display:none}
-.sc-view #scCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.sc-msg{position:absolute;left:16px;right:16px;top:42%;margin:0;text-align:center;color:var(--ink);font-size:13px;line-height:1.5}
-.sc-msg[hidden]{display:none}
-.sc-sun{position:absolute;left:calc(70px + var(--sl));right:calc(86px + var(--sr));top:8px;margin:0;font:500 13px var(--f-num);text-align:center;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none}
-.sc-rec{position:absolute;top:32px;left:50%;transform:translateX(-50%);padding:2px 10px;border-radius:4px;background:#c62828;color:#fff;font:600 13px var(--f-num)}
-.sc-rec[hidden]{display:none}
-.sc-bar{position:absolute;z-index:2;right:0;top:0;bottom:0;width:calc(76px + var(--sr));padding:8px var(--sr) calc(8px + var(--sb)) 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)} .sc-bargrp{display:flex;flex-direction:column;align-items:center}
-.sc-lens{position:absolute;z-index:2;left:50%;bottom:calc(var(--sb) * .4);transform:translateX(calc(-50% + (var(--sl) - var(--sr)) / 2 - 8px));display:flex;align-items:center;gap:4px;height:48px;max-width:calc(100% - 156px - var(--sl) - var(--sr));padding:0 4px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:6px 6px 0 0} .scout.panel .sc-lens{left:calc(50% + 72px)}
-.sc-rig{flex:0 1 auto;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;border:0;background:transparent;color:var(--ink);padding:0 10px}
-.sc-rig b{font:500 13px var(--f-body);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .sc-rig small{font-size:12px;color:var(--ink2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sc-rig[aria-expanded="true"] b{color:var(--on)}
-.sc-zoom{display:flex;align-items:center;gap:4px}
-.sc-nat{cursor:pointer;flex:none}
-.sc-round{width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--ink);display:grid;place-items:center} .sc-round svg{width:20px;height:20px} .sc-round:disabled{opacity:.3}
-.sc-f{display:grid;place-items:center;min-width:72px;min-height:44px;text-align:center;font:500 19px var(--f-num);color:var(--ink);touch-action:none;cursor:ew-resize;outline:none} .sc-f:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:6px}
-.sc-modes{display:flex;flex-direction:column}
-.sc-modes button{width:44px;height:44px;border:0;background:transparent;color:var(--ink2);display:grid;place-items:center} .sc-modes svg{width:22px;height:22px}
-.sc-modes button{position:relative} .sc-modes button[aria-checked="true"]{color:var(--on)} .sc-modes button[aria-checked="true"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;background:var(--on)}
-.sc-shutter{width:60px;height:60px;border-radius:50%;border:3px solid var(--ink);background:transparent;display:grid;place-items:center;padding:0;flex:none}
-.sc-shutter i{width:48px;height:48px;border-radius:50%;background:var(--ink);transition:all .15s}
-.sc-shutter.video i{background:#e53935} .sc-shutter.rec i{width:22px;height:22px;border-radius:5px;background:#e53935}
-.sc-rigpop{position:absolute;z-index:4;left:0;padding-left:var(--sl);bottom:calc(52px + var(--sb) * .4);top:0;width:calc(min(520px,100%) + var(--sl));display:flex;flex-direction:column;gap:0;padding:0;background:var(--sheet);border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none}
-.sc-rigpop[hidden]{display:none}
-.sc-rtabs{display:grid;grid-template-columns:1fr 1.4fr .7fr;gap:0;flex:none;border-bottom:1px solid var(--line)}
-.sc-rtabs button{position:relative;min-width:0;min-height:48px;padding:6px 12px;border:0;border-radius:0;background:transparent;color:var(--ink2);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left}
-.sc-rtabs button + button{border-left:1px solid var(--line)}
-.sc-rtabs small{font:500 12px var(--f-body);color:var(--muted)} .sc-rtabs b{font:500 13px var(--f-body);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sc-rtabs button[aria-selected="true"]{color:var(--ink)} .sc-rtabs button[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--on)}
-.sc-rbody{flex:1;min-height:0;display:flex;flex-direction:column}
-.sc-rasp button{position:relative;min-height:36px;padding:0;border:0;border-radius:0;background:transparent;color:var(--ink2);font:500 12px var(--f-body)}
-.sc-rasp button[aria-pressed="true"]{background:transparent;color:var(--ink)}
-.sc-rasp button[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--on)}
-.sc-rasp{display:flex;flex-wrap:wrap;gap:0 20px;align-content:flex-start;padding:8px 14px}
-.sc-rasp button{min-width:0;min-height:44px;font:500 14px var(--f-num)}
-.sc-rfoot{flex:none;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-top:1px solid var(--line)} .sc-rfoot .sc-note{flex:1;min-width:0;margin:0} .sc-rfoot .sc-b{flex:none;width:auto;padding:0 16px}
-.sc-turn{display:none;position:absolute;inset:0;z-index:5;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:var(--paper)}
-.sc-turn svg{width:88px;height:88px;stroke:var(--on);stroke-width:1.1} .sc-turn .gh{opacity:.4;stroke-dasharray:2 2.2} .sc-turn .sc-b{margin-top:14px} .sc-turn b{font-size:var(--fs-3)} .sc-turn p{margin:0;color:var(--ink2)}
-@media (orientation:portrait){ .sc-turn{display:flex} }
-.sc-nowchip.off{display:none}
 /* panels scroll up and down only: nothing in them may push the sheet sideways */
 .drawer .db{overflow-x:hidden;touch-action:pan-y} .drawer .pane,.drawer .ptab{min-width:0;max-width:100%}
 .app.docked .drawer .rigstat{margin:0 0 16px}
@@ -1583,7 +1511,6 @@ html.scouting .rothint{display:none!important}
 /* the monitor has its own readouts: 간편 does not say the shot size and the angle twice, and the pad that moves the camera stands above the quick row */
 @media (min-width:1000px) and (min-height:560px){
   html.simple .stage[data-mode="mon"] #stageInfo,.stage[data-mode="mon"]:has(.ov-start.beside:not([hidden])) #stageInfo{display:none}
-  .stage[data-mode="mon"] .movepad{margin-bottom:max(0px,var(--qb,0px) - 6px)} .app.vpm .stage[data-mode="mon"] .movepad{margin-top:min(0px,6px - var(--qb,0px))}
 }
 .xmenu,.toast,.guidemenu{background:var(--raise);color:var(--ink);border:0;border-radius:6px;box-shadow:var(--sh-float);backdrop-filter:none;-webkit-backdrop-filter:none}
 .btn{background:var(--fill);border:0;border-radius:6px;color:var(--ink)}
@@ -1628,35 +1555,10 @@ html.scouting .rothint{display:none!important}
 
 
 /* field camera gallery: photos stay in the app; a download adds the info bar under the picture */
-.sc-galbtn{position:relative;overflow:hidden;padding:0;flex:none}
-.sc-galbtn img{position:absolute;inset:4px;width:36px;height:36px;object-fit:cover;border-radius:4px}
-.sc-gal{position:absolute;z-index:5;inset:0;display:flex;flex-direction:column;background:var(--paper);padding:0 var(--sr) var(--sb) var(--sl)}
-.sc-gal[hidden]{display:none}
-.sc-gal > header{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px 0 4px;border-bottom:1px solid var(--line);flex:none}
-.sc-gal > header b{font:500 14px var(--f-body);color:var(--ink)} .sc-gal > header span{margin-left:auto;font:500 12px var(--f-num);color:var(--ink2)}
-.sc-galgrid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:2px;padding:2px;align-content:start}
-.sc-galgrid button{aspect-ratio:1;border:0;padding:0;background:var(--raise);overflow:hidden}
-.sc-galgrid img{width:100%;height:100%;object-fit:cover;display:block}
-.sc-galgrid p{grid-column:1/-1;margin:40px 16px;text-align:center;color:var(--ink2);font-size:13px}
-.sc-galone{flex:1;min-height:0;display:flex;flex-direction:column}
-.sc-galone[hidden]{display:none}
-.sc-galone img{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
-.sc-galone footer{display:flex;justify-content:flex-end;gap:8px;padding:8px 12px;border-top:1px solid var(--line);flex:none}
-.sc-galone .sc-b{min-width:96px} .sc-bp{background:var(--accent)}
 
-/* home: 새 프로젝트 and 불러오기 moved into 새로 시작; the bar keeps 현장 카메라 and 포커스 연습 */
+/* home: 새 프로젝트 and 불러오기 moved into 새로 시작; the bar keeps 포커스 연습 */
 
 }
-/* the shot in one row under the camera picture (who · size · lens · angle) */
-#quickBar{position:absolute;left:5px;right:5px;bottom:6px;z-index:4;display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;container-type:inline-size;pointer-events:none}
-@container (max-width:494px){ #quickBar .qg:nth-child(4){display:none} } /* one row: without room for the angles they are in the camera panel alone */
-@media (any-pointer:coarse){ @container (max-width:580px){ #quickBar .qg:nth-child(n+3){display:none} } } /* under a finger the words stand further apart: who and how close, still in one row */
-#quickBar[hidden]{display:none}
-#quickBar .qg{display:flex;gap:2px}
-#quickBar button{pointer-events:auto;min-width:24px;height:28px;padding:0 5px;border:0;background:transparent;color:var(--ink2);font:500 13px var(--f-num);font-variant-numeric:tabular-nums;cursor:pointer}
-#quickBar button:hover{color:var(--on)}
-#quickBar button[aria-pressed="true"]{color:var(--on);font-weight:600;background:linear-gradient(var(--on),var(--on)) 50% 100%/calc(100% - 10px) 2px no-repeat}
-
 /* call sheet and script-to-shots dialogs */
 .callsheet{overflow:hidden} @media (min-width:720px),(orientation:landscape) and (min-width:520px){ .callsheet{max-width:920px;max-height:760px} .questsheet{max-width:420px} .infosheet{max-width:480px} } /* upright on a phone the window fills the screen, like the others */
 .cform{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;flex:none}
@@ -1722,9 +1624,6 @@ html.scouting .rothint{display:none!important}
 @media (prefers-reduced-motion:reduce){ .pickbtn svg{transition:none} }
 @media (any-pointer:coarse){ .pickpanel button.pki{min-height:44px} .pkfind input{height:44px} .pkclear{height:44px} .pkmorebtn{min-height:44px} }
 /* the C5 list in the low landscape popup: the search box and the brand chips share one line, the models get the rest */
-.sc-rbody .pickpanel{flex:1;height:auto;min-height:0;border:0;border-radius:0} .sc-rbody > [hidden]{display:none}
-.sc-rbody .pkhead{flex-direction:row;align-items:center;gap:12px;padding:6px 12px} .sc-rbody .pkfind{flex:0 0 190px;min-width:0} .sc-rbody .pkrow{flex:1 1 0}
-.sc-rbody .pk-typing .pkfind{flex:1} .sc-rbody .pkcount{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .fp-lenspick .pickpanel{height:min(50vh,420px)}
 /* the chips: brand chips look like every other C4 chip */
 .pkrow{display:flex;align-items:center;gap:var(--sp-2);min-width:0}
@@ -1910,7 +1809,7 @@ html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled){display:none}
 .st-card li small{font:400 13px/18px var(--f-body);color:var(--ink2)}
 
 /* review fixes, phones */
-@layer app {
+@layer app{
   /* 1. what a finger presses is at least 44px: the top bar buttons, ＋ 샷 and the shot menu */
   @media (max-width:999px) and (orientation:portrait),(max-width:519px){
     .bar .ax-host:is([data-for="appMenuBtn"],[data-for="undoBtn"],[data-for="redoBtn"],[data-for="topBoard"],[data-for="exportBtn"]) .astryx-button{min-width:44px;min-height:44px;margin-block:-3px}
@@ -1921,7 +1820,7 @@ html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled){display:none}
   /* 6. one way to learn at a time: the start list first, the tutorial after it */
   /* 8. plain words in 간편 */
 }
-@layer app {
+@layer app{
   /* 프로: tall enough for the board of values and the control under it */
   html:not(.simple) .app.docked:not([data-sheet="half"]):not([data-sheet="full"]):has(.pane[data-pane="cam"]:not([hidden])) .drawer{height:min(var(--sheet-h,292px),52%)}
   html:not(.simple) .app.docked .drawer .ptab[data-tab="shoot"]{padding-top:2px}
@@ -1961,7 +1860,6 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 /* ---------- 접근성 다듬기 (디자인 팀 2026-12-19): 라임 면 위 글자, 포커스 고리 한 벌, 누르는 영역 44px, 12px 하한, 토스트 층, 인쇄 잉크, 움직임 줄이기.
    Astryx 스타일(previo-ui.css) 뒤, 레이어 밖에 있어야 이긴다. ---------- */
 /* 1. [감사-1·디자인-1·오라-1·취향-1·폰-3] 라임 면 위 글자 */
-.sc-bp{color:var(--accent-ink)}
 
 /* 2. [취향-1·오라-1, 취향 r3 값] 계산기 탭을 밑줄로 */
 .looktabs{background:transparent;box-shadow:none;border-radius:0;border-bottom:1px solid var(--line);padding:0;gap:0}
@@ -2022,7 +1920,6 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 
 /* 기존 라임·흰·1px 고리 덮기 */
 .jdot:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-#quickBar button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .cmpfold>summary:focus-visible{outline-color:var(--ink)}
 
 /* outline을 끄던 곳의 짝 */
@@ -2032,7 +1929,7 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 @media (forced-colors:active){#cmdInput:focus-visible{outline:2px solid CanvasText;outline-offset:-2px}}
 
 /* 사진·3D 위: 흰 고리 양쪽을 검은 띠로 받친다 */
-.scout :focus-visible,.vf-tools button:focus-visible,#quickBar button:focus-visible,.sc-track:focus-visible,.sc-f:focus-visible{outline:2px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px rgba(0,0,0,.6)}
+.vf-tools button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px rgba(0,0,0,.6)}
 
 /* 6. [디자인 r3 (다)] 글 입력칸 포커스: 라임 → `--ink` */
 :is(.fld input,.cname,.kit select,select,textarea,.field textarea,.title-in,input[type=text],input[type=number],input[type=search]):focus{border-color:var(--line-strong);box-shadow:none;outline:2px solid var(--ink);outline-offset:-1px}
@@ -2047,19 +1944,13 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
   .shots .ax-host:is([data-for="seqBtn"],[data-for="addBtn"],[data-for="shotMore"]) .astryx-button{min-width:44px;min-height:44px}
 
   /* (b) 붙은 대상: 보이는 36 + 간격 8 + 누름 44 */
-  #quickBar,#quickBar .qg{gap:8px}
-  #quickBar button{min-width:36px;height:36px;position:relative}
-  #quickBar button::after{content:"";position:absolute;inset:-4px}
   /* panel chips and segmented rows are 44 px themselves (bridge.css, 단계 2) */
   .bside{gap:8px}
   .bmv{width:36px;height:36px;position:relative}
   .bmv::after{content:"";position:absolute;inset:-4px}
 
   /* (c) 떨어진 대상: 가운데 맞춘 44 */
-  .scout .sc-b,.scout .sc-back,.scout .sc-galbtn{position:relative}
-  .scout .sc-galbtn{overflow:visible}
-  .scout .sc-galbtn img{border-radius:inherit}
-  .jdot::after,.bxref::after,.scout .sc-b::after,.scout .sc-back::after,.scout .sc-galbtn::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--hit));height:max(100%,var(--hit));transform:translate(-50%,-50%)}
+  .jdot::after,.bxref::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--hit));height:max(100%,var(--hit));transform:translate(-50%,-50%)}
 
   /* (d) 단계 0 (docs/ux-redesign-plan.md): 남은 44 미달. 휴대폰 세로에서 패널을 하나씩 열어 잰 목록 */
   .title-in{min-height:44px;margin-block:-12px} /* taller to touch, same room in the bar */
@@ -2082,7 +1973,7 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 /* a tablet held sideways has the computer's layout under a finger: what is pressed grows to 44 px, everything else keeps the computer's density */
 @media (pointer:coarse) and (min-width:1000px) and (min-height:560px){
   .app.inspx{--psh-h:44px} .app.inspx .psh{height:44px}
-  .ptool{height:46px} .phead{line-height:36px}
+  .ptool{height:46px}
   .app.inspx .spscale button,html.simple .app.inspx .spsize .spscale button{height:44px;padding-top:10px} html.simple .app.inspx .spsize .spends{margin-top:-26px}
   .app.inspx .sws :is(button,.own){width:40px;height:40px}
   .tlhead{gap:8px} .tlf input,.tlb{height:44px;min-height:44px} .tlb{width:44px}
@@ -2139,10 +2030,9 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 
 /* 8. 12px 미만 글자를 var(--fs-1) */
 .fclegend,.fclegend b,.vf > .fclegend,.vf > .fclegend.compact em,.bref figcaption,
-.vphead [data-vgrid],.vphead [data-vrig],.vphead [data-vshow],.cmdbtn kbd,
+.vphead [data-vgrid],.vphead [data-vshow],.cmdbtn kbd,
 :is(.app.inspx,.app.docked) .drawer .lh.stoprow > .mini,:is(.app.inspx,.app.docked) .drawer .bigval .eq,
-.rail button,.rail .navx,#rail .ax-rail button,.ax-rail-b,
-.sc-mi,.sc-day,.sc-list button[aria-pressed]::after,.sc-note,.sc-legend,.sc-sun,.sc-rig small,.sc-rtabs small,.ax-ring-mark{font-size:var(--fs-1)}
+.rail button,.rail .navx,#rail .ax-rail button,.ax-rail-b,.ax-ring-mark{font-size:var(--fs-1)}
 
 /* 검토 수정 (팀장 review/lead.md) */
 .fp-chal small{font-family:var(--f-body);line-height:1.4}

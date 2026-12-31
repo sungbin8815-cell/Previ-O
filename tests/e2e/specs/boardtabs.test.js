@@ -23,10 +23,10 @@ test('간편: 스토리보드에는 콘티만, 보던 탭이 있어도 콘티로
 
 for (const [say, o] of [['컴퓨터', {}], ['휴대폰', { device: 'iPhone 13' }]]) test(`가상선 ${say}: 도면의 단추 한 번으로 켜고 끈다; 되돌리기와 프로젝트에 남고, 짓는 동안에는 단추가 없다`, T, async () => {
   const { p, errs } = await begin(o, true); await p.evaluate(() => { openPane(null); setMode('top'); }); await p.waitForTimeout(700);
-  const b = p.locator('[data-pshow="axis"]:visible').first(), at = () => p.evaluate(() => [axisOf().show, [...document.querySelectorAll('[data-pshow="axis"]')].every(e => e.getAttribute('aria-pressed') === String(axisOf().show))]);
+  const b = p.locator(':is([data-pshow="axis"], [data-tool="axis"]):visible').first(), at = () => p.evaluate(() => [axisOf().show, [...document.querySelectorAll('[data-pshow="axis"], [data-tool="axis"]')].every(e => e.getAttribute('aria-pressed') === String(axisOf().show))]);
   assert.deepEqual(await at(), [true, true]); assert.ok(await p.evaluate(() => [...document.querySelectorAll('[data-pshow]')].filter(e => e.offsetParent).every(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })));
   const drawn = () => p.evaluate(() => { let n = 0; const f = drawAxis; drawAxis = (...a) => { n++; return f(...a); }; renderAll(); if (vp3()) drawPassive(true); drawAxis = f; return n > 0; }); assert.equal(await drawn(), true);
   await b.click(); await p.waitForTimeout(400); assert.deepEqual(await at(), [false, true]); assert.equal(await drawn(), false);
   await p.evaluate(() => undo()); await p.waitForTimeout(400); assert.deepEqual(await at(), [true, true]);
   await p.evaluate(() => { const s = cur(); s.C = JSON.parse(JSON.stringify(s.B)); state.shots.forEach(x => { x.C = { ...s.C, x: 1, on: true }; x.B.on = false; }); state.cast.C = { ...castOf('B') }; changed(true, true); }); assert.deepEqual(await p.evaluate(() => [axisOf().a, axisOf().b]), ['A', 'C'], 'the two who are there');
-  await p.evaluate(() => planStart('wall')); await p.waitForTimeout(500); assert.equal(await p.locator('[data-pshow="axis"]:visible').count(), 0); assert.deepEqual(errs, []); });
+  await p.evaluate(() => planStart('wall')); await p.waitForTimeout(500); assert.equal(await p.locator(':is([data-pshow="axis"], [data-tool="axis"]):visible').count(), 0); assert.deepEqual(errs, []); });

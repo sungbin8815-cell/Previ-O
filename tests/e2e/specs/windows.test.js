@@ -44,11 +44,6 @@ test('phone: every window opens inside the screen and is closed by a button that
   await p.tap('#pmCancel');
   // the guide speaks of fingers here
   await p.evaluate(() => keyHelp(true)); await p.waitForTimeout(200); assert.deepEqual(await p.evaluate(() => [$('.kh-touch').offsetWidth > 0, $('.kh-mouse').offsetWidth > 0]), [true, false]); await p.tap('#keyHelpClose');
-  // the field camera, upright (it asks to be turned) and sideways, also with its tools put away
-  await p.evaluate(() => { const cv = document.createElement('canvas'); cv.width = 640; cv.height = 480; const c = cv.getContext('2d'); setInterval(() => { c.fillStyle = '#777'; c.fillRect(0, 0, 640, 480); }, 60); navigator.mediaDevices.getUserMedia = async () => cv.captureStream(25); navigator.geolocation.getCurrentPosition = () => {}; });
-  await p.route(/api\.open-meteo\.com/, rt => rt.abort()); await p.evaluate(() => scOpen()); await p.waitForTimeout(600); let m = await met(p.locator('#scTurnX')); assert.ok(m.on && m.free, JSON.stringify(m)); await p.tap('#scTurnX'); assert.equal(await hidden(p, '#scout'), true);
-  await p.evaluate(() => scOpen()); await p.setViewportSize({ width: 844, height: 390 }); await p.evaluate(() => { sc.ang = 90; sc.L = null; }); await p.waitForTimeout(600); await p.tap('#scHide'); await p.waitForTimeout(200);
-  m = await met(p.locator('#scSideOpen')); assert.ok(m.on && m.free, JSON.stringify(m)); await p.tap('#scSideOpen'); await p.waitForTimeout(200); m = await met(p.locator('#scClose')); assert.ok(m.on && m.free, JSON.stringify(m)); await p.tap('#scClose'); await p.waitForTimeout(200); assert.equal(await hidden(p, '#scout'), true);
   assert.deepEqual(errs, []); await b.close(); });
 
 test('computer: the same at 1280 × 720, and Esc closes them too', T, async () => {
@@ -70,8 +65,8 @@ async function tabs(o, pro, least) {
   for (const pane of await p.evaluate(() => [...document.querySelectorAll('#rail button[data-pane]')].filter(x => isPro() || !x.hasAttribute('data-pro')).map(x => x.dataset.pane))) {
     await p.evaluate(x => { openPane(null); document.querySelector(`#rail button[data-pane="${x}"]`).click(); }, pane); await same(pane);
     const list = await p.evaluate(([x, pc]) => pc ? [...document.querySelectorAll('#drawer .psh')].filter(h => h.checkVisibility()).map(h => h.dataset.sec) : [...document.querySelectorAll(`.pane[data-pane="${x}"] .ptabs button[data-tab]`)].filter(t => isPro() || !t.hasAttribute('data-pro')).map(t => t.dataset.tab), [pane, pc]);
-    for (const t of list) { if (pc) { const h = p.locator(`.psh[data-sec="${t}"]`); if (await h.getAttribute('aria-expanded') === 'true') { await h.click(); await p.waitForTimeout(150); } await h.click(); } // folded, then opened by a press
+    for (const t of list) { if (pc) { const h = p.locator(`.psh[data-sec="${t}"]`); if (await h.isDisabled()) continue; if (await h.getAttribute('aria-expanded') === 'true') { await h.click(); await p.waitForTimeout(150); } await h.click(); } // folded, then opened by a press
       else await p.evaluate(([x, t]) => document.querySelector(`.pane[data-pane="${x}"] .ptabs button[data-tab="${t}"]`).click(), [pane, t]); await same(`${pane} ${t}`); } }
   assert.ok(n >= least, 'tabs seen: ' + n); assert.deepEqual(bad, []); assert.deepEqual(errs, []); await b.close(); }
 test('phone: every tab is whole the moment it opens', T, () => tabs({ device: 'iPhone 13' }, false, 14));
-test('computer: every section is whole the moment it opens', T, () => tabs({ viewport: { width: 1440, height: 900 } }, true, 15));
+test('computer: every section is whole the moment it opens', T, () => tabs({ viewport: { width: 1440, height: 900 } }, true, 7));

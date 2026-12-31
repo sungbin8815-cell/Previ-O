@@ -15,7 +15,6 @@ self.addEventListener('message', e => { const list = e.data && e.data.keep; if (
   e.waitUntil(Promise.all(list.filter(u => new URL(u).origin === location.origin).map(async u => { if (await caches.match(u)) return; const c = await caches.open(boxOf(u)); await c.add(u); }).map(p => p.catch(() => {})))); });
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
-  if (/open-meteo\.com/.test(req.url)) return; // live weather: never from the cache
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => { if (r && r.ok) { const c = r.clone(); caches.open(CACHE).then(k => k.put('./index.html', c)); } return r; }).catch(() => caches.match('./index.html')));
     return; }

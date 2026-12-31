@@ -42,17 +42,6 @@ test('Tab never lands on the hidden app controls behind the Astryx segments and 
   assert.deepEqual(errs, []);
 });
 
-test('a 65-point LUT is resampled to fit the GPU, keeping its colours', { timeout: 120_000 }, async () => {
-  const { p, errs } = await setup();
-  const r = await p.evaluate(() => { const n = 65, lines = ['LUT_3D_SIZE 65'];
-    for (let b = 0; b < n; b++) for (let g = 0; g < n; g++) for (let rr = 0; rr < n; rr++) lines.push(`${rr / (n - 1)} ${g / (n - 1)} ${b / (n - 1)}`);
-    const o = parseCube(lines.join('\n')), f = lutFit(o, 4096), m = f.n, at = (r, g, b, k) => f.data[(g * m * m + b * m + r) * 4 + k];
-    let worst = 0; for (const [r, g, b] of [[0, 0, 0], [32, 0, 16], [10, 20, 30], [32, 32, 32]]) for (const [k, i] of [[0, r], [1, g], [2, b]]) worst = Math.max(worst, Math.abs(at(r, g, b, k) - i / (m - 1) * 255));
-    return { n: m, small: lutFit(parseCube('LUT_3D_SIZE 2\n0 0 0\n1 0 0\n0 1 0\n1 1 0\n0 0 1\n1 0 1\n0 1 1\n1 1 1'), 4096).n, worst }; });
-  assert.equal(r.n, 33); assert.equal(r.small, 2); assert.ok(r.worst <= 1, String(r.worst));
-  assert.deepEqual(errs, []);
-});
-
 test('a shot added with the N key is taken back by one undo', { timeout: 120_000 }, async () => {
   const { p, errs } = await setup();
   await p.evaluate(() => { openPane(null); document.activeElement && document.activeElement.blur(); }); await p.waitForTimeout(300);

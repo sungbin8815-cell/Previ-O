@@ -2,8 +2,9 @@
 const $ = s => document.querySelector(s);
 // a part of a panel that is written again on every step of a drag: rewritten only when what it says has changed.
 // Whatever a hand does inside it (typing, a slider) makes the next writing go through, so a refused value is put right
-function putHTML(el, html) { if (el._put === html) return false; el.innerHTML = el._put = html; return true; }
-for (const ev of ['input', 'change']) document.addEventListener(ev, e => { for (let n = e.target; n && n.nodeType === 1; n = n.parentElement) if (n._put !== undefined) n._put = undefined; }, true);
+let putting = 0; // while a page is replaced: a field taken away says 'change', and that is not for the page that comes
+function putHTML(el, html) { if (el._put === html) return false; putting++; try { el.innerHTML = el._put = html; } finally { putting--; } return true; }
+for (const ev of ['input', 'change']) document.addEventListener(ev, e => { if (e.target.closest && e.target.closest('.cfree')) return; /* keeps itself up to date (colSync) */ for (let n = e.target; n && n.nodeType === 1; n = n.parentElement) if (n._put !== undefined) n._put = undefined; }, true);
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d);
@@ -1296,14 +1297,14 @@ const CAM_PART = { lens: 'lens', focus: 'focus', expo: 'iris', fmt: 'fmt' };
 const camPartOf = v => CAM_PART[v] ? v : 'expo', secOf = (p, t) => p === 'cam' && CAM_PART[t] ? 'shoot' : t;
 let camCv = 'lens', camCvLast = 'lens';
 const paneTabSel = { cam: 'lens' }; // the camera opens on the lens (its first tab, 샷 크기, is 프로 only)
-const INSP_SHOT = ['cam:shoot', 'cam:dist', 'cam:rig', 'person:pose'];
-const INSP_SCENE = ['light:sky', 'set:room', 'person:cast', 'light:placed', 'set:props'];
+// panels whose sections never fold on a computer: everything in them stands open (2026-12-31)
+const INSP_FIXED = new Set(['cam', 'light', 'person']);
 // several sections can be open together; each view remembers which (a list, an old single key still reads)
 const openList = x => Array.isArray(x) ? x : x ? [x] : [];
-const inspOpenSet = (v, key, on = true) => { const l = openList(inspOpenK[v]).filter(k => k !== key); if (on && key) l.push(key); inspOpenK[v] = l; try { localStorage.setItem('previo.inspopen3', JSON.stringify(inspOpenK)); } catch (e) {} };
+const inspOpenSet = (v, key, on = true) => { const l = openList(inspOpenK[v]).filter(k => k !== key); if (on && key) l.push(key); inspOpenK[v] = l; try { localStorage.setItem('previo.inspopen4', JSON.stringify(inspOpenK)); } catch (e) {} };
 // computers: the panel shows the sections of the tool picked on the right index (which stays on screen to switch at once);
 // each section lives in one place, the same on a phone and a computer (no windows of their own)
-const INSP_PANE = { cam: ['cam:dist', 'cam:shoot', 'cam:rig'], light: ['light:placed', 'light:add', 'light:sky'], set: ['set:room', 'set:build', 'set:add', 'set:props'], person: ['person:cast', 'person:pose'] };
+const INSP_PANE = { cam: ['cam:dist', 'cam:shoot'], light: ['light:placed', 'light:sky', 'light:add'], set: ['set:props', 'set:add', 'set:room', 'set:build'], person: ['person:cast', 'person:pose'] };
 const inspBase = () => pane || 'cam', inspList = () => inspFocus ? [inspFocus] : (INSP_PANE[pane] || []);
 const inspTabBtn = (p, t) => document.querySelector(`.pane[data-pane="${p}"] .ptabs button[data-tab="${t}"]`);
 const inspOk = (p, t) => { const rb = $(`#rail button[data-pane="${p}"]`); if (rb && rb.hasAttribute('data-pro') && !isPro()) return false; if (t === '*') return true; const b = inspTabBtn(p, t); return !!b && !(b.hasAttribute('data-pro') && !isPro()); };
@@ -1317,10 +1318,10 @@ const sheetSteps = () => phone.matches ? ['peek', 'half'] : SHEET_STEPS;
 const reTheme = () => { readColors(); buildStrip(); renderAll(); updateBoardIfOpen(); };
 const palGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, palSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 // the palette holds what the hand does in the views and what can be put in; properties live in the inspector on the right
-const PAL_GROUPS = [['fav', '즐겨찾기'], ['move', '선택·이동'], ['rotate', '회전'], ['camera', '카메라'], ['object', '오브젝트'], ['measure', '짓기·측정']]; // adding lives on the right index (조명 · 세트)
+const PAL_GROUPS = [['fav', '즐겨찾기'], ['move', '이동 방식'], ['camera', '카메라'], ['show', '표시'], ['measure', '측정']]; // adding lives on the right index (조명 · 세트)
 // other words people type for a feature: [a pattern on the item's name, the words]. Search reads them; the list shows only the name
 const CMD_SYN = [[/가상선/, '180도 180° 180 이매지너리 라인 액션라인 축 넘기 시선 방향'], [/사진으로 구도/, '레퍼런스 참고 이미지 따라 하기 불러오기'],
-  [/현장 카메라/, 'lut 룩 스카우트 헌팅 로케이션 답사 폰 뷰파인더 필터 컬러'], [/계산기/, '심도 dof 화각 노출 피사계 초점거리 센서 크롭 조도 측정'], [/인쇄|콘티 PDF/, 'pdf 프린트 출력 인쇄 스토리보드 종이'],
+  [/계산기/, '심도 dof 화각 노출 피사계 초점거리 센서 크롭 조도 측정'], [/인쇄|콘티 PDF/, 'pdf 프린트 출력 인쇄 스토리보드 종이'],
   [/스토리보드/, '컷 모아 보기 그림 대사'], [/링크로 공유/, 'url 보내기 카톡 전송'], [/프로젝트 파일 저장/, '백업 내려받기 다운로드'], [/파일 가져오기/, '불러오기 열기 백업 복원'], [/csv/i, '엑셀 표 시트'],
   [/AI 프롬프트/, '챗지피티 gpt 이미지 생성 영상 동영상'], [/콜시트/, '일정 스케줄 촬영표 호출'], [/히트맵/, '조도 럭스 밝기 노출'], [/튜토리얼/, '도움말 배우기 사용법 강의 설명'], [/단축키|조작키/, '조작 가이드 단축키 키보드 도움말'],
   [/새로 시작/, '초기화 리셋 지우기'], [/포커스 연습/, '초점 포커스풀러 훈련 게임'], [/모니터/, '뷰파인더 찍히는 화면 미리보기'], [/탑 뷰/, '평면도 부감 위에서'], [/무빙/, '달리 팬 틸트 크레인 트래킹 줌 카메라 움직임'],
@@ -1492,74 +1493,9 @@ const saveState = (t, cls = '') => { const el = $('#saveState'); if (!el) return
 const syncPhTop = () => { $('#topBoard').hidden = !phone.matches; $('#topShot').hidden = true; }; // phones: 보드 is always on the top bar; 샷 is a bottom tab now
 // two marked points (head top, lowest visible point) and what that point is → the same shape
 const PART_FRAC = { feet: 1, knee: 0.72, waist: 0.48, chest: 0.28, chin: 0.13 }, PART_SIZE = { knee: 'MLS', waist: 'MS', chest: 'MCU', chin: 'CU' };
-// the field camera's state: the chosen camera, lens and aspect (its own until "이 조합을 지금 샷에 쓰기"), the date and time, the place,
-// the phone's rotation (device → east-north-up), and the tools (sun, guides, false colour, look) remembered between visits
-const sc = { on: false, stream: null, dev: '', devs: [], cam: null, kit: null, f: 35, aspK: '16:9', asp: 16 / 9, t0: 0, hour: 12, lat: LAT, lon: LON, geo: false,
-  R: null, abs: false, acc: null, off: 0, iosOff: null, raf: 0, L: null, day: null, sunXY: null, oriT: 0, eqs: {}, ang: null, tool: null, wx: null, wxKey: '',
-  opt: { sun: true, fc: false, g: { thirds: true }, look: null, mix: 1 }, mode: 'photo', rec: null, lastBlob: null, gl: null, looks: [], ptr: new Map() };
-const scKeep = () => { try { localStorage.setItem('previo.scout', JSON.stringify({ eqs: sc.eqs, off: sc.off, opt: sc.opt })); } catch (e) {} };
-const scS = () => SENSORS.find(x => x.id === sc.cam) || SENSOR(), scK = () => KITS.find(k => k.id === sc.kit) || KIT();
-const scFmtF = f => `${+(+f).toFixed(f < 20 ? 1 : 0)}mm`;
-// the phone's own lenses: a guess from the camera's name until the person sets it
-const devEq = lab => /ultra|울트라|초광각/i.test(lab || '') ? 13 : /tele|망원/i.test(lab || '') ? 77 : 26;
-const scEq = () => sc.eqs[sc.dev || 'main'] || devEq((sc.devs.find(d => d.deviceId === sc.dev) || {}).label);
-const scNear = (list, f) => list.reduce((a, b) => Math.abs(b - f) < Math.abs(a - f) ? b : a, list[0]);
-const scOriEv = () => 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
-const scAng = () => sc.ang != null ? sc.ang : screen.orientation && typeof screen.orientation.angle === 'number' ? screen.orientation.angle : +(window.orientation || 0);
-// where the back camera points: compass bearing and height
-const scLook = () => { const R = sc.R; if (!R) return null; return { yaw: (Math.atan2(-R[2], -R[5]) / DEG + 360) % 360, pitch: Math.asin(clamp(-R[8], -1, 1)) / DEG }; };
-// screen axes in device terms: the picture turns with the screen (0, 90, 180, 270)
-const scScr = (x, y) => { const t = scAng() * DEG, c = Math.cos(t), s = Math.sin(t); return [c * x - s * y, s * x + c * y]; };
-// how far the phone is rolled from level, in degrees (0 = the horizon runs straight across the screen)
-const scRoll = () => { const R = sc.R; if (!R) return null; const [ux, uy] = scScr(R[6], R[7]); return Math.atan2(ux, uy) / DEG; };
-const scTime = () => sc.t0 + sc.hour * 36e5;
-// the phone's picture: its 4:3 sensor as 35mm equivalent, tan of half the angle across and up
-const scPhoneTan = (eq, w, h) => { const t = (w >= h ? 34.62 : 34.62 * w / h) / (2 * eq); return [t, t * h / w]; };
-/* the picture: the phone's video through WebGL, so a look (3D LUT) and false colour can be put on it live */
-const SC_VS = 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-const SC_FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-varying vec2 uv;uniform sampler2D v;uniform sampler2D lut;uniform float n;uniform float mixL;uniform float fc;
-uniform vec2 ar;uniform vec4 lp;uniform float fi;uniform vec2 tp;
-float sl(float p){return p<=lp.w?1.+3.*lp.z*p*p:max(.05,1.+3.*lp.z*lp.w*lp.w);}
-float gN(float p){return p<=lp.w?p*(1.+lp.z*p*p):lp.w*(1.+lp.z*lp.w*lp.w)+(p-lp.w)*sl(lp.w);}
-vec3 lutAt(vec3 c){float b=c.b*(n-1.);float b0=floor(b);float b1=min(b0+1.,n-1.);vec2 xy=vec2(c.r*(n-1.)+.5,c.g*(n-1.)+.5);
- vec3 s0=texture2D(lut,vec2((xy.x+b0*n)/(n*n),xy.y/n)).rgb;vec3 s1=texture2D(lut,vec2((xy.x+b1*n)/(n*n),xy.y/n)).rgb;return mix(s0,s1,b-b0);}
-void main(){vec2 X=vec2(uv.x*2.-1.,1.-uv.y*2.)*ar;float r=length(X),T=0.;
- if(fi>.5)T=tan(min(r/lp.x,1.45));else if(abs(lp.z)<1e-5)T=r/lp.x;else{float t=r/lp.x/lp.y,q=t;for(int i=0;i<4;i++){q-=(gN(q)-t)/sl(q);q=max(q,0.);}T=q*lp.y;}
- vec2 d=r>1e-6?X/r:vec2(0.);vec2 s=vec2(.5+T*d.x/(2.*tp.x),.5-T*d.y/(2.*tp.y));
- if(s.x<0.||s.x>1.||s.y<0.||s.y>1.){gl_FragColor=vec4(0.,0.,0.,1.);return;}
- vec3 c=texture2D(v,s).rgb;if(mixL>0.)c=mix(c,lutAt(clamp(c,0.,1.)),mixL);
- if(fc>.5){float y=dot(c,vec3(.2126,.7152,.0722));vec3 g=vec3(y);
-  c=y<.03?vec3(.55,.2,.85):y<.10?vec3(.15,.35,.95):y<.20?vec3(.15,.6,.7):y<.40?g:y<.46?vec3(.2,.8,.3):y<.54?g:y<.60?vec3(1.,.55,.72):y<.80?g:y<.95?vec3(1.,.85,.1):vec3(1.,.15,.1);}
- gl_FragColor=vec4(c,1.);}`;
-const SC_FC = [['#8c33d9', '0–3%', '검정 뭉개짐'], ['#2659f2', '3–10%', ''], ['#2699b3', '10–20%', ''], ['#33cc4d', '40–46%', '18% 회색'], ['#ff8cb8', '54–60%', '밝은 피부'], ['#ffd91a', '80–95%', ''], ['#ff261a', '95–100%', '하이라이트 날아감']];
-// as many pixels across as the phone's picture gives for the frame
-const scOutW = max => { const L = sc.L, v = $('#scVid'); return Math.max(320, Math.round(Math.min(v.videoWidth * L.nx / (L.tH * L.z), max) / 2) * 2); };
-/* the day: a vertical time line (night, blue and golden hours, day; cloud cover beside it), dragged to pick the time */
-const scTrackY = h => { const H = $('#scTrack').clientHeight; return 12 + (H - 24) * h / 24; };
-const scDateVal = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-/* real weather for the place and day (Open-Meteo: free, no key; the place is sent rounded to about 1 km) */
-const WMO = c => c === 0 ? '맑음' : c === 1 ? '대체로 맑음' : c === 2 ? '구름 조금' : c === 3 ? '흐림' : c <= 48 ? '안개' : c <= 57 ? '이슬비' : c <= 67 ? '비' : c <= 77 ? '눈' : c <= 82 ? '소나기' : c <= 86 ? '눈 소나기' : '뇌우';
-const scWxAt = () => { const w = sc.wx; if (!w || w.none) return null; const i = clamp(Math.floor(sc.hour), 0, w.c.length - 1); return { c: w.c[i], t: w.t[i], p: w.p ? w.p[i] : null, w: w.w[i] }; };
-/* looks: .cube files the person brings, kept on this phone (IndexedDB) */
-const lookDB = () => new Promise((ok, no) => { const r = indexedDB.open('previo-looks', 1); r.onupgradeneeded = () => r.result.createObjectStore('looks', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-const lookTx = (mode, fn) => lookDB().then(db => new Promise((ok, no) => { const t = db.transaction('looks', mode), q = fn(t.objectStore('looks')); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }));
-// the tool rail folds away to leave the whole picture
-const scSideShow = on => { sc.opt.side = on; scKeep(); $('#scout').classList.toggle('sideoff', !on); sc.L = null; if (!on) scTool(null); };
-// like a director's viewfinder app: the phone lens changes by itself to the narrowest one that still sees the whole frame
-const scVirt = lab => /dual|triple|듀얼|트리플|이중/i.test(lab || '');
-// the picker: brand on the left, its cameras (or lens sets) on the right; formats as chips under the chosen camera
-const scRig = { tab: 'cam' };
 const CALL_C2 = { cPrepOut: { id: 'cPrep', name: '셋업 바꿀 때' }, cPerOut: { id: 'cPer', name: '샷마다' } }; // the call sheet's minutes: the shown value → its hidden number field
-/* focal length: ‹ ›, dragging the number sideways, or pinching the picture */
-const scStep = d => { const fl = scFocals(), i = fl.indexOf(scNear(fl, sc.f)); scSetF(fl[clamp(i + d, 0, fl.length - 1)]); };
-const scName = ext => { const d = new Date(); return `previo-${scDateVal(d.getTime())}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}.${ext}`; };
+// pictures taken with the field camera of earlier versions: they stay on the device and go along in a backup file
 const galDB = () => new Promise((ok, no) => { const r = indexedDB.open('previo-gallery', 1); r.onupgradeneeded = () => r.result.createObjectStore('shots', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const galTx = (mode, fn) => galDB().then(db => new Promise((ok, no) => { const t = db.transaction('shots', mode), q = fn(t.objectStore('shots')); t.oncomplete = () => ok(q && q.result); t.onerror = () => no(t.error); }));
-const gal = { list: [], cur: null };
 /* ---------- missions only in the tutorial scene; everyone else gets the 「처음 시작하기」 checklist once ---------- */
 const isTutScene = () => !!(state && state.meta && state.meta.tut);
