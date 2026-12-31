@@ -1,4 +1,4 @@
-// The light and the lens as things to plan by: colour that a wall hands on, the picture of the iris in the blur, a real place all round (HDRI), and the two qualities of the picture.
+// The light and the lens as things to plan by: colour that a wall hands on, the picture of the iris in the blur, the photographed sky (HDRI) that is always there, and the two qualities of the picture.
 const { test, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { open } = require('../lib/harness');
@@ -44,26 +44,11 @@ test('blades and edge are set in the lens box, kept in the file, and nonsense is
   assert.equal(r.kept, '{"n":6,"e":1}'); assert.ok(!/99|x/.test(r.bad || ''), r.bad); assert.ok(r.some < 6, JSON.stringify(r));
 });
 
-const HDR = () => { // a small place all round: dim, with a bright window to one side
-  const w = 128, h = 64, head = Buffer.from('#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n-Y 64 +X 128\n'), px = Buffer.alloc(w * h * 4);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const on = x > 84 && x < 104 && y > 18 && y < 36, i = (y * w + x) * 4; px[i] = on ? 160 : 100; px[i + 1] = on ? 160 : 90; px[i + 2] = on ? 200 : 80; px[i + 3] = on ? 132 : 127; } return Buffer.concat([head, px]); };
-
-test('HDRI: a real place lights the scene together with the lamps; an hour of the day takes it away again', async () => {
-  const p = await page(); await p.evaluate(() => { document.querySelector('[data-pane="light"]:not(section)').click(); paneTab('light', 'sky'); }); await p.click('#hdriGrid [data-hd="cafe"]');
-  await p.waitForFunction(() => hdriOf() && hdriPic(hdriOf())); const r = await p.evaluate(async () => { const s = cur(), P = { x: 0, y: 1.4, z: 0 }, n = { x: 0, y: 0, z: -1 }, e = () => { const v = [].concat(irr(lightCtx(s), P, n, null)); return v.reduce((a, b) => a + b) / v.length; }; state.set.lights = s.lights = []; const env = e(); state.set.lights = s.lights = [{ id: 'L1', fx: 'cob300', x: 0, y: 1.4, z: -3, pan: 0, tilt: 0, mod: 'open', dim: 0.05 }]; const both = e(); state.set.lights = []; s.lights = []; s.wb = 2850; fitExposure(s, 0);
-    const k = document.createElement('canvas'); k.width = 320; k.height = 180; const x = k.getContext('2d', { willReadFrequently: true }), pic = () => { renderShot(x, 320, 180, s, { labels: false, lit: true, slot: 'chk' }); return x.getImageData(0, 0, 320, 180).data.slice(); }, a = pic(); state.set.hdri.rot = 90; const b = pic(); let d = 0, m = 0; for (let i = 0; i < a.length; i += 4) { d += Math.abs(a[i] - b[i]); m += a[i]; } fixProject(); return { env, both, turned: d * 4 / a.length, mean: m * 4 / a.length, sun: state.set.sun.on, kept: { ...state.set.hdri }, words: document.querySelector('#todSum').textContent }; });
-  assert.ok(r.env > 0 && r.both > r.env * 1.1, JSON.stringify(r)); assert.ok(r.turned > 10 && r.mean > 40, JSON.stringify(r)); assert.equal(r.sun, false); assert.deepEqual(r.kept, { k: 'cafe', rot: 90, ev: 0 }); assert.match(r.words, /HDRI/);
-  await p.locator('#hdriEv').fill('1'); assert.equal(await p.evaluate(() => state.set.hdri.ev), 1);
-  await p.click('#todSeg [data-tod="noon"]'); assert.deepEqual(await p.evaluate(() => [!!state.set.hdri, state.set.sun.on]), [false, true]);
-  await p.evaluate(() => undo()); assert.equal(await p.evaluate(() => state.set.hdri && state.set.hdri.k), 'cafe');
-});
-
-test('HDRI: one\'s own .hdr file is measured, stays on the device after a reload, and can be thrown away; another file is refused', async () => {
-  const p = await page(); await p.setInputFiles('#hdriFile', { name: '내 거실.hdr', mimeType: 'application/octet-stream', buffer: HDR() }); await p.waitForFunction(() => state.set.hdri && /^own/.test(state.set.hdri.k));
-  const id = await p.evaluate(() => state.set.hdri.k), m = await p.evaluate(() => { const H = hdriOf(); return { name: H.name, az: hdriMine.get(state.set.hdri.k).az, E: hdriMine.get(state.set.hdri.k).E }; }); assert.equal(m.name, '내 거실'); assert.ok(m.az > 60 && m.az < 115, `the window is at the right: ${JSON.stringify(m)}`);
-  await p.setInputFiles('#hdriFile', { name: 'x.hdr', mimeType: 'application/octet-stream', buffer: Buffer.from('nothing') }); await p.waitForFunction(() => /읽을 수 없는/.test(document.body.textContent)); assert.equal(await p.evaluate(() => state.set.hdri.k), id);
-  await p.waitForTimeout(900); await p.reload(); await p.waitForFunction(id => hdriMine.has(id), id);
-  await p.evaluate(id => hdriDrop(id), id); await p.reload(); await p.waitForTimeout(1200); assert.equal(await p.evaluate(id => hdriMine.has(id), id), false);
+test('the sky is a photograph with its full range (HDRI) at every hour, with nothing to switch it by; it lights the scene and stays out of the way of the set', async () => {
+  const p = await page(); await p.evaluate(() => { document.querySelector('[data-pane="light"]:not(section)').click(); paneTab('light', 'sky'); }); assert.equal(await p.evaluate(() => document.querySelectorAll('[id^="hdri"],.hdri').length), 0);
+  await p.evaluate(() => { state.set.props = []; state.set.lights = cur().lights = []; state.set.bg = 'none'; changed(true, true); });
+  for (const t of ['morning', 'noon', 'golden']) { await p.click(`#todSeg [data-tod="${t}"]`); await p.waitForFunction(() => { drawMonitor(); return gl.sky && gl.sky.material.map && envA && Object.values(envA.sky).some(q => q.tex === gl.sky.material.map); }, null, { timeout: 40000 });
+    const r = await p.evaluate(() => { const L = lightCtx(cur()), P = { x: 0, y: 1.4, z: 0 }; return { e: [0, 90, 180, 270].map(a => Math.max(...[].concat(irr({ ...L, env: { ...L.env, sun: 0 } }, P, { x: Math.sin(a * DEG), y: 0, z: Math.cos(a * DEG) }, null)))) }; }); assert.ok(Math.min(...r.e) > 0 && Math.max(...r.e) > Math.min(...r.e) * 1.05, t + JSON.stringify(r)); }
 });
 
 test('two qualities: the switch is in the picture\'s menu, is kept, and changes the live picture only', async () => {

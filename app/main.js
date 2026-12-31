@@ -1399,7 +1399,6 @@ function skyOnly(set, tod) { const sn = set.sun || (set.sun = { on: false, month
 function daylight(set, tod) { if (set.room) return skyOnly(set, tod); if (tod) setTod(set, tod); return set; }
 function setTod(set, tod) { const sn = set.sun || (set.sun = { on: true, month: 10, hour: 12, north: 0, wx: 'clear' });
   if (tod === 'night' || tod === 'studio') { sn.on = false; set.env = tod === 'night' ? 'night' : 'studio'; }
-  delete set.hdri;
   if (tod !== 'night' && tod !== 'studio') { sn.on = true; sn.hour = +clamp(todHour(tod, sn.month), 4, 21).toFixed(3); } }
 function lightCtx(s) {
   const set = state.set, rm = roomInfo(), WB = s.wb || 5600, env0 = envNow();
@@ -1428,11 +1427,11 @@ function lightCtx(s) {
   if (rm) { const Aw = 4 * rm.side * rm.h, Af = rm.area; Atot = Aw + 2 * Af; rho = (Aw / 4 * [0, 1, 2, 3].reduce((m, i) => m + rhoOf(roomFin(rm, i)), 0) + Af * rhoOf(roomFloor(rm)) + Af * 0.8) / Atot; }
   // daylight in a room comes only through its windows. 
   // sun: a ray test where walls, window frames and the ceiling block it, so a sunlit patch falls through each opening.
-  const wins = rm ? roomWindows(rm) : [], nWin = wins.length, envCol = hdriCol(env0, wbf(env0.K, WB));
+  const wins = rm ? roomWindows(rm) : [], nWin = wins.length, envCol = wbf(env0.K, WB);
   const env = rm && !nWin ? { ...env0, sky: 0, sun: 0 } : env0;
   // the room's daylight factor on the whole: DF = T·Aw·θ / (A·(1 − ρ̄²))
   let DF = 0, Eday = 0; if (rm && nWin) { DF = 0.8 * wins.reduce((m, w) => m + 2 * w.half * (w.y1 - w.y0) * w.see, 0) * 65 / (Atot * (1 - rho * rho)); Eday = env0.sky * DF / 100; }
-  const sunDir = env.sun ? dirFrom(env0.az, env0.el) : null, sunCol = hdriCol(env0, wbf(env0.sunK || env0.K, WB), true);
+  const sunDir = env.sun ? dirFrom(env0.az, env0.el) : null, sunCol = wbf(env0.sunK || env0.K, WB);
   const lean = skyLean({ env, sunDir });
   // under a ceiling: the sky, the sun and the lamps' bounce by the map in sky.js. Eind: the soft light on level ground where the person in focus stands
   const F = skyField(), sunBack = F && sunDir ? skySun(F, sunDir) : null, sf = s[afKey(s)] || s.A, ins = F && skyIns(F, { x: sf.x, y: footY(sf) + 1.2, z: sf.z });
@@ -2915,7 +2914,7 @@ function glBuildFixtures(L) {
 const noLit = (k, v) => k === 'lit' || k === 'K' ? undefined : v;
 function glSync(s, world) {
   const L = lightCtx(s), set = state.set;
-  const k1 = JSON.stringify([set.room, set.props, placing && [PLAN.wait, placing.src, (placing.riders || []).length, WALLED[placing.o.type] && placing.o], set.bg, hdK()], noLit); if (gl.keys.stat !== k1) { gl.keys.stat = k1; gl.built = (gl.built || 0) + 1; glBuildStatic(); }
+  const k1 = JSON.stringify([set.room, set.props, placing && [PLAN.wait, placing.src, (placing.riders || []).length, WALLED[placing.o.type] && placing.o], set.bg], noLit); if (gl.keys.stat !== k1) { gl.keys.stat = k1; gl.built = (gl.built || 0) + 1; glBuildStatic(); }
   const k2 = JSON.stringify([shotLights(s), set.room, set.props.map(p => [p.x, p.z, p.y, p.sh]), L.lights.map(li => [li.D.x.toFixed(3), li.D.y.toFixed(3), li.D.z.toFixed(3), ...(li.prop ? [li.l.id, li.P.x.toFixed(3), li.P.y.toFixed(3), li.P.z.toFixed(3)] : [])]), phone.matches]);
   if (gl.keys.fix !== k2) { gl.keys.fix = k2; gl.built++; glBuildFixtures(L); }
   // figures are rebuilt only when who they are or how they stand changes; where they stand and face is set on the group each time
@@ -3015,7 +3014,7 @@ function glDraw(kind, rw, rh, ow, oh, u) { const R = gl.R; keepPrograms(R.info.p
 }
 // the sky over the scene: its picture, the sun in it, and what shiny things mirror of it
 function probeSet(L, s) { gl.probe = null; if (L.refl) { domeSet(L, s.cam, L.envCol, domeL(L.env)); try { gl.probe = roomProbe(L, s); } catch (e) { console.warn('probe', e); } } }
-function domeSet(L, P, c, lum) { hdriDome(L, P); if (L.env.hd) c = wbf(L.env.K, L.WB); const on = !!(L.sunDir && L.env.sun > 0), m = gl.sky.material; envSky(L); domeSun(on ? L.sunDir : null, on ? L.sunCol.map(v => Math.max(0, v) * L.env.sun) : [0, 0, 0]);
+function domeSet(L, P, c, lum) { const on = !!(L.sunDir && L.env.sun > 0), m = gl.sky.material; envSky(L); domeSun(on ? L.sunDir : null, on ? L.sunCol.map(v => Math.max(0, v) * L.env.sun) : [0, 0, 0]);
   gl.sky.position.set(P.x, 0, P.z); const k = m.map ? m.userData.k : 1; m.color.setRGB(...c.map(v => v * lum * k)); }
 function skySet(L, P, c, lum) { domeSet(L, P, c, lum); try { propEnvSet(L); } catch (e) { console.warn('mirror', e); } }
 // how bright the sky itself looks (cd/m²)
@@ -3147,8 +3146,7 @@ function envNeed(P) { if (!P || P.ready) return P || null; if (!P.busy && !(P.t 
   P.get().then(() => { P.ready = true; renderLate(P.m); }).catch(() => { P.t = Date.now(); }).finally(() => { P.busy = false; }); } return null; }
 const envGround = k => envA ? envNeed(envA.ground[k]) : null;
 // sky: the picture for the sun's height and the weather, turned and stretched so that its sun stands where the app's is
-function envSky(L) { if (L.env.hd) { const P = gl.sky && hdriPic(L.env.hd), m = gl.sky.material; if (!P) return; if (m.map !== P.tex) { m.map = P.tex; m.vertexColors = false; m.needsUpdate = true; } m.userData.k = L.env.hd.k; return; }
-  const v = L.env, up = L.sunDir && v.sun > 0, el = up ? Math.asin(clamp(L.sunDir.y, -1, 1)) / DEG : v.el; let k;
+function envSky(L) { const v = L.env, up = L.sunDir && v.sun > 0, el = up ? Math.asin(clamp(L.sunDir.y, -1, 1)) / DEG : v.el; let k;
   if (up) k = ENV_SKY[v.wx === 'partly' ? 'partly' : 'clear'].filter(q => q[1] <= el).pop()[0];
   else { const tw = el === undefined ? v.sky > 20 : el > -8; // twilight: by the sun's height, or by its brightness for the fixed skies that have no sun
     k = v.sky >= 1000 || tw && v.wx === 'overcast' ? 'overcast' : tw ? v.wx === 'partly' ? 'e-4c' : 'e-4' : 'night'; }
@@ -3323,17 +3321,17 @@ function propGL(o, g, rec = {}) {
 const pmrem = () => gl.pmrem || (gl.pmrem = new THREE.PMREMGenerator(gl.R)); // one for good: its shaders are not made anew every time the light changes
 const MIRROR = [];
 function mirrorOf(L) {
-  const m = gl.sky.material, hd = DOME_U.domeHd.value.x > 0.5, key = hd && m.map ? [m.map.uuid, Math.round(DOME_U.domeTurn.value * 48)].join() : envA && m.map ? [m.map.uuid, Math.round(m.map.offset.x * 24), Math.round(DOME_U.domeEl.value.x * 15)].join() : 'none';
+  const m = gl.sky.material, key = envA && m.map ? [m.map.uuid, Math.round(m.map.offset.x * 24), Math.round(DOME_U.domeEl.value.x * 15)].join() : 'none';
   const at = MIRROR.findIndex(q => q[0] === key); if (at >= 0) return MIRROR[at][1].texture;
   const S = new THREE.Scene(), g = new THREE.Group(), plain = key === 'none' && new THREE.Mesh(new THREE.SphereGeometry(20, 16, 12), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })); g.scale.x = -1; S.add(g); g.add(plain || new THREE.Mesh(gl.sky.geometry, m));
-  const c0 = m.color.clone(), s0 = DOME_U.domeCol.value.clone(), G = pmrem(), o0 = DOME_U.domeC.value.clone(); let T; DOME_U.domeC.value.set(0, hd ? -DOME_U.domeHd.value.z : 0, 0); m.color.setRGB(1, 1, 1); DOME_U.domeCol.value.setRGB(0, 0, 0);
-  try { T = G.fromScene(S, 0, 1, 600); } finally { m.color.copy(c0); DOME_U.domeCol.value.copy(s0); DOME_U.domeC.value.copy(o0); if (plain) { plain.geometry.dispose(); plain.material.dispose(); } }
+  const c0 = m.color.clone(), s0 = DOME_U.domeCol.value.clone(), G = pmrem(); let T; m.color.setRGB(1, 1, 1); DOME_U.domeCol.value.setRGB(0, 0, 0);
+  try { T = G.fromScene(S, 0, 1, 600); } finally { m.color.copy(c0); DOME_U.domeCol.value.copy(s0); if (plain) { plain.geometry.dispose(); plain.material.dispose(); } }
   MIRROR.unshift([key, T]); while (MIRROR.length > 3) MIRROR.pop()[1].dispose(); return T.texture; }
 // Indoors: the room itself, looked at from its middle all round, with its windows, lamps and sunlit patches as bright as they are (cd/m²). Looked at anew when the set or its light changes, not while something is dragged; people and gear are left out
 const PROBES = [];
 function roomProbe(L, s) { const F = L.F, R = L.inside; if (!L.refl || !F || !R) return null;
   if (!R.box) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < F.lab.length; i++) if (F.lab[i] === R.id) { const x = i % F.nx, z = (i - x) / F.nx; a = Math.min(a, x); c = Math.max(c, x); b = Math.min(b, z); d = Math.max(d, z); } R.box = [F.x0 + a * F.a, F.z0 + b * F.a, F.x0 + (c + 1) * F.a, F.z0 + (d + 1) * F.a]; }
-  const f3 = v => v.map(q => +q.toPrecision(3)).join(), key = [F.v, R.id, gl.keys.stat, gl.keys.fix, thumbN, f3(L.envCol), L.env.sky, L.env.sun, L.sunDir ? f3([L.sunDir.x, L.sunDir.y, L.sunDir.z]) : '', L.lights.map(l => f3([...l.col, l.I0])).join('|'), gl.sky.material.map ? gl.sky.material.map.uuid + DOME_U.domeTurn.value : ''].join(';');
+  const f3 = v => v.map(q => +q.toPrecision(3)).join(), key = [F.v, R.id, gl.keys.stat, gl.keys.fix, thumbN, f3(L.envCol), L.env.sky, L.env.sun, L.sunDir ? f3([L.sunDir.x, L.sunDir.y, L.sunDir.z]) : '', L.lights.map(l => f3([...l.col, l.I0])).join('|'), gl.sky.material.map ? gl.sky.material.map.uuid : ''].join(';');
   const at = PROBES.findIndex(q => q.key === key); if (at >= 0) return PROBES[at]; if (PACE.rough && PROBES[0]) return PROBES[0];
   const y0 = F.base, y1 = F.base + R.h, P = { x: R.x, y: y0 + Math.min(1.35, R.h * 0.55), z: R.z }, hide = ['cam', 'figs', 'heat', 'ghost', 'grid'].map(k => gl.parts[k]).filter(Boolean), was = hide.map(g => g.visible), w0 = gl.work.intensity, rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }), cam = new THREE.CubeCamera(0.12, 300, rt), G = pmrem(), sh = gl.R.shadowMap.needsUpdate;
   hide.forEach(g => { g.visible = false; }); gl.work.intensity = 0; showCuts([], {}, false); ceilingShown(true); stageOut(null); SKY_U.envK.value = 0; let T;
@@ -4728,14 +4726,6 @@ $('#seasonSeg').innerHTML = SEASONS.map(([, n, m]) => `<button data-m="${m}">${n
 $('#todSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setTod(state.set, b.dataset.tod); todDone(true); });
 $('#wxSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.set.sun.wx = b.dataset.wx; todDone(); });
 $('#seasonSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const t = todOf(); state.set.sun.month = +b.dataset.m; if (t !== 'night' && t !== 'studio') setTod(state.set, t); todDone(); });
-// HDRI: a place all round. Its light takes the place of the hour's; an hour, the sun or a backdrop chosen afterwards takes it away again
-function hdriSet(k) { if (!k) { if (hdriOf()) skyOnly(state.set, 'afternoon'); delete state.set.hdri; } else { const was = state.set.hdri; setTod(state.set, 'studio'); state.set.hdri = { k, rot: 0, ev: was ? was.ev : 0 }; if (selObj && selObj.id === 'SUN') selObj = null; } todDone(true); }
-$('#hdriGrid').addEventListener('click', e => { const x = e.target.closest('[data-hddel]'), b = e.target.closest('[data-hd]'); if (x) { const id = x.dataset.hddel; if (state.set.hdri && state.set.hdri.k === id) hdriSet(null); hdriDrop(id).catch(() => {}).then(() => renderAll()); return; } if (!b) return; if (b.dataset.hd === 'file') $('#hdriFile').click(); else hdriSet(b.dataset.hd); });
-$('#hdriFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; toast('HDR 파일을 읽고 있어요'); await new Promise(r => setTimeout(r, 60)); try { hdriSet(await hdriAdd(f)); toast('HDR을 넣었어요'); } catch (err) { console.warn('hdri', err); toast('읽을 수 없는 파일이에요 · .hdr 파일만 돼요'); } });
-for (const [id, k] of [['#hdriRot', 'rot'], ['#hdriEv', 'ev']]) { const r = $(id), put = done => { if (!state.set.hdri) return; state.set.hdri = { ...state.set.hdri, [k]: +r.value }; changed(done, done); }; r.addEventListener('input', () => put(false)); r.addEventListener('change', () => put(true)); }
-function syncHdri() { const q = hdriOf(), on = q ? q.id : '', tile = (k, name, pic, own) => `<span><button type="button" data-hd="${k}"${k === 'file' ? '' : ` aria-pressed="${k === on}"`}><i${pic ? ` style="background-image:url(${pic})"` : ''} aria-hidden="true"></i><b>${escL(name)}</b></button>${own ? `<button type="button" class="hddel" data-hddel="${k}" aria-label="${escL(name)} 지우기">×</button>` : ''}</span>`;
-  putHTML($('#hdriGrid'), tile('', '없음') + Object.entries(HDRIS).map(([k, h]) => tile(k, h.name, `env/t/hdri_${k}.jpg${ENV_V}`)).join('') + [...hdriMine].map(([k, h]) => tile(k, h.name, h.url, true)).join('') + tile('file', 'HDR 파일')); document.querySelectorAll('.hdri [data-hd].lh').forEach(x => { x.hidden = !q; });
-  if (q) for (const [id, v, t] of [['#hdriRot', q.rot, q.rot + '°'], ['#hdriEv', q.ev, (q.ev > 0 ? '+' : '') + fmt(q.ev, 1)]]) { const r = $(id); if (+r.value !== v) r.value = v; $(id + 'Out').textContent = t; } }
 // long catalogues (rigs, fixtures, furniture) show one group at a time behind a row of group buttons, so they fit without scrolling.
 // The chosen group is kept on the container, so a re-render keeps it.
 function groupTabs(box, prefer) {
@@ -4874,7 +4864,7 @@ $('#fxAdd').addEventListener('click', e => {
   const b = e.target.closest('button[data-fx]'); if (!b) return;
   fxBox.input.blur(); pickSheet(false); fxPut(b.dataset.fx); });
 function fxPut(id) {
-  if (id === 'SUN') { delete state.set.hdri; state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요'); return; }
+  if (id === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요'); return; }
   if (GRIPS[id]) return addGrip(id);
   const s = cur(), k = afKey(s), sb = s[k];
   // start as a 45° key from the camera's left, 2.5 m off the subject
@@ -4884,7 +4874,7 @@ function fxPut(id) {
 $('#fxSimple').innerHTML = `<div class="sechd" id="fxSimpleHd">조명 추가</div><div class="addgrid simple thumbs picrow" role="group" aria-labelledby="fxSimpleHd">${SIMPLE_LIGHTS.map(x => `<button data-lrole="${x.k}" aria-label="${x.name}: ${x.desc}">${x.fx ? `<i class="pthumb" data-lpic="${x.fx}" data-lmod="${x.mod || ''}" aria-hidden="true"></i>` : '<i class="pthumb sunpic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.4M12 18.600v2.400M3 12h2.400M18.600 12H21M5.600 5.600l1.700 1.700M16.700 16.700l1.700 1.700M5.600 18.400l1.700-1.700M16.700 7.300l1.700-1.700"/></svg></i>'}<b>${x.name}</b></button>`).join('')}</div>`;
 paintPics($('#fxSimple'));
 $('#fxSimple').addEventListener('click', e => { const b = e.target.closest('[data-lrole]'); if (!b) return; const x = SIMPLE_LIGHTS.find(v => v.k === b.dataset.lrole);
-  if (x.k === 'SUN') { delete state.set.hdri; state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요'); return; }
+  if (x.k === 'SUN') { state.set.sun.on = true; selObj = { id: 'SUN', kind: 'light' }; changed(true, true); toast('햇빛을 켰어요'); return; }
   const s = cur(), k = afKey(s), sb = s[k], a = Math.atan2(s.cam.x - sb.x, s.cam.z - sb.z) + x.ang * DEG, fx = FIX(x.fx);
   const l = { id: 'L' + Date.now().toString(36), fx: fx.id, role: x.k, mod: x.mod || modsFor(fx)[0], x: +(sb.x + Math.sin(a) * x.dist).toFixed(2), y: x.y, z: +(sb.z + Math.cos(a) * x.dist).toFixed(2), track: null, dim: x.dim, pan: 0, tilt: -20 }; if (!x.free) aimLight(l, s, k);
   if (x.free) { const la = lookAngles(l, { x: sb.x, y: 1.2, z: sb.z }); l.pan = +la.pan.toFixed(1); l.tilt = +la.tilt.toFixed(1); if (x.k === 'bg') { l.pan = +wrap180(l.pan + 180).toFixed(1); l.tilt = 0; } }
@@ -4936,7 +4926,7 @@ function roomLamp(ev0) { const s = state.shots, rm = roomInfo(); if (!rm || !s.s
 $('#roomSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const had = !!state.set.room, ev0 = state.shots.map(s => faceLight(s).ev), n = roomResize(+b.dataset.py), lit = !had && state.set.room && roomLamp(ev0);
   if (had !== !!state.set.room) state.shots.forEach((s, i) => { if (Math.abs(faceLight(s).ev - ev0[i]) > 1) { fitExposure(s); } });
   changed(true, true); frameViewer(true); if (lit) toast('방 안이 어두워서 천장등을 달고 노출을 맞췄어요', { label: '되돌리기', action: undo }); else if (n) toast('방이 작아져 카메라와 인물도 안으로 옮겼어요', { label: '되돌리기', action: undo }); });
-$('#bgSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { if (hdriOf()) skyOnly(state.set, 'afternoon'); state.set.bg = b.dataset.bg; changed(true, true); } });
+$('#bgSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.set.bg = b.dataset.bg; changed(true, true); } });
 $('#ceilSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b && state.set.room) { state.set.room.h = +b.dataset.h; hangAll(); changed(true, true); } });
 surfWire($('#finSeg'), (attr, key) => { const R = state.set.room; if (!R) return; if (attr === 'fin') { R.fin = key; delete R.fins; } else if (attr === 'trim') { R.trim = key; delete R.trims; if (!key) delete R.tmat; } else if (attr === 'tmat' && !key) delete R.tmat; else R[attr] = key; });
 // the catalogue shows each piece as a little 3D picture, like a building game's catalogue: drawn once, from its own model, when first seen
@@ -5084,11 +5074,10 @@ function syncSet() { $('#app').classList.toggle('layers', layersOn());
   const rigBtn = r => { const e = rigEval(r, s); return `<button data-rig="${r.id}" class="${e.ok ? 'ok' : 'no'}" aria-pressed="${!auto && s.rig === r.id}" title="${esc(r.name)}${e.ok ? '' : ' · ' + esc(e.why.join(' · '))}"><i class="pthumb" data-rpic="${r.id}" aria-hidden="true"></i><b>${r.name.replace('텔레스코픽 크레인 ', '텔레크레인 ').replace(/ \(.*\)$/, '')}</b><small>${fmt(e.rg.min, 2)}–${fmt(e.rg.max, r.kind === 'drone' || r.kind === 'cable' ? 0 : 2)}m</small></button>`; };
   if (putHTML($('#rigList'), RIG_GROUPS.map(([t, ids]) => `<div class="cat">${t}</div><div class="riglist thumbs">${ids.map(id => rigBtn(RIG(id))).join('')}</div>`).join(''))) { paintPics($('#rigList')); groupTabs($('#rigList'), (RIG_GROUPS.find(([, ids]) => ids.includes(ev.r.id)) || [])[0]); }
   // lights
-  syncHdri();
-  { const t = hdriOf(set) ? '' : todOf(set), sn = set.sun; document.querySelectorAll('#todSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tod === t));
+  { const t = todOf(set), sn = set.sun; document.querySelectorAll('#todSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tod === t));
     document.querySelectorAll('#wxSeg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.wx === (sn.wx || 'clear')); b.disabled = !sn.on; });
     document.querySelectorAll('#seasonSeg button').forEach(b => b.setAttribute('aria-pressed', SEASONS.find(x => x[2] === +b.dataset.m)[2] === SEASONS.reduce((m, x) => Math.abs(x[2] - sn.month) < Math.abs(m - sn.month) ? x[2] : m, 99)));
-    $('#todSum').textContent = hdriOf(set) ? todLabel(set) : sn.on ? `해 ${hhmm(sn.hour)} · 고도 ${fmt(sunPos(sn.month, sn.hour).el, 0)}°` : { night: '야간 · 자연광 없음', studio: '스튜디오 · 자연광 없음' }[t] || '하늘빛만 · 햇빛 꺼짐'; }
+    $('#todSum').textContent = sn.on ? `해 ${hhmm(sn.hour)} · 고도 ${fmt(sunPos(sn.month, sn.hour).el, 0)}°` : { night: '야간 · 자연광 없음', studio: '스튜디오 · 자연광 없음' }[t] || '하늘빛만 · 햇빛 꺼짐'; }
   const L = lightCtx(s);
   const sn = set.sun, se = sn.on ? sunEnv(sn) : null;
   syncMix(L, sn, se);
@@ -5598,8 +5587,8 @@ function promptParts(s, lang = 'en') {
     return { k, out, look: lookWords(k, ko), line: `${k}${nm ? ` (${nm})` : ''}: ${lookWords(k, ko)}, ${pose}${c.who !== 'dog' && EXPRS[sb.expr] ? ', ' + (ko ? EXPR_KO : EXPR_EN)[sb.expr] : ''}, ${facing}, ${out ? (ko ? '화면 밖' : 'outside the frame') : third(q.x)}${it ? (ko ? ', 초점 밖이라 흐리게 보임' : ', soft and out of focus') : ''}` }; });
   // the place, and the time of day — only from the time-of-day field and the weather
   const q = placeOf(L), t = todOf(), daylight = t !== 'night' && t !== 'studio';
-  const place = ko ? (q ? `실내: 약 ${Math.round(q.area)}㎡ ${q.own ? '세트' : '방'}, ${finWord(q.fin, true)} 벽${trimWord(q, true)}, 천장 ${q.h}m${q.n ? `, 창 ${q.n}개` : ''}` : hdriOf() ? `장소: ${hdriOf().ko}` : `야외${backdropOn() ? ': ' + BG_KO[bgOf()] : ''}`)
-    : (q ? `Interior: a room of about ${Math.round(q.area)} m² with ${finWord(q.fin)} walls${trimWord(q)} and a ${q.h} m ceiling${q.n ? `, ${q.n} window${q.n > 1 ? 's' : ''}` : ''}` : hdriOf() ? `Location: ${hdriOf().en}` : `Exterior${backdropOn() ? ': ' + BG_EN[bgOf()] : ': an open outdoor location'}`);
+  const place = ko ? (q ? `실내: 약 ${Math.round(q.area)}㎡ ${q.own ? '세트' : '방'}, ${finWord(q.fin, true)} 벽${trimWord(q, true)}, 천장 ${q.h}m${q.n ? `, 창 ${q.n}개` : ''}` : `야외${backdropOn() ? ': ' + BG_KO[bgOf()] : ''}`)
+    : (q ? `Interior: a room of about ${Math.round(q.area)} m² with ${finWord(q.fin)} walls${trimWord(q)} and a ${q.h} m ceiling${q.n ? `, ${q.n} window${q.n > 1 ? 's' : ''}` : ''}` : `Exterior${backdropOn() ? ': ' + BG_EN[bgOf()] : ': an open outdoor location'}`);
   const time = timeWords(ko);
   const props = [...new Set(state.set.props.filter(p => { if (it && p === it.o) return false; const d = propDims(p), q = scr({ x: p.x, y: yOf(p) + d.h / 2, z: p.z }); return q && Math.abs(q.x) < 1.1 && Math.abs(q.y) < 1.2 && q.z < 25; }).map(p => propWord(p, ko)).filter(Boolean))];
   // lights, from the placed fixtures and the sun the time of day sets: role, fixture, direction, quality, colour
@@ -6682,7 +6671,6 @@ function fixProject() { const st = state;
   if (!Array.isArray(set.props)) set.props = []; set.props = set.props.filter(p => plainObj(p) && PROPS[p.type]); const had = new Set(); set.props.forEach(p => { fixShape(p, { x: 0, z: 0, rot: 0 }); fixPiece(p); if (had.has(p.id)) p.id = pieceId(); had.add(p.id); });
   if (set.lights !== undefined && !Array.isArray(set.lights)) delete set.lights;
   if (set.room !== null && set.room !== undefined) { const r = set.room; set.room = plainObj(r) && +r.py > 0 ? fixRoom({ ...r, py: +r.py, h: +r.h > 0 ? +r.h : 2.7 }) : null; }
-  if (set.hdri !== undefined) { const h = set.hdri; if (plainObj(h) && typeof h.k === 'string' && /^\w{1,24}$/.test(h.k)) set.hdri = { k: h.k, rot: clamp(+h.rot || 0, -180, 180), ev: clamp(+h.ev || 0, -4, 4) }; else delete set.hdri; }
   set.sun.wx = okOf(set.sun.wx, v => WEATHER[v], 'clear');
   // the people
   if (!plainObj(st.cast)) st.cast = JSON.parse(JSON.stringify(CAST0));
@@ -7026,7 +7014,6 @@ readColors();
 // three.js is an ES module, so it lands after this script has run: start on the canvas renderer and switch when it arrives
 { let q = ''; try { q = localStorage.getItem('previo.quality') || ''; } catch (e) {} qualSet(q ? q === 'hi' : !small()); }
 gl = initGL();
-hdriMineLoad().then(() => { if (!hdriMine.size) return; syncHdri(); if (state.set.hdri) renderAll(); }).catch(() => {});
 if (!gl) addEventListener('three-ready', () => { gl = initGL(); if (!gl) return; wsz = null; vsz = null; buildStrip(); renderAll(); }, { once: true });
 if (!state.cast) state.cast = JSON.parse(JSON.stringify(CAST0));
 if (!state.shots.length) { state.shots = firstShots(); daylight(state.set, 'golden'); } // behind the start screen stands the scene a new project opens with, its sky and all: it is ready when it is asked for

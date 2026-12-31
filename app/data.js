@@ -683,7 +683,7 @@ const bmatOf = o => surfOf(o.mat) || BMATS[MAT0[o.type]] || SURFS[MAT0[o.type]] 
 const BD_TREE = 11, BD_BLDG = 26;
 const BGS = { street: '거리', city: '도심', forest: '숲', mountain: '산', sea: '바다', field: '들판', none: '없음' };
 const BD_FAR = { street: BD_BLDG, city: 24, forest: 12, mountain: 95, sea: Infinity, field: 70 };
-const bgOf = () => hdriOf() ? 'none' : BGS[state.set.bg] ? state.set.bg : 'street';
+const bgOf = () => BGS[state.set.bg] ? state.set.bg : 'street';
 const bdCaches = {};
 const backdropOn = () => !roomInfo() && bgOf() !== 'none';
 const inRoom = (p, rm) => rm && p.x > rm.x0 && p.x < rm.x1 && p.z > rm.z0 && p.z < rm.z1 && p.y < rm.h + 0.01;
@@ -864,14 +864,14 @@ const TOD_EN = { dawn: 'dawn, first light just before sunrise', morning: 'mornin
 // new rooms start without the sun: its hard light blew out everything outside the set. The sky stays, soft, by the time of day.
 const SKY_ONLY = { shade: 1, overcast: 1, magic: 1 };
 // the line every output shares (monitor, board, shot list): e.g. "골든아워 · 10월 · 맑음"
-const todLabel = (set = state.set) => { const hd = hdriOf(set); if (hd) return `HDRI · ${hd.name}`; if (set.sun && !set.sun.on && SKY_ONLY[set.env]) return ENVS[set.env].name + ' · 해 없음'; const t = todOf(set); return t === 'night' || t === 'studio' ? TODS[t] : `${TODS[t]} · ${set.sun.month}월 · ${WEATHER[set.sun.wx || 'clear']}`; };
+const todLabel = (set = state.set) => { if (set.sun && !set.sun.on && SKY_ONLY[set.env]) return ENVS[set.env].name + ' · 해 없음'; const t = todOf(set); return t === 'night' || t === 'studio' ? TODS[t] : `${TODS[t]} · ${set.sun.month}월 · ${WEATHER[set.sun.wx || 'clear']}`; };
 // the same light in the words of a prompt. A set lit by the sky alone is told by that sky, never by the sunshine of the hour; under a closed sky no sun is spoken of either
 const SKY_WORDS = { shade: ['낮, 그늘의 부드러운 하늘빛, 직사광 없음', 'daytime in open shade, soft skylight, no direct sun'], overcast: ['흐린 낮, 고르고 부드러운 빛, 직사광 없음', 'overcast daytime, soft even light, no direct sun'],
   magic: ['매직아워, 부드러운 노을빛 하늘, 직사광 없음', 'magic hour, soft glowing sky, no direct sun'] };
 const TOD_GREY = { dawn: 'dawn', morning: 'morning', noon: 'midday', afternoon: 'afternoon', golden: 'early evening just before sunset', blue: 'blue hour just after sunset' };
-const timeWords = (ko, set = state.set) => { const hd = hdriOf(set); if (hd) return ko ? '그곳의 실제 빛' : 'the natural light of the place'; if (set.sun && !set.sun.on && SKY_ONLY[set.env]) return SKY_WORDS[set.env][ko ? 0 : 1]; const t = todOf(set), wx = (set.sun && set.sun.wx) || 'clear', day = t !== 'night' && t !== 'studio';
+const timeWords = (ko, set = state.set) => { if (set.sun && !set.sun.on && SKY_ONLY[set.env]) return SKY_WORDS[set.env][ko ? 0 : 1]; const t = todOf(set), wx = (set.sun && set.sun.wx) || 'clear', day = t !== 'night' && t !== 'studio';
   if (ko) return day ? `${TODS[t]}, ${WEATHER[wx]}${wx === 'overcast' ? ', 직사광 없음' : ''}` : TODS[t]; return !day ? TOD_EN[t] : wx === 'overcast' ? `${TOD_GREY[t]}, overcast sky, no direct sun` : `${TOD_EN[t]}, ${wx === 'partly' ? 'scattered clouds' : 'clear sky'}`; };
-const envNow = () => hdriEnv() || (state.set.sun && state.set.sun.on ? sunEnv(state.set.sun) : (ENVS[state.set.env] || ENVS.studio));
+const envNow = () => state.set.sun && state.set.sun.on ? sunEnv(state.set.sun) : (ENVS[state.set.env] || ENVS.studio);
 // lights belong to the shot, like the camera: each shot keeps its own rig of fixtures (a new shot starts from the current one's)
 const shotLights = (s = cur()) => s.lights || (s.lights = []);
 const lux = E => 0.2126 * E[0] + 0.7152 * E[1] + 0.0722 * E[2];
