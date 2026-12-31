@@ -4161,3 +4161,7 @@ html:not(.simple) .drawer .csub[data-tab="lens"] .bigval .eq{grid-column:1!impor
   :is(.drawer,.dock) .ax-chips::-webkit-scrollbar{display:none}
   :is(.drawer,.dock) .ax-chips button{flex:1 0 auto}
 }
+
+/* the open line of a layer (computer, mouse): each value is one line, name, bar, reset and number, so a whole lamp or chair is seen at once */
+@media (pointer:fine){ .app.layers .drawer .edit .xrow:has(> input[type=range]):not([hidden]){grid-template-columns:86px minmax(0,1fr) 20px 52px!important;grid-template-areas:"name bar rs val"!important;grid-template-rows:40px!important;column-gap:8px!important;padding:0!important}
+  .app.layers .drawer .edit .xrow:has(> input[type=range]) > output{min-width:0;font-size:14px!important} .app.layers .drawer .edit .xrow .ax-c1-ticks{display:none} .app.layers .drawer .edit .xrow .ax-c1-rs{width:20px} }

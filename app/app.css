@@ -104,18 +104,30 @@ html.simple .vfbox .hud.b{display:none}
 .plansum{display:grid;grid-template-columns:1fr auto;margin:0;font:500 var(--fs-2)/40px var(--f-body);font-variant-numeric:tabular-nums} .plansum :is(dt,dd){margin:0;border-bottom:1px solid var(--line)} .plansum dt{color:var(--ink2)} .plansum dd{color:var(--ink);text-align:right} .planacts{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .planline{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:flex-end;gap:4px;z-index:3;pointer-events:none} .planline span{flex:0 1 auto;margin-right:auto;min-width:0;padding:0 12px;border-radius:var(--r-1);background:var(--sheet);color:var(--ink);font:500 var(--fs-2)/44px var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .planline button{pointer-events:auto;flex:none;min-width:44px;min-height:44px;padding:0 14px;border:0;border-radius:var(--r-1);background:var(--sheet);color:var(--ink);font:600 var(--fs-2)/18px var(--f-body)} #planDone{background:var(--accent);color:var(--accent-ink);font-weight:600}
-/* 일마다 한 화면 (desk.js): the switch on top, and only what the work in hand needs */
-.deskbar{display:none;gap:2px} .deskbar button{min-height:36px;padding:0 14px;border:0;border-radius:var(--r-1);background:none;color:var(--ink2);font:500 var(--fs-2)/18px var(--f-body);white-space:nowrap} .deskbar button:hover{color:var(--on)} .deskbar button[aria-pressed="true"]{background:var(--on);color:var(--paper);font-weight:600} .deskbar button:last-child{margin-left:8px}
-@media (min-width:1000px) and (min-height:560px){ .deskbar{display:flex} .app:not([data-desk="all"]) .vplay,.app.boarding .deskbar{display:none} .app.deskon.deskon.deskon{--palw:0px;grid-template-columns:0 minmax(0,1fr) auto 0} }
-@media (min-width:1000px) and (max-width:1200px){ .deskbar button{padding:0 9px} .deskbar button:last-child{margin-left:0} .brand,.bar>.vsep{display:none} } /* the name of the project keeps its room */
-.app.deskon :is(.rail,.palette,#stripToggle,#snav,#tlResize,#tlHead,.sl,#drawerClose,.ax-host[data-for="scriptBtn"],.ax-host[data-for="drawerClose"]){display:none!important} .app.deskon:not([data-desk="move"]) :is(.tl,.ax-host[data-for="seqBtn"]),.app.deskon[data-desk="move"] :is(.strip,.ax-host[data-for="shotMore"]){display:none!important}
-.app.deskon .stools{margin-left:auto} 
-.app.desktab #objBar{display:none!important} .app.lamphand #world{cursor:grabbing} /* the panel beside it says and does the same */
-.desktabs{display:flex;align-items:stretch;gap:4px;height:100%} .desktabs[hidden]{display:none} .desktabs button{position:relative;padding:0 12px;border:0;background:none;color:var(--ink2);font:600 14px/20px var(--f-body)} .desktabs button[aria-pressed="true"]{color:var(--on)} .desktabs button[aria-pressed="true"]::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:2px;background:var(--on)} .app.desktab .dh .tt{visibility:hidden} .app.deskon .desktabs:not([hidden])+.tt h3{font:600 14px/20px var(--f-body);color:var(--on)}
+.app.lamphand #world{cursor:grabbing} .offbar,.pclone{display:none!important} .app.inspx .phlone{display:none!important} .app.inspx .pclone{display:inline-flex!important}
+.surf .shead{display:flex;align-items:center;gap:10px;width:calc(100% + 24px);min-height:44px;margin:0 -12px;padding:0 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left} .surf .shead:hover{background:var(--fill)} .shead .mini{flex:1 1 0;font:500 13px/18px var(--f-body);color:var(--ink2)} .shead .swp{flex:none;width:24px;height:24px;border-radius:var(--r-1)} .shead .swp[hidden]{display:none} .shead .swn{font:600 13px/18px var(--f-body)} .shead[aria-expanded="true"] .lchev{transform:rotate(90deg)}
+.surf.sfold:not(.sopen) > :not(.shead),.surf.sfold:not(.sopen) > .ax-host{display:none!important} :is(.surfbox,#finSeg):has(> .sfold){gap:0} .surf.sopen{padding-bottom:12px}
+.cfree .crow{display:flex;align-items:center;gap:8px;min-height:44px} .crow .mini{flex:1;font:500 13px var(--f-body);color:var(--ink2)} .cchip{flex:none;width:32px;height:28px;padding:0;border:1px solid var(--line-strong);border-radius:var(--r-1);cursor:pointer} .creset{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;background:none;color:var(--ink2);cursor:pointer} .creset[hidden]{display:none} .creset svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.cfree :is(.chex,.crgb input){height:28px;min-width:0;padding:0 8px;border:0;border-radius:var(--r-1);background:var(--sheet);color:var(--ink);font:600 13px var(--f-num);font-variant-numeric:tabular-nums} .cfree .chex{width:84px;text-transform:uppercase}
+.cpan{display:grid;gap:8px;padding-bottom:12px} .cpan[hidden]{display:none} .csv{position:relative;height:112px;border-radius:var(--r-1);touch-action:none;cursor:crosshair;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,transparent),hsl(var(--h) 100% 50%)} .csv i{position:absolute;width:12px;height:12px;margin:-6px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #000;pointer-events:none}
+.drawer .cfree .chue{-webkit-appearance:none;appearance:none;width:100%;height:20px;margin:0;padding:0;background:none;cursor:pointer} .drawer .cfree .chue::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,red,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,red)} .drawer .cfree .chue::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,red,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,red)} .drawer .cfree .chue::-webkit-slider-thumb{-webkit-appearance:none;width:8px;height:20px;margin-top:-5px;border:1px solid #000;border-radius:2px;background:#fff;box-shadow:none} .drawer .cfree .chue::-moz-range-thumb{width:6px;height:18px;border:1px solid #000;border-radius:2px;background:#fff}
+.crgb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} .crgb label{display:flex;align-items:center;gap:6px;font:500 12px var(--f-body);color:var(--ink2)} .crgb input{flex:1;width:100%;appearance:textfield;-moz-appearance:textfield} .crgb input::-webkit-inner-spin-button{display:none}
+.app.inspx .bquick{flex-wrap:wrap} .app.inspx .bquick::before{content:"바로 세우기";flex:1 0 100%;padding:8px 8px 0;font:500 13px/18px var(--f-body);color:var(--ink2)}
+/* layers (main.js): one line for each thing in the set, its settings under the line that is open */
+.app.layers .drawer .ptab.insp-on:is([data-tab="props"],[data-tab="placed"]):not(.pcollapsed){gap:0;padding-top:0;flex:none} .app.layers .ptab:is([data-tab="props"],[data-tab="placed"]) > :is(.psh,#propEdit,#lightEdit),.app.layers .objlist > *{flex:none} .app.layers .drawer .ptab:is([data-tab="props"],[data-tab="placed"]):not(.pcollapsed) > .objlist{display:contents!important}
+.app.layers .ptab > .luxfold{order:9999;margin-top:12px} .app.layers .drawer .ptab .edit > h4{display:none}
+.app.layers .drawer .objlist .lrow{display:flex!important;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;width:calc(100% + 24px);min-height:44px;margin:0 -12px;padding:0 12px!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink);text-align:left}
+.app.layers .drawer .objlist .lrow:hover{background:var(--fill)!important} .app.layers .drawer .objlist .lrow .nm{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 14px/20px var(--f-body);color:var(--ink)}
+.app.layers .drawer .objlist .lrow .pthumb{display:grid!important;place-items:center;flex:none;width:44px!important;height:32px!important;border-radius:var(--r-1)} .app.layers .drawer .objlist .lrow .pthumb svg{width:18px;height:18px;fill:none;stroke:var(--ink2);stroke-width:1.5} .app.layers .drawer .objlist .lrow.lgroup .pthumb{background:none} .lrow small{font:500 12px var(--f-num);color:var(--muted)} .app.layers .drawer .objlist .lrow.sub{padding-left:28px!important}
+.lchev{flex:none;width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round} :is(.lrow[aria-expanded="true"],.lopen) .lchev,.app.layers .mixrow.lopen .mixname svg{transform:rotate(90deg)}
+.app.layers .drawer .objlist .lrow[aria-pressed="true"],.app.layers .mixrow.lopen{background:var(--fill)!important;box-shadow:inset 2px 0 0 var(--on)!important} .app.layers .drawer .objlist .lrow[aria-pressed="true"] .nm{font-weight:600;color:var(--on)}
+.app.layers .mixrow{width:calc(100% + 24px);margin:0 -12px;padding:0 12px;border-bottom:1px solid var(--line)} .app.layers .mixrow.lopen > :is(input,.ax-host:not(:has(.mixname)),output){display:none!important}
+.app.layers :is(#propEdit,#lightEdit):not(:empty){margin:0 -12px;padding:12px 12px 16px;background:var(--fill);border-bottom:1px solid var(--line)}
+@media (min-width:1000px) and (min-height:560px) and (pointer:fine){ .app.layers #objBar[data-side],#objBar :is(#oMove,#oEdit,#oMore,.ax-host:is([data-for="oMove"],[data-for="oEdit"],[data-for="oMore"])){display:none!important} } /* with a mouse the tools on the left and the open line on the right have it all; Shift+click takes more */
 /* building on a computer: everything that is not for building steps aside */
 .app.planfull :is(.rail,.palette,.shots){display:none} @media (min-width:1000px){ .app.planfull.planfull.planfull{--palw:0px;grid-template-columns:0 minmax(0,1fr) auto 0} }
 .planeye{position:absolute;left:12px;top:64px;display:flex;gap:4px;z-index:2} html.startlist .planeye{top:112px} .planfull .planeye{left:auto;right:12px;top:12px} .planeye button{min-height:44px;padding:0 12px;border:0;border-radius:var(--r-1);background:var(--sheet);color:var(--muted);font:500 var(--fs-2)/18px var(--f-body)} .planeye button{display:flex;align-items:center;gap:6px} .planeye svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round} .planeye button[aria-pressed="true"]{color:var(--on)} .planeye button[aria-pressed="true"] svg{color:var(--accent)} .vpopt [data-pshow] svg{display:none}
-.app.vpm .planeye{display:none}
+.app.vpm .planeye{display:none} @media (min-width:1000px) and (min-height:560px){ .app:not(.planfull) .planeye{display:none} } /* the column on the left has the switches */
 /* a phone shows the plan alone, as large as it can be: what is seen and 완료 on top, the tools along the bottom under the thumb. What a tool puts down comes up from them, and what is chosen has its own row over the paper */
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){ .app:has(.stage.planph) :is(.shots,.rail),.stage.planph :is(.ov-tr,.ov-fs){display:none} body:has(.stage.planph) .toast{margin-bottom:64px} .stage.planph #worldwrap{bottom:52px} html .stage.stage[data-mode="top"]::before,html .stage.stage[data-mode="top"] .ov-tl .astryx-segmented-control{background:var(--sheet)!important}
   :is(.planeye,html.startlist .planeye){z-index:6;left:132px;top:0;gap:0;background:var(--sheet)} .stage.planph .planeye{right:0} .planeye button{width:44px;padding:0;justify-content:center;border-radius:0;background:none} .planeye svg{width:22px;height:22px} .planeye span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} .stage[data-mode="top"] .ov-tr{left:220px} .planeye #planDone{width:auto;margin-left:auto;padding:0 20px}
@@ -498,7 +510,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;}
 
 /* print / PDF: the board only, two frames per row */
 /* while an object is being edited its tab shows only the editor */
-.ptab:has(.edit) .objlist{display:none}
+.app:not(.layers) .ptab:has(.edit) .objlist{display:none}
 .edit h4{display:flex;align-items:center;gap:8px}
 .edit .xrow{min-height:28px}
 #rigList .riglist button b,.ptab .addgrid button b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -579,7 +591,7 @@ input[type=range].hue{background:linear-gradient(90deg,#f00,#ff0 17%,#0f0 33%,#0
   .glass,.bhead{background:var(--sheet)} .modal{background:rgba(5,7,10,.72)}
   .btn.primary,.modeseg button[aria-pressed="true"]{box-shadow:none} .card[aria-current="true"]{box-shadow:0 0 0 2px var(--on)}
 }
-.ptab.editing .objlist{display:none}
+.app:not(.layers) .ptab.editing .objlist{display:none}
 /* upright phones: the prompt sheet stacks — title and close on top, the two switches below, the tip above the buttons */
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .aihead{flex-wrap:wrap;row-gap:4px} .aihead h2{flex:1 1 calc(100% - 64px);order:0} .aihead .xbtn{order:1} .aihead .seg{order:2} .aihead .seg button{white-space:nowrap}
@@ -1273,11 +1285,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   .app,.app.paneon{grid-template-columns:var(--palw,76px) minmax(0,1fr) auto auto;grid-template-areas:"bar bar bar bar" "palette stage drawer rail" "palette shots drawer rail"}
   .palette{grid-area:palette;display:flex;flex-direction:column;gap:0;padding:2px 4px 8px;background:var(--sheet);border-right:1px solid var(--line);overflow-y:auto;overflow-x:hidden;min-height:0}
   .ptool svg {width:18px;height:18px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .ptool:hover:not(:disabled):not([aria-disabled="true"]),.phead:hover {background:var(--raise)}
+  .ptool:hover:not(:disabled):not([aria-disabled="true"]){background:var(--raise)}
   .pgroup{display:flex;flex-direction:column;gap:1px;padding-top:4px}
-  .phead{border:0;background:transparent;text-align:left;font:600 12px/22px var(--f-body);color:var(--ink2);padding:0 4px;border-radius:6px;display:flex;align-items:center;gap:2px;white-space:nowrap}
-  .phead::after{content:"";margin-left:auto;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px)}
-  .phead[aria-expanded="false"]::after{transform:rotate(-45deg)}
+  .pgroup .phead{font:600 12px/22px var(--f-body);color:var(--muted);text-align:center;white-space:nowrap} .pgroup:not([hidden]) ~ .pgroup{margin-top:4px;border-top:1px solid var(--line)}
   .plist{display:flex;flex-direction:column;gap:1px}
   .ptool{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:42px;flex:none;padding:0 2px;border:0;border-radius:6px;background:transparent;color:var(--ink);font:500 12px/14px var(--f-body);text-align:center;white-space:nowrap}
   .ptool .pic{display:grid;place-items:center;flex:none;width:18px;height:18px}
@@ -1405,7 +1415,7 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
 .mixnone{margin:4px 0 0} html:not(.simple) .mixrow{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 40px} html:not(.simple) #lightList .sechd{display:none}
 /* a light's settings sit on the panel itself, not in a box inside it */
 :is(.app.inspx,.app.docked) .drawer .edit{background:transparent;border:0;box-shadow:none;padding:0;gap:6px}
-:is(.app.inspx,.app.docked) .drawer .ptab.editing > :is(.psh,.objlist,.pagehd,#fxSimple,.engopen,.luxfold,.ax-host:not(.edit .ax-host)){display:none!important}
+:is(.app.inspx:not(.layers),.app.docked) .drawer .ptab.editing > :is(.psh,.objlist,.pagehd,#fxSimple,.engopen,.luxfold,.ax-host:not(.edit .ax-host)){display:none!important}
 :is(.app.inspx,.app.docked) .drawer .edit h4{min-height:48px;margin:0;border:0;font:600 15px var(--f-body);color:var(--ink)} .app.inspx .drawer .edit h4 .ax-host button{margin-left:-10px;color:var(--ink2);font-weight:500}
 :is(.app.inspx,.app.docked) .drawer .edit .xrow{grid-template-columns:68px minmax(0,1fr) 52px;min-height:36px}
 :is(.app.inspx,.app.docked) .drawer .edit .xrow label{font-size:12px;color:var(--ink2)} :is(.app.inspx,.app.docked) .drawer .edit .xrow output{font:500 12px var(--f-num)}
@@ -2082,7 +2092,7 @@ html:not(.simple) :is(#gThirds,#gFC){display:none}
 /* a tablet held sideways has the computer's layout under a finger: what is pressed grows to 44 px, everything else keeps the computer's density */
 @media (pointer:coarse) and (min-width:1000px) and (min-height:560px){
   .app.inspx{--psh-h:44px} .app.inspx .psh{height:44px}
-  .ptool{height:46px} .phead{line-height:36px}
+  .ptool{height:46px}
   .app.inspx .spscale button,html.simple .app.inspx .spsize .spscale button{height:44px;padding-top:10px} html.simple .app.inspx .spsize .spends{margin-top:-26px}
   .app.inspx .sws :is(button,.own){width:40px;height:40px}
   .tlhead{gap:8px} .tlf input,.tlb{height:44px;min-height:44px} .tlb{width:44px}

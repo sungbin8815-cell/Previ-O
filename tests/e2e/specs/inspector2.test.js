@@ -19,7 +19,7 @@ test('each tool on the index has its own sections, no 샷 | 씬 tabs', { timeout
   await p.click('#rail [data-pane="shot"]'); await p.waitForTimeout(300); assert.deepEqual([await secs(p), await p.evaluate(() => moveOn)], [['샷 크기 · 앵글', '촬영', '장비'], true], 'no panel of its own'); await p.evaluate(() => moveMode(false));
   await p.click('#rail [data-pane="light"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['놓은 조명', '조명 추가', '시간 · 날씨']);
   await p.click('#rail [data-pane="set"]'); await p.waitForTimeout(300); const set = await secs(p);
-  for (const n of ['공간', '짓기', '소품', '놓은 소품']) assert.ok(set.includes(n), set.join());
+  for (const n of ['공간', '짓기', '소품 추가', '놓은 소품']) assert.ok(set.includes(n), set.join());
   await p.click('#rail [data-pane="person"]'); await p.waitForTimeout(300); assert.deepEqual(await secs(p), ['인물', '동작']);
   await p.screenshot({ path: path.join(OUT, 'insp2-scene.png') }); assert.deepEqual(errs, []);
 });
@@ -28,7 +28,7 @@ test('one address: memo, order and tech are in the storyboard, the camera body i
   const { p, errs } = await start(true);
   assert.equal(await p.evaluate(() => !!document.querySelector('#infoPop, #axisPop, #bAxis')), false, 'no window and no page of its own');
   const at = () => p.evaluate(() => [axisOf().show, $('#palette [data-tool="axis"]').getAttribute('aria-pressed'), view]);
-  const was = (await at())[0]; await p.locator('#palette [data-tool="axis"]').click(); await p.waitForTimeout(400); assert.deepEqual(await at(), [!was, String(!was), 'edit']);
+  const was = (await at())[0]; await p.locator('#palette [data-tool="axis"]').first().click(); await p.waitForTimeout(400); assert.deepEqual(await at(), [!was, String(!was), 'edit']);
   await p.evaluate(() => setView('board')); assert.equal(await shown(p, '#board textarea[data-bf="action"]'), true); await p.evaluate(() => setView('edit'));
   await p.setViewportSize({ width: 800, height: 400 }); await p.waitForTimeout(600);
   assert.equal(await p.evaluate(() => !!document.querySelector('.pane[data-pane="cam"] .csub[data-tab="fmt"]')), true);
@@ -63,8 +63,8 @@ test('picking switches to the picked thing and back', { timeout: 180_000 }, asyn
   await p.waitForTimeout(400);
   await p.evaluate(() => { selObj = null; camSel = false; syncBars(); }); await p.waitForTimeout(200);
   await p.evaluate(() => { selObj = { id: shotLights()[0].id, kind: 'light' }; syncBars(); }); await p.waitForTimeout(300);
-  assert.deepEqual([await secs(p), await shown(p, '#lightEdit h4'), await shown(p, '#lightList')], [[], true, false], 'the picked light has the panel to itself');
-  await p.click('.pane[data-pane="light"] [data-back]'); await p.waitForTimeout(300); // 「목록」
+  assert.deepEqual([await secs(p), await shown(p, '#lightEdit'), await shown(p, '#lightList .lopen')], [['놓은 조명', '조명 추가', '시간 · 날씨'], true, true], 'the picked light is open in its place in the list');
+  await p.click('#lightList .lopen .mixname'); await p.waitForTimeout(300); // pressed again it folds
   assert.deepEqual(await secs(p), ['놓은 조명', '조명 추가', '시간 · 날씨'], 'back to the whole 조명 panel'); assert.equal(await p.evaluate(() => selObj), null);
 });
 
@@ -80,7 +80,7 @@ test('sections open and close on their own, and what is open is remembered', { t
   await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
   assert.deepEqual(await open(), ['cam:dist', 'cam:rig']);
   // what was remembered under the old sections opens the one they became
-  await p.evaluate(() => localStorage.setItem('previo.inspopen3', JSON.stringify({ cam: ['cam:lens', 'cam:expo'] }))); await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
+  await p.evaluate(() => localStorage.setItem('previo.inspopen4', JSON.stringify({ cam: ['cam:lens', 'cam:expo'] }))); await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
   assert.deepEqual(await open(), ['cam:shoot']);
 });
 
@@ -209,7 +209,7 @@ test('the quick shot row fits one line: 간편 has five sizes in words and no an
 
 test('in three views the picked thing\'s bar sits on the tall 3D view, not on the short floor plan being worked in', { timeout: 180_000 }, async () => {
   const { p, errs } = await start(true);
-  await p.evaluate(() => { setMode('top'); startPlace('chair'); movePlace({ x: 1, z: 1 }); confirmPlace(); renderAll(); }); await p.waitForTimeout(800);
+  await p.evaluate(() => { setMode('top'); selObj = { id: 'SUBJ_A', kind: 'subj', k: 'A' }; syncBars(); renderAll(); }); await p.waitForTimeout(800);
   const r = await p.evaluate(() => { const b = $('#objBar').getBoundingClientRect(), f = i => document.querySelector(`.vpframe[data-vpi="${i}"]`).getBoundingClientRect(), in_ = (b, f) => b.left >= f.left && b.right <= f.right && b.top >= f.top && b.bottom <= f.bottom;
     return { shown: !$('#objBar').hidden && b.height > 0, on3d: in_(b, f(0)), onTop: in_(b, f(1)), act: VP.panes[VP.act].view }; });
   assert.equal(r.act, 'top'); assert.equal(r.shown, true); assert.equal(r.on3d, true, 'on the 3D view'); assert.equal(r.onTop, false);

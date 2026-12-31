@@ -2,8 +2,9 @@
 const $ = s => document.querySelector(s);
 // a part of a panel that is written again on every step of a drag: rewritten only when what it says has changed.
 // Whatever a hand does inside it (typing, a slider) makes the next writing go through, so a refused value is put right
-function putHTML(el, html) { if (el._put === html) return false; el.innerHTML = el._put = html; return true; }
-for (const ev of ['input', 'change']) document.addEventListener(ev, e => { for (let n = e.target; n && n.nodeType === 1; n = n.parentElement) if (n._put !== undefined) n._put = undefined; }, true);
+let putting = 0; // while a page is replaced: a field taken away says 'change', and that is not for the page that comes
+function putHTML(el, html) { if (el._put === html) return false; putting++; try { el.innerHTML = el._put = html; } finally { putting--; } return true; }
+for (const ev of ['input', 'change']) document.addEventListener(ev, e => { if (e.target.closest && e.target.closest('.cfree')) return; /* keeps itself up to date (colSync) */ for (let n = e.target; n && n.nodeType === 1; n = n.parentElement) if (n._put !== undefined) n._put = undefined; }, true);
 const DEG = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d);
@@ -1300,10 +1301,10 @@ const INSP_SHOT = ['cam:shoot', 'cam:dist', 'cam:rig', 'person:pose'];
 const INSP_SCENE = ['light:sky', 'set:room', 'person:cast', 'light:placed', 'set:props'];
 // several sections can be open together; each view remembers which (a list, an old single key still reads)
 const openList = x => Array.isArray(x) ? x : x ? [x] : [];
-const inspOpenSet = (v, key, on = true) => { const l = openList(inspOpenK[v]).filter(k => k !== key); if (on && key) l.push(key); inspOpenK[v] = l; try { localStorage.setItem('previo.inspopen3', JSON.stringify(inspOpenK)); } catch (e) {} };
+const inspOpenSet = (v, key, on = true) => { const l = openList(inspOpenK[v]).filter(k => k !== key); if (on && key) l.push(key); inspOpenK[v] = l; try { localStorage.setItem('previo.inspopen4', JSON.stringify(inspOpenK)); } catch (e) {} };
 // computers: the panel shows the sections of the tool picked on the right index (which stays on screen to switch at once);
 // each section lives in one place, the same on a phone and a computer (no windows of their own)
-const INSP_PANE = { cam: ['cam:dist', 'cam:shoot', 'cam:rig'], light: ['light:placed', 'light:add', 'light:sky'], set: ['set:room', 'set:build', 'set:add', 'set:props'], person: ['person:cast', 'person:pose'] };
+const INSP_PANE = { cam: ['cam:dist', 'cam:shoot', 'cam:rig'], light: ['light:placed', 'light:add', 'light:sky'], set: ['set:props', 'set:add', 'set:room', 'set:build'], person: ['person:cast', 'person:pose'] };
 const inspBase = () => pane || 'cam', inspList = () => inspFocus ? [inspFocus] : (INSP_PANE[pane] || []);
 const inspTabBtn = (p, t) => document.querySelector(`.pane[data-pane="${p}"] .ptabs button[data-tab="${t}"]`);
 const inspOk = (p, t) => { const rb = $(`#rail button[data-pane="${p}"]`); if (rb && rb.hasAttribute('data-pro') && !isPro()) return false; if (t === '*') return true; const b = inspTabBtn(p, t); return !!b && !(b.hasAttribute('data-pro') && !isPro()); };
@@ -1317,7 +1318,7 @@ const sheetSteps = () => phone.matches ? ['peek', 'half'] : SHEET_STEPS;
 const reTheme = () => { readColors(); buildStrip(); renderAll(); updateBoardIfOpen(); };
 const palGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, palSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 // the palette holds what the hand does in the views and what can be put in; properties live in the inspector on the right
-const PAL_GROUPS = [['fav', '즐겨찾기'], ['move', '선택·이동'], ['rotate', '회전'], ['camera', '카메라'], ['object', '오브젝트'], ['measure', '짓기·측정']]; // adding lives on the right index (조명 · 세트)
+const PAL_GROUPS = [['fav', '즐겨찾기'], ['move', '이동 방식'], ['camera', '카메라'], ['show', '표시'], ['measure', '측정']]; // adding lives on the right index (조명 · 세트)
 // other words people type for a feature: [a pattern on the item's name, the words]. Search reads them; the list shows only the name
 const CMD_SYN = [[/가상선/, '180도 180° 180 이매지너리 라인 액션라인 축 넘기 시선 방향'], [/사진으로 구도/, '레퍼런스 참고 이미지 따라 하기 불러오기'],
   [/현장 카메라/, 'lut 룩 스카우트 헌팅 로케이션 답사 폰 뷰파인더 필터 컬러'], [/계산기/, '심도 dof 화각 노출 피사계 초점거리 센서 크롭 조도 측정'], [/인쇄|콘티 PDF/, 'pdf 프린트 출력 인쇄 스토리보드 종이'],
