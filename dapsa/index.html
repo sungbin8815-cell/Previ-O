@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>성수동 답사 지도</title>
+<meta name="claude:search" content="성수동을 3D로 둘러보는 촬영 답사 지도 시험판. 지도에서 자리를 고르면 그 자리에 서서 렌즈 화각, 날짜와 시각별 해와 그림자, 드론 높이를 본다. 어두운 화면의 웹 지도와 3D 거리 보기.">
+<link rel="stylesheet" href="../vendor/fonts/fonts.css">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
+</head><body data-view="map">
+<main id="map"><canvas id="mc" aria-label="성수동 지도. 자리를 누르면 고른다"></canvas>
+  <div class="find"><input id="q" type="search" placeholder="역, 건물, 가게, 길 이름" aria-label="장소 찾기" autocomplete="off"><div id="hits" hidden></div></div>
+  <div class="zoom"><button id="zin" aria-label="지도 크게">＋</button><button id="zout" aria-label="지도 작게">－</button></div>
+  <section class="card" id="pick"><div><b id="pname">지도에서 답사할 자리를 누르세요</b><small id="pinfo"></small></div>
+    <div class="row"><button class="main" id="go" disabled>여기서 답사</button><a class="btn" id="road" target="_blank" rel="noopener" hidden>카카오 거리뷰</a></div></section>
+</main>
+<main id="view"><div class="bar" id="b1"></div><div class="bar" id="b2"></div>
+  <div class="head"><div class="top"><button id="back">지도</button><span class="seg"><button data-m="walk">걷기</button><button data-m="fly">드론</button></span><span class="seg"><button id="man" aria-pressed="false">사람</button><button id="guess" aria-pressed="false">높이 근거</button></span><button id="shot">사진 저장</button></div>
+  <div id="info" class="read"></div>
+  <div id="legend" hidden><i style="--c:#7fb6c9"></i>높이나 층수가 지도에 있음 <i style="--c:#e0904a"></i>크기로 짐작 <i style="--c:#C9DD4F"></i>직접 고침</div>
+  <section class="card" id="bcard" hidden><div><b id="bn"></b><small id="bh"></small></div>
+    <div class="row"><button id="fm" aria-label="한 층 낮게">－</button><output id="fl"></output><button id="fp" aria-label="한 층 높게">＋</button><button id="fr">처음대로</button><button id="fx">닫기</button></div></section></div>
+  <div id="pad"><button data-k="KeyW" aria-label="앞으로">▲</button><button data-k="KeyA" aria-label="왼쪽으로">◀</button><button data-k="KeyS" aria-label="뒤로">▼</button><button data-k="KeyD" aria-label="오른쪽으로">▶</button></div>
+  <div id="ud"><button data-k="KeyE">위로</button><button data-k="KeyQ">아래로</button></div>
+  <div class="low"><div class="row"><span class="seg" id="lens" role="group" aria-label="렌즈"></span><button id="rt" aria-label="화면비"></button><button id="wx" aria-label="날씨"></button></div>
+    <div class="row sun"><input type="date" id="day" aria-label="촬영 날짜"><output id="clk"></output><input type="range" id="tm" min="240" max="1260" step="5" aria-label="시각"><small id="sunt"></small></div></div>
+</main>
+<div id="msg" role="status"></div>
+<div id="cr">지도 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · 높이 Mapzen, USGS SRTM</div>
+<script type="module" src="app.js"></script>
+</body></html>
