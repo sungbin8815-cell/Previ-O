@@ -1429,12 +1429,12 @@ function lightCtx(s) {
   const sunDir = env.sun ? dirFrom(env0.az, env0.el) : null, sunCol = wbf(env0.sunK || env0.K, WB);
   const lean = skyLean({ env, sunDir });
   // under a ceiling: the sky, the sun and the lamps' bounce by the map in sky.js. Eind: the soft light on level ground where the person in focus stands
-  const F = skyField(), sunBack = F && sunDir ? skySun(F, sunDir) : null, ind = F && skyLamps(F, every), sf = s[afKey(s)] || s.A, ins = F && skyIns(F, { x: sf.x, y: footY(sf) + 1.2, z: sf.z });
-  const kIn = skyWindows({ lean }, F), envIn = envCol.map((v, i) => v * kIn[i]);
-  if (ins && ins.R) { const q = env.sky * skyEE(F, ins.i * 4, 0, 1, 0), e = [0, 1, 2].map(i => q * envIn[i] + (sunBack ? env.sun * sunCol[i] * skyEE(sunBack, ins.i * 4, 0, 1, 0) : 0) + (ind ? ind.reduce((m, v, k) => m + v[i] * F.w[k][ins.i], 0) : 0)); Eind = lumRgb(e); if (Eind > 0) indCol = e.map(v => v / Eind); }
+  const F = skyField(), sunBack = F && sunDir ? skySun(F, sunDir) : null, sf = s[afKey(s)] || s.A, ins = F && skyIns(F, { x: sf.x, y: footY(sf) + 1.2, z: sf.z });
+  const kIn = skyWindows({ lean }, F), envIn = envCol.map((v, i) => v * kIn[i]), skyE3 = envIn.map(v => v * env.sky), ind = F && skyIndirect(F, every, envCol.map(v => v * env.sky), skyE3, sunDir ? sunCol.map(v => v * env.sun) : [0, 0, 0], sunDir);
+  if (ins && ins.R) { const q = skyE(F.c, ins.i * 4, 0, 1, 0), b = skyIndE({ F, ind }, ins.i, UP), e = b.map((v, i) => v + q * skyE3[i]); Eind = lumRgb(e); if (Eind > 0) indCol = e.map(v => v / Eind); }
   // what a mirror in there shows on the whole (lux per channel): the light of the room, or of the covered space the person stands in
   const mir = F && ((ins && ins.R && ins) || skyIns(F, { x: s.cam.x, y: s.cam.y, z: s.cam.z })), inside = mir && mir.R; // or the camera, when nobody stands in one
-  const refl = inside ? [0, 1, 2].map(i => inside.sky * env.sky * envIn[i] + (sunBack ? sunBack.rooms[inside.id] * env.sun * sunCol[i] : 0) + (ind ? ind.reduce((m, v, k) => m + v[i] * F.w[k][mir.i], 0) : 0)) : null;
+  const refl = inside ? skyMean({ F, ind }, inside, skyE3) : null;
   return { F, ind, ins, inside, refl, lean, envIn, sunBack, pane: sunBack ? sunBack.pane : 1, lights: lights.concat(lamps.filter(x => x.flux >= LAMP_FAINT).slice(0, lampMost())), grips, boxes, rm, env, envCol, sunCol, sunDir, Eind, indCol, rho, Atot, nWin, DF, Eday, X: expo(s), fc: false };
 }
 function blocked(boxes, a, b, ex) { for (const bx of boxes) { if (bx.id === ex) continue; const t = segBox(bx, a, b); if (t !== null && t > 0.0005 && t < 0.999) return true; } return false; }
@@ -1455,8 +1455,8 @@ function irr(L, P, n, ex, skipL) {
   if (ev.sun && L.sunDir) { const c = dot(n, L.sunDir); if (c > 0 && !blocked(L.boxes, Po, add(P, L.sunDir, 80), ex)) { const E = ev.sun * c * (q && L.F.top[q.i] > P.y ? L.pane : 1); for (let i = 0; i < 3; i++) out[i] += E * L.sunCol[i]; } }
   const cab = cabAt(P, n); // in a covered set of one's own; in a car
   if (ev.sky) { const under = q && L.F.top[q.i] > P.y, k = under ? null : skyFree(L, n), E = ev.sky * cab * (q ? q.k : 1), f = q ? 0.6 + 0.4 * n.y : 1; for (let i = 0; i < 3; i++) out[i] += under ? E * L.envIn[i] : E * L.envCol[i] * k[i] / f; }
-  if (ev.sun && L.sunDir) { const E = ev.sun * cab * (q ? q.sun : SKY.ground * L.sunDir.y * (0.5 - 0.5 * n.y)); for (let i = 0; i < 3; i++) out[i] += E * L.sunCol[i]; } // what the sunlit ground, floor and walls hand back
-  if (q && L.ind) L.ind.forEach((e, k) => { const w = L.F.w[k][q.i] * cab; for (let i = 0; i < 3; i++) out[i] += e[i] * w; });
+  if (!q && ev.sun && L.sunDir) { const E = ev.sun * cab * SKY.ground * L.sunDir.y * (0.5 - 0.5 * n.y); for (let i = 0; i < 3; i++) out[i] += E * L.sunCol[i]; } // what the sunlit ground hands back
+  if (q && L.ind) { const e = skyIndE(L, q.i, n); for (let i = 0; i < 3; i++) out[i] += e[i] * cab; } // and what every surface of the set hands on, in its colour
   return out;
 }
 // irradiance → pixel: luminance L = E·ρ/π, scaled so the metered luminance lands on 18 % grey
