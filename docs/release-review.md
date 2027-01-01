@@ -7,7 +7,7 @@
 3. 아이콘, 코드로 만든 3D, 기능, 카메라와 렌즈가 실제와 같은지 본다.
 4. 소품을 늘리고 스케치업처럼 세트를 지을 수 있게 한다. 인물이 관절 인형인 것은 콘셉트이므로 그대로 둔다.
 
-만든 방법과 고칠 때 지킬 것은 `docs/ux-redesign-plan.md` 9장, 정한 디자인은 `.claude/skills/design-team/references/decisions.md`, 값의 출처는 `docs/data-sources.md`에 있다.
+만든 방법과 고칠 때 지킬 것은 `docs/ux-redesign-plan.md` 9장, 정한 디자인은 `docs/design-decisions.md`, 값의 출처는 `docs/data-sources.md`에 있다.
 
 ## 1. 숫자로 보기
 
