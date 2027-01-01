@@ -112,3 +112,11 @@ test('building shows names and numbers only; no sentence explains how', { timeou
       for (const t of ['wall', 'open', 'floor', 'block', 'prop', 'pick']) { planTake(t); if (small()) { PLAN.pop = true; planSync(); } await wait(150); read(); } planTake('pick'); for (const t of ['sofa', 'wall', 'flatdoor', 'floor']) { chooseAll([state.set.props.find(o => o.type === t).id], false); syncSet(); syncBars(); await wait(150); read(); }
       planEnd(true); openPane('set'); paneTab('set', 'build'); for (const t of ['pick', 'wall', 'open', 'floor', 'block', 'paint']) { buildTool(t); await wait(120); read(); } return [...out]; }); assert.deepEqual(said, []); assert.deepEqual(errs, []); }
 });
+
+// an iPhone app from the home screen can be 59 px taller than what is seen of it: the room under the tools is what keeps them on the glass, as under the tabs
+test('the tools under the plan keep clear of the bottom of an iPhone as the tabs do', { timeout: 90_000 }, async () => {
+  const { p, errs } = await start(PHONE); const c = await p.context().newCDPSession(p); await p.setViewportSize({ width: 390, height: 844 }); await c.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, bottom: 34 } }); await p.waitForTimeout(500);
+  const under = sel => p.evaluate(sel => innerHeight - Math.max(...[...document.querySelectorAll(sel)].filter(e => e.checkVisibility()).map(e => e.getBoundingClientRect().bottom)), sel);
+  if (!await p.evaluate(() => PLAN.on)) await p.evaluate(() => planStart('wall')); await p.waitForTimeout(300); const tools = await under('#planTools button'); await p.evaluate(() => planEnd()); await p.waitForTimeout(400); const tabs = await under('.rail button');
+  assert.ok(tools >= 59 && Math.abs(tools - tabs) <= 2, JSON.stringify({ tools, tabs })); assert.deepEqual(errs, []);
+});
