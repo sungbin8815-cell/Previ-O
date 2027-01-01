@@ -1273,7 +1273,6 @@ addEventListener('gamepaddisconnected', () => {
 $('#modeSeg').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (b) {
-    phoneViewKeep(b.dataset.mode);
     setMode(b.dataset.mode);
   }
 });
@@ -3111,7 +3110,6 @@ $('#rail').addEventListener('click', e => {
   if (b) {
     if (moveOn && b.dataset.pane !== 'shot') moveMode(false); // one tab at a time: a size pressed there must not become the end of a move
     openPane(pane === b.dataset.pane ? null : b.dataset.pane);
-    phoneView(pane || (moveOn && b.dataset.pane === 'shot' ? 'shot' : null));
   }
 });
 $('#drawerClose').onclick = () => openPane(null);

@@ -1,4 +1,4 @@
-/* Setting lamps down and turning them (and the camera) on the plan, and the view that a phone opens for each tab of its tools.
+/* Setting lamps down and turning them (and the camera) on the plan.
    Loaded after plan.js and before main.js; it only declares things, and main.js calls lampInit(). */
 /* ---------- lamps on the plan ---------- */
 const lampTurns = l =>
@@ -122,17 +122,6 @@ function lampTap(e, d) {
   syncSet();
   syncBars();
   return true;
-}
-/* ---------- a phone: the view that goes with each tab ---------- */
-const PHONE_VIEW = { cam: 'mon', light: 'top', person: '3d', shot: 'mon' };
-function phoneView(p) {
-  const m = PHONE_VIEW[p];
-  if (!small() || !m || PLAN.on || view !== 'edit' || isTutScene() || play || seq || placing) return;
-  if (mode !== m) setMode(m);
-}
-function phoneViewKeep(m) {
-  const p = pane || (moveOn ? 'shot' : '');
-  if (small() && PHONE_VIEW[p]) PHONE_VIEW[p] = m;
 }
 function lampInit() {
   document.addEventListener(

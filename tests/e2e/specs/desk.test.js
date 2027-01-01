@@ -1,4 +1,4 @@
-// 컴퓨터: 짓기를 누르면 짓는 데 쓰는 것만 남고, 도면에서 조명과 카메라를 바로 옮긴다. 휴대폰은 탭마다 맞는 보기가 열린다
+// 컴퓨터: 짓기를 누르면 짓는 데 쓰는 것만 남고, 도면에서 조명과 카메라를 바로 옮긴다. 휴대폰은 탭을 눌러도 보던 보기가 그대로다
 const { test, after } = require('node:test'); const assert = require('node:assert/strict');
 const { open } = require('../lib/harness'); const { blank } = require('../lib/start');
 const PC = { viewport: { width: 1440, height: 900 } };
@@ -40,11 +40,14 @@ test('좁은 컴퓨터 화면에서도 위의 막대에 제목과 단추가 다 
   for (const k of ['all', 'set']) { if (k === 'set') await p.keyboard.press('b'); await p.waitForTimeout(400); const r = await p.evaluate(() => { const B = s => document.querySelector(s).getBoundingClientRect(), x = [...document.querySelectorAll('.bar .astryx-button')].map(e => e.getBoundingClientRect().right); return { title: B('#title').width, gap: Math.min(...[...document.querySelectorAll('.bar .astryx-button')].map(e => e.getBoundingClientRect().left).filter(l => l > B('.scene').left)) - B('.scene').right, right: Math.max(...x) }; }); assert.ok(r.title >= 90 && r.gap > 0 && r.right <= 1000, k + JSON.stringify(r)); }
 });
 
-test('휴대폰: 탭마다 그 일에 맞는 보기가 열리고, 바꾼 보기는 그 탭이 기억한다', { timeout: 180_000 }, async () => {
-  const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, true);
-  const tab = async k => { await p.evaluate(k => $(`#rail [data-pane="${k}"]`).click(), k); await p.waitForTimeout(400); return p.evaluate(() => [pane, mode]); };
-  assert.deepEqual(await tab('cam'), ['cam', 'mon']); assert.deepEqual(await tab('light'), ['light', 'top']); assert.ok(await p.evaluate(() => !!$('#pip').offsetParent), 'the picture stands on the plan while the lamps are set'); assert.deepEqual(await tab('person'), ['person', '3d']); assert.deepEqual(await tab('shot'), [null, 'mon']); assert.equal(await p.evaluate(() => moveOn), true);
-  await tab('light'); await p.evaluate(() => $('#modeSeg [data-mode="3d"]').click()); await tab('cam'); assert.deepEqual(await tab('light'), ['light', '3d']); assert.deepEqual(errs, []);
+const RAIL = { cam: '카메라', light: '조명', set: '세트', person: '인물', shot: '무빙' };
+test('휴대폰: 아래 탭을 누르거나 렌즈를 바꿔도 보던 보기가 그대로 있다', { timeout: 240_000 }, async () => {
+  for (const pro of [true, false]) { const { b, p, errs } = await open({ device: 'iPhone 13' }), say = pro ? '프로' : '간편'; after(() => b.close()); await blank(p, pro);
+    for (const view of ['3d', 'top', 'mon']) { await p.locator(`#modeSeg [data-mode="${view}"]`).evaluate(e => e.click()); await p.waitForTimeout(300);
+      for (const k of ['cam', 'light', 'set', 'person', 'shot', 'cam']) { await p.locator('#rail').getByRole('button', { name: RAIL[k], exact: true }).tap(); await p.waitForTimeout(250); assert.deepEqual(await p.evaluate(() => [pane, moveOn, mode]), [k === 'shot' ? null : k, k === 'shot', view], `${say} ${view}: ${k}`); }
+      await p.evaluate(() => { paneTab('cam', 'shoot'); if (isPro()) camValue('lens'); }); await p.waitForTimeout(250); const f = await p.evaluate(() => cur().f); await p.locator('.csub[data-tab="lens"] .ax-ring[role=slider]').focus(); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(300);
+      assert.notEqual(await p.evaluate(() => cur().f), f); assert.equal(await p.evaluate(() => mode), view, `${say} ${view}: the lens`); if (view !== 'mon') assert.equal(await p.locator('#pip').isVisible(), true, 'the small monitor shows what the lens does'); await p.evaluate(() => openPane(null)); }
+    assert.deepEqual(errs, []); await b.close(); }
 });
 
 test('조명: 고르면 손에 들려 도면에 놓이고, 손잡이로 방향을 돌리고, 목록에서 밝기를 맞춘다', { timeout: 180_000 }, async () => {
@@ -72,7 +75,7 @@ test('도면에서 카메라를 옮기고 손잡이로 돌린다', { timeout: 18
 });
 
 test('휴대폰: 조명을 고른 뒤 도면을 누르면 그 자리에 놓인다', { timeout: 180_000 }, async () => {
-  const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, true); await p.evaluate(() => $('#rail [data-pane="light"]').click()); await p.waitForTimeout(700);
+  const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, true); await p.evaluate(() => { $('#modeSeg [data-mode="top"]').click(); $('#rail [data-pane="light"]').click(); }); await p.waitForTimeout(700);
   const at = (x, z) => p.evaluate(([x, z]) => { const q = projW(viewerBasis(wsz.W, wsz.H), { x, y: 0, z }), w = $('#world').getBoundingClientRect(); return [w.left + q.x, w.top + q.y]; }, [x, z]);
   const st = () => p.evaluate(() => { const l = shotLights(cur()).at(-1); return { x: l.x, z: l.z, n: shotLights(cur()).length, hand: LAMP.id, sel: selObj && selObj.id === l.id, pane, steps: undoS.length }; });
   assert.equal(await p.evaluate(() => mode), 'top'); const n0 = await p.evaluate(() => undoS.length); await p.evaluate(() => fxPut('tung300')); await p.waitForTimeout(700); const a = await st(); assert.ok(a.hand && a.sel);

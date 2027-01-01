@@ -1177,8 +1177,8 @@ const F_MIN = 2, F_MAX = 800;
 const f2r = f => Math.round(Math.log(f / F_MIN) / Math.log(F_MAX / F_MIN) * 1000), r2f = r => F_MIN * Math.pow(F_MAX / F_MIN, r / 1000);
 const keepDone = () => { const R = keepRef; keepRef = null; if (!R || state.keepSize !== true) return; const s = cur(), d = Math.hypot(s.cam.x - R.h.x, s.cam.z - R.h.z), rm = roomInfo(), sb = filmed(s).p; if (d > 0.05) camFollow();
   keepMsg = d > 0.05 ? { s, t: `카메라 ${s.f > R.f ? '뒤로' : '앞으로'} ${fmt(d, 1)}m · 피사체까지 ${fmt(Math.hypot(s.cam.x - sb.x, s.cam.z - sb.z), 1)}m` + (rm && !inRoom(s.cam, rm) ? ' · 벽을 떼고 봐요' : ''), warn: !!(rm && !inRoom(s.cam, rm)) } : null; };
-// changing the lens shows the picture right away: the monitor opens beside the panel
-const lensView = () => { if (mode !== 'mon' && view === 'edit') setMode('mon'); };
+// changing the lens shows the picture right away: the monitor opens beside the panel. On a phone the view stays (user decision): the small monitor shows it
+const lensView = () => { if (mode !== 'mon' && view === 'edit' && !small()) setMode('mon'); };
 // lenses are picked by brand, then set: the brand list only browses, the lens changes when a set is picked (as with the camera)
 const KIT_GRP = k => k.id === 'free' ? '기본' : k.stop === 'f' ? (k.type === 'zoom' ? '사진 줌 (f값)' : '사진 단렌즈 (f값)') : k.fish || k.id === 'gecko' ? '특수' : k.sq ? '아나모픽' : k.type === 'zoom' ? '줌' : '구면 프라임';
 const KIT_GRPS = ['기본', '구면 프라임', '아나모픽', '줌', '사진 단렌즈 (f값)', '사진 줌 (f값)', '특수'];
