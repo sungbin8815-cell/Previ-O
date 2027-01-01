@@ -670,14 +670,6 @@ function cmdItems(wide) {
             : () => b.click();
       add({ id: 'btn:' + id, group: g, name, key: k, run });
     });
-  if (gl)
-    add({
-      id: 'set:quality',
-      group: 'settings',
-      name: QUAL.hi ? '화질: 실시간으로 바꾸기' : '화질: 고품질로 바꾸기',
-      words: '화질 품질 속도 느림 렉 버벅 실시간 고품질 그래픽',
-      run: () => qualSet(!QUAL.hi, true),
-    });
   menu($('#xMenu'), 'export');
   menu($('#appMenu'), 'settings');
   add({

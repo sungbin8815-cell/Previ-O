@@ -154,11 +154,11 @@ test('휴대폰 간편 모드: 큰 버튼, 렌즈 먼저, 메뉴 하나(☰)와 
   assert.deepEqual(errs, []);
 });
 
-test('휴대폰: 홈 화면에 추가 안내는 시작하자마자가 아니라 두 번째 샷을 만든 뒤에', { timeout: 180_000 }, async () => {
+test('휴대폰: 백업을 받아 두라는 안내는 시작하자마자가 아니라 두 번째 샷을 만든 뒤에', { timeout: 180_000 }, async () => {
   const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, false);
-  const said = () => p.evaluate(() => [...document.querySelectorAll('.toast')].some(t => t.textContent.includes('홈 화면에 추가')));
+  const said = () => p.evaluate(() => [...document.querySelectorAll('.toast')].some(t => t.textContent.includes('백업 받기')));
   await p.waitForTimeout(4500); assert.equal(await said(), false, 'not in the first seconds');
-  await p.evaluate(() => addShot()); await p.waitForFunction(() => [...document.querySelectorAll('.toast')].some(t => t.textContent.includes('홈 화면에 추가')), null, { timeout: 8000 });
+  await p.evaluate(() => addShot()); await p.waitForFunction(() => [...document.querySelectorAll('.toast')].some(t => t.textContent.includes('백업 받기')), null, { timeout: 8000 });
   assert.deepEqual(errs, []);
 });
 

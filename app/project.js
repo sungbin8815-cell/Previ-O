@@ -187,7 +187,15 @@ function keepTell() {
     return;
   keepWait = false;
   lsSet('previo-keep-told', 1);
-  setTimeout(() => toast('공유 버튼에서 홈 화면에 추가하면 작업이 지워지지 않아요', { ms: 6000 }), 4000);
+  setTimeout(
+    () =>
+      toast('사파리는 한동안 안 열면 작업을 지울 수 있어요. 백업 파일을 받아 두세요', {
+        ms: 8000,
+        label: '백업 받기',
+        action: exportBackup,
+      }),
+    4000,
+  );
 }
 function saveProject(fresh, going) {
   keepTell();

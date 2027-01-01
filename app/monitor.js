@@ -50,11 +50,23 @@ function placeKf() {
       if (!vsz) drawMonitor();
     });
   }
+  placeKfPip(b);
   if (b.hidden || !g || g.hidden || phone.matches) return;
   const r = b.firstElementChild.getBoundingClientRect(),
     q = g.getBoundingClientRect();
   if (r.width && r.left < q.right + 8 && r.right > q.left - 8 && r.top < q.bottom + 4 && r.bottom > q.top - 4)
     b.style.marginTop = Math.round(q.bottom + 8 - r.top) + 'px';
+  placeKfPip(b);
+}
+// on a tablet and a computer the small picture of the monitor goes under the bar where the two would meet (a phone: app.css)
+function placeKfPip(b) {
+  const p = $('#pip');
+  if (p.style.marginTop) p.style.marginTop = '';
+  if (b.hidden || p.hidden || phone.matches || multi()) return;
+  const r = b.firstElementChild.getBoundingClientRect(),
+    q = p.getBoundingClientRect();
+  if (r.width && q.width && r.right > q.left - 8 && r.left < q.right + 8 && r.top < q.bottom + 8 && r.bottom > q.top - 8)
+    p.style.marginTop = Math.round(r.bottom + 8 - q.top) + 'px';
 }
 // the button of 무빙: the start is the picture as it stands, so it goes straight to the end, which is set by moving anything. Pressed again it puts the bar away; an end where nothing moved is none
 function moveMode(on = !moveOn) {
@@ -168,7 +180,9 @@ function sizeViewPhone(st, cv, dh, asp, dpr) {
   $('#movePad').style.setProperty('--pad', pad + 'px');
   const vt = $('.vfbox .vf-tools');
   vt.classList.remove('edge');
-  vt.style.right = vt.style.left = vt.style.transform = '';
+  vt.style.right = vt.style.transform = '';
+  const aside = Math.ceil(16 + pad + 6 - (mw - vt.offsetWidth) / 2); // on a narrow phone the round pad reaches past where they stand
+  vt.style.left = aside > 0 ? `calc(50% + ${aside}px)` : '';
   vt.style.top = Math.round(sh - 12 - pad - y + (pad - vt.offsetHeight) / 2) + 'px';
   return { W, H, dpr, kf: low };
 }
@@ -514,14 +528,6 @@ function syncGuide() {
     `<button data-gflip="1" ${showThirds === 'spiral' || showThirds === 'tri' ? '' : 'disabled'}>↻ 방향 돌리기</button>` +
     (isPro()
       ? `<button role="menuitemcheckbox" data-gfc aria-checked="${fc}">폴스컬러 노출 표시</button><button role="menuitemcheckbox" data-glens aria-checked="${showLensGrid}">렌즈 왜곡 격자</button>`
-      : '') +
-    (gl
-      ? `<div class="gm-row str" role="group" aria-label="화질">${[
-          [0, '실시간'],
-          [1, '고품질'],
-        ]
-          .map(([v, n]) => `<button data-gqual="${v}" aria-pressed="${!!v === QUAL.hi}">${n}</button>`)
-          .join('')}</div>`
       : '') +
     `<div class="gm-row" role="group" aria-label="가이드 색">${GUIDE_COLS.map(([c, n]) => `<button data-gcol="${c}" aria-label="${n}" aria-pressed="${c === guideCol}" style="--c:${c}"></button>`).join('')}</div>` +
     `<div class="gm-row str" role="group" aria-label="선명도">${GUIDE_STR.map(([, , n], i) => `<button data-gstr="${i}" aria-pressed="${i === guideStr}">${n}</button>`).join('')}</div>`;

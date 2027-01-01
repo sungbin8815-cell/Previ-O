@@ -1380,7 +1380,7 @@ function planDraw(ctx, W, H, V, s, SB, LC) {
     ctx.stroke();
     ctx.setLineDash([]);
   }
-  // what is in hand, and what goes with it
+  // what is in hand, and what goes with it: red where it cannot stand, as in the 3D view
   const bad = placing ? placing.why : wDrag && wDrag.why,
     hand = placing
       ? PLAN.wait
@@ -1403,12 +1403,12 @@ function planDraw(ctx, W, H, V, s, SB, LC) {
         a = q.w / 2;
       area(
         [P(-a, zc - t / 2), P(a, zc - t / 2), P(a, zc + t / 2), P(-a, zc + t / 2)],
-        bad ? '#B9B6AE' : PLAN_HOT,
-        bad ? '#8E8B84' : PLAN_HOT,
+        bad ? PLAN_HOT : PLAN_INK,
+        bad ? PLAN_HOT : PLAN_INK,
         1,
       );
       if (!bad) {
-        ctx.strokeStyle = PLAN_HOT;
+        ctx.strokeStyle = PLAN_INK;
         ctx.lineWidth = 1;
         for (const l of leafLines(ghost, 0, zc)) {
           ctx.beginPath();
@@ -1418,11 +1418,11 @@ function planDraw(ctx, W, H, V, s, SB, LC) {
       }
     } else {
       const B = footprint(ghost);
-      area(B, bad ? 'rgba(120,118,112,.18)' : 'rgba(224,64,47,.14)', bad ? '#8E8B84' : PLAN_HOT, 1.5);
+      area(B, bad ? 'rgba(224,64,47,.2)' : 'rgba(20,20,20,.1)', bad ? PLAN_HOT : PLAN_INK, 1.5);
       if (ghost !== hand[0]) continue;
       const b = boxOf(ghost),
         r = (b.yaw || 0) * DEG;
-      ctx.strokeStyle = bad ? '#8E8B84' : PLAN_HOT;
+      ctx.strokeStyle = bad ? PLAN_HOT : PLAN_INK;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(X(b.x + (Math.sin(r) * b.d) / 2), Y(b.z + (Math.cos(r) * b.d) / 2));

@@ -232,7 +232,9 @@ test('numbers end at the right edge of their panel; the line of the depth of fie
     const { p, errs } = await start(true, opts);
     await p.evaluate(() => { startSt.off = true; startSave(); startRender(); openPane('cam'); paneTab('cam', 'shoot'); }); await p.waitForTimeout(700);
     const ends = sel => p.evaluate(sel => { const o = document.querySelector(sel).getBoundingClientRect(), c = document.querySelector(sel).closest('.csub').getBoundingClientRect(); return Math.round(c.right - o.right); }, sel);
-    assert.ok(Math.abs(await ends('#fOut')) <= 1, 'the lens'); await p.evaluate(() => camValue('focus')); await p.waitForTimeout(500); assert.ok(Math.abs(await ends('#fdOut')) <= 1, 'the focus');
+    const more = opts.device ? 53 : 1; // a phone: ⋯ stands at the very end of the line
+    assert.ok(Math.abs(await ends('#fOut')) <= more, 'the lens'); await p.evaluate(() => { cur().focus = 'M'; camValue('focus'); }); await p.waitForTimeout(500); assert.ok(Math.abs(await ends('#fdOut')) <= more, 'the focus');
+    if (opts.device) { await p.locator('.csub[data-tab="focus"] > details > summary').tap(); await p.waitForTimeout(300); }
     const d = await p.evaluate(() => { const r = e => e.getBoundingClientRect(), b = document.querySelector('#dofbar'), f = r(b.querySelector('.fp')); return { w: f.width, over: [...b.querySelectorAll('.lab')].filter(l => { const q = document.createRange(); q.selectNodeContents(l); const t = q.getBoundingClientRect(); return t.left < f.right && t.right > f.left && t.top < f.bottom && t.bottom > f.top; }).length }; });
     assert.equal(d.w, 2); assert.equal(d.over, 0); assert.deepEqual(errs, []); }
 });

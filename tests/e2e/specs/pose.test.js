@@ -60,6 +60,7 @@ test('인물 동작 on an upright phone: a tab in the bottom bar and the small p
   await setup(p); await p.evaluate(() => { openPane('person'); paneTab('person', 'pose'); }); await p.waitForTimeout(500);
   const bar = await p.evaluate(() => { const b = document.querySelector('#rail button[data-pane="person"]').getBoundingClientRect(); return { y: b.top, w: b.width, vis: b.width > 0 && b.bottom <= innerHeight }; });
   assert.ok(bar.vis && bar.y > 700, 'the tab sits in the bottom bar: ' + JSON.stringify(bar));
+  await p.locator('[data-dkb="관절"]').click(); await p.waitForTimeout(300); // one value at a time on a phone (app/deck.js)
   const d = await p.evaluate(() => { const r = $('#drawer').getBoundingClientRect(); return { top: r.top, w: r.width, sw: $('#drawer').scrollWidth > $('#drawer').clientWidth + 1 }; });
   assert.ok(d.top > 844 / 3, 'the panel leaves the picture on screen: ' + d.top);
   assert.equal(await p.evaluate(() => [...document.querySelectorAll('#drawer *')].some(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX === 'auto' && e.closest('.jgrid'))), false, 'no sideways scroll in the joints');

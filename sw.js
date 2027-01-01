@@ -1,8 +1,8 @@
-const CACHE = 'frameconti-safe32'; // bumped: the app carries its own libraries and fonts
+const CACHE = 'frameconti-safe33'; // bumped: the app carries its own libraries and fonts
 // models, surfaces and their pictures, by version: they stay when only the app changes. The number goes with PROP_V and ENV_V in the app
 const MODELS = 'previo-models-5';
 const CORE = ['./', './index.html', './app/app.css', './app/home.css', './app/data.js', './app/props.js', './app/set.js', './app/build.js', './app/plan.js', './app/desk.js', './app/sky.js',
-  './app/lenses.js', './app/state.js', './app/optics.js', './app/framing.js', './app/people.js', './app/rig.js', './app/light.js', './app/moves.js', './app/solids.js', './app/scene2d.js', './app/render3d.js', './app/view.js', './app/stage.js', './app/monitor.js', './app/shelves.js', './app/panels.js', './app/board.js', './app/export.js', './app/picker.js', './app/shell.js', './app/palette.js', './app/tutorial.js', './app/project.js', './app/focusgame.js', './app/calc.js', './app/photo.js', './app/callscript.js', './app/start.js',
+  './app/lenses.js', './app/state.js', './app/optics.js', './app/framing.js', './app/people.js', './app/rig.js', './app/light.js', './app/moves.js', './app/solids.js', './app/scene2d.js', './app/render3d.js', './app/view.js', './app/deck.js', './app/stage.js', './app/monitor.js', './app/shelves.js', './app/panels.js', './app/board.js', './app/export.js', './app/picker.js', './app/shell.js', './app/palette.js', './app/tutorial.js', './app/project.js', './app/focusgame.js', './app/calc.js', './app/photo.js', './app/callscript.js', './app/start.js',
   './app/main.js', './app/video.js', './ui/dist/previo-ui.js', './ui/dist/previo-ui.css',
   './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './props/sets/hero-l.webp', './props/sets/hero-p.webp', './props/gear.glb?v=5', './props/fixtures.glb?v=5',
   './vendor/fonts/fonts.css', './vendor/fonts/archivo.woff2', './vendor/fonts/archivo-narrow.woff2',

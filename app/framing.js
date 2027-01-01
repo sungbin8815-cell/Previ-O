@@ -5,6 +5,8 @@
 // shot size from where the frame really cuts the person (the focus subject): the body is sampled from the soles to the crown and
 // each point tested against the frame. Feet and crown both in → FS, or WS / EWS when the body is small in frame; otherwise the
 // lowest visible point names the size. The thresholds live in SIZE_RULES (00-base) and nowhere else.
+const HIP_AT = 0.53; // how high the hip of someone standing is, as a share of their height
+const foldedLegs = sb => sb.pose === 'sit' || ['floor', 'kneel', 'squat', 'drive', 'ride'].includes(sb.pose);
 function bodyInFrame(s, k, o = optics(s)) {
   const sb = s[k],
     sk = skeleton(k, sb),
@@ -15,7 +17,7 @@ function bodyInFrame(s, k, o = optics(s)) {
     F = { x: Math.sin(f), z: Math.cos(f) };
   const W = p => ({ x: sb.x + R.x * p[0] + F.x * p[2], y: p[1], z: sb.z + R.z * p[0] + F.z * p[2] });
   const foot = sk.dog ? [0, sk.y || 0, 0] : [(J.anL[0] + J.anR[0]) / 2, sk.y || 0, (J.anL[2] + J.anR[2]) / 2],
-    top = [J.hd[0], sk.top, J.hd[2]];
+    top = [J.hd[0], sk.crown, J.hd[2]];
   const lo =
     sb.pose === 'lie' && J.anL
       ? [(J.anL[0] + J.anR[0]) / 2, (J.anL[1] + J.anR[1]) / 2, (J.anL[2] + J.anR[2]) / 2]
@@ -40,6 +42,13 @@ function bodyInFrame(s, k, o = optics(s)) {
     }
     t1 = t;
     y1 = ny;
+  }
+  // with the legs folded the head and chest take up more of the height: the cut is read as on someone standing, hip for hip
+  if (t0 !== null && !sk.dog && foldedLegs(sb)) {
+    const hip = clamp((J.pv[1] - lo[1]) / (top[1] - lo[1]), 0.05, HIP_AT),
+      as = t => (t > hip ? HIP_AT + ((t - hip) / (1 - hip)) * (1 - HIP_AT) : (t / hip) * HIP_AT);
+    t0 = as(t0);
+    t1 = as(t1);
   }
   return t0 === null ? null : { t0, t1, span: Math.abs(y1 - y0) / 2, feetY: y0, topY: y1 };
 }
@@ -89,7 +98,7 @@ function airOver(s, k, o) {
     [x, , z] = sk.J.hd,
     B = shotBasis(s),
     q = sub3(
-      { x: sb.x + Math.cos(f) * x + Math.sin(f) * z, y: sk.top, z: sb.z - Math.sin(f) * x + Math.cos(f) * z },
+      { x: sb.x + Math.cos(f) * x + Math.sin(f) * z, y: sk.crown, z: sb.z - Math.sin(f) * x + Math.cos(f) * z },
       B.P,
     ),
     d = dot(q, B.f);
@@ -103,7 +112,8 @@ function shotPlace(want = {}) {
   const s = cur(),
     k = afKey(s),
     sb = s[k],
-    eye = headY(s, sb),
+    hd = headAt(s, k),
+    eye = hd.y,
     fy = footY(sb),
     commit = () => {
       if (want.commit !== false) changed(true);
@@ -128,10 +138,12 @@ function shotPlace(want = {}) {
   }
   dx /= L;
   dz /= L;
+  // over the middle of the body for a wide shot, over the face from the waist up: bent, crouched or at the wheel, the head is not over the feet
   const aimY = k => fy + Math.max(0.1, (eye - fy) * k),
-    T = { x: sb.x, y: aimY(SIZE_AIM[size]), z: sb.z },
-    keep = { ...s.cam },
-    aim0 = SIZE_AIM[size];
+    aim0 = SIZE_AIM[size],
+    toHead = clamp((aim0 - 0.5) / 0.3 + 0.5, 0, 1),
+    T = { x: sb.x + (hd.x - sb.x) * toHead, y: aimY(aim0), z: sb.z + (hd.z - sb.z) * toHead },
+    keep = { ...s.cam };
   const place = (d, a, phiDeg) => {
     const phi = phiDeg * DEG,
       y = a === 'EYE' ? Math.max(0.12, eye - 0.05) : Math.max(0.12, T.y + d * Math.sin(phi)),
@@ -150,7 +162,7 @@ function shotPlace(want = {}) {
   // small the camera may stand behind a wall taken out for the shot, as long as both edges of the frame still look into the set
   const rm = roomInfo(),
     wild = !!rm && (want.wild || wildWalls(s.cam, rm).some(Boolean)),
-    E = { x: sb.x, y: eye, z: sb.z };
+    E = hd;
   let room = rm;
   const intoSet = B =>
     [-1, 1].every(e => {
@@ -387,7 +399,7 @@ function pairShot(kind, on, want = {}) {
   if (kind === 'two') {
     const M = { x: (A.x + T.x) / 2, y: (A.y + T.y) / 2, z: (A.z + T.z) / 2 },
       low = Math.min(A.y, T.y) - 0.42,
-      top = Math.max(skeleton(a, s[a]).top, skeleton(b, s[b]).top);
+      top = Math.max(skeleton(a, s[a]).crown, skeleton(b, s[b]).crown);
     for (const turn of [0, 12, -12, 25, -25, 40, -40])
       for (let d = 0.8; d < 14; d *= 1.05) {
         const c = Math.cos(turn * DEG),
@@ -429,7 +441,7 @@ function pairShot(kind, on, want = {}) {
         if (p.z < 0.3 || q.z < 0.3) continue;
         const r = 0.1 / p.z / tH,
           gap = Math.abs(p.x - q.x) - r - 0.1 / q.z / tH,
-          crown = at({ ...T, y: skeleton(b, s[b]).top }).y;
+          crown = at({ ...T, y: skeleton(b, s[b]).crown }).y;
         if (gap < 0.06 || crown > 0.94) continue;
         const seen = clamp((1 - (Math.abs(p.x) - r)) / (2 * r), 0, 1);
         if (seen < 0.3 || Math.abs(p.y) > 1) continue;

@@ -15,6 +15,7 @@ const SKY = {
   margin: 2.5,
   tex: 256,
   cells: 640,
+  near: 0.75,
 };
 // glass: what a pane lets through of the sky's light, with its frame and the dust on it · sun: the same for the sun's rays, whose frame throws a shadow of its own (0.8 × 0.9) · ground: what the ground outside hands back · open: the light under a free sky, E(n) = 0.6 + 0.4 n.y of what falls on level ground
 /* How a sky lights what does not lie level, from the same photographs that are shown (their full range, the sun's disc left out): [height of the sun, share of the level's light on an upright face, taken all round, how much more of it toward the sun (and less away from it)],
@@ -574,6 +575,7 @@ function skyMake(S) {
     }
     for (let q = 0; q < nb; q++) {
       const b = boxes[q],
+        from0 = b.soft ? g * SKY.near : 1e-4, // one point speaks for a square g wide: furniture right beside it must not colour the whole square
         X = ox - b.x,
         Y = oy - b.y,
         Z = oz - b.z,
@@ -597,7 +599,7 @@ function skyMake(S) {
           lo = az;
           c = 2;
         }
-        if (lo <= 1e-4 || lo >= tn[k]) continue;
+        if (lo <= from0 || lo >= tn[k]) continue;
         if (
           lo > (ix > 0 ? b.hx - px : -b.hx - px) * ix ||
           lo > (iy > 0 ? b.hy - Y : -b.hy - Y) * iy ||

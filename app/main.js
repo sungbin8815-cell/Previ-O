@@ -777,6 +777,7 @@ wcv.addEventListener('pointerdown', e => {
       a = projW(V, best.w),
       b = projW(V, { x: best.w.x + Math.cos(th) * 0.1, y: best.w.y, z: best.w.z - Math.sin(th) * 0.1 });
     posePart = best.part;
+    deckAt.pose = '관절';
     poseSig = '';
     wDrag = {
       t: 'joint',
@@ -1108,18 +1109,18 @@ $('#joy').addEventListener('pointermove', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Shift') mvKeys.add('fast');
   if (e.key === 'Alt') mvKeys.add('slow');
-  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'p' && $('#startScreen').hidden) {
+  if ((e.metaKey || e.ctrlKey) && !e.shiftKey && keyLatin(e) === 'p' && $('#startScreen').hidden) {
     e.preventDefault();
     if (!e.repeat) $('#printBtn').click();
     return;
   } // print = the storyboard
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd' && $('#startScreen').hidden) {
+  if ((e.metaKey || e.ctrlKey) && keyLatin(e) === 'd' && $('#startScreen').hidden) {
     e.preventDefault();
     $('#dupBtn').click();
     return;
   }
   if (keysOff(e)) return;
-  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const k = keyLatin(e);
   if (!$('#keyHelp').hidden) {
     if (k === 'Escape' || k === '?') {
       keyHelp(false);
@@ -1169,6 +1170,7 @@ document.addEventListener('keydown', e => {
   }
   if (PANE_KEY[k] && (isPro() || k !== 'r')) {
     const on = k === 'r' ? pane === 'cam' && paneTabSel.cam === 'rig' : pane === PANE_KEY[k];
+    if (moveOn && k !== 'h') moveMode(false);
     openPane(on ? null : PANE_KEY[k]);
     return;
   }
@@ -1241,7 +1243,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('keyup', e => {
   if (e.key === 'Shift') mvKeys.delete('fast');
   if (e.key === 'Alt') mvKeys.delete('slow');
-  moveKey(e.key.length === 1 ? e.key.toLowerCase() : e.key, false);
+  moveKey(keyLatin(e), false);
 });
 addEventListener('blur', () => {
   mvKeys.clear();
@@ -1408,8 +1410,6 @@ $('#guideMenu').addEventListener('click', e => {
   e.stopPropagation();
   const g = e.target.closest('[data-guide]'),
     f = e.target.closest('[data-gflip]');
-  const ql = e.target.closest('[data-gqual]');
-  if (ql) qualSet(ql.dataset.gqual === '1', true);
   const c = e.target.closest('[data-gcol]'),
     w = e.target.closest('[data-gstr]');
   if (c) guideCol = c.dataset.gcol;
@@ -2964,6 +2964,7 @@ document.querySelectorAll('.ptabs').forEach(tb =>
   }),
 );
 document.querySelectorAll('.pane').forEach(x => paneTab(x.dataset.pane));
+deckWatch();
 $('#gearBar').addEventListener('click', e => {
   const b = e.target.closest('[data-gear]');
   if (b) gearBox(b.dataset.gear);
@@ -3108,6 +3109,7 @@ if (
 $('#rail').addEventListener('click', e => {
   const b = e.target.closest('button[data-pane]');
   if (b) {
+    if (moveOn && b.dataset.pane !== 'shot') moveMode(false); // one tab at a time: a size pressed there must not become the end of a move
     openPane(pane === b.dataset.pane ? null : b.dataset.pane);
     phoneView(pane || (moveOn && b.dataset.pane === 'shot' ? 'shot' : null));
   }
@@ -3172,12 +3174,12 @@ document.addEventListener('keydown', e => {
     }
   }
   if ((e.metaKey || e.ctrlKey) && !inField && $('#startScreen').hidden) {
-    if (e.key.toLowerCase() === 'z') {
+    if (keyLatin(e) === 'z') {
       e.preventDefault();
       e.shiftKey ? redo() : undo();
       return;
     }
-    if (e.key.toLowerCase() === 'y') {
+    if (keyLatin(e) === 'y') {
       e.preventDefault();
       redo();
       return;
@@ -4434,11 +4436,7 @@ $('#updBtn').onclick = () => {
 readColors();
 // three.js is an ES module, so it lands after this script has run: start on the canvas renderer and switch when it arrives
 {
-  let q = '';
-  try {
-    q = localStorage.getItem('previo.quality') || '';
-  } catch (e) {}
-  qualSet(q ? q === 'hi' : !small());
+  qualSet(false);
 }
 gl = initGL();
 if (!gl)
@@ -4592,7 +4590,7 @@ document.addEventListener(
   'keydown',
   e => {
     if (!fp || pkFieldOpen()) return;
-    const k = e.key;
+    const k = keyLatin(e);
     if (e.target.closest && e.target.closest('select')) return;
     e.stopImmediatePropagation();
     if (k === 'Escape') {
@@ -5080,7 +5078,7 @@ document.addEventListener('fullscreenchange', () => {
 document.addEventListener('keydown', e => {
   const t = e.target;
   if (t && /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
-  if (e.key === 'F' && e.shiftKey && !e.metaKey && !e.ctrlKey) {
+  if (keyLatin(e) === 'f' && e.shiftKey && !e.metaKey && !e.ctrlKey) {
     e.preventDefault();
     setFull(!$('#app').classList.contains('fullscr'));
   } else if (e.key === 'Escape' && $('#app').classList.contains('fullscr') && !document.fullscreenElement)

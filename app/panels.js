@@ -277,29 +277,29 @@ function syncCast() {
             dog = c.who === 'dog',
             pal = FURS;
           return `<div class="castcard${on ? '' : ' off'}" data-k="${k}">
-      <div class="ch">${on ? `<input class="cname" maxlength="12" placeholder="${c.who === 'dog' ? '이름 (예: 콩이)' : '배역 이름 (예: 지수)'}" value="${esc(c.name || '')}" aria-label="${k} 이름">` : `<b>${castType(k)}</b>`}</div>
+      <div class="ch dkrow" data-dk="이름" data-dv="${esc(c.name || '없음')}">${on ? `<input class="cname" maxlength="12" placeholder="${c.who === 'dog' ? '이름 (예: 콩이)' : '배역 이름 (예: 지수)'}" value="${esc(c.name || '')}" aria-label="${k} 이름">` : `<b>${castType(k)}</b>`}</div>
       ${
         on
           ? `
-      <div class="seg kr" aria-label="종류">${Object.entries(WHO)
+      <div class="dkrow" data-dk="종류"><div class="seg kr" aria-label="종류">${Object.entries(WHO)
         .map(([w, n]) => `<button data-who="${w}" aria-pressed="${c.who === w}">${n}</button>`)
-        .join('')}</div>
+        .join('')}</div></div>
       ${
         dog
-          ? `<div class="seg kr" aria-label="크기">${Object.entries(DOG_SIZES)
+          ? `<div class="dkrow" data-dk="크기"><div class="seg kr" aria-label="크기">${Object.entries(DOG_SIZES)
               .map(([z, n]) => `<button data-dsize="${z}" aria-pressed="${(c.size || 'm') === z}">${n}</button>`)
-              .join('')}</div>`
-          : `<div class="seg kr" aria-label="나이">${Object.entries(AGES)
+              .join('')}</div></div>`
+          : `<div class="dkrow" data-dk="나이"><div class="seg kr" aria-label="나이">${Object.entries(AGES)
               .map(([a, n]) => `<button data-age="${a}" aria-pressed="${(c.age || 'adult') === a}">${n}</button>`)
-              .join('')}</div><div class="lh"><span class="mini">키</span>${heightCtl(k)}</div>
-      <div class="lh"><span class="mini">체형</span><div class="seg kr" aria-label="체형">${Object.entries(BUILDS)
+              .join('')}</div></div><div class="lh dkrow"><span class="mini">키</span>${heightCtl(k)}</div>
+      <div class="lh dkrow"><span class="mini">체형</span><div class="seg kr" aria-label="체형">${Object.entries(BUILDS)
         .map(
           ([v, n]) =>
             `<button data-build="${v}" aria-pressed="${(BUILDS[c.build] ? c.build : 'normal') === v}">${n}</button>`,
         )
         .join('')}</div></div>`
       }
-      ${dog ? `<div class="lh"><span class="mini">털색</span><div class="sw">${pal.map((rgb, i) => `<button data-outfit="${i}" aria-pressed="${c.outfit % pal.length === i}" style="background:${linCss(rgb)}" aria-label="${FUR_NAMES[i]}"></button>`).join('')}</div></div>` : ''}`
+      ${dog ? `<div class="lh dkrow"><span class="mini">털색</span><div class="sw">${pal.map((rgb, i) => `<button data-outfit="${i}" aria-pressed="${c.outfit % pal.length === i}" style="background:${linCss(rgb)}" aria-label="${FUR_NAMES[i]}"></button>`).join('')}</div></div>` : ''}`
           : ''
       }
       ${k === 'A' ? '' : `<div class="row castacts"><button class="btn sm" data-on="1">${on ? '이 샷에서 빼기' : '이 샷에 넣기'}</button>${CAST0[k] ? '' : `<button class="btn sm warn" data-rmcast="1" aria-label="${k} 삭제">삭제</button>`}</div>`}

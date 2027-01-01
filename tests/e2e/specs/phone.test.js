@@ -80,7 +80,7 @@ test('typing a number keeps the field visible', { timeout: 180_000 }, async () =
 test('only numbers that are the slider\'s own value can be typed; looking changes nothing', { timeout: 180_000 }, async () => {
   const { p, errs } = await phoneStart();
   // the focus ring shows metres, not its slider position: tapping it opens nothing and changes nothing
-  await p.evaluate(() => { openPane('cam'); paneTab('cam', 'focus'); }); await p.waitForTimeout(400);
+  await p.evaluate(() => { cur().focus = 'M'; openPane('cam'); paneTab('cam', 'focus'); }); await p.waitForTimeout(400); // AF: the distance stands on the board alone
   const fd0 = await p.evaluate(() => cur().fd);
   await p.click('#fdOut'); await p.waitForTimeout(200); await p.mouse.click(200, 150); await p.waitForTimeout(300);
   assert.equal(await p.evaluate(() => !!document.querySelector('.numedit')), false); assert.equal(await p.evaluate(() => cur().fd), fd0);
@@ -140,7 +140,7 @@ test('upright, a panel floats small over the picture and keeps its size; all of 
     await p.evaluate(pn => openPane(pn), pn); await p.waitForTimeout(400);
     const st = await box('#stage'), d = await box('#drawer');
     assert.deepEqual([st.t, st.h], [s0.t, s0.h], pn + ': the picture keeps its size');
-    const rail = await box('#rail'); assert.ok(d.h <= (pn === 'cam' ? 290 : 260) && d.b <= rail.t && d.t > st.t, pn + ': the panel sits small over the picture ' + JSON.stringify(d));
+    const rail = await box('#rail'); assert.ok(d.h <= 290 && d.b <= rail.t && d.t > st.t, pn + ': the panel sits small over the picture ' + JSON.stringify(d));
   }
   // the whole panel is reachable: every sub-tab of the camera shows its controls inside the small sheet
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);

@@ -175,7 +175,7 @@
         <!-- 촬영: every value of the camera on one board, as on a camera's screen. The value that is pressed gets the one control under
              it (.csub, and for the exposure its [data-v] row); the camera and lens themselves are one folded line at the end. -->
         <div class="ptab" data-tab="shoot">
-        <div class="camvals" id="camVals" role="group" aria-label="카메라 값" data-pro><button type="button" data-cv="lens" class="big" aria-pressed="false"><small>초점거리</small><b></b></button><button type="button" data-cv="iris" class="big" aria-pressed="false"><small>조리개</small><b></b></button><button type="button" data-cv="focus" class="big" aria-pressed="false"><small>초점</small><b></b></button><button type="button" data-cv="sh" aria-pressed="false"><small>셔터</small><b></b></button><button type="button" data-cv="iso" aria-pressed="false"><small>ISO</small><b></b></button><button type="button" data-cv="nd" aria-pressed="false"><small>ND</small><b></b></button><button type="button" data-cv="wb" aria-pressed="false"><small>색온도</small><b></b></button></div>
+        <div class="camvals" id="camVals" role="group" aria-label="카메라 값" data-pro><button type="button" data-cv="lens" class="big" aria-pressed="false"><small>초점거리</small><b></b></button><button type="button" data-cv="iris" class="big" aria-pressed="false"><small>조리개</small><b></b></button><button type="button" data-cv="focus" class="big" aria-pressed="false"><small>초점</small><b></b></button><button type="button" data-cv="sh" aria-pressed="false"><small>셔터</small><b></b></button><button type="button" data-cv="iso" aria-pressed="false"><small>ISO</small><b></b></button><button type="button" data-cv="nd" aria-pressed="false"><small>ND</small><b></b></button><button type="button" data-cv="wb" aria-pressed="false"><small>색온도</small><b></b></button><button type="button" data-cv="fmt" class="phonly" aria-pressed="false"><small>카메라</small><b></b></button></div>
         <div class="csub" data-tab="lens">
           <div class="bigval"><output id="fOut"></output><span class="eq" id="eqOut" data-pro></span></div>
           <input type="range" id="fRange" min="0" max="1000" step="1" aria-label="초점거리">
@@ -524,6 +524,7 @@
 <script src="app/scene2d.js"></script>
 <script src="app/render3d.js"></script>
 <script src="app/view.js"></script>
+<script src="app/deck.js"></script>
 <script src="app/stage.js"></script>
 <script src="app/monitor.js"></script>
 <script src="app/shelves.js"></script>

@@ -256,6 +256,7 @@ function skeleton(k, sb) {
         up: null,
         J: Object.fromEntries(Object.entries(a.J).map(([n, v]) => [n, [v[0], v[1] + y, v[2]]])),
         top: a.top + y,
+        crown: a.crown + y,
         eye: a.eye + y,
       }),
     );
@@ -290,6 +291,7 @@ function skelOf(k, sb) {
       segs: DOG_SEGS.map(([a, b, w]) => [a, b, w * sc]),
       headR: 0.1 * sc,
       top: J.hd[1] + 0.13 * sc,
+      crown: J.hd[1] + 0.13 * sc,
       eye: J.hd[1] + 0.02 * sc,
       half: [0.15 * sc, 0.42 * sc],
     };
@@ -370,7 +372,8 @@ function skelOf(k, sb) {
       whp,
       segs: SEGS.map(([a, b, w]) => [a, b, w * (child ? 0.82 : 1) * (f ? 0.93 : 1)]),
       headR,
-      top: Math.max(...Object.values(J).map(v => v[1])) + headR * 1.15,
+      top: Math.max(...Object.values(J).map(v => v[1])) + headR * 1.15, // the highest of all: a raised hand counts
+      crown: J.hd[1] + headR * 1.15, // the top of the head itself
       eye: J.hd[1] + 0.02,
       half,
     };

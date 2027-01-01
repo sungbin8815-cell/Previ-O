@@ -510,7 +510,7 @@ function paceRest() {
   if (c.mon) drawMonitor();
   if (c.pip && !$('#pip').hidden) drawPip();
 } // only what was drawn coarse is drawn again
-// 실시간 / 고품질. 실시간 (what a phone starts with): fewer points, fewer looks through the lens, smaller shadow maps, a coarser map of the light that comes back from walls.
+// 실시간 / 고품질. The app always runs on 실시간 (user decision; main.js sets it once): fewer points, fewer looks through the lens, smaller shadow maps, a coarser map of the light that comes back from walls.
 // 고품질: all of that whole, and once nothing has moved for a moment the camera view is drawn again as finely as the pictures that leave the app
 const QUAL = { hi: true, fine: false, t: 0 };
 function qualSet(hi, keep) {

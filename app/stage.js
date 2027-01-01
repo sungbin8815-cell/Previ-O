@@ -148,7 +148,7 @@ function poseClear(o, part) {
 }
 // computers: a switch, off until it is asked for; phones: 프로 always, 간편 behind its fold
 let jointSw = false;
-const jointsOn = () => (inspX ? jointSw : isPro() || foldOpen.has('joints'));
+const jointsOn = () => (inspX ? jointSw : isPro() || (deckOn() ? deckAt.pose === '관절' : foldOpen.has('joints')));
 function syncPose() {
   const box = $('#poseBody');
   if (!box || pane !== 'person') return;
@@ -184,15 +184,15 @@ function syncPose() {
     return;
   }
   poseSig = sig;
-  const who = `<div class="lh"><span class="mini">인물</span><div class="seg kr posewho" role="group" aria-label="움직일 인물">${keys.map(x => `<button data-pk="${x}" aria-pressed="${x === k}">${esc(castLabel(x))}</button>`).join('')}</div></div>`;
+  const who = `<div class="lh" data-dv="${esc(k)}"><span class="mini">인물</span><div class="seg kr posewho" role="group" aria-label="움직일 인물">${keys.map(x => `<button data-pk="${x}" aria-pressed="${x === k}">${esc(castLabel(x))}</button>`).join('')}</div></div>`;
   const who1 = inspX && keys.length < 2 ? '' : who; // one person: the head of the panel says who
-  const poses = `<div class="addgrid thumbs picrow poserow" role="group" aria-label="자세">${Object.entries(POSES)
+  const poses = `<div class="dkrow" data-dk="자세" data-dv="${esc((POSES[pose] || POSES.stand).name)}"><div class="addgrid thumbs picrow poserow" role="group" aria-label="자세">${Object.entries(POSES)
     .filter(([p]) => !dog || p === 'stand' || p === 'sit')
     .map(
       ([p, v]) =>
         `<button type="button" data-ppose="${p}" aria-pressed="${pose === p}"><i class="pthumb" data-pic="p_${dog ? 'dog_' : ''}${p}" aria-hidden="true"></i><b>${v.name}</b></button>`,
     )
-    .join('')}</div>`;
+    .join('')}</div></div>`;
   const show = () => {
     box.querySelectorAll('[data-pic]').forEach(el => picInto(el, el.dataset.pic, () => ''));
     const r = box.querySelector('.poserow'),
@@ -224,15 +224,15 @@ function syncPose() {
         `<div class="lh"><span class="mini">${lab}</span><input type="range" data-jk="${i}" min="${min}" max="${max}" step="1" value="${vals[i]}" aria-label="${P.name} ${lab}" data-plain><output>${Math.round(vals[i])}°</output></div>`,
     )
     .join('');
-  const joints = `<div class="jgrid">${map}<div class="jside"><div class="jhead"><b>${P.name}</b><button class="btn sm ghost" data-pclear ${posePartDone(o, posePart) ? '' : 'disabled'}>되돌리기</button></div>${rows}</div></div>
-    <div class="jfoot"><button class="btn sm ghost" data-pclearall ${rigOf(o) ? '' : 'disabled'}>모든 관절 되돌리기</button></div>`;
+  const joints = `<div class="dkrow" data-dk="관절" data-dv="${P.name}"><div class="jgrid">${map}<div class="jside"><div class="jhead"><b>${P.name}</b><button class="btn sm ghost" data-pclear ${posePartDone(o, posePart) ? '' : 'disabled'}>되돌리기</button></div>${rows}</div></div>
+    <div class="jfoot"><button class="btn sm ghost" data-pclearall ${rigOf(o) ? '' : 'disabled'}>모든 관절 되돌리기</button></div></div>`;
   box.innerHTML =
     who1 +
     poses +
     face +
     (inspX
       ? `<label class="swrow jsw"><span>관절 세부 조정</span><input type="checkbox" class="swk" role="switch" data-jsw data-plain${jointSw ? ' checked' : ''}></label>${jointSw ? joints : ''}`
-      : isPro()
+      : isPro() || deckOn()
         ? joints
         : `<details class="fold" data-keep="joints"${foldOpen.has('joints') ? ' open' : ''}><summary>관절로 세밀하게</summary>${joints}</details>`);
   show();
@@ -396,7 +396,7 @@ function sunHourAt(V, m, sn) {
 // where the compass stands: on a computer under the view switch, its N clear of it. On a phone in the lower left corner of what is seen, above the buttons of the
 // thing in hand: over the ground, where it hides nobody's face
 function compassAt() {
-  if (!phone.matches || worldCv) return { x: 34, y: moveOn && !worldCv ? 142 : 90, r: 33 };
+  if (!phone.matches || worldCv) return { x: 34, y: worldCv ? 90 : Math.max(90, moveBarLow(68) + 44), r: 33 };
   const bar = pane ? 0 : Math.max(0, ...['#objBar', '#placeBar', '#craneBar'].map(q => $(q).offsetHeight));
   return { x: 34, y: Math.min(worldV.cy * 2, bar ? worldV.H - bar - 8 : 1e9) - 36, r: 33 };
 }
@@ -702,8 +702,16 @@ function tweenViewer(to, ms = 460) {
 // how the app itself framed each view last: the values, the size of the picture they were made for, and what was taken in. A view nobody has turned, moved or zoomed since is framed again on the same things when its picture gets another size
 // (the panel beside it opened or closed, a line between the views dragged, the window). On an upright phone only another width counts: full screen and the keyboard change the height alone
 const FITS = {};
+// how far down the picture the bar of 무빙 reaches (x: only where it stands over the first x points of its width); 0: it is away
+function moveBarLow(x = 1e9) {
+  const b = moveOn && $('#kfBar');
+  if (!b || b.hidden || !b.firstElementChild) return 0;
+  const r = b.firstElementChild.getBoundingClientRect(),
+    w = $('#world').getBoundingClientRect();
+  return r.height && r.left < w.left + x && r.right > w.left && r.top < w.bottom ? Math.max(0, r.bottom - w.top) : 0;
+}
 const fitted = (view, { W, H }, to, was, again) => {
-  FITS[view] = { W, H, to: { ...to }, was, again };
+  FITS[view] = { W, H, low: view === 'top' && !multi() ? moveBarLow() : 0, to: { ...to }, was, again };
   return to;
 };
 const isFit = (v, view) => {
@@ -716,7 +724,8 @@ const isFit = (v, view) => {
 };
 function refit(v, view, W, H) {
   const f = FITS[view];
-  if (!f || (f.W === W && (f.H === H || phone.matches)) || wDrag || !isFit(v, view)) return;
+  const low = view === 'top' && !multi() ? moveBarLow() : 0; // the plan goes down for the bar of 무빙 and back up after it
+  if (!f || (f.W === W && f.low === low && (f.H === H || phone.matches)) || wDrag || !isFit(v, view)) return;
   Object.assign(v, f.again({ W, H }, f.was));
 }
 function fitViewer(instant) {
@@ -842,6 +851,11 @@ function planBox() {
         by = Math.hypot(o.x - s.A.x, o.z - s.A.z);
       if (PLAN.on ? d.wall || d.free || by < 12 : d.wall && by < 9) S.push(...footprint(o).map(q => [q.x, q.z]));
     } // while building all that was built, and what stands not far away
+  if (!S.length && !PLAN.on)
+    for (const o of state.set.props) {
+      const F = footprint(o).map(q => [q.x, q.z]);
+      if (F.every(([x, z]) => Math.hypot(x - s.A.x, z - s.A.z) < 5.5) && wide([...T, ...F]) < 11) T.push(...F);
+    } // outdoors: the pieces that stand round the people, each of them whole
   if (PLAN.on) {
     const [[a, b], [c, d]] = span([...S, ...T]);
     put(T, (a + b) / 2, (c + d) / 2, 3.4);
@@ -860,10 +874,10 @@ function planView(sz, was) {
     edge = PLAN.on ? 34 : 8; // left: the building tools stand there; edge: while building the lengths are written round the walls
   const need = t =>
     h + fp * Math.max(((x1 - x0) / 2 + pad) / ((W - left) / 2 - edge), ((z1 - z0) / 2 + pad) / ((H - t) / 2 - edge));
-  let t = multi() ? 0 : 44;
+  let t = multi() ? 0 : Math.max(44, moveBarLow() + 4);
   const pip = phone.matches && !$('#pip').hidden && $('#pip').getBoundingClientRect(),
     pb = pip ? pip.bottom - $('#world').getBoundingClientRect().top + 8 : 0;
-  if (pb > t && pb < H / 2 && need(pb) < need(t) * 1.1) t = pb;
+  if (pb > t && pb < H / 2 && need(pb) < need(t) * 1.3) t = pb;
   const dist = clamp(need(t), 5, 90);
   return fitted(
     'top',

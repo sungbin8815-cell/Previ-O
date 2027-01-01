@@ -309,6 +309,42 @@ function placeOf(L) {
       ? { own: 1, area: R.area, h: +R.h.toFixed(1), fin: R.fin, n: R.wins, ...trimRound(L.F, R) }
       : null;
 }
+// the places of the ready-made sets, for the English prompt (the names are those of SET_PRESETS and TEMPLATES)
+const PLACE_EN = {
+  거실: 'a living room',
+  침실: 'a bedroom',
+  '주방 · 식탁': 'a kitchen with a dining table',
+  카페: 'a cafe',
+  편의점: 'a convenience store',
+  사무실: 'an office',
+  교실: 'a classroom',
+  병실: 'a hospital room',
+  욕실: 'a bathroom',
+  취조실: 'a police interrogation room',
+  밤거리: 'a city street',
+  공원: 'a park',
+  놀이터: 'a playground',
+  캠핑장: 'a campsite',
+  옥상: 'the rooftop of a building',
+  '촬영 스튜디오': 'a photo and film studio',
+  스튜디오: 'a photo and film studio',
+  '공연 무대': 'a concert stage',
+};
+// what the scene is called, as the prompt says it: a name of one's own stays as it was written
+function placeName(ko) {
+  const n = ((state.meta || {}).location || '').trim();
+  return !n || ko ? n : PLACE_EN[n] || n;
+}
+// a lamp with no piece of its own: the fire or the lamp it burns in, or what hangs or stands at that height
+function bulbWord(P, ko) {
+  const near = state.set.props
+      .filter(p => Math.hypot(p.x - P.x, p.z - P.z) < 0.6)
+      .find(p => /^(campfire|fireplace)$/.test(p.type) || /lamp|lantern|candle|chandelier/.test(EN_PROP[p.type] || '')),
+    fire = !!near && /^(campfire|fireplace)$/.test(near.type);
+  if (near) return { fire, text: ko ? PROPS[near.type].name : lampWord(near.type, 1) };
+  const at = P.y >= 1.9 ? 0 : P.y >= 1.2 ? 1 : 2;
+  return { fire, text: (ko ? ['천장 전구', '스탠드', '테이블 램프'] : ['hanging light bulb', 'floor lamp', 'table lamp'])[at] };
+}
 // the mouldings of a room in words; a plain skirting goes without saying
 const TRIM_WORD = {
   c: ['천장 몰딩', 'crown moulding'],
@@ -413,14 +449,27 @@ function promptParts(s, lang = 'en') {
   // the place, and the time of day — only from the time-of-day field and the weather
   const q = placeOf(L),
     t = todOf(),
-    daylight = t !== 'night' && t !== 'studio';
+    daylight = t !== 'night' && t !== 'studio',
+    name = placeName(ko),
+    inside = !q && (state.meta || {}).ie === 'INT' && (t === 'studio' || !!name), // a studio or a stage has no walls of its own
+    named = name ? name + ', ' : '',
+    around = T => // from a roof the city is looked out over, not stood in
+      bgOf() === 'city' && (state.meta || {}).location === '옥상'
+        ? ko
+          ? '고층 빌딩이 내다보이는 도심'
+          : 'a downtown skyline of high-rise buildings'
+        : T[bgOf()];
   const place = ko
     ? q
-      ? `실내: 약 ${Math.round(q.area)}㎡ ${q.own ? '세트' : '방'}, ${finWord(q.fin, true)} 벽${trimWord(q, true)}, 천장 ${q.h}m${q.n ? `, 창 ${q.n}개` : ''}`
-      : `야외${backdropOn() ? ': ' + BG_KO[bgOf()] : ''}`
+      ? `실내: ${named}약 ${Math.round(q.area)}㎡ ${q.own ? '세트' : '방'}, ${finWord(q.fin, true)} 벽${trimWord(q, true)}, 천장 ${q.h}m${q.n ? `, 창 ${q.n}개` : ''}`
+      : inside
+        ? `실내: ${name || '스튜디오'}`
+        : `야외${name || backdropOn() ? ': ' : ''}${[name, backdropOn() && (name ? '주변은 ' : '') + around(BG_KO)].filter(Boolean).join(', ')}`
     : q
-      ? `Interior: a room of about ${Math.round(q.area)} m² with ${finWord(q.fin)} walls${trimWord(q)} and a ${q.h} m ceiling${q.n ? `, ${q.n} window${q.n > 1 ? 's' : ''}` : ''}`
-      : `Exterior${backdropOn() ? ': ' + BG_EN[bgOf()] : ': an open outdoor location'}`;
+      ? `Interior: ${named}a room of about ${Math.round(q.area)} m² with ${finWord(q.fin)} walls${trimWord(q)} and a ${q.h} m ceiling${q.n ? `, ${q.n} window${q.n > 1 ? 's' : ''}` : ''}`
+      : inside
+        ? `Interior: ${name || 'a studio'}`
+        : `Exterior: ${[name, backdropOn() && (name ? 'surroundings: ' : '') + around(BG_EN)].filter(Boolean).join(', ') || 'an open outdoor location'}`;
   const time = timeWords(ko);
   const props = [
     ...new Set(
@@ -509,10 +558,12 @@ function promptParts(s, lang = 'en') {
             : `neutral white (${x.li.K}K)`;
     if (practical) {
       const q = scr(x.li.P),
-        vis = q && Math.abs(q.x) < 1 && Math.abs(q.y) < 1;
+        vis = q && Math.abs(q.x) < 1 && Math.abs(q.y) < 1,
+        kind = fixKind(l.fx),
+        b = kind === 'bulb' ? bulbWord(x.li.P, ko) : null;
       return ko
-        ? `실용등: ${col} ${{ china: '종이 등', street: '가로등' }[fixKind(l.fx)] || '테이블 램프'}, ${vis ? third(q.x) + '에 보임' : '화면 밖'}`
-        : `practical: ${hw ? hw + ' ' : x.li.K < 3500 ? 'warm ' : ''}${{ china: 'paper lantern', street: 'street lamp' }[fixKind(l.fx)] || 'table lamp'} ${vis ? 'visible in frame, ' + third(q.x) : 'off-screen'}, glowing`;
+        ? `실용등: ${b && b.fire ? '주황빛으로 타오르는' : col} ${b ? b.text : { china: '종이 등', street: '가로등' }[kind]}, ${vis ? third(q.x) + '에 보임' : '화면 밖'}`
+        : `practical: ${b && b.fire ? 'warm orange ' : hw ? hw + ' ' : x.li.K < 3500 ? 'warm ' : ''}${b ? b.text : { china: 'paper lantern', street: 'street lamp' }[kind]} ${vis ? 'visible in frame, ' + third(q.x) : 'off-screen'}, glowing`;
     }
     const q = (ko ? ['부드러운', '조금 부드러운', '딱딱한(하드)'] : ['soft', 'semi-soft', 'hard'])[si],
       cut =
@@ -540,7 +591,8 @@ function promptParts(s, lang = 'en') {
               .reduce((m, x) => m + x.E, 0),
         )
       : 0,
-    ci = !key ? 3 : ratio > 8 ? 0 : ratio > 3 ? 1 : 2;
+    sunny = !key && daylight && L.sunDir && L.env.sun,
+    ci = sunny ? 4 : !key ? 3 : ratio > 8 ? 0 : ratio > 3 ? 1 : 2;
   const contrast = (
     ko
       ? [
@@ -548,12 +600,14 @@ function promptParts(s, lang = 'en') {
           '적당한 대비, 자연스러운 그림자',
           '부드럽고 대비가 낮은 톤',
           '환경광만으로 밝힘',
+          '자연광으로 밝힘',
         ]
       : [
           'high-contrast, low-key look with deep shadows',
           'moderate contrast, natural shadows',
           'soft, low-contrast look',
           'lit only by ambient light',
+          'lit by natural daylight',
         ]
   )[ci];
   // lens: full-frame equivalent; depth of field from the computed limits and how far the background is
@@ -782,7 +836,7 @@ function promptVideo(s, i, lang = aiLang) {
         `${p.place}, ${p.time}.${p.props.length ? ' 화면 속: ' + p.props.join(', ') + '.' : ''}`,
         `조명: ${p.lights.slice(0, 3).join('; ') || '환경광'}; ${p.contrast}.`,
         ...noteLines(s, true),
-        `시네마틱, 자연스러운 움직임, 24fps, 얼굴과 옷이 샷마다 같게. 글자 없음.`,
+        `시네마틱, 자연스러운 움직임, ${fpsNow()}fps, 얼굴과 옷이 샷마다 같게. 글자 없음.`,
       ]
     : [
         `[S${n}] Camera motion preset: ${p.move[1]} · duration ${s.dur || 3}s · ${p.asp}`,
@@ -792,7 +846,7 @@ function promptVideo(s, i, lang = aiLang) {
         `${p.place}, ${p.time}.${p.props.length ? ' ' + p.props.join(', ') + ' in frame.' : ''}`,
         `Lighting: ${p.lights.slice(0, 3).join('; ') || 'ambient'}; ${p.contrast}.`,
         ...noteLines(s, false),
-        `Cinematic, natural motion, 24fps, consistent faces and clothing. No text.`,
+        `Cinematic, natural motion, ${fpsNow()}fps, consistent faces and clothing. No text.`,
       ];
   const text = out.filter(Boolean).join('\n');
   promptCheck(s, i, p, text);
@@ -922,6 +976,19 @@ function drawSetups(ctx, toC, scr) {
     const q = toC(p);
     return q.z > 0.05 ? scr(q) : null;
   };
+  // a number never lies on the camera in hand or on another number: it steps aside, across the way its own camera looks
+  const own = data.find(d => d.on),
+    taken = [own && P(own.cam)].filter(Boolean),
+    free = (c, a, b) => {
+      const vx = (a.x + b.x) / 2 - c.x,
+        vy = (a.y + b.y) / 2 - c.y,
+        l = Math.hypot(vx, vy) || 1;
+      let q = c;
+      for (let i = 0; i < 12 && taken.some(t => Math.hypot(t.x - q.x, t.y - q.y) < 21); i++)
+        q = { x: c.x - (vy / l) * 24 * (i + 1), y: c.y + (vx / l) * 24 * (i + 1) };
+      taken.push(q);
+      return q;
+    };
   data
     .filter(d => !d.on)
     .forEach(d => {
@@ -930,7 +997,8 @@ function drawSetups(ctx, toC, scr) {
         b = P(d.b);
       if (!c || !a || !b) return;
       const col = SETUP_COL[d.g % SETUP_COL.length];
-      setupHits.push({ x: c.x, y: c.y, id: d.id });
+      const m = free(c, a, b);
+      setupHits.push({ x: m.x, y: m.y, id: d.id });
       ctx.globalAlpha = d.on ? 0.3 : 0.12;
       ctx.fillStyle = col;
       ctx.beginPath();
@@ -950,14 +1018,14 @@ function drawSetups(ctx, toC, scr) {
       ctx.strokeStyle = col;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(c.x, c.y, d.on ? 11 : 9, 0, Math.PI * 2);
+      ctx.arc(m.x, m.y, d.on ? 11 : 9, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#fff';
       ctx.font = `700 ${d.on ? 11.5 : 10}px "Pretendard Variable", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(d.n, c.x, c.y + 0.5);
+      ctx.fillText(d.n, m.x, m.y + 0.5);
     });
   ctx.globalAlpha = 1;
 }

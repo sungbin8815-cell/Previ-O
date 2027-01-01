@@ -58,6 +58,10 @@ function toastPlace(t) {
       ].filter(Boolean),
     );
   if (!isFinite(top)) top = 0;
+  // never over an open menu or over the field that is being written in: then it stands at the top
+  const busy = [$('#xMenu'), document.activeElement && document.activeElement.closest('textarea,input')];
+  if (top && busy.some(e => e && !e.hidden && e.offsetHeight && e.getBoundingClientRect().bottom > top - t.offsetHeight - 16))
+    top = 0;
   t.classList.toggle('insheet', !!top);
   if (top) t.style.setProperty('--toast-b', Math.max(8, innerHeight - top + 8) + 'px');
 }
@@ -182,10 +186,20 @@ function syncCamVals() {
   set('lens', $('#fOut').textContent);
   set('iris', $('#nOut').textContent);
   set('focus', `${s.focus === 'AF' ? 'AF' : 'MF'} ${$('#fdOut').textContent.split(' · ')[0]}`);
+  {
+    // how deep it is sharp belongs to the distance: the two stand in one cell
+    const o = optics(s),
+      l = $('#camVals [data-cv="focus"] small'),
+      m = v => fmtM(v).replace(/m$/, ''),
+      t = !deckOn() ? '초점' : o.tooClose ? '초점 불가' : `초점 ${m(o.near)}–${isFinite(o.far) ? fmtM(o.far) : '∞'}`;
+    if (l.textContent !== t) l.textContent = t;
+    l.classList.toggle('warn-t', deckOn() && o.tooClose);
+  }
   set('sh', `1/${shutterSpeed(s.shutter ?? 180)}`);
   set('iso', String(s.iso ?? 800));
   set('nd', s.nd ? (s.nd * 0.3).toFixed(1) : '없음');
   set('wb', `${s.wb || 5600}K`);
+  set('fmt', SENSOR().name.replace(/\s*\(.*\)$/, ''));
   $('#camVals [data-cv="iso"] small').textContent = $('#isoLab').textContent;
   const t = [
       SENSOR().name.replace(/\s*\(.*\)$/, ''),

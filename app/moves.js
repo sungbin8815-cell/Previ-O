@@ -21,7 +21,8 @@ function kfSwap(s) {
     const a = e.actors[k];
     if (!s[k]) continue;
     if (a.pose === undefined) a.pose = s[k].pose || 'stand';
-    for (const p of ['x', 'z', 'face', 'pose']) [s[k][p], a[p]] = [a[p], s[k][p]];
+    for (const p of ['x', 'z', 'face']) [s[k][p], a[p]] = [a[p], s[k][p]];
+    if ((s[k].pose || 'stand') !== a.pose) [s[k].pose, a.pose] = [a.pose, s[k].pose || 'stand']; // one that was never set stays so: looking at the end changes nothing
     for (const p of ['y', 'seat']) {
       const v = a[p];
       if (s[k][p]) a[p] = s[k][p];

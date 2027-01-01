@@ -1643,7 +1643,9 @@ function piecePage(o, rm) {
             Math.round((one[0] + one[1] + one[2]) / 3) + '%',
             100,
           ) +
-          `<details class="fold" data-keep="psize"${foldOpen.has('psize') ? ' open' : ''}><summary>폭 · 깊이 · 높이 따로</summary>${three}</details>`;
+          (deckOn()
+            ? three
+            : `<details class="fold" data-keep="psize"${foldOpen.has('psize') ? ' open' : ''}><summary>폭 · 깊이 · 높이 따로</summary>${three}</details>`);
   return `<div class="edit"><h4>${BACK_BTN}${d.name}${d.free || WALLED[t] ? '' : ` <span class="hint">${fmt(dm.w, 2)}×${fmt(dm.d, 2)}×${fmt(dm.h, 2)}m${d.full ? ` · ${d.fullKo} ${fmt(d.full * (o.sh ?? 1), 2)}m` : ''}</span>`}</h4>
       ${lampRows(o)}${
         t === 'roof'

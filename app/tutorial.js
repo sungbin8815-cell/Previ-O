@@ -133,7 +133,9 @@ function lessons() {
     room: {
       t: '방 크기',
       p: '방을 15평으로 넓혀요. 벽에 붙은 창도 따라가요.',
-      el: tutLead('set', 'room', '#roomSeg'),
+      el: tutLead('set', 'room', () =>
+        deckOn() && (deckAt.room || '방 크기') !== '방 크기' ? '[data-dkb="방 크기"]' : '#roomSeg',
+      ),
       go: tut3d,
       test: q => (state.set.room ? state.set.room.py : 0) !== q.py,
     },
@@ -292,7 +294,10 @@ function lessons() {
         { t: '광각 렌즈', p: '초점거리를 24mm 근처로 내려요.', el: lens, go: tutMon, test: () => lensEq() <= 28 },
         {
           t: '샷 크기 유지',
-          p: '「세부 설정」에서 「샷 크기 유지」를 켜요.',
+          p: () =>
+            deckOn()
+              ? '「⋯」를 누르고 「샷 크기 유지」를 켜요.'
+              : '「세부 설정」에서 「샷 크기 유지」를 켜요.',
           el: tutValue('lens', () => ($(keepFold).open ? '#keepSeg' : keepFold + ' > summary')),
           test: () => state.keepSize === true,
         },
@@ -300,6 +305,9 @@ function lessons() {
           t: '망원 렌즈',
           p: '85mm 근처로 올려요. 인물은 그대로, 배경만 커져요.',
           el: lens,
+          go: () => {
+            if (deckOn()) $(keepFold).open = false; // on a phone the fold stands where the ring is
+          },
           test: () => lensEq() >= 78,
         },
         {

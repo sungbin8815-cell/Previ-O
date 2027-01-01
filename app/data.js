@@ -1151,6 +1151,12 @@ const joySet = e => { const r = $('#joy').getBoundingClientRect(), R = r.width /
 // game-style keys (desktop, both modes): WASD + QE move what the move keys move, the arrow keys look around, Shift runs / Alt creeps,
 // number keys switch views, letters open the tools, Z / X change the lens, ? shows the whole guide
 const MV_KEY = { w: 'f', s: 'b', a: 'l', d: 'r', e: 'u', q: 'd', ArrowLeft: 'll', ArrowRight: 'lr', ArrowUp: 'lu', ArrowDown: 'ld' }, PANE_KEY = { c: 'cam', r: 'rig', l: 'light', t: 'set', y: 'person', h: 'shot' };
+// the letter on the key, whatever the keyboard is set to: with Korean input on, L arrives as ㅣ (or as Process)
+const keyLatin = e => {
+  const m = /^Key([A-Z])$/.exec(e.code || '');
+  if (m && !/^[\x20-\x7e]$/.test(e.key)) return m[1].toLowerCase();
+  return e.key.length === 1 ? e.key.toLowerCase() : e.key;
+};
 const keysOff = e => e.metaKey || e.ctrlKey || !$('#startScreen').hidden || (e.target instanceof Element && !!e.target.closest('input,textarea,select,[contenteditable],[role=radio]'));
 const moveKey = (k, on) => { const m = MV_KEY[k]; if (!m) return false; if (on) mvKeys.add(m); else mvKeys.delete(m); document.querySelector(`#movePad [data-mv="${m}"]`)?.classList.toggle('on', on); return true; };
 // game controller (standard mapping): left stick moves, right stick looks, triggers boom, bumpers change shots, face buttons act.
@@ -1434,7 +1440,15 @@ const TEMPLATES = {
 // pP(type, x, z, yaw): a piece; rooms are centred on 0,0 with the camera on the −z side, so "the back wall" is +z and a piece facing the camera has yaw 180
 const pP = (type, x, z, yaw = 0, o = {}) => ({ type, x, z, yaw, ...o }), pL = (fx, x, y, z, o = {}) => ({ fx, x, y, z, dim: 0.6, ...o });
 const pKEY = (x, z, o = {}) => pL('panel', x, 2.2, z, { mod: 'open', role: 'key', track: 'A', dim: 0.23, ...o }), pTOP = (x, z, o = {}) => pL('panel', x, 2.45, z, { mod: 'open', pan: 0, tilt: -89, dim: 0.21, ...o });
-const snapOf = () => canon(() => JSON.stringify({ ...state, sel: 0 }));
+// an end where nothing has moved yet is no step of its own: opening and closing 무빙 leaves 실행 취소 and 다시 실행 alone
+const snapOf = () =>
+  canon(() =>
+    JSON.stringify({
+      ...state,
+      sel: 0,
+      shots: state.shots.map(s => (s.end && !MOVING[s.move] && !endDiffers(s) ? { ...s, end: null } : s)),
+    }),
+  );
 /* ---------- project file (.previo, formerly .frameconti): download, share sheet on phones, import as a new project ---------- */
 const fileName = () => (state.title || 'PREVIO').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60) + '.previo'; // older .frameconti files still import
 const packProject = () => JSON.stringify({ format: 'previo', schema: SCHEMA, exported: new Date().toISOString(), project: { ...state, sel: 0 } });
