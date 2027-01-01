@@ -182,7 +182,7 @@ test('phone: the button in the bar leads to the board and back and says where, a
   const r = await open({ device: 'iPhone 13' }); after(() => r.b.close()); const { p, errs } = r; await blank(p, false);
   for (const pro of [false, true]) { await p.evaluate(pro => { if (isPro() !== pro) $('#uiModeBtn').click(); setView('edit'); }, pro); await p.waitForTimeout(500);
     const say = () => p.evaluate(() => { const b = document.querySelector('.ax-host[data-for="topBoard"] button'); return b && b.offsetWidth ? [b.getAttribute('aria-label') || b.textContent.trim(), b.textContent.trim()] : null; });
-    if (pro) { assert.deepEqual(await say(), ['스토리보드', '']); await p.getByRole('button', { name: '스토리보드', exact: true }).tap(); } else { assert.equal(await say(), null); await p.evaluate(() => setView('board')); }
+    assert.deepEqual(await say(), ['스토리보드', '']); await p.getByRole('button', { name: '스토리보드', exact: true }).tap();
     await p.waitForTimeout(500); assert.equal(await p.evaluate(() => view), 'board'); assert.equal((await say())[1], '편집');
     await p.evaluate(() => toast('저장했어요', { ms: 4000 })); await p.waitForTimeout(400);
     const t = await p.evaluate(() => { const b = q => document.querySelector(q).getBoundingClientRect(); return { top: b('#toast').top, bottom: b('#toast').bottom, head: b('.bhead').bottom, rail: b('.rail').top }; });

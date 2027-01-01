@@ -964,8 +964,9 @@ vec3 filmic(vec3 c){
    local(): on the light itself, before the film. Dark parts of the picture are opened and bright ones held back by how bright their surroundings are (dodge and burn), and what stands out from its surroundings stands out a little more.
    grade(): on the picture as it is shown. A soft S about middle grey, which keeps its brightness; pale colours gain, strong ones are held; near white and near black lose what tint they have. */
 vec3 local(vec3 c, vec3 wide){ float l = log2(max(dot(c, vec3(.2126, .7152, .0722)), 1e-5) / .18), w = log2(max(dot(wide, vec3(.2126, .7152, .0722)), 1e-5) / .18);
-  float ev = -.14 * clamp(w, -3., 3.) + .26 * clamp(l - w, -1.5, 1.5); return c * exp2(ev * grading); }
-vec3 grade(vec3 c){ const float p = .435, k = 1.26; const vec3 Y = vec3(.2126, .7152, .0722); float l = dot(c, Y), m = l < p ? p * pow(l / p, k) : 1. - (1. - p) * pow(max((1. - l) / (1. - p), 0.), k); vec3 x = c * (m / max(l, 1e-4)); x = mix(x, c + (m - l), .5);
+  float d = l - w; d *= exp(-d * d); // past a hard edge the surroundings are another thing, and count for nothing: no halo
+  return c * exp2((-.08 * clamp(l - d, -3., 3.) + .26 * d) * grading); }
+vec3 grade(vec3 c){ const float p = .435, k = 1.32; const vec3 Y = vec3(.2126, .7152, .0722); float l = dot(c, Y), m = l < p ? p * pow(l / p, k) : 1. - (1. - p) * pow(max((1. - l) / (1. - p), 0.), k); vec3 x = c * (m / max(l, 1e-4)); x = mix(x, c + (m - l), .5);
   float s = max(x.r, max(x.g, x.b)) - min(x.r, min(x.g, x.b)), v = mix(1.12, .8, smoothstep(.06, .5, s)) * mix(1., .45, smoothstep(.8, .99, m)) * mix(.5, 1., smoothstep(0., .16, m));
   return mix(c, clamp(m + (x - m) * v, 0., 1.), grading); }
 float grit(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }

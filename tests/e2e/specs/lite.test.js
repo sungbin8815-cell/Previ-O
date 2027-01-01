@@ -22,7 +22,7 @@ test('휴대폰 간편 모드: 3D 화면 위에는 보기 전환 · 첫 안내 �
   await p.locator('.ov-tl .astryx-segmented-control-item').nth(2).click(); await p.waitForTimeout(400); assert.equal(await p.evaluate(() => mode), 'top');
   // the first guide shares the switch's row, beside it and not over it
   assert.equal(await p.evaluate(() => { const a = $('.ov-tl .astryx-segmented-control').getBoundingClientRect(), c = $('#startList').getBoundingClientRect(); return c.left >= a.right - 1 && Math.abs(c.top - a.top) < 2 && c.right <= innerWidth; }), true);
-  await p.evaluate(() => setMode('3d')); await p.evaluate(() => openPane('cam')); await p.waitForTimeout(500);
+  await p.evaluate(() => setMode('3d')); await p.evaluate(() => { openPane('cam'); paneTab('cam', 'dist'); }); await p.waitForTimeout(500);
   await p.locator('.pane[data-pane=cam]').getByRole('button', { name: 'A 보기', exact: true }).click(); // 바라보기 is in the camera pane
   await p.evaluate(() => openPane(null));
   await p.evaluate(() => startLesson(lessons()[0].id)); // a lesson of 간편 is about the 간편 screen: it stays
@@ -89,7 +89,7 @@ test('휴대폰 간편 모드: 위쪽 줄과 샷 줄이 짧아지고, 숨긴 기
   const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, false);
   const vis = n => p.getByRole('button', { name: n, exact: true }).isVisible();
   for (const n of ['현재 샷 복제', '현재 샷 삭제']) assert.equal(await vis(n), false, n + ' is folded away');
-  for (const n of ['앱 메뉴', '스토리보드', '실행 취소', '다시 실행', '내보내기', '＋ 샷', '샷 메뉴', '카메라', '조명', '세트', '인물', '무빙']) assert.ok(await vis(n), n);
+  for (const n of ['앱 메뉴', '스토리보드', '실행 취소', '다시 실행', '내보내기 · 공유', '＋ 샷', '샷 메뉴', '카메라', '조명', '세트', '인물', '무빙']) assert.ok(await vis(n), n);
   const tabs = await p.evaluate(() => [...document.querySelectorAll('#rail .ax-rail button')].filter(x => x.offsetParent).sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left).map(x => x.querySelector('.ax-rail-t').textContent.trim())); assert.deepEqual(tabs, ['카메라', '조명', '세트', '인물', '무빙'], 'the tabs of 프로, in its order');
   await p.click('#stripToggle'); await p.waitForTimeout(300); // the line opens to the shots and their menu
   const menu = async item => { await p.getByRole('button', { name: '샷 메뉴' }).click(); await p.getByRole('menuitem', { name: item }).click(); await p.waitForTimeout(300); };
@@ -144,7 +144,7 @@ test('휴대폰 간편 모드: 큰 버튼, 렌즈 먼저, 메뉴 하나(☰)와 
   assert.deepEqual(await p.evaluate(() => [$('#monInfo'), $('#hudB')].map(e => !!e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden')), [false, false], 'no technical line over the picture');
   assert.match(await p.evaluate(() => $('#hudTop').innerText.replace(/\s+/g, ' ')), /^샷 크기 풀 샷 초점거리 35mm 앵글 아이 높이 1\.55m 길이 3초 S01$/); assert.deepEqual(await p.evaluate(() => $('#movePad').innerText.split(/\s+/).filter(Boolean)), ['이동', '높이'], 'a round pad and a height lever, named');
   await p.evaluate(() => $('#modeSeg [data-mode="3d"]').click()); await p.waitForTimeout(300);
-  await p.getByRole('button', { name: '내보내기', exact: true }).click(); await p.waitForTimeout(300);
+  await p.getByRole('button', { name: '내보내기 · 공유', exact: true }).click(); await p.waitForTimeout(300);
   const outs = () => p.evaluate(() => [...document.querySelectorAll('#xMenu button')].filter(x => x.getBoundingClientRect().width).map(x => x.id));
   assert.deepEqual(await outs(), ['aiBtn', 'printBtn', 'vidBtn', 'shareLinkBtn', 'xMore']); await p.getByRole('menuitem', { name: '더 보기' }).click(); await p.waitForTimeout(200);
   assert.deepEqual((await outs()).slice(5), ['callBtn', 'mapBtn', 'setPlanBtn', 'copyBtn', 'csvBtn', 'expFileBtn', 'shareFileBtn']);

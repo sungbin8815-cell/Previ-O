@@ -1748,7 +1748,7 @@ html:root .stage:not([data-mode="mon"]) .movepad.subj{left:auto;right:12px}
 /* a phone: the rest of the row the view switch stands in */
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){ .ov-start{top:0;left:132px;right:0;max-width:none} html.startlist .stagewarn{top:52px;left:-76px} .card{background:var(--fill)!important}
   /* the guide takes the whole rest of the row: the shot words and the full-screen button wait until it is done (the menu has 전체 화면 meanwhile) */
-  html.startlist #stageInfo,html.startlist .app:not(.fullscr) .ov-fs{display:none} html.startlist:not(.lite) .app:not(.vpm) #appFull{display:flex} .app.fullscr .ov-start{right:44px} .app.fullscr .fab.fsbtn{background:var(--plate)}
+  html.startlist #stageInfo,html.startlist .app:not(.fullscr) .ov-fs{display:none} html.startlist .app:not(.vpm) #appFull{display:flex} .app.fullscr .ov-start{right:44px} .app.fullscr .fab.fsbtn{background:var(--plate)}
   .pip{top:52px;right:8px;bottom:auto} .stage:has(> #kfBar:not([hidden])) .pip{top:96px} } /* the small monitor keeps one place, up where no sheet or bar reaches it */
 .app.boarding .ov-start{display:none}
 .st-chip{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;padding:0 4px 0 12px;border:0;background:transparent;color:var(--ink);font:500 14px var(--f-body);text-align:left;cursor:pointer}

@@ -94,7 +94,7 @@ test('phone: a finger that pushes the sheet up or down changes no value on its w
   const { p, errs } = await begin(false, { device: 'iPhone 13' }), swipe = await touch(p); await place(p, 'street');
   // [the pane, its value, the thing to put the finger on]
   for (const [pane, read, find] of [['light', () => JSON.stringify(shotLights(cur()).map(l => l.dim)), '#drawer .ax-c1-bar'], ['cam', () => String(cur().f), '#drawer .ax-ring']]) {
-    await p.evaluate(n => openPane(n), pane); await p.waitForTimeout(900); const get = () => p.evaluate(`(${read})()`);
+    await p.evaluate(n => openPane(n), pane); await p.waitForTimeout(400); if (pane === 'light') await p.getByText('가로등 1').last().tap(); await p.waitForTimeout(900); const get = () => p.evaluate(`(${read})()`);
     const at = u => p.evaluate(([q, u]) => { const e = [...document.querySelectorAll(q)].find(e => { const r = e.getBoundingClientRect(); return r.width > 100 && r.height > 8; }); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width * u, r.top + r.height / 2]; }, [find, u]);
     for (const u of [0.25, 0.5, 0.75]) { const q = await at(u), was = await get(); assert.ok(q, `${pane}: nothing to touch`); await swipe(q[0], q[1], 0, u === 0.5 ? 80 : -80); assert.equal(await get(), was, `${pane}: pushed ${u === 0.5 ? 'down' : 'up'} from ${u}`); }
     const q = await at(0.5), was = await get(); await swipe(q[0], q[1], -70, 4); assert.notEqual(await get(), was, `${pane}: drawn along`); } assert.deepEqual(errs, []);

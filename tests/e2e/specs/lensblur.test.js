@@ -10,6 +10,7 @@ const begin = async (opts = {}) => { const o = await open(opts); after(() => o.b
 test('a point of light out of focus becomes a disc of the size the lens formula gives, evenly bright from middle to rim, behind the focus and before it', { timeout: 180_000 }, async () => {
   const { p, errs } = await begin();
   const r = await p.evaluate(() => { const out = [], s = cur(), W = 960, H = 540, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d', { willReadFrequently: true }); state.aspect = '16:9'; state.set.props = []; state.set.lights = []; state.set.env = 'none'; state.set.sun.on = false; s.nd = 0; s.ndA = 0; s.iso = 6400; changed(true, true);
+    GRADE0.grading = 0; // the lens alone: the grade moves the half-bright edge of a disc by a point or two
     const ball = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.MeshBasicMaterial({ color: 0 })); gl.root.add(ball);
     for (const [f, N, S, D] of [[50, 1.4, 1.2, 4], [50, 2.8, 1.2, 4], [85, 1.4, 1.2, 6], [85, 1.4, 2, 1], [35, 2, 1, 5], [135, 2, 2, 12]]) { s.f = f; s.N = N; s.cam = { x: 0, y: 30, z: 0, pan: 20, tilt: 8, roll: 0 }; s.focus = 'M'; s.fd = S; const o = optics(s), B = shotBasis(s), px = H / o.ih, R = 1.5 * D * 1000 / o.v / px / 1000; // 3 px across when it is sharp
       ball.position.set(B.P.x + B.f.x * D, B.P.y + B.f.y * D, B.P.z + B.f.z * D); ball.scale.setScalar(R); const c = o.f * o.f / (o.N * (o.smm - o.f)) * Math.abs(D * 1000 - o.smm) / (D * 1000) * px; // the disc of a real lens, px
