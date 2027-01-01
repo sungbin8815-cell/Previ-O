@@ -38,7 +38,7 @@ test('one address: memo, order and tech are in the storyboard, the camera body i
 test('simple mode keeps pro sections hidden', { timeout: 180_000 }, async () => {
   const { p } = await start(false);
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
-  const s = await secs(p); assert.deepEqual(s, ['렌즈 · 화면비']); assert.equal(await shown(p, '#camVals'), false, 'no board of values'); assert.equal(await shown(p, '.ax-host[data-for="aspectSeg"] .ax-chips'), true);
+  const s = await secs(p); assert.deepEqual(s, ['샷 크기 · 앵글', '촬영']); assert.equal(await shown(p, '#camVals'), false, 'no board of values'); assert.equal(await shown(p, '.ax-host[data-for="aspectSeg"] .ax-chips'), true);
 });
 
 test('phones keep the tabbed sheet', { timeout: 180_000 }, async () => {
@@ -81,7 +81,7 @@ test('switching the mode with the drawer open keeps the right sections and their
   const { p } = await start(true);
   await p.evaluate(() => openPane('cam')); await p.waitForTimeout(300);
   await p.evaluate(() => setUiMode('simple', true)); await p.waitForTimeout(500);
-  let s = await secs(p); assert.deepEqual(s, ['렌즈 · 화면비']);
+  let s = await secs(p); assert.deepEqual(s, ['샷 크기 · 앵글', '촬영']);
   await p.evaluate(() => setUiMode('pro', true)); await p.waitForTimeout(600);
   s = await secs(p); assert.ok(s.includes('촬영') && s.includes('샷 크기 · 앵글'), s.join());
   assert.ok(await p.evaluate(() => document.querySelectorAll('.pane[data-pane="cam"] .csub[data-tab="expo"] .ax-host').length) > 0, 'exposure controls drawn');

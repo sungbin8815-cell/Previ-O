@@ -28,7 +28,7 @@ test('unavailable things are left out', { timeout: 180_000 }, async () => {
   assert.ok(!all.some(id => id.startsWith('tab:rig:')), 'simple mode: no rig panel');
   assert.ok(!all.includes('tab:cam:focus'), 'simple mode: no pro-only tab');
   assert.ok(all.includes('tab:cam:shoot'));
-  assert.equal(await p.evaluate(() => cmdItems().find(x => x.id === 'tab:cam:shoot').name), '카메라 › 렌즈 · 화면비');
+  assert.equal(await p.evaluate(() => cmdItems().find(x => x.id === 'tab:cam:shoot').name), '카메라 › 촬영');
 });
 
 test('recent keeps the last five, newest first', { timeout: 180_000 }, async () => {

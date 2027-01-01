@@ -1783,7 +1783,6 @@ function glShot(ctx, W, H, s, opt) {
       circR: (kt.circle || 1e4) / 2,
       sq,
       circOn: kt.circle && Math.hypot(o.iw / sq, o.ih) > kt.circle ? 1 : 0,
-      ...gradeU(),
       ...irisU(s, o),
     },
   );

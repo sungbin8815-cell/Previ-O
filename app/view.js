@@ -1647,7 +1647,7 @@ function drawHandles(ctx, toC, scr, s, SB) {
     ch = ctx.canvas.clientHeight || 1e4;
   gizmoSpot = { x: o0.x, y: o0.y, r: 96 };
   // the camera itself is a tap target: tapping it shows the move arrows and turn rings, tapping empty floor hides them again
-  const free = camMove === 'free' && !crane,
+  const free = (camMove === 'free' || liteOn()) && !crane,
     top = mode === 'top';
   // its mark (or grab handle) is `core`; round it the drawn body can be pressed as well, as large as it looks (up to 60 px)
   const core = (free && camSel ? 24 : 16) * k,

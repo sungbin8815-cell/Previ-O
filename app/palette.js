@@ -390,7 +390,7 @@ function cmdItems(wide) {
       if (!PANE_NAME[pn] || (rb && rb.hasAttribute('data-pro') && !pro) || (sec.hasAttribute('data-pro') && !pro))
         return;
       const tabs = [...sec.querySelectorAll('.ptabs button[data-tab]')],
-        own = (liteOn() && rb && rb.dataset.lite) || PANE_NAME[pn];
+        own = PANE_NAME[pn];
       if (!tabs.length)
         add({
           id: 'tab:' + pn,
@@ -414,7 +414,7 @@ function cmdItems(wide) {
         });
       });
     });
-  if (edit) {
+  if (edit && pro) {
     const P = cur() && pairOf(cur());
     if (P)
       [

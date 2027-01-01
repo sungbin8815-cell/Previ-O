@@ -7,7 +7,7 @@ test('phone: the folded shot strip is a line with the shot, + shot and play', { 
   for (const lite of [false, true]) {
     await p.evaluate(l => { const on = document.documentElement.classList.contains('lite'); if (on !== l) setUiMode(l ? "simple" : "pro", true); if (!document.querySelector('.shots').classList.contains('folded')) stripFold(true); }, lite); await p.waitForTimeout(500);
     const r = await p.evaluate(() => { const box = id => { const h = document.querySelector(`.ax-host[data-for="${id}"] button`) || document.getElementById(id), q = h.getBoundingClientRect(); return { w: q.width, h: q.height, mid: q.top + q.height / 2, hit: h.contains(document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2)) }; };
-      const more = !document.documentElement.classList.contains('lite'); return { t: document.getElementById('stripCur').textContent, b: ['stripToggle', 'seqBtn', 'addBtn', ...(more ? ['shotMore'] : [])].map(box), wide: document.documentElement.scrollWidth <= innerWidth }; });
+      return { t: document.getElementById('stripCur').textContent, b: ['stripToggle', 'seqBtn', 'addBtn', 'shotMore'].map(box), wide: document.documentElement.scrollWidth <= innerWidth }; });
     assert.match(r.t, lite ? /^S02 · 풀 샷 · 35mm$/ : /^S02 · \S+ · 35mm$/); assert.ok(r.wide);
     for (const x of r.b) { assert.ok(x.w >= 43.5 && x.h >= 43.5 && x.hit, JSON.stringify(r.b)); assert.ok(Math.abs(x.mid - r.b[0].mid) < 2, 'one line ' + JSON.stringify(r.b)); }
   }
@@ -38,7 +38,7 @@ test('phone: the shots stand as pictures over the line as soon as there are two;
   const { b, p, errs } = await open({ device: 'iPhone 13' }); after(() => b.close()); await blank(p, false);
   const at = () => p.evaluate(() => { const t = $('#stripToggle').getBoundingClientRect(); return { folded: $('.shots').classList.contains('folded'), top: Math.round(t.top), text: $('#stripCur').textContent, saved: localStorage.getItem('framecontis.strip'), stage: Math.round($('#stage').getBoundingClientRect().height) }; });
   const one = await at(); assert.equal(one.folded, true); assert.equal(one.text, 'S01 · 풀 샷 · 35mm');
-  await p.getByRole('button', { name: '＋ 다음 컷' }).click(); await p.evaluate(() => { cur().f = 85; changed(true, true); }); await drawn(p, 2);
+  await p.getByRole('button', { name: '＋ 샷' }).click(); await p.evaluate(() => { cur().f = 85; changed(true, true); }); await drawn(p, 2);
   const two = await at(); assert.deepEqual([two.folded, two.top, two.text, two.saved], [false, one.top, '2컷 · 0:06', null], 'it opens by itself, the line stays where it was'); assert.ok(one.stage - two.stage < 100, JSON.stringify([one.stage, two.stage]));
   let c = await cards(p); assert.deepEqual(c.map(x => [x.no, x.w, x.h, x.seen]), [['S01', 100, 56, true], ['S02', 100, 56, true]]); assert.ok(c.every(x => x.spread > 60) && c[0].n !== c[1].n, 'each shows its own shot ' + JSON.stringify(c)); assert.match(c[0].m, /^풀 샷 35mm$/);
   assert.deepEqual(await p.evaluate(() => ['#seqBtn', '#addBtn', '#shotMore'].map(q => { const e = $(q).previousElementSibling.firstElementChild.getBoundingClientRect(); return e.width >= 44 && e.height >= 44; })), [true, true, true]);

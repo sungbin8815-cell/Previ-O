@@ -27,7 +27,6 @@
 .bar .ax-host:not([data-for="exportBtn"]) .astryx-button{background:transparent}
 .bar .ax-host[data-for="exportBtn"] .astryx-button:not(.astryx-button-primary){background:var(--fill);color:var(--ink);font-weight:600}
 @media (hover:hover){ .bar .ax-host .astryx-button:not(.astryx-button-primary):not(:disabled):hover{background-color:var(--fill-hover)} }
-html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:44px;min-height:44px;padding-inline:14px;margin-inline-end:-4px;border:4px solid transparent;border-radius:10px;background-clip:padding-box} html.lite .bar .ax-host[data-for="exportBtn"] :is(.ax-ic,span:has(> .ax-ic)){display:none} /* 36 px to look at, 44 px to press */
 .ax-dot{display:inline-block;flex:none}
 
 /* the shot strip's delete reads as danger, without a filled block */
@@ -206,7 +205,11 @@ html.lite .bar .ax-host[data-for="exportBtn"] .astryx-button{height:44px;min-hei
 }
 /* phone sheet: the 35 mm line sits under the name on the value's line, so the ring and the shortcuts fit the first height */
 .app.docked .drawer .csub[data-tab="lens"] .bigval::before{grid-row:1;grid-column:1;align-self:start;margin-top:4px}
-html.simple .app.docked .drawer .csub[data-tab="lens"] .bigval::before{align-self:center;margin:0;font-size:13px}
+/* 간편: the one value of 촬영 stands like a cell of the board of 프로, its name over it */
+html.simple .app .drawer .csub[data-tab="lens"] .bigval{display:flex;flex-flow:column;align-items:flex-start;gap:0;margin-bottom:12px;grid-column:1/-1;grid-row:1;order:1}
+html.simple .app .drawer .csub[data-tab="lens"] .bigval::before{margin:0;align-self:flex-start;font:500 12px/1.3 var(--f-body);color:var(--muted)}
+html.simple .app .drawer .csub[data-tab="lens"] #fOut{justify-content:flex-start;text-align:left;position:relative;min-height:28px;font-size:21px!important;line-height:1.2;margin:0;align-self:flex-start}
+@media (any-pointer:coarse){ html.simple .app .drawer .csub[data-tab="lens"] #fOut{min-height:44px;display:flex;align-items:center} }
 .app.docked .drawer .csub[data-tab="lens"] .bigval .eq{grid-row:1;grid-column:1;align-self:end;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .app.docked .drawer .csub[data-tab="lens"] #fOut,.app.docked .drawer .csub[data-tab="lens"] .bigval > .numedit{grid-row:1}
 .app.docked .drawer .csub[data-tab="lens"] > .ax-c1-x > .ax-c1-rs{grid-row:1}

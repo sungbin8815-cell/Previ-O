@@ -397,9 +397,7 @@ function buildBoard() {
   $('#board').style.setProperty('--pc', asp < 0.8 ? 5 : asp < 1.5 ? 4 : 3); // frames in a row on paper: two rows fit an A4 page
   $('#board').innerHTML =
     state.shots.map((s, i) => boardRow(s, i)).join('') +
-    '<button class="btn bnew" id="bAdd" type="button">' +
-    (liteOn() ? '＋ 다음 컷' : '＋ 샷 추가') +
-    '</button>';
+    '<button class="btn bnew" id="bAdd" type="button">＋ 샷 추가</button>';
   $('#board').querySelectorAll('textarea[data-bf]').forEach(boardFit);
   // pictures are drawn as their rows come into view (a long board opens at once) and reused while the shot and set are unchanged
   if (keep) {

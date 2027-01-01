@@ -1,10 +1,9 @@
 // The simple mode on a phone, the shot menu, and the checklist of the first time.
 // Only functions and plain values: nothing runs while this file loads (what runs is in main.js).
 
-/* ---------- 간편 모드 on a phone: a quieter 3D view ----------
-   Only the view switch (three pictures: 3D · 모니터 · 탑) and the camera preview stay on the picture; full screen and the
-   storyboard are in ☰, undo stays on the top bar. data-lite on a button is the word it carries here (the bridge reads it). Shot size and angle are already in the shot strip and the monitor readout; the camera tools live in the camera pane
-   (the same buttons, by proxy); the compass shows only with the sun on. */
+/* ---------- 간편 모드 on a phone ----------
+   The frame is the one of 프로 (same places, order, names and pictures); 간편 only holds less and says values in plain words. What is its
+   own: 「카메라 옮기기」 on the 3D picture in place of the bar of a chosen camera, and a person's 자세 / 표정 as two buttons. */
 function liteOn() {
   return uiMode === 'simple' && small();
 }
@@ -17,8 +16,7 @@ function syncLite() {
   renderAll();
 }
 
-/* ---------- 간편 on a phone: the shot strip keeps play, ＋ 샷 and one ⋯ menu (복제 · 대본 · 삭제); the top bar keeps the
-   menu, the title, undo (redo only once there is something to redo) and export. The hidden buttons stay; the menu presses them. ---------- */
+/* ---------- a phone: the shot strip keeps play, ＋ 샷 and one ⋯ menu (복제 · 대본 · 삭제). The hidden buttons stay; the menu presses them. ---------- */
 function shotMenu(o) {
   const m = $('#shotMenu'),
     b = $('#shotMore');
@@ -71,23 +69,16 @@ var START = [
   {
     k: 'shot',
     t: '샷 추가',
-    s: () => `「${liteOn() ? '＋ 다음 컷' : '＋ 샷'}」을 눌러 보세요`,
+    s: () => '「＋ 샷」을 눌러 보세요',
     p: () => '지금 구도에서 이어지는 컷이 생겨요.',
     at: () => startTwin('addBtn'),
   },
   {
     k: 'board',
     t: '보드 보기',
-    s: () => (liteOn() ? '스토리보드를 열어 보세요' : '보드를 열어 보세요'),
+    s: () => '보드를 열어 보세요',
     p: () => '만든 컷이 콘티 한 장에 모여요.',
-    at: () =>
-      liteOn()
-        ? $('#appMenu').hidden
-          ? startTwin('appMenuBtn')
-          : $('#appBoard')
-        : phone.matches
-          ? startTwin('topBoard')
-          : startTwin('boardBtn'),
+    at: () => startTwin(phone.matches ? 'topBoard' : 'boardBtn'),
   },
 ];
 const startStep = () => START.find(x => !startSt.done.includes(x.k));
@@ -171,7 +162,7 @@ function startPoint() {
   const covered =
     !$('#startCard').hidden ||
     !$('#xMenu').hidden ||
-    (!$('#appMenu').hidden && st.k !== 'board') ||
+    !$('#appMenu').hidden ||
     (pane && phone.matches) ||
     wDrag ||
     play ||
@@ -184,7 +175,7 @@ function startPoint() {
       const b = at && at.getBoundingClientRect();
       if (b && b.width)
         r = {
-          x: b.left + (st.k === 'board' && liteOn() && !$('#appMenu').hidden ? b.width - 28 : b.width / 2),
+          x: b.left + b.width / 2,
           y: b.top + b.height / 2,
         };
     }

@@ -103,12 +103,12 @@ function sizeViewPhone(st, cv, dh, asp, dpr) {
     mw = st.clientWidth,
     low = kfLow(),
     off = pro && dh > 0 && pane === 'cam',
-    top = 52 + (tutTop || 0) + (off && low ? low : (pro ? 38 : 26) + low); // low: the row of 시작 · 끝 while the guide has the first one; off: the camera sheet has the readouts
+    top = 52 + (tutTop || 0) + (off && low ? low : 38 + low); // low: the row of 시작 · 끝 while the guide has the first one; off: the camera sheet has the readouts
   $('#app').classList.remove('tallvf');
   box.style.removeProperty('--hx');
   if (asp < 0.75 && !seq && !tutTop && !low) {
     const kf = !$('#kfBar').hidden && !!$('#kfBar').offsetWidth,
-      fs = pro ? 48 : 0; // an upright picture: it takes the room beside the controls, not only the room above them
+      fs = 48; // an upright picture: it takes the room beside the controls, not only the room above them
     if (dh && !kf) {
       const top = 8,
         room = mw - 136 - fs - 6,
@@ -236,8 +236,7 @@ function drawMonitor() {
   // status line above the picture, as on a camera monitor
   const mf = (k, v) => `<span class="mf"><i>${k}</i><b>${v}</b></span>`,
     sg = (v, w) => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(1).padStart(w, '0');
-  // 간편 모드: what the shot is (size, lens, angle, height, length) as plain values in one row, instead of exposure numbers
-  const fName = (F_PRESETS.find(([f]) => Math.abs(f - o.eq) < 1.5) || [0, ''])[1];
+  // 간편 모드: what the shot is (size, lens, angle, height, length) in plain words, instead of exposure numbers
   putHTML(
     $('#hudTop'),
     isPro()
@@ -259,16 +258,13 @@ function drawMonitor() {
         ? `<span class="mf warn"><b>너무 가까워서 초점이 안 맞아요</b></span><span class="mf warn"><i>최소</i><b>${fmtM(o.mod)}</b></span>`
         : axisOf().show && axisCheck(s).state === 'cross'
           ? '<span class="mf warn"><b>가상선을 넘었어요</b></span>'
-          : [
-              sz ? SIZES[sz].ko : '—',
-              `${fmt(s.f, s.f < 20 ? 1 : 0)}mm${fName ? `<em> ${fName}</em>` : ''}`,
-              an.ko,
-              `<i>높이</i>${fmt(s.cam.y, 2)}m`,
-              s.dur + '초',
-              ...(wildAny(s) ? ['<i>벽 뗌</i>'] : []),
-            ]
-              .map(v => `<span class="mf"><b>${v}</b></span>`)
-              .join(''),
+          : mf('샷 크기', sz ? SIZES[sz].ko : '—') +
+            mf('초점거리', `${fmt(s.f, s.f < 20 ? 1 : 0)}mm`) +
+            mf('앵글', an.ko.replace(/ 레벨$/, '')) +
+            mf('높이', fmt(s.cam.y, 2) + 'm') +
+            mf('길이', s.dur + '초').replace('"mf"', '"mf mlen"') +
+            (wildAny(s) ? '<span class="mf"><b><i>벽 뗌</i></b></span>' : '') +
+            `<span class="mcam">S${n}</span>`,
   );
   if (axisOf().show) drawEyelines(ctx, vsz.W, vsz.H, s, o);
   if (!QUAL.fine) drawSurround(s, o);
@@ -335,11 +331,13 @@ function placeHud() {
   ].join('|');
   if (placeHud.at === fits) return;
   placeHud.at = fits;
-  top.classList.remove('tight');
-  const tight = top.scrollWidth > top.clientWidth + 1;
+  top.classList.remove('tight', 'nolen');
+  const over = () => top.scrollWidth > top.clientWidth + 1,
+    tight = phone.matches || over();
   if (tight) top.classList.add('tight');
-  if ((tight && isPro()) !== hudTight && !phone.matches) {
-    hudTight = tight && isPro();
+  if (over()) top.classList.add('nolen'); // the length is on the shot strip as well
+  if (tight !== hudTight && !phone.matches) {
+    hudTight = tight;
     vsz = null;
     requestAnimationFrame(() => {
       if (!vsz) drawMonitor();
@@ -399,7 +397,7 @@ function drawPip() {
   const st = multi() || !$('#vf').clientWidth ? $('#worldwrap') : $('#vf'),
     asp = aspectV(),
     dpr = devicePixelRatio || 1; // three views: sized on the pane it sits in
-  let W = clamp(st.clientWidth * (document.documentElement.classList.contains('lite') ? 0.38 : 0.3), 110, 300),
+  let W = clamp(st.clientWidth * 0.3, 110, 300),
     H = W / asp;
   const mh = st.clientHeight * 0.34;
   if (H > mh) {
@@ -420,18 +418,6 @@ function drawPip() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   PACE.coarse.pip = PACE.rough;
   renderShot(ctx, W, H, s, { labels: false, move: false, lit: state.lit !== false, blur: state.blur, slot: 'pip' });
-  if (document.documentElement.classList.contains('lite')) {
-    const g = ctx.createLinearGradient(0, H - 34, 0, H);
-    g.addColorStop(0, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(0,0,0,.72)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, H - 34, W, 34);
-    ctx.fillStyle = '#fff';
-    ctx.font = '500 12px "Pretendard Variable", sans-serif';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('찍히는 화면', 8, H - 11);
-  }
   cv.classList.toggle('bad', optics(s).tooClose);
 }
 // a frame rate from an old file or a shared link that is not in the list shows as one more chip at the end (the saved value is left as it is)
@@ -469,9 +455,11 @@ function syncHud() {
     tg = it ? it.m : s[afKey(s)];
   const pop = syncHud.last !== undefined && syncHud.last !== sz;
   syncHud.last = sz;
+  const pro = isPro(),
+    chip = (b, k) => `<b>${b}</b>` + (k ? `<span class="k">${k}</span>` : ''); // 간편: the words alone, 프로: the code and the words
   $('#stageInfo').innerHTML =
-    `<span class="chipi glass${pop ? ' pop' : ''}"><b>${sz || '—'}</b><span class="k">${sz ? SIZES[sz].ko + (it ? ' · ' + esc(thingName(it)) : '') : '화면에 인물 없음'}</span></span><span class="chipi glass"><b>${an.k}</b><span class="k">${an.ko}</span></span>` +
-    (an.dutch ? `<span class="chipi glass"><b>DUTCH</b>${fmt(s.cam.roll, 0)}°</span>` : '') +
+    `<span class="chipi glass${pop ? ' pop' : ''}">${chip(sz ? (pro ? sz : SIZES[sz].ko) : '—', sz ? (pro ? SIZES[sz].ko : '') + (it ? (pro ? ' · ' : '') + esc(thingName(it)) : '') : '화면에 인물 없음')}</span><span class="chipi glass">${pro ? chip(an.k, an.ko) : chip(an.ko.replace(/ 레벨$/, ''))}</span>` +
+    (an.dutch ? `<span class="chipi glass"><b>${pro ? 'DUTCH' : '더치'}</b>${fmt(s.cam.roll, 0)}°</span>` : '') +
     `<span class="chipi glass mono">${fmt(s.f, s.f < 20 ? 1 : 0)}mm ${stopTxt(s.N)} · ↕${fmt(s.cam.y, 2)}m · ↔${fmtM(Math.hypot(s.cam.x - tg.x, s.cam.z - tg.z))}</span>` +
     '<span class="stagewarn">' +
     (o.tooClose ? `<span class="chipi glass bad">초점 불가 · 최소 ${fmtM(o.mod)}</span>` : '') +

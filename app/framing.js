@@ -489,7 +489,7 @@ function pairNow(s) {
       ? 'two'
       : null;
 }
-var spMore = false; // 프로: the rare angles (버즈아이 · 웜즈아이 · 더치) wait behind ⋯
+var spMore = false; // the rare angles (버즈아이 · 웜즈아이 · 더치) wait behind ⋯
 function shotPickHtml(pro) {
   const sizes = SIZE_ORDER; // every size in both modes (user: 간편 모드에도 익스트림 와이드)
   const row = (name, sel, btns, cls = '') =>
@@ -501,31 +501,26 @@ function shotPickHtml(pro) {
   const dutch = '<button type="button" data-sdutch aria-pressed="false">더치</button>',
     rare = ['BIRD', 'WORM'];
   const photo = `<div class="spphoto"><button type="button" class="btn sm" data-sphoto><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>사진으로 구도</button><button type="button" class="btn sm" data-sref aria-pressed="false" hidden>사진 겹치기</button></div>`;
-  // 프로: the sizes by their codes; the rare angles behind ⋯. 간편: every size by its name, every angle
+  // 프로: the sizes by their codes, and the frames of two people. 간편: every size by its name
   return `<div class="shotpick${pro ? ' compact' : ''}" role="group" aria-label="샷 크기와 앵글">${row('샷 크기', '[data-ssize]', sizes.map(size).join(''), 'spsize')}
-    ${
-      pro
-        ? row(
-            '앵글',
-            '',
-            SHOT_ANGLES.filter(([k]) => !rare.includes(k))
-              .map(ang)
-              .join('') +
-              '<button type="button" class="spmore" data-smore aria-expanded="false" title="다른 앵글" aria-label="다른 앵글: 버즈아이 · 웜즈아이 · 더치">⋯</button>',
-          ) +
-          row(
-            '',
-            '',
-            SHOT_ANGLES.filter(([k]) => rare.includes(k))
-              .map(ang)
-              .join('') + dutch,
-            'sprare',
-          )
-        : row('앵글', '[data-sangle]', SHOT_ANGLES.map(ang).join('') + dutch)
-    }
-    <div class="sppair" role="group" aria-label="두 사람"><span class="spname" aria-hidden="true">두 사람</span><div class="btns3"><button type="button" class="btn sm" data-pair="two" aria-pressed="false">투샷</button><button type="button" class="btn sm" data-pair="0" aria-pressed="false">A 너머 B</button><button type="button" class="btn sm" data-pair="1" aria-pressed="false">B 너머 A</button></div></div>
+    ${row(
+      '앵글',
+      '',
+      SHOT_ANGLES.filter(([k]) => !rare.includes(k))
+        .map(ang)
+        .join('') +
+        '<button type="button" class="spmore" data-smore aria-expanded="false" title="다른 앵글" aria-label="다른 앵글: 버즈아이 · 웜즈아이 · 더치">⋯</button>',
+    )}
+    ${row(
+      '',
+      '',
+      SHOT_ANGLES.filter(([k]) => rare.includes(k))
+        .map(ang)
+        .join('') + dutch,
+      'sprare',
+    )}
+    ${pro ? '<div class="sppair" role="group" aria-label="두 사람"><span class="spname" aria-hidden="true">두 사람</span><div class="btns3"><button type="button" class="btn sm" data-pair="two" aria-pressed="false">투샷</button><button type="button" class="btn sm" data-pair="0" aria-pressed="false">A 너머 B</button><button type="button" class="btn sm" data-pair="1" aria-pressed="false">B 너머 A</button></div></div>' : ''}
     <div class="sppair aim" role="group" aria-label="바라보기"><span class="spname" aria-hidden="true">바라보기</span><div class="btns3"><button type="button" class="btn sm ghost" data-press="#aimA">A 보기</button><button type="button" class="btn sm ghost" data-press="#aimB">B 보기</button><button type="button" class="btn sm ghost" data-press="#levelBtn">수평</button></div></div>
-    ${pro ? '' : '<div class="sppair aim" role="group" aria-label="카메라 옮기기"><span class="spname" aria-hidden="true">카메라 옮기기</span><div class="btns3"><button type="button" class="btn sm ghost phlone" data-press="#moveModeBtn" aria-pressed="true">끌어서</button><button type="button" class="btn sm ghost pclone" data-press="#moveFree" aria-pressed="true">자유</button><button type="button" class="btn sm ghost pclone" data-press="#moveAxis" aria-pressed="false">축</button></div></div>'}
     ${photo}</div>`;
 }
 function syncShotPick() {

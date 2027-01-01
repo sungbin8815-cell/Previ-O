@@ -298,7 +298,10 @@ function syncViewBtns() {
     if (pr) b.setAttribute('aria-pressed', pr);
   });
   $('#viewBtns').hidden =
-    !small() || mode === 'mon' || !['#placeBar', '#objBar', '#camBar', '#craneBar'].every(q => $(q).hidden);
+    !small() ||
+    mode === 'mon' ||
+    camPadOn() ||
+    !['#placeBar', '#objBar', '#camBar', '#craneBar'].every(q => $(q).hidden);
   $('#vTape').hidden = !tape.on;
 }
 // a file to the share sheet of a phone, else as a download

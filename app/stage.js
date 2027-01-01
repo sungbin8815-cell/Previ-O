@@ -38,10 +38,13 @@ function coverTo(c) {
   const a = viewCov,
     t0 = performance.now(),
     ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 240;
+  const st0 = $('#stage').clientHeight;
   const step = t => {
     const k = ms ? Math.min(1, (t - t0) / ms) : 1;
     viewCov = a + (c - a) * (1 - Math.pow(1 - k, 3));
     $('#viewBtns').style.bottom = Math.round(viewCov) + 'px';
+    $('#camMoveBox').style.bottom = Math.round(viewCov) + 12 + 'px';
+    $('#camMoveBox').classList.toggle('nofit', st0 - viewCov - 56 < $('#pip').offsetTop + $('#pip').offsetHeight + 8); // a tall sheet leaves no room under the small picture
     if (worldV) drawWorld();
     if (k < 1) covRaf = requestAnimationFrame(step);
   };
@@ -234,6 +237,17 @@ function syncPose() {
         : `<details class="fold" data-keep="joints"${foldOpen.has('joints') ? ' open' : ''}><summary>관절로 세밀하게</summary>${joints}</details>`);
   show();
 }
+// 간편 on a phone: 「카메라 옮기기」 on the 3D picture brings up the pad of the monitor, for the camera
+var camMoveOn = false;
+const camMoveCan = () =>
+    liteOn() && mode === '3d' && !multi() && !selObj && !placing && !build.on && !craneOn && !play && !seq && !PLAN.on,
+  camPadOn = () => camMoveOn && camMoveCan();
+function camMoveShow(on) {
+  if (on && pane) openPane(null);
+  camMoveOn = on;
+  syncBars();
+  renderWorld();
+}
 function syncBars() {
   manySync();
   autoInspect();
@@ -248,7 +262,7 @@ function syncBars() {
   pb.hidden = !placing || build.tool === 'open' || planTop();
   planSync();
   if (build.on) selObj = null;
-  cb.hidden = !!placing || build.on || craneOn || mode === 'mon' || !!mk || (small() && isPro() && !camSel);
+  cb.hidden = !!placing || build.on || craneOn || mode === 'mon' || !!mk || (small() && (!isPro() || !camSel));
   // 간편 on a phone: a chosen person shows one bar; the poses and the joystick open from it (자세 / 움직이기), one at a time
   const lite = document.documentElement.classList.contains('lite') || (small() && isPro()),
     sid = selObj && selObj.id;
@@ -257,9 +271,14 @@ function syncBars() {
     litePose = liteWalk = liteExpr = false;
   }
   const lite1 = document.documentElement.classList.contains('lite'); // 간편 phone: 자세 and 표정 are two buttons, each with its own row
-  $('#movePad').hidden = !(mode === 'mon' || (mk && (!lite || liteWalk))) || view !== 'edit';
+  const cm = camMoveCan();
+  $('#camMoveBox').hidden = !cm;
+  $('#camMoveAim').hidden = !camMoveOn;
+  $('#camMoveBtn').setAttribute('aria-pressed', String(camMoveOn));
+  $('#movePad').hidden = !(mode === 'mon' || (mk && (!lite || liteWalk)) || (cm && camMoveOn)) || view !== 'edit';
+  $('#movePad').classList.toggle('cam3d', cm && camMoveOn);
   $('#movePad').classList.toggle('subj', !!mk);
-  $('#movePad').classList.toggle('asked', !!mk && liteWalk);
+  $('#movePad').classList.toggle('asked', (!!mk && liteWalk) || (cm && camMoveOn));
   $('#app').classList.toggle('inhand', !!placing);
   if (placing) {
     $('#placeName').textContent = handName();
@@ -346,7 +365,7 @@ let liteSel = null,
   liteWalk = false,
   liteExpr = false;
 // the sun as a handle, and a compass. Both belong to the light: the sun is there while the light panel is open or it is the thing chosen, so that a drag meant to turn
-// the view never moves the time of day; its whole way over the day, above a ring with the directions, while it is chosen or the time is being set. The compass stays in 프로
+// the view never moves the time of day; its whole way over the day, above a ring with the directions, while it is chosen or the time is being set.
 // its ring lies round the middle of the floor that is seen, a little lower in a slanting view: the same part of the picture at every zoom
 const sunRing = V => {
     const { P, D } = rayAt({ x: V.W / 2, y: V.cy * (1 + 0.2 * Math.hypot(V.f.x, V.f.z)) }, V),
@@ -388,7 +407,7 @@ function sunSeen() {
     sel = !!selObj && selObj.id === 'SUN',
     on = pane === 'light' || sel,
     day = sn.on && (sel || paneOn('light', 'sky'));
-  return { sel, on, day, compass: !(day || (cl.contains('simple') && !on) || (cl.contains('tut') && !sn.on)) };
+  return { sel, on, day, compass: !(day || camPadOn() || (cl.contains('tut') && !sn.on)) };
 }
 function drawSunAndCompass(ctx, toC, scr) {
   const sn = state.set.sun,

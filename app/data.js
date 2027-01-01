@@ -928,19 +928,7 @@ const PHI = (1 + Math.sqrt(5)) / 2;
 // how the guide lines look: colour and strength (연하게 / 보통 / 진하게), so they read on a bright or a dark picture
 const GUIDE_COLS = [['#FFFFFF', '흰색'], ['#111111', '검정'], ['#FFD43B', '노랑'], ['#3BE8FF', '청록'], ['#FF4FD8', '분홍'], ['#5CFF6A', '초록']];
 const GUIDE_STR = [[0.34, 1, '연하게'], [0.6, 1, '보통'], [1, 1.8, '진하게']];
-/* ---------- the looks a picture can be graded to. con: contrast about middle grey · s, o, p: slope, offset and power of red, green and blue · sat: saturation (the four of an ASC CDL) ·
-   hal: halation, the red light that bright spots throw back from a film's base into the layer round them. The light, the meters and false colour come before it and never change with it ---------- */
-const LOOKS = [
-  { k: 'std', name: '표준' },
-  { k: 'film', name: '필름', con: 1.1, s: [1.012, 1, 0.98], o: [-0.006, 0, 0.008], sat: 1.05, hal: 0.02, en: 'colour negative film look, soft highlight roll-off, faint halation' },
-  { k: 'teal', name: '틸 앤 오렌지', con: 1.22, s: [1.17, 1.01, 0.8], o: [-0.075, 0.004, 0.08], sat: 1.12, hal: 0.012, en: 'teal and orange colour grade' },
-  { k: 'gold', name: '골든', con: 1.08, s: [1.07, 1, 0.86], o: [0.004, 0, -0.008], sat: 1.08, hal: 0.03, en: 'warm golden colour grade' },
-  { k: 'cold', name: '콜드', con: 1.12, s: [0.93, 1, 1.06], o: [-0.006, 0, 0.018], sat: 0.8, hal: 0, en: 'cold blue desaturated colour grade' },
-  { k: 'bleach', name: '블리치 바이패스', con: 1.5, sat: 0.42, hal: 0, en: 'bleach bypass look, high contrast, muted colours' },
-  { k: 'mono', name: '흑백', con: 1.2, sat: 0, hal: 0.015, en: 'black and white film' }];
-const lookNow = () => { const L = state.look; return { L: LOOKS.find(x => x.k === (L && L.k)) || LOOKS[1], v: L && L.v >= 0 && L.v <= 1 ? +L.v : 1 }; }; // a project without one is graded as film
-const GRADE0 = { edge: 0, rim: 1, iris: [0, 0, 1, 0], gCon: 1, gSat: 1, gHal: 0, gS: [1, 1, 1], gO: [0, 0, 0], gP: [1, 1, 1] };
-function gradeU() { const { L, v } = lookNow(), m = (a, b) => a + ((b ?? a) - a) * v, m3 = (a, b) => [0, 1, 2].map(i => m(a, b && b[i])); return { gCon: m(1, L.con), gSat: m(1, L.sat), gHal: m(0, L.hal), gS: m3(1, L.s), gO: m3(0, L.o), gP: m3(1, L.p) }; }
+const GRADE0 = { edge: 0, rim: 1, iris: [0, 0, 1, 0], grading: 1 };
 const POST_VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
 const POST_LIB = `
 precision highp float;
@@ -949,7 +937,7 @@ precision highp float;
 #else
 #define look(s, u) texture2D(s, u)
 #endif
-uniform vec3 gS, gO, gP; uniform float gCon, gSat, gHal;
+uniform float grading;
 uniform sampler2D tCol, tDep, tTile, tSoft, tOwn, tFore, tBloom; uniform vec2 renTan, area, size, res, grid; uniform float v, tD, k, rc, distort, expo, fc, nearZ, farZ, blur, fmm, Nst, smm, pxmm, maxR, vig, circR, sq, circOn, looks, film, noise, edge, rim; uniform vec4 iris;
 varying vec2 vUv;
 float gN(float p){ return p <= rc ? p * (1. + k * p * p) : rc * (1. + k * rc * rc) + (p - rc) * max(.05, 1. + 3. * k * rc * rc); }
@@ -972,13 +960,18 @@ vec3 filmic(vec3 c){
   vec3 a = c * c, b = a * a; c = pow(max(15.5 * b * a - 40.14 * b * c + 31.96 * b - 6.868 * a * c + .4298 * a + .1191 * c - .00232, 0.), vec3(1.22));
   float l = dot(c, vec3(.2126, .7152, .0722)); c = l + (c - l) * 1.22;
   return clamp(mat3(1.19687900512017,-.0528968517574562,-.0529716355144438,-.0980208811401368,1.15190312990417,-.0980434501171241,-.0990297440797205,-.0989611768448433,1.15107367264116) * c, 0., 1.); }
-// the grade: contrast about middle grey, then slope, offset and power for each channel, then saturation (ASC CDL's order), on the picture as it is shown. Middle grey keeps its brightness
-vec3 grade(vec3 c){ const float p = .435; vec3 x = mix(1. - (1. - p) * pow(max((1. - c) / (1. - p), 0.), vec3(gCon)), p * pow(c / p, vec3(gCon)), step(c, vec3(p)));
-  x = pow(max(x * gS + gO, 0.), gP); float l = dot(x, vec3(.2126, .7152, .0722)); return clamp(l + (x - l) * gSat, 0., 1.); }
+/* the colour grade: not a look laid over the picture but the finishing every picture gets, by what is in it. No colour is added anywhere.
+   local(): on the light itself, before the film. Dark parts of the picture are opened and bright ones held back by how bright their surroundings are (dodge and burn), and what stands out from its surroundings stands out a little more.
+   grade(): on the picture as it is shown. A soft S about middle grey, which keeps its brightness; pale colours gain, strong ones are held; near white and near black lose what tint they have. */
+vec3 local(vec3 c, vec3 wide){ float l = log2(max(dot(c, vec3(.2126, .7152, .0722)), 1e-5) / .18), w = log2(max(dot(wide, vec3(.2126, .7152, .0722)), 1e-5) / .18);
+  float ev = -.14 * clamp(w, -3., 3.) + .26 * clamp(l - w, -1.5, 1.5); return c * exp2(ev * grading); }
+vec3 grade(vec3 c){ const float p = .435, k = 1.26; const vec3 Y = vec3(.2126, .7152, .0722); float l = dot(c, Y), m = l < p ? p * pow(l / p, k) : 1. - (1. - p) * pow(max((1. - l) / (1. - p), 0.), k); vec3 x = c * (m / max(l, 1e-4)); x = mix(x, c + (m - l), .5);
+  float s = max(x.r, max(x.g, x.b)) - min(x.r, min(x.g, x.b)), v = mix(1.12, .8, smoothstep(.06, .5, s)) * mix(1., .45, smoothstep(.8, .99, m)) * mix(.5, 1., smoothstep(0., .16, m));
+  return mix(c, clamp(m + (x - m) * v, 0., 1.), grading); }
 float grit(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec4 finish(vec3 c, vec2 X){ vec3 o;
-  if (film > .5) { vec2 u = toUv(X); vec3 b = vec3(0.), h = vec3(0.); for (int i = 1; i < 7; i++) { vec3 t = textureLod(tBloom, u, float(i)).rgb; b += t; if (i > 1 && i < 4) h += clamp(t * expo - 1.5, 0., 3.); } // the glass of a lens scatters about 2% of the light over the picture (veiling glare, 1 to 3% in cine lenses)
-    o = grade(filmic((mix(c, b / 6., .02) * expo + h * vec3(1., .28, .08) * gHal) * 1.05)) + (grit(gl_FragCoord.xy) + grit(gl_FragCoord.yx + 71.7) - 1.) * noise; }
+  if (film > .5) { vec2 u = toUv(X); vec3 b = vec3(0.), h = vec3(0.), w = vec3(0.); for (int i = 1; i < 7; i++) { vec3 t = textureLod(tBloom, u, float(i)).rgb; b += t; if (i > 3) w += t; if (i > 1 && i < 4) h += clamp(t * expo - 1.5, 0., 3.); } // the glass of a lens scatters about 2% of the light over the picture (veiling glare, 1 to 3% in cine lenses)
+    o = grade(filmic(local(mix(c, b / 6., .02) * expo, w / 3. * expo) * 1.05 + h * .012 * grading)) + (grit(gl_FragCoord.xy) + grit(gl_FragCoord.yx + 71.7) - 1.) * noise; }
   else { c *= expo; if (fc > .5) o = fcol(dot(c, vec3(.2126, .7152, .0722))); else o = vec3(enc(tn1(c.r)), enc(tn1(c.g)), enc(tn1(c.b))); }
   if (circOn > .5) { float e = length(vec2(X.x / sq, X.y)) / circR; o *= 1. - smoothstep(.9, 1.06, e); }
   vec2 q = X / area; o *= 1. - vig * dot(q, q) * 1.6;

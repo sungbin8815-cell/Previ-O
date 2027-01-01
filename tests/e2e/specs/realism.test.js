@@ -8,16 +8,18 @@ after(async () => { if (S) await S.b.close(); });
 // a corner of a shot's picture, 0 to 255
 const shoot = () => { const k = document.createElement('canvas'); k.width = 480; k.height = 270; const x = k.getContext('2d', { willReadFrequently: true }); renderShot(x, 480, 270, cur(), { labels: false, lit: true, slot: 'still' }); return x.getImageData(0, 0, 480, 270).data; };
 
-test('the colour grade: film to begin with, switched and dimmed in the camera panel, kept in the file; the standard look changes nothing', async () => {
-  const p = await page(); assert.equal(await p.evaluate(() => lookNow().L.k), 'film'); assert.equal(await p.locator('#lookSeg button[aria-pressed="true"]').textContent(), '필름');
-  const pics = {}; await p.addScriptTag({ content: `window.shoot = ${shoot}` });
-  const spread = () => p.evaluate(() => { const d = shoot(); let c = 0, m = 0; for (let i = 0; i < d.length; i += 4) { c += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]); m += d[i + 1]; } return [c * 4 / d.length, m * 4 / d.length]; });
-  for (const k of ['mono', 'std', 'teal']) { await p.click(`#lookSeg [data-look="${k}"]`); assert.equal(await p.evaluate(() => state.look.k), k); pics[k] = await spread(); }
-  assert.ok(pics.mono[0] < 2, `black and white has no colour: ${pics.mono}`); assert.ok(pics.std[0] > 5 && Math.abs(pics.teal[0] - pics.std[0]) > 1, JSON.stringify(pics));
-  // half the grade lies between none and all of it
-  await p.click('#lookSeg [data-look="mono"]'); await p.locator('#lookAmt').fill('50'); assert.equal(await p.textContent('#lookOut'), '50%'); const half = await spread(); assert.ok(half[0] > pics.mono[0] + 1 && half[0] < pics.std[0], `${half}`);
-  assert.deepEqual(await p.evaluate(() => { fixProject(); return state.look; }), { k: 'mono', v: 0.5 });
-  assert.equal(await p.evaluate(() => { state.look = { k: 'nope', v: 9 }; fixProject(); return state.look !== undefined; }), false);
+test('the colour grade finishes every picture and lays no colour over it: deeper darks, the middle where it was, colours no stronger; nothing to choose, and the filters of an older file are dropped', async () => {
+  const p = await page(); await p.addScriptTag({ content: `window.shoot = ${shoot}` });
+  const r = await p.evaluate(async () => { newFromPreset(SET_PRESETS.find(q => q.k === 'living'), 'x'); await new Promise(r => setTimeout(r, 2500));
+    const of = g => { GRADE0.grading = g; const d = shoot(), l = []; let c = 0; for (let i = 0; i < d.length; i += 4) { l.push(0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]); c += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]); } l.sort((a, b) => a - b); const q = f => l[Math.floor(f * (l.length - 1))]; return { dark: q(0.03), mid: q(0.5), c: c / l.length }; };
+    const off = of(0), on = of(1); state.look = { k: 'mono', v: 1 }; const old = of(1); fixProject(); return { off, on, old, look: 'look' in state, box: document.querySelectorAll('#lookSeg, #lookAmt').length }; });
+  assert.ok(r.on.dark < r.off.dark - 6, JSON.stringify(r)); assert.ok(Math.abs(r.on.mid - r.off.mid) < 8, JSON.stringify(r)); assert.ok(Math.abs(r.on.c - r.off.c) < r.off.c * 0.12, JSON.stringify(r));
+  assert.ok(Math.abs(r.old.c - r.on.c) < 1, 'an old filter still shows'); assert.equal(r.look, false); assert.equal(r.box, 0);
+});
+
+test('a grey studio stays grey through the grade', async () => {
+  const p = await page(); const tint = await p.evaluate(async () => { newProject('광고', 'ad'); await new Promise(r => setTimeout(r, 2500)); const of = g => { GRADE0.grading = g; const d = shoot(), i = (40 * 480 + 320) * 4; return [d[i] - d[i + 1], d[i + 2] - d[i + 1]]; }; const a = of(0), b = of(1); return [b[0] - a[0], b[1] - a[1]]; });
+  assert.ok(tint.every(v => Math.abs(v) <= 3), `${tint}`);
 });
 
 test('a table keeps the window light from the floor under it, more on the side away from the window, and none from the open floor', async () => {
@@ -35,7 +37,7 @@ test('the models wear photographed surfaces and keep their own colours', async (
 });
 
 test('indoors no speck of the sun comes through a wall, not even on what stands close to it and along its rays', async () => {
-  const p = await page(); const n = await p.evaluate(async () => { state.look = { k: 'std', v: 1 }; state.set.sun = { on: true, month: 10, hour: 14, north: -30, wx: 'clear' }; state.set.props = [{ id: pieceId(), type: 'winbig', x: -2.95, z: 0, yaw: 90, fin: 'beige' }, { id: pieceId(), type: 'armchair', x: -1.9, z: 2.1, yaw: 180 }]; const s = cur(); Object.assign(s.cam, { x: 0.35, y: 1.75, z: -2.85, roll: 0 }); const a = lookAngles(s.cam, { x: -1.7, y: 0.5, z: 2 }); s.cam.pan = a.pan; s.cam.tilt = a.tilt; s.f = 60; s.focus = 'M'; s.fd = 5; s.N = 8; changed(true, true);
+  const p = await page(); const n = await p.evaluate(async () => { GRADE0.grading = 0; state.set.sun = { on: true, month: 10, hour: 14, north: -30, wx: 'clear' }; state.set.props = [{ id: pieceId(), type: 'winbig', x: -2.95, z: 0, yaw: 90, fin: 'beige' }, { id: pieceId(), type: 'armchair', x: -1.9, z: 2.1, yaw: 180 }]; const s = cur(); Object.assign(s.cam, { x: 0.35, y: 1.75, z: -2.85, roll: 0 }); const a = lookAngles(s.cam, { x: -1.7, y: 0.5, z: 2 }); s.cam.pan = a.pan; s.cam.tilt = a.tilt; s.f = 60; s.focus = 'M'; s.fd = 5; s.N = 8; changed(true, true);
     for (let i = 0; i < 80 && !(propSrc.armchair && propSrc.armchair.state === 'ready'); i++) await new Promise(r => setTimeout(r, 150)); const d = shoot(); let k = 0; const g = (x, y) => d[(y * 480 + x) * 4 + 1]; for (let y = 2; y < 268; y++) for (let x = 2; x < 478; x++) { const c = g(x, y); if (c - Math.max(g(x - 2, y), g(x + 2, y), g(x, y - 2), g(x, y + 2)) > 40) k++; } return k; });
   assert.ok(n <= 3, `${n} specks`);
 });

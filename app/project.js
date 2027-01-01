@@ -269,7 +269,7 @@ function fixProject() {
     meta: { sceneNo: '', location: '', ie: 'INT', dn: 'DAY' },
     axis: { a: 'A', b: 'B', show: true },
   });
-  if (st.look !== undefined && !(plainObj(st.look) && LOOKS.some(l => l.k === st.look.k))) delete st.look;
+  delete st.look; // the colour filters of an older version: every picture is finished the same way now
   if (st.iris !== undefined) {
     const q = plainObj(st.iris) ? st.iris : {},
       o = {};

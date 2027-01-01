@@ -1796,7 +1796,7 @@ $('#fxAdd').addEventListener('click', e => {
   fxPut(b.dataset.fx);
 });
 $('#fxSimple').innerHTML =
-  `<div class="sechd" id="fxSimpleHd">조명 추가</div><div class="addgrid simple thumbs picrow" role="group" aria-labelledby="fxSimpleHd">${SIMPLE_LIGHTS.map(x => `<button data-lrole="${x.k}" aria-label="${x.name}: ${x.desc}">${x.fx ? `<i class="pthumb" data-lpic="${x.fx}" data-lmod="${x.mod || ''}" aria-hidden="true"></i>` : '<i class="pthumb sunpic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.4M12 18.600v2.400M3 12h2.400M18.600 12H21M5.600 5.600l1.700 1.700M16.700 16.700l1.700 1.700M5.600 18.400l1.700-1.700M16.700 7.300l1.700-1.700"/></svg></i>'}<b>${x.name}</b></button>`).join('')}</div>`;
+  `<div class="addgrid simple thumbs picrow" role="group" aria-label="조명 추가">${SIMPLE_LIGHTS.map(x => `<button data-lrole="${x.k}" aria-label="${x.name}: ${x.desc}">${x.fx ? `<i class="pthumb" data-lpic="${x.fx}" data-lmod="${x.mod || ''}" aria-hidden="true"></i>` : '<i class="pthumb sunpic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.4M12 18.600v2.400M3 12h2.400M18.600 12H21M5.600 5.600l1.700 1.700M16.700 16.700l1.700 1.700M5.600 18.400l1.700-1.700M16.700 7.300l1.700-1.700"/></svg></i>'}<b>${x.name}</b></button>`).join('')}</div>`;
 paintPics($('#fxSimple'));
 $('#fxSimple').addEventListener('click', e => {
   const b = e.target.closest('[data-lrole]');
@@ -2297,22 +2297,6 @@ $('#gFC').onclick = () => {
 };
 
 /* ---------- moves / fields ---------- */
-$('#lookSeg').innerHTML = LOOKS.map(l => `<button data-look="${l.k}">${l.name}</button>`).join('');
-$('#lookSeg').addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  state.look = { k: b.dataset.look, v: lookNow().v };
-  changed(true, true);
-});
-{
-  const r = $('#lookAmt'),
-    set = done => {
-      state.look = { k: lookNow().L.k, v: r.value / 100 };
-      changed(done, done);
-    };
-  r.addEventListener('input', () => set(false));
-  r.addEventListener('change', () => set(true));
-}
 $('#bladeSeg').innerHTML =
   '<button data-blade="auto">자동</button>' +
   BLADES.map(n => `<button data-blade="${n}">${n || '원형'}</button>`).join('');
@@ -5069,12 +5053,15 @@ $('#drawer').addEventListener('click', e => {
 });
 // the camera sheet's tool row presses the camera tools themselves (phone)
 // 바라보기 in the camera sheet of a phone, and what belongs to the view itself in its corner. They press the same buttons as the bar of a chosen camera
-$('#drawer').addEventListener('click', e => {
-  const b = e.target.closest('[data-press]');
-  if (!b) return;
-  $(b.dataset.press).click();
-  syncViewBtns();
-});
+['#drawer', '#camMoveBox'].forEach(q =>
+  $(q).addEventListener('click', e => {
+    const b = e.target.closest('[data-press]');
+    if (!b) return;
+    $(b.dataset.press).click();
+    syncViewBtns();
+  }),
+);
+$('#camMoveBtn').onclick = () => camMoveShow(!camMoveOn);
 $('#vFit').onclick = () => $('#fitBtn').click();
 $('#vTape').onclick = () => {
   if (tape.on) $('#tapeBtn').click();

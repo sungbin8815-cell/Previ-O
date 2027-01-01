@@ -763,7 +763,7 @@ function propFind(keep) {
 let dragProp = null;
 let editLock = null; // the edit pane whose slider is being dragged is not rebuilt mid-drag
 const BACK_BTN =
-  '<button class="btn sm ghost" data-back aria-label="목록으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg><span class="labpro">목록</span></button>';
+  '<button class="btn sm ghost" data-back aria-label="목록으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg><span>목록</span></button>';
 // folds inside a page that is redrawn on every change remember that they are open
 const keepFold = e => {
   const k = e.target.dataset && e.target.dataset.keep;
@@ -836,9 +836,7 @@ function syncMix(L, sn, se) {
               `<div class="mixrow" data-id="${r.id}"><button type="button" class="mixname" data-id="${r.id}" aria-pressed="false"><i class="sw"></i><b>${r.name}</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7l5 5-5 5"/></svg></button>${r.v === undefined ? '' : `<input type="range" data-ldim="${r.id}" min="${r.lo ?? 1}" max="100" step="1" value="${r.v}" aria-label="${r.name} 밝기">`}<output></output></div>`,
           )
           .join('')
-      : isPro()
-        ? '<div class="empty"><b>놓은 조명 없음</b><button class="btn sm" data-goadd="light">조명 추가</button></div>'
-        : '<p class="sum mixnone">놓은 조명 없음</p>';
+      : '<div class="empty"><b>놓은 조명 없음</b><button class="btn sm" data-goadd="light">조명 추가</button></div>';
   }
   rows.forEach(r => {
     const row = box.querySelector(`.mixrow[data-id="${CSS.escape(r.id)}"]`),

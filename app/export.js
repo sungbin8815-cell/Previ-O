@@ -617,8 +617,6 @@ function promptParts(s, lang = 'en') {
     lights,
     contrast,
     WB,
-    look:
-      lookNow().v > 0.2 && lookNow().L.k !== 'film' && lookNow().L.en ? (ko ? lookNow().L.name : lookNow().L.en) : '',
     ...movePrompt(s, mv),
     focusK:
       it && (s.focus === 'M' || (s.afT || 'auto') === 'auto')
@@ -749,7 +747,7 @@ function promptImage(s, i, lang = aiLang) {
         `카메라: ${p.size}, ${p.an.ko}${p.an.dutch ? ', 더치 앵글' : ''}, ${p.eq}mm 렌즈${p.ana ? ' (아나모픽, 타원 보케, 가로 플레어)' : ''} ${stopTxt(s.N)}, 카메라 높이 ${fmt(s.cam.y, 2)}m, ${p.tilt}, 초점 ${p.focusK}, ${p.dof}.`,
         `인물: ${inF.map(x => x.line).join('; ') || '화면에 사람 없음'}.${outF.length ? ` 화면 밖(안 보임): ${outF.map(x => x.k).join(', ')}.` : ''}`,
         p.props.length ? `화면 속 소품: ${p.props.join(', ')}.` : '',
-        `조명: ${p.lights.join('; ') || '환경광만'}. 전체적으로 ${p.contrast}, 화이트밸런스 ${p.WB}K.${p.look ? ` 색보정: ${p.look}.` : ''}`,
+        `조명: ${p.lights.join('; ') || '환경광만'}. 전체적으로 ${p.contrast}, 화이트밸런스 ${p.WB}K.`,
         ...noteLines(s, true),
         `글자·워터마크·콘티 표시 없음.`,
       ]
@@ -760,7 +758,7 @@ function promptImage(s, i, lang = aiLang) {
         `Camera: ${p.size}, ${EN_ANGLE[p.an.k]}${p.an.dutch ? ', dutch tilt' : ''}, ${p.eq}mm lens${p.ana ? ' (anamorphic, oval bokeh, horizontal flares)' : ''} at ${stopTxt(s.N)}, camera ${fmt(s.cam.y, 2)} m high, ${p.tilt}, focus on ${p.focusK}, ${p.dof}.`,
         `People: ${inF.map(x => x.line).join('; ') || 'nobody in frame'}.${outF.length ? ` Off-screen (not visible): ${outF.map(x => x.k).join(', ')}.` : ''}`,
         p.props.length ? `In frame: ${p.props.join(', ')}.` : '',
-        `Lighting: ${p.lights.join('; ') || 'ambient only'}. Overall ${p.contrast}, white balance ${p.WB}K.${p.look ? ` ${p.look}.` : ''}`,
+        `Lighting: ${p.lights.join('; ') || 'ambient only'}. Overall ${p.contrast}, white balance ${p.WB}K.`,
         ...noteLines(s, false),
         `No text, no watermark, no storyboard marks.`,
       ];
@@ -782,7 +780,7 @@ function promptVideo(s, i, lang = aiLang) {
         `${who || (p.thing ? '화면에 사람 없음' : '빈 장면')}.`,
         pathWords(s, true),
         `${p.place}, ${p.time}.${p.props.length ? ' 화면 속: ' + p.props.join(', ') + '.' : ''}`,
-        `조명: ${p.lights.slice(0, 3).join('; ') || '환경광'}; ${p.contrast}.${p.look ? ` 색보정: ${p.look}.` : ''}`,
+        `조명: ${p.lights.slice(0, 3).join('; ') || '환경광'}; ${p.contrast}.`,
         ...noteLines(s, true),
         `시네마틱, 자연스러운 움직임, 24fps, 얼굴과 옷이 샷마다 같게. 글자 없음.`,
       ]
@@ -792,7 +790,7 @@ function promptVideo(s, i, lang = aiLang) {
         `${who || (p.thing ? 'Nobody in frame' : 'The empty scene')}.`,
         pathWords(s, false),
         `${p.place}, ${p.time}.${p.props.length ? ' ' + p.props.join(', ') + ' in frame.' : ''}`,
-        `Lighting: ${p.lights.slice(0, 3).join('; ') || 'ambient'}; ${p.contrast}.${p.look ? ` ${p.look}.` : ''}`,
+        `Lighting: ${p.lights.slice(0, 3).join('; ') || 'ambient'}; ${p.contrast}.`,
         ...noteLines(s, false),
         `Cinematic, natural motion, 24fps, consistent faces and clothing. No text.`,
       ];

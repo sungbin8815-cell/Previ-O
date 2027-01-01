@@ -156,11 +156,6 @@ function camPart() {
   if (fixed && camCv === 'fmt') camCv = camCvLast;
   const part = camPartOf(camCv);
   if (camCv !== 'fmt') camCvLast = camCv; // computers: the picture shape and the frame rate are in the camera's box
-  {
-    const row = $('#keepRow'),
-      at = pro ? document.querySelector('.csub[data-tab="lens"] details.fold') : $('#keepSlot');
-    if (row.parentElement !== at) pro ? at.querySelector('summary').after(row) : at.append(row);
-  } // 간편 keeps this row in the open, at the end
   document
     .querySelectorAll('.csub')
     .forEach(x => (x.hidden = pro ? x.dataset.tab !== part : !['lens', 'fmt'].includes(x.dataset.tab)));
@@ -464,6 +459,7 @@ function openPane(p) {
   }
   const was = pane;
   pane = p;
+  if (p) camMoveOn = false; // the sheet and the pad take turns
   $('#drawer').hidden = !p || mini;
   $('#app').classList.toggle('docked', !!p && !mini && phone.matches);
   $('#app').classList.toggle('paneon', !!p && !mini);

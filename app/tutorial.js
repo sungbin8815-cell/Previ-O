@@ -156,7 +156,7 @@ function lessons() {
     },
     shot: {
       t: '다음 컷',
-      p: `「${liteOn() ? '＋ 다음 컷' : '＋ 샷'}」을 눌러요. 지금 구도에서 이어져요.`,
+      p: '「＋ 샷」을 눌러요. 지금 구도에서 이어져요.',
       el: '#addBtn',
       go: tut3d,
       test: q => state.shots.length > q.shots,
@@ -177,7 +177,7 @@ function lessons() {
     board: {
       t: '스토리보드',
       p: '스토리보드를 열어요. 만든 컷이 한 장에 모여요.',
-      el: () => (!liteOn() ? '#topBoard,#boardBtn' : $('#appMenu').hidden ? '#appMenuBtn' : '#appBoard'),
+      el: '#topBoard,#boardBtn',
       go: tutClear,
       test: () => view === 'board',
     },
@@ -212,13 +212,13 @@ function lessons() {
           {
             t: '샷 크기',
             p: '「클로즈업」으로 옮겨요. 카메라가 알맞은 자리로 가요.',
-            el: tutLead('cam', 'lens', '#shotPickS .spsize'),
+            el: tutLead('cam', 'dist', '#shotPickS .spsize'),
             test: () => ['ECU', 'CU', 'MCU'].includes(sizeNow()),
           },
           {
             t: '앵글',
             p: '「로우」를 눌러요. 카메라가 아래에서 올려다봐요.',
-            el: tutLead('cam', 'lens', '#shotPickS [data-sangle="LOW"]'),
+            el: tutLead('cam', 'dist', '#shotPickS [data-sangle="LOW"]'),
             test: () => angNow() === 'LOW',
           },
         ],
@@ -267,7 +267,7 @@ function lessons() {
           el: () =>
             tutSeen('#palette [data-tool="aimA"]') ||
             tutSeen('#aimA') ||
-            tutLead('cam', isPro() ? 'dist' : 'shoot', '.sppair.aim [data-press="#aimA"]')(),
+            tutLead('cam', 'dist', '.sppair.aim [data-press="#aimA"]')(),
           go: tut3d,
           test: () => tutHits.has('aimA'),
         },

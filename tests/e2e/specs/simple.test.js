@@ -32,7 +32,7 @@ test('each angle button gives that angle', { timeout: 180_000 }, async () => {
   await p.click('#shotPickS [data-ssize="FS"]');
   for (const a of ['HIGH', 'LOW', 'EYE']) { await p.click(`#shotPickS [data-sangle="${a}"]`); await p.waitForTimeout(150); assert.equal((await reading(p)).angle, a, a); }
   // straight down a whole body reads as a wide shot (SIZE_RULES.birdWS), so bird's-eye goes with WS
-  await p.click('#shotPickS [data-ssize="WS"]'); await p.click('#shotPickS [data-sangle="BIRD"]'); await p.waitForTimeout(150); assert.equal((await reading(p)).angle, 'BIRD');
+  await p.click('#shotPickS [data-smore]'); await p.click('#shotPickS [data-ssize="WS"]'); await p.click('#shotPickS [data-sangle="BIRD"]'); await p.waitForTimeout(150); assert.equal((await reading(p)).angle, 'BIRD');
   await p.click('#shotPickS [data-ssize="MS"]'); await p.click('#shotPickS [data-sangle="WORM"]'); await p.waitForTimeout(150); assert.equal((await reading(p)).angle, 'WORM');
   await p.click('#shotPickS [data-sdutch]'); await p.waitForTimeout(150); assert.equal(await p.evaluate(() => autoAngle(cur()).dutch), true);
 });
@@ -61,7 +61,7 @@ test('two people keep the target; worm\'s-eye stays above the floor; impossible 
   const k0 = await p.evaluate(() => afKey(cur()));
   await p.click('#shotPickS [data-ssize="CU"]'); await p.waitForTimeout(200);
   assert.equal(await p.evaluate(() => afKey(cur())), k0); assert.equal((await reading(p)).size, 'CU');
-  await p.click('#shotPickS [data-sangle="WORM"]'); await p.waitForTimeout(200); assert.ok((await reading(p)).y >= 0.12);
+  await p.click('#shotPickS [data-smore]'); await p.click('#shotPickS [data-sangle="WORM"]'); await p.waitForTimeout(200); assert.ok((await reading(p)).y >= 0.12);
   await p.click('#shotPickS [data-ssize="ECU"]'); await p.click('#shotPickS [data-sangle="BIRD"]'); await p.waitForTimeout(200);
   assert.equal((await reading(p)).size, 'ECU'); assert.match(await p.evaluate(() => $('#toast').textContent), /크기만 맞췄어요/); assert.deepEqual(errs, []);
 });

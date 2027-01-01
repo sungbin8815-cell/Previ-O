@@ -137,7 +137,8 @@ function syncPanels() {
   );
   // the camera distance per focal length at the same subject size
   const cp = compression(s, o);
-  $('#cmpOut').textContent = `${autoSize(s, o) || '현재'} 기준`;
+  const cz = autoSize(s, o);
+  $('#cmpOut').textContent = `${cz ? (isPro() ? cz : SIZES[cz].ko) : '현재'} 기준`;
   let fl = kitFocals();
   if (!fl.some(f => Math.abs(f - s.f) < 0.01)) fl.push(s.f);
   fl.sort((a, b) => a - b);
@@ -160,15 +161,6 @@ function syncPanels() {
   syncCast();
   syncProduction();
   syncIris();
-  {
-    const { L, v } = lookNow(),
-      r = $('#lookAmt'),
-      t = Math.round(v * 100);
-    document.querySelectorAll('#lookSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === L.k));
-    if (+r.value !== t) r.value = t;
-    $('#lookOut').textContent = t + '%';
-    r.disabled = L.k === 'std';
-  }
   document
     .querySelectorAll('[data-aspect]')
     .forEach(b => b.setAttribute('aria-pressed', b.dataset.aspect === state.aspect));

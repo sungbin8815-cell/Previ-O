@@ -58,14 +58,14 @@ svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-linecap:round;
 .vfbox .hud{position:absolute;left:2px;right:2px;z-index:1}
 .vfbox .hud.t{bottom:100%;margin-bottom:4px;height:22px;align-items:center;gap:16px}
 .vfbox .hud span{overflow:hidden;text-overflow:ellipsis}
+@media (min-width:1000px){ html.simple .vfbox .hud.t{background:var(--plate);padding-inline:8px} html.simple .hud.t .mf i{color:var(--ink2)} } /* the picture round the frame may be bright behind the small names */
 .hud .mf{display:inline-flex;align-items:baseline;gap:4px;flex:none}
 .hud .mf i{font:500 12px/16px var(--f-num);color:var(--vf-dim)} .hud .mf b i,.hud .mf b em{font:500 13px/20px var(--f-body);color:var(--vf-dim)} .hud .mf b i{margin-right:4px}
 .hud .mf b{font:600 15px/20px var(--f-num);letter-spacing:.02em;color:#fff}
 .hud .mf.warn b{font-family:var(--f-body);color:var(--warn)}
 .hud .mcam{flex:none;margin-left:auto;font:600 15px/20px var(--f-num);color:#fff}
 /* not enough width: each name over its value; the plain values of 간편 only drop the lens's name */
-.vfbox .hud.t.tight{height:34px;gap:8px;align-items:flex-end} .hud.t.tight .mf{flex-direction:column;align-items:flex-start;gap:0} .hud.t.tight .mf i{line-height:14px}
-html.simple .vfbox .hud.t.tight{height:22px;align-items:center;gap:6px} html.simple .hud.t.tight .mf{flex-direction:row;align-items:baseline;gap:4px} html.simple .hud.t.tight .mf em{display:none}
+.hud.nolen .mlen{display:none} .vfbox .hud.t.tight{height:34px;gap:8px;align-items:flex-end} .hud.t.tight .mf{flex-direction:column;align-items:flex-start;gap:0} .hud.t.tight .mf i{line-height:14px}
 .vf-tools{position:absolute;right:8px;top:28px;display:flex;flex-direction:column;gap:8px;z-index:2}
 .vf-tools button{position:relative;width:46px;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(17,17,18,.66);color:var(--vf-dim);font-family:var(--f-body);font-size:var(--fs-1);font-weight:600;padding:4px 4px;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
 .vf-tools button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
@@ -98,7 +98,7 @@ html.simple .vfbox .hud.t.tight{height:22px;align-items:center;gap:6px} html.sim
 .plansum{display:grid;grid-template-columns:1fr auto;margin:0;font:500 var(--fs-2)/40px var(--f-body);font-variant-numeric:tabular-nums} .plansum :is(dt,dd){margin:0;border-bottom:1px solid var(--line)} .plansum dt{color:var(--ink2)} .plansum dd{color:var(--ink);text-align:right} .planacts{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .planline{position:absolute;left:12px;right:12px;bottom:12px;display:flex;justify-content:flex-end;gap:4px;z-index:3;pointer-events:none} .planline span{flex:0 1 auto;margin-right:auto;min-width:0;padding:0 12px;border-radius:var(--r-1);background:var(--sheet);color:var(--ink);font:500 var(--fs-2)/44px var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .planline button{pointer-events:auto;flex:none;min-width:44px;min-height:44px;padding:0 14px;border:0;border-radius:var(--r-1);background:var(--sheet);color:var(--ink);font:600 var(--fs-2)/18px var(--f-body)} #planDone{background:var(--accent);color:var(--accent-ink);font-weight:600}
-.app.lamphand #world{cursor:grabbing} .offbar,.pclone{display:none!important} .app.inspx .phlone{display:none!important} .app.inspx .pclone{display:inline-flex!important}
+.app.lamphand #world{cursor:grabbing} .offbar{display:none!important}
 .surf .shead{display:flex;align-items:center;gap:10px;width:calc(100% + 24px);min-height:44px;margin:0 -12px;padding:0 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left} .surf .shead:hover{background:var(--fill)} .shead .mini{flex:1 1 0;font:500 13px/18px var(--f-body);color:var(--ink2)} .shead .swp{flex:none;width:24px;height:24px;border-radius:var(--r-1)} .shead .swp[hidden]{display:none} .shead .swn{font:600 13px/18px var(--f-body)} .shead[aria-expanded="true"] .lchev{transform:rotate(90deg)}
 .surf.sfold:not(.sopen) > :not(.shead),.surf.sfold:not(.sopen) > .ax-host{display:none!important} :is(.surfbox,#finSeg):has(> .sfold){gap:0} .surf.sopen{padding-bottom:12px}
 .cfree .crow{display:flex;align-items:center;gap:8px;min-height:44px} .crow .mini{flex:1;font:500 13px var(--f-body);color:var(--ink2)} .cchip{flex:none;width:32px;height:28px;padding:0;border:1px solid var(--line-strong);border-radius:var(--r-1);cursor:pointer} .creset{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;background:none;color:var(--ink2);cursor:pointer} .creset[hidden]{display:none} .creset svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -370,7 +370,7 @@ html.simple .vfbox .hud.t.tight{height:22px;align-items:center;gap:6px} html.sim
 .bplan{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:32px;align-items:start;max-width:1240px;margin:0 auto;padding:16px 20px 24px} .bplan[hidden],.board[hidden]{display:none}
 .bmap{display:block;width:100%;position:sticky;top:64px;border-radius:4px;background:#fff} .bacts{display:flex;align-items:center;gap:8px;margin-bottom:8px} .bacts .sum{flex:1;margin:0}
 .btech{max-width:1120px;margin:0 auto;padding:16px 20px 24px} .btech .bacts{justify-content:flex-end} .btrow{display:grid;grid-template-columns:minmax(240px,44%) minmax(0,1fr);gap:10px 24px;align-items:start;margin-bottom:40px} .btrow h3{grid-column:1/-1;margin:0;font:600 16px var(--f-body)} .btrow h3 b{margin-right:12px;font-family:var(--f-num)} .btrow canvas{display:block;width:100%;border-radius:4px}
-@media screen{ html:not(.lite) .bhead h2{display:none} } /* the name already stands in the bar above */
+@media screen{ html:root .bhead h2{display:none} } /* the name already stands in the bar above */
 @media (max-width:719px){ .bmap{position:static} .bplan,.btrow{grid-template-columns:minmax(0,1fr)} .bplan,.btech{gap:20px;padding:12px} .bhead .btabs{flex:1 0 100%;margin:0} .bhead .sp{display:none} .bhead #boardMeta{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }
 @media (max-width:719px){ .board{gap:44px} .brow{grid-template-columns:minmax(0,1fr);gap:10px} .bside{flex-direction:row;gap:0} .bside .bgrip{order:2;margin-left:auto;width:44px;height:44px} .bside .bmv{order:3} .bno{padding:4px 8px 4px 0} .bfield textarea{font-size:16px} }
 .bcard p{margin:0;font-size:var(--fs-2);overflow-wrap:anywhere;padding:0 4px}
@@ -627,8 +627,8 @@ textarea#aiText{font-size:var(--fs-1)!important}
 /* upright phone: on the row of the view switch, at its right end; one row lower while the first guide stands there. The small monitor makes room */
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .ov-tc{top:0;right:0;left:auto;transform:none;max-width:none} #kfBar #kfSeg button,#playBtn{height:44px;min-height:44px} .ov-tc .kfhud{order:-1;padding:0 0 0 8px;max-width:240px} .ov-tc .kfhud i{display:none}
-  html.startlist .ov-tc{top:48px} html:not(.lite) .ov-tc{top:44px} html:not(.lite):not(.startlist) .stage[data-mode="mon"] .ov-tc{top:0;right:44px} /* with the guide in the first row the bar has the next one: the readouts and the picture go down by it (sizeViewPhone) */
-  html.startlist .ov-tc .kfhud i,html:not(.lite) .stage:not([data-mode="mon"]) .ov-tc .kfhud i{display:inline} /* a row of its own has room for what the move does; beside the view switch only the time fits */
+  html.startlist .ov-tc{top:48px} html:root .ov-tc{top:44px} html:root:not(.startlist) .stage[data-mode="mon"] .ov-tc{top:0;right:44px} /* with the guide in the first row the bar has the next one: the readouts and the picture go down by it (sizeViewPhone) */
+  html.startlist .ov-tc .kfhud i,html:root .stage:not([data-mode="mon"]) .ov-tc .kfhud i{display:inline} /* a row of its own has room for what the move does; beside the view switch only the time fits */
   /* while a move is being set: two rows of its own under the view switch, start · end · play and the time on the first, what the move is on the second */
   html:root .app.moving .stage #kfBar.ov-tc{top:calc(44px + var(--tut-h,0px))!important;left:0;right:0} html:root .app.moving .stage #kfBar .toolbar{width:100%;max-width:none;background:var(--paper)}
   .mvbar{padding:0 4px;flex-wrap:nowrap} #mvBar :is(.mvname,.mvb,.dur button),#mvTurn button{height:44px;min-height:44px} #mvTurn button{width:44px;min-width:44px} #mvBar .dur button{width:44px;min-width:44px} #mvBar .dur output{width:56px}
@@ -1343,6 +1343,12 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .sppair{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:12px;align-items:center;margin-top:4px} .sppair .spname{padding:0} .app.inspx .sppair{grid-template-columns:auto minmax(0,1fr)}
 .sppair.aim{display:none} .app.docked .sppair.aim{display:grid} .sppair .btn:disabled{color:var(--dim)}
 .ov-vb{right:0;bottom:0;padding:8px;display:flex;gap:8px;align-items:flex-end} .ov-vb[hidden],.stage.planon .ov-vb{display:none} .ov-vb button{min-width:44px;height:44px;padding:0;border:0;border-radius:var(--r-1);background:var(--plate);color:var(--ink);display:grid;place-items:center;font:600 13px var(--f-body);cursor:pointer} .ov-vb button[hidden]{display:none} .ov-vb #vTape{padding:0 14px} .ov-vb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* 간편 on a phone: 「카메라 옮기기」 stands on the 3D picture, in the middle between where the pad and the height bar come up; it does not move when they do */
+.ov-cm{left:calc(50% + 24px);bottom:12px;transform:translateX(-50%);flex-flow:column;align-items:center;gap:8px;z-index:6} .ov-cm:is([hidden],.nofit),.cm-aim[hidden],.stage.planon .ov-cm,.app:is(.fullscr,.anim) .ov-cm{display:none}
+.ov-cm button{height:44px;min-width:44px;padding:0 6px;border:0;border-radius:var(--r-1);background:var(--plate);color:var(--ink);font:500 12px var(--f-body);white-space:nowrap;cursor:pointer} .cm-aim{display:flex;gap:8px}
+.ov-cm #camMoveBtn{display:flex;align-items:center;gap:8px;padding:0 12px;font:600 14px var(--f-body)} #camMoveBtn[aria-pressed="true"]{background:#fff;color:#111112} #camMoveBtn svg{width:20px;height:20px}
+.ov-cm button:focus-visible{outline:2px solid var(--on);outline-offset:2px} .ov-cm button:disabled{display:none}
+html:root .stage:not([data-mode="mon"]) .movepad.cam3d{--pad:104px!important;left:16px;right:16px;bottom:12px;justify-content:space-between} .movepad.cam3d :is(.mp-pad,.mp-lift){background:var(--plate)}
 .btns3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px} .btns3 .btn{padding-inline:4px;white-space:nowrap}
 .spscale button{position:relative;flex:1 0 auto;height:38px;min-width:36px;padding:8px 10px 0;border:0;background:linear-gradient(var(--line-strong),var(--line-strong)) 50% 0/1px 6px no-repeat,linear-gradient(var(--line-strong),var(--line-strong)) 0 0/100% 1px no-repeat;color:var(--ink2);font:500 14px var(--f-body);white-space:nowrap;cursor:pointer;transition:color 120ms}
 .compact .spsize .spscale button{font:500 14px var(--f-num)} .spval,.spends{display:none}
@@ -1415,7 +1421,7 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
 :is(.app.inspx,.app.docked) .drawer .objlist .mixrow .mixname[aria-pressed="true"]{box-shadow:none!important;padding:0} .mixrow .mixname[aria-pressed="true"] b{font-weight:600;color:var(--on)}
 .mixrow output{grid-column:3;font:600 14px var(--f-num);font-variant-numeric:tabular-nums;text-align:right;color:var(--ink)}
 .mixrow output{grid-row:1}
-.mixnone{margin:4px 0 0} html:not(.simple) .mixrow{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 40px} html:not(.simple) #lightList .sechd{display:none}
+.mixnone{margin:4px 0 0} .mixrow{grid-template-columns:minmax(0,2fr) minmax(0,1fr) 40px} #lightList .sechd{display:none}
 /* a light's settings sit on the panel itself, not in a box inside it */
 :is(.app.inspx,.app.docked) .drawer .edit{background:transparent;border:0;box-shadow:none;padding:0;gap:6px}
 :is(.app.inspx:not(.layers),.app.docked) .drawer .ptab.editing > :is(.psh,.objlist,.pagehd,#fxSimple,.engopen,.luxfold,.ax-host:not(.edit .ax-host)){display:none!important}
@@ -1546,8 +1552,8 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
   #stageInfo > .chipi{padding:0 9px} #stageInfo > .chipi.mono{display:none}
   .stagewarn .chipi{min-height:32px;border:0;padding:0 10px;align-items:center;border-radius:4px;background:var(--plate);box-shadow:none}
   .ov-fs{top:0;right:0} .ov-tr{right:44px} .fab.fsbtn{width:44px;height:44px;min-height:44px;border-radius:0;box-shadow:none;border:0;background:none}
-  html:not(.lite) .stage::before{content:"";position:absolute;z-index:5;left:0;right:0;top:0;height:44px;background:var(--plate);pointer-events:none}
-  html:not(.lite) :is(.ov-tl .modeseg,.ov-start),html:not(.lite):not(.startlist) .ov-tr,html:not(.lite) .stage[data-mode="mon"] #kfBar .toolbar{background:none}
+  html:root .stage::before{content:"";position:absolute;z-index:5;left:0;right:0;top:0;height:44px;background:var(--plate);pointer-events:none}
+  html:root :is(.ov-tl .modeseg,.ov-start),html:root:not(.startlist) .ov-tr,html:root .stage[data-mode="mon"] #kfBar .toolbar{background:none}
 }
 /* start screen, pro pass: no boxed logo, no big filled cards; rows, hairlines, small labels, the accent only on the main action */
 
@@ -1651,7 +1657,7 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
 .addgrid.thumbs.picrow button{flex:none;width:84px;padding:4px;gap:5px} .picrow .pthumb{height:52px} .addgrid.thumbs.picrow button b{display:block;padding:0 2px;font:500 13px/18px var(--f-body);white-space:nowrap}
 .poserow .pthumb{height:84px;background-color:transparent} .addgrid.thumbs.poserow button{width:64px;align-items:center;gap:4px;opacity:.62;transition:opacity 120ms} .addgrid.thumbs.poserow button[aria-pressed="true"]{opacity:1} .poserow .pthumb{width:56px} .addgrid.thumbs.poserow button b{text-align:center;font-size:13px;color:var(--ink2)}
 .addgrid.thumbs.poserow button[aria-pressed="true"] b{color:var(--on);font-weight:600;box-shadow:0 2px 0 var(--on)} @media (hover:hover){ .addgrid.thumbs.poserow button:hover{opacity:1} }
-.app.inspx .addgrid.thumbs.picrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0} .app.inspx .addgrid.thumbs.picrow button{width:auto} .app.inspx .addgrid.thumbs.poserow{grid-template-columns:repeat(5,minmax(0,1fr))}
+:is(.app.inspx .addgrid.thumbs.picrow,.app.docked #fxSimple .addgrid.picrow){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0} :is(.app.inspx .addgrid.thumbs.picrow,.app.docked #fxSimple .addgrid.picrow) button{width:auto} .app.inspx .addgrid.thumbs.poserow{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media (hover:hover) and (pointer:fine){ .addgrid.thumbs button{transition:background-color 150ms ease-out} .addgrid.thumbs button:hover{background:var(--fill-hover)} }
 #propAdd.searching > :not(.pkresgrid):not(.pkresfoot){display:none!important}
 .fxpath{display:flex;align-items:center;gap:var(--sp-2);margin:0 0 var(--sp-2)} .fxpath .pkmorebtn{margin:0}
@@ -1686,20 +1692,18 @@ html.simple .app.inspx .spsize .spscale button{height:24px;font-size:0} html.sim
 /* 간편 모드 on a phone (html.lite, set by the app): the 3D view keeps only the view switch (the same three-part switch as 프로), full screen
    and the camera preview. Shot chips and the floating camera tools step aside (the camera pane has the same tools);
    the hint toast sits below the top buttons instead of over them. */
-html.lite #stageInfo,html.lite #camBar{display:none}
+html.lite #camBar{display:none}
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){
   .toast{top:calc(104px + env(safe-area-inset-top,0px))}
 }
 /* 간편 on a phone: what is chosen gets a small sheet along the bottom of the picture: its name and what a drag does, a close
    button, then only the things it can do, in words. A person's poses and faces open from 자세 / 표정. */
-.lablite,.labph,.phonly{display:none} html:not(.lite) .liteonly{display:none!important}
+.labph,.phonly{display:none}
 html.lite #propAdd .addgrid small{display:none}
 .app.docked #propFind .pkcount{display:none} .app.docked .ptabs button[data-tab="props"]{display:none} .app.docked .phonly{display:flex} .app.docked #bTape{display:block}
 .app.docked #propFind{flex-direction:row;align-items:center;gap:14px;padding:0 0 4px;margin:0} .app.docked #propFind .pkfind{flex:1;min-width:0} .app.kb #propPlaced{display:none}
 .drawer .objlist button:has(.pthumb){display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:52px;padding:0;border:0!important;background:none!important;box-shadow:none!important;text-align:left} .objlist .pthumb{flex:none;width:56px;height:40px}
 .objlist button[aria-pressed="true"] .nm{font-weight:600;color:var(--on)} .objlist button[aria-pressed="true"] .pthumb{box-shadow:0 0 0 1px var(--on)}
-html.lite .lablite{display:inline} html.lite .labpro{display:none}
-html.lite .liteonly{display:flex} html.lite hr.liteonly{display:block}
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){
 html:root .app.paneon #objBar{display:none} /* an open sheet says what is picked */
 html:root .pacts{display:contents} html:root :is(#objBar,#placeBar,#craneBar).ov-bc{left:0;right:0;width:auto;bottom:0!important;transform:none;max-width:none;background:var(--sheet)} html:root #objBar{align-items:stretch;gap:0}
@@ -1726,14 +1730,9 @@ html:root .stage:not([data-mode="mon"]) .movepad.subj{left:auto;right:12px}
 }
 #placeBar .ax-host[data-for="pOk"] > *{margin-inline:4px} html:root:root #placeBar .ax-host[data-for="pOk"] > :is(:disabled,[aria-disabled="true"]){background:var(--raise);color:var(--muted);opacity:1} /* nowhere to put it: the lime goes out */
 @media (min-width:1000px),(min-width:520px) and (orientation:landscape){ #placeBar .ax-host[data-for="pCancel"] :is(.ax-ic,span:has(> .ax-ic)){display:none} } /* 취소 is a word there, a ✕ on a phone */
-/* its first screen: four tabs in the order of the work, the board and full screen in ☰, undo always on the top bar */
-html.lite .rail .ax-host:has(+ [data-pane="person"]) > *{order:1} html.lite .rail .ax-host:has(+ [data-pane="set"]) > *{order:2} html.lite .rail .ax-host:has(+ [data-pane="light"]) > *{order:3}
-html.lite .app:not(.boarding) #topBoard,html.lite .app:not(.fullscr) .ov-fs,html:not(.lite) .app:not(.vpm) #appFull{display:none}
-html.lite .shots.folded #shotMore{display:none}
-html.lite .app.boarding .scene{min-width:0;overflow:hidden;visibility:hidden} /* the board's own heading has the title */
+.app:not(.vpm) #appFull,#appBoard[hidden]{display:none}
 /* 간편 on a phone: a shorter top bar and shot strip (the rest is in the shot ⋯ menu, 더보기 and the app menu) */
 .shotmore{display:inline-flex} .i.dots{fill:currentColor;stroke:none}
-html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled){display:none}
 /* 대본→컷 sits on the shot row of a wide screen; a phone has it in the shot menu (⋯) */
 .shotmenu [data-go="#scriptBtn"]{display:none}
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){ #scriptBtn,.ax-host[data-for="scriptBtn"]{display:none!important} .shotmenu [data-go="#scriptBtn"]{display:flex} }
@@ -1750,7 +1749,7 @@ html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled){display:none}
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){ .ov-start{top:0;left:132px;right:0;max-width:none} html.startlist .stagewarn{top:52px;left:-76px} .card{background:var(--fill)!important}
   /* the guide takes the whole rest of the row: the shot words and the full-screen button wait until it is done (the menu has 전체 화면 meanwhile) */
   html.startlist #stageInfo,html.startlist .app:not(.fullscr) .ov-fs{display:none} html.startlist:not(.lite) .app:not(.vpm) #appFull{display:flex} .app.fullscr .ov-start{right:44px} .app.fullscr .fab.fsbtn{background:var(--plate)}
-  .pip{top:8px;right:8px;bottom:auto} html.startlist .pip,html:not(.lite) .pip,.stage:has(> #kfBar:not([hidden])) .pip{top:52px} html.lite.startlist .stage:has(> #kfBar:not([hidden])) .pip,html:not(.lite) .stage:has(> #kfBar:not([hidden])) .pip{top:96px} } /* the small monitor keeps one place, up where no sheet or bar reaches it */
+  .pip{top:52px;right:8px;bottom:auto} .stage:has(> #kfBar:not([hidden])) .pip{top:96px} } /* the small monitor keeps one place, up where no sheet or bar reaches it */
 .app.boarding .ov-start{display:none}
 .st-chip{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;padding:0 4px 0 12px;border:0;background:transparent;color:var(--ink);font:500 14px var(--f-body);text-align:left;cursor:pointer}
 .st-chip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1839,7 +1838,7 @@ html.lite :is(#dupBtn,#delBtn,#redoBtn:disabled){display:none}
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){
   /* phone monitor: the lens chip would cover the FPS / SHUTTER / IRIS line */
   .stage[data-mode="mon"] #stageInfo{display:none}
-  html:not(.simple) :is(#dupBtn,#delBtn){display:none}
+  :is(#dupBtn,#delBtn){display:none}
 }
 /* ---------- 프로 간편화 2 (2026-12): short shot picker, one bottom row, one 「표시」 ---------- */
 /* the shot size / angle picker in two rows: short names (the full name is the tooltip); the rare angles open from ⋯ */
