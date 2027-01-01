@@ -98,8 +98,16 @@ function deckSync() {
     });
   }
 }
+// the sheet is as tall as what it holds (app.css): while its page stays open it does not get lower, so the board stays under the finger
+function deckKeep(k) {
+  const pg = deckOn() && $(DECKS[k].box).closest('.ptab'),
+    top = pg && pg.getBoundingClientRect().top;
+  if (!pg || !pg.offsetHeight) return;
+  pg.style.minHeight = Math.min(pg.offsetHeight, Math.floor($('#drawer .db').getBoundingClientRect().bottom - top)) + 'px';
+}
 // a value is opened from its button, or from elsewhere (a joint touched in the 3D picture)
 function deckOpen(k, name) {
+  deckKeep(k);
   deckAt[k] = name;
   deckSync();
   if (k === 'pose') renderWorld(); // the joints come up in the picture with theirs

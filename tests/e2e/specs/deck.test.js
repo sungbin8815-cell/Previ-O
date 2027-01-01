@@ -47,3 +47,15 @@ test('휴대폰 튜토리얼은 눈에 보이는 단추를 가리킨다: ⋯ 안
   const room = await at(['p3', '방 크기']); assert.equal(room[0], '[data-dkb="방 크기"]'); assert.ok(room[1]); await p.locator(room[0]).tap(); await p.waitForTimeout(200); assert.deepEqual((await at(['p3', '방 크기'])).slice(0, 2), ['#roomSeg', true]);
   assert.deepEqual(errs, []);
 });
+
+test('휴대폰 패널은 내용만큼만 높고, 아이폰 아래쪽 안전 여백은 한 번만 들어간다', { timeout: 150_000 }, async () => {
+  const { p, errs } = await begin({ device: 'iPhone 13' }, true);
+  const c = await p.context().newCDPSession(p); await c.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, bottom: 34 } }); await p.waitForTimeout(300);
+  const rail = await p.evaluate(() => { const a = $('#app').getBoundingClientRect(), L = [...$('#rail').querySelectorAll('button')].filter(b => b.getClientRects().length).map(b => b.getBoundingClientRect().bottom); return a.bottom - Math.max(...L); });
+  assert.ok(rail >= 20 && rail <= 34, 'under the tabs: ' + rail);
+  const high = () => p.evaluate(() => $('#drawer').offsetHeight), open = async (k, t) => { await p.evaluate(([k, t]) => { openPane(k); paneTab(k, t); }, [k, t]); await p.waitForTimeout(350); return high(); };
+  const room = await open('set', 'room'), shoot = await open('cam', 'shoot'); assert.ok(room < shoot - 40, `${room} ${shoot}`); assert.ok(shoot <= 280, 'shoot ' + shoot);
+  const grip = await p.evaluate(() => $('#sheetGrip span').getBoundingClientRect().top - $('#drawer').getBoundingClientRect().top); assert.ok(grip >= 2 && grip <= 12, 'the grip is seen: ' + grip);
+  await open('person', 'pose'); let was = 0; for (const k of ['관절', '표정', '자세', '인물']) { await p.locator(`.deck:visible [data-dkb="${k}"]`).tap(); await p.waitForTimeout(200); const h = await high(); assert.ok(h >= was, `${k} ${h} < ${was}`); was = h; }
+  assert.ok((await open('person', 'cast')) < was, 'another tab is its own height'); assert.deepEqual(errs, []);
+});

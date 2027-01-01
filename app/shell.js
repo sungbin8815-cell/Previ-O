@@ -117,6 +117,7 @@ function renderAll() {
 
 // another sheet or tab starts at its top (the computer's inspector scrolls by its own rules)
 function sheetTop() {
+  document.querySelectorAll('#drawer .ptab[style*="min-height"]').forEach(e => (e.style.minHeight = '')); // deckKeep
   const db = $('#drawer .db');
   if (db && !inspX) db.scrollTop = 0;
 }
