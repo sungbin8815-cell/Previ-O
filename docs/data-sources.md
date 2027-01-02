@@ -88,14 +88,26 @@ Poly Haven(https://polyhaven.com)의 사진 질감은 CC0라 출처 표시 의�
 | 길, 다리, 물, 풀밭, 나무, 이름, 행정 경계, 해안선, 건물 일부 (`dapsa/kr/`) | OpenStreetMap, 한국 전체 파일(2026-07-03 기준, Geofabrik 원본). 받은 곳은 Hugging Face `NoeFlandre/osm-geofabrik-raw-pbf-extracts` | ODbL. 화면과 저장한 사진에 「© OpenStreetMap contributors」를 늘 적는다 |
 | 나머지 건물 윤곽 (`dapsa/kr/`) | Overture Maps 건물 2026-12-16.0에 들어 있는 동아시아 건물 자료(Shi 외, `doi:10.5281/zenodo.8174931`, 위성 사진에서 뽑은 윤곽) | Overture 자료 안에 CC BY 4.0으로 적혀 있다. 화면과 사진에 「Overture Maps」를 적는다 |
 | 땅 높이 | Terrain Tiles(Mapzen, USGS SRTM 등), terrarium z12. 지도의 나라 밖 땅 모양은 z8 | 화면에 출처를 적는다 |
-| 외벽과 바닥 재질 (`dapsa/look/`) | Poly Haven 1k 그림: `factory_brick`, `white_stucco_02`, `rectangular_facade_tiles`, `painted_plaster_wall`, `concrete_tile_facade`, `concrete_wall_008`, `asphalt_04`, `concrete_pavers`, `leafy_grass`. 창문, 난간, 가게 앞면은 `dapsa/tools/make_look.py`가 그 위에 그렸다 | CC0 |
+| 가게 이름, 자리, 층 (`dapsa/kr/x/`) | Overture Maps 장소 2026-12-16.0과 OpenStreetMap의 이름 있는 가게. 건물에 붙인 것 535,761곳 | CDLA-Permissive-2.0(일부 Apache-2.0, CC0)과 ODbL. 이름은 글자로만 쓰고 로고는 그리지 않는다 |
+| 나무 자리와 키 (`dapsa/kr/x/`) | Meta와 TGE Labs의 나무 높이 지도 CHM v2(약 1m 간격, `source.coop/tge-labs/meta-chm-v2`). 나무 3,960,331그루 | CC BY 4.0. 화면에 적는다 |
+| 땅과 지붕의 색 (`dapsa/kr/sat/`) | Copernicus Sentinel-2 위성 사진, 2025년 4~6월 구름 없는 모음(10m 간격, `source.coop/tge-labs/sentinel-2-quarterly-cloudless-mosaics`) | 화면에 「Copernicus Sentinel」을 적는다 |
+| 층수와 쓰임을 배우는 데만 쓴 것(앱에는 없다) | 같은 모음의 2025년 10~12월 사진(그림자), Copernicus DEM GLO-30(표면 높이) | 출처 표시 |
+| 정류장, 신호등, 횡단보도, 지하철 출입구, 송전탑, 담장, 운동장 (`dapsa/kr/x/`) | OpenStreetMap | ODbL |
+| 외벽과 지붕 재질 (`dapsa/look/walls_*`) | Poly Haven 1k 그림: `red_brick`, `granite_tile_03`, `painted_plaster_wall`, `white_stucco_02`, `concrete_wall_008`, `brushed_concrete`, `box_profile_metal_sheet`, `weathered_plank_siding`. 줄눈과 기와, 타일은 `dapsa/tools/make_walls.py`가 그렸다 | CC0 |
+| 바닥 재질 (`dapsa/look/*_d.jpg`) | Poly Haven 1k 그림: `asphalt_04`, `concrete_pavers`, `leafy_grass`, `white_stucco_02` | CC0 |
+| 나무 그림과 모형 (`dapsa/look/t_*`, `c_*`, `trees.bin`, `bark.webp`) | Poly Haven 모형 `jacaranda_tree`, `tree_small_02`, `pine_tree_01`, `fir_sapling_medium`, `searsia_burchellii`와 껍질 `japanese_zelkova_bark`, `sakura_bark`, `pine_bark`, `metasequoia_bark`. 여러 방향에서 찍는 일은 `dapsa/tools/trees/`가 한다 | CC0 |
 
 실제와 다를 수 있는 값:
 
-- 건물 높이: 지도에 적힌 높이, 층수로 계산한 높이, 크기로 짐작한 높이 세 가지다. 전국 약 350만 채 가운데 앞의 두 가지는 열에 하나가 안 된다. 나머지는 짐작이고, 화면의 「높이 근거」 색과 지도 카드의 「건물 높이 대부분 짐작」으로 밝힌다.
+- 건물 층수: 지도에 높이나 층수가 적힌 건물은 전국 약 350만 채 가운데 열에 하나가 안 된다. 나머지는 적힌 건물로 배운 기계가 윤곽, 둘레, 그림자, 가게 층으로 짐작한다. 배우지 않은 동네에서 시험하면 평균 1.1층 어긋나고, 한 층 안으로 맞는 것이 열에 여덟이다(`dapsa/tools/look/floors.py`). 화면의 「높이 근거」 색과 지도 카드의 「건물 높이 대부분 짐작」으로 밝힌다.
+- 건물 쓰임(집, 빌라, 아파트, 가게, 사무실, 공장 …): 지도에 적힌 것이 먼저고, 없으면 짐작이다. 시험에서 열에 여덟아홉이 맞았다(`dapsa/tools/look/use.py`).
+- 외벽 재질과 색, 창 모양: 쓰임, 층수, 동네에 맞춰 고른 것이고 사진 그대로가 아니다. 지도에 벽 색이나 지붕 색이 적힌 건물만 그 색을 쓴다. 한국 건물의 실제 외벽 사진을 쓸 수 있는 공개 자료는 찾지 못했다.
+- 지붕 색은 10m 위성 사진에서 읽은 것이라 작은 집은 둘레 색이 섞인다.
+- 가게: 지금은 문을 닫았거나 자리를 옮긴 곳이 있을 수 있다. 이름을 모르는 가게는 글자 없는 띠만 단다.
+- 나무 종류와 모양, 전봇대, 가로등, 전선, 세워 둔 차, 일부 횡단보도는 한국 거리의 흔한 모습대로 놓은 것이다. 나무의 자리와 키는 실제 자료다(숲 안쪽은 숲 높이만 맞추고 흩어 심었다).
+- 잎 색과 낙엽은 촬영 날짜를 따른다. 중부 지방에 맞춘 것이라 제주와 남해안은 조금 다르다.
 - 건물 윤곽의 상당수는 사진에서 기계가 뽑은 것이라 없는 건물이 있거나 모양이 조금 다를 수 있다. 18㎡보다 작은 것은 뺐다.
 - 땅 높이는 50m 간격이다. 절벽이나 축대처럼 좁고 가파른 곳은 완만하게 나온다.
-- 숲의 나무는 숲 표시가 있는 곳에 흩어 심은 것이라 한 그루 한 그루의 자리는 실제와 다르다.
 - 비행 속도(조종휠을 끝까지 밀면 90m/s)는 재미로 정한 값이고 실제 드론과 다르다.
 - 도로명주소(`dapsa/kr/addr/`, 6.6MB)는 `dapsa/tools/korea_address.py`가 같은 지도 원본(OpenStreetMap)에서 만든다. 길 101,060개의 이름과 번호 표, 지도에 적힌 건물 주소 465,622개다. 지도에 적힌 주소는 그 건물로 가고, 나머지는 도로명주소의 번호 규칙(길이 시작하는 곳에서 20m마다 2)으로 계산해 「근처」라고 적는다.
 - 계산한 자리의 어긋남: 아는 주소 다섯 중 하나를 숨기고 재면 아는 주소가 넉넉한 길은 가운데값 35m(열에 하나는 177m 넘게), 아는 주소가 하나도 없는 길은 70m다. 지번은 자료에 없어 동네까지만 찾는다. 행정안전부의 공식 주소 자료는 쓰지 않았다.

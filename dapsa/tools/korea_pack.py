@@ -2,6 +2,11 @@
 """전국 답사 지도 마지막 단계: 뽑아 둔 요소를 묶음 파일로 만든다.
 
 순서: korea_read.py → korea_buildings.py → korea_split.py → korea_admin.py → korea_dem.py → korea_pack.py → korea_sights.py → korea_index.py → korea_address.py
+그다음 생김새: look/의 도구들 → korea_look.py(kr/x) → korea_far.py(kr/far, index.json의 빈 곳 목록)
+  look/의 순서(SCOUT=작업폴더를 환경 변수로 준다. 이 묶음과 korea_read.py의 결과가 먼저 있어야 한다):
+    sat.py(위성 색) → sat_pack.py ../kr/sat 72(kr/sat) → base.py(건물 표) → trees.py(나무 꼭대기) → sat_autumn.py(그림자와 표면 높이)
+    → places.py → shops.py(가게) → feat.py(단서) → floors.py(층수 학습) → use.py(쓰임 학습). 외벽 그림은 make_walls.py, 바닥 그림은 make_look.py
+  나무 그림과 모형(look/t_*, c_*, bark.webp, trees.bin)은 trees/의 get.py → bake.js → pack.py, near.py → tile.js → near_pack.py
 쓰는 법: python3 korea_pack.py 작업폴더 ../kr [--only 동칸,북칸 ...]
 
 - 20km 칸에서 시작해 내용이 많으면 10, 5, 2.5km로 쪼갠다. 파일 이름은 `조각번호동_조각번호북_한 변의 조각 수`(조각 = 250m, EPSG:5179).

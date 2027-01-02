@@ -59,4 +59,4 @@ input{height:44px;border:0;border-radius:6px;background:var(--plate);color:var(-
 @media (prefers-reduced-motion:reduce){#view *{transition:none!important}}
 #cr{position:fixed;right:10px;bottom:calc(6px + var(--sab));font-size:12px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;z-index:2}#cr a{color:inherit}
 #msg{position:fixed;left:50%;top:38%;transform:translateX(-50%);background:var(--paper);padding:10px 16px;border-radius:6px;max-width:88vw;text-align:center;pointer-events:none;z-index:9}#msg:empty{display:none}
-@media (max-width:640px){#cr{left:10px;right:10px;font-size:12px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card{padding:12px}#pick{display:grid}#pick .main{flex:none}.zoom{bottom:max(calc(178px + var(--sab)),var(--up,0px))}}
+@media (max-width:640px){#cr{left:10px;right:10px;font-size:11px;line-height:14px;letter-spacing:-.02em}.card{padding:12px}#pick{display:grid}#pick .main{flex:none}.zoom{bottom:max(calc(178px + var(--sab)),var(--up,0px))}}
