@@ -1,4 +1,4 @@
-// 비행 소리: 프로펠러(톱니파 둘), 바람(잡음), 부스트, 벽을 스치는 소리. 파일 없이 그 자리에서 만든다
+// 비행 소리: 프로펠러(톱니파 둘), 바람(잡음), 끝까지 밀 때, 벽을 스치는 소리. 파일 없이 그 자리에서 만든다
 let c = null, out, prop, pg, wf, wg, noise, quiet = true, lastWhoosh = 0;
 function build() { c = new (window.AudioContext || window.webkitAudioContext)(); out = c.createGain(); out.gain.value = 0; out.connect(c.destination); noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const low = c.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 900; pg = c.createGain(); pg.gain.value = .25; low.connect(pg).connect(out); prop = [1, 1.01].map(r => { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 110 * r; o.connect(low); o.start(); return [o, r]; });

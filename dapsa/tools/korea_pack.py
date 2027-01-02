@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """전국 답사 지도 마지막 단계: 뽑아 둔 요소를 묶음 파일로 만든다.
 
-순서: korea_read.py → korea_buildings.py → korea_split.py → korea_admin.py → korea_dem.py → korea_pack.py → korea_sights.py → korea_index.py
+순서: korea_read.py → korea_buildings.py → korea_split.py → korea_admin.py → korea_dem.py → korea_pack.py → korea_sights.py → korea_index.py → korea_address.py
 쓰는 법: python3 korea_pack.py 작업폴더 ../kr [--only 동칸,북칸 ...]
 
 - 20km 칸에서 시작해 내용이 많으면 10, 5, 2.5km로 쪼갠다. 파일 이름은 `조각번호동_조각번호북_한 변의 조각 수`(조각 = 250m, EPSG:5179).
