@@ -24,11 +24,18 @@ vec3 g2(vec3 c){return pow(c,vec3(2.2));}
 // 재질 결: 색 배율과 요철, 줄눈
 void grain(float l,vec2 p,out vec3 d,out vec2 n,out float j){vec3 q=vec3(p/SZ[int(l)],l),m=texture(tN,q).rgb;d=g2(texture(tA,q).rgb*2.);n=m.xy*2.-1.;j=m.z;}
 // 방 하나를 들여다본다: 벽 면의 자리 p(0~1)와 보는 방향 r로 뒷벽·옆벽·바닥·천장 가운데 먼저 닿는 곳을 찾는다
-vec4 room(vec2 p,vec3 r,vec3 c,float s){vec3 i=vec3(1./(abs(r.x)+1e-3),1./(abs(r.y)+1e-3),1./(r.z+1e-3));float tx=(r.x>0.?1.-p.x:p.x)*i.x,ty=(r.y>0.?1.-p.y:p.y)*i.y,t=min(min(tx,ty),i.z);vec3 h=vec3(p+r.xy*t,r.z*t);float e=1.-h.z*.45;vec3 o;
-  if(t==ty)o=r.y>0.?mix(vec3(.5),vec3(1.5),step(.35,fract(h.x*2.+.2))*step(.45,fract(h.z*3.))*step(fract(h.x*2.+.2),.85)):vec3(.3,.25,.2)*(.6+.3*fract(s*7.));
-  else if(t==tx)o=c*.75;else{float k=floor(h.x*5.)+floor(h.y*4.)*7.;o=c*mix(1.,.35+.9*hs(vec3(k,s*91.,3.)),step(.2,h.y)*step(h.y,.78)*step(.4,fract(s*13.)));}
-  // 바닥에 놓인 것들의 어두운 덩이
-  float f=floor(h.x*6.);o*=1.-.55*step(h.y,.12+.3*hs(vec3(f,s*37.,8.)))*step(t,i.z+.001)*step(.3,h.z);return vec4(o*e,h.z);}
+vec4 room(vec2 p,vec3 r,vec3 c,float s){vec3 i=vec3(1./(abs(r.x)+1e-3),1./(abs(r.y)+1e-3),1./(r.z+1e-3));float tx=(r.x>0.?1.-p.x:p.x)*i.x,ty=(r.y>0.?1.-p.y:p.y)*i.y,t=min(min(tx,ty),i.z),e,kd=hs(vec3(s*97.,3.,s*31.));vec3 h=vec3(p+r.xy*t,r.z*t),o;e=(1.-h.z*.3)*(.5+.55*h.y);
+  if(t==ty)o=r.y>0.?mix(vec3(.42),vec3(1.5),step(.35,fract(h.x*2.+.2))*step(.45,fract(h.z*3.))*step(fract(h.x*2.+.2),.85)):vec3(.34,.28,.22)*(.6+.3*fract(s*7.));
+  else{ // 벽: 물건이 꽂힌 선반, 옷걸이, 계산대와 차림표
+    vec2 k=vec2(t==tx?h.z*4.5+1.7:h.x*3.4,h.y*3.5);o=c*(t==tx?.72:.95);
+    if(kd<.45){float ro_=floor(k.y/.4),f=k.y/.4-ro_,x=k.x/.13+ro_*3.7,id=floor(x),gp=floor(id/4.+ro_*.37);x-=id;vec3 q=hs3(vec3(gp,ro_,s*91.)),g=mix(vec3(q.y),hs3(vec3(gp,ro_+9.,s*17.)),.42)*.8+.05;g=mix(g,vec3(.85),step(.3,fract(f*3.1+q.z))*step(fract(f*3.1+q.z),.45)*.5);if(k.y<2.05)o=mix(c*.24,g*(.85+.3*hs(vec3(id,ro_,2.))),step(f,.42+.42*q.x)*step(.05,x)*step(x,.95)*step(.06,q.z));o=mix(o,c*.9,step(.9,f)*step(k.y,2.05));}
+    else if(kd<.62){float id=floor(k.x/.075);vec3 q=hs3(vec3(id,floor(k.x/1.5),s*53.));float in_=step(.14,fract(k.x/1.5));o=mix(o,mix(vec3(q.x),hs3(vec3(floor(id/5.),s*29.,2.)),.45)*.5+.03,in_*step(.55+.5*q.y,k.y)*step(k.y,1.62));o=mix(o,vec3(.08),in_*step(1.62,k.y)*step(k.y,1.66));}
+    else{o=mix(o,vec3(.3,.2,.125)*(.75+.25*step(.05,fract(k.x/.3))),step(k.y,1.02));o=mix(o,vec3(.55,.5,.44),step(1.02,k.y)*step(k.y,1.08));if(t!=tx&&kd<.86){float b=step(.18,h.x)*step(h.x,.82)*step(1.85,k.y)*step(k.y,2.55);o=mix(o,vec3(.05)+.5*step(.62,fract(k.y/.13))*step(.3,hs(vec3(floor(k.x/.11),floor(k.y/.13),s*71.))),b);}}
+  }
+  // 바닥에 놓인 것들, 매달린 등
+  float f=floor(h.x*6.);o*=1.-.5*step(h.y,.1+.2*hs(vec3(f,s*37.,8.)))*step(t,i.z+.001)*step(.3,h.z);
+  if(kd>.62&&.45*i.z<t){vec2 a=p+r.xy*.45*i.z,l=vec2((fract(a.x*2.)-.5)*1.7,(a.y-.66)*3.5);o=mix(o,vec3(.06),step(abs(l.x),.012)*step(0.,l.y));o=mix(o,vec3(2.1,1.6,1.),smoothstep(.15,.12,length(l)));}
+  return vec4(o*e,h.z);}
 float sK=1.;
 void surf(out vec3 C,out vec3 Nw,out float Ro,out float Me,out float Gl,out vec3 Em,out float Ao){
   float kind=floor(vC.w*255.+.5),gc=floor(vD.w*255.+.5),gt=mod(gc,16.),bs=floor(vA.w),ws=fract(vA.w),L=vA.x,H=vA.y,l1=vB.z,l2=mod(vB.w,16.),gf=floor(vB.w/16.)/10.,st=vB.x;
