@@ -115,9 +115,10 @@ test('a sheet starts at its top, and its tabs stay in sight while it is scrolled
   for (const [pn, t] of [['cam', 'shoot'], ['light', 'sky'], ['set', 'add'], ['set', 'room'], ['person', 'pose']]) {
     await p.evaluate(([a, b]) => { openPane(a); paneTab(a, b); }, [pn, t]); await p.waitForTimeout(400); const a = await at(); assert.deepEqual([a.y, a.top, a.hit], [0, 0, true], `${pn}:${t} ` + JSON.stringify(a));
     await p.evaluate(() => { $('#drawer .db').scrollTop = 120; }); await p.waitForTimeout(150); const c = await at(); assert.ok(c.y > 0 || !a.room, `${pn}:${t} scrolls`); assert.deepEqual([c.top, c.hit], [0, true], `${pn}:${t} scrolled ` + JSON.stringify(c)); }
-  // what a sheet holds is there in the first frame it is seen: nothing jumps down when its tabs and rows arrive
-  await p.evaluate(() => { openPane(null); window.__ls = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) __ls += e.value; }).observe({ type: 'layout-shift' }); });
-  for (const [pn, t] of [['light', 'sky'], ['cam', 'shoot'], ['set', 'room'], ['person', 'cast'], ['set', 'add'], ['cam', 'shoot']]) { await p.evaluate(([a, b]) => { __ls = 0; openPane(a); paneTab(a, b); }, [pn, t]); await p.waitForTimeout(1200); assert.ok(await p.evaluate(() => __ls) < 0.01, `${pn}:${t} jumps`); }
+  // what a sheet holds is there in the first frame it is seen: nothing in it jumps down when its tabs and rows arrive (the sheet itself stands at once at its own height)
+  const first = ([a, b]) => new Promise(ok => { openPane(a); paneTab(a, b); requestAnimationFrame(() => requestAnimationFrame(() => ok(__rows()))); });
+  await p.evaluate(() => { openPane(null); window.__rows = () => { const d = $('#drawer').getBoundingClientRect(); return [Math.round(d.height), ...[...document.querySelectorAll('.pane:not([hidden]) > .ptab:not([hidden]) button, .pane:not([hidden]) .ptab:not([hidden]) small')].filter(e => e.getClientRects().length && !e.closest('.ax-legacy')).slice(0, 40).map(e => Math.round(e.getBoundingClientRect().top - d.top))]; }; });
+  for (const q of [['light', 'sky'], ['cam', 'shoot'], ['set', 'room'], ['person', 'cast'], ['set', 'add'], ['cam', 'shoot']]) { const a = await p.evaluate(first, q); await p.waitForTimeout(1200); assert.ok(a.length > 3); assert.deepEqual(await p.evaluate(() => __rows()), a, q.join(':') + ' jumps'); }
 });
 
 test('the shot chips follow the current shot', { timeout: 180_000 }, async () => {

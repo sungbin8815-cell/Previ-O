@@ -2153,9 +2153,9 @@ html:not(.simple) .app.docked .drawer .csub[data-tab="focus"]:has(> details[open
 /* ---------- phones: the sheet is as tall as what it holds, and its words are one step smaller than the camera's numbers (2027-01-01) ----------
    words: a tab, a choice, a command 13 · a name, a line of help 12 · a small label under or over something 11. The camera's numbers keep their size. */
 @media (max-width:999px) and (orientation:portrait),(max-width:519px){
-  /* the room for the iPhone's home bar is given once, by the app; its top edge is empty, so the tabs come 10 px down into it */
-  .app{padding-bottom:max(4px,calc(env(safe-area-inset-bottom,0px) - 10px))} .rail{padding-bottom:0}
-  .app.docked:not(.picking) .drawer,.app.docked:not(.picking)[data-sheet]:not([data-sheet="half"],[data-sheet="full"]) .drawer{height:auto;max-height:min(var(--sheet-h,292px),52%)}
+  /* the room for the iPhone's home bar is given once, by the app; its top edge is empty, so the tabs come 14 px down into it */
+  .app{padding-bottom:max(0px,calc(env(safe-area-inset-bottom,0px) - 14px))} .rail{padding-bottom:4px}
+  .app.docked:not(.picking,[data-sheet="half"],[data-sheet="full"]) .drawer{height:auto;max-height:min(var(--sheet-h,292px),52%)}
   .app.docked .drawer .db{flex:1 1 auto;margin-top:12px} .app.docked .drawer .dh{top:10px!important} .app.docked .sheetgrip span{margin-top:6px}
   @media (any-pointer:coarse){ .app.docked .sheetgrip span{margin-top:35px} }
   #app.docked .drawer #poseBody{padding-bottom:6px} #app.docked .drawer .ptab:has(.pkq){padding-top:4px;gap:4px}
@@ -2164,7 +2164,7 @@ html:not(.simple) .app.docked .drawer .csub[data-tab="focus"]:has(> details[open
   html:not(.simple) #app.docked .drawer .pane[data-pane="cam"] > .ptab[data-tab="shoot"]:not([hidden]){min-height:210px}
 }
 #app.docked .drawer .ptab :is(.astryx-segmented-control-item,.ax-chips button,.astryx-button) span:not(.ax-ic),#app.docked .drawer .ax-host:has(+ .ptabs) .astryx-segmented-control-item span{font-size:inherit!important}
-#app.docked .drawer .ax-host:has(+ .ptabs) .astryx-segmented-control-item{font-size:13px!important} #app.docked .drawer .ax-host:has(+ .ptabs) .astryx-segmented-control{gap:18px}
+#app.docked .drawer .ax-host:has(+ .ptabs) .astryx-segmented-control-item{font-size:13px!important;min-width:24px} /* with 10 px on either side: a finger's 44 */
 #app.docked .drawer .ptab :is(.ax-chips button,.astryx-segmented-control-item,.ax-button > button:not(.ax-switch)),#app.docked .drawer .ax-host:has(+ .castpick) button{font-size:13px}
 #app.docked .drawer :is(.ax-choice-name,.ptab :is(.lh,.xrow) > :is(.mini,label)){font-size:12px!important;color:var(--muted)!important}
 #app.docked .drawer .spscale button{font-size:13px} #app.docked .drawer .ax-switch{font-size:13px} #app.docked .drawer .luxfold:not([open]) > summary,html.simple #app.docked .drawer details:not([open]) > summary{font-size:12px}
