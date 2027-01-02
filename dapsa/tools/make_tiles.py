@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """답사 지도 조각을 만든다: OpenStreetMap 파일(.osm.pbf) + 공개 땅 높이 → 250m 조각(JSON).
 
+처음 시험판에서 쓰던 도구다. 지금 앱은 korea_pack.py가 만든 전국 묶음을 쓰고, 높이와 길 너비 규칙은 이 파일의 것을 빌려 쓴다.
+
 준비:   pip install osmium shapely pyproj numpy pillow
 쓰는 법: python3 make_tiles.py south-korea-latest.osm.pbf ../tiles/seongsu --box 127.034 37.5345 127.068 37.5555 --name 성수동
 

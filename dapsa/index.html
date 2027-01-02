@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>성수동 답사 지도</title>
-<meta name="claude:search" content="성수동을 3D로 둘러보는 촬영 답사 지도 시험판. 지도에서 자리를 고르면 그 자리에 서서 렌즈 화각, 날짜와 시각별 해와 그림자, 드론 높이를 본다. 어두운 화면의 웹 지도와 3D 거리 보기.">
+<title>전국 답사 지도</title>
+<meta name="claude:search" content="한국 전체를 3D로 날아다니며 둘러보는 촬영 답사 지도. 지도에서 자리를 고르면 드론으로 그 동네를 날고, 촬영으로 바꿔 렌즈 화각과 날짜, 시각별 해와 그림자를 본다.">
 <link rel="stylesheet" href="../vendor/fonts/fonts.css">
 <link rel="stylesheet" href="app.css">
 <script type="importmap">{"imports":{"three":"../vendor/three/three.module.min.js","three/addons/":"../vendor/three/addons/"}}</script>
 </head><body data-view="map">
-<main id="map"><canvas id="mc" aria-label="성수동 지도. 자리를 누르면 고른다"></canvas>
-  <div class="find"><input id="q" type="search" placeholder="역, 건물, 가게, 길 이름" aria-label="장소 찾기" autocomplete="off"><div id="hits" hidden></div></div>
-  <div class="zoom"><button id="zin" aria-label="지도 크게">＋</button><button id="zout" aria-label="지도 작게">－</button></div>
-  <section class="card" id="pick"><div><b id="pname">지도에서 답사할 자리를 누르세요</b><small id="pinfo"></small></div>
-    <div class="row"><button class="main" id="go" disabled>여기서 답사</button><a class="btn" id="road" target="_blank" rel="noopener" hidden>카카오 거리뷰</a></div></section>
+<main id="map"><canvas id="mc" role="application" aria-label="전국 지도"></canvas>
+  <div class="find"><input id="q" type="search" placeholder="역, 동네, 명소" aria-label="장소 찾기" autocomplete="off"><div id="bar" hidden></div><div id="hits" hidden></div></div>
+  <div class="zoom"><button id="all" hidden>전국</button><button id="zin" aria-label="지도 크게">＋</button><button id="zout" aria-label="지도 작게">－</button></div>
+  <section class="card" id="pick" hidden><div><b id="pname"></b><small id="pinfo"></small></div>
+    <div class="row"><button class="main" id="go">여기서 답사</button><a class="btn" id="road" target="_blank" rel="noopener">카카오 거리뷰</a></div></section>
 </main>
-<main id="view" data-mode="fly" data-op="tour">
-  <div class="top"><button id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>지도</button><span class="tabs" role="group" aria-label="모드"><button data-m="fly">드론</button><button data-m="shot">촬영</button></span><button id="sky" aria-expanded="false" aria-controls="skyp"><span id="wxn"></span> <b class="num" id="clk"></b></button></div>
-  <div id="fops"><span class="tabs" role="group" aria-label="조작"><button data-op="tour">답사</button><button data-op="train">연습</button></span><span class="tabs" role="group" aria-label="시점"><button data-vw="1">1인칭</button><button data-vw="3">3인칭</button></span></div>
+<main id="view" data-mode="fly">
+  <div class="top"><button id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>지도</button><span class="tabs" role="group" aria-label="모드"><button data-m="fly">드론</button><button data-m="shot">촬영</button></span><div class="tr"><button id="set" aria-label="환경설정" aria-expanded="false" aria-controls="setp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 4.3a1.7 1.7 0 0 1 3.4 0 1.7 1.7 0 0 0 2.6 1.1 1.7 1.7 0 0 1 2.3 2.3 1.7 1.7 0 0 0 1.1 2.6 1.7 1.7 0 0 1 0 3.4 1.7 1.7 0 0 0-1.1 2.6 1.7 1.7 0 0 1-2.3 2.3 1.7 1.7 0 0 0-2.6 1.1 1.7 1.7 0 0 1-3.4 0 1.7 1.7 0 0 0-2.6-1.1 1.7 1.7 0 0 1-2.3-2.3 1.7 1.7 0 0 0-1.1-2.6 1.7 1.7 0 0 1 0-3.4 1.7 1.7 0 0 0 1.1-2.6 1.7 1.7 0 0 1 2.3-2.3 1.7 1.7 0 0 0 2.6-1.1z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="sky" aria-expanded="false" aria-controls="skyp"><span id="wxn"></span> <b class="num" id="clk"></b></button></div></div>
+  <section id="setp" hidden aria-label="환경설정"><div><span id="s-eye">시점</span><span class="tabs" role="group" aria-labelledby="s-eye" data-set="eye"><button value="1">1인칭</button><button value="3">3인칭</button></span></div><div><span id="s-sens">시선 감도</span><span class="tabs" role="group" aria-labelledby="s-sens" data-set="sens"><button value="0">느리게</button><button value="1">보통</button><button value="2">빠르게</button></span></div><div><span id="s-fx">속도 효과</span><span class="tabs" role="group" aria-labelledby="s-fx" data-set="fx"><button value="0">끄기</button><button value="1">켜기</button></span></div><div><span id="s-snd">소리</span><span class="tabs" role="group" aria-labelledby="s-snd" data-set="snd"><button value="0">끄기</button><button value="1">켜기</button></span></div></section>
   <section id="skyp" hidden aria-label="시각과 날씨"><div class="dial" id="time"></div><input type="hidden" id="tm" value="870">
     <div class="wrow"><span id="wx" role="group" aria-label="날씨"></span><input type="date" id="day" aria-label="촬영 날짜"></div></section>
   <div id="vals"><div id="info"><div><small>높이</small><b class="num" id="vh"></b></div><div><small>방향</small><b id="vd"></b></div><div><small>해</small><b class="num" id="vs"></b></div></div>
@@ -22,19 +22,16 @@
   <div id="frame" aria-hidden="true"></div>
   <div id="legend" hidden><i style="--c:#7fb6c9"></i>지도에 있음<i style="--c:#e0904a"></i>크기로 짐작<i style="--c:#C9DD4F"></i>직접 고침<button id="goff">끄기</button></div>
   <div class="dial" id="lens"></div>
-  <div id="stick" class="stk" aria-hidden="true"><canvas></canvas><span class="key u">W</span><span class="key l">A</span><span class="key d">S</span><span class="key r">D</span><span class="say u">상승</span><span class="say l">회전</span><span class="say d">하강</span><span class="say r">회전</span><i></i></div>
-  <div id="stick2" class="stk" aria-hidden="true"><span class="key u"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></span><span class="key l"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span><span class="key d"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span><span class="key r"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span><span class="say u">앞</span><span class="say l">좌</span><span class="say d">뒤</span><span class="say r">우</span><i></i></div>
-  <div id="gears" role="group" aria-label="속도 단계"><button data-g="0" aria-pressed="false">시네</button><button data-g="1" aria-pressed="true">일반</button><button data-g="2" aria-pressed="false">스포츠</button></div>
-  <div id="tel"><div><small>높이</small><b class="num" id="t1"></b></div><div><small>거리</small><b class="num"><span id="t2"></span><svg id="tar" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 11V2M2.5 5.5L6 2l3.5 3.5"/></svg></b></div><div><small>속도</small><b class="num" id="t3"></b></div><div><small>승강</small><b class="num" id="t4"></b></div></div>
+  <div id="stick" class="stk" aria-hidden="true"><canvas></canvas><span class="key u">W</span><span class="key l">A</span><span class="key d">S</span><span class="key r">D</span><i></i></div>
   <div id="pad" role="group" aria-label="카메라 이동"><button data-k="KeyW" aria-label="앞으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><em>W</em></button><button data-k="KeyA" aria-label="왼쪽으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><em>A</em></button><button data-k="KeyD" aria-label="오른쪽으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><em>D</em></button><button data-k="KeyS" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><em>S</em></button></div>
   <div id="snap"><button id="shot" aria-label="사진 저장"><i></i></button><button id="ground">땅으로</button></div>
-  <button id="fast" aria-pressed="false">빠르게</button>
+  <button id="fast"><canvas aria-hidden="true"></canvas><span>부스트</span></button>
   <div id="ud" role="group" aria-label="높이"><canvas aria-hidden="true"></canvas><button data-k="KeyE" aria-label="위로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><em>E</em></button><span aria-hidden="true">높이</span><button data-k="KeyQ" aria-label="아래로"><em>Q</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
   <section id="bcard" hidden aria-label="건물"><div class="b1"><div><b id="bn"></b><small id="bh"></small></div><button id="fx" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="b2"><button id="fm" aria-label="한 층 낮게">－</button><output class="num" id="fl"></output><button id="fp" aria-label="한 층 높게">＋</button><button id="fr">처음대로</button><button id="guess" aria-pressed="false">근거 색 보기</button></div></section>
   <div id="limits"><div id="high" class="lim"></div><div id="edge" class="lim"></div></div><div id="lims" role="status" class="sr"></div><div id="safe"></div>
 </main>
 <div id="msg" role="status"></div>
-<div id="cr">지도 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · 높이 Mapzen, USGS SRTM</div>
+<div id="cr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a> · 높이 Mapzen, SRTM</div>
 <script type="module" src="app.js"></script>
 </body></html>

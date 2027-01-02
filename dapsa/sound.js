@@ -1,0 +1,12 @@
+// 비행 소리: 프로펠러(톱니파 둘), 바람(잡음), 부스트, 벽을 스치는 소리. 파일 없이 그 자리에서 만든다
+let c = null, out, prop, pg, wf, wg, noise, quiet = true, lastWhoosh = 0;
+function build() { c = new (window.AudioContext || window.webkitAudioContext)(); out = c.createGain(); out.gain.value = 0; out.connect(c.destination); noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const low = c.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 900; pg = c.createGain(); pg.gain.value = .25; low.connect(pg).connect(out); prop = [1, 1.01].map(r => { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 110 * r; o.connect(low); o.start(); return [o, r]; });
+  wf = c.createBiquadFilter(); wf.type = 'bandpass'; wf.frequency.value = 400; wf.Q.value = .7; wg = c.createGain(); wg.gain.value = 0; const n = c.createBufferSource(); n.buffer = noise; n.loop = true; n.connect(wf).connect(wg).connect(out); n.start(); }
+const hiss = (len, f0, f1, vol, side = 0) => { if (!c || quiet) return; const t = c.currentTime, n = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner(); n.buffer = noise; f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + len * .25); g.gain.linearRampToValueAtTime(0, t + len); p.pan.value = side; n.connect(f).connect(g).connect(p).connect(out); n.start(t, Math.random()); n.stop(t + len); };
+// 「여기서 답사」를 누른 때에만 부른다(누르기 전에는 브라우저가 소리를 막는다)
+export const wake = () => { try { if (!c) build(); c.resume(); } catch { c = null; } };
+export function hear(on, v) { if (!c) return; if (quiet === on) { quiet = !on; out.gain.cancelScheduledValues(c.currentTime); out.gain.setTargetAtTime(on ? .4 : 0, c.currentTime, .1); } if (quiet) return; const k = Math.min(1, v / 90), t = c.currentTime; for (const [o, r] of prop) o.frequency.setTargetAtTime((110 + 220 * k) * r, t, .08); wf.frequency.setTargetAtTime(400 + 1400 * k, t, .1); wg.gain.setTargetAtTime(k * k * .6, t, .1); }
+export const burst = () => hiss(.4, 300, 3000, .8);
+export const whoosh = side => { const t = performance.now(); if (t - lastWhoosh < 300) return; lastWhoosh = t; hiss(.2, 1600, 500, .6, side); };
+export const state = () => c && { ctx: c.state, quiet };

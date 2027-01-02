@@ -85,13 +85,17 @@ Poly Haven(https://polyhaven.com)의 사진 질감은 CC0라 출처 표시 의�
 
 | 쓴 것 | 출처 | 조건 |
 |---|---|---|
-| 건물, 길, 다리, 물, 풀밭, 나무, 장소 이름 (`dapsa/tiles/`) | OpenStreetMap, 한국 전체 파일(2026-07-03 기준, Geofabrik 원본). 받은 곳은 Hugging Face `NoeFlandre/osm-geofabrik-raw-pbf-extracts` | ODbL. 화면과 저장한 사진에 「© OpenStreetMap contributors」를 늘 적는다 |
-| 땅 높이 | Terrain Tiles(Mapzen, USGS SRTM 등), terrarium z14 | 화면에 출처를 적는다 |
+| 길, 다리, 물, 풀밭, 나무, 이름, 행정 경계, 해안선, 건물 일부 (`dapsa/kr/`) | OpenStreetMap, 한국 전체 파일(2026-07-03 기준, Geofabrik 원본). 받은 곳은 Hugging Face `NoeFlandre/osm-geofabrik-raw-pbf-extracts` | ODbL. 화면과 저장한 사진에 「© OpenStreetMap contributors」를 늘 적는다 |
+| 나머지 건물 윤곽 (`dapsa/kr/`) | Overture Maps 건물 2026-12-16.0에 들어 있는 동아시아 건물 자료(Shi 외, `doi:10.5281/zenodo.8174931`, 위성 사진에서 뽑은 윤곽) | Overture 자료 안에 CC BY 4.0으로 적혀 있다. 화면과 사진에 「Overture Maps」를 적는다 |
+| 땅 높이 | Terrain Tiles(Mapzen, USGS SRTM 등), terrarium z12. 지도의 나라 밖 땅 모양은 z8 | 화면에 출처를 적는다 |
 | 외벽과 바닥 재질 (`dapsa/look/`) | Poly Haven 1k 그림: `factory_brick`, `white_stucco_02`, `rectangular_facade_tiles`, `painted_plaster_wall`, `concrete_tile_facade`, `concrete_wall_008`, `asphalt_04`, `concrete_pavers`, `leafy_grass`. 창문, 난간, 가게 앞면은 `dapsa/tools/make_look.py`가 그 위에 그렸다 | CC0 |
 
 실제와 다를 수 있는 값:
 
-- 건물 높이: 지도에 적힌 높이, 층수로 계산한 높이, 크기로 짐작한 높이 세 가지다. 성수동 시험 구역은 3,175채 중 676채(21%)만 앞의 두 가지다. 화면의 「높이 근거」 색으로 구분한다.
+- 건물 높이: 지도에 적힌 높이, 층수로 계산한 높이, 크기로 짐작한 높이 세 가지다. 전국 약 350만 채 가운데 앞의 두 가지는 열에 하나가 안 된다. 나머지는 짐작이고, 화면의 「높이 근거」 색과 지도 카드의 「건물 높이 대부분 짐작」으로 밝힌다.
+- 건물 윤곽의 상당수는 사진에서 기계가 뽑은 것이라 없는 건물이 있거나 모양이 조금 다를 수 있다. 18㎡보다 작은 것은 뺐다.
+- 땅 높이는 50m 간격이다. 절벽이나 축대처럼 좁고 가파른 곳은 완만하게 나온다.
+- 숲의 나무는 숲 표시가 있는 곳에 흩어 심은 것이라 한 그루 한 그루의 자리는 실제와 다르다.
+- 비행 속도(45~90m/s)는 재미로 정한 값이고 실제 드론과 다르다.
 - 고가 철길 높이 9m, 다리 한 층 6m는 어림이다.
-- 연습 비행의 단계별 수평(5/15/21m/s), 오름(1/6/8), 내림(1/6/6), 최대 기울기(25/30/35°)는 DJI Mavic 3 공식 표(https://www.dji.com/au/mavic-3/downloads)의 값이다. 회전 속도, 가속, 멈추는 거리는 설계한 값이고 바람과 공기 저항은 없다.
 - 외벽 종류, 창문, 1층 가게, 옥상 색은 쓰임과 크기로 고른 그림이고 실제 건물의 모습이 아니다.
